@@ -1,0 +1,367 @@
+/* Public Integrations pages (/connect, /connect/[slug]). Builds on app/home.css (.rv-home tokens and shared blocks). */
+
+.ix-page h1,
+.ix-page h2,
+.ix-page h3 {
+  font-family: "Geist", "Urbanist", ui-sans-serif, system-ui, sans-serif;
+}
+
+/* ---------- Hero ---------- */
+.ix-hero {
+  padding: 140px 0 72px;
+  background:
+    radial-gradient(60% 60% at 50% 0%, rgba(37, 99, 235, 0.14), rgba(37, 99, 235, 0) 70%),
+    radial-gradient(35% 45% at 88% 20%, rgba(4, 62, 191, 0.08), rgba(4, 62, 191, 0) 70%),
+    #ffffff;
+}
+.ix-hero-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  text-align: center;
+}
+.ix-hero h1 {
+  max-width: 760px;
+  color: var(--rv-ink);
+  font-size: clamp(36px, 4.4vw, 52px);
+  font-weight: 500;
+  line-height: 1.04;
+  letter-spacing: -0.047em;
+}
+.ix-hero-copy .rv-lead {
+  max-width: 640px;
+}
+.ix-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  padding-top: 12px;
+}
+.ix-hero--detail {
+  padding-bottom: 96px;
+}
+.ix-crumbs {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--rv-muted);
+  font-size: 14px;
+  font-weight: 500;
+}
+.ix-crumbs a:hover {
+  color: var(--rv-brand);
+}
+.ix-crumbs svg {
+  width: 14px;
+  height: 14px;
+}
+.ix-crumbs [aria-current] {
+  color: var(--rv-ink);
+}
+
+/* ---------- Icon tiles ---------- */
+.ix-icon {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border: 1px solid var(--rv-line);
+  border-radius: 14px;
+  background: #ffffff;
+  box-shadow: 0 10px 24px -16px rgba(15, 23, 42, 0.35);
+}
+.ix-icon img {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+}
+.ix-icon--lg {
+  width: 88px;
+  height: 88px;
+  border-radius: 22px;
+}
+.ix-icon--lg img {
+  width: 44px;
+  height: 44px;
+}
+
+/* ---------- Integration marquee ---------- */
+.ix-marquee-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+  padding: 24px 0 40px;
+}
+.ix-marquee-label {
+  color: var(--rv-muted);
+  font-size: 14px;
+  font-weight: 500;
+  text-align: center;
+}
+.ix-marquee {
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+}
+.ix-marquee-track {
+  display: flex;
+  gap: 26px;
+  width: max-content;
+  animation: ix-scroll 40s linear infinite;
+}
+.ix-marquee.is-reverse .ix-marquee-track {
+  animation-direction: reverse;
+}
+.ix-tile {
+  display: grid;
+  place-items: center;
+  width: 78px;
+  height: 78px;
+  border: 1px solid var(--rv-line);
+  border-radius: 16px;
+  background: var(--rv-soft);
+}
+.ix-tile img {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+}
+@keyframes ix-scroll {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ix-marquee-track {
+    animation: none;
+  }
+}
+
+/* ---------- Cards ---------- */
+.ix-platforms,
+.ix-more,
+.ix-setup {
+  display: flex;
+  flex-direction: column;
+  gap: 56px;
+  padding: 120px 0;
+}
+.ix-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+.ix-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 28px;
+  padding: 28px;
+  border: 1px solid var(--rv-line);
+  border-radius: 12px;
+  background: var(--rv-soft);
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+}
+.ix-card:hover {
+  border-color: #c9d6f5;
+  box-shadow: 0 18px 40px -28px rgba(4, 62, 191, 0.45);
+  transform: translateY(-2px);
+}
+.ix-card-copy {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 10px;
+}
+.ix-card h3,
+.ix-step h3 {
+  color: var(--rv-ink);
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 30px;
+  letter-spacing: -0.02em;
+}
+.ix-card p,
+.ix-step p {
+  color: var(--rv-muted);
+  font-size: 16px;
+  line-height: 24px;
+}
+.ix-card-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.ix-card-link svg {
+  width: 18px;
+  height: 18px;
+  transition: transform 0.18s ease;
+}
+.ix-card:hover .ix-card-link svg {
+  transform: translateX(3px);
+}
+
+/* ---------- Setup steps ---------- */
+.ix-setup {
+  padding-top: 40px;
+}
+.ix-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: none;
+}
+.ix-step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 32px 28px;
+  border: 1px solid var(--rv-line);
+  border-radius: 12px;
+  background: #ffffff;
+}
+.ix-step-num {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-bottom: 20px;
+  border-radius: 12px;
+  background: linear-gradient(160deg, #3b74f0 0%, var(--rv-brand) 100%);
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.ix-more {
+  border-top: 1px solid var(--rv-line);
+}
+
+/* ---------- FAQ ---------- */
+.ix-faq {
+  display: grid;
+  grid-template-columns: minmax(0, 380px) minmax(0, 720px);
+  justify-content: space-between;
+  gap: 64px;
+  padding: 120px 0;
+}
+.ix-faq-head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 20px;
+  align-self: start;
+}
+.ix-faq-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.ix-faq-item {
+  border: 1px solid var(--rv-line);
+  border-radius: 12px;
+  background: var(--rv-soft);
+}
+.ix-faq-item summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 20px 24px;
+  color: var(--rv-ink);
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 24px;
+  list-style: none;
+  cursor: pointer;
+}
+.ix-faq-item summary::-webkit-details-marker {
+  display: none;
+}
+.ix-faq-item summary svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  color: var(--rv-brand);
+  transition: transform 0.2s ease;
+}
+.ix-faq-item[open] summary svg {
+  transform: rotate(45deg);
+}
+.ix-faq-item p {
+  padding: 0 24px 22px;
+  color: var(--rv-muted);
+  font-size: 16px;
+  line-height: 24px;
+}
+
+/* ---------- Still have a question ---------- */
+.ix-help {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 32px;
+  margin-bottom: 120px;
+  padding: 40px;
+  border: 1px solid #c9d6f5;
+  border-radius: 16px;
+  background:
+    radial-gradient(60% 120% at 100% 0%, rgba(37, 99, 235, 0.14), rgba(37, 99, 235, 0) 70%),
+    #f4f7ff;
+}
+.ix-help h2 {
+  color: var(--rv-ink);
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+}
+.ix-help p {
+  max-width: 620px;
+  margin-top: 8px;
+  color: var(--rv-muted);
+  font-size: 16px;
+  line-height: 24px;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1000px) {
+  .ix-grid,
+  .ix-steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ix-faq {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 40px;
+  }
+}
+@media (max-width: 680px) {
+  .ix-hero {
+    padding: 96px 0 48px;
+  }
+  .ix-grid,
+  .ix-steps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ix-platforms,
+  .ix-more,
+  .ix-setup,
+  .ix-faq {
+    gap: 40px;
+    padding: 72px 0;
+  }
+  .ix-help {
+    flex-direction: column;
+    align-items: flex-start;
+    margin-bottom: 72px;
+    padding: 28px;
+  }
+}

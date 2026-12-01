@@ -1,7 +1,7 @@
 import DarkWorkflowIndex from "@/components/home/DarkWorkflowIndex";
 import HomeNav from "@/components/home/HomeNav";
 import HomePricing from "@/components/home/HomePricing";
-import { CtaBand, IntegrationsSection, SiteFooter, Tag, TrustedLogos } from "@/components/home/MarketingBlocks";
+import { CtaBand, IntegrationsSection, SiteFooter, Tag, Testimonials, TrustedLogos } from "@/components/home/MarketingBlocks";
 import "./home.css";
 
 // Rebuilt from Figma "BOQ DESIGN ARENA" › PUBLIC PAGES › Home (node 327:10705).
@@ -61,58 +61,6 @@ const heroBands = heroBandCuts.slice(0, -1).map((top, index) => {
   return { top, height, index };
 });
 
-const testimonials = {
-  ananya: {
-    quote: "RVYO helped us bring our project details, BOQs, and client communication into one place. It has made our workflow much more organised.",
-    name: "Ananya Sharma",
-    role: "Studio Ananya, Mumbai",
-    avatar: "/assets/home/testimonials/ananya.jpg",
-  },
-  rohan: {
-    quote: "Earlier, our BOQs and cost sheets were spread across multiple files. RVYO gives us a much clearer way to manage estimates and project costs.",
-    name: "Rohan Mehta",
-    role: "Mehta Design Works, Delhi",
-    avatar: "/assets/home/testimonials/rohan.jpg",
-  },
-  priya: {
-    quote: "The lead and invoice views make it easier to see what needs attention. It has helped our team stay more organised.",
-    name: "Priya Nair",
-    role: "Nair Interiors, Bengaluru",
-    avatar: "/assets/home/testimonials/priya.jpg",
-  },
-  arjun: {
-    quote: "Creating mood boards used to take a lot of time. RVYO makes it easier to organise images and present ideas to clients.",
-    name: "Arjun Kapoor",
-    role: "Kapoor Design Studio, Pune",
-    avatar: "/assets/home/testimonials/arjun.jpg",
-  },
-  sneha: {
-    quote: "We wanted one place to manage projects, costs, and client communication. RVYO gives our team that clarity.",
-    name: "Sneha Iyer",
-    role: "Iyer Design House, Chennai",
-    avatar: "/assets/home/testimonials/sneha.jpg",
-  },
-};
-
-// Placeholder stock portraits from Unsplash (Unsplash License) until real customer photos are available.
-
-function Quote({ data, size }: { data: (typeof testimonials)[keyof typeof testimonials]; size: "short" | "tall" }) {
-  return (
-    <figure className={`rv-quote is-${size}`} style={{ margin: 0 }}>
-      <div className="rv-quote-top">
-        <img src="/assets/home/stars.svg" alt="Rated 5 out of 5" />
-        <blockquote>“{data.quote}”</blockquote>
-      </div>
-      <figcaption className="rv-author">
-        <img src={data.avatar} alt="" width={50} height={50} loading="lazy" />
-        <div>
-          <strong>{data.name}</strong>
-          <span>{data.role}</span>
-        </div>
-      </figcaption>
-    </figure>
-  );
-}
 
 export default function Home() {
   return (
@@ -288,33 +236,7 @@ export default function Home() {
       </section>
 
       {/* Testimonials */}
-      <section className="rv-testimonials" id="insights">
-        <div className="rv-container">
-          <div className="rv-section-head">
-            <Tag>Loved by Design Businesses</Tag>
-            <h2 className="rv-h2">Built for the way interior design businesses work</h2>
-            <p className="rv-lead">
-              See how design studios and business owners use RVYO to bring clarity to their projects, clients, and operations.
-            </p>
-          </div>
-          <div className="rv-testimonial-grid">
-            <div className="rv-testimonial-col">
-              <Quote data={testimonials.priya} size="short" />
-              <Quote data={testimonials.ananya} size="tall" />
-            </div>
-            <div className="rv-testimonial-col">
-              <div className="rv-testimonial-photo">
-                <img src="/assets/home/testimonial-photo.jpg" alt="Person sitting on a misty green hillside" loading="lazy" />
-              </div>
-              <Quote data={testimonials.sneha} size="short" />
-            </div>
-            <div className="rv-testimonial-col">
-              <Quote data={testimonials.arjun} size="short" />
-              <Quote data={testimonials.rohan} size="tall" />
-            </div>
-          </div>
-        </div>
-      </section>
+      <Testimonials tag="Loved by Design Businesses" />
 
       {/* CTA */}
       <CtaBand
