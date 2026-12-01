@@ -1,8 +1,9 @@
 /* Public Integrations pages (/connect, /connect/[slug]). Builds on app/home.css (.rv-home tokens and shared blocks). */
 
-.ix-page h1,
-.ix-page h2,
-.ix-page h3 {
+/* Page sections only: the shared header and footer keep the site-wide type. */
+.ix-page section h1,
+.ix-page section h2,
+.ix-page section h3 {
   font-family: "Geist", "Urbanist", ui-sans-serif, system-ui, sans-serif;
 }
 

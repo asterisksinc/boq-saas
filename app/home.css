@@ -1600,3 +1600,8 @@
   background: #ffffff;
   color: var(--rv-brand);
 }
+
+/* Shared header/footer on pages that are not .rv-home pages (Pricing, Solutions, Legal): scope only, no box. */
+.rv-home.rv-chrome {
+  display: contents;
+}

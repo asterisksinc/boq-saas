@@ -8,7 +8,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import styles from "./pricing.module.css";
-import { MarketingNav } from "@/components/MarketingChrome";
+import { MarketingFooter, MarketingNav } from "@/components/MarketingChrome";
 
 const plans = [
   {
@@ -72,6 +72,7 @@ export default function PricingPage() {
     <section className={styles.testimonial}><div className={styles.contentRail}><div className={styles.testimonialPhoto} aria-label="Oberion customer team" /><div className={styles.quote}><div><span>“</span><h2>Our finance team was buried in manual work before <em>Oberion</em>. Now invoicing, collections, and reconciliation run automatically, even as our volume keeps growing.</h2><p>— Sophia Reynolds, CFO</p><a href="#pricing-demo">Request Demo</a></div><footer><small>LuthoropticsAI</small><strong>80% <span>reduction in aged-receivables</span></strong></footer></div></div></section>
 
     <section className={styles.demo} id="pricing-demo"><div className={styles.contentRail}><img src="/figma/contours.png" alt="" /><Tag>Oberion Demo</Tag><h2>Put revenue on autopilot</h2><p>From contract to close — faster cash, accurate books, and less manual work.</p><form><input type="email" aria-label="Email address" placeholder="Email address" /><button>Get a Demo <ArrowRight /></button></form></div></section>
+    <MarketingFooter />
   </main>;
 }
 
