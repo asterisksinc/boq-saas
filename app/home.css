@@ -11,7 +11,8 @@
   --rv-soft: #f9f9f9;
   --rv-footer-ink: #061b31;
   --rv-footer-muted: #50617a;
-  --rv-container: 1240px;
+  /* One content width for every section: the hero dashboard's width. */
+  --rv-container: 1222px;
 
   min-height: 100vh;
   background: #fefdfd;
@@ -383,7 +384,7 @@
 
 .rv-hero-inner {
   position: relative;
-  width: min(1222px, calc(100% - 32px));
+  width: min(var(--rv-container), calc(100% - 32px));
   margin-inline: auto;
 }
 
