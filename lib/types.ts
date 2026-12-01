@@ -505,12 +505,29 @@ export interface CostingSettingsResponse {
 export interface Proposal {
   id: string;
   proposalCode: string;
+  quotationNumber?: string | null;
+  proposalTitle?: string | null;
+  revisionNumber?: string | null;
+  quotationDate?: string | null;
+  validTill?: string | null;
+  priceVersion?: string | null;
+  preparedBy?: string | null;
+  parentProposalId?: string | null;
   projectId: string | null;
   projectName: string;
   clientName: string;
+  clientContact?: string | null;
+  clientEmail?: string | null;
+  propertyName?: string | null;
+  configuration?: string | null;
+  siteLocation?: string | null;
   sourceType: string | null;
   sourceId: string | null;
   sourceLabel: string | null;
+  subtotal?: number | null;
+  discountAmount?: number | null;
+  taxPercent?: number | null;
+  taxAmount?: number | null;
   proposedValue: number;
   currency: string;
   expiryDate: string | null;
@@ -521,6 +538,7 @@ export interface Proposal {
   sentAt: string | null;
   createdAt: string;
   updatedAt: string;
+  quotationData?: import("./proposals/types").QuotationData | null;
 }
 
 export interface ProposalSummary {

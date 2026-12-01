@@ -1872,3 +1872,1332 @@
     opacity: 0.6;
     cursor: not-allowed;
 }
+
+/* ============================================================================
+   QUOTATION REDESIGN EXTENSIONS (FILTERS, 9-COL TABLE, 10-SECTION EDITOR, PDF)
+   ============================================================================ */
+
+/* Filter & Sorting Bar */
+.proposals-filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 16px;
+    background: #FFFFFF;
+    border: 1px solid #EBEBEB;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+}
+
+.proposals-filter-search-wrap {
+    position: relative;
+    flex: 1 1 260px;
+    min-width: 220px;
+}
+
+.proposals-filter-search-icon {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #94A3B8;
+    pointer-events: none;
+}
+
+.proposals-filter-input {
+    width: 100%;
+    height: 38px;
+    padding: 0 12px 0 36px;
+    border: 1px solid #E2E8F0;
+    border-radius: 8px;
+    background: #F8FAFC;
+    font-family: 'Urbanist', sans-serif;
+    font-size: 13.5px;
+    color: #0F172A;
+    transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.proposals-filter-input:focus {
+    outline: none;
+    background: #FFFFFF;
+    border-color: #2563EB;
+}
+
+.proposals-filter-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.proposals-filter-select,
+.proposals-filter-date {
+    height: 38px;
+    padding: 0 10px;
+    border: 1px solid #E2E8F0;
+    border-radius: 8px;
+    background: #FFFFFF;
+    font-family: 'Urbanist', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    color: #1E293B;
+    cursor: pointer;
+}
+
+.proposals-filter-select:focus,
+.proposals-filter-date:focus {
+    outline: none;
+    border-color: #2563EB;
+}
+
+.proposals-date-range-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.proposals-date-sep {
+    font-size: 12px;
+    color: #64748B;
+}
+
+.proposals-filter-reset-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 38px;
+    padding: 0 12px;
+    border: 1px solid #E2E8F0;
+    border-radius: 8px;
+    background: #F8FAFC;
+    color: #475569;
+    font-family: 'Urbanist', sans-serif;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.proposals-filter-reset-btn:hover {
+    background: #EEF2FF;
+    color: #2563EB;
+    border-color: #BFDBFE;
+}
+
+/* Redesigned 9-Column Table Cells & Status Variants */
+.proposals-table-container {
+    overflow: visible;
+}
+
+.proposals-table-wrapper {
+    overflow-x: auto;
+}
+
+.col-th-quote {
+    min-width: 145px;
+}
+
+.col-th-name {
+    min-width: 210px;
+}
+
+.proposal-quote-link-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    font-family: 'Urbanist', sans-serif;
+    font-weight: 700;
+    font-size: 13.5px;
+    color: #1D4ED8;
+    cursor: pointer;
+    text-align: left;
+}
+
+.proposal-quote-link-btn:hover {
+    text-decoration: underline;
+}
+
+.proposal-table-rev-tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 6px;
+    border-radius: 999px;
+    background: #EFF6FF;
+    border: 1px solid #BFDBFE;
+    color: #1D4ED8;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.cell-proposal-name {
+    max-width: 240px;
+}
+
+.proposal-name-main {
+    font-weight: 600;
+    font-size: 13.5px;
+    color: #0F172A;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.proposal-name-sub,
+.proposal-client-sub,
+.proposal-project-sub,
+.proposal-amount-sub {
+    margin-top: 2px;
+    font-size: 11.5px;
+    color: #64748B;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.proposal-client-main {
+    font-weight: 600;
+    color: #1E293B;
+}
+
+.proposal-amount-main {
+    font-weight: 700;
+    color: #0F172A;
+    font-variant-numeric: tabular-nums;
+}
+
+.proposal-status-cell-stack {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.proposal-views-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 2px 6px;
+    border-radius: 999px;
+    background: #F1F5F9;
+    color: #475569;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.proposal-views-chip.has-views {
+    background: #DCFCE7;
+    color: #166534;
+}
+
+.status-badge.viewed-status {
+    background: #EDE9FE;
+    color: #6D28D9;
+    border: 1px solid #DDD6FE;
+}
+
+.status-badge.accepted-status {
+    background: #DCFCE7;
+    color: #15803D;
+    border: 1px solid #BBF7D0;
+}
+
+.status-badge.rejected-status {
+    background: #FEE2E2;
+    color: #B91C1C;
+    border: 1px solid #FECACA;
+}
+
+.status-badge.expired-status {
+    background: #FEF3C7;
+    color: #B45309;
+    border: 1px solid #FDE68A;
+}
+
+.btn-row-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 6px;
+    border: 1px solid #E2E8F0;
+    background: #FFFFFF;
+    color: #475569;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.btn-row-icon:hover:not(:disabled) {
+    background: #F8FAFC;
+    color: #2563EB;
+    border-color: #BFDBFE;
+}
+
+.btn-row-icon:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.proposals-dropdown-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.proposals-dropdown-item.danger {
+    color: #DC2626;
+}
+
+.proposals-dropdown-item.danger:hover {
+    background: #FEF2F2;
+    color: #B91C1C;
+}
+
+.proposals-empty-stack {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 28px 16px;
+    color: #64748B;
+}
+
+.proposal-btn-danger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 44px;
+    padding: 0 20px;
+    border-radius: 8px;
+    border: none;
+    background: #DC2626;
+    color: #FFFFFF;
+    font-family: 'Urbanist', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.proposal-btn-danger:hover:not(:disabled) {
+    background: #B91C1C;
+}
+
+.proposal-template-meta {
+    margin-top: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #2563EB;
+}
+
+/* ============================================================================
+   10-SECTION QUOTATION EDITOR MODAL
+   ============================================================================ */
+
+.proposal-modal-card.proposal-editor-wide-modal {
+    width: min(1140px, 96vw);
+    max-width: 1140px;
+    height: auto;
+    max-height: 93vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding: 12px;
+}
+
+.proposal-editor-tabs-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 14px;
+    background: #FFFFFF;
+    border: 1px solid #EBEBEB;
+    border-radius: 10px;
+    margin-bottom: 10px;
+    flex-shrink: 0;
+}
+
+.proposal-editor-tabs-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.proposal-editor-tab-btn {
+    padding: 7px 14px;
+    border-radius: 7px;
+    border: 1px solid transparent;
+    background: transparent;
+    font-family: 'Urbanist', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    color: #475569;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.proposal-editor-tab-btn:hover {
+    background: #F1F5F9;
+    color: #0F172A;
+}
+
+.proposal-editor-tab-btn.active {
+    background: #E4ECFB;
+    color: #1D4ED8;
+    border-color: #BFDBFE;
+}
+
+.proposal-editor-tab-btn.is-active {
+    background: #E4ECFB;
+    color: #1D4ED8;
+    border-color: #BFDBFE;
+}
+
+.proposal-editor-expand-btn {
+    padding: 6px 12px;
+    border-radius: 7px;
+    border: 1px solid #E2E8F0;
+    background: #F8FAFC;
+    font-family: 'Urbanist', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    color: #334155;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.proposal-editor-expand-btn:hover {
+    background: #F1F5F9;
+}
+
+.proposal-editor-scroll-area {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 4px 4px 12px;
+}
+
+.proposal-create-form {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+}
+
+.proposal-editor-sections-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.proposal-section-card {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 12px;
+    padding: 18px 20px;
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.03);
+}
+
+.proposal-section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #F1F5F9;
+    flex-wrap: wrap;
+}
+
+.proposal-section-header h3 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+    color: #0F172A;
+}
+
+.proposal-section-header p {
+    margin: 2px 0 0;
+    font-size: 12.5px;
+    color: #64748B;
+}
+
+.proposal-section-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.proposal-section-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 7px;
+    background: #E4ECFB;
+    color: #1D4ED8;
+    font-size: 12.5px;
+    font-weight: 700;
+    flex-shrink: 0;
+}
+
+.proposal-collapse-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    border-radius: 7px;
+    border: 1px solid #E2E8F0;
+    background: #F8FAFC;
+    color: #334155;
+    font-family: 'Urbanist', sans-serif;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.proposal-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 16px;
+}
+
+.proposal-grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px 16px;
+}
+
+.proposal-field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.proposal-field label {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #334155;
+}
+
+.proposal-field .req {
+    color: #DC2626;
+}
+
+.proposal-field input,
+.proposal-field select,
+.proposal-field textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 9px 11px;
+    border: 1px solid #CBD5E1;
+    border-radius: 8px;
+    background: #FFFFFF;
+    font-family: 'Urbanist', sans-serif;
+    font-size: 13.5px;
+    color: #0F172A;
+    transition: border-color 0.15s ease;
+}
+
+.proposal-field input:focus,
+.proposal-field select:focus,
+.proposal-field textarea:focus {
+    outline: none;
+    border-color: #2563EB;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.08);
+}
+
+.proposal-company-subpanel {
+    margin-top: 14px;
+    padding: 14px;
+    border-radius: 10px;
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+}
+
+.proposal-company-subpanel-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.proposal-sig-preview-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px;
+    border: 1px solid #E2E8F0;
+    border-radius: 8px;
+    background: #FFFFFF;
+    max-width: 180px;
+}
+
+.proposal-sig-preview-chip img {
+    max-height: 44px;
+    object-fit: contain;
+}
+
+/* BOQ Selector & Room-Wise Table */
+.proposal-boq-picker-bar {
+    padding: 12px;
+    margin-bottom: 12px;
+    border-radius: 10px;
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+}
+
+.proposal-boq-picker-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 8px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #334155;
+    flex-wrap: wrap;
+}
+
+.proposal-boq-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.proposal-boq-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 11px;
+    border-radius: 8px;
+    border: 1px solid #CBD5E1;
+    background: #FFFFFF;
+    color: #1E293B;
+    font-family: 'Urbanist', sans-serif;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.proposal-boq-chip.active {
+    background: #EFF6FF;
+    border-color: #2563EB;
+    color: #1D4ED8;
+}
+
+.proposal-btn-sync-boq {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border-radius: 7px;
+    border: 1px solid #BFDBFE;
+    background: #EFF6FF;
+    color: #1D4ED8;
+    font-family: 'Urbanist', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.proposal-room-table-wrap {
+    overflow-x: auto;
+    border: 1px solid #E2E8F0;
+    border-radius: 10px;
+}
+
+.proposal-room-editor-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.proposal-room-editor-table thead th {
+    padding: 10px 10px;
+    background: #202D3B;
+    color: #FFFFFF;
+    font-weight: 600;
+    font-size: 12px;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.proposal-room-editor-table tbody td,
+.proposal-room-editor-table tfoot td {
+    padding: 8px 10px;
+    border-top: 1px solid #E2E8F0;
+    vertical-align: middle;
+}
+
+.proposal-room-editor-table tr.is-excluded {
+    opacity: 0.52;
+    background: #F8FAFC;
+}
+
+.proposal-table-input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 6px 8px;
+    border: 1px solid #CBD5E1;
+    border-radius: 6px;
+    font-family: 'Urbanist', sans-serif;
+    font-size: 13px;
+    color: #0F172A;
+    background: #FFFFFF;
+}
+
+.proposal-table-input.num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.proposal-room-empty-cell {
+    text-align: center;
+    padding: 20px !important;
+    color: #64748B;
+}
+
+.proposal-room-total-cell {
+    text-align: right;
+    font-weight: 700;
+    color: #0F172A;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.proposal-room-totals-row td {
+    background: #F3F4F6;
+    font-weight: 700;
+    color: #111827;
+}
+
+.proposal-room-items-subrow td {
+    background: #F8FAFC;
+    padding: 10px 14px !important;
+}
+
+.proposal-room-items-heading {
+    font-size: 11.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: #475569;
+    margin-bottom: 8px;
+}
+
+.proposal-room-items-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.proposal-room-item-chip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 6px 10px;
+    border-radius: 7px;
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    flex-wrap: wrap;
+}
+
+.proposal-bucket-select {
+    padding: 4px 8px;
+    border-radius: 6px;
+    border: 1px solid #CBD5E1;
+    font-size: 12px;
+    background: #FFFFFF;
+}
+
+/* Discount & Financial Summary */
+.proposal-financial-grid {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    gap: 16px;
+    align-items: start;
+}
+
+.proposal-financial-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.proposal-discount-mode-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.proposal-discount-mode-pills button,
+.proposal-gst-chip {
+    padding: 6px 12px;
+    border-radius: 7px;
+    border: 1px solid #CBD5E1;
+    background: #FFFFFF;
+    font-family: 'Urbanist', sans-serif;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #334155;
+    cursor: pointer;
+}
+
+.proposal-discount-mode-pills button.active,
+.proposal-gst-chip.active {
+    background: #2563EB;
+    color: #FFFFFF;
+    border-color: #2563EB;
+}
+
+.proposal-cat-discount-row {
+    display: grid;
+    grid-template-columns: 150px 120px 1fr;
+    gap: 8px;
+    align-items: center;
+    font-size: 13px;
+    font-weight: 600;
+    color: #334155;
+}
+
+.proposal-cat-discount-row select,
+.proposal-cat-discount-row input {
+    padding: 7px 9px;
+    border: 1px solid #CBD5E1;
+    border-radius: 7px;
+    font-family: 'Urbanist', sans-serif;
+    font-size: 13px;
+}
+
+.proposal-financial-summary-card {
+    padding: 16px;
+    border-radius: 10px;
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.pfs-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13.5px;
+    color: #1E293B;
+}
+
+.pfs-row.muted {
+    font-size: 12.5px;
+    color: #64748B;
+}
+
+.pfs-row.bold {
+    font-weight: 700;
+    color: #0F172A;
+}
+
+.pfs-divider {
+    height: 1px;
+    background: #CBD5E1;
+    margin: 4px 0;
+}
+
+.pfs-grand-box {
+    margin-top: 6px;
+    padding: 12px 14px;
+    border-radius: 8px;
+    background: #202D3B;
+    color: #FFFFFF;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-weight: 700;
+    font-size: 14px;
+}
+
+.pfs-grand-box .grand {
+    font-size: 17px;
+    color: #FFFFFF;
+}
+
+/* Payment Schedule & Terms */
+.proposal-pct-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.proposal-pct-badge.ok {
+    background: #DCFCE7;
+    color: #15803D;
+}
+
+.proposal-pct-badge.warn {
+    background: #FEF3C7;
+    color: #B45309;
+}
+
+.proposal-presets-row {
+    margin-top: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+}
+
+.proposal-terms-editor-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.proposal-term-editor-row {
+    display: grid;
+    grid-template-columns: 28px 1fr auto;
+    gap: 8px;
+    align-items: start;
+}
+
+.proposal-term-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 36px;
+    font-weight: 700;
+    font-size: 13px;
+    color: #475569;
+}
+
+.proposal-term-editor-row textarea,
+.proposal-add-term-input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 8px 10px;
+    border: 1px solid #CBD5E1;
+    border-radius: 8px;
+    font-family: 'Urbanist', sans-serif;
+    font-size: 13px;
+    color: #0F172A;
+    resize: vertical;
+}
+
+.proposal-term-actions {
+    display: inline-flex;
+    gap: 4px;
+}
+
+.proposal-icon-mini-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 6px;
+    border: 1px solid #E2E8F0;
+    background: #FFFFFF;
+    color: #475569;
+    cursor: pointer;
+}
+
+.proposal-icon-mini-btn:hover:not(:disabled) {
+    background: #F1F5F9;
+    color: #0F172A;
+}
+
+.proposal-icon-mini-btn.danger:hover:not(:disabled) {
+    background: #FEF2F2;
+    color: #DC2626;
+    border-color: #FECACA;
+}
+
+/* Sticky Editor Footer & Secondary Actions */
+.proposal-editor-sticky-footer {
+    margin-top: 8px;
+    padding: 12px 16px;
+    border-top: 1px solid #E2E8F0;
+    background: #FFFFFF;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+}
+
+.proposal-editor-live-totals {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-size: 13.5px;
+    color: #0F172A;
+}
+
+.proposal-editor-live-totals span {
+    font-size: 12px;
+    color: #64748B;
+}
+
+.proposal-btn-secondary-outline,
+.proposal-btn-back-edit {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    height: 44px;
+    padding: 0 16px;
+    border-radius: 8px;
+    border: 1px solid #CBD5E1;
+    background: #FFFFFF;
+    color: #1E293B;
+    font-family: 'Urbanist', sans-serif;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.proposal-btn-secondary-outline:hover:not(:disabled),
+.proposal-btn-back-edit:hover:not(:disabled) {
+    background: #F8FAFC;
+    border-color: #2563EB;
+    color: #1D4ED8;
+}
+
+.proposal-rev-pill,
+.proposal-draft-preview-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 700;
+}
+
+.proposal-rev-pill {
+    background: #EFF6FF;
+    color: #1D4ED8;
+    border: 1px solid #BFDBFE;
+}
+
+.proposal-draft-preview-badge {
+    background: #FEF3C7;
+    color: #B45309;
+    border: 1px solid #FDE68A;
+}
+
+.proposals-inline-toast {
+    margin: 0 0 10px;
+    padding: 9px 14px;
+    border-radius: 8px;
+    background: #DCFCE7;
+    border: 1px solid #BBF7D0;
+    color: #15803D;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+/* ============================================================================
+   PDF PREVIEW MODAL
+   ============================================================================ */
+
+.proposal-modal-card.proposal-pdf-preview-modal {
+    width: min(1140px, 96vw);
+    max-width: 1140px;
+    height: min(92vh, 920px);
+    max-height: 94vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding: 14px;
+}
+
+/* Keep the BOQ quotation editor's header and actions visible while each tab
+   uses the space between them for its own scrollable content. */
+.proposal-modal-card.proposal-editor-wide-modal {
+    height: min(900px, calc(100dvh - 32px));
+    max-height: calc(100dvh - 32px);
+    min-height: 0;
+    align-items: stretch;
+    gap: 10px;
+}
+
+.proposal-modal-card.proposal-editor-wide-modal > .proposal-modal-header,
+.proposal-modal-card.proposal-editor-wide-modal > .proposal-editor-tabs-bar {
+    flex: 0 0 auto;
+}
+
+.proposal-modal-card.proposal-editor-wide-modal > form.proposal-editor-scroll-area,
+.proposal-modal-card.proposal-editor-wide-modal > form.proposal-create-form {
+    flex: 1 1 auto;
+    width: 100%;
+    min-height: 0;
+    box-sizing: border-box;
+}
+
+.proposal-modal-card.proposal-editor-wide-modal > .proposal-editor-sticky-footer {
+    flex: 0 0 auto;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.proposal-editor-tabs-bar {
+    min-width: 0;
+}
+
+.proposal-editor-tabs-list {
+    min-width: 0;
+    flex: 1 1 auto;
+}
+
+.proposal-editor-tab-btn {
+    min-width: 0;
+}
+
+.proposal-create-form,
+.proposal-editor-scroll-area,
+.proposal-editor-sections-stack,
+.proposal-section-card {
+    min-width: 0;
+}
+
+.proposal-create-form {
+    overflow: hidden;
+}
+
+.proposal-editor-scroll-area {
+    overscroll-behavior: contain;
+}
+
+/* The PDF viewer must be allowed to shrink inside the preview dialog. */
+.proposal-modal-card.proposal-pdf-preview-modal {
+    height: min(900px, calc(100dvh - 32px));
+    max-height: calc(100dvh - 32px);
+    min-height: 0;
+    align-items: stretch;
+}
+
+.proposal-modal-card.proposal-pdf-preview-modal > .proposal-pdf-viewport-card {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+.proposal-modal-card.proposal-pdf-preview-modal .proposal-pdf-frame-wrap {
+    width: 100%;
+    min-width: 0;
+}
+
+.proposal-modal-card.proposal-pdf-preview-modal .proposal-pdf-iframe {
+    display: block;
+    width: 100%;
+    min-width: 0;
+}
+
+.proposal-pdf-viewport-card,
+.proposal-pdf-frame-wrap {
+    min-height: 0;
+}
+
+.proposal-pdf-iframe {
+    min-height: 0;
+}
+
+@media (max-width: 720px) {
+    .proposal-modal-card.proposal-editor-wide-modal {
+        width: 100%;
+        height: calc(100dvh - 20px);
+        max-height: calc(100dvh - 20px);
+        padding: 10px;
+        gap: 8px;
+    }
+
+    .proposal-editor-tabs-bar {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 6px;
+        padding: 8px;
+    }
+
+    .proposal-editor-tabs-list {
+        width: 100%;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        padding-bottom: 2px;
+        scrollbar-width: thin;
+    }
+
+    .proposal-editor-tab-btn {
+        flex: 0 0 auto;
+        white-space: nowrap;
+    }
+
+    .proposal-section-card {
+        padding: 14px;
+    }
+
+    .proposal-modal-card.proposal-pdf-preview-modal {
+        width: 100%;
+        height: calc(100dvh - 20px);
+        max-height: calc(100dvh - 20px);
+        padding: 10px;
+    }
+
+    .proposal-pdf-viewport-card {
+        min-height: 0;
+    }
+}
+
+/* Override the base PDF viewer minimum heights defined below. Without these,
+   the iframe can be taller than the preview viewport on shorter screens. */
+.proposal-modal-card.proposal-pdf-preview-modal .proposal-pdf-viewport-card {
+    min-height: 0;
+}
+
+.proposal-modal-card.proposal-pdf-preview-modal .proposal-pdf-frame-wrap,
+.proposal-modal-card.proposal-pdf-preview-modal .proposal-pdf-iframe {
+    min-height: 0;
+}
+
+.proposal-pdf-viewport-card {
+    flex: 1 1 auto;
+    min-height: 360px;
+    display: flex;
+    flex-direction: column;
+    background: #F1F5F9;
+    border: 1px solid #E2E8F0;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 12px;
+}
+
+.proposal-pdf-loading-state {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    color: #475569;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.proposal-pdf-frame-wrap {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.proposal-pdf-iframe {
+    flex: 1 1 auto;
+    width: 100%;
+    height: 100%;
+    min-height: 460px;
+    border: none;
+    background: #525659;
+}
+
+.proposal-pdf-helper-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 14px;
+    background: #FFFFFF;
+    border-top: 1px solid #E2E8F0;
+    font-size: 12px;
+    color: #475569;
+    flex-wrap: wrap;
+}
+
+.proposal-pdf-open-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: #2563EB;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.proposal-pdf-open-link:hover {
+    text-decoration: underline;
+}
+
+.spin {
+    animation: proposal-spin 1s linear infinite;
+}
+
+@keyframes proposal-spin {
+    from {
+        transform: rotate(0deg);
+    }
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Responsive Breakpoints */
+@media (max-width: 1024px) {
+    .proposal-financial-grid,
+    .proposal-grid-3 {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 640px) {
+    .proposals-filter-bar {
+        padding: 12px;
+    }
+
+    .proposals-filter-controls {
+        width: 100%;
+    }
+
+    .proposals-filter-select,
+    .proposals-filter-date {
+        flex: 1 1 auto;
+    }
+
+    .proposal-grid-2 {
+        grid-template-columns: 1fr;
+    }
+
+    .proposal-cat-discount-row {
+        grid-template-columns: 1fr;
+    }
+
+    .proposal-term-editor-row {
+        grid-template-columns: 22px 1fr;
+    }
+
+    .proposal-term-actions {
+        grid-column: 2;
+        justify-content: flex-end;
+    }
+
+    .proposal-editor-sticky-footer {
+        flex-direction: column;
+        align-items: stretch;
+    }
+}
+

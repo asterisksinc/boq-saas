@@ -5,6 +5,22 @@ import * as XLSX from "xlsx";
 import JSZip from "jszip";
 import nodemailer from "nodemailer";
 import { generateInvoicePdf, type InvoicePdfData } from "@/lib/invoices/invoice-pdf-generator";
+import { generateProposalPdf } from "@/lib/proposals/proposal-pdf-generator";
+import { buildCompleteQuotationData, calculateQuotationFinancials } from "@/lib/proposals/calculations";
+import type { QuotationData } from "@/lib/proposals/types";
+import {
+  buildProposalDto,
+  fetchBoqQuotationRooms,
+  fetchProjectClientDefaults,
+  generateNextQuotationNumber,
+  isMissingProposalColumnError,
+  resolveFullQuotationForProposalRow,
+  resolveWorkspaceQuotationContext,
+  saveProposalQuotationSnapshot,
+  saveWorkspaceProposalDefaults,
+  updateProposalMetaStatus,
+  type ProposalMetaSummary,
+} from "@/lib/proposals/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { EmailOtpError, issueEmailOtp, verifyEmailOtp } from "@/lib/auth/email-otp";
@@ -62,6 +78,8 @@ import {
   proposalCreateSchema,
   proposalPatchSchema,
   proposalStatusSchema,
+  proposalPreviewPdfSchema,
+  proposalDefaultsPatchSchema,
   invoiceCreateSchema,
   invoicePatchSchema,
   invoiceStatusSchema,
@@ -6195,49 +6213,184 @@ async function markNotificationsRead(request: Request, supabase: SupabaseClient,
   return fail("VALIDATION_ERROR", "Notification ID or all flag is required.", 400, id);
 }
 
-function proposalDto(row: Record<string, unknown>) {
-  return {
-    id: row.id, proposalCode: row.proposal_code, projectId: row.project_id, projectName: row.project_name,
-    clientName: row.client_name, sourceType: row.source_type, sourceId: row.source_id, sourceLabel: row.source_label,
-    proposedValue: Number(row.proposed_value), currency: row.currency, expiryDate: row.expiry_date,
-    internalNotes: row.internal_notes, scopeItems: row.scope_items ?? [], status: row.status,
-    viewCount: row.view_count, sentAt: row.sent_at, createdAt: row.created_at, updatedAt: row.updated_at,
-  };
-}
+const proposalBaseSelect =
+  "id,proposal_code,project_id,project_name,client_name,source_type,source_id,source_label,proposed_value,currency,expiry_date,internal_notes,scope_items,status,view_count,sent_at,created_at,updated_at";
 
-const proposalSelect = "id,proposal_code,project_id,project_name,client_name,source_type,source_id,source_label,proposed_value,currency,expiry_date,internal_notes,scope_items,status,view_count,sent_at,created_at,updated_at";
+const proposalExtendedSelect =
+  `${proposalBaseSelect},proposal_title,quotation_number,quotation_date,valid_till,price_version,prepared_by,revision_number,parent_proposal_id,client_contact,client_email,property_name,configuration,site_location,subtotal,discount_amount,tax_percent,tax_amount,quotation_data`;
+
+function proposalDto(row: Record<string, unknown>, meta?: ProposalMetaSummary | null, quotationData?: QuotationData | null) {
+  return buildProposalDto(row, meta, quotationData);
+}
 
 async function listProposals(request: NextRequest, supabase: SupabaseClient, id: string) {
   const scoped = await workspaceAccess(supabase, id); if ("response" in scoped) return scoped.response;
+  const wid = scoped.access.workspaceId;
   const { page, pageSize, from, to } = pagination(request.nextUrl.searchParams);
-  const status = request.nextUrl.searchParams.get("status");
-  const search = request.nextUrl.searchParams.get("search")?.trim().slice(0, 120);
-  let query = supabase.from("proposals").select(proposalSelect, { count: "exact" })
-    .eq("workspace_id", scoped.access.workspaceId).is("archived_at", null).order("updated_at", { ascending: false }).range(from, to);
-  if (status && ["draft", "sent", "approved", "revisions", "won", "lost"].includes(status)) query = query.eq("status", status);
-  if (search) {
-    const safe = search.replace(/[%_,()]/g, " ");
-    query = query.or(`proposal_code.ilike.%${safe}%,project_name.ilike.%${safe}%,client_name.ilike.%${safe}%`);
+  const statusFilter = request.nextUrl.searchParams.get("status")?.trim().toLowerCase() || "";
+  const search = request.nextUrl.searchParams.get("search")?.trim().toLowerCase().slice(0, 120) || "";
+  const clientFilter = request.nextUrl.searchParams.get("client")?.trim().toLowerCase() || "";
+  const projectIdFilter = request.nextUrl.searchParams.get("projectId")?.trim() || "";
+  const dateFrom = request.nextUrl.searchParams.get("dateFrom")?.trim() || "";
+  const dateTo = request.nextUrl.searchParams.get("dateTo")?.trim() || "";
+  const sortBy = request.nextUrl.searchParams.get("sortBy")?.trim() || "updatedAt";
+  const sortDir = request.nextUrl.searchParams.get("sortDir")?.trim().toLowerCase() === "asc" ? "asc" : "desc";
+
+  const [ctx, extendedRes] = await Promise.all([
+    resolveWorkspaceQuotationContext(supabase, wid, scoped.access.userId),
+    supabase.from("proposals").select(proposalExtendedSelect)
+      .eq("workspace_id", wid).is("archived_at", null).order("updated_at", { ascending: false }),
+  ]);
+
+  let rowsRes: any = extendedRes;
+  if (isMissingProposalColumnError(extendedRes.error)) {
+    rowsRes = await supabase.from("proposals").select(proposalBaseSelect)
+      .eq("workspace_id", wid).is("archived_at", null).order("updated_at", { ascending: false });
   }
-  const result = await query;
-  if (result.error) return fail("INTERNAL_ERROR", "Proposals could not be loaded.", 500, id);
-  const total = result.count ?? 0;
-  return ok({ items: (result.data ?? []).map((row) => proposalDto(row as Record<string, unknown>)), page, pageSize, total, hasMore: to + 1 < total }, 200, id);
+  if (rowsRes.error) return fail("INTERNAL_ERROR", "Proposals could not be loaded.", 500, id);
+
+  type ProposalRowDto = ReturnType<typeof buildProposalDto>;
+  const rawRows = (rowsRes.data ?? []) as Array<Record<string, unknown>>;
+  const allDtos: ProposalRowDto[] = rawRows.map((rec) => {
+    const meta = ctx.proposalMetaById[String(rec.id)] || null;
+    const qData = rec.quotation_data && typeof rec.quotation_data === "object" ? (rec.quotation_data as QuotationData) : null;
+    return buildProposalDto(rec, meta, qData);
+  });
+
+  // Collect facet lists from all workspace proposals before filtering
+  const clientFacets: string[] = Array.from(
+    new Set(allDtos.map((d) => String(d.clientName || "").trim()).filter(Boolean))
+  ).sort((a, b) => a.localeCompare(b));
+  const projectFacetMap = new Map<string, { id: string | null; name: string }>();
+  for (const d of allDtos) {
+    const key = d.projectId ? String(d.projectId) : `name:${d.projectName}`;
+    if (!projectFacetMap.has(key) && d.projectName) {
+      projectFacetMap.set(key, { id: d.projectId ? String(d.projectId) : null, name: String(d.projectName) });
+    }
+  }
+
+  let filtered = allDtos;
+  if (statusFilter && statusFilter !== "all") {
+    filtered = filtered.filter((d) => {
+      const s = String(d.status || "").toLowerCase();
+      if (statusFilter === "accepted") return ["accepted", "approved", "won"].includes(s);
+      if (statusFilter === "rejected") return ["rejected", "lost"].includes(s);
+      if (statusFilter === "viewed") return s === "viewed" || (s === "sent" && Number(d.viewCount || 0) > 0);
+      return s === statusFilter;
+    });
+  }
+  if (clientFilter) {
+    filtered = filtered.filter((d) => String(d.clientName || "").toLowerCase() === clientFilter);
+  }
+  if (projectIdFilter) {
+    filtered = filtered.filter((d) =>
+      String(d.projectId || "") === projectIdFilter || String(d.projectName || "") === projectIdFilter
+    );
+  }
+  if (dateFrom) {
+    filtered = filtered.filter((d) => {
+      const dt = String(d.quotationDate || d.createdAt || "").slice(0, 10);
+      return dt >= dateFrom;
+    });
+  }
+  if (dateTo) {
+    filtered = filtered.filter((d) => {
+      const dt = String(d.quotationDate || d.createdAt || "").slice(0, 10);
+      return dt && dt <= dateTo;
+    });
+  }
+  if (search) {
+    filtered = filtered.filter((d) => {
+      const hay = [
+        d.proposalCode,
+        d.quotationNumber,
+        d.proposalTitle,
+        d.projectName,
+        d.clientName,
+        d.propertyName,
+      ]
+        .filter(Boolean)
+        .join(" ")
+        .toLowerCase();
+      return hay.includes(search);
+    });
+  }
+
+  filtered.sort((a, b) => {
+    let cmp = 0;
+    switch (sortBy) {
+      case "createdAt":
+      case "quotationDate":
+        cmp = String(a.quotationDate || a.createdAt || "").localeCompare(String(b.quotationDate || b.createdAt || ""));
+        break;
+      case "validTill":
+      case "expiryDate":
+        cmp = String(a.validTill || a.expiryDate || "").localeCompare(String(b.validTill || b.expiryDate || ""));
+        break;
+      case "totalAmount":
+      case "proposedValue":
+        cmp = Number(a.proposedValue || 0) - Number(b.proposedValue || 0);
+        break;
+      case "quoteNumber":
+        cmp = String(a.quotationNumber || a.proposalCode || "").localeCompare(String(b.quotationNumber || b.proposalCode || ""));
+        break;
+      case "clientName":
+        cmp = String(a.clientName || "").localeCompare(String(b.clientName || ""));
+        break;
+      case "status":
+        cmp = String(a.status || "").localeCompare(String(b.status || ""));
+        break;
+      default:
+        cmp = String(a.updatedAt || "").localeCompare(String(b.updatedAt || ""));
+        break;
+    }
+    return sortDir === "asc" ? cmp : -cmp;
+  });
+
+  const total = filtered.length;
+  const pagedItems = filtered.slice(from, to + 1);
+  return ok(
+    {
+      items: pagedItems,
+      page,
+      pageSize,
+      total,
+      hasMore: to + 1 < total,
+      facets: {
+        clients: clientFacets,
+        projects: Array.from(projectFacetMap.values()).sort((a, b) => a.name.localeCompare(b.name)),
+      },
+    },
+    200,
+    id
+  );
 }
 
 async function proposalSummary(supabase: SupabaseClient, id: string) {
   const scoped = await workspaceAccess(supabase, id); if ("response" in scoped) return scoped.response;
-  const { data, error } = await supabase.from("proposals").select("status,proposed_value,sent_at,expiry_date")
-    .eq("workspace_id", scoped.access.workspaceId).is("archived_at", null);
-  if (error) return fail("INTERNAL_ERROR", "Proposal summary could not be loaded.", 500, id);
-  const rows = data ?? [];
-  const sent = rows.filter((row) => row.status === "sent");
-  const responded = rows.filter((row) => ["approved", "revisions", "won", "lost"].includes(row.status));
-  const expiringSoon = rows.filter((row) => row.status === "sent" && row.expiry_date && row.expiry_date >= new Date().toISOString().slice(0, 10) && row.expiry_date <= new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10));
+  const [ctx, res] = await Promise.all([
+    resolveWorkspaceQuotationContext(supabase, scoped.access.workspaceId, scoped.access.userId),
+    supabase.from("proposals").select("id,status,proposed_value,sent_at,expiry_date,view_count")
+      .eq("workspace_id", scoped.access.workspaceId).is("archived_at", null),
+  ]);
+  if (res.error) return fail("INTERNAL_ERROR", "Proposal summary could not be loaded.", 500, id);
+  const rows = (res.data ?? []).map((row) => {
+    const meta = ctx.proposalMetaById[String(row.id)];
+    const displayStatus = (meta?.displayStatus || row.status || "draft").toLowerCase();
+    return { ...row, displayStatus };
+  });
+  const sent = rows.filter((row) => ["sent", "viewed"].includes(row.displayStatus));
+  const won = rows.filter((row) => ["won", "approved", "accepted"].includes(row.displayStatus));
+  const responded = rows.filter((row) => ["approved", "accepted", "revisions", "won", "lost", "rejected"].includes(row.displayStatus));
+  const today = new Date().toISOString().slice(0, 10);
+  const nextWeek = new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10);
+  const expiringSoon = rows.filter(
+    (row) => ["sent", "viewed", "draft"].includes(row.displayStatus) && row.expiry_date && row.expiry_date >= today && row.expiry_date <= nextWeek
+  );
   return ok({
     total: rows.length,
-    totalSent: sent.length,
-    winRate: responded.length ? Math.round((rows.filter((row) => row.status === "won").length / responded.length) * 10000) / 100 : 0,
+    totalSent: sent.length + won.length,
+    winRate: responded.length ? Math.round((won.length / responded.length) * 10000) / 100 : 0,
     averageValue: rows.length ? rows.reduce((sum, row) => sum + Number(row.proposed_value), 0) / rows.length : 0,
     pendingResponse: sent.length,
     decidedCount: responded.length,
@@ -6246,75 +6399,285 @@ async function proposalSummary(supabase: SupabaseClient, id: string) {
   }, 200, id);
 }
 
+async function proposalDefaultsApi(request: Request, supabase: SupabaseClient, id: string) {
+  const scoped = await workspaceAccess(supabase, id, request.method === "PATCH", request.method === "PATCH");
+  if ("response" in scoped) return scoped.response;
+  const wid = scoped.access.workspaceId;
+
+  if (request.method === "GET") {
+    const [ctx, nextQuotationNumber] = await Promise.all([
+      resolveWorkspaceQuotationContext(supabase, wid, scoped.access.userId),
+      generateNextQuotationNumber(supabase, wid),
+    ]);
+    return ok({
+      defaults: ctx.quotationDefaults,
+      company: ctx.companyDefaults,
+      bankDetails: ctx.bankDefaults,
+      preparedBy: ctx.preparedBy,
+      signatureUrl: ctx.signatureUrl,
+      nextQuotationNumber: `${ctx.quotationDefaults.quotePrefix || "QT"}-${nextQuotationNumber.split("-").pop() || "001"}`,
+    }, 200, id);
+  }
+
+  const input = await parsed(request, proposalDefaultsPatchSchema, id);
+  if (input.response) return input.response;
+  const defaults = await saveWorkspaceProposalDefaults(wid, scoped.access.userId, input.data as Record<string, unknown>);
+  await audit(supabase, "proposals.defaults.updated", id);
+  return ok({ defaults }, 200, id);
+}
+
 async function createProposal(request: Request, supabase: SupabaseClient, id: string) {
   const scoped = await workspaceAccess(supabase, id, true); if ("response" in scoped) return scoped.response;
   const input = await parsed(request, proposalCreateSchema, id); if (input.response) return input.response;
-  let scopeItems = input.data.scopeItems ?? [];
-  if (input.data.sourceType === "duplicate" && input.data.sourceId && !input.data.scopeItems) {
-    const original = await supabase.from("proposals").select("scope_items").eq("workspace_id", scoped.access.workspaceId).eq("id", input.data.sourceId).is("archived_at", null).single();
+  const wid = scoped.access.workspaceId;
+  const d = input.data;
+
+  const ctx = await resolveWorkspaceQuotationContext(supabase, wid, scoped.access.userId);
+  const projectClientDefaults = await fetchProjectClientDefaults(supabase, wid, d.projectId);
+
+  let scopeItems = d.scopeItems ?? [];
+  let sourceSnapshot: Partial<QuotationData> | null = null;
+  let resolvedSourceLabel = d.sourceLabel ?? null;
+
+  if (d.sourceType === "duplicate" && d.sourceId) {
+    const original = await supabase.from("proposals").select("*").eq("workspace_id", wid).eq("id", d.sourceId).is("archived_at", null).single();
     if (original.error) return fail("NOT_FOUND", "Source proposal was not found.", 404, id);
-    scopeItems = original.data.scope_items ?? [];
+    if (!d.scopeItems) scopeItems = original.data.scope_items ?? [];
+    if (!d.quotationData) {
+      sourceSnapshot = await resolveFullQuotationForProposalRow(
+        supabase,
+        wid,
+        scoped.access.userId,
+        original.data as Record<string, unknown>,
+        ctx.proposalMetaById[String(original.data.id)]
+      );
+    }
   }
-  const values = {
-    workspace_id: scoped.access.workspaceId, project_id: input.data.projectId ?? null, project_name: input.data.projectName,
-    client_name: input.data.clientName, source_type: input.data.sourceType, source_id: input.data.sourceId ?? null,
-    source_label: input.data.sourceLabel ?? null, proposed_value: input.data.proposedValue, currency: scoped.access.currency,
-    expiry_date: input.data.expiryDate ?? null, internal_notes: input.data.internalNotes ?? null, scope_items: scopeItems,
-    created_by: scoped.access.userId, updated_by: scoped.access.userId,
+
+  // Hydrate BOQ rooms when sourceType === "boq" and quotationData doesn't already provide rooms
+  const boqIds = d.boqIds && d.boqIds.length > 0 ? d.boqIds : (d.sourceType === "boq" && d.sourceId ? [d.sourceId] : []);
+  let boqRooms = d.quotationData?.rooms ?? sourceSnapshot?.rooms ?? [];
+  if (boqIds.length > 0 && (!d.quotationData?.rooms || d.quotationData.rooms.length === 0)) {
+    const boqResult = await fetchBoqQuotationRooms(supabase, wid, boqIds);
+    if (boqResult.rooms.length > 0) {
+      boqRooms = boqResult.rooms;
+    }
+    if (!resolvedSourceLabel && boqResult.sourceLabel) {
+      resolvedSourceLabel = boqResult.sourceLabel;
+    }
+    if (boqResult.projectDetails) {
+      projectClientDefaults.clientName = projectClientDefaults.clientName || boqResult.projectDetails.clientName;
+      projectClientDefaults.contactNumber = projectClientDefaults.contactNumber || boqResult.projectDetails.contactNumber;
+      projectClientDefaults.email = projectClientDefaults.email || boqResult.projectDetails.email;
+      projectClientDefaults.siteLocation = projectClientDefaults.siteLocation || boqResult.projectDetails.siteLocation;
+      projectClientDefaults.configuration = projectClientDefaults.configuration || boqResult.projectDetails.configuration;
+      projectClientDefaults.propertyName = projectClientDefaults.propertyName || boqResult.projectDetails.projectName;
+    }
+  }
+
+  const autoQuoteNo = d.quotationNumber || d.quotationData?.quote?.quotationNumber || await generateNextQuotationNumber(supabase, wid, ctx.quotationDefaults.quotePrefix);
+  const validTill = d.validTill ?? d.expiryDate ?? d.quotationData?.quote?.validTill ?? null;
+  const quotationDate = d.quotationDate ?? d.quotationData?.quote?.quotationDate ?? new Date().toISOString().slice(0, 10);
+
+  const builtQuotation = buildCompleteQuotationData({
+    existing: {
+      ...(sourceSnapshot || {}),
+      ...(d.quotationData || {}),
+      rooms: boqRooms,
+      selectedBoqIds: boqIds.length > 0 ? boqIds : (d.quotationData?.selectedBoqIds ?? sourceSnapshot?.selectedBoqIds ?? []),
+      client: {
+        ...(sourceSnapshot?.client || {}),
+        ...(d.quotationData?.client || {}),
+        clientName: d.quotationData?.client?.clientName || d.clientName,
+        contactNumber: d.clientContact ?? d.quotationData?.client?.contactNumber ?? projectClientDefaults.contactNumber ?? "",
+        email: d.clientEmail ?? d.quotationData?.client?.email ?? projectClientDefaults.email ?? "",
+        propertyName: d.propertyName ?? d.quotationData?.client?.propertyName ?? projectClientDefaults.propertyName ?? d.projectName,
+        configuration: d.configuration ?? d.quotationData?.client?.configuration ?? projectClientDefaults.configuration ?? "",
+        siteLocation: d.siteLocation ?? d.quotationData?.client?.siteLocation ?? projectClientDefaults.siteLocation ?? "",
+      },
+      quote: {
+        ...(sourceSnapshot?.quote || {}),
+        ...(d.quotationData?.quote || {}),
+        quotationNumber: autoQuoteNo,
+        quotationDate,
+        validTill: validTill || "",
+        priceVersion: d.priceVersion ?? d.quotationData?.quote?.priceVersion ?? ctx.quotationDefaults.defaultPriceVersion,
+        preparedBy: d.preparedBy ?? d.quotationData?.quote?.preparedBy ?? ctx.preparedBy,
+        revisionNumber: d.revisionNumber ?? d.quotationData?.quote?.revisionNumber ?? "R0",
+        proposalTitle: d.proposalTitle ?? d.quotationData?.quote?.proposalTitle ?? `Interior Works - ${d.projectName}`,
+      },
+    },
+    proposal: {
+      proposalCode: autoQuoteNo,
+      projectName: d.projectName,
+      clientName: d.clientName,
+      proposedValue: d.proposedValue,
+      expiryDate: validTill,
+      scopeItems,
+      internalNotes: d.internalNotes ?? null,
+    },
+    companyDefaults: ctx.companyDefaults,
+    clientDefaults: projectClientDefaults,
+    bankDefaults: ctx.bankDefaults,
+    quotationDefaults: ctx.quotationDefaults,
+    preparedBy: ctx.preparedBy,
+    signatureUrl: ctx.signatureUrl,
+  });
+
+  const financials = calculateQuotationFinancials(
+    builtQuotation.rooms,
+    builtQuotation.discount,
+    builtQuotation.gstPercent,
+    builtQuotation.manualBaseValue
+  );
+  const finalProposedValue =
+    builtQuotation.rooms.length > 0 || d.quotationData
+      ? financials.grandTotal
+      : d.proposedValue;
+
+  const baseValues = {
+    workspace_id: wid,
+    project_id: d.projectId ?? null,
+    project_name: d.projectName,
+    client_name: d.clientName,
+    source_type: d.sourceType,
+    source_id: d.sourceId ?? null,
+    source_label: resolvedSourceLabel,
+    proposed_value: finalProposedValue,
+    currency: scoped.access.currency,
+    expiry_date: validTill || null,
+    internal_notes: d.internalNotes ?? null,
+    scope_items: scopeItems,
+    created_by: scoped.access.userId,
+    updated_by: scoped.access.userId,
   };
-  const { data, error } = await supabase.from("proposals").insert(values).select(proposalSelect).single();
-  if (error) return fail("VALIDATION_ERROR", "Proposal could not be created.", 400, id);
+
+  const extendedValues = {
+    ...baseValues,
+    proposal_title: builtQuotation.quote.proposalTitle || null,
+    quotation_number: builtQuotation.quote.quotationNumber || null,
+    quotation_date: builtQuotation.quote.quotationDate || null,
+    valid_till: validTill || null,
+    price_version: builtQuotation.quote.priceVersion || null,
+    prepared_by: builtQuotation.quote.preparedBy || null,
+    revision_number: builtQuotation.quote.revisionNumber || "R0",
+    parent_proposal_id: d.parentProposalId ?? null,
+    client_contact: builtQuotation.client.contactNumber || null,
+    client_email: builtQuotation.client.email || null,
+    property_name: builtQuotation.client.propertyName || null,
+    configuration: builtQuotation.client.configuration || null,
+    site_location: builtQuotation.client.siteLocation || null,
+    subtotal: financials.totalQuoteValue,
+    discount_amount: financials.totalDiscount,
+    tax_percent: financials.gstPercent,
+    tax_amount: financials.gstAmount,
+    quotation_data: builtQuotation,
+  };
+
+  let insertRes: any = await supabase.from("proposals").insert(extendedValues).select(proposalExtendedSelect).single();
+  if (isMissingProposalColumnError(insertRes.error)) {
+    insertRes = await supabase.from("proposals").insert(baseValues).select(proposalBaseSelect).single();
+  }
+  if (insertRes.error || !insertRes.data) {
+    return fail("VALIDATION_ERROR", "Proposal could not be created.", 400, id);
+  }
+
+  const row = insertRes.data as Record<string, unknown>;
+  const metaSummary: ProposalMetaSummary = {
+    proposalTitle: builtQuotation.quote.proposalTitle,
+    quotationNumber: builtQuotation.quote.quotationNumber || String(row.proposal_code),
+    quotationDate: builtQuotation.quote.quotationDate,
+    validTill: validTill || null,
+    priceVersion: builtQuotation.quote.priceVersion,
+    preparedBy: builtQuotation.quote.preparedBy,
+    revisionNumber: builtQuotation.quote.revisionNumber,
+    parentProposalId: d.parentProposalId ?? null,
+    clientContact: builtQuotation.client.contactNumber,
+    clientEmail: builtQuotation.client.email,
+    propertyName: builtQuotation.client.propertyName,
+    configuration: builtQuotation.client.configuration,
+    siteLocation: builtQuotation.client.siteLocation,
+    subtotal: financials.totalQuoteValue,
+    discountAmount: financials.totalDiscount,
+    taxPercent: financials.gstPercent,
+    taxAmount: financials.gstAmount,
+    grandTotal: finalProposedValue,
+    boqIds: builtQuotation.selectedBoqIds,
+  };
+
+  await saveProposalQuotationSnapshot(wid, String(row.id), scoped.access.userId, builtQuotation, metaSummary);
   await audit(supabase, "proposal.created", id);
-  return ok(proposalDto(data as Record<string, unknown>), 201, id);
+  return ok(buildProposalDto(row, metaSummary, builtQuotation), 201, id);
 }
 
 async function getProposal(supabase: SupabaseClient, id: string, proposalId: string) {
   const scoped = await workspaceAccess(supabase, id); if ("response" in scoped) return scoped.response;
-  const { data, error } = await supabase.from("proposals").select(proposalSelect).eq("workspace_id", scoped.access.workspaceId).eq("id", proposalId).is("archived_at", null).single();
-  return error ? fail("NOT_FOUND", "Proposal was not found.", 404, id) : ok(proposalDto(data as Record<string, unknown>), 200, id);
+  const wid = scoped.access.workspaceId;
+  let res: any = await supabase.from("proposals").select(proposalExtendedSelect).eq("workspace_id", wid).eq("id", proposalId).is("archived_at", null).single();
+  if (isMissingProposalColumnError(res.error)) {
+    res = await supabase.from("proposals").select(proposalBaseSelect).eq("workspace_id", wid).eq("id", proposalId).is("archived_at", null).single();
+  }
+  if (res.error || !res.data) return fail("NOT_FOUND", "Proposal was not found.", 404, id);
+
+  const row = res.data as Record<string, unknown>;
+  const ctx = await resolveWorkspaceQuotationContext(supabase, wid, scoped.access.userId);
+  const meta = ctx.proposalMetaById[proposalId] || null;
+  const quotationData = await resolveFullQuotationForProposalRow(supabase, wid, scoped.access.userId, row, meta);
+  return ok(buildProposalDto(row, meta, quotationData), 200, id);
 }
 
 function pdfEscape(value: unknown) {
   return String(value ?? "").normalize("NFKD").replace(/[^\x20-\x7e]/g, "").replace(/([\\()])/g, "\\$1");
 }
 
-function basicProposalPdf(proposal: ReturnType<typeof proposalDto>) {
-  const lines = [
-    `${proposal.proposalCode} - Proposal`,
-    `Project: ${proposal.projectName}`,
-    `Prepared for: ${proposal.clientName}`,
-    `Status: ${proposal.status}`,
-    `Proposed value: ${proposal.currency} ${Number(proposal.proposedValue).toFixed(2)}`,
-    `Expiry: ${proposal.expiryDate ?? "Not set"}`,
-    "",
-    "Scope includes",
-    ...((proposal.scopeItems as unknown[]) ?? []).slice(0, 20).map((item) => `- ${item}`),
-    "",
-    `Grand total: ${proposal.currency} ${Number(proposal.proposedValue).toFixed(2)}`,
-  ];
-  const commands = lines.map((line, index) => `BT /F1 ${index === 0 ? 18 : 11} Tf 50 ${770 - index * 24} Td (${pdfEscape(line).slice(0, 105)}) Tj ET`).join("\n");
-  const objects = [
-    "<< /Type /Catalog /Pages 2 0 R >>",
-    "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
-    "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>",
-    "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
-    `<< /Length ${Buffer.byteLength(commands, "ascii")} >>\nstream\n${commands}\nendstream`,
-  ];
-  let output = "%PDF-1.4\n";
-  const offsets = [0];
-  objects.forEach((object, index) => { offsets.push(Buffer.byteLength(output, "ascii")); output += `${index + 1} 0 obj\n${object}\nendobj\n`; });
-  const xref = Buffer.byteLength(output, "ascii");
-  output += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n${offsets.slice(1).map((offset) => `${String(offset).padStart(10, "0")} 00000 n `).join("\n")}\n`;
-  output += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`;
-  return new Uint8Array(Buffer.from(output, "ascii"));
-}
-
 async function proposalPdf(supabase: SupabaseClient, id: string, proposalId: string) {
   const scoped = await workspaceAccess(supabase, id); if ("response" in scoped) return scoped.response;
-  const { data, error } = await supabase.from("proposals").select(proposalSelect).eq("workspace_id", scoped.access.workspaceId).eq("id", proposalId).is("archived_at", null).single();
-  if (error) return fail("NOT_FOUND", "Proposal was not found.", 404, id);
-  const proposal = proposalDto(data as Record<string, unknown>);
-  return new Response(basicProposalPdf(proposal), { status: 200, headers: { "Content-Type": "application/pdf", "Content-Disposition": `attachment; filename=\"${pdfEscape(proposal.proposalCode)}.pdf\"`, "Cache-Control": "private, no-store", "X-Request-Id": id } });
+  const wid = scoped.access.workspaceId;
+  let res: any = await supabase.from("proposals").select(proposalExtendedSelect).eq("workspace_id", wid).eq("id", proposalId).is("archived_at", null).single();
+  if (isMissingProposalColumnError(res.error)) {
+    res = await supabase.from("proposals").select(proposalBaseSelect).eq("workspace_id", wid).eq("id", proposalId).is("archived_at", null).single();
+  }
+  if (res.error || !res.data) return fail("NOT_FOUND", "Proposal was not found.", 404, id);
+
+  const row = res.data as Record<string, unknown>;
+  const ctx = await resolveWorkspaceQuotationContext(supabase, wid, scoped.access.userId);
+  const meta = ctx.proposalMetaById[proposalId] || null;
+  const quotationData = await resolveFullQuotationForProposalRow(supabase, wid, scoped.access.userId, row, meta);
+  const pdfBytes = await generateProposalPdf(quotationData);
+  const filename = pdfEscape(quotationData.quote.quotationNumber || row.proposal_code || "quotation");
+  return new Response(Buffer.from(pdfBytes), {
+    status: 200,
+    headers: {
+      "Content-Type": "application/pdf",
+      "Content-Disposition": `attachment; filename="${filename}.pdf"`,
+      "Cache-Control": "private, no-store",
+      "X-Request-Id": id,
+    },
+  });
+}
+
+async function proposalPreviewPdf(request: Request, supabase: SupabaseClient, id: string) {
+  const scoped = await workspaceAccess(supabase, id); if ("response" in scoped) return scoped.response;
+  const input = await parsed(request, proposalPreviewPdfSchema, id); if (input.response) return input.response;
+  const ctx = await resolveWorkspaceQuotationContext(supabase, scoped.access.workspaceId, scoped.access.userId);
+  const complete = buildCompleteQuotationData({
+    existing: input.data.quotationData as Partial<QuotationData>,
+    companyDefaults: ctx.companyDefaults,
+    bankDefaults: ctx.bankDefaults,
+    quotationDefaults: ctx.quotationDefaults,
+    preparedBy: ctx.preparedBy,
+    signatureUrl: ctx.signatureUrl,
+  });
+  const pdfBytes = await generateProposalPdf(complete);
+  return new Response(Buffer.from(pdfBytes), {
+    status: 200,
+    headers: {
+      "Content-Type": "application/pdf",
+      "Content-Disposition": 'inline; filename="quotation-preview.pdf"',
+      "Cache-Control": "private, no-store",
+      "X-Request-Id": id,
+    },
+  });
 }
 
 async function recordProposalView(supabase: SupabaseClient, id: string, proposalId: string) {
@@ -6327,26 +6690,281 @@ async function updateProposal(request: Request, supabase: SupabaseClient, id: st
   const scoped = await workspaceAccess(supabase, id, true); if ("response" in scoped) return scoped.response;
   const input = await parsed(request, proposalPatchSchema, id); if (input.response) return input.response;
   const patch = input.data;
-  const values = {
-    ...(patch.projectId !== undefined ? { project_id: patch.projectId } : {}), ...(patch.projectName !== undefined ? { project_name: patch.projectName } : {}),
-    ...(patch.clientName !== undefined ? { client_name: patch.clientName } : {}), ...(patch.proposedValue !== undefined ? { proposed_value: patch.proposedValue } : {}),
-    ...(patch.expiryDate !== undefined ? { expiry_date: patch.expiryDate } : {}), ...(patch.internalNotes !== undefined ? { internal_notes: patch.internalNotes } : {}),
-    ...(patch.scopeItems !== undefined ? { scope_items: patch.scopeItems } : {}), updated_by: scoped.access.userId,
+  const wid = scoped.access.workspaceId;
+
+  let existingRes: any = await supabase.from("proposals").select(proposalExtendedSelect).eq("workspace_id", wid).eq("id", proposalId).is("archived_at", null).single();
+  if (isMissingProposalColumnError(existingRes.error)) {
+    existingRes = await supabase.from("proposals").select(proposalBaseSelect).eq("workspace_id", wid).eq("id", proposalId).is("archived_at", null).single();
+  }
+  if (existingRes.error || !existingRes.data) {
+    return fail("NOT_FOUND", "Proposal was not found.", 404, id);
+  }
+
+  const existingRow = existingRes.data as Record<string, unknown>;
+  const ctx = await resolveWorkspaceQuotationContext(supabase, wid, scoped.access.userId);
+  const existingMeta = ctx.proposalMetaById[proposalId] || null;
+  const currentQuotation = await resolveFullQuotationForProposalRow(supabase, wid, scoped.access.userId, existingRow, existingMeta);
+
+  const mergedQuotation = buildCompleteQuotationData({
+    existing: {
+      ...currentQuotation,
+      ...(patch.quotationData || {}),
+      client: {
+        ...currentQuotation.client,
+        ...(patch.quotationData?.client || {}),
+        ...(patch.clientName !== undefined ? { clientName: patch.clientName } : {}),
+        ...(patch.clientContact !== undefined ? { contactNumber: patch.clientContact || "" } : {}),
+        ...(patch.clientEmail !== undefined ? { email: patch.clientEmail || "" } : {}),
+        ...(patch.propertyName !== undefined ? { propertyName: patch.propertyName || "" } : {}),
+        ...(patch.configuration !== undefined ? { configuration: patch.configuration || "" } : {}),
+        ...(patch.siteLocation !== undefined ? { siteLocation: patch.siteLocation || "" } : {}),
+      },
+      quote: {
+        ...currentQuotation.quote,
+        ...(patch.quotationData?.quote || {}),
+        ...(patch.quotationNumber !== undefined ? { quotationNumber: patch.quotationNumber || "" } : {}),
+        ...(patch.quotationDate !== undefined ? { quotationDate: patch.quotationDate || "" } : {}),
+        ...(patch.validTill !== undefined ? { validTill: patch.validTill || "" } : (patch.expiryDate !== undefined ? { validTill: patch.expiryDate || "" } : {})),
+        ...(patch.priceVersion !== undefined ? { priceVersion: patch.priceVersion || "" } : {}),
+        ...(patch.preparedBy !== undefined ? { preparedBy: patch.preparedBy || "" } : {}),
+        ...(patch.revisionNumber !== undefined ? { revisionNumber: patch.revisionNumber || "R0" } : {}),
+        ...(patch.proposalTitle !== undefined ? { proposalTitle: patch.proposalTitle || "" } : {}),
+      },
+      ...(patch.quotationData?.rooms ? { rooms: patch.quotationData.rooms } : {}),
+      ...(patch.boqIds ? { selectedBoqIds: patch.boqIds } : {}),
+    },
+    proposal: {
+      proposalCode: String(existingRow.proposal_code || ""),
+      projectName: patch.projectName ?? String(existingRow.project_name || ""),
+      clientName: patch.clientName ?? String(existingRow.client_name || ""),
+      proposedValue: patch.proposedValue ?? Number(existingRow.proposed_value || 0),
+      expiryDate: patch.validTill !== undefined ? patch.validTill : (patch.expiryDate !== undefined ? patch.expiryDate : (existingRow.expiry_date as string | null)),
+    },
+    companyDefaults: ctx.companyDefaults,
+    bankDefaults: ctx.bankDefaults,
+    quotationDefaults: ctx.quotationDefaults,
+    preparedBy: ctx.preparedBy,
+    signatureUrl: ctx.signatureUrl,
+  });
+
+  // If user directly patched proposedValue without changing rooms/quotationData, sync manualBaseValue
+  if (patch.proposedValue !== undefined && !patch.quotationData && mergedQuotation.rooms.length === 0) {
+    mergedQuotation.manualBaseValue = Math.round(patch.proposedValue / (1 + (mergedQuotation.gstPercent || 0) / 100));
+  }
+
+  const financials = calculateQuotationFinancials(
+    mergedQuotation.rooms,
+    mergedQuotation.discount,
+    mergedQuotation.gstPercent,
+    mergedQuotation.manualBaseValue
+  );
+  const resolvedValue =
+    patch.quotationData || mergedQuotation.rooms.length > 0
+      ? financials.grandTotal
+      : (patch.proposedValue ?? Number(existingRow.proposed_value || 0));
+
+  const validTill = mergedQuotation.quote.validTill || (patch.expiryDate !== undefined ? patch.expiryDate : (existingRow.expiry_date as string | null));
+
+  const baseValues = {
+    ...(patch.projectId !== undefined ? { project_id: patch.projectId } : {}),
+    ...(patch.projectName !== undefined ? { project_name: patch.projectName } : {}),
+    ...(patch.clientName !== undefined ? { client_name: patch.clientName } : (mergedQuotation.client.clientName ? { client_name: mergedQuotation.client.clientName } : {})),
+    proposed_value: resolvedValue,
+    ...(validTill !== undefined ? { expiry_date: validTill || null } : {}),
+    ...(patch.internalNotes !== undefined ? { internal_notes: patch.internalNotes } : {}),
+    ...(patch.scopeItems !== undefined ? { scope_items: patch.scopeItems } : {}),
+    updated_by: scoped.access.userId,
   };
-  const { data, error } = await supabase.from("proposals").update(values).eq("workspace_id", scoped.access.workspaceId).eq("id", proposalId).is("archived_at", null).select(proposalSelect).single();
-  if (error) return fail("NOT_FOUND", "Proposal was not found or could not be updated.", 404, id);
+
+  const extendedValues = {
+    ...baseValues,
+    proposal_title: mergedQuotation.quote.proposalTitle || null,
+    quotation_number: mergedQuotation.quote.quotationNumber || null,
+    quotation_date: mergedQuotation.quote.quotationDate || null,
+    valid_till: validTill || null,
+    price_version: mergedQuotation.quote.priceVersion || null,
+    prepared_by: mergedQuotation.quote.preparedBy || null,
+    revision_number: mergedQuotation.quote.revisionNumber || "R0",
+    client_contact: mergedQuotation.client.contactNumber || null,
+    client_email: mergedQuotation.client.email || null,
+    property_name: mergedQuotation.client.propertyName || null,
+    configuration: mergedQuotation.client.configuration || null,
+    site_location: mergedQuotation.client.siteLocation || null,
+    subtotal: financials.totalQuoteValue,
+    discount_amount: financials.totalDiscount,
+    tax_percent: financials.gstPercent,
+    tax_amount: financials.gstAmount,
+    quotation_data: mergedQuotation,
+  };
+
+  let updateRes: any = await supabase.from("proposals").update(extendedValues).eq("workspace_id", wid).eq("id", proposalId).is("archived_at", null).select(proposalExtendedSelect).single();
+  if (isMissingProposalColumnError(updateRes.error)) {
+    updateRes = await supabase.from("proposals").update(baseValues).eq("workspace_id", wid).eq("id", proposalId).is("archived_at", null).select(proposalBaseSelect).single();
+  }
+  if (updateRes.error || !updateRes.data) return fail("NOT_FOUND", "Proposal was not found or could not be updated.", 404, id);
+
+  const metaSummary: ProposalMetaSummary = {
+    ...(existingMeta || {}),
+    proposalTitle: mergedQuotation.quote.proposalTitle,
+    quotationNumber: mergedQuotation.quote.quotationNumber || String(updateRes.data.proposal_code),
+    quotationDate: mergedQuotation.quote.quotationDate,
+    validTill: validTill || null,
+    priceVersion: mergedQuotation.quote.priceVersion,
+    preparedBy: mergedQuotation.quote.preparedBy,
+    revisionNumber: mergedQuotation.quote.revisionNumber,
+    clientContact: mergedQuotation.client.contactNumber,
+    clientEmail: mergedQuotation.client.email,
+    propertyName: mergedQuotation.client.propertyName,
+    configuration: mergedQuotation.client.configuration,
+    siteLocation: mergedQuotation.client.siteLocation,
+    subtotal: financials.totalQuoteValue,
+    discountAmount: financials.totalDiscount,
+    taxPercent: financials.gstPercent,
+    taxAmount: financials.gstAmount,
+    grandTotal: resolvedValue,
+    boqIds: mergedQuotation.selectedBoqIds,
+  };
+
+  await saveProposalQuotationSnapshot(wid, proposalId, scoped.access.userId, mergedQuotation, metaSummary);
   await audit(supabase, "proposal.updated", id);
-  return ok(proposalDto(data as Record<string, unknown>), 200, id);
+  return ok(buildProposalDto(updateRes.data as Record<string, unknown>, metaSummary, mergedQuotation), 200, id);
+}
+
+async function createProposalRevision(supabase: SupabaseClient, id: string, proposalId: string) {
+  const scoped = await workspaceAccess(supabase, id, true); if ("response" in scoped) return scoped.response;
+  const wid = scoped.access.workspaceId;
+
+  let origRes: any = await supabase.from("proposals").select(proposalExtendedSelect).eq("workspace_id", wid).eq("id", proposalId).is("archived_at", null).single();
+  if (isMissingProposalColumnError(origRes.error)) {
+    origRes = await supabase.from("proposals").select(proposalBaseSelect).eq("workspace_id", wid).eq("id", proposalId).is("archived_at", null).single();
+  }
+  if (origRes.error || !origRes.data) return fail("NOT_FOUND", "Proposal was not found.", 404, id);
+
+  const orig = origRes.data as Record<string, unknown>;
+  const ctx = await resolveWorkspaceQuotationContext(supabase, wid, scoped.access.userId);
+  const origMeta = ctx.proposalMetaById[proposalId] || null;
+  const origQuotation = await resolveFullQuotationForProposalRow(supabase, wid, scoped.access.userId, orig, origMeta);
+
+  const curRev = String(orig.revision_number || origMeta?.revisionNumber || origQuotation.quote.revisionNumber || "R0");
+  const revMatch = curRev.match(/(\d+)/);
+  const nextRev = `R${revMatch ? Number(revMatch[1]) + 1 : 1}`;
+
+  const revisedQuotation: QuotationData = {
+    ...origQuotation,
+    quote: {
+      ...origQuotation.quote,
+      quotationDate: new Date().toISOString().slice(0, 10),
+      revisionNumber: nextRev,
+      preparedBy: ctx.preparedBy || origQuotation.quote.preparedBy,
+    },
+  };
+
+  const financials = calculateQuotationFinancials(
+    revisedQuotation.rooms,
+    revisedQuotation.discount,
+    revisedQuotation.gstPercent,
+    revisedQuotation.manualBaseValue
+  );
+
+  const baseValues = {
+    workspace_id: wid,
+    project_id: orig.project_id ?? null,
+    project_name: orig.project_name,
+    client_name: orig.client_name,
+    source_type: "duplicate",
+    source_id: proposalId,
+    source_label: `${revisedQuotation.quote.quotationNumber || orig.proposal_code} (${nextRev})`,
+    proposed_value: Number(orig.proposed_value || financials.grandTotal),
+    currency: orig.currency || scoped.access.currency,
+    expiry_date: orig.expiry_date ?? null,
+    internal_notes: orig.internal_notes ?? null,
+    scope_items: orig.scope_items ?? [],
+    created_by: scoped.access.userId,
+    updated_by: scoped.access.userId,
+  };
+
+  const extendedValues = {
+    ...baseValues,
+    proposal_title: revisedQuotation.quote.proposalTitle || null,
+    quotation_number: revisedQuotation.quote.quotationNumber || null,
+    quotation_date: revisedQuotation.quote.quotationDate || null,
+    valid_till: revisedQuotation.quote.validTill || null,
+    price_version: revisedQuotation.quote.priceVersion || null,
+    prepared_by: revisedQuotation.quote.preparedBy || null,
+    revision_number: nextRev,
+    parent_proposal_id: proposalId,
+    client_contact: revisedQuotation.client.contactNumber || null,
+    client_email: revisedQuotation.client.email || null,
+    property_name: revisedQuotation.client.propertyName || null,
+    configuration: revisedQuotation.client.configuration || null,
+    site_location: revisedQuotation.client.siteLocation || null,
+    subtotal: financials.totalQuoteValue,
+    discount_amount: financials.totalDiscount,
+    tax_percent: financials.gstPercent,
+    tax_amount: financials.gstAmount,
+    quotation_data: revisedQuotation,
+  };
+
+  let ins: any = await supabase.from("proposals").insert(extendedValues).select(proposalExtendedSelect).single();
+  if (isMissingProposalColumnError(ins.error)) {
+    ins = await supabase.from("proposals").insert(baseValues).select(proposalBaseSelect).single();
+  }
+  if (ins.error || !ins.data) return fail("VALIDATION_ERROR", "Proposal revision could not be created.", 400, id);
+
+  const row = ins.data as Record<string, unknown>;
+  const metaSummary: ProposalMetaSummary = {
+    ...(origMeta || {}),
+    quotationNumber: revisedQuotation.quote.quotationNumber || String(row.proposal_code),
+    quotationDate: revisedQuotation.quote.quotationDate,
+    revisionNumber: nextRev,
+    parentProposalId: proposalId,
+    displayStatus: "draft",
+  };
+  await saveProposalQuotationSnapshot(wid, String(row.id), scoped.access.userId, revisedQuotation, metaSummary);
+  await audit(supabase, "proposal.revision.created", id);
+  return ok(buildProposalDto(row, metaSummary, revisedQuotation), 201, id);
 }
 
 async function changeProposalStatus(request: Request, supabase: SupabaseClient, id: string, proposalId: string) {
   const scoped = await workspaceAccess(supabase, id, true); if ("response" in scoped) return scoped.response;
   const input = await parsed(request, proposalStatusSchema, id); if (input.response) return input.response;
-  const values = { status: input.data.status, updated_by: scoped.access.userId, ...(input.data.status === "sent" ? { sent_at: new Date().toISOString() } : {}) };
-  const { data, error } = await supabase.from("proposals").update(values).eq("workspace_id", scoped.access.workspaceId).eq("id", proposalId).is("archived_at", null).select(proposalSelect).single();
-  if (error) return fail("NOT_FOUND", "Proposal was not found.", 404, id);
-  await audit(supabase, `proposal.${input.data.status}`, id);
-  return ok(proposalDto(data as Record<string, unknown>), 200, id);
+  const wid = scoped.access.workspaceId;
+  const requestedStatus = input.data.status;
+
+  const dbFallbackStatus =
+    requestedStatus === "accepted"
+      ? "approved"
+      : requestedStatus === "rejected"
+      ? "lost"
+      : requestedStatus === "viewed" || requestedStatus === "expired"
+      ? "sent"
+      : requestedStatus;
+
+  const extraFields = requestedStatus === "sent" ? { sent_at: new Date().toISOString() } : {};
+  let res = await supabase
+    .from("proposals")
+    .update({ status: requestedStatus, updated_by: scoped.access.userId, ...extraFields })
+    .eq("workspace_id", wid)
+    .eq("id", proposalId)
+    .is("archived_at", null)
+    .select(proposalBaseSelect)
+    .single();
+
+  if (res.error && (res.error.code === "23514" || isMissingProposalColumnError(res.error))) {
+    res = await supabase
+      .from("proposals")
+      .update({ status: dbFallbackStatus, updated_by: scoped.access.userId, ...extraFields })
+      .eq("workspace_id", wid)
+      .eq("id", proposalId)
+      .is("archived_at", null)
+      .select(proposalBaseSelect)
+      .single();
+  }
+
+  if (res.error || !res.data) return fail("NOT_FOUND", "Proposal was not found.", 404, id);
+  await updateProposalMetaStatus(wid, proposalId, scoped.access.userId, requestedStatus);
+  await audit(supabase, `proposal.${requestedStatus}`, id);
+  return ok(buildProposalDto(res.data as Record<string, unknown>, { displayStatus: requestedStatus }), 200, id);
 }
 
 async function archiveProposal(supabase: SupabaseClient, id: string, proposalId: string) {
@@ -7509,7 +8127,7 @@ async function getBoq(supabase: SupabaseClient, id: string, boqId: string) {
   const subtotal = uniqueItemRows.reduce((sum, row) => sum + num((row as any).amount), 0);
 
   const [projectRes, profileRes] = await Promise.all([
-    boq.data.project_id ? supabase.from("projects").select("name").eq("id", boq.data.project_id).maybeSingle() : Promise.resolve({ data: null }),
+    boq.data.project_id ? supabase.from("projects").select("id,name,client_name,client_contact,client_email,location,project_type").eq("id", boq.data.project_id).maybeSingle() : Promise.resolve({ data: null }),
     boq.data.assigned_to ? supabase.from("user_profiles").select("display_name").eq("user_id", boq.data.assigned_to).maybeSingle() : Promise.resolve({ data: null }),
   ]);
 
@@ -7532,6 +8150,17 @@ async function getBoq(supabase: SupabaseClient, id: string, boqId: string) {
       projectRes.data?.name ?? null,
       profileRes.data?.display_name ?? null
     ),
+    projectDetails: projectRes.data
+      ? {
+          id: (projectRes.data as any).id,
+          name: (projectRes.data as any).name,
+          clientName: (projectRes.data as any).client_name || "",
+          clientContact: (projectRes.data as any).client_contact || "",
+          clientEmail: (projectRes.data as any).client_email || "",
+          location: (projectRes.data as any).location || "",
+          projectType: (projectRes.data as any).project_type || "",
+        }
+      : null,
     rooms: uniqueRooms.map((room: any) => ({
       ...room,
       categories: uniqueCatRows.filter((cat: any) => cat.room_id === room.id).map((category: any) => {
@@ -17561,6 +18190,8 @@ async function dispatch(request: NextRequest, path: string[]) {
   }
   if (request.method === "GET" && route === "proposals") return listProposals(request, supabase, id);
   if (request.method === "GET" && route === "proposals/summary") return proposalSummary(supabase, id);
+  if (["GET", "PATCH"].includes(request.method) && route === "proposals/defaults") return proposalDefaultsApi(request, supabase, id);
+  if (request.method === "POST" && route === "proposals/preview-pdf") return proposalPreviewPdf(request, supabase, id);
   if (request.method === "POST" && route === "proposals") return createProposal(request, supabase, id);
   const proposalMatch = route.match(/^proposals\/([0-9a-f-]{36})$/i);
   if (proposalMatch && request.method === "GET") return getProposal(supabase, id, proposalMatch[1]);
@@ -17568,6 +18199,8 @@ async function dispatch(request: NextRequest, path: string[]) {
   if (proposalMatch && request.method === "DELETE") return archiveProposal(supabase, id, proposalMatch[1]);
   const proposalStatusMatch = route.match(/^proposals\/([0-9a-f-]{36})\/status$/i);
   if (proposalStatusMatch && request.method === "POST") return changeProposalStatus(request, supabase, id, proposalStatusMatch[1]);
+  const proposalRevisionMatch = route.match(/^proposals\/([0-9a-f-]{36})\/revision$/i);
+  if (proposalRevisionMatch && request.method === "POST") return createProposalRevision(supabase, id, proposalRevisionMatch[1]);
   const proposalPdfMatch = route.match(/^proposals\/([0-9a-f-]{36})\/pdf$/i);
   if (proposalPdfMatch && request.method === "GET") return proposalPdf(supabase, id, proposalPdfMatch[1]);
   const proposalViewMatch = route.match(/^proposals\/([0-9a-f-]{36})\/view$/i);

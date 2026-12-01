@@ -17458,8 +17458,8 @@ input[type="number"]::-webkit-outer-spin-button {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-top: 24px;
-    margin-bottom: 20px;
+    /* margin-top: 24px;
+    margin-bottom: 20px; */
 }
 
 .proposals-title-group h2 {

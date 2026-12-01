@@ -720,6 +720,106 @@ const optionalNullableUuid = uuid.nullable().optional();
 
 const isoDate = z.string().date();
 
+const quotationCategoryDiscountSchema = z.object({
+  type: z.enum(["percentage", "fixed"]),
+  value: z.coerce.number().finite().min(0).max(9999999999999999),
+});
+
+export const quotationDataSchema = z.object({
+  company: z.object({
+    logoUrl: z.string().max(2048).nullable().optional().default(null),
+    companyName: z.string().trim().max(200).optional().default(""),
+    tagline: z.string().trim().max(300).optional().default(""),
+    address: z.string().trim().max(500).optional().default(""),
+    phone: z.string().trim().max(60).optional().default(""),
+    email: z.string().trim().max(200).optional().default(""),
+    website: z.string().trim().max(300).optional().default(""),
+    gstin: z.string().trim().max(60).optional().default(""),
+  }).optional(),
+  client: z.object({
+    clientName: z.string().trim().max(200).optional().default(""),
+    contactNumber: z.string().trim().max(60).optional().default(""),
+    email: z.string().trim().max(200).optional().default(""),
+    propertyName: z.string().trim().max(200).optional().default(""),
+    configuration: z.string().trim().max(120).optional().default(""),
+    siteLocation: z.string().trim().max(300).optional().default(""),
+  }).optional(),
+  quote: z.object({
+    quotationNumber: z.string().trim().max(100).optional().default(""),
+    quotationDate: z.string().trim().max(40).optional().default(""),
+    validTill: z.string().trim().max(40).optional().default(""),
+    priceVersion: z.string().trim().max(100).optional().default(""),
+    preparedBy: z.string().trim().max(160).optional().default(""),
+    revisionNumber: z.string().trim().max(30).optional().default("R0"),
+    proposalTitle: z.string().trim().max(240).optional().default(""),
+  }).optional(),
+  introGreeting: z.string().trim().max(300).optional(),
+  introBody: z.string().trim().max(3000).optional(),
+  rooms: z.array(z.object({
+    id: z.string().max(100),
+    roomName: z.string().trim().max(200),
+    woodwork: z.coerce.number().finite().min(0).max(9999999999999999),
+    accessories: z.coerce.number().finite().min(0).max(9999999999999999),
+    services: z.coerce.number().finite().min(0).max(9999999999999999),
+    included: z.boolean().default(true),
+    sourceBoqId: z.string().max(100).nullable().optional(),
+    sourceBoqNumber: z.string().max(100).nullable().optional(),
+    sourceRoomId: z.string().max(100).nullable().optional(),
+    items: z.array(z.object({
+      id: z.string().max(100).optional(),
+      name: z.string().max(300),
+      category: z.string().max(150),
+      mappedBucket: z.enum(["woodwork", "accessories", "services"]),
+      unit: z.string().max(40).nullable().optional(),
+      quantity: z.coerce.number().finite().min(0).optional(),
+      rate: z.coerce.number().finite().min(0).optional(),
+      amount: z.coerce.number().finite().min(0),
+      included: z.boolean().default(true),
+    })).max(500).optional(),
+  })).max(200).optional(),
+  selectedBoqIds: z.array(z.string().max(100)).max(50).optional(),
+  discount: z.object({
+    mode: z.enum(["single", "category"]).default("single"),
+    scope: z.enum(["overall", "woodwork", "accessories", "services"]).default("overall"),
+    type: z.enum(["percentage", "fixed"]).default("percentage"),
+    value: z.coerce.number().finite().min(0).max(9999999999999999).default(0),
+    label: z.string().trim().max(200).optional(),
+    categoryDiscounts: z.object({
+      woodwork: quotationCategoryDiscountSchema.optional(),
+      accessories: quotationCategoryDiscountSchema.optional(),
+      services: quotationCategoryDiscountSchema.optional(),
+      overall: quotationCategoryDiscountSchema.optional(),
+    }).optional(),
+  }).optional(),
+  gstPercent: z.coerce.number().finite().min(0).max(100).optional(),
+  gstNote: z.string().trim().max(500).optional(),
+  paymentSchedule: z.array(z.object({
+    id: z.string().max(100),
+    stage: z.string().trim().max(200),
+    duePercent: z.coerce.number().finite().min(0).max(100),
+    amount: z.coerce.number().finite().min(0).max(9999999999999999).optional().default(0),
+  })).max(50).optional(),
+  bankDetails: z.object({
+    accountName: z.string().trim().max(200).optional().default(""),
+    bankName: z.string().trim().max(200).optional().default(""),
+    branch: z.string().trim().max(200).optional().default(""),
+    accountNumber: z.string().trim().max(80).optional().default(""),
+    ifsc: z.string().trim().max(40).optional().default(""),
+    upiId: z.string().trim().max(160).optional().default(""),
+  }).optional(),
+  scopeNotes: z.string().trim().max(5000).optional(),
+  termsAndConditions: z.array(z.string().trim().max(1000)).max(100).optional(),
+  signature: z.object({
+    companySignatoryLabel: z.string().trim().max(120).optional().default("Authorised Signatory"),
+    companySignatoryName: z.string().trim().max(160).optional().default(""),
+    companySignatureUrl: z.string().max(2048).nullable().optional().default(null),
+    clientAcceptedLabel: z.string().trim().max(120).optional().default("Accepted by (Client)"),
+    clientSignatoryCaption: z.string().trim().max(120).optional().default("Signature, Name & Date"),
+  }).optional(),
+  footerNote: z.string().trim().max(300).optional(),
+  manualBaseValue: z.coerce.number().finite().min(0).nullable().optional(),
+});
+
 export const proposalCreateSchema = z
   .object({
     projectId: optionalNullableUuid,
@@ -759,6 +859,26 @@ export const proposalCreateSchema = z
       .array(z.string().trim().min(1).max(500))
       .max(100)
       .optional(),
+
+    proposalTitle: z.string().trim().max(240).nullable().optional(),
+    quotationNumber: z.string().trim().max(100).nullable().optional(),
+    quotationDate: isoDate.nullable().optional(),
+    validTill: isoDate.nullable().optional(),
+    priceVersion: z.string().trim().max(100).nullable().optional(),
+    preparedBy: z.string().trim().max(160).nullable().optional(),
+    revisionNumber: z.string().trim().max(30).nullable().optional(),
+    parentProposalId: optionalNullableUuid,
+    clientContact: z.string().trim().max(60).nullable().optional(),
+    clientEmail: z.string().trim().max(200).nullable().optional(),
+    propertyName: z.string().trim().max(200).nullable().optional(),
+    configuration: z.string().trim().max(120).nullable().optional(),
+    siteLocation: z.string().trim().max(300).nullable().optional(),
+    subtotal: z.coerce.number().finite().min(0).max(9999999999999999).nullable().optional(),
+    discountAmount: z.coerce.number().finite().min(0).max(9999999999999999).nullable().optional(),
+    taxPercent: z.coerce.number().finite().min(0).max(100).nullable().optional(),
+    taxAmount: z.coerce.number().finite().min(0).max(9999999999999999).nullable().optional(),
+    boqIds: z.array(uuid).max(50).optional(),
+    quotationData: quotationDataSchema.nullable().optional(),
   })
   .strict()
   .superRefine((value, ctx) => {
@@ -797,6 +917,25 @@ export const proposalPatchSchema = z
       .array(z.string().trim().min(1).max(500))
       .max(100)
       .optional(),
+
+    proposalTitle: z.string().trim().max(240).nullable().optional(),
+    quotationNumber: z.string().trim().max(100).nullable().optional(),
+    quotationDate: isoDate.nullable().optional(),
+    validTill: isoDate.nullable().optional(),
+    priceVersion: z.string().trim().max(100).nullable().optional(),
+    preparedBy: z.string().trim().max(160).nullable().optional(),
+    revisionNumber: z.string().trim().max(30).nullable().optional(),
+    clientContact: z.string().trim().max(60).nullable().optional(),
+    clientEmail: z.string().trim().max(200).nullable().optional(),
+    propertyName: z.string().trim().max(200).nullable().optional(),
+    configuration: z.string().trim().max(120).nullable().optional(),
+    siteLocation: z.string().trim().max(300).nullable().optional(),
+    subtotal: z.coerce.number().finite().min(0).max(9999999999999999).nullable().optional(),
+    discountAmount: z.coerce.number().finite().min(0).max(9999999999999999).nullable().optional(),
+    taxPercent: z.coerce.number().finite().min(0).max(100).nullable().optional(),
+    taxAmount: z.coerce.number().finite().min(0).max(9999999999999999).nullable().optional(),
+    boqIds: z.array(uuid).max(50).optional(),
+    quotationData: quotationDataSchema.nullable().optional(),
   })
   .strict();
 
@@ -805,11 +944,48 @@ export const proposalStatusSchema = z
     status: z.enum([
       "draft",
       "sent",
+      "viewed",
       "approved",
+      "accepted",
       "revisions",
       "won",
+      "rejected",
       "lost",
+      "expired",
     ]),
+  })
+  .strict();
+
+export const proposalPreviewPdfSchema = z
+  .object({
+    quotationData: quotationDataSchema,
+  })
+  .strict();
+
+export const proposalDefaultsPatchSchema = z
+  .object({
+    tagline: z.string().trim().max(300).optional(),
+    upiId: z.string().trim().max(160).optional(),
+    quotePrefix: z.string().trim().max(30).optional(),
+    defaultGstPercent: z.coerce.number().finite().min(0).max(100).optional(),
+    defaultPriceVersion: z.string().trim().max(100).optional(),
+    defaultValidityDays: z.coerce.number().int().min(1).max(365).optional(),
+    defaultScopeNotes: z.string().trim().max(5000).optional(),
+    defaultTermsAndConditions: z.array(z.string().trim().max(1000)).max(100).optional(),
+    defaultPaymentSchedule: z.array(z.object({
+      stage: z.string().trim().min(1).max(200),
+      duePercent: z.coerce.number().finite().min(0).max(100),
+    })).max(30).optional(),
+    defaultSignatoryName: z.string().trim().max(160).optional(),
+    defaultFooterNote: z.string().trim().max(300).optional(),
+    bankDetails: z.object({
+      accountName: z.string().trim().max(200).optional(),
+      bankName: z.string().trim().max(200).optional(),
+      branch: z.string().trim().max(200).optional(),
+      accountNumber: z.string().trim().max(80).optional(),
+      ifsc: z.string().trim().max(40).optional(),
+      upiId: z.string().trim().max(160).optional(),
+    }).optional(),
   })
   .strict();
 
