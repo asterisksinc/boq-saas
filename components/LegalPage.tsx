@@ -1,4 +1,4 @@
-﻿import { ArrowUpRight } from "lucide-react";
+﻿import { ArrowRight } from "lucide-react";
 import { MarketingFooter, MarketingNav } from "@/components/MarketingChrome";
 import { fillLegalDetails } from "@/lib/legal/details";
 import { LEGAL_POLICIES, type LegalBlock, type LegalSlug } from "@/lib/legal/policies";
@@ -71,7 +71,7 @@ export function LegalPage({ slug }: { slug: LegalSlug }) {
       <section className="legal-hero rail">
         <span className="legal-eyebrow">
           {policy.eyebrow}
-          <ArrowUpRight aria-hidden="true" />
+          <ArrowRight aria-hidden="true" />
         </span>
         <h1>{policy.title}</h1>
         <p>{policy.intro}</p>
@@ -89,7 +89,7 @@ export function LegalPage({ slug }: { slug: LegalSlug }) {
         <div className="blue-grain" />
         <span className="legal-eyebrow">
           Lead generation to customer
-          <ArrowUpRight aria-hidden="true" />
+          <ArrowRight aria-hidden="true" />
         </span>
         <h2>
           Optimize your workflow.
@@ -99,6 +99,7 @@ export function LegalPage({ slug }: { slug: LegalSlug }) {
         <p>Streamline your sales process with powerful automation insights—helping you close deals faster, boost efficiency, and scale your business with confidence.</p>
         <div>
           <a className="button legal-cta-primary" href="/#demo">
+            <span className="legal-cta-dot" aria-hidden="true" />
             Talk to Sales
           </a>
           <a className="button dark" href="/register">
