@@ -794,7 +794,7 @@ export default function BoqRoomCategoryView({
                                     {/* Prominent Add Subcategory Primary Button */}
                                     <button
                                         type="button"
-                                        className="boq-btn-add-subcategory-primary"
+                                        className="boq-btn-add-subcategory-primary project-create-continue-btn"
                                         onClick={() => {
                                             setNewSubcategoryName("");
                                             setNewSubcategoryDesc("");
@@ -915,7 +915,7 @@ export default function BoqRoomCategoryView({
                                         </span>
                                         <button
                                             type="button"
-                                            className="boq-btn-add-subcategory-primary"
+                                            className="boq-btn-add-subcategory-primary project-create-continue-btn"
                                             style={{ marginTop: "8px" }}
                                             onClick={() => {
                                                 setNewSubcategoryName("");
@@ -1414,13 +1414,13 @@ export default function BoqRoomCategoryView({
             {/* 1. Add Category Modal */}
             {showAddCategoryModal && (
                 <div className="boq-modal-backdrop" onClick={() => setShowAddCategoryModal(false)}>
-                    <div className="boq-create-modal" onClick={(e) => e.stopPropagation()} style={{ maxWidth: "480px" }}>
+                    <div className="boq-create-modal boq-category-form-modal" onClick={(e) => e.stopPropagation()} style={{ maxWidth: "480px" }}>
                         <div className="boq-create-header">
                             <div>
-                                <h3 style={{ margin: 0, fontSize: "18px", fontWeight: 700, color: "#0F172A" }}>
+                                <h3 className="boq-category-form-title" style={{ margin: 0 }}>
                                     Add More Category
                                 </h3>
-                                <p style={{ margin: "4px 0 0", fontSize: "13px", color: "#64748B" }}>
+                                <p style={{ margin: "4px 0 0", color: "#64748B" }}>
                                     Create a new category for <strong>{room.name}</strong>
                                 </p>
                             </div>
@@ -1433,12 +1433,12 @@ export default function BoqRoomCategoryView({
                             </button>
                         </div>
 
-                        <form onSubmit={handleCreateCategory} style={{ marginTop: "16px" }}>
-                            <div className="boq-form-field" style={{ marginBottom: "14px" }}>
-                                <label className="boq-form-label">Category Name *</label>
+                        <form onSubmit={handleCreateCategory} className="boq-category-form" style={{ marginTop: "16px" }}>
+                            <div className="boq-category-form-field" style={{ marginBottom: "14px" }}>
+                                <label className="boq-category-form-label">Category Name *</label>
                                 <input
                                     type="text"
-                                    className="boq-form-input"
+                                    className="boq-category-form-control"
                                     placeholder="e.g. Furniture, Electrical, Painting"
                                     value={newCategoryName}
                                     onChange={(e) => setNewCategoryName(e.target.value)}
@@ -1447,10 +1447,10 @@ export default function BoqRoomCategoryView({
                                 />
                             </div>
 
-                            <div className="boq-form-field" style={{ marginBottom: "20px" }}>
-                                <label className="boq-form-label">Notes / Description (Optional)</label>
+                            <div className="boq-category-form-field" style={{ marginBottom: "20px" }}>
+                                <label className="boq-category-form-label">Notes / Description (Optional)</label>
                                 <textarea
-                                    className="boq-form-input"
+                                    className="boq-category-form-control"
                                     rows={2}
                                     placeholder="Optional category description or notes"
                                     value={newCategoryDesc}
@@ -1461,7 +1461,7 @@ export default function BoqRoomCategoryView({
                             <div style={{ display: "flex", justifyContent: "flex-end", gap: "10px" }}>
                                 <button
                                     type="button"
-                                    className="boq-btn-modal-cancel"
+                                    className="project-create-cancel-btn"
                                     onClick={() => setShowAddCategoryModal(false)}
                                     disabled={loadingAction}
                                 >
@@ -1469,7 +1469,7 @@ export default function BoqRoomCategoryView({
                                 </button>
                                 <button
                                     type="submit"
-                                    className="boq-btn-modal-submit"
+                                    className="project-create-continue-btn"
                                     disabled={loadingAction || !newCategoryName.trim()}
                                 >
                                     {loadingAction ? "Creating..." : "Create Category"}
@@ -1535,13 +1535,13 @@ export default function BoqRoomCategoryView({
             {/* 3. Add Subcategory Modal */}
             {showAddSubcategoryModal && activeCategory && (
                 <div className="boq-modal-backdrop" onClick={() => setShowAddSubcategoryModal(false)}>
-                    <div className="boq-create-modal" onClick={(e) => e.stopPropagation()} style={{ maxWidth: "480px" }}>
+                    <div className="boq-create-modal boq-category-form-modal" onClick={(e) => e.stopPropagation()} style={{ maxWidth: "480px" }}>
                         <div className="boq-create-header">
                             <div>
-                                <h3 style={{ margin: 0, fontSize: "18px", fontWeight: 700, color: "#0F172A" }}>
+                                <h3 className="boq-category-form-title" style={{ margin: 0 }}>
                                     Add Subcategory
                                 </h3>
-                                <p style={{ margin: "4px 0 0", fontSize: "13px", color: "#64748B" }}>
+                                <p style={{ margin: "4px 0 0", color: "#64748B" }}>
                                     Parent: <strong>{room.name} → {activeCategory.name}</strong>
                                 </p>
                             </div>
@@ -1554,12 +1554,12 @@ export default function BoqRoomCategoryView({
                             </button>
                         </div>
 
-                        <form onSubmit={handleCreateSubcategory} style={{ marginTop: "16px" }}>
-                            <div className="boq-form-field" style={{ marginBottom: "14px" }}>
-                                <label className="boq-form-label">Subcategory Name *</label>
+                        <form onSubmit={handleCreateSubcategory} className="boq-category-form" style={{ marginTop: "16px" }}>
+                            <div className="boq-category-form-field" style={{ marginBottom: "14px" }}>
+                                <label className="boq-category-form-label">Subcategory Name *</label>
                                 <input
                                     type="text"
-                                    className="boq-form-input"
+                                    className="boq-category-form-control"
                                     placeholder="e.g. Wardrobes, Beds, Side Tables, Lighting"
                                     value={newSubcategoryName}
                                     onChange={(e) => setNewSubcategoryName(e.target.value)}
@@ -1568,11 +1568,11 @@ export default function BoqRoomCategoryView({
                                 />
                             </div>
 
-                            <div className="boq-form-field" style={{ marginBottom: "20px" }}>
-                                <label className="boq-form-label">Description (Optional)</label>
+                            <div className="boq-category-form-field" style={{ marginBottom: "20px" }}>
+                                <label className="boq-category-form-label">Description (Optional)</label>
                                 <input
                                     type="text"
-                                    className="boq-form-input"
+                                    className="boq-category-form-control"
                                     placeholder="e.g. Storage units & closets"
                                     value={newSubcategoryDesc}
                                     onChange={(e) => setNewSubcategoryDesc(e.target.value)}
@@ -1582,7 +1582,7 @@ export default function BoqRoomCategoryView({
                             <div style={{ display: "flex", justifyContent: "flex-end", gap: "10px" }}>
                                 <button
                                     type="button"
-                                    className="boq-btn-modal-cancel"
+                                    className="project-create-cancel-btn"
                                     onClick={() => setShowAddSubcategoryModal(false)}
                                     disabled={loadingAction}
                                 >
@@ -1590,7 +1590,7 @@ export default function BoqRoomCategoryView({
                                 </button>
                                 <button
                                     type="submit"
-                                    className="boq-btn-modal-submit"
+                                    className="project-create-continue-btn"
                                     disabled={loadingAction || !newSubcategoryName.trim()}
                                 >
                                     {loadingAction ? "Adding..." : "Add Subcategory"}

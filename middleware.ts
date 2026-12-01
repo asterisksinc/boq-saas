@@ -6,6 +6,7 @@ const publicPaths = new Set([
     "/login",
     "/register",
     "/verify-email",
+    "/auth/callback",
     "/forgot-password",
     "/reset-password",
     "/pricing",

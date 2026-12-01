@@ -859,6 +859,7 @@ function ReferenceInvoicePaper({
     termsAndConditions,
     orgName,
     organizationDetails,
+    bankDetails,
 }: {
     invoiceNumber: string;
     status?: string;
@@ -881,6 +882,7 @@ function ReferenceInvoicePaper({
     termsAndConditions?: string | null;
     orgName: string;
     organizationDetails: InvoiceOrganizationDetails;
+    bankDetails?: Invoice["bankDetails"];
 }) {
     // Totals calculations
     const calcSubtotal = items.reduce(
@@ -907,10 +909,11 @@ function ReferenceInvoicePaper({
             .filter(Boolean)
             .join(", ")
         : "";
+    const invoiceBankDetails = bankDetails || organizationDetails.bankDetails;
 
     const upiUri = buildUpiUri({
         payeeName: companyDisplayName,
-        upiId: organizationDetails.bankDetails?.upiId || undefined,
+        upiId: invoiceBankDetails?.upiId || organizationDetails.bankDetails?.upiId || undefined,
         amount: calcTotal,
         invoiceNumber: invoiceNumber !== "INV-DRAFT" ? invoiceNumber : undefined,
     });
@@ -1117,18 +1120,21 @@ function ReferenceInvoicePaper({
                     <span className="ref-in-words">
                         <strong>In words:</strong> INR {amountInWords(calcTotal, currency)}
                     </span>
-                    {organizationDetails.bankDetails?.bankName && (
+                    {invoiceBankDetails?.bankName && (
                         <span className="ref-bank-line">
                             <strong>BANK:</strong>
-                            <span style={{ display: "none" }}>Bank Name Account Holder Account Number IFSC Code Branch</span> {organizationDetails.bankDetails.bankName}
-                            {organizationDetails.bankDetails.accountNumber
-                                ? ` · A/c: ${organizationDetails.bankDetails.accountNumber}`
+                            <span style={{ display: "none" }}>Bank Name Account Holder Account Number IFSC Code Branch</span> {invoiceBankDetails.bankName}
+                            {invoiceBankDetails.accountHolder
+                                ? ` · A/c Name: ${invoiceBankDetails.accountHolder}`
                                 : ""}
-                            {organizationDetails.bankDetails.ifscCode
-                                ? ` · IFSC: ${organizationDetails.bankDetails.ifscCode}`
+                            {invoiceBankDetails.accountNumber
+                                ? ` · A/c: ${invoiceBankDetails.accountNumber}`
                                 : ""}
-                            {organizationDetails.bankDetails.branch
-                                ? ` · Branch: ${organizationDetails.bankDetails.branch}`
+                            {invoiceBankDetails.ifscCode
+                                ? ` · IFSC: ${invoiceBankDetails.ifscCode}`
+                                : ""}
+                            {invoiceBankDetails.branch
+                                ? ` · Branch: ${invoiceBankDetails.branch}`
                                 : ""}
                         </span>
                     )}
@@ -1401,6 +1407,7 @@ function InvoicePreview({
                         termsAndConditions={detail.termsAndConditions}
                         orgName={orgName}
                         organizationDetails={organizationDetails}
+                        bankDetails={detail.bankDetails}
                     />
                 </div>
 
@@ -2153,6 +2160,28 @@ function CreateInvoiceView({
         country: "India",
     });
     const [buyerGstin, setBuyerGstin] = useState("");
+    const [invoiceBankDetails, setInvoiceBankDetails] = useState(() => ({
+        bankName: organizationDetails.bankDetails?.bankName || "",
+        accountHolder: organizationDetails.bankDetails?.accountHolder || "",
+        accountNumber: organizationDetails.bankDetails?.accountNumber || "",
+        ifscCode: organizationDetails.bankDetails?.ifscCode || "",
+        branch: organizationDetails.bankDetails?.branch || "",
+    }));
+
+    useEffect(() => {
+        const defaults = organizationDetails.bankDetails;
+        if (!defaults) return;
+        setInvoiceBankDetails((current) => {
+            if (Object.values(current).some((value) => value.trim())) return current;
+            return {
+                bankName: defaults.bankName || "",
+                accountHolder: defaults.accountHolder || "",
+                accountNumber: defaults.accountNumber || "",
+                ifscCode: defaults.ifscCode || "",
+                branch: defaults.branch || "",
+            };
+        });
+    }, [organizationDetails.bankDetails]);
 
     // Ship To details
     const [sameAsBilling, setSameAsBilling] = useState(true);
@@ -2243,7 +2272,7 @@ function CreateInvoiceView({
                     const boqPayload = await boqRes.json();
                     const boqData = parseApiResponse<{ items?: BoqOption[] }>(boqPayload);
                     if (boqData?.items && boqData.items.length > 0) {
-                        setBoqs(boqData.items);
+                        setBoqs(boqData.items.filter((boq) => boq.status?.trim().toLowerCase() === "approved"));
                     }
                 }
             } catch {
@@ -2259,18 +2288,9 @@ function CreateInvoiceView({
     }, []);
 
     // Handler when selecting a BOQ
-    async function handleSelectBoq(boq: BoqOption | null) {
+    async function handleSelectBoq(boq: BoqOption) {
         setSelectedBoq(boq);
         setDropdownOpen(false);
-
-        if (!boq) {
-            // Custom without BOQ
-            setClientName("Client Name");
-            setProjectName("Interior Fit-Out");
-            setMilestone("Initial Milestone");
-            setItems([{ description: "", hsnSacCode: "", unit: "NOS", quantity: 1, rate: 0, taxRate: 18 }]);
-            return;
-        }
 
         const resolvedClient = (boq.projectId && projectsMap.get(boq.projectId)) || `${boq.projectName || "Client"}`;
         const resolvedProject = boq.projectName || `BOQ Project ${boq.boqNumber}`;
@@ -2361,6 +2381,35 @@ function CreateInvoiceView({
         setSaving(true);
         setError("");
         try {
+            if (!selectedBoq) {
+                throw new Error("Select an approved BOQ to create an invoice.");
+            }
+            if (selectedBoq.status?.trim().toLowerCase() !== "approved") {
+                throw new Error("Invoices can only be created from approved BOQs.");
+            }
+
+            const defaultBankDetails = organizationDetails.bankDetails;
+            const defaultBankValues = {
+                bankName: defaultBankDetails?.bankName || "",
+                accountHolder: defaultBankDetails?.accountHolder || "",
+                accountNumber: defaultBankDetails?.accountNumber || "",
+                ifscCode: defaultBankDetails?.ifscCode || "",
+                branch: defaultBankDetails?.branch || "",
+            };
+            const invoiceBankPayload = {
+                bankName: invoiceBankDetails.bankName.trim(),
+                accountHolder: invoiceBankDetails.accountHolder.trim(),
+                accountNumber: invoiceBankDetails.accountNumber.trim(),
+                ifscCode: invoiceBankDetails.ifscCode.trim(),
+                branch: invoiceBankDetails.branch.trim(),
+            };
+            const bankDetailsChanged = Object.entries(invoiceBankPayload).some(([key, value]) =>
+                value !== defaultBankValues[key as keyof typeof defaultBankValues].trim()
+            );
+            if (bankDetailsChanged && (!invoiceBankPayload.bankName || !invoiceBankPayload.accountHolder || !invoiceBankPayload.accountNumber || !invoiceBankPayload.ifscCode)) {
+                throw new Error("Enter the bank name, account holder, account number, and IFSC code for the invoice bank details.");
+            }
+
             const finalClient = clientName.trim() || (selectedBoq?.projectName ? `${selectedBoq.projectName} Client` : "Client Name");
             const finalProject = projectName.trim() || (selectedBoq?.projectName || "Interior Execution");
             const finalMilestone = milestone.trim() || "Execution Milestone";
@@ -2465,6 +2514,7 @@ function CreateInvoiceView({
                     taxRate: 18,
                     additionalNotes: additionalNotes.trim() || undefined,
                     termsAndConditions: termsAndConditions.trim() || undefined,
+                    bankDetails: bankDetailsChanged ? invoiceBankPayload : undefined,
                     items: cleanItems,
                     status,
                 }),
@@ -2613,14 +2663,6 @@ function CreateInvoiceView({
                                                     />
                                                 </div>
 
-                                                <div
-                                                    className={`create-boq-option ${!selectedBoq ? "active" : ""}`}
-                                                    onClick={() => void handleSelectBoq(null)}
-                                                >
-                                                    <strong className="create-boq-option-title">Custom Invoice (No BOQ linked)</strong>
-                                                    <span className="create-boq-option-sub">Create direct manual invoice lines</span>
-                                                </div>
-
                                                 {boqLoading && (
                                                     <div style={{ padding: 10, fontSize: 13, color: "#64748B", textAlign: "center" }}>
                                                         Loading BOQs...
@@ -2629,7 +2671,7 @@ function CreateInvoiceView({
 
                                                 {!boqLoading && filteredBoqs.length === 0 && (
                                                     <div style={{ padding: 10, fontSize: 13, color: "#94a3b8", textAlign: "center" }}>
-                                                        No BOQs found
+                                                        No matching approved BOQs found
                                                     </div>
                                                 )}
 
@@ -2734,6 +2776,35 @@ function CreateInvoiceView({
                                         value={ewayBillNumber}
                                         onChange={(e) => setEwayBillNumber(e.target.value)}
                                     />
+                                </div>
+                            </div>
+
+                            <div className="form-subsection invoice-bank-details-subsection">
+                                <h5 className="form-subsection-title">Bank Details for This Invoice</h5>
+                                <p className="invoice-bank-details-hint">Pre-filled from Settings. Edit these fields to use different bank details for this invoice.</p>
+                                <div className="form-row-2">
+                                    <div className="create-field-group">
+                                        <label className="create-field-label" htmlFor="invoice-bank-name">Bank Name</label>
+                                        <input id="invoice-bank-name" className="create-text-input" placeholder="Bank name" value={invoiceBankDetails.bankName} onChange={(e) => setInvoiceBankDetails((prev) => ({ ...prev, bankName: e.target.value }))} />
+                                    </div>
+                                    <div className="create-field-group">
+                                        <label className="create-field-label" htmlFor="invoice-bank-holder">Account Holder</label>
+                                        <input id="invoice-bank-holder" className="create-text-input" placeholder="Account holder name" value={invoiceBankDetails.accountHolder} onChange={(e) => setInvoiceBankDetails((prev) => ({ ...prev, accountHolder: e.target.value }))} />
+                                    </div>
+                                </div>
+                                <div className="form-row-2">
+                                    <div className="create-field-group">
+                                        <label className="create-field-label" htmlFor="invoice-bank-account">Account Number</label>
+                                        <input id="invoice-bank-account" className="create-text-input" placeholder="Account number" value={invoiceBankDetails.accountNumber} onChange={(e) => setInvoiceBankDetails((prev) => ({ ...prev, accountNumber: e.target.value }))} />
+                                    </div>
+                                    <div className="create-field-group">
+                                        <label className="create-field-label" htmlFor="invoice-bank-ifsc">IFSC Code</label>
+                                        <input id="invoice-bank-ifsc" className="create-text-input" placeholder="IFSC code" value={invoiceBankDetails.ifscCode} onChange={(e) => setInvoiceBankDetails((prev) => ({ ...prev, ifscCode: e.target.value }))} />
+                                    </div>
+                                </div>
+                                <div className="create-field-group">
+                                    <label className="create-field-label" htmlFor="invoice-bank-branch">Branch (Optional)</label>
+                                    <input id="invoice-bank-branch" className="create-text-input" placeholder="Branch" value={invoiceBankDetails.branch} onChange={(e) => setInvoiceBankDetails((prev) => ({ ...prev, branch: e.target.value }))} />
                                 </div>
                             </div>
 
@@ -3135,6 +3206,7 @@ function CreateInvoiceView({
                             termsAndConditions={termsAndConditions}
                             orgName={orgName}
                             organizationDetails={organizationDetails}
+                            bankDetails={invoiceBankDetails}
                         />
                     </div>
                 </div>

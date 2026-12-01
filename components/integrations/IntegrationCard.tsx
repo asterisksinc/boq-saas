@@ -100,7 +100,7 @@ export default function IntegrationCard({
 
     return (
         <div
-            className="intg-card"
+            className={`intg-card${menuOpen ? " intg-card-menu-open" : ""}`}
             onClick={onClick}
             role="button"
             tabIndex={0}

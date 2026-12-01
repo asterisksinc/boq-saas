@@ -288,8 +288,9 @@ Then:
 2. Create a Google App Password for the Gmail sender account (Google Account → Security → 2-Step Verification → App passwords). Put its 16-character value in `GMAIL_SMTP_APP_PASSWORD`.
 3. Copy the server-only Supabase secret key from Supabase Dashboard → Project Settings → API Keys into `SUPABASE_SECRET_KEY`.
 4. Apply all migrations in timestamp order, including `20260901120000_proposals_documents.sql` and `20260901150000_invoices.sql`. The former creates private document storage; the latter adds invoice totals, items, payments, and RLS.
-5. Configure the Supabase Auth Site URL and redirect allowlist for the local and production application URLs.
-6. Restart the application after changing secrets, then validate the request/verify flow with the supplied Postman collection.
+5. Configure the Supabase Auth Site URL and redirect allowlist for the local and production application URLs, including `http://localhost:3000/auth/callback` and the production `${APP_URL}/auth/callback` URL.
+6. For Google sign-in, enable the Google provider in Supabase Auth and supply its Web OAuth client ID and secret. In Google Cloud, add the Supabase project's `/auth/v1/callback` URL as an authorized redirect URI. The application starts OAuth at `/api/v1/auth/oauth/google` and completes the PKCE session at `/auth/callback`.
+7. Restart the application after changing secrets, then validate the request/verify flow with the supplied Postman collection.
 
 The publishable key is safe for browser/server-client initialization and protected by RLS. `SUPABASE_SECRET_KEY`, `AUTH_OTP_SECRET`, and `GMAIL_SMTP_APP_PASSWORD` are server-only. Never put them in frontend code, Postman, logs, or `NEXT_PUBLIC_*` variables.
 
@@ -848,7 +849,7 @@ Do not retry login, registration, password, or mutation requests automatically. 
 
 - Use HTTPS for the frontend/API origin.
 - Set `APP_URL`, `PASSWORD_RESET_REDIRECT_URL`, and `EMAIL_VERIFICATION_REDIRECT_URL` to production HTTPS URLs.
-- Add only those exact URLs to Supabase Auth's redirect allowlist.
+- Add only the exact callback URLs to Supabase Auth's redirect allowlist, including `${APP_URL}/auth/callback` for Google OAuth.
 - Keep the API and frontend same-origin unless CORS and cookie policy are intentionally redesigned.
 - Apply migrations before deploying the application build.
 - Configure Supabase Auth email templates and production rate limits.

@@ -1,5 +1,5 @@
 import { type SupabaseClient } from "@supabase/supabase-js";
-import { type NextRequest } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
 import { createHash, randomUUID, randomBytes } from "node:crypto";
 import * as XLSX from "xlsx";
 import JSZip from "jszip";
@@ -17187,6 +17187,34 @@ async function dispatch(request: NextRequest, path: string[]) {
   if (route.startsWith("client/")) {
     const clientAuth = await requireClientUser(supabase, id);
     if (clientAuth.response) return clientAuth.response;
+  }
+
+  if (request.method === "GET" && route === "auth/oauth/google") {
+    const source = request.nextUrl.searchParams.get("source") === "signup" ? "signup" : "login";
+    // Keep the callback on the same host that received the PKCE verifier cookie.
+    const appUrl = request.nextUrl.origin;
+    const callbackUrl = new URL("/auth/callback", appUrl);
+    callbackUrl.searchParams.set("source", source);
+    const requestedNext = request.nextUrl.searchParams.get("next");
+    if (requestedNext && requestedNext.startsWith("/") && !requestedNext.startsWith("//") && !requestedNext.includes("\\")) {
+      const safeNext = new URL(requestedNext, appUrl);
+      if (safeNext.origin === callbackUrl.origin) {
+        callbackUrl.searchParams.set("next", `${safeNext.pathname}${safeNext.search}${safeNext.hash}`);
+      }
+    }
+
+    const { data, error } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo: callbackUrl.toString() },
+    });
+
+    if (error || !data.url) {
+      const fallback = new URL(source === "signup" ? "/register" : "/login", appUrl);
+      fallback.searchParams.set("authError", "google");
+      return NextResponse.redirect(fallback);
+    }
+
+    return NextResponse.redirect(data.url, 303);
   }
 
   if (request.method === "POST" && route === "auth/register") return register(request, supabase, id);

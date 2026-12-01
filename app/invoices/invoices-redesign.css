@@ -2677,6 +2677,18 @@
     }
 }
 
+.invoice-bank-details-subsection {
+    padding-bottom: 2px;
+}
+
+.invoice-bank-details-hint {
+    margin: -4px 0 0;
+    color: #64748B;
+    font-family: 'Inter', sans-serif;
+    font-size: 12px;
+    line-height: 18px;
+}
+
 @media (max-width: 640px) {
     .create-invoice-header {
         flex-direction: column;

@@ -181,6 +181,13 @@ describe("User Dashboard → Projects Module: Grid, List & Kanban Views with Bac
       expect(pageSource).toContain("Changes reverted");
     });
 
+    it("preserves optimistic stage moves during stale project refreshes", () => {
+      expect(pageSource).toContain("pendingStageMoves");
+      expect(pageSource).toContain("pendingStageMoves.current.set(projectId");
+      expect(pageSource).toContain("pendingStageMoves.current.delete(projectId)");
+      expect(pageSource).toContain("const nextProjects = (b.data?.items || []).map");
+    });
+
     it("includes migration file for projects workflow stage schema documentation", () => {
       expect(existsSync("supabase/migrations/20261106210000_project_workflow_stage.sql")).toBe(true);
       const migration = readFileSync("supabase/migrations/20261106210000_project_workflow_stage.sql", "utf8");

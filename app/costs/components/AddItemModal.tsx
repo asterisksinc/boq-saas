@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
 import { X, UploadCloud, ChevronDown, Loader2, Trash2 } from "lucide-react";
 import { getCostingCategories, createCostingItem, updateCostingItem, uploadCostingImage } from "@/lib/api/costing";
 import type { CostingCategoryBackend, CostingItemBackend } from "@/lib/types";
@@ -352,9 +353,9 @@ export default function AddItemModal({ isOpen, onClose, onSuccess, existingVendo
         onClose();
     };
 
-    if (!isOpen) return null;
+    if (!isOpen || typeof document === "undefined") return null;
 
-    return (
+    return createPortal(
         <div
             className="costing-drawer-overlay"
             onClick={handleClose}
@@ -781,6 +782,7 @@ export default function AddItemModal({ isOpen, onClose, onSuccess, existingVendo
                     </button>
                 </div>
             </div>
-        </div>
+        </div>,
+        document.body
     );
 }

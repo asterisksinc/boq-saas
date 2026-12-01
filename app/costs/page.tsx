@@ -8,9 +8,7 @@ import { useState, useEffect } from "react";
 import LibraryTab from "./components/LibraryTab";
 import CategoriesTab from "./components/CategoriesTab";
 import AnalysisTab from "./components/AnalysisTab";
-import ScenariosTab from "./components/ScenariosTab";
 import MarginsTab from "./components/MarginsTab";
-import SettingsTab from "./components/SettingsTab";
 import AddItemModal from "./components/AddItemModal";
 import DashboardRail from "@/components/DashboardRail";
 import DashboardHeader from "@/components/DashboardHeader";
@@ -18,7 +16,7 @@ import CostingExcelImportModal from "@/components/costing/CostingExcelImportModa
 import CostingFilterPopover, { type FilterOption } from "@/components/costing/CostingFilterPopover";
 import "./costing-redesign.css";
 
-type MainTab = "Library" | "Categories" | "Analysis" | "Scenarios" | "Margins" | "Settings";
+type MainTab = "Library" | "Categories" | "Analysis" | "Margins";
 
 export default function CostsPage() {
     const [activeTab, setActiveTab] = useState<MainTab>("Library");
@@ -33,11 +31,6 @@ export default function CostsPage() {
     const [analysisCategoryFilter, setAnalysisCategoryFilter] = useState("all");
     const [analysisProjectOptions, setAnalysisProjectOptions] = useState<FilterOption[]>([]);
     const [analysisCategoryOptions, setAnalysisCategoryOptions] = useState<FilterOption[]>([]);
-
-    // Scenarios filter & action states
-    const [scenarioStatusFilter, setScenarioStatusFilter] = useState("all");
-    const [scenarioSearchQuery, setScenarioSearchQuery] = useState("");
-    const [isNewScenarioOpen, setIsNewScenarioOpen] = useState(false);
 
     // Margins filter states
     const [marginsProjectFilter, setMarginsProjectFilter] = useState("all");
@@ -60,7 +53,7 @@ export default function CostsPage() {
         }
     }, []);
 
-    const tabs: MainTab[] = ["Library", "Categories", "Analysis", "Scenarios", "Margins", "Settings"];
+    const tabs: MainTab[] = ["Library", "Categories", "Analysis", "Margins"];
 
     const handleTabChange = (tab: MainTab) => {
         setActiveTab(tab);
@@ -166,46 +159,6 @@ export default function CostsPage() {
                                     </div>
                                 )}
 
-                                {/* Right Actions for Scenarios tab: Filter Button (Figma Frame 109), Search & New Scenario */}
-                                {activeTab === "Scenarios" && (
-                                    <div className="costing-toolbar-group">
-                                        <div className="costing-search-box">
-                                            <div className="costing-search-icon-tile">
-                                                <Search size={16} color="#475569" />
-                                            </div>
-                                            <input
-                                                placeholder="Search scenarios…"
-                                                value={scenarioSearchQuery}
-                                                onChange={(e) => setScenarioSearchQuery(e.target.value)}
-                                                className="costing-search-input"
-                                                aria-label="Search scenarios"
-                                            />
-                                        </div>
-                                        <CostingFilterPopover
-                                            showLabel={true}
-                                            title="Filter Scenarios"
-                                            currentStatus={scenarioStatusFilter}
-                                            statusFilter={scenarioStatusFilter}
-                                            onStatusChange={setScenarioStatusFilter}
-                                            statusOptions={[
-                                                { label: "All Statuses", value: "all" },
-                                                { label: "Active", value: "active" },
-                                                { label: "Quoted", value: "quoted" },
-                                                { label: "Applied", value: "applied" },
-                                                { label: "Draft", value: "draft" },
-                                            ]}
-                                            onReset={() => setScenarioStatusFilter("all")}
-                                        />
-                                        <button
-                                            type="button"
-                                            onClick={() => setIsNewScenarioOpen(true)}
-                                            className="costing-new-item-btn"
-                                        >
-                                            <Plus size={18} /> New Scenario
-                                        </button>
-                                    </div>
-                                )}
-
                                 {/* Right Actions for Margins tab: Filter Button (Figma Frame 109) */}
                                 {activeTab === "Margins" && (
                                     <div className="costing-toolbar-group">
@@ -252,16 +205,6 @@ export default function CostsPage() {
                                 }}
                             />
                         )}
-                        {activeTab === "Scenarios" && (
-                            <ScenariosTab
-                                statusFilter={scenarioStatusFilter}
-                                onStatusFilterChange={setScenarioStatusFilter}
-                                searchQuery={scenarioSearchQuery}
-                                onSearchQueryChange={setScenarioSearchQuery}
-                                isNewScenarioOpen={isNewScenarioOpen}
-                                setIsNewScenarioOpen={setIsNewScenarioOpen}
-                            />
-                        )}
                         {activeTab === "Margins" && (
                             <MarginsTab
                                 onNavigateTab={handleTabChange}
@@ -273,7 +216,6 @@ export default function CostsPage() {
                                 }}
                             />
                         )}
-                        {activeTab === "Settings" && <SettingsTab />}
                     </div>
                 </section>
             </div>

@@ -3962,12 +3962,17 @@
   background: rgba(0, 0, 0, 0.1);
   backdrop-filter: blur(2px);
   -webkit-backdrop-filter: blur(2px);
-  z-index: 1000;
+  z-index: 2147483000 !important;
   display: flex;
   justify-content: flex-end;
   align-items: flex-start;
   padding: 20px;
   box-sizing: border-box;
+}
+
+/* Keep dashboard search/actions out of the translucent drawer while it is open. */
+body:has(.costing-drawer-overlay) .fig-dashboard-header-actions {
+  visibility: hidden !important;
 }
 
 /* Translucent Outer Card Frame 2147225094 (width: 460px; border-radius: 16px) */

@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import { AuthLayout } from "@/components/auth/AuthLayout";
+import GoogleAuthButton from "@/components/auth/GoogleAuthButton";
 import { getApiErrorMessage, register } from "@/lib/api/auth";
 
 export default function RegisterPage() {
@@ -17,6 +18,12 @@ export default function RegisterPage() {
     const [success, setSuccess] = useState("");
     const [error, setError] = useState("");
     const [isSubmitting, setIsSubmitting] = useState(false);
+
+    useEffect(() => {
+        if (new URLSearchParams(window.location.search).get("authError") === "google") {
+            setError("Google sign-up could not be completed. Please try again.");
+        }
+    }, []);
 
     const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
@@ -121,7 +128,7 @@ export default function RegisterPage() {
 
                 <div className="auth-divider"><span>Or Continue With</span></div>
 
-                <button type="button" className="secondary-button google-button">Sign in with Google</button>
+                <GoogleAuthButton source="signup" />
 
                 <p className="auth-signup-text">
                     Already have an account? <Link href="/login" className="auth-link">Log in</Link>

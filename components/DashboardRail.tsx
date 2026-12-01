@@ -46,6 +46,7 @@ export const navGroups: NavGroup[] = [
             { route: "/proposals", icon: "dashboard-estimates", label: "Proposals" },
             { route: "/invoices", icon: "dashboard-purchase-orders", label: "Invoices" },
             { route: "/expenses", icon: "nav-expenses", label: "Expenses" },
+            { route: "/payments", icon: "nav-payments", label: "Payments" },
         ],
     },
     {

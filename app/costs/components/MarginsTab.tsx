@@ -21,7 +21,7 @@ import { formatFullCurrency } from "@/lib/costing-format";
 import type { FilterOption } from "@/components/costing/CostingFilterPopover";
 
 interface MarginsTabProps {
-    onNavigateTab?: (tab: "Library" | "Categories" | "Analysis" | "Scenarios" | "Margins" | "Settings") => void;
+    onNavigateTab?: (tab: "Library" | "Categories" | "Analysis" | "Margins") => void;
     projectFilter?: string;
     categoryFilter?: string;
     onFilterOptionsLoaded?: (projects: FilterOption[], categories: FilterOption[]) => void;

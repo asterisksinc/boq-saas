@@ -6,6 +6,7 @@ import { ChangeEvent, CSSProperties, FormEvent, useEffect, useMemo, useRef, useS
 import { createPortal } from "react-dom";
 import DashboardRail from "@/components/DashboardRail";
 import { LeadFormDrawer } from "@/components/leads/LeadDrawers";
+import { listLeads } from "@/lib/api/leads";
 import ProjectLocationPicker, { type PickedAddress } from "@/components/projects/ProjectLocationPicker";
 import "../leads/leads.css";
 import DashboardHeader from "@/components/DashboardHeader";
@@ -396,6 +397,9 @@ export default function ProjectsPage() {
   const filterWrapRef = useRef<HTMLDivElement>(null);
   const file = useRef<HTMLInputElement>(null);
   const loadInFlight = useRef(false);
+  const pendingStageMoves = useRef(
+    new Map<string, { stageId: string; stageName: string; progress: number }>()
+  );
 
   useEffect(() => {
     if (!stageToast) return;
@@ -416,7 +420,19 @@ export default function ProjectsPage() {
       const r = await fetch(`/api/v1/projects?${p}`, { credentials: "include" });
       const b = await r.json();
       if (!r.ok) throw new Error(message(b, "Projects could not be loaded."));
-      const nextProjects = b.data?.items || [];
+      const nextProjects = (b.data?.items || []).map((project: Project) => {
+        const pending = pendingStageMoves.current.get(project.id);
+        if (!pending) return project;
+        return {
+          ...project,
+          currentStageId: pending.stageId,
+          stageId: pending.stageId,
+          stage: pending.stageName,
+          workflowStage: pending.stageId,
+          currentPhase: pending.stageName,
+          progress: pending.progress,
+        };
+      });
       setProjects(nextProjects);
       if (b.data?.summary) {
         setSummary(b.data.summary);
@@ -754,6 +770,11 @@ export default function ProjectsPage() {
 
     // Snapshot for rollback on network or server error
     const rollbackSnapshot = [...projects];
+    pendingStageMoves.current.set(projectId, {
+      stageId: targetStageId,
+      stageName: newStageName,
+      progress: isWon ? 100 : isLost ? 0 : newProgress,
+    });
 
     // Optimistic UI update across all views (Board, Grid, List)
     setProjects((prev) =>
@@ -825,6 +846,7 @@ export default function ProjectsPage() {
             : p
         )
       );
+      pendingStageMoves.current.delete(projectId);
 
       // Invalidate / update cache
       if (projectsPageCache) {
@@ -879,6 +901,7 @@ export default function ProjectsPage() {
       setNotice(`Project moved to ${newStageName}.`);
     } catch {
       // Revert optimistic update
+      pendingStageMoves.current.delete(projectId);
       setProjects(rollbackSnapshot);
       if (projectsPageCache) {
         projectsPageCache.projects = rollbackSnapshot;
@@ -2093,10 +2116,15 @@ function EditProjectModal({
   }, []);
 
   useEffect(() => {
-    fetch("/api/v1/leads?pageSize=100", { credentials: "include" })
-      .then((r) => r.json())
-      .then((b) => { if (b.data?.items) setLeads(b.data.items); })
-      .catch(() => {});
+    let active = true;
+    listLeads({ page: 1, pageSize: 100 })
+      .then((result) => {
+        if (active) setLeads(result.items || []);
+      })
+      .catch(() => {
+        if (active) setLeads([]);
+      });
+    return () => { active = false; };
   }, []);
 
   useEffect(() => {
@@ -2594,10 +2622,15 @@ function Create({
   }, []);
 
   useEffect(() => {
-    fetch("/api/v1/leads?pageSize=100", { credentials: "include" })
-      .then((r) => r.json())
-      .then((b) => { if (b.data?.items) setLeads(b.data.items); })
-      .catch(() => {});
+    let active = true;
+    listLeads({ page: 1, pageSize: 100 })
+      .then((result) => {
+        if (active) setLeads(result.items || []);
+      })
+      .catch(() => {
+        if (active) setLeads([]);
+      });
+    return () => { active = false; };
   }, []);
 
   useEffect(() => {
