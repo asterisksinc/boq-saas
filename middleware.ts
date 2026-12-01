@@ -22,6 +22,8 @@ const publicPaths = new Set([
 function isPublicPath(pathname: string) {
     return (
         publicPaths.has(pathname) ||
+        pathname === "/connect" ||
+        pathname.startsWith("/connect/") ||
         pathname.startsWith("/solutions/") ||
         pathname.startsWith("/invite/") ||
         pathname.startsWith("/client/invitation") ||

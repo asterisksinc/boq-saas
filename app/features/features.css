@@ -1,9 +1,10 @@
 /* RVYO Features page — Figma "BOQ DESIGN ARENA" › PUBLIC PAGES › Features (392:11241).
    Builds on app/home.css (.rv-home tokens, .rv-container, tags, buttons, trusted logos, integrations, CTA, footer). */
 
-.fx-page h1,
-.fx-page h2,
-.fx-page h3 {
+/* Page sections only: the shared header and footer keep the site-wide type. */
+.fx-page section h1,
+.fx-page section h2,
+.fx-page section h3 {
   font-family: "Geist", "Urbanist", ui-sans-serif, system-ui, sans-serif;
 }
 
@@ -492,19 +493,6 @@
   margin-right: 10px;
   color: var(--rv-brand);
   font-variant-numeric: tabular-nums;
-}
-
-/* ---------- CTA tag (home CTA has none) ---------- */
-.rv-cta-tag {
-  padding: 5px 15px;
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  border-radius: 100px;
-  background: rgba(255, 255, 255, 0.12);
-  color: #ffffff;
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 16px;
-  text-transform: uppercase;
 }
 
 /* ---------- Responsive ---------- */

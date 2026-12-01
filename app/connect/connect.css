@@ -1,0 +1,672 @@
+/* Public Integrations pages (/connect, /connect/[slug]). Builds on app/home.css (.rv-home tokens and shared blocks). */
+
+/* Page sections only: the shared header and footer keep the site-wide type. */
+.ix-page section h1,
+.ix-page section h2,
+.ix-page section h3 {
+  font-family: "Geist", "Urbanist", ui-sans-serif, system-ui, sans-serif;
+}
+
+/* ---------- Hero ---------- */
+.ix-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 48px;
+  padding: 140px 0 40px;
+  background:
+    radial-gradient(60% 60% at 50% 0%, rgba(37, 99, 235, 0.14), rgba(37, 99, 235, 0) 70%),
+    radial-gradient(35% 45% at 88% 20%, rgba(4, 62, 191, 0.08), rgba(4, 62, 191, 0) 70%),
+    #ffffff;
+}
+.ix-hero-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  text-align: center;
+}
+.ix-hero h1 {
+  max-width: 760px;
+  color: var(--rv-ink);
+  font-size: clamp(36px, 4.4vw, 52px);
+  font-weight: 500;
+  line-height: 1.04;
+  letter-spacing: -0.047em;
+}
+.ix-hero-copy .rv-lead {
+  max-width: 640px;
+}
+.ix-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  padding-top: 12px;
+}
+.ix-hero--detail {
+  gap: 28px;
+  padding: 72px 0 96px;
+  background:
+    radial-gradient(38% 34% at 50% 18%, rgba(37, 99, 235, 0.26), rgba(37, 99, 235, 0) 70%),
+    radial-gradient(70% 60% at 50% 0%, rgba(37, 99, 235, 0.1), rgba(37, 99, 235, 0) 70%),
+    #ffffff;
+}
+/* RVYO → integration: two icon nodes joined by a line; a dot travels one way, RVYO to the integration, then restarts. */
+.ix-link-art {
+  display: flex;
+  align-items: center;
+  margin-top: 40px;
+}
+.ix-link-node {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 88px;
+  height: 88px;
+  border: 1px solid #dfe5f2;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 16px 32px -18px rgba(4, 62, 191, 0.45);
+}
+.ix-link-node img {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+}
+.ix-link-node.is-rvyo {
+  overflow: hidden;
+  border-color: var(--rv-brand);
+  background: var(--rv-brand);
+}
+.ix-link-node.is-rvyo img {
+  width: 64px;
+  height: 64px;
+}
+.ix-link-line {
+  position: relative;
+  width: 96px;
+  height: 2px;
+  background: rgba(4, 62, 191, 0.28);
+}
+.ix-link-line::after {
+  content: "";
+  position: absolute;
+  top: -4px;
+  left: 0;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--rv-brand);
+  box-shadow: 0 0 0 4px rgba(4, 62, 191, 0.15);
+  animation: ix-travel 2.2s cubic-bezier(0.45, 0, 0.25, 1) infinite;
+}
+@keyframes ix-travel {
+  0% {
+    left: 0;
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  80% {
+    left: calc(100% - 10px);
+    opacity: 1;
+  }
+  100% {
+    left: calc(100% - 10px);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ix-link-line::after {
+    left: calc(100% - 10px);
+    animation: none;
+  }
+}
+.ix-crumbs {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--rv-muted);
+  font-size: 14px;
+  font-weight: 500;
+}
+.ix-crumbs a:hover {
+  color: var(--rv-brand);
+}
+.ix-crumbs svg {
+  width: 14px;
+  height: 14px;
+}
+.ix-crumbs [aria-current] {
+  color: var(--rv-ink);
+}
+
+/* ---------- Icon tiles ---------- */
+.ix-icon {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border: 1px solid var(--rv-line);
+  border-radius: 14px;
+  background: #ffffff;
+  box-shadow: 0 10px 24px -16px rgba(15, 23, 42, 0.35);
+}
+.ix-icon img {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+}
+.ix-icon--lg {
+  width: 88px;
+  height: 88px;
+  border-radius: 22px;
+}
+.ix-icon--lg img {
+  width: 44px;
+  height: 44px;
+}
+
+/* ---------- Cards ---------- */
+.ix-platforms {
+  padding: 120px 0;
+  background: var(--rv-soft);
+  border-block: 1px solid var(--rv-line);
+}
+.ix-platforms-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 56px;
+}
+.ix-more,
+.ix-setup {
+  display: flex;
+  flex-direction: column;
+  gap: 56px;
+  padding: 120px 0;
+}
+.ix-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+.ix-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 20px;
+  padding: 10px 10px 24px;
+  border: 1px solid var(--rv-line);
+  border-radius: 12px;
+  background: #ffffff;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+}
+.ix-card:hover {
+  border-color: #c9d6f5;
+  box-shadow: 0 18px 40px -28px rgba(4, 62, 191, 0.45);
+  transform: translateY(-2px);
+}
+.ix-card-media {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  align-self: stretch;
+  height: 150px;
+  border-radius: 8px;
+  background: #f4f4f5;
+  color: var(--rv-ink);
+  font-family: "Geist", "Urbanist", sans-serif;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.ix-card-media img {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+}
+.ix-card-copy,
+.ix-card-link {
+  margin-inline: 14px;
+}
+.ix-card-copy {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+}
+.ix-card h3 {
+  color: var(--rv-ink);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 24px;
+}
+.ix-card p {
+  color: var(--rv-muted);
+  font-size: 14px;
+  line-height: 21px;
+}
+.ix-card-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.ix-card-link svg {
+  width: 18px;
+  height: 18px;
+  transition: transform 0.18s ease;
+}
+.ix-card:hover .ix-card-link svg {
+  transform: translateX(3px);
+}
+
+/* ---------- Setup card (stepper + mock screen) ---------- */
+.ix-setup {
+  padding-top: 40px;
+}
+.ix-setup-card {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: 32px;
+  padding: 16px 16px 16px 24px;
+  border: 1px solid var(--rv-line);
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: 0 24px 60px -48px rgba(15, 23, 42, 0.5);
+}
+.ix-setup-steps {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  margin: 0;
+  padding: 16px 0;
+  list-style: none;
+}
+.ix-setup-steps li {
+  border-radius: 10px;
+}
+.ix-setup-steps button {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 14px 8px;
+  border: 0;
+  background: none;
+  color: var(--rv-muted);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+.ix-setup-steps li.is-active button {
+  color: var(--rv-ink);
+}
+.ix-setup-num {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--rv-line);
+  border-radius: 50%;
+  background: #ffffff;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.ix-setup-steps li.is-active .ix-setup-num {
+  border-color: var(--rv-brand);
+  background: var(--rv-brand);
+  color: #ffffff;
+}
+.ix-setup-body {
+  padding: 0 8px 14px 50px;
+}
+.ix-setup-body p {
+  color: var(--rv-muted);
+  font-size: 15px;
+  line-height: 23px;
+}
+.ix-setup-bar {
+  display: block;
+  height: 3px;
+  margin-top: 16px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: #e8ecf4;
+}
+.ix-setup-bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--rv-brand);
+  transform-origin: left;
+  animation: ix-progress linear forwards;
+}
+.ix-setup-bar span.is-paused {
+  animation-play-state: paused;
+}
+@keyframes ix-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ix-setup-bar span {
+    animation: none;
+    transform: scaleX(1);
+  }
+}
+.ix-setup-visual {
+  display: grid;
+  place-items: center;
+  min-height: 340px;
+  padding: 32px;
+  border-radius: 12px;
+  background:
+    radial-gradient(60% 70% at 50% 100%, rgba(37, 99, 235, 0.1), rgba(37, 99, 235, 0) 70%),
+    #f3f4f1;
+}
+.ix-mock {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(340px, 100%);
+  padding: 18px;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  border-radius: 14px;
+  background: #ffffff;
+  box-shadow: 0 24px 48px -28px rgba(15, 23, 42, 0.45);
+  animation: ix-pop 0.35s ease;
+}
+@keyframes ix-pop {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+.ix-mock strong {
+  color: var(--rv-ink);
+  font-size: 15px;
+  font-weight: 600;
+}
+.ix-mock small {
+  margin-top: -6px;
+  color: var(--rv-muted);
+  font-size: 12px;
+  line-height: 17px;
+}
+.ix-mock ul {
+  display: grid;
+  gap: 8px;
+  margin: 4px 0;
+}
+.ix-mock li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--rv-ink);
+  font-size: 13px;
+}
+.ix-mock li svg {
+  width: 15px;
+  height: 15px;
+  padding: 2px;
+  border-radius: 4px;
+  background: #e7f7ee;
+  color: #15803d;
+}
+.ix-mock-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #f4f6fb;
+  color: var(--rv-muted);
+  font-size: 13px;
+}
+.ix-mock-search svg {
+  width: 14px;
+  height: 14px;
+}
+.ix-mock-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid #eef0f3;
+  border-radius: 10px;
+  color: var(--rv-muted);
+  font-size: 13px;
+}
+.ix-mock-row img {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+}
+.ix-mock-row.is-hit {
+  border-color: #c9d6f5;
+  background: #f4f7ff;
+  color: var(--rv-ink);
+  font-weight: 500;
+}
+.ix-mock-row em {
+  margin-left: auto;
+  color: #ffffff;
+  font-size: 11px;
+  font-style: normal;
+}
+.ix-mock-row.is-hit em {
+  padding: 3px 10px;
+  border-radius: 6px;
+  background: var(--rv-brand);
+}
+.ix-mock-row em.is-on {
+  background: #e7f7ee;
+  color: #15803d;
+}
+.ix-mock-dot {
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  background: #eef0f3;
+}
+.ix-mock-pair {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ix-mock-pair img {
+  width: 28px;
+  height: 28px;
+  padding: 5px;
+  border: 1px solid #eef0f3;
+  border-radius: 8px;
+  object-fit: contain;
+}
+.ix-mock-pair img.is-rvyo {
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--rv-brand);
+}
+.ix-mock-pair span {
+  width: 18px;
+  border-top: 1px dashed #b8c4dd;
+}
+.ix-mock-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 6px;
+}
+.ix-mock-actions span {
+  padding: 7px 16px;
+  border: 1px solid var(--rv-line);
+  border-radius: 6px;
+  color: var(--rv-ink);
+  font-size: 12px;
+  font-weight: 500;
+}
+.ix-mock-actions .is-primary {
+  border-color: var(--rv-ink);
+  background: var(--rv-ink);
+  color: #ffffff;
+}
+.ix-mock--done {
+  align-items: center;
+  text-align: center;
+}
+.ix-mock--done > svg {
+  width: 40px;
+  height: 40px;
+  color: #16a34a;
+}
+.ix-mock--done .ix-mock-row {
+  align-self: stretch;
+  margin-top: 6px;
+}
+
+/* ---------- FAQ ---------- */
+.ix-faq {
+  display: grid;
+  grid-template-columns: minmax(0, 380px) minmax(0, 720px);
+  justify-content: space-between;
+  gap: 64px;
+  padding: 120px 0;
+}
+.ix-faq-head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 20px;
+  align-self: start;
+}
+.ix-faq-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.ix-faq-item {
+  border: 1px solid var(--rv-line);
+  border-radius: 12px;
+  background: var(--rv-soft);
+}
+.ix-faq-item summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 20px 24px;
+  color: var(--rv-ink);
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 24px;
+  list-style: none;
+  cursor: pointer;
+}
+.ix-faq-item summary::-webkit-details-marker {
+  display: none;
+}
+.ix-faq-item summary svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  color: var(--rv-brand);
+  transition: transform 0.2s ease;
+}
+.ix-faq-item[open] summary svg {
+  transform: rotate(45deg);
+}
+.ix-faq-item p {
+  padding: 0 24px 22px;
+  color: var(--rv-muted);
+  font-size: 16px;
+  line-height: 24px;
+}
+
+/* ---------- Help card (left column under the FAQ heading) ---------- */
+.ix-help {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  margin-top: 12px;
+  padding: 24px;
+  border: 1px solid #c9d6f5;
+  border-radius: 12px;
+  background:
+    radial-gradient(70% 120% at 100% 0%, rgba(37, 99, 235, 0.16), rgba(37, 99, 235, 0) 70%),
+    #eef3ff;
+}
+.ix-help h3 {
+  color: var(--rv-ink);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 24px;
+}
+.ix-help p {
+  color: var(--rv-muted);
+  font-size: 14px;
+  line-height: 21px;
+}
+.ix-help .rv-btn {
+  margin-top: 8px;
+  min-height: 40px;
+  padding: 10px 18px;
+}
+
+/* ---------- Hero tile grid ---------- */
+.ix-hero-art {
+  width: min(850px, calc(100% - 32px));
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1000px) {
+  .ix-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ix-setup-card {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 16px;
+  }
+  .ix-faq {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 40px;
+  }
+}
+@media (max-width: 680px) {
+  .ix-hero {
+    padding: 96px 0 48px;
+  }
+  .ix-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ix-setup-visual {
+    min-height: 300px;
+    padding: 20px;
+  }
+  .ix-platforms {
+    padding: 72px 0;
+  }
+  .ix-more,
+  .ix-setup,
+  .ix-faq {
+    gap: 40px;
+    padding: 72px 0;
+  }
+}

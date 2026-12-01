@@ -1571,3 +1571,38 @@
   width: 62%;
   height: auto;
 }
+
+/* Optional pill above the CTA heading (Features, Integrations). */
+.rv-cta-tag {
+  padding: 5px 15px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 100px;
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  text-transform: uppercase;
+}
+
+/* CTA variant from the Figma Legal / Integrations frames: white band lit by a blue light-beam glow. */
+.rv-cta.rv-cta--glow {
+  border-color: var(--rv-line);
+  background: #ffffff url("/assets/legal/cta-glow.jpg") center top / 100% 100% no-repeat;
+}
+.rv-cta--glow h2 {
+  color: var(--rv-ink);
+}
+.rv-cta--glow p {
+  color: var(--rv-muted);
+}
+.rv-cta--glow .rv-cta-tag {
+  border-color: #f2f2f2;
+  background: #ffffff;
+  color: var(--rv-brand);
+}
+
+/* Shared header/footer on pages that are not .rv-home pages (Pricing, Solutions, Legal): scope only, no box. */
+.rv-home.rv-chrome {
+  display: contents;
+}
