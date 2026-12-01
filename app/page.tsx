@@ -1,8 +1,7 @@
-import { ChevronRight } from "lucide-react";
 import DarkWorkflowIndex from "@/components/home/DarkWorkflowIndex";
 import HomeNav from "@/components/home/HomeNav";
 import HomePricing from "@/components/home/HomePricing";
-import { marketingSolutions } from "@/lib/marketing-solutions";
+import { CtaBand, IntegrationsSection, SiteFooter, Tag, TrustedLogos } from "@/components/home/MarketingBlocks";
 import "./home.css";
 
 // Rebuilt from Figma "BOQ DESIGN ARENA" › PUBLIC PAGES › Home (node 327:10705).
@@ -54,15 +53,6 @@ const darkBlocks = [
 ];
 
 // Positions are the icon-cell centres in integrations.png (850×446), as percentages.
-const integrationIcons: { name: string; file: string; ext?: string; x: number; y: number }[] = [
-  { name: "Razorpay", file: "razorpay", x: 35.29, y: 22.2 },
-  { name: "Email", file: "email", x: 19.53, y: 49.9 },
-  { name: "WhatsApp", file: "whatsapp", x: 35.29, y: 77.35 },
-  { name: "Google Ads", file: "google-ads", x: 64.7, y: 22.2 },
-  { name: "Meta Ads", file: "meta-ads", x: 80.35, y: 49.9 },
-  { name: "Custom Website", file: "custom-website", ext: "png", x: 64.7, y: 77.35 },
-];
-
 // Hero background bands (fractions of herosection-ryvo-image.png height). Each band is a slice of
 // /assets/home/hero-bg.jpg that stretches leftward and eases back in a staggered 4s loop (see design/hero-loop-animation.html).
 const heroBandCuts = [0, 0.195, 0.391, 0.585, 0.78, 0.975, 1];
@@ -105,59 +95,6 @@ const testimonials = {
 };
 
 // Placeholder stock portraits from Unsplash (Unsplash License) until real customer photos are available.
-
-const legalLinks: Record<string, string> = {
-  "Privacy Policy": "/privacy-policy",
-  "Terms of Service": "/terms-of-service",
-  "Cookie Policy": "/cookie-policy",
-  "Refund Policy": "/refund-policy",
-  "Data Processing": "/data-processing",
-  Security: "/security",
-  "Acceptable Use Policy": "/acceptable-use-policy",
-};
-
-type FooterGroup = [string, string[]];
-
-const footerColumns: FooterGroup[][] = [
-  [["Product", ["Product Overview", "BOQ Builder", "Costing Library", "Material Management", "Client Approvals", "Project Management", "Documents", "Reports & Analytics", "Integrations", "Pricing"]]],
-  [
-    ["Solutions", ["Interior Designers", "Interior Design Studios", "Architecture Firms", "Turnkey Contractors", "Design-Build Firms", "Modular Furniture Companies", "Interior Contractors", "Growing Project Teams"]],
-    ["Features", ["BOQ Creation", "Excel Import", "BOQ Templates", "Costing", "Material Library", "Client Approvals", "Project Documents", "Project Activities", "Margin Tracking", "Reporting", "Notifications", "Revision Management"]],
-  ],
-  [
-    ["Integrations", ["Google Ad Forms", "Meta Ad Forms", "Custom Forms", "WhatsApp", "Email", "Razorpay", "All Integrations"]],
-    ["Resources", ["Resource Center", "Blog", "BOQ Templates", "Costing Templates", "Guides", "Case Studies", "Product Updates", "Help Center", "FAQs"]],
-  ],
-  [
-    ["Company", ["About RVYO", "Customers", "Contact", "Book a Demo", "Support"]],
-    ["Legal", Object.keys(legalLinks)],
-  ],
-];
-
-function footerHref(group: string, item: string) {
-  if (group === "Legal") return legalLinks[item];
-  if (group === "Solutions") {
-    const solution = marketingSolutions.find((entry) => entry.title === item.replace("-", " "));
-    return solution ? `/solutions/${solution.slug}` : "#solutions";
-  }
-  if (item === "Pricing") return "#pricing";
-  if (item === "All Integrations") return "#integrations";
-  if (item === "Book a Demo" || item === "Contact") return "#demo";
-  return "#";
-}
-
-function Tag({ children, arrow = false }: { children: React.ReactNode; arrow?: boolean }) {
-  return (
-    <span className="rv-tag">
-      {children}
-      {arrow && (
-        <svg viewBox="0 0 8 8" fill="none" aria-hidden="true">
-          <path d="M1 4h6M4.5 1.5 7 4 4.5 6.5" stroke="currentColor" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      )}
-    </span>
-  );
-}
 
 function Quote({ data, size }: { data: (typeof testimonials)[keyof typeof testimonials]; size: "short" | "tall" }) {
   return (
@@ -224,19 +161,9 @@ export default function Home() {
       </section>
 
       {/* Trusted by sits on plain white, below the hero background */}
-      <section className="rv-trusted-wrap">
-        <div className="rv-trusted rv-container">
-          <p>
-            Trusted by <span>Design Firms Throughout India</span>
-          </p>
-          <div className="rv-logos" aria-label="Customer logos">
-            <div className="rv-logos-track">
-              <img src="/assets/home/logos.svg" alt="" />
-              <img src="/assets/home/logos.svg" alt="" aria-hidden="true" />
-            </div>
-          </div>
-        </div>
-      </section>
+      <TrustedLogos>
+        Trusted by <span>Design Firms Throughout India</span>
+      </TrustedLogos>
 
       {/* Core features */}
       <section className="rv-features rv-container" id="features">
@@ -340,34 +267,11 @@ export default function Home() {
       </section>
 
       {/* Integrations */}
-      <section className="rv-integrations" id="integrations">
-        <div className="rv-section-head">
-          <Tag>Works With Your Workflow</Tag>
-          <h2 className="rv-h2">Connect your platforms</h2>
-        </div>
-        <div className="rv-integrations-art">
-          <img src="/assets/home/integrations.png" alt="" width={850} height={446} loading="lazy" />
-          <ul aria-label="Integrations">
-            {integrationIcons.map((icon) => (
-              <li key={icon.file} style={{ left: `${icon.x}%`, top: `${icon.y}%` }} title={icon.name}>
-                <img src={`/assets/home/integrations/${icon.file}.${icon.ext ?? "svg"}`} alt={icon.name} />
-              </li>
-            ))}
-          </ul>
-          <span className="rv-integrations-hub">
-            <img src="/assets/home/rvyo-logo.png" alt="RVYO" />
-          </span>
-        </div>
-        <div className="rv-integrations-body">
-          <p className="rv-lead">
-            Connect the tools you already use to capture leads, communicate with clients, and collect payments.
-          </p>
-          <a className="rv-btn rv-btn-dark" href="/integrations">
-            <span className="rv-btn-dot" aria-hidden="true" />
-            Explore Integrations
-          </a>
-        </div>
-      </section>
+      <IntegrationsSection
+        tag="Works With Your Workflow"
+        title="Connect your platforms"
+        text="Connect the tools you already use to capture leads, communicate with clients, and collect payments."
+      />
 
       {/* Pricing */}
       <section className="rv-pricing rv-container" id="pricing">
@@ -413,100 +317,12 @@ export default function Home() {
       </section>
 
       {/* CTA */}
-      <section className="rv-cta rv-container" id="demo">
-        <div className="rv-cta-inner">
-          <h2>Bring clarity to your interior design business.</h2>
-          <p>Manage leads, BOQs, costs, projects, invoices, and client communication in one connected platform.</p>
-          <div className="rv-cta-actions">
-            <a className="rv-btn rv-btn-light" href="/register">
-              <span className="rv-btn-dot" aria-hidden="true" />
-              Start Free
-            </a>
-            <a className="rv-btn rv-btn-dark" href="/register">
-              Book a Demo
-            </a>
-          </div>
-        </div>
-      </section>
+      <CtaBand
+        title="Bring clarity to your interior design business."
+        text="Manage leads, BOQs, costs, projects, invoices, and client communication in one connected platform."
+      />
 
-      {/* Footer */}
-      <footer className="rv-footer" id="company">
-        <div className="rv-footer-top">
-          <div className="rv-footer-shell">
-            <div className="rv-footer-intro">
-              <div>
-                <h2>
-                  Build better projects.
-                  <br />
-                  Run a better business.
-                </h2>
-                <p>RVYO brings the commercial workflow of interior design teams into one connected platform</p>
-              </div>
-              <a className="rv-footer-start" href="/register">
-                Get Started <ChevronRight />
-              </a>
-            </div>
-            <div className="rv-footer-cards">
-              <div className="rv-footer-card">
-                <span className="rv-footer-card-icon">
-                  <img src="/assets/home/footer-tag.svg" alt="" aria-hidden="true" />
-                </span>
-                <h3>Find Your Right Plan</h3>
-                <p>Choose a plan that fits your team today and scales with your workflow tomorrow.</p>
-                <a className="rv-footer-link" href="#pricing">
-                  View Pricing <ChevronRight />
-                </a>
-              </div>
-              <div className="rv-footer-card">
-                <span className="rv-footer-card-icon">
-                  <img src="/assets/home/footer-code.svg" alt="" aria-hidden="true" />
-                </span>
-                <h3>Connect Your Workflow</h3>
-                <p>Connect forms, communication, and payments with the tools your business already uses.</p>
-                <a className="rv-footer-link" href="#integrations">
-                  Explore Integrations <ChevronRight />
-                </a>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div className="rv-footer-shell">
-          <div className="rv-footer-columns">
-            {footerColumns.map((groups, index) => (
-              <div className="rv-footer-col" key={index}>
-                {groups.map(([title, items]) => (
-                  <div className="rv-footer-group" key={title}>
-                    <h3>{title}</h3>
-                    <ul>
-                      {items.map((item) => (
-                        <li key={item}>
-                          <a href={footerHref(title, item)}>{item}</a>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                ))}
-                {index === footerColumns.length - 1 && (
-                  <a className="rv-footer-link" href="/login">
-                    Sign in <ChevronRight />
-                  </a>
-                )}
-              </div>
-            ))}
-          </div>
-          <div className="rv-footer-bottom">
-            <div>
-              <a className="rv-footer-locale" href="#">
-                <img src="/assets/home/globe.svg" alt="" aria-hidden="true" />
-                India (English)
-              </a>
-              <small>© 2026 Rvyo, Pvt. Ltd.</small>
-            </div>
-            <img src="/assets/home/footer-mark.svg" alt="" aria-hidden="true" />
-          </div>
-        </div>
-      </footer>
+      <SiteFooter onHome />
     </main>
   );
 }
