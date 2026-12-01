@@ -14,6 +14,7 @@ const publicPaths = new Set([
     "/data-processing",
     "/privacy-policy",
     "/refund-policy",
+    "/security",
     "/terms-of-service",
 ]);
 
