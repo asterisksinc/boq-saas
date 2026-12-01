@@ -42,6 +42,25 @@ const integrationIcons: { name: string; file: string; ext?: string; x: number; y
   { name: "Custom Website", file: "custom-website", ext: "png", x: 64.7, y: 77.35 },
 ];
 
+/** Tile grid with the RVYO hub in the middle and the six integration icons around it. */
+export function IntegrationsArt({ className = "" }: { className?: string }) {
+  return (
+    <div className={`rv-integrations-art ${className}`.trim()}>
+      <img src="/assets/home/integrations.png" alt="" width={850} height={446} loading="lazy" />
+      <ul aria-label="Integrations">
+        {integrationIcons.map((icon) => (
+          <li key={icon.file} style={{ left: `${icon.x}%`, top: `${icon.y}%` }} title={icon.name}>
+            <img src={`/assets/home/integrations/${icon.file}.${icon.ext ?? "svg"}`} alt={icon.name} />
+          </li>
+        ))}
+      </ul>
+      <span className="rv-integrations-hub">
+        <img src="/assets/home/rvyo-logo.png" alt="RVYO" />
+      </span>
+    </div>
+  );
+}
+
 /** "Connect your platforms": RVYO hub with the integration icons around it. */
 export function IntegrationsSection({ tag, title, text, id = "integrations" }: { tag: string; title: React.ReactNode; text: string; id?: string }) {
   return (
@@ -50,19 +69,7 @@ export function IntegrationsSection({ tag, title, text, id = "integrations" }: {
         <Tag>{tag}</Tag>
         <h2 className="rv-h2">{title}</h2>
       </div>
-      <div className="rv-integrations-art">
-        <img src="/assets/home/integrations.png" alt="" width={850} height={446} loading="lazy" />
-        <ul aria-label="Integrations">
-          {integrationIcons.map((icon) => (
-            <li key={icon.file} style={{ left: `${icon.x}%`, top: `${icon.y}%` }} title={icon.name}>
-              <img src={`/assets/home/integrations/${icon.file}.${icon.ext ?? "svg"}`} alt={icon.name} />
-            </li>
-          ))}
-        </ul>
-        <span className="rv-integrations-hub">
-          <img src="/assets/home/rvyo-logo.png" alt="RVYO" />
-        </span>
-      </div>
+      <IntegrationsArt />
       <div className="rv-integrations-body">
         <p className="rv-lead">{text}</p>
         <a className="rv-btn rv-btn-dark" href="/connect">
@@ -81,21 +88,24 @@ export function CtaBand({
   text,
   primary = { label: "Start Free", href: "/register" },
   secondary = { label: "Book a Demo", href: "/register" },
+  variant = "blue",
 }: {
   tag?: string;
   title: string;
   text: string;
   primary?: { label: string; href: string };
   secondary?: { label: string; href: string };
+  /** "glow": white band with the blue light-beam glow (Figma Legal / Integrations CTA). */
+  variant?: "blue" | "glow";
 }) {
   return (
-    <section className="rv-cta rv-container" id="demo">
+    <section className={`rv-cta rv-container ${variant === "glow" ? "rv-cta--glow" : ""}`.trim()} id="demo">
       <div className="rv-cta-inner">
         {tag ? <span className="rv-cta-tag">{tag}</span> : null}
         <h2>{title}</h2>
         <p>{text}</p>
         <div className="rv-cta-actions">
-          <a className="rv-btn rv-btn-light" href={primary.href}>
+          <a className={`rv-btn ${variant === "glow" ? "rv-btn-brand" : "rv-btn-light"}`} href={primary.href}>
             <span className="rv-btn-dot" aria-hidden="true" />
             {primary.label}
           </a>

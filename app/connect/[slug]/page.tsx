@@ -85,18 +85,12 @@ export default async function IntegrationDetailPage({ params }: Params) {
         </div>
       </section>
 
-      <FaqSection tag={detail.faqTag} title={detail.faqTitle} faqs={detail.faqs} />
-
-      <section className="ix-help rv-container">
-        <div>
-          <h2>{detail.helpTitle}</h2>
-          <p>{detail.helpText}</p>
-        </div>
-        <a className="rv-btn rv-btn-dark" href="/#demo">
-          <span className="rv-btn-dot" aria-hidden="true" />
-          {detail.helpCta}
-        </a>
-      </section>
+      <FaqSection
+        tag={detail.faqTag}
+        title={detail.faqTitle}
+        faqs={detail.faqs}
+        help={{ title: detail.helpTitle, text: detail.helpText, cta: detail.helpCta }}
+      />
 
       <SiteFooter />
     </main>

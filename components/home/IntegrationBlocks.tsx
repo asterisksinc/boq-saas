@@ -1,8 +1,9 @@
 import { ArrowRight, Plus } from "lucide-react";
-import { INTEGRATIONS, integrationBySlug, slugForIntegrationName } from "@/lib/marketing/integrations";
+import { integrationBySlug, slugForIntegrationName } from "@/lib/marketing/integrations";
 import { Tag } from "@/components/home/MarketingBlocks";
 
 // Pieces shared by the public Integrations page (/connect) and the integration detail pages (/connect/[slug]).
+// Layout follows Figma PUBLIC PAGES › Integrations (391:8180).
 
 export const integrationHref = (slug: string) => `/connect/${slug}`;
 
@@ -14,13 +15,16 @@ export function IntegrationIcon({ src, name, size = "md" }: { src: string; name:
   );
 }
 
-/** Card with icon, name, one-liner and a "Connect Now" link to the integration's page. */
+/** Figma card: grey logo panel on top, then name, one-liner and a "Learn more" link. */
 export function IntegrationCard({ name, text, cta = "Connect Now" }: { name: string; text: string; cta?: string }) {
   const slug = slugForIntegrationName(name);
   const entry = slug ? integrationBySlug(slug) : undefined;
   return (
     <article className="ix-card">
-      {entry ? <IntegrationIcon src={entry.icon} name="" /> : null}
+      <a className="ix-card-media" href={slug ? integrationHref(slug) : "/connect"} tabIndex={-1} aria-hidden="true">
+        {entry ? <img src={entry.icon} alt="" /> : null}
+        <span>{name}</span>
+      </a>
       <div className="ix-card-copy">
         <h3>{name}</h3>
         <p>{text}</p>
@@ -32,35 +36,38 @@ export function IntegrationCard({ name, text, cta = "Connect Now" }: { name: str
   );
 }
 
-/** Two rows of integration tiles scrolling in opposite directions. */
-export function IntegrationMarquee({ label }: { label: string }) {
-  const row = [...INTEGRATIONS, ...INTEGRATIONS];
-  return (
-    <section className="ix-marquee-wrap rv-container" aria-label={label}>
-      <p className="ix-marquee-label">{label}</p>
-      {[0, 1].map((r) => (
-        <div className={`ix-marquee ${r ? "is-reverse" : ""}`} key={r} aria-hidden="true">
-          <div className="ix-marquee-track">
-            {[...row, ...row].map((entry, i) => (
-              <span className="ix-tile" key={`${entry.slug}-${i}`} title={entry.name}>
-                <img src={entry.icon} alt="" />
-              </span>
-            ))}
-          </div>
-        </div>
-      ))}
-    </section>
-  );
-}
+export type HelpBlock = { title: string; text: string; cta: string; href?: string };
 
-/** FAQ list: native disclosure widgets, first one open. */
-export function FaqSection({ tag, title, text, faqs }: { tag: string; title: string; text?: string; faqs: { q: string; a: string }[] }) {
+/** "Questions, answered." — heading and optional help card on the left, accordion on the right. */
+export function FaqSection({
+  tag,
+  title,
+  text,
+  faqs,
+  help,
+}: {
+  tag: string;
+  title: string;
+  text?: string;
+  faqs: { q: string; a: string }[];
+  help?: HelpBlock;
+}) {
   return (
     <section className="ix-faq rv-container" id="faq">
       <div className="ix-faq-head">
         <Tag>{tag}</Tag>
         <h2 className="rv-h2">{title}</h2>
         {text ? <p className="rv-lead">{text}</p> : null}
+        {help ? (
+          <div className="ix-help">
+            <h3>{help.title}</h3>
+            <p>{help.text}</p>
+            <a className="rv-btn rv-btn-brand" href={help.href ?? "/#demo"}>
+              <span className="rv-btn-dot" aria-hidden="true" />
+              {help.cta}
+            </a>
+          </div>
+        ) : null}
       </div>
       <div className="ix-faq-list">
         {faqs.map((faq, i) => (
