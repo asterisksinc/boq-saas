@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ChevronRight } from "lucide-react";
 import HomeNav from "@/components/home/HomeNav";
-import { FaqSection, IntegrationCard, IntegrationIcon } from "@/components/home/IntegrationBlocks";
-import { SiteFooter, Tag } from "@/components/home/MarketingBlocks";
+import { FaqSection, IntegrationCard } from "@/components/home/IntegrationBlocks";
+import IntegrationSetup from "@/components/home/IntegrationSetup";
+import { CtaBand, SiteFooter, Tag } from "@/components/home/MarketingBlocks";
 import { INTEGRATION_DETAILS, integrationBySlug, type IntegrationSlug } from "@/lib/marketing/integrations";
 import "../../home.css";
 import "../connect.css";
@@ -37,13 +38,21 @@ export default async function IntegrationDetailPage({ params }: Params) {
       <HomeNav />
 
       <section className="ix-hero ix-hero--detail">
+        <div className="ix-link-art" aria-hidden="true">
+          <span className="ix-link-node is-rvyo">
+            <img src="/assets/home/rvyo-logo.png" alt="" />
+          </span>
+          <span className="ix-link-line" />
+          <span className="ix-link-node">
+            <img src={entry.icon} alt="" />
+          </span>
+        </div>
         <div className="ix-hero-copy rv-container">
           <nav className="ix-crumbs" aria-label="Breadcrumb">
             <a href="/connect">Integrations</a>
             <ChevronRight aria-hidden="true" />
             <span aria-current="page">{detail.name}</span>
           </nav>
-          <IntegrationIcon src={entry.icon} name="" size="lg" />
           <h1>{detail.name}</h1>
           <p className="rv-lead">{detail.subtitle}</p>
           <div className="ix-actions">
@@ -61,15 +70,7 @@ export default async function IntegrationDetailPage({ params }: Params) {
           <h2 className="rv-h2">{detail.setupTitle}</h2>
           <p className="rv-lead">{detail.setupText}</p>
         </div>
-        <ol className="ix-steps">
-          {detail.steps.map((step, i) => (
-            <li className="ix-step" key={step.title}>
-              <span className="ix-step-num">{String(i + 1).padStart(2, "0")}</span>
-              <h3>{step.title}</h3>
-              <p>{step.text}</p>
-            </li>
-          ))}
-        </ol>
+        <IntegrationSetup name={detail.name} icon={entry.icon} steps={detail.steps} />
       </section>
 
       <section className="ix-more rv-container" id="more-integrations">
@@ -90,6 +91,12 @@ export default async function IntegrationDetailPage({ params }: Params) {
         title={detail.faqTitle}
         faqs={detail.faqs}
         help={{ title: detail.helpTitle, text: detail.helpText, cta: detail.helpCta }}
+      />
+
+      {/* CTA copy from the Figma Integration - Detail frame (the doc has no CTA for detail pages). */}
+      <CtaBand
+        title="Your projects are growing. Your workflow should too."
+        text="Bring BOQs, costing, approvals, documents, integrations, and commercial visibility into one connected workspace."
       />
 
       <SiteFooter />
