@@ -5,11 +5,22 @@
 
 import type { LucideIcon } from "lucide-react";
 import {
+  BarChart3,
   Calculator,
+  CalendarCheck,
+  ClipboardCheck,
+  FolderKanban,
+  Images,
+  Library,
+  ReceiptIndianRupee,
+  TrendingUp,
+  UserPlus,
+  Wallet,
   Download,
   Eye,
   FileCheck2,
   FileSpreadsheet,
+  FileText,
   FolderPlus,
   History,
   Home,
@@ -310,4 +321,45 @@ export const FEATURE_LINKS: Record<string, FeatureSlug> = {
   "BOQ Templates": "boq-templates",
   Documents: "documents",
   "Project Documents": "documents",
+};
+
+// ---------- Features page: capability grid and FAQ ----------
+// Card one-liners reuse the copy doc where it has one (Features page bento and flow, feature page heroes).
+// Activities, Client Approvals and Margin Tracking were written for the grid; the FAQ was written for the page.
+
+export const FEATURE_GROUPS = ["Relationship & Projects", "Design & Estimation", "Sales & Finance", "Insights & Reports"] as const;
+export type FeatureGroup = (typeof FEATURE_GROUPS)[number];
+
+export type FeatureCard = { name: string; group: FeatureGroup; text: string; icon: LucideIcon; slug?: FeatureSlug };
+
+export const FEATURE_CARDS: FeatureCard[] = [
+  { name: "Lead Management", group: "Relationship & Projects", icon: UserPlus, text: "Track leads from first contact to won project in one organised pipeline." },
+  { name: "Project Management", group: "Relationship & Projects", icon: FolderKanban, text: "Convert a qualified lead into a project with clear client details, scope, timeline, and ownership." },
+  { name: "Activities", group: "Relationship & Projects", icon: CalendarCheck, text: "Track calls, meetings, site visits, and follow-ups so your team always knows what is happening next." },
+  { name: "Mood Boards", group: "Relationship & Projects", icon: Images, text: "Create, organise, and share client-ready mood boards in a few clicks." },
+  { name: "Documents", group: "Relationship & Projects", icon: FolderPlus, slug: "documents", text: "Organise drawings, quotations, site photos, and agreements by project—so your team and your clients always find the latest file in seconds." },
+  { name: "BOQ Creation", group: "Design & Estimation", icon: Calculator, slug: "boq-creation", text: "Build structured, client-ready BOQs with clear items, quantities, rates, and revisions—without starting from scratch." },
+  { name: "Excel Import", group: "Design & Estimation", icon: FileSpreadsheet, slug: "excel-import", text: "Use our ready-to-fill Excel template to bring your existing data into RVYO without manual entry." },
+  { name: "BOQ Templates", group: "Design & Estimation", icon: LayoutTemplate, slug: "boq-templates", text: "Build standardised BOQ templates for project types, rooms, and categories—so every estimate starts from a reliable foundation." },
+  { name: "Costing Library", group: "Design & Estimation", icon: Library, text: "Manage materials, compare vendors, and control project costs with rates you can reuse across every BOQ." },
+  { name: "Client Approvals", group: "Design & Estimation", icon: ClipboardCheck, text: "Share BOQs and proposals with clients and track every approval in one place." },
+  { name: "Proposals", group: "Sales & Finance", icon: FileText, text: "Turn your BOQ into a professional, client-ready proposal with clear scope, pricing, and terms." },
+  { name: "Invoicing", group: "Sales & Finance", icon: ReceiptIndianRupee, text: "Create, send, and track invoices connected to your project workflow." },
+  { name: "Expense Tracking", group: "Sales & Finance", icon: Wallet, text: "Record project, vendor, and business expenses to protect your margins." },
+  { name: "Analytics", group: "Insights & Reports", icon: BarChart3, text: "Track leads, projects, revenue, expenses, and financial performance to make better decisions with confidence." },
+  { name: "Margin Tracking", group: "Insights & Reports", icon: TrendingUp, text: "See the margin on every item and project, so you can protect profitability before work begins." },
+];
+
+export const FEATURES_FAQ = {
+  tag: "Quick Answers",
+  title: "Got questions? We’ve got answers.",
+  text: "Find quick answers to common questions about what you can do with RVYO.",
+  items: [
+    { q: "What can I manage in RVYO?", a: "RVYO brings leads, projects, BOQs, proposals, invoices, expenses, documents, and client communication into one connected workspace, so you can run every project from first enquiry to final invoice." },
+    { q: "Who is RVYO built for?", a: "RVYO is built for interior designers, design studios, architecture firms, turnkey contractors, and growing project teams that want a clearer way to estimate, manage, and bill their projects." },
+    { q: "Can I bring my existing data into RVYO?", a: "Yes. Excel Import gives you a ready-to-fill template for modules such as BOQ, leads, projects, invoices, and expenses, so you can move your existing data in without manual entry." },
+    { q: "Can my clients see their project in RVYO?", a: "Yes. Clients can view the documents shared on their project and review BOQs and proposals, so they always have the latest information." },
+    { q: "Does RVYO work with the tools I already use?", a: "Yes. RVYO connects with Razorpay, Meta Ads, Google Ads, WhatsApp, Email, and custom website forms to capture leads, communicate with clients, and collect payments." },
+    { q: "Do I need technical knowledge to use RVYO?", a: "No. RVYO is designed to be simple and intuitive, so your team can start creating BOQs, proposals, and invoices without technical complexity." },
+  ],
 };

@@ -1606,3 +1606,76 @@
 .rv-home.rv-chrome {
   display: contents;
 }
+
+/* ---------- Centred FAQ (components/home/FaqList.tsx) ---------- */
+.rv-faq {
+  padding: 40px 0 120px;
+}
+.rv-faq-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-width: 1192px;
+  margin: 64px auto 0;
+}
+.rv-faq-item {
+  border-radius: 8px;
+  background: #f4f4f4;
+}
+.rv-faq-item summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 24px;
+  color: var(--rv-ink);
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 24px;
+  letter-spacing: -0.02em;
+  cursor: pointer;
+  list-style: none;
+}
+.rv-faq-item summary::-webkit-details-marker {
+  display: none;
+}
+.rv-faq-toggle {
+  display: grid;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  border-radius: 6px;
+  background: #262626;
+  color: #ffffff;
+}
+.rv-faq-toggle svg {
+  width: 16px;
+  height: 16px;
+  transition: transform 0.2s ease;
+}
+.rv-faq-item[open] .rv-faq-toggle svg {
+  transform: rotate(45deg);
+}
+.rv-faq-item p {
+  max-width: 900px;
+  padding: 0 24px 24px;
+  color: var(--rv-muted);
+  font-size: 16px;
+  line-height: 24px;
+}
+@media (max-width: 900px) {
+  .rv-faq {
+    padding-bottom: 80px;
+  }
+  .rv-faq-list {
+    margin-top: 40px;
+  }
+  .rv-faq-item summary {
+    padding: 18px;
+    font-size: 16px;
+  }
+  .rv-faq-item p {
+    padding: 0 18px 18px;
+  }
+}
