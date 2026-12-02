@@ -82,7 +82,7 @@ export default function FeaturesPage() {
           <p className="rv-lead">Manage leads, projects, BOQs, proposals, invoices, expenses, and client communication in one connected workspace.</p>
         </div>
         <div className="fx-hero-shot rv-container">
-          <img src="/assets/home/hero-dashboard.png" alt="RVYO overview dashboard with project analytics" width={1222} height={654} />
+          <img src="/assets/features/hero-dashboard.png" alt="RVYO Expenses & Profitability dashboard with revenue trend and expense breakdown" width={1222} height={571} />
         </div>
       </section>
 

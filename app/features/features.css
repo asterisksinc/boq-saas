@@ -40,20 +40,19 @@
   position: relative;
   margin-top: 80px;
 }
+/* The hero image is a transparent, tilted mockup with its own soft edges,
+   so it needs no frame, radius or shadow. */
 .fx-hero-shot img {
+  display: block;
   width: 100%;
   height: auto;
-  border: 1px solid var(--rv-line);
-  border-bottom: 0;
-  border-radius: 16px 16px 0 0;
-  box-shadow: 0 30px 80px -40px rgba(15, 23, 42, 0.35);
 }
-/* White fade into the logos row, as in the design. */
+/* Light white fade into the logos row; the image already fades at the bottom. */
 .fx-hero-shot::after {
   content: "";
   position: absolute;
   inset: auto -1px 0;
-  height: 45%;
+  height: 20%;
   background: linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, #ffffff 92%);
   pointer-events: none;
 }
