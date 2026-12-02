@@ -1,6 +1,5 @@
 // Feature detail pages — Figma "BOQ DESIGN ARENA" › Feature Detail, one entry per page at /features/<slug>.
-// BOQ Creation, Excel Import and BOQ Templates are copied word for word from the "RVYO — <name> Feature Page"
-// tabs of the Nov website copy doc. Documents was written from the doc's Documents brief and approved on 2 Dec 2026.
+// Every page is copied word for word from its "RVYO — <name> Feature Page" tab of the Nov website copy doc.
 // Images are stand-ins from existing product screenshots until per-feature screenshots exist.
 
 import type { LucideIcon } from "lucide-react";
@@ -9,33 +8,53 @@ import {
   Calculator,
   CalendarCheck,
   ClipboardCheck,
-  FolderKanban,
-  Images,
-  Library,
-  ReceiptIndianRupee,
-  TrendingUp,
-  UserPlus,
-  Wallet,
+  Contact,
   Download,
   Eye,
   FileCheck2,
+  FilePlus2,
   FileSpreadsheet,
   FileText,
+  FolderKanban,
+  FolderOpen,
   FolderPlus,
   History,
   Home,
+  Images,
+  KanbanSquare,
   LayoutGrid,
   LayoutTemplate,
+  Library,
+  Link2,
+  ListChecks,
   ListPlus,
+  MessageSquareText,
+  Milestone,
   MousePointerClick,
+  PenLine,
+  ReceiptIndianRupee,
+  Repeat,
   Save,
   Search,
-  Share2,
   Shapes,
+  Share2,
+  TrendingUp,
   Upload,
+  UserPlus,
+  Wallet,
 } from "lucide-react";
 
-export type FeatureSlug = "boq-creation" | "excel-import" | "boq-templates" | "documents";
+export type FeatureSlug =
+  | "boq-creation"
+  | "excel-import"
+  | "boq-templates"
+  | "client-approvals"
+  | "documents"
+  | "costing-library"
+  | "project-management"
+  | "lead-management"
+  | "project-activities"
+  | "invoicing";
 
 export type FeatureStep = { title: string; text: string; icon: LucideIcon };
 
@@ -247,41 +266,104 @@ export const FEATURE_DETAILS: Record<FeatureSlug, FeatureDetail> = {
     },
   },
 
-  documents: {
-    slug: "documents",
-    name: "Documents",
+  "client-approvals": {
+    slug: "client-approvals",
+    name: "Client Approvals",
     hero: {
-      tag: "Relationship & Projects",
-      title: "Keep every project file in one place.",
-      text: "Organise drawings, quotations, site photos, and agreements by project—so your team and your clients always find the latest file in seconds.",
+      tag: "Client Approvals",
+      title: "Get client approvals without the follow-up chaos.",
+      text: "Create approval requests, share them with clients, and track feedback in one connected workflow.",
       primary: "Start Free",
       secondary: "See How It Works",
     },
     summary: {
       paragraphs: [
-        "On most interior projects, files end up everywhere: drawings in email threads, site photos in WhatsApp chats, quotations on someone's laptop, and agreements in a shared drive nobody can search. When a client asks for the latest layout or a vendor needs the approved drawing, your team loses time hunting for it—and sometimes shares the wrong version.",
-        "The Documents module gives every project its own organised file space inside RVYO. Create folders for drawings, quotations, approvals, site photos, or anything else your projects need, upload files in a few clicks, and keep them right next to the project's BOQs, proposals, and invoices.",
-        "Because documents live with the project, your team always works from the same files, and your clients can view the documents you share with them in their project view—without another round of email attachments.",
+        "The Client Approval module helps you request, track, and manage client approvals in one organised workspace.",
+        "Instead of chasing approvals across WhatsApp, email, and calls, you can create a clear approval request, add the necessary information, link it to a project or lead, and share it with your client. RVYO keeps the request, feedback, and decision in one place.",
+        "This makes it easier to keep clients aligned, reduce delays, and maintain a clear record of what was approved, when it was approved, and why.",
+      ],
+      image: "/assets/features/admin.jpg",
+      imageAlt: "RVYO workspace overview with pending client approvals",
+    },
+    workflow: {
+      tag: "Core Workflow",
+      title: "From request to client feedback in five clear steps.",
+      cta: "See How It Works",
+      steps: [
+        { icon: FilePlus2, title: "Create Approval Request", text: "Start by creating a new approval request for the item or decision you need client sign-off on." },
+        { icon: PenLine, title: "Add Information", text: "Add the details, context, and supporting information the client needs to review and respond." },
+        { icon: FolderKanban, title: "Choose Project", text: "Link the approval request to the relevant project so it stays connected to the right work." },
+        { icon: UserPlus, title: "Choose Lead", text: "Link the approval request to the relevant lead or client contact for clear ownership and follow-up." },
+        { icon: MessageSquareText, title: "Receive Feedback", text: "Share the request with the client and track their feedback, approval, or requested changes in one place." },
+      ],
+    },
+    experience: {
+      tag: "Product Experience",
+      title: "See how RVYO makes client approvals simple.",
+      text: "Create approval requests, share them with clients, and track feedback in one connected workflow.",
+      cta: "See How It Works",
+      image: "/assets/home/hero-dashboard.png",
+      imageAlt: "RVYO project dashboard with approvals linked to each project",
+    },
+    integrations,
+    faq: {
+      tag: "Client Approvals",
+      title: "Everything you need to know",
+      text: "Understand how RVYO helps you request, track, and manage client approvals with clarity and control.",
+      items: [
+        { q: "What is the Client Approval module?", a: "The Client Approval module helps you request, track, and manage client approvals in one organised workspace." },
+        { q: "How do I create an approval request?", a: "Go to the Client Approvals module, create a new request, add the necessary information, and link it to a project or lead." },
+        { q: "Can I link an approval to a project?", a: "Yes. You can link an approval request to the relevant project so it stays connected to the right work." },
+        { q: "Can I link an approval to a lead?", a: "Yes. You can link an approval request to the relevant lead or client contact for clear ownership and follow-up." },
+        { q: "Can I track client feedback?", a: "Yes. RVYO lets you track client feedback, approvals, and requested changes in one place." },
+        { q: "Can I see the status of an approval?", a: "Yes. RVYO shows the current status of each approval request so you always know what needs attention." },
+        { q: "Can I share an approval with a client?", a: "Yes. You can share the approval request with your client and track their response in one place." },
+        { q: "Do I need technical knowledge to use Client Approvals?", a: "No. RVYO is designed to be simple and intuitive, so you can create and manage approvals without technical complexity." },
+      ],
+    },
+    cta: {
+      title: "Get client approvals without the follow-up chaos.",
+      text: "Create approval requests, share them with clients, and track feedback in one connected workflow.",
+      primary: "Start Free",
+      secondary: "Book a Demo",
+    },
+  },
+
+  documents: {
+    slug: "documents",
+    name: "Documents",
+    hero: {
+      tag: "Documents",
+      title: "Keep every project file organised and accessible.",
+      text: "Upload, organise, and share project documents in one connected workspace—so your team and clients always have the latest context.",
+      primary: "Start Free",
+      secondary: "See How It Works",
+    },
+    summary: {
+      paragraphs: [
+        "The Documents module helps you store, organise, and manage every file related to a project in one place.",
+        "Instead of searching through WhatsApp chats, email threads, and scattered folders, you can create project folders, upload files, and keep everything connected to the right project. This makes it easier to find the latest drawing, BOQ, invoice, mood board, or client-approved document when you need it.",
+        "RVYO gives you a simple, structured way to manage project files—so your team stays aligned, your clients stay informed, and your project context never gets lost.",
       ],
       image: "/assets/features/admin.jpg",
       imageAlt: "RVYO workspace overview where project documents are organised",
     },
     workflow: {
       tag: "Core Workflow",
-      title: "From scattered files to an organised project library in five clear steps.",
+      title: "From folder to client access in five clear steps.",
       cta: "See How It Works",
       steps: [
-        { icon: FolderPlus, title: "Create Folder", text: "Create folders inside a project for drawings, quotations, approvals, site photos, or any structure your team prefers." },
-        { icon: Upload, title: "Upload Files", text: "Upload drawings, PDFs, images, and spreadsheets straight into the right folder, so every file is stored against its project." },
-        { icon: Search, title: "Track, Manage & Access Files", text: "Rename, move, and organise files as the project evolves, and find what you need quickly without digging through chats and inboxes." },
-        { icon: Eye, title: "View All Your Documents at Once", text: "See every document for a project in one view, so you always know what has been shared, what is missing, and what is latest." },
-        { icon: Share2, title: "Share With Your Client", text: "Your client can view the documents uploaded to their project, so they always have the latest drawings and files without asking." },
+        { icon: FolderPlus, title: "Create Folder", text: "Start by creating a folder for the project or document type you want to organise." },
+        { icon: Upload, title: "Upload Files", text: "Upload the files you need, such as drawings, BOQs, invoices, mood boards, or client-approved documents." },
+        { icon: Search, title: "Track & Manage and Access Files", text: "Track, manage, and access your files from one organised view, so you always know what is available." },
+        { icon: Eye, title: "View Your Documents and Files All at Once", text: "See all your project documents and files in one place, making it easy to find what you need." },
+        { icon: Share2, title: "Your Client Also Can View Documents Uploaded in the Project", text: "Share project documents with your client so they can view the files uploaded in the project." },
       ],
     },
     experience: {
       tag: "Product Experience",
-      title: "See how RVYO keeps project documents organised.",
-      text: "Create folders, upload files, and share documents with your clients in one connected workspace.",
+      title: "See how RVYO makes document management simple.",
+      text: "Upload, organise, and share project documents in one connected workspace.",
       cta: "See How It Works",
       image: "/assets/home/hero-dashboard.png",
       imageAlt: "RVYO project dashboard with linked project documents",
@@ -290,21 +372,336 @@ export const FEATURE_DETAILS: Record<FeatureSlug, FeatureDetail> = {
     faq: {
       tag: "Documents",
       title: "Everything you need to know",
-      text: "Understand how RVYO helps you organise, manage, and share project documents with clarity and control.",
+      text: "Understand how RVYO helps you store, organise, and share project documents with clarity and control.",
       items: [
-        { q: "What is the Documents module?", a: "The Documents module gives every project its own file space in RVYO, where you can create folders, upload files, and keep project documents organised." },
-        { q: "What kind of files can I upload?", a: "You can upload the files your projects rely on, such as drawings, PDFs, images, quotations, and spreadsheets." },
-        { q: "Can I organise files into folders?", a: "Yes. You can create folders inside a project, such as drawings, quotations, approvals, and site photos, and keep each file in the right place." },
-        { q: "Are documents linked to a project?", a: "Yes. Documents are stored against their project, alongside its BOQs, proposals, and invoices, so everything about a project stays in one place." },
-        { q: "Can my team access the same files?", a: "Yes. Your team works from the same project documents, so everyone sees the latest files instead of copies shared over chat or email." },
-        { q: "Can my client view the documents?", a: "Yes. Your client can view the documents uploaded to their project, so they always have the latest files without asking for them." },
-        { q: "Can I see all project documents in one view?", a: "Yes. You can view every document for a project at once, making it easy to check what has been shared and what is still pending." },
-        { q: "Do I need technical knowledge to manage documents?", a: "No. RVYO is designed to be simple and intuitive, so you can create folders, upload files, and share documents without technical complexity." },
+        { q: "What is the Documents module?", a: "The Documents module helps you store, organise, and manage every file related to a project in one place." },
+        { q: "How do I upload files in RVYO?", a: "Go to the Documents module, create a folder, and upload the files you need for the project." },
+        { q: "Can I organise files by project?", a: "Yes. You can create folders and organise files by project, making it easy to find what you need." },
+        { q: "Can I share documents with my client?", a: "Yes. You can share project documents with your client so they can view the files uploaded in the project." },
+        { q: "Can I see all my project files in one place?", a: "Yes. RVYO lets you view all your project documents and files in one organised view." },
+        { q: "Can I track and manage files?", a: "Yes. RVYO lets you track, manage, and access your files from one place." },
+        { q: "Can I upload different types of files?", a: "Yes. You can upload files such as drawings, BOQs, invoices, mood boards, and client-approved documents." },
+        { q: "Do I need technical knowledge to use Documents?", a: "No. RVYO is designed to be simple and intuitive, so you can manage documents without technical complexity." },
       ],
     },
     cta: {
-      title: "Keep every project document organised.",
-      text: "Create folders, upload files, and share documents with your clients in one connected workspace.",
+      title: "Keep every project file organised and accessible.",
+      text: "Upload, organise, and share project documents in one connected workspace—so your team and clients always have the latest context.",
+      primary: "Start Free",
+      secondary: "Book a Demo",
+    },
+  },
+
+  "costing-library": {
+    slug: "costing-library",
+    name: "Costing Library",
+    hero: {
+      tag: "Costing Library",
+      title: "Build a reusable library of every item you cost.",
+      text: "Create, categorise, and reuse costing items across BOQs, proposals, and invoices—so every estimate starts from a reliable foundation.",
+      primary: "Start Free",
+      secondary: "See How It Works",
+    },
+    summary: {
+      paragraphs: [
+        "The Costing Library module helps you create and manage a reusable library of the items you use in your projects.",
+        "Instead of rebuilding item details, rates, and specifications every time you create a BOQ, proposal, or invoice, you can save each item once and reuse it anywhere in RVYO. This makes it easier to standardise your costing, reduce manual work, and keep your estimates consistent.",
+        "RVYO gives you a simple, structured way to create, categorise, and manage costing items—so you can build a reliable library that grows with your business and supports faster, clearer estimation.",
+      ],
+      image: "/assets/features/costing.jpg",
+      imageAlt: "RVYO costing library with base cost, selling rate and margin per item",
+    },
+    workflow: {
+      tag: "Core Workflow",
+      title: "From item creation to reusable costing in five clear steps.",
+      cta: "See How It Works",
+      steps: [
+        { icon: ListPlus, title: "Create Item", text: "Start by creating a new item, either from the global add option or directly within the Costing Library module." },
+        { icon: Shapes, title: "Categorise the Item", text: "Assign the item to a category so it is easy to find and reuse across projects." },
+        { icon: PenLine, title: "Add All the Details", text: "Add the details you need for the item, such as name, description, rate, unit, and specifications." },
+        { icon: Library, title: "Add Item to Your Library", text: "Save the item to your library so it is ready to reuse across your workspace." },
+        { icon: Repeat, title: "Use Your Item Anywhere in BOQs, Proposals, Invoices", text: "Use the saved item across BOQs, proposals, and invoices so your costing stays consistent." },
+      ],
+    },
+    experience: {
+      tag: "Product Experience",
+      title: "See how RVYO makes costing simple.",
+      text: "Create, categorise, and reuse costing items across BOQs, proposals, and invoices in one connected workspace.",
+      cta: "See How It Works",
+      image: "/assets/home/hero-dashboard.png",
+      imageAlt: "RVYO project dashboard with BOQ value and margins",
+    },
+    integrations,
+    faq: {
+      tag: "Costing Library",
+      title: "Everything you need to know",
+      text: "Understand how RVYO helps you create, categorise, and reuse costing items with clarity and control.",
+      items: [
+        { q: "What is the Costing Library?", a: "The Costing Library is a reusable library of the items you use in your projects, so you can save and reuse item details across BOQs, proposals, and invoices." },
+        { q: "How do I create a costing item?", a: "Go to the Costing Library module or use the global add option, create a new item, add the details, and save it to your library." },
+        { q: "Can I categorise my items?", a: "Yes. You can assign each item to a category so it is easy to find and reuse across projects." },
+        { q: "What details can I add to an item?", a: "You can add details such as name, description, rate, unit, and specifications." },
+        { q: "Can I reuse an item across projects?", a: "Yes. Once saved, you can reuse the same item across BOQs, proposals, and invoices." },
+        { q: "Can I edit an item after saving it?", a: "Yes. You can update and refine your items as your project requirements evolve." },
+        { q: "Can I use my items in BOQs, proposals, and invoices?", a: "Yes. You can use your saved items across BOQs, proposals, and invoices so your costing stays consistent." },
+        { q: "Do I need technical knowledge to use the Costing Library?", a: "No. RVYO is designed to be simple and intuitive, so you can create and manage items without technical complexity." },
+      ],
+    },
+    cta: {
+      title: "Build a reusable library of every item you cost.",
+      text: "Create, categorise, and reuse costing items across BOQs, proposals, and invoices—so every estimate starts from a reliable foundation.",
+      primary: "Start Free",
+      secondary: "Book a Demo",
+    },
+  },
+
+  "project-management": {
+    slug: "project-management",
+    name: "Project Management",
+    hero: {
+      tag: "Project Management",
+      title: "Run every project from one connected workspace.",
+      text: "Track project details, BOQs, costing, expenses, documents, payments, and activity in one organised view.",
+      primary: "Start Free",
+      secondary: "See How It Works",
+    },
+    summary: {
+      paragraphs: [
+        "The Project Management module helps you track and manage every part of a project in one connected workspace.",
+        "Instead of jumping between spreadsheets, chats, and separate tools, you can keep project details, BOQs, costing, expenses, documents, payments, and activity in one place. This makes it easier to see where each project stands, what needs attention, and what has already been completed.",
+        "RVYO gives you a simple, structured way to manage projects from start to finish—so your team stays aligned, your clients stay informed, and your project context never gets lost.",
+      ],
+      image: "/assets/home/hero-dashboard.png",
+      imageAlt: "RVYO project dashboard with projects, BOQ value and analytics",
+    },
+    workflow: {
+      tag: "Core Workflow",
+      title: "From project setup to full visibility in one connected flow.",
+      cta: "See How It Works",
+      steps: [
+        { icon: FolderKanban, title: "Project Details", text: "Track and manage the core details of each project, so your team always has the right context." },
+        { icon: Calculator, title: "BOQs", text: "Track and manage the BOQs linked to each project, so your estimates stay connected to the work." },
+        { icon: Wallet, title: "Costing & Expenses", text: "Track and manage project costing and expenses in one place, so you always know where your budget stands." },
+        { icon: FolderOpen, title: "Project Workspace & Documents", text: "Use the project workspace to manage documents, files, and project context in one organised view." },
+        { icon: History, title: "Payments & Activity Log", text: "Track payments and review the activity log to see what has happened across the project." },
+      ],
+    },
+    experience: {
+      tag: "Product Experience",
+      title: "See how RVYO makes project management simple.",
+      text: "Track project details, BOQs, costing, expenses, documents, payments, and activity in one organised view.",
+      cta: "See How It Works",
+      image: "/assets/features/insights.jpg",
+      imageAlt: "RVYO analytics overview with project value and margin trends",
+    },
+    integrations,
+    faq: {
+      tag: "Project Management",
+      title: "Everything you need to know",
+      text: "Understand how RVYO helps you track and manage every part of a project with clarity and control.",
+      items: [
+        { q: "What is the Project Management module?", a: "The Project Management module helps you track and manage every part of a project in one connected workspace." },
+        { q: "What can I track in a project?", a: "You can track project details, BOQs, costing, expenses, documents, payments, and activity in one place." },
+        { q: "Can I manage BOQs within a project?", a: "Yes. You can track and manage the BOQs linked to each project so your estimates stay connected to the work." },
+        { q: "Can I track costing and expenses?", a: "Yes. You can track and manage project costing and expenses in one place." },
+        { q: "Can I manage documents within a project?", a: "Yes. You can use the project workspace to manage documents, files, and project context in one organised view." },
+        { q: "Can I track payments?", a: "Yes. You can track payments linked to each project so you always know where things stand." },
+        { q: "Can I see the activity log?", a: "Yes. You can review the activity log to see what has happened across the project." },
+        { q: "Do I need technical knowledge to use Project Management?", a: "No. RVYO is designed to be simple and intuitive, so you can manage projects without technical complexity." },
+      ],
+    },
+    cta: {
+      title: "Run every project from one connected workspace.",
+      text: "Track project details, BOQs, costing, expenses, documents, payments, and activity in one organised view.",
+      primary: "Start Free",
+      secondary: "Book a Demo",
+    },
+  },
+
+  "lead-management": {
+    slug: "lead-management",
+    name: "Lead Management",
+    hero: {
+      tag: "Lead Management",
+      title: "Turn every lead into a clear, trackable opportunity.",
+      text: "Create leads, track their status, and manage every project, BOQ, proposal, and payment linked to them in one connected workspace.",
+      primary: "Start Free",
+      secondary: "See How It Works",
+    },
+    summary: {
+      paragraphs: [
+        "The Lead Management module helps you create, track, and manage every lead in one organised workspace.",
+        "Instead of losing context across WhatsApp, email, and spreadsheets, you can keep lead information, projects, BOQs, proposals, invoices, mood boards, tasks, approvals, call logs, and notes connected to the right lead. This makes it easier to see where each lead stands, what needs attention, and what has already been done.",
+        "RVYO gives you a simple, structured way to manage your pipeline—so you can track lead status, move leads through stages, and keep every opportunity moving forward with clarity.",
+      ],
+      image: "/assets/home/workflow-leads.jpg",
+      imageAlt: "RVYO lead detail with linked projects, BOQs, proposals and invoices",
+    },
+    workflow: {
+      tag: "Core Workflow",
+      title: "From lead creation to full pipeline visibility in one connected flow.",
+      cta: "See How It Works",
+      steps: [
+        { icon: UserPlus, title: "Create Lead", text: "Start by creating a new lead and adding the core information you need to follow up." },
+        { icon: Contact, title: "Manage Lead Information", text: "Track and manage lead information, including contact details, requirements, and context." },
+        { icon: Link2, title: "Link Projects, BOQs & Proposals", text: "Link projects, BOQs, proposals, invoices, and mood boards to the lead so everything stays connected." },
+        { icon: ListChecks, title: "Track Tasks, Approvals & Call Logs", text: "Track tasks, approvals, call logs, and notes linked to the lead so nothing gets missed." },
+        { icon: KanbanSquare, title: "Manage Lead Status & Pipeline Stage", text: "Track the lead status and the stage the lead is in within your pipeline, so you always know what needs attention." },
+      ],
+    },
+    experience: {
+      tag: "Product Experience",
+      title: "See how RVYO makes lead management simple.",
+      text: "Create leads, track their status, and manage every project, BOQ, proposal, and payment linked to them in one connected workspace.",
+      cta: "See How It Works",
+      image: "/assets/home/hero-dashboard.png",
+      imageAlt: "RVYO dashboard with active leads, projects and pending approvals",
+    },
+    integrations,
+    faq: {
+      tag: "Lead Management",
+      title: "Everything you need to know",
+      text: "Understand how RVYO helps you create, track, and manage leads with clarity and control.",
+      items: [
+        { q: "What is the Lead Management module?", a: "The Lead Management module helps you create, track, and manage every lead in one organised workspace." },
+        { q: "How do I create a lead?", a: "Go to the Lead Management module, create a new lead, and add the core information you need to follow up." },
+        { q: "Can I link projects to a lead?", a: "Yes. You can link projects, BOQs, proposals, invoices, and mood boards to the lead so everything stays connected." },
+        { q: "Can I track tasks and approvals?", a: "Yes. You can track tasks, approvals, call logs, and notes linked to the lead." },
+        { q: "Can I track the lead status?", a: "Yes. You can track the lead status and the stage the lead is in within your pipeline." },
+        { q: "Can I manage my pipeline?", a: "Yes. RVYO lets you manage your pipeline and see where each lead stands." },
+        { q: "Can I connect lead sources like Google Ads, Meta Ads, or my website?", a: "Yes. If you link with integrations such as Google Ads, Meta Ads, or a custom website, lead tracking and management becomes easier for your business." },
+        { q: "Do I need technical knowledge to use Lead Management?", a: "No. RVYO is designed to be simple and intuitive, so you can manage leads without technical complexity." },
+      ],
+    },
+    cta: {
+      title: "Turn every lead into a clear, trackable opportunity.",
+      text: "Create leads, track their status, and manage every project, BOQ, proposal, and payment linked to them in one connected workspace.",
+      primary: "Start Free",
+      secondary: "Book a Demo",
+    },
+  },
+
+  "project-activities": {
+    slug: "project-activities",
+    name: "Project Activities",
+    hero: {
+      tag: "Project Activities",
+      title: "Track every stage, task, and approval in one place.",
+      text: "Create project stages, assign tasks, and request client approvals—so your team stays aligned and your project keeps moving.",
+      primary: "Start Free",
+      secondary: "See How It Works",
+    },
+    summary: {
+      paragraphs: [
+        "The Project Activities module helps you create and track the stages of a project in one organised workspace.",
+        "Instead of managing progress across chats, spreadsheets, and separate tools, you can create stages, assign tasks to your team, and track what has been completed and what still needs attention. This makes it easier to see where each project stands and keep the work moving forward.",
+        "RVYO also lets you manage, track, and request approvals from clients linked to the project—so you can collect feedback or obtain the information you need without losing context.",
+      ],
+      image: "/assets/features/admin.jpg",
+      imageAlt: "RVYO workspace overview with team members and pending approvals",
+    },
+    workflow: {
+      tag: "Core Workflow",
+      title: "From project stages to client approvals in one connected flow.",
+      cta: "See How It Works",
+      steps: [
+        { icon: Milestone, title: "Create Project Stages", text: "Start by creating the stages of your project so you can track progress from start to finish." },
+        { icon: ListPlus, title: "Create Tasks for the Team", text: "Create tasks for your team and company so everyone knows what needs to be done." },
+        { icon: ListChecks, title: "Track Tasks & Progress", text: "Track the tasks linked to each stage so you always know what has been completed and what is pending." },
+        { icon: ClipboardCheck, title: "Request Client Approvals", text: "Request approvals from clients linked to the project for feedback or to obtain any information you need." },
+        { icon: MessageSquareText, title: "Manage Approvals & Feedback", text: "Manage and track client approvals and feedback so your project stays aligned and moving forward." },
+      ],
+    },
+    experience: {
+      tag: "Product Experience",
+      title: "See how RVYO makes project activities simple.",
+      text: "Create project stages, assign tasks, and request client approvals in one connected workspace.",
+      cta: "See How It Works",
+      image: "/assets/home/hero-dashboard.png",
+      imageAlt: "RVYO project dashboard with project progress by stage",
+    },
+    integrations,
+    faq: {
+      tag: "Project Activities",
+      title: "Everything you need to know",
+      text: "Understand how RVYO helps you create, track, and manage project activities with clarity and control.",
+      items: [
+        { q: "What is the Project Activities module?", a: "The Project Activities module helps you create and track the stages of a project in one organised workspace." },
+        { q: "How do I create project stages?", a: "Go to the Project Activities module, create a new stage, and add the details you need to track progress." },
+        { q: "Can I create tasks for my team?", a: "Yes. You can create tasks for your team and company so everyone knows what needs to be done." },
+        { q: "Can I track task progress?", a: "Yes. You can track the tasks linked to each stage so you always know what has been completed and what is pending." },
+        { q: "Can I request approvals from clients?", a: "Yes. You can request approvals from clients linked to the project for feedback or to obtain any information you need." },
+        { q: "Can I track client feedback?", a: "Yes. You can manage and track client approvals and feedback in one place." },
+        { q: "Can I see the status of each stage?", a: "Yes. RVYO shows the status of each stage so you always know where the project stands." },
+        { q: "Do I need technical knowledge to use Project Activities?", a: "No. RVYO is designed to be simple and intuitive, so you can manage activities without technical complexity." },
+      ],
+    },
+    cta: {
+      title: "Track every stage, task, and approval in one place.",
+      text: "Create project stages, assign tasks, and request client approvals—so your team stays aligned and your project keeps moving.",
+      primary: "Start Free",
+      secondary: "Book a Demo",
+    },
+  },
+
+  invoicing: {
+    slug: "invoicing",
+    name: "Invoicing",
+    hero: {
+      tag: "Invoicing",
+      title: "Create invoices from your approved BOQ in minutes.",
+      text: "Turn approved BOQs into clear invoices, add the details you need, and track every payment record in one connected workflow.",
+      primary: "Start Free",
+      secondary: "See How It Works",
+    },
+    summary: {
+      paragraphs: [
+        "The Invoicing module helps you create invoices from your approved BOQs without rebuilding the same information again.",
+        "Instead of copying rooms, items, and values from one document to another, you can select a project, choose the relevant BOQ or proposal, and let RVYO fetch the room and item details from the approved BOQ. This makes it easier to create accurate invoices, reduce manual work, and keep your billing connected to the work.",
+        "Once the invoice is created, you can add or update the invoice details, create the invoice, and track payment records within the same invoice. This gives you a clear view of what has been billed, what has been received, and what still needs follow-up.",
+      ],
+      image: "/assets/home/workflow-invoices.jpg",
+      imageAlt: "RVYO invoices with totals collected, outstanding and overdue",
+    },
+    workflow: {
+      tag: "Core Workflow",
+      title: "From approved BOQ to tracked payments in five clear steps.",
+      cta: "See How It Works",
+      steps: [
+        { icon: FolderKanban, title: "Choose Project", text: "Start by choosing the project you want to create an invoice for." },
+        { icon: FileCheck2, title: "Select BOQ / Proposal", text: "Select the BOQ or proposal you want to base your invoice on." },
+        { icon: Download, title: "Room & Item Details Auto-Fetched", text: "Your room and item details are auto-fetched from the approved BOQ, so you do not have to rebuild them." },
+        { icon: PenLine, title: "Select, Add, Edit or Update Invoice Information", text: "Select the information you need, then add, edit, or update the invoice details as required." },
+        { icon: ReceiptIndianRupee, title: "Create Invoice & Track Payment Records", text: "Create the invoice and track payment records created within the same invoice, so you always know what has been received." },
+      ],
+    },
+    experience: {
+      tag: "Product Experience",
+      title: "See how RVYO makes invoicing simple.",
+      text: "Create invoices from approved BOQs, add the details you need, and track every payment record in one connected workflow.",
+      cta: "See How It Works",
+      image: "/assets/home/hero-dashboard.png",
+      imageAlt: "RVYO project dashboard with BOQ value and payments",
+    },
+    integrations,
+    faq: {
+      tag: "Invoicing",
+      title: "Everything you need to know",
+      text: "Understand how RVYO helps you create invoices, track payments, and keep billing connected to your projects.",
+      items: [
+        { q: "What is the Invoicing module?", a: "The Invoicing module helps you create invoices from your approved BOQs and track payment records in one connected workflow." },
+        { q: "How do I create an invoice?", a: "Choose a project, select the BOQ or proposal, review the auto-fetched details, add or update the invoice information, and create the invoice." },
+        { q: "Can I create an invoice from an approved BOQ?", a: "Yes. You can select an approved BOQ and let RVYO fetch the room and item details for your invoice." },
+        { q: "Can I edit the invoice after it is created?", a: "Yes. You can add, edit, or update the invoice details as required." },
+        { q: "Can I track payments within an invoice?", a: "Yes. You can track payment records created within the same invoice, so you always know what has been received." },
+        { q: "Can I create multiple payment records for one invoice?", a: "Yes. You can create multiple payment records for the same invoice to track payments received from the client." },
+        { q: "Can I see the payment status of an invoice?", a: "Yes. RVYO lets you track the payments received under each invoice so you always know where things stand." },
+        { q: "Do I need technical knowledge to use Invoicing?", a: "No. RVYO is designed to be simple and intuitive, so you can create and manage invoices without technical complexity." },
+      ],
+    },
+    cta: {
+      title: "Create invoices from your approved BOQ in minutes.",
+      text: "Turn approved BOQs into clear invoices, add the details you need, and track every payment record in one connected workflow.",
       primary: "Start Free",
       secondary: "Book a Demo",
     },
@@ -321,11 +718,18 @@ export const FEATURE_LINKS: Record<string, FeatureSlug> = {
   "BOQ Templates": "boq-templates",
   Documents: "documents",
   "Project Documents": "documents",
+  "Client Approvals": "client-approvals",
+  "Costing Library": "costing-library",
+  Costing: "costing-library",
+  "Project Management": "project-management",
+  "Lead Management": "lead-management",
+  "Project Activities": "project-activities",
+  Invoicing: "invoicing",
 };
 
 // ---------- Features page: capability grid and FAQ ----------
-// Card one-liners reuse the copy doc where it has one (Features page bento and flow, feature page heroes).
-// Activities, Client Approvals and Margin Tracking were written for the grid; the FAQ was written for the page.
+// Cards with a detail page use that page's hero one-liner; the rest reuse the Features page copy (bento and flow).
+// Margin Tracking was written for the grid, and the FAQ was written for the page.
 
 export const FEATURE_GROUPS = ["Relationship & Projects", "Design & Estimation", "Sales & Finance", "Insights & Reports"] as const;
 export type FeatureGroup = (typeof FEATURE_GROUPS)[number];
@@ -333,18 +737,18 @@ export type FeatureGroup = (typeof FEATURE_GROUPS)[number];
 export type FeatureCard = { name: string; group: FeatureGroup; text: string; icon: LucideIcon; slug?: FeatureSlug };
 
 export const FEATURE_CARDS: FeatureCard[] = [
-  { name: "Lead Management", group: "Relationship & Projects", icon: UserPlus, text: "Track leads from first contact to won project in one organised pipeline." },
-  { name: "Project Management", group: "Relationship & Projects", icon: FolderKanban, text: "Convert a qualified lead into a project with clear client details, scope, timeline, and ownership." },
-  { name: "Activities", group: "Relationship & Projects", icon: CalendarCheck, text: "Track calls, meetings, site visits, and follow-ups so your team always knows what is happening next." },
+  { name: "Lead Management", group: "Relationship & Projects", icon: UserPlus, slug: "lead-management", text: "Create leads, track their status, and manage every project, BOQ, proposal, and payment linked to them in one connected workspace." },
+  { name: "Project Management", group: "Relationship & Projects", icon: FolderKanban, slug: "project-management", text: "Track project details, BOQs, costing, expenses, documents, payments, and activity in one organised view." },
+  { name: "Project Activities", group: "Relationship & Projects", icon: CalendarCheck, slug: "project-activities", text: "Create project stages, assign tasks, and request client approvals—so your team stays aligned and your project keeps moving." },
   { name: "Mood Boards", group: "Relationship & Projects", icon: Images, text: "Create, organise, and share client-ready mood boards in a few clicks." },
-  { name: "Documents", group: "Relationship & Projects", icon: FolderPlus, slug: "documents", text: "Organise drawings, quotations, site photos, and agreements by project—so your team and your clients always find the latest file in seconds." },
+  { name: "Documents", group: "Relationship & Projects", icon: FolderPlus, slug: "documents", text: "Upload, organise, and share project documents in one connected workspace—so your team and clients always have the latest context." },
   { name: "BOQ Creation", group: "Design & Estimation", icon: Calculator, slug: "boq-creation", text: "Build structured, client-ready BOQs with clear items, quantities, rates, and revisions—without starting from scratch." },
   { name: "Excel Import", group: "Design & Estimation", icon: FileSpreadsheet, slug: "excel-import", text: "Use our ready-to-fill Excel template to bring your existing data into RVYO without manual entry." },
   { name: "BOQ Templates", group: "Design & Estimation", icon: LayoutTemplate, slug: "boq-templates", text: "Build standardised BOQ templates for project types, rooms, and categories—so every estimate starts from a reliable foundation." },
-  { name: "Costing Library", group: "Design & Estimation", icon: Library, text: "Manage materials, compare vendors, and control project costs with rates you can reuse across every BOQ." },
-  { name: "Client Approvals", group: "Design & Estimation", icon: ClipboardCheck, text: "Share BOQs and proposals with clients and track every approval in one place." },
+  { name: "Costing Library", group: "Design & Estimation", icon: Library, slug: "costing-library", text: "Create, categorise, and reuse costing items across BOQs, proposals, and invoices—so every estimate starts from a reliable foundation." },
+  { name: "Client Approvals", group: "Design & Estimation", icon: ClipboardCheck, slug: "client-approvals", text: "Create approval requests, share them with clients, and track feedback in one connected workflow." },
   { name: "Proposals", group: "Sales & Finance", icon: FileText, text: "Turn your BOQ into a professional, client-ready proposal with clear scope, pricing, and terms." },
-  { name: "Invoicing", group: "Sales & Finance", icon: ReceiptIndianRupee, text: "Create, send, and track invoices connected to your project workflow." },
+  { name: "Invoicing", group: "Sales & Finance", icon: ReceiptIndianRupee, slug: "invoicing", text: "Turn approved BOQs into clear invoices, add the details you need, and track every payment record in one connected workflow." },
   { name: "Expense Tracking", group: "Sales & Finance", icon: Wallet, text: "Record project, vendor, and business expenses to protect your margins." },
   { name: "Analytics", group: "Insights & Reports", icon: BarChart3, text: "Track leads, projects, revenue, expenses, and financial performance to make better decisions with confidence." },
   { name: "Margin Tracking", group: "Insights & Reports", icon: TrendingUp, text: "See the margin on every item and project, so you can protect profitability before work begins." },

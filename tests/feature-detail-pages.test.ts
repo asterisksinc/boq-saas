@@ -6,8 +6,19 @@ import { FEATURE_DETAILS, FEATURE_LINKS, featureHref } from "../lib/marketing/fe
 const read = (p: string) => readFileSync(join(process.cwd(), p), "utf8");
 
 describe("Feature detail pages (Nov website copy)", () => {
-  it("has the four feature pages", () => {
-    expect(Object.keys(FEATURE_DETAILS)).toEqual(["boq-creation", "excel-import", "boq-templates", "documents"]);
+  it("has a page for every feature tab in the copy doc", () => {
+    expect(Object.keys(FEATURE_DETAILS)).toEqual([
+      "boq-creation",
+      "excel-import",
+      "boq-templates",
+      "client-approvals",
+      "documents",
+      "costing-library",
+      "project-management",
+      "lead-management",
+      "project-activities",
+      "invoicing",
+    ]);
   });
 
   it("gives every page the full Feature Detail structure", () => {
