@@ -1,4 +1,4 @@
-/* RVYO Features page — Figma "BOQ DESIGN ARENA" › PUBLIC PAGES › Features (392:11241).
+/* RVYO Features page — Figma "BOQ DESIGN ARENA" › Features (Dec redesign; the hero is unchanged).
    Builds on app/home.css (.rv-home tokens, .rv-container, tags, buttons, trusted logos, integrations, CTA, footer). */
 
 /* Page sections only: the shared header and footer keep the site-wide type. */
@@ -57,466 +57,136 @@
   pointer-events: none;
 }
 
-/* ---------- Shared icon tile ---------- */
-.fx-icon {
-  display: inline-grid;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  border-radius: 12px;
-  background: linear-gradient(160deg, #3b74f0 0%, var(--rv-brand) 100%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 8px 18px -8px rgba(4, 62, 191, 0.6);
-  color: #ffffff;
+/* ---------- Capability grid ---------- */
+.fx-capabilities {
+  padding: 140px 0 40px;
 }
-.fx-icon svg {
-  width: 22px;
-  height: 22px;
-  stroke-width: 1.8;
-}
-
-/* ---------- Core features ---------- */
-.fx-core {
+.fx-tabs {
   display: flex;
-  flex-direction: column;
-  gap: 72px;
-  padding: 160px 0 120px;
-}
-.fx-core .rv-section-head .rv-lead {
-  max-width: 632px;
-}
-.fx-core .rv-h2 {
-  max-width: 680px;
-}
-.fx-core-list {
-  display: flex;
-  flex-direction: column;
-  gap: 32px;
-  width: min(1200px, 100%);
-  margin-inline: auto;
-}
-.fx-core-card {
-  display: grid;
-  grid-template-columns: 472px minmax(0, 1fr);
-  min-height: 502px;
-  overflow: hidden;
-  border: 1px solid var(--rv-line);
-  border-radius: 12px;
-  background: var(--rv-soft);
-}
-.fx-core-text {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 40px;
-  padding: 40px;
-}
-.fx-core-text h3,
-.fx-flow-card h3 {
-  margin-bottom: 12px;
-  color: var(--rv-ink);
-  font-size: 24px;
-  font-weight: 600;
-  line-height: 32px;
-  letter-spacing: -0.02em;
-}
-.fx-more {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--rv-ink);
-  font-size: 14px;
-  font-weight: 500;
-}
-.fx-more svg {
-  width: 20px;
-  height: 20px;
-  transition: transform 0.18s ease;
-}
-.fx-more:hover svg {
-  transform: translateX(3px);
-}
-.fx-core-media {
-  position: relative;
-  overflow: hidden;
-  border-left: 1px solid var(--rv-line);
-  background:
-    radial-gradient(70% 70% at 100% 100%, rgba(37, 99, 235, 0.16), rgba(37, 99, 235, 0) 70%),
-    #eef2fb;
-}
-.fx-core-media img {
-  position: absolute;
-  top: 48px;
-  left: 48px;
-  width: 760px;
-  max-width: none;
-  border: 1px solid rgba(15, 23, 42, 0.08);
-  border-radius: 12px;
-  box-shadow: 0 24px 60px -30px rgba(15, 23, 42, 0.45);
-}
-
-/* ---------- Bento ---------- */
-.fx-bento-wrap {
-  display: flex;
-  flex-direction: column;
-  gap: 56px;
-  padding: 40px 0 120px;
-}
-.fx-bento-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: 32px;
-}
-.fx-bento-head > div {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 20px;
-}
-.fx-bento-head > p {
-  max-width: 360px;
-  padding-left: 16px;
-  border-left: 1px solid var(--rv-line);
-  color: var(--rv-muted);
-  font-size: 15px;
-  line-height: 24px;
-}
-.fx-bento {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 16px;
-}
-.fx-card {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  border: 1px solid #e3e9e1;
-  border-radius: 20px;
-  background: #ffffff;
-}
-.fx-card h3 {
-  color: var(--rv-ink);
-  font-size: 22px;
-  font-weight: 500;
-  line-height: 1.2;
-  letter-spacing: -0.03em;
-}
-.fx-card p {
-  color: #50617a;
-  font-size: 14px;
-  line-height: 21.7px;
-}
-.fx-label {
-  align-self: flex-start;
-  padding: 7px 10px 8px;
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.88);
-  color: var(--rv-ink);
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 15px;
-  backdrop-filter: blur(6px);
-}
-.fx-label--light {
-  background: rgba(255, 255, 255, 0.16);
-  color: #ffffff;
-}
-
-/* Big lead card */
-.fx-card--leads {
-  grid-column: span 4;
-  min-height: 640px;
-  padding: 30px 32px 32px;
-  background: #f2f4ef;
-}
-.fx-card-photo {
-  position: absolute;
-  top: 90px;
-  left: 32px;
-  width: 760px;
-  max-width: none;
-  border-radius: 12px;
-  z-index: 0;
-  opacity: 0.55;
-  filter: saturate(0.85);
-}
-.fx-card--leads::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  background: linear-gradient(180deg, rgba(242, 244, 239, 0) 22%, rgba(242, 244, 239, 0.9) 52%, #f2f4ef 64%);
-  pointer-events: none;
-}
-.fx-card--leads > :not(.fx-card-photo) {
-  position: relative;
-  z-index: 2;
-}
-.fx-lead-widget {
-  display: grid;
-  gap: 10px;
-  width: min(360px, 100%);
-  margin: 72px 0 0 auto;
-  padding: 14px;
-  border: 1px solid rgba(15, 23, 42, 0.08);
-  border-radius: 14px;
-  background: rgba(255, 255, 255, 0.92);
-  box-shadow: 0 20px 40px -24px rgba(15, 23, 42, 0.4);
-  backdrop-filter: blur(8px);
-}
-.fx-lead-msg {
-  padding: 10px 12px;
-  border-radius: 10px;
-  background: #f4f6fb;
-}
-.fx-lead-msg small {
-  color: var(--rv-muted);
-  font-size: 11px;
-}
-.fx-card .fx-lead-msg p {
-  margin-top: 4px;
-  color: var(--rv-ink);
-  font-size: 13px;
-  line-height: 19px;
-}
-.fx-lead-fields {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 6px;
-}
-.fx-lead-fields span {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 7px 10px;
-  border: 1px solid #eef0f3;
-  border-radius: 8px;
-  color: var(--rv-ink);
-  font-size: 12px;
-  font-weight: 500;
-}
-.fx-lead-fields em {
-  color: var(--rv-muted);
-  font-style: normal;
-  font-weight: 400;
-}
-.fx-card-foot {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 12px;
-  max-width: 420px;
-  margin-top: auto;
-}
-.fx-card-foot h3 {
-  font-size: 32px;
-  line-height: 1.15;
-  letter-spacing: -0.025em;
-}
-.fx-card-foot p {
-  font-size: 15px;
-  line-height: 24px;
-}
-.fx-card-foot .rv-btn {
-  margin-top: 8px;
-}
-
-/* Blue BOQ card */
-.fx-card--boq {
-  grid-column: span 2;
-  gap: 32px;
-  min-height: 640px;
-  padding: 28px;
-  border-color: transparent;
-  background:
-    radial-gradient(80% 60% at 100% 100%, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0) 70%),
-    #2563eb;
-}
-.fx-card--boq h3 {
-  margin: 28px 0 12px;
-  color: #ffffff;
-  font-size: 32px;
-  line-height: 36.8px;
-  letter-spacing: -0.025em;
-}
-.fx-card--boq p {
-  color: rgba(255, 255, 255, 0.72);
-  font-size: 15px;
-  line-height: 24px;
-}
-.fx-boq-lines {
-  display: grid;
-  gap: 8px;
-  margin-top: auto;
-}
-.fx-boq-lines div {
-  display: grid;
-  grid-template-columns: 1fr auto auto;
-  gap: 12px;
-  padding: 12px 14px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.08);
-  color: rgba(255, 255, 255, 0.78);
-  font-size: 13px;
-}
-.fx-boq-lines strong {
-  color: #ffffff;
-  font-weight: 500;
-}
-.fx-subtag {
-  align-self: flex-start;
-  padding: 6px 12px;
-  border-radius: 100px;
-  background: #ffffff;
-  color: #2563eb;
-  font-size: 12px;
-  font-weight: 500;
-}
-
-/* Three small cards */
-.fx-card--small {
-  grid-column: span 2;
-  gap: 10px;
-  min-height: 312px;
-  padding: 10px 10px 22px;
-}
-.fx-card--small .fx-label {
-  margin: 6px 12px 0;
-  padding: 0;
-  background: none;
-  color: var(--rv-brand);
-  backdrop-filter: none;
-}
-.fx-card--small h3,
-.fx-card--small p {
-  padding: 0 12px;
-}
-.fx-card-media {
-  height: 168px;
-  overflow: hidden;
-  border-radius: 12px;
-  background: #f4f6fb;
-}
-.fx-card-media img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center 35%;
-}
-.fx-mini {
-  display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
   justify-content: center;
-  gap: 8px;
-  padding: 14px;
-}
-.fx-mini div {
-  display: grid;
-  grid-template-columns: 1fr auto auto;
-  align-items: center;
-  gap: 10px;
-  padding: 9px 12px;
-  border: 1px solid #e8ebf1;
-  border-radius: 10px;
+  gap: 4px;
+  width: fit-content;
+  max-width: 100%;
+  margin: 32px auto 0;
+  padding: 5px;
+  border: 1px solid var(--rv-line);
+  border-radius: 6px;
   background: #ffffff;
+}
+.fx-tabs button {
+  padding: 8px 20px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: #3f4350;
+  font: inherit;
+  font-size: 14px;
+  line-height: 18px;
+  cursor: pointer;
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+.fx-tabs button:hover {
   color: var(--rv-ink);
-  font-size: 12px;
 }
-.fx-mini span {
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-.fx-mini em {
-  padding: 2px 8px;
-  border-radius: 100px;
-  background: #eef2fb;
-  color: #50617a;
-  font-size: 11px;
-  font-style: normal;
-}
-.fx-mini em.is-paid {
-  background: #e7f7ee;
-  color: #15803d;
-}
-.fx-mini em.is-sent {
+.fx-tabs button.is-active {
   background: #e8efff;
-  color: #2563eb;
+  color: var(--rv-brand);
 }
-.fx-mini em.is-due {
-  background: #fdecec;
-  color: #c2410c;
-}
-.fx-mini strong {
-  font-weight: 600;
-}
-
-/* ---------- Enquiry → invoice flow ---------- */
-.fx-flow {
+.fx-grid {
   display: grid;
-  grid-template-columns: 380px minmax(0, 583px);
-  justify-content: space-between;
-  gap: 64px;
-  padding: 120px 0 160px;
-}
-.fx-flow-head {
-  position: sticky;
-  top: 120px;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 20px;
-  align-self: start;
-}
-.fx-flow-list {
-  display: flex;
-  flex-direction: column;
-  gap: 40px;
-  margin: 0;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin: 32px 0 0;
   padding: 0;
   list-style: none;
 }
-.fx-flow-card {
+.fx-grid-card {
   display: flex;
   flex-direction: column;
-  gap: 40px;
-  padding: 32px 24px;
+  padding: 8px;
   border: 1px solid var(--rv-line);
-  border-radius: 12px;
+  border-radius: 10px;
   background: var(--rv-soft);
 }
-.fx-step {
-  margin-right: 10px;
-  color: var(--rv-brand);
-  font-variant-numeric: tabular-nums;
+.fx-grid-media {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  height: 192px;
+  padding: 0 20px;
+  border: 1px solid var(--rv-line);
+  border-radius: 8px;
+  background: #ffffff;
+}
+.fx-grid-icon {
+  display: grid;
+  flex: none;
+  width: 52px;
+  height: 52px;
+  place-items: center;
+  border-radius: 12px;
+  background: linear-gradient(145deg, #2f6bf2, var(--rv-brand));
+  box-shadow: 6px 6px 0 -1px rgba(4, 62, 191, 0.16);
+  color: #ffffff;
+}
+.fx-grid-icon svg {
+  width: 26px;
+  height: 26px;
+  stroke-width: 1.75;
+}
+.fx-grid-mark {
+  color: var(--rv-ink);
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+}
+.fx-grid-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 10px;
+  padding: 24px 12px 14px;
+}
+.fx-grid-body h3 {
+  color: var(--rv-ink);
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 26px;
+  letter-spacing: -0.02em;
+}
+.fx-grid-body p {
+  flex: 1;
+  color: var(--rv-muted);
+  font-size: 16px;
+  line-height: 24px;
+}
+.fx-grid-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  margin-top: 12px;
+  color: var(--rv-ink);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 18px;
+}
+.fx-grid-link svg {
+  width: 16px;
+  height: 16px;
+  transition: transform 0.18s ease;
+}
+.fx-grid-link:hover svg {
+  transform: translateX(3px);
 }
 
 /* ---------- Responsive ---------- */
 @media (max-width: 1100px) {
-  .fx-core-card {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  }
-  .fx-bento {
+  .fx-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .fx-card--leads,
-  .fx-card--boq {
-    grid-column: span 2;
-  }
-  .fx-card--boq {
-    min-height: 0;
-  }
-  .fx-card--small {
-    grid-column: span 1;
-  }
-  .fx-flow {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .fx-flow-head {
-    position: static;
   }
 }
 @media (max-width: 760px) {
@@ -526,52 +196,13 @@
   .fx-hero-shot {
     margin-top: 48px;
   }
-  .fx-core {
-    padding: 96px 0 72px;
-    gap: 48px;
+  .fx-capabilities {
+    padding-top: 96px;
   }
-  .fx-core-card {
-    grid-template-columns: minmax(0, 1fr);
-    min-height: 0;
-  }
-  .fx-core-text {
-    padding: 28px;
-  }
-  .fx-core-media {
-    height: 280px;
-    border-left: 0;
-    border-top: 1px solid var(--rv-line);
-  }
-  .fx-core-media img {
-    top: 28px;
-    left: 28px;
-    width: 640px;
-  }
-  .fx-bento-head {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-  .fx-bento {
+  .fx-grid {
     grid-template-columns: minmax(0, 1fr);
   }
-  .fx-card--leads,
-  .fx-card--boq,
-  .fx-card--small {
-    grid-column: span 1;
-  }
-  .fx-card--leads {
-    min-height: 560px;
-    padding: 24px;
-  }
-  .fx-card-foot h3,
-  .fx-card--boq h3 {
-    font-size: 26px;
-  }
-  .fx-flow {
-    padding: 72px 0 96px;
-    gap: 40px;
-  }
-  .fx-flow-card {
-    gap: 24px;
+  .fx-grid-media {
+    height: 150px;
   }
 }

@@ -203,64 +203,6 @@
   box-shadow: 0 30px 80px -40px rgba(15, 23, 42, 0.35);
 }
 
-/* ---------- FAQ ---------- */
-.fd-faq {
-  padding: 40px 0 120px;
-}
-.fd-faq-list {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  max-width: 1192px;
-  margin: 64px auto 0;
-}
-.fd-faq-item {
-  border-radius: 8px;
-  background: #f4f4f4;
-}
-.fd-faq-item summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 24px;
-  padding: 24px;
-  color: var(--rv-ink);
-  font-size: 17px;
-  font-weight: 500;
-  line-height: 24px;
-  letter-spacing: -0.02em;
-  cursor: pointer;
-  list-style: none;
-}
-.fd-faq-item summary::-webkit-details-marker {
-  display: none;
-}
-.fd-faq-toggle {
-  display: grid;
-  flex: none;
-  width: 28px;
-  height: 28px;
-  place-items: center;
-  border-radius: 6px;
-  background: #262626;
-  color: #ffffff;
-}
-.fd-faq-toggle svg {
-  width: 16px;
-  height: 16px;
-  transition: transform 0.2s ease;
-}
-.fd-faq-item[open] .fd-faq-toggle svg {
-  transform: rotate(45deg);
-}
-.fd-faq-item p {
-  max-width: 900px;
-  padding: 0 24px 24px;
-  color: var(--rv-muted);
-  font-size: 16px;
-  line-height: 24px;
-}
-
 /* ---------- Responsive ---------- */
 @media (max-width: 900px) {
   .fd-hero {
@@ -304,18 +246,5 @@
   }
   .fd-step:last-child .fd-step-art {
     margin: 0 24px 24px;
-  }
-  .fd-faq {
-    padding-bottom: 80px;
-  }
-  .fd-faq-list {
-    margin-top: 40px;
-  }
-  .fd-faq-item summary {
-    padding: 18px;
-    font-size: 16px;
-  }
-  .fd-faq-item p {
-    padding: 0 18px 18px;
   }
 }

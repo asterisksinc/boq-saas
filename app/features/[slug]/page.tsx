@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Plus } from "lucide-react";
+import FaqList from "@/components/home/FaqList";
 import HomeNav from "@/components/home/HomeNav";
 import { CtaBand, IntegrationsSection, SiteFooter, Tag, TrustedLogos } from "@/components/home/MarketingBlocks";
 import { FEATURE_DETAILS, type FeatureSlug } from "@/lib/marketing/features";
@@ -120,27 +120,7 @@ export default async function FeatureDetailPage({ params }: Params) {
 
       <IntegrationsSection tag={integrations.tag} title={integrations.title} text={integrations.text} />
 
-      {/* FAQ: centred heading with the accordion below. */}
-      <section className="fd-faq rv-container" id="faq">
-        <div className="rv-section-head">
-          <Tag>{faq.tag}</Tag>
-          <h2 className="rv-h2">{faq.title}</h2>
-          <p className="rv-lead">{faq.text}</p>
-        </div>
-        <div className="fd-faq-list">
-          {faq.items.map((item, i) => (
-            <details className="fd-faq-item" key={item.q} open={i === 0}>
-              <summary>
-                <span>{item.q}</span>
-                <span className="fd-faq-toggle" aria-hidden="true">
-                  <Plus />
-                </span>
-              </summary>
-              <p>{item.a}</p>
-            </details>
-          ))}
-        </div>
-      </section>
+      <FaqList tag={faq.tag} title={faq.title} text={faq.text} items={faq.items} />
 
       <CtaBand
         title={cta.title}
