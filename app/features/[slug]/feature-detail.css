@@ -1,0 +1,321 @@
+/* Feature detail pages — Figma "BOQ DESIGN ARENA" › Feature Detail. Shared tokens and blocks come from app/home.css. */
+
+/* ---------- Hero ---------- */
+.fd-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  align-items: end;
+  gap: 48px;
+  padding: 92px 0 64px;
+}
+.fd-hero-main {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 20px;
+}
+.fd-hero h1 {
+  max-width: 600px;
+  color: var(--rv-ink);
+  font-size: clamp(36px, 3.6vw, 46px);
+  font-weight: 500;
+  line-height: 1.08;
+  letter-spacing: -0.05em;
+}
+.fd-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+.fd-hero-text {
+  max-width: 420px;
+  justify-self: end;
+  color: var(--rv-muted);
+  font-size: 16px;
+  line-height: 24px;
+  text-align: right;
+}
+
+/* ---------- Summary panel ---------- */
+.fd-summary {
+  padding: 0 50px;
+}
+.fd-summary-inner {
+  width: 100%;
+  padding: 100px 0 120px;
+  border-radius: 16px;
+  background: #f4f4f4;
+}
+.fd-summary-shot,
+.fd-summary-copy {
+  width: min(var(--rv-container), calc(100% - 64px));
+  margin-inline: auto;
+}
+.fd-summary-shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--rv-line);
+  border-radius: 12px;
+  box-shadow: 0 30px 80px -40px rgba(15, 23, 42, 0.35);
+}
+.fd-summary-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 48px;
+}
+.fd-summary-copy p {
+  max-width: 640px;
+  color: var(--rv-ink);
+  font-size: 16px;
+  line-height: 26px;
+}
+.fd-summary-label {
+  color: var(--rv-muted);
+  font-size: 15px;
+  line-height: 20px;
+}
+
+/* ---------- Shared section heading: copy left, button right ---------- */
+.fd-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 32px;
+}
+.fd-head-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 20px;
+  max-width: 720px;
+}
+.fd-head .rv-btn {
+  flex: none;
+}
+
+/* ---------- Core workflow ---------- */
+.fd-workflow {
+  padding: 120px 0 40px;
+}
+.fd-steps {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 32px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.fd-step {
+  display: flex;
+  flex-direction: column;
+  min-height: 420px;
+  overflow: hidden;
+  border: 1px solid var(--rv-line);
+  border-radius: 10px;
+  background: var(--rv-soft);
+}
+.fd-step:last-child {
+  grid-column: 1 / -1;
+  min-height: 300px;
+  flex-direction: row;
+}
+.fd-step-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 24px;
+}
+.fd-step:last-child .fd-step-copy {
+  justify-content: flex-end;
+  width: 50%;
+  padding: 32px;
+}
+.fd-step-num {
+  color: var(--rv-brand);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.fd-step h3 {
+  color: var(--rv-footer-ink);
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 28px;
+  letter-spacing: -0.02em;
+}
+.fd-step p {
+  max-width: 380px;
+  color: var(--rv-muted);
+  font-size: 16px;
+  line-height: 24px;
+}
+/* Decorative area: dotted grid with the step's icon tile. */
+.fd-step-art {
+  position: relative;
+  display: grid;
+  flex: 1;
+  place-items: center;
+  margin: 0 24px 24px;
+  border: 1px solid var(--rv-line);
+  border-radius: 8px;
+  background:
+    radial-gradient(circle at center, rgba(4, 62, 191, 0.1), rgba(4, 62, 191, 0) 60%),
+    radial-gradient(circle, #d9dde5 1px, transparent 1.2px) 0 0 / 18px 18px,
+    #ffffff;
+}
+.fd-step:last-child .fd-step-art {
+  margin: 24px 24px 24px 0;
+}
+.fd-step-icon {
+  display: grid;
+  width: 88px;
+  height: 88px;
+  place-items: center;
+  border: 1px solid var(--rv-line);
+  border-radius: 20px;
+  background: #ffffff;
+  box-shadow: 0 18px 40px -18px rgba(4, 62, 191, 0.45);
+  color: var(--rv-brand);
+}
+.fd-step-icon svg {
+  width: 36px;
+  height: 36px;
+  stroke-width: 1.5;
+}
+
+/* ---------- Product experience ---------- */
+.fd-experience {
+  padding: 120px 0 0;
+}
+.fd-experience-shot {
+  margin-top: 56px;
+}
+.fd-experience-shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--rv-line);
+  border-radius: 12px;
+  box-shadow: 0 30px 80px -40px rgba(15, 23, 42, 0.35);
+}
+
+/* ---------- FAQ ---------- */
+.fd-faq {
+  padding: 40px 0 120px;
+}
+.fd-faq-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-width: 1192px;
+  margin: 64px auto 0;
+}
+.fd-faq-item {
+  border-radius: 8px;
+  background: #f4f4f4;
+}
+.fd-faq-item summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 24px;
+  color: var(--rv-ink);
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 24px;
+  letter-spacing: -0.02em;
+  cursor: pointer;
+  list-style: none;
+}
+.fd-faq-item summary::-webkit-details-marker {
+  display: none;
+}
+.fd-faq-toggle {
+  display: grid;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  border-radius: 6px;
+  background: #262626;
+  color: #ffffff;
+}
+.fd-faq-toggle svg {
+  width: 16px;
+  height: 16px;
+  transition: transform 0.2s ease;
+}
+.fd-faq-item[open] .fd-faq-toggle svg {
+  transform: rotate(45deg);
+}
+.fd-faq-item p {
+  max-width: 900px;
+  padding: 0 24px 24px;
+  color: var(--rv-muted);
+  font-size: 16px;
+  line-height: 24px;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 900px) {
+  .fd-hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    padding: 64px 0 48px;
+  }
+  .fd-hero-text {
+    justify-self: start;
+    text-align: left;
+  }
+  .fd-summary {
+    padding: 0 16px;
+  }
+  .fd-summary-inner {
+    padding: 48px 0 64px;
+  }
+  .fd-summary-shot,
+  .fd-summary-copy {
+    width: calc(100% - 40px);
+  }
+  .fd-head {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .fd-workflow,
+  .fd-experience {
+    padding-top: 80px;
+  }
+  .fd-steps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .fd-step,
+  .fd-step:last-child {
+    min-height: 340px;
+    flex-direction: column;
+  }
+  .fd-step:last-child .fd-step-copy {
+    width: auto;
+    padding: 24px;
+  }
+  .fd-step:last-child .fd-step-art {
+    margin: 0 24px 24px;
+  }
+  .fd-faq {
+    padding-bottom: 80px;
+  }
+  .fd-faq-list {
+    margin-top: 40px;
+  }
+  .fd-faq-item summary {
+    padding: 18px;
+    font-size: 16px;
+  }
+  .fd-faq-item p {
+    padding: 0 18px 18px;
+  }
+}

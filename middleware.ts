@@ -25,6 +25,7 @@ function isPublicPath(pathname: string) {
         publicPaths.has(pathname) ||
         pathname === "/connect" ||
         pathname.startsWith("/connect/") ||
+        pathname.startsWith("/features/") ||
         pathname.startsWith("/solutions/") ||
         pathname.startsWith("/invite/") ||
         pathname.startsWith("/client/invitation") ||

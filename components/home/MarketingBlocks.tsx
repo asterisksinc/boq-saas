@@ -1,5 +1,6 @@
 import { ChevronRight } from "lucide-react";
 import { marketingSolutions } from "@/lib/marketing-solutions";
+import { FEATURE_LINKS, featureHref } from "@/lib/marketing/features";
 
 // Shared building blocks for the RVYO marketing pages (Home, Features). Styles live in app/home.css under .rv-home.
 
@@ -248,6 +249,7 @@ function footerHref(group: string, item: string, home: string) {
     const solution = marketingSolutions.find((entry) => entry.title === item.replace("-", " "));
     return solution ? `/solutions/${solution.slug}` : `${home}#solutions`;
   }
+  if ((group === "Features" || group === "Product") && item in FEATURE_LINKS) return featureHref(FEATURE_LINKS[item]);
   if (group === "Features" || item === "Product Overview") return "/features";
   if (item === "Pricing") return `${home}#pricing`;
   if (group === "Integrations") return item in integrationLinks ? `/connect/${integrationLinks[item]}` : "/connect";
