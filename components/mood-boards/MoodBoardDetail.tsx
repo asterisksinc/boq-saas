@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useState, useEffect, useCallback, useRef } from "react";
+import React, { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import { createPortal } from "react-dom";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -19,16 +19,30 @@ import {
   User,
   X,
   Download,
+  BookOpen,
+  FileText,
+  ChevronLeft,
+  ChevronRight,
+  Maximize2,
 } from "lucide-react";
 import DashboardHeader from "@/components/DashboardHeader";
-import { MoodBoard, MoodBoardImage, UpdateMoodBoardInput } from "@/lib/mood-boards/types";
+import { MoodBoard, MoodBoardImage, MoodBoardTemplateLayout, UpdateMoodBoardInput } from "@/lib/mood-boards/types";
 import { moodBoardRepository } from "@/lib/mood-boards/repository";
 import { downloadMoodBoardPdf } from "@/lib/mood-boards/export-service";
+import {
+  buildPresentationPages,
+  formatPageBadge,
+  normalizeMoodBoard,
+} from "@/lib/mood-boards/presentation";
 import MoodBoardStatusBadge from "./MoodBoardStatusBadge";
 import MoodBoardImageGrid from "./MoodBoardImageGrid";
 import MoodBoardImageUploader from "./MoodBoardImageUploader";
 import EditMoodBoardModal from "./EditMoodBoardModal";
 import DeleteConfirmDialog from "./DeleteConfirmDialog";
+import CreateMoodBoardEditor from "./editor/CreateMoodBoardEditor";
+import MoodBoardPresentationSheet from "./editor/MoodBoardPresentationSheet";
+import MoodBoardPdfPreviewModal from "./editor/MoodBoardPdfPreviewModal";
+import MoodBoardFullscreenModal from "./editor/MoodBoardFullscreenModal";
 import "@/app/mood-boards/mood-boards.css";
 
 interface MoodBoardDetailProps {
@@ -38,8 +52,19 @@ interface MoodBoardDetailProps {
 
 export default function MoodBoardDetail({ id, rail }: MoodBoardDetailProps) {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [moodBoard, setMoodBoard] = useState<MoodBoard | null>(null);
   const [loading, setLoading] = useState(true);
+
+  // Studio Edit vs View & Tab state
+  const [isStudioEditMode, setIsStudioEditMode] = useState(
+    () => searchParams.get("mode") === "edit"
+  );
+  const [detailTab, setDetailTab] = useState<"presentation" | "images">("presentation");
+  const [pageIdx, setPageIdx] = useState(0);
+  const [isPdfPreviewOpen, setIsPdfPreviewOpen] = useState(false);
+  const [isFullscreenOpen, setIsFullscreenOpen] = useState(false);
+  const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
 
   // Modals state
   const [isEditOpen, setIsEditOpen] = useState(false);
@@ -77,6 +102,37 @@ export default function MoodBoardDetail({ id, rail }: MoodBoardDetailProps) {
   useEffect(() => {
     loadData();
   }, [loadData]);
+
+  useEffect(() => {
+    setIsStudioEditMode(searchParams.get("mode") === "edit");
+  }, [searchParams]);
+
+  const normalizedBoard = useMemo(
+    () => (moodBoard ? normalizeMoodBoard(moodBoard) : null),
+    [moodBoard]
+  );
+
+  const presentationPages = useMemo(
+    () => (normalizedBoard ? buildPresentationPages(normalizedBoard, { mode: "preview" }) : []),
+    [normalizedBoard]
+  );
+
+  const safePageIndex =
+    presentationPages.length > 0 ? Math.min(pageIdx, presentationPages.length - 1) : 0;
+  const activePage = presentationPages[safePageIndex] || null;
+
+  const handleDownloadPdf = async () => {
+    if (!moodBoard || isDownloadingPdf) return;
+    setIsDownloadingPdf(true);
+    try {
+      await downloadMoodBoardPdf(normalizedBoard || moodBoard);
+      showToast(`Downloaded "${moodBoard.name}" PDF.`);
+    } catch {
+      showToast("Failed to download mood board PDF.", "error");
+    } finally {
+      setIsDownloadingPdf(false);
+    }
+  };
 
   const calculateMenuPosition = useCallback(() => {
     const rect = menuButtonRef.current?.getBoundingClientRect();
@@ -276,6 +332,30 @@ export default function MoodBoardDetail({ id, rail }: MoodBoardDetailProps) {
     );
   }
 
+  if (isStudioEditMode && normalizedBoard) {
+    return (
+      <main className="fig-dashboard mood-boards-page">
+        <div className="fig-dashboard-glow mood-boards-bg-glow" />
+        {rail}
+        <div className="fig-dashboard-main">
+          <div className="mood-boards-container">
+            <CreateMoodBoardEditor
+              existingMoodBoard={normalizedBoard}
+              onSaved={(saved) => {
+                setMoodBoard(saved);
+                showToast(`Saved "${saved.name}" changes.`);
+              }}
+              onCancelOverride={() => {
+                setIsStudioEditMode(false);
+                router.replace(`/mood-boards/${moodBoard.id}`);
+              }}
+            />
+          </div>
+        </div>
+      </main>
+    );
+  }
+
   return (
     <main className="fig-dashboard mood-boards-page">
       <div className="fig-dashboard-glow mood-boards-bg-glow" />
@@ -321,37 +401,41 @@ export default function MoodBoardDetail({ id, rail }: MoodBoardDetailProps) {
               </div>
 
               {/* Actions on right */}
-              <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
                 <button
                   type="button"
                   className="mb-btn mb-btn-secondary"
-                  onClick={async () => {
-                    try {
-                      await downloadMoodBoardPdf(moodBoard);
-                      showToast(`Downloaded "${moodBoard.name}" PDF.`);
-                    } catch {
-                      showToast("Failed to download mood board PDF.", "error");
-                    }
-                  }}
-                  aria-label="Download Mood Board PDF"
+                  onClick={() => setIsPdfPreviewOpen(true)}
+                  aria-label="Preview Exact PDF"
                 >
-                  <Download size={16} />
-                  <span>Download PDF</span>
+                  <FileText size={16} />
+                  <span>Preview PDF</span>
                 </button>
 
                 <button
                   type="button"
                   className="mb-btn mb-btn-secondary"
-                  onClick={() => setIsEditOpen(true)}
-                  aria-label="Edit Mood Board Details"
+                  onClick={handleDownloadPdf}
+                  disabled={isDownloadingPdf}
+                  aria-label="Download Mood Board PDF"
                 >
-                  <Edit3 size={16} />
-                  <span>Edit Details</span>
+                  <Download size={16} />
+                  <span>{isDownloadingPdf ? "Exporting..." : "Download PDF"}</span>
                 </button>
 
                 <button
                   type="button"
                   className="mb-btn mb-btn-primary"
+                  onClick={() => setIsStudioEditMode(true)}
+                  aria-label="Edit Mood Board Studio"
+                >
+                  <Edit3 size={16} />
+                  <span>Edit Moodboard</span>
+                </button>
+
+                <button
+                  type="button"
+                  className="mb-btn mb-btn-secondary"
                   onClick={() => setIsUploadOpen(true)}
                   aria-label="Add Images"
                 >
@@ -383,6 +467,18 @@ export default function MoodBoardDetail({ id, rail }: MoodBoardDetailProps) {
                       role="menu"
                       style={menuPosition}
                     >
+                      <button
+                        type="button"
+                        className="mb-dropdown-item"
+                        onClick={() => {
+                          setIsMenuOpen(false);
+                          setIsEditOpen(true);
+                        }}
+                      >
+                        <Edit3 size={15} />
+                        <span>Quick Edit Details</span>
+                      </button>
+
                       <button
                         type="button"
                         className="mb-dropdown-item"
@@ -432,54 +528,139 @@ export default function MoodBoardDetail({ id, rail }: MoodBoardDetailProps) {
             )}
           </section>
 
-          {/* Image Workspace Area */}
-          <section className="mood-board-table-surface" aria-label="Image Workspace">
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-                paddingBottom: 16,
-                borderBottom: "1px solid #EBEBEB",
-              }}
-            >
-              <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                <ImageIcon size={18} color="#2563EB" />
-                <h3 style={{ margin: 0, fontSize: 16, fontWeight: 600, color: "#0F172A" }}>
-                  Workspace Images
-                </h3>
-                <span
-                  style={{
-                    background: "#EFF6FF",
-                    color: "#2563EB",
-                    fontSize: 12,
-                    fontWeight: 600,
-                    padding: "2px 8px",
-                    borderRadius: 9999,
-                  }}
+          {/* View Switcher & Presentation / Images Workspace */}
+          <section className="mood-board-table-surface" aria-label="Mood Board Presentation and Workspace">
+            <div className="mb-detail-view-tabs">
+              <div className="mb-pres-mode-tabs">
+                <button
+                  type="button"
+                  className={`mb-pres-mode-tab ${detailTab === "presentation" ? "is-active" : ""}`}
+                  onClick={() => setDetailTab("presentation")}
                 >
-                  {moodBoard.images ? moodBoard.images.length : 0}
-                </span>
+                  <BookOpen size={14} />
+                  <span>Architectural Presentation ({presentationPages.length})</span>
+                </button>
+                <button
+                  type="button"
+                  className={`mb-pres-mode-tab ${detailTab === "images" ? "is-active" : ""}`}
+                  onClick={() => setDetailTab("images")}
+                >
+                  <ImageIcon size={14} />
+                  <span>Workspace Images ({moodBoard.images ? moodBoard.images.length : 0})</span>
+                </button>
               </div>
 
-              <button
-                type="button"
-                className="mb-btn mb-btn-primary"
-                style={{ height: 38, padding: "0 14px", fontSize: 13 }}
-                onClick={() => setIsUploadOpen(true)}
-              >
-                <Plus size={15} />
-                <span>Add Images</span>
-              </button>
+              {detailTab === "presentation" && presentationPages.length > 0 && (
+                <div className="mb-preview-header-actions-group">
+                  <button
+                    type="button"
+                    className="mb-mini-link-btn"
+                    onClick={() => setPageIdx((p) => Math.max(0, p - 1))}
+                    disabled={safePageIndex === 0}
+                  >
+                    <ChevronLeft size={14} /> Prev
+                  </button>
+                  <span style={{ fontSize: 12, fontWeight: 600, color: "#374151" }}>
+                    {formatPageBadge(safePageIndex + 1)} / {presentationPages.length}
+                  </span>
+                  <button
+                    type="button"
+                    className="mb-mini-link-btn"
+                    onClick={() =>
+                      setPageIdx((p) => Math.min(presentationPages.length - 1, p + 1))
+                    }
+                    disabled={safePageIndex >= presentationPages.length - 1}
+                  >
+                    Next <ChevronRight size={14} />
+                  </button>
+                  <button
+                    type="button"
+                    className="mb-mini-link-btn"
+                    onClick={() => setIsFullscreenOpen(true)}
+                  >
+                    <Maximize2 size={14} /> Fullscreen
+                  </button>
+                </div>
+              )}
             </div>
 
-            <MoodBoardImageGrid
-              images={moodBoard.images || []}
-              coverImage={moodBoard.coverImage}
-              onSetCover={handleSetCover}
-              onRemoveImage={handleRemoveImage}
-              onPreviewImage={(img) => setPreviewImage(img)}
-            />
+            {detailTab === "presentation" && normalizedBoard && activePage ? (
+              <div className="mb-detail-pres-shell">
+                <div className="mb-detail-pres-stage">
+                  <MoodBoardPresentationSheet page={activePage} moodBoard={normalizedBoard} />
+                </div>
+
+                <div className="mb-detail-thumbs-grid" aria-label="Presentation Pages">
+                  {presentationPages.map((pg, idx) => (
+                    <button
+                      key={pg.id}
+                      type="button"
+                      className={`mb-detail-thumb-btn ${idx === safePageIndex ? "is-active" : ""}`}
+                      onClick={() => setPageIdx(idx)}
+                    >
+                      <div className="mb-detail-thumb-canvas">
+                        <MoodBoardPresentationSheet page={pg} moodBoard={normalizedBoard} />
+                      </div>
+                      <div className="mb-detail-thumb-label">
+                        <span>{pg.label}</span>
+                        <span style={{ color: "#6B7280", fontWeight: 500 }}>
+                          {formatPageBadge(pg.pageNumber)}
+                        </span>
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ) : (
+              <>
+                <div
+                  style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                    paddingBottom: 16,
+                    borderBottom: "1px solid #EBEBEB",
+                  }}
+                >
+                  <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                    <ImageIcon size={18} color="#2563EB" />
+                    <h3 style={{ margin: 0, fontSize: 16, fontWeight: 600, color: "#0F172A" }}>
+                      Workspace Images
+                    </h3>
+                    <span
+                      style={{
+                        background: "#EFF6FF",
+                        color: "#2563EB",
+                        fontSize: 12,
+                        fontWeight: 600,
+                        padding: "2px 8px",
+                        borderRadius: 9999,
+                      }}
+                    >
+                      {moodBoard.images ? moodBoard.images.length : 0}
+                    </span>
+                  </div>
+
+                  <button
+                    type="button"
+                    className="mb-btn mb-btn-primary"
+                    style={{ height: 38, padding: "0 14px", fontSize: 13 }}
+                    onClick={() => setIsUploadOpen(true)}
+                  >
+                    <Plus size={15} />
+                    <span>Add Images</span>
+                  </button>
+                </div>
+
+                <MoodBoardImageGrid
+                  images={moodBoard.images || []}
+                  coverImage={moodBoard.coverImage}
+                  onSetCover={handleSetCover}
+                  onRemoveImage={handleRemoveImage}
+                  onPreviewImage={(img) => setPreviewImage(img)}
+                />
+              </>
+            )}
           </section>
         </div>
       </div>
@@ -492,9 +673,36 @@ export default function MoodBoardDetail({ id, rail }: MoodBoardDetailProps) {
         onSubmit={handleEditSubmit}
       />
 
+      {/* Exact Chromium PDF Preview Modal */}
+      <MoodBoardPdfPreviewModal
+        isOpen={isPdfPreviewOpen}
+        moodBoard={normalizedBoard || moodBoard}
+        onClose={() => setIsPdfPreviewOpen(false)}
+      />
+
+      {/* Fullscreen Presentation Modal */}
+      {normalizedBoard && (
+        <MoodBoardFullscreenModal
+          isOpen={isFullscreenOpen}
+          onClose={() => setIsFullscreenOpen(false)}
+          categories={normalizedBoard.categories || []}
+          activeCategoryId={normalizedBoard.categories?.[0]?.id || "default"}
+          onSelectCategory={() => {}}
+          selectedTemplate={(normalizedBoard.selectedTemplate as MoodBoardTemplateLayout) || "grid-4x4"}
+          moodboardName={normalizedBoard.name}
+          projectName={normalizedBoard.projectName}
+          renderTemplateCanvas={() => null}
+          presentationBoard={normalizedBoard}
+          presentationPages={presentationPages}
+          activePageIndex={safePageIndex}
+          onPageIndexChange={setPageIdx}
+        />
+      )}
+
       {/* Add Images Modal */}
       <MoodBoardImageUploader
         isOpen={isUploadOpen}
+        moodBoardId={moodBoard.id}
         onClose={() => setIsUploadOpen(false)}
         onAddImages={handleAddImages}
       />

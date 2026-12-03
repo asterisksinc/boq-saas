@@ -132,7 +132,28 @@ import {
   additionalExportSchema,
   additionalRetentionSchema,
   deleteAccountSchema,
+  moodBoardCreateSchema,
+  moodBoardPatchSchema,
+  moodBoardPreviewPdfSchema,
 } from "@/lib/api/validation";
+import {
+  buildMoodBoardDtoFromRow,
+  deleteMoodBoardStorageFolder,
+  inlineMoodBoardImagesForPdf,
+  isMissingMoodBoardColumnError,
+  isUuid,
+  loadMoodBoardSnapshot,
+  MOOD_BOARD_BASE_SELECT,
+  MOOD_BOARD_EXTENDED_SELECT,
+  refreshSignedStorageUrls,
+  resolveMoodBoardDefaults,
+  saveMoodBoardSnapshot,
+  type StoredMoodBoardSnapshot,
+} from "@/lib/mood-boards/server";
+import { renderMoodBoardPdfWithBrowser } from "@/lib/mood-boards/pdf-renderer";
+import { sanitizeFilename } from "@/lib/mood-boards/export-service";
+import { normalizeMoodBoard } from "@/lib/mood-boards/presentation";
+import type { MoodBoard } from "@/lib/mood-boards/types";
 import { z } from "zod";
 
 export const dynamic = "force-dynamic";
@@ -17824,21 +17845,593 @@ async function leadSubresourceApi(request: Request, supabase: SupabaseClient, id
 
 async function leadDetailApi(supabase: SupabaseClient, id: string, leadId: string) { const scoped = await workspaceAccess(supabase, id); if ("response" in scoped) return scoped.response; const row = await supabase.from("leads").select("*").eq("workspace_id", scoped.access.workspaceId).eq("id", leadId).is("archived_at", null).maybeSingle(); if (row.error) return fail("INTERNAL_ERROR", "Lead could not be loaded.", 500, id); if (!row.data) return fail("NOT_FOUND", "Lead was not found.", 404, id); const dto = await leadDto(supabase, scoped.access.workspaceId, row.data); const projectCount = row.data.project_id ? 1 : 0; return ok({ ...dto, stats: { projects: projectCount, boqValue: 0, invoicesPaid: 0, invoicesTotal: 0, outstandingAmount: 0, currency: scoped.access.currency }, projectIds: row.data.project_id ? [row.data.project_id] : [] }, 200, id); }
 
-function moodDto(row: any, project?: any, lead?: any, creator?: any) { return { id: row.id, name: row.name, description: row.description || undefined, projectId: row.project_id || "", projectName: project?.name || "Untitled Project", clientId: "", clientName: project?.client_name || "General Client", clientSubtitle: project?.project_type || "", boqReference: project?.project_code || undefined, leadId: row.lead_id || undefined, leadName: lead?.name || undefined, mode: row.mode, categories: row.categories || [], images: row.images || [], status: row.status, createdBy: creator?.display_name || "Team member", createdAt: row.created_at, updatedAt: row.updated_at, coverImage: row.cover_image || undefined }; }
+function verifyImageMagicBytes(bytes: Buffer, ext: string): boolean {
+  if (bytes.length < 4) return false;
+  // JPEG
+  if (bytes[0] === 0xff && bytes[1] === 0xd8) return true;
+  // PNG
+  if (bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47) return true;
+  // GIF
+  if (bytes[0] === 0x47 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x38) return true;
+  // WebP (RIFF....WEBP)
+  if (
+    bytes.length >= 12 &&
+    bytes.toString("ascii", 0, 4) === "RIFF" &&
+    bytes.toString("ascii", 8, 12) === "WEBP"
+  ) {
+    return true;
+  }
+  // SVG text check
+  if (ext === "svg") {
+    const head = bytes.subarray(0, 512).toString("utf8").trimStart().toLowerCase();
+    return head.includes("<svg");
+  }
+  return false;
+}
 
-async function moodBoardApi(request: Request, supabase: SupabaseClient, id: string, boardId?: string, action?: "duplicate") {
-  const scoped = await workspaceAccess(supabase, id, Boolean(request.method !== "GET")); if ("response" in scoped) return scoped.response;
-  if (action === "duplicate" && boardId) { const source = await supabase.from("mood_boards").select("*").eq("workspace_id", scoped.access.workspaceId).eq("id", boardId).maybeSingle(); if (!source.data) return fail("NOT_FOUND", "Mood board was not found.", 404, id); const { id: _id, created_at: _createdAt, updated_at: _updatedAt, ...sourceValues } = source.data as any; const copy = { ...sourceValues, name: `${source.data.name} (Copy)`, status: "DRAFT", created_by: scoped.access.userId }; const inserted = await supabase.from("mood_boards").insert(copy).select("*").single(); return inserted.error ? fail("VALIDATION_ERROR", "Mood board could not be duplicated.", 400, id) : ok(moodDto(inserted.data), 201, id); }
-  if (request.method === "GET") { const q = new URL(request.url).searchParams; let query = supabase.from("mood_boards").select("*", { count: "exact" }).eq("workspace_id", scoped.access.workspaceId).order("updated_at", { ascending: false }); const search = q.get("search")?.trim(); if (search) query = query.ilike("name", `%${search.replace(/%/g, "")}%`); const res = boardId ? await query.eq("id", boardId).maybeSingle() : await query; if (res.error) return fail("INTERNAL_ERROR", "Mood boards could not be loaded.", 500, id); const rows = boardId ? (res.data ? [res.data] : []) : (res.data || []); const projectIds = rows.map((r: any) => r.project_id).filter(Boolean); const leadIds = rows.map((r: any) => r.lead_id).filter(Boolean); const [projects, leads] = await Promise.all([projectIds.length ? supabase.from("projects").select("id,name,project_code,client_name,project_type").in("id", projectIds) : Promise.resolve({ data: [] as any[] }), leadIds.length ? supabase.from("leads").select("id,name").in("id", leadIds) : Promise.resolve({ data: [] as any[] })]); const pm = new Map((projects.data || []).map((p: any) => [String(p.id), p])); const lm = new Map((leads.data || []).map((l: any) => [String(l.id), l])); const items = rows.map((r: any) => moodDto(r, pm.get(String(r.project_id)), lm.get(String(r.lead_id)))); if (boardId) return items[0] ? ok(items[0], 200, id) : fail("NOT_FOUND", "Mood board was not found.", 404, id); return ok({ items, total: items.length }, 200, id); }
-  if (request.method === "DELETE" && boardId) { const del = await supabase.from("mood_boards").delete().eq("workspace_id", scoped.access.workspaceId).eq("id", boardId).select("id").maybeSingle(); return del.error ? fail("VALIDATION_ERROR", "Mood board could not be deleted.", 400, id) : del.data ? ok({ deleted: true }, 200, id) : fail("NOT_FOUND", "Mood board was not found.", 404, id); }
-  const raw = await body(request) || {}; const values: any = { name: raw.name, description: raw.description || null, project_id: raw.projectId || null, lead_id: raw.leadId || null, mode: raw.mode || "blank", categories: Array.isArray(raw.categories) ? raw.categories : [], images: Array.isArray(raw.images) ? raw.images : [], status: raw.status || "DRAFT", cover_image: raw.coverImage || null };
-  const res = boardId ? await supabase.from("mood_boards").update(values).eq("workspace_id", scoped.access.workspaceId).eq("id", boardId).select("*").maybeSingle() : await supabase.from("mood_boards").insert({ ...values, workspace_id: scoped.access.workspaceId, created_by: scoped.access.userId }).select("*").single();
-  if (res.error || !res.data) return fail("VALIDATION_ERROR", "Mood board could not be saved.", 400, id);
-  const [project, lead] = await Promise.all([
-    res.data.project_id ? supabase.from("projects").select("id,name,project_code,client_name,project_type").eq("id", res.data.project_id).maybeSingle() : Promise.resolve({ data: null as any }),
-    res.data.lead_id ? supabase.from("leads").select("id,name").eq("id", res.data.lead_id).maybeSingle() : Promise.resolve({ data: null as any }),
+async function moodBoardDefaultsApi(supabase: SupabaseClient, id: string) {
+  const scoped = await workspaceAccess(supabase, id);
+  if ("response" in scoped) return scoped.response;
+  const defaults = await resolveMoodBoardDefaults(
+    supabase,
+    scoped.access.workspaceId,
+    scoped.access.userId
+  );
+  return ok(defaults, 200, id);
+}
+
+async function uploadMoodBoardImageApi(
+  request: Request,
+  supabase: SupabaseClient,
+  id: string
+) {
+  const scoped = await workspaceAccess(supabase, id, true);
+  if ("response" in scoped) return scoped.response;
+  const wid = scoped.access.workspaceId;
+
+  let form: FormData;
+  try {
+    form = await request.formData();
+  } catch {
+    return fail("VALIDATION_ERROR", "A multipart form upload is required.", 400, id);
+  }
+
+  const file = form.get("file") || form.get("image");
+  if (!(file instanceof File)) {
+    return fail("VALIDATION_ERROR", "Image file is required.", 400, id);
+  }
+
+  const maxBytes = 15 * 1024 * 1024;
+  if (file.size < 1 || file.size > maxBytes) {
+    return fail("VALIDATION_ERROR", "Image size must be between 1 byte and 15 MB.", 400, id);
+  }
+
+  const safeName = file.name.replace(/[\\/\u0000-\u001f]/g, "_").trim().slice(0, 120) || "image.jpg";
+  const rawExt = safeName.includes(".") ? safeName.split(".").pop()!.toLowerCase() : "";
+  const mime = (file.type || "").toLowerCase();
+
+  const allowedExts = ["jpg", "jpeg", "png", "webp", "gif", "svg"];
+  const allowedMimes = [
+    "image/jpeg",
+    "image/jpg",
+    "image/png",
+    "image/webp",
+    "image/gif",
+    "image/svg+xml",
+  ];
+
+  const ext = rawExt || (mime === "image/png" ? "png" : mime === "image/webp" ? "webp" : mime === "image/svg+xml" ? "svg" : mime === "image/gif" ? "gif" : "jpg");
+  if (!allowedExts.includes(ext) && !allowedMimes.includes(mime)) {
+    return fail("VALIDATION_ERROR", "Only JPG, PNG, WebP, GIF, and SVG images are supported.", 400, id);
+  }
+
+  const bytes = Buffer.from(await file.arrayBuffer());
+  if (!verifyImageMagicBytes(bytes, ext)) {
+    return fail("VALIDATION_ERROR", "Uploaded file content does not match a valid image format.", 400, id);
+  }
+
+  const rawBoardId = form.get("moodBoardId");
+  const boardFolder = typeof rawBoardId === "string" && isUuid(rawBoardId) ? rawBoardId : "uploads";
+  const assetId = randomUUID();
+  const storagePath = `${wid}/mood-boards/${boardFolder}/${assetId}-${safeName}`;
+  const contentType =
+    mime && allowedMimes.includes(mime)
+      ? mime
+      : ext === "png"
+      ? "image/png"
+      : ext === "webp"
+      ? "image/webp"
+      : ext === "svg"
+      ? "image/svg+xml"
+      : ext === "gif"
+      ? "image/gif"
+      : "image/jpeg";
+
+  const admin = createSupabaseAdminClient();
+  const storage = admin.storage.from("workspace-documents");
+  const uploaded = await storage.upload(storagePath, bytes, {
+    contentType,
+    upsert: true,
+  });
+
+  if (uploaded.error) {
+    console.error(JSON.stringify({ requestId: id, event: "mood_image_upload_failed", error: uploaded.error }));
+    return fail("INTERNAL_ERROR", "Image could not be stored.", 500, id);
+  }
+
+  const signed = await storage.createSignedUrl(storagePath, 60 * 60 * 24 * 365);
+  const url = signed.data?.signedUrl || storage.getPublicUrl(storagePath).data.publicUrl;
+
+  const sectionRole = typeof form.get("sectionRole") === "string" ? String(form.get("sectionRole")).slice(0, 60) : "general";
+  try {
+    await supabase.from("mood_board_assets").insert({
+      id: assetId,
+      workspace_id: wid,
+      mood_board_id: boardFolder !== "uploads" ? boardFolder : null,
+      section_role: sectionRole,
+      storage_path: storagePath,
+      original_filename: file.name,
+      mime_type: contentType,
+      size_bytes: file.size,
+      created_by: scoped.access.userId,
+    });
+  } catch {
+    // Non-fatal if mood_board_assets table has not been migrated yet
+  }
+
+  return ok(
+    {
+      id: assetId,
+      url,
+      signedUrl: url,
+      storagePath,
+      originalFileName: file.name,
+      fileType: contentType,
+      size: file.size,
+    },
+    201,
+    id
+  );
+}
+
+async function deleteMoodBoardImageApi(
+  request: Request,
+  supabase: SupabaseClient,
+  id: string
+) {
+  const scoped = await workspaceAccess(supabase, id, true);
+  if ("response" in scoped) return scoped.response;
+  const wid = scoped.access.workspaceId;
+
+  const raw = (await body(request)) || {};
+  const urlPath = new URL(request.url).searchParams.get("storagePath");
+  const storagePath = typeof raw.storagePath === "string" ? raw.storagePath : urlPath;
+  if (!storagePath || !storagePath.startsWith(`${wid}/mood-boards/`)) {
+    return fail("VALIDATION_ERROR", "Valid workspace mood board storagePath is required.", 400, id);
+  }
+
+  const admin = createSupabaseAdminClient();
+  const removed = await admin.storage.from("workspace-documents").remove([storagePath]);
+  if (removed.error) {
+    return fail("INTERNAL_ERROR", "Image could not be deleted from storage.", 500, id);
+  }
+
+  try {
+    await supabase
+      .from("mood_board_assets")
+      .delete()
+      .eq("workspace_id", wid)
+      .eq("storage_path", storagePath);
+  } catch {
+    // Ignore if table not migrated yet
+  }
+
+  return ok({ deleted: true, storagePath }, 200, id);
+}
+
+async function moodBoardApi(
+  request: Request,
+  supabase: SupabaseClient,
+  id: string,
+  boardId?: string,
+  action?: "duplicate"
+) {
+  const scoped = await workspaceAccess(supabase, id, Boolean(request.method !== "GET"));
+  if ("response" in scoped) return scoped.response;
+  const wid = scoped.access.workspaceId;
+
+  if (action === "duplicate" && boardId) {
+    const source = await supabase
+      .from("mood_boards")
+      .select("*")
+      .eq("workspace_id", wid)
+      .eq("id", boardId)
+      .maybeSingle();
+    if (!source.data) return fail("NOT_FOUND", "Mood board was not found.", 404, id);
+
+    const { id: _id, created_at: _createdAt, updated_at: _updatedAt, ...sourceValues } =
+      source.data as Record<string, any>;
+    const copyPayload = {
+      ...sourceValues,
+      name: `${source.data.name} (Copy)`,
+      status: "DRAFT",
+      created_by: scoped.access.userId,
+    };
+
+    const inserted = await supabase
+      .from("mood_boards")
+      .insert(copyPayload)
+      .select("*")
+      .single();
+    if (inserted.error || !inserted.data) {
+      return fail("VALIDATION_ERROR", "Mood board could not be duplicated.", 400, id);
+    }
+
+    const oldSnapshot = await loadMoodBoardSnapshot(wid, boardId);
+    if (oldSnapshot) {
+      await saveMoodBoardSnapshot(wid, String(inserted.data.id), oldSnapshot);
+    }
+    const defaults = await resolveMoodBoardDefaults(supabase, wid, scoped.access.userId);
+    let dto = buildMoodBoardDtoFromRow(inserted.data, { snapshot: oldSnapshot, defaults });
+    dto = await refreshSignedStorageUrls(dto, wid);
+    return ok(dto, 201, id);
+  }
+
+  if (request.method === "GET") {
+    const q = new URL(request.url).searchParams;
+    let query = supabase
+      .from("mood_boards")
+      .select("*", { count: "exact" })
+      .eq("workspace_id", wid)
+      .order("updated_at", { ascending: false });
+
+    const search = q.get("search")?.trim();
+    if (search) query = query.ilike("name", `%${search.replace(/%/g, "")}%`);
+    const statusFilter = q.get("status")?.trim();
+    if (statusFilter && statusFilter !== "ALL") query = query.eq("status", statusFilter);
+    const projectFilter = q.get("projectId")?.trim();
+    if (projectFilter && isUuid(projectFilter)) query = query.eq("project_id", projectFilter);
+
+    const res = boardId
+      ? await query.eq("id", boardId).maybeSingle()
+      : await query;
+    if (res.error) return fail("INTERNAL_ERROR", "Mood boards could not be loaded.", 500, id);
+
+    const rows = boardId ? (res.data ? [res.data] : []) : (res.data || []);
+    if (boardId && rows.length === 0) {
+      return fail("NOT_FOUND", "Mood board was not found.", 404, id);
+    }
+
+    const projectIds = rows.map((r: any) => r.project_id).filter(Boolean);
+    const leadIds = rows.map((r: any) => r.lead_id).filter(Boolean);
+    const creatorIds = rows.map((r: any) => r.created_by).filter(Boolean);
+
+    const [projects, leads, creators, defaults, snapshots] = await Promise.all([
+      projectIds.length
+        ? supabase
+            .from("projects")
+            .select("id,name,project_code,client_name,project_type,location")
+            .in("id", projectIds)
+        : Promise.resolve({ data: [] as any[] }),
+      leadIds.length
+        ? supabase.from("leads").select("id,name").in("id", leadIds)
+        : Promise.resolve({ data: [] as any[] }),
+      creatorIds.length
+        ? supabase
+            .from("user_profiles")
+            .select("user_id,display_name")
+            .in("user_id", creatorIds)
+        : Promise.resolve({ data: [] as any[] }),
+      boardId
+        ? resolveMoodBoardDefaults(supabase, wid, scoped.access.userId)
+        : Promise.resolve(null),
+      Promise.all(rows.map((r: any) => loadMoodBoardSnapshot(wid, String(r.id)))),
+    ]);
+
+    const pm = new Map((projects.data || []).map((p: any) => [String(p.id), p]));
+    const lm = new Map((leads.data || []).map((l: any) => [String(l.id), l]));
+    const cm = new Map((creators.data || []).map((c: any) => [String(c.user_id), c]));
+
+    const items = await Promise.all(
+      rows.map(async (r: any, idx: number) => {
+        const dto = buildMoodBoardDtoFromRow(r, {
+          project: pm.get(String(r.project_id)),
+          lead: lm.get(String(r.lead_id)),
+          creator: cm.get(String(r.created_by)),
+          snapshot: snapshots[idx],
+          defaults,
+        });
+        return boardId ? refreshSignedStorageUrls(dto, wid) : dto;
+      })
+    );
+
+    if (boardId) return ok(items[0], 200, id);
+    return ok({ items, total: items.length }, 200, id);
+  }
+
+  if (request.method === "DELETE" && boardId) {
+    const del = await supabase
+      .from("mood_boards")
+      .delete()
+      .eq("workspace_id", wid)
+      .eq("id", boardId)
+      .select("id")
+      .maybeSingle();
+    if (del.error) return fail("VALIDATION_ERROR", "Mood board could not be deleted.", 400, id);
+    if (!del.data) return fail("NOT_FOUND", "Mood board was not found.", 404, id);
+    await deleteMoodBoardStorageFolder(wid, boardId);
+    return ok({ deleted: true }, 200, id);
+  }
+
+  // POST (Create) or PATCH (Update)
+  const schema = boardId ? moodBoardPatchSchema : moodBoardCreateSchema;
+  const parsedInput = await parsed(request, schema, id);
+  if (parsedInput.response) return parsedInput.response;
+  const raw = parsedInput.data as Record<string, any>;
+
+  let existingRow: Record<string, any> | null = null;
+  let existingSnapshot: StoredMoodBoardSnapshot | null = null;
+  if (boardId) {
+    const existingRes = await supabase
+      .from("mood_boards")
+      .select("*")
+      .eq("workspace_id", wid)
+      .eq("id", boardId)
+      .maybeSingle();
+    if (existingRes.error) return fail("INTERNAL_ERROR", "Mood board could not be loaded.", 500, id);
+    if (!existingRes.data) return fail("NOT_FOUND", "Mood board was not found.", 404, id);
+    existingRow = existingRes.data as Record<string, any>;
+    existingSnapshot = await loadMoodBoardSnapshot(wid, boardId);
+  }
+
+  const projectUuid = raw.projectId !== undefined ? (isUuid(raw.projectId) ? raw.projectId : null) : existingRow?.project_id ?? null;
+  const leadUuid = raw.leadId !== undefined ? (isUuid(raw.leadId) ? raw.leadId : null) : existingRow?.lead_id ?? null;
+
+  const baseValues: Record<string, unknown> = {
+    ...(raw.name !== undefined ? { name: raw.name } : {}),
+    ...(raw.description !== undefined ? { description: raw.description || null } : {}),
+    ...(raw.projectId !== undefined ? { project_id: projectUuid } : {}),
+    ...(raw.leadId !== undefined ? { lead_id: leadUuid } : {}),
+    ...(raw.mode !== undefined ? { mode: raw.mode || "blank" } : !boardId ? { mode: "blank" } : {}),
+    ...(raw.categories !== undefined ? { categories: Array.isArray(raw.categories) ? raw.categories : [] } : !boardId ? { categories: [] } : {}),
+    ...(raw.images !== undefined ? { images: Array.isArray(raw.images) ? raw.images : [] } : !boardId ? { images: [] } : {}),
+    ...(raw.status !== undefined ? { status: raw.status || "DRAFT" } : !boardId ? { status: "DRAFT" } : {}),
+    ...(raw.coverImage !== undefined ? { cover_image: raw.coverImage || null } : {}),
+  };
+
+  const extendedValues: Record<string, unknown> = {
+    ...baseValues,
+    ...(raw.projectName !== undefined ? { project_name: raw.projectName || null } : {}),
+    ...(raw.clientName !== undefined ? { client_name: raw.clientName || null } : {}),
+    ...(raw.clientSubtitle !== undefined ? { client_subtitle: raw.clientSubtitle || null } : {}),
+    ...(raw.boqReference !== undefined ? { boq_reference: raw.boqReference || null } : {}),
+    ...(raw.selectedTemplate !== undefined ? { selected_template: raw.selectedTemplate || "grid-4x4" } : {}),
+    ...(raw.subtitle !== undefined ? { subtitle: raw.subtitle || null } : {}),
+    ...(raw.projectLocation !== undefined ? { project_location: raw.projectLocation || null } : {}),
+    ...(raw.projectType !== undefined ? { project_type: raw.projectType || null } : {}),
+    ...(raw.creationDate !== undefined ? { creation_date: raw.creationDate || null } : {}),
+    ...(raw.referenceNumber !== undefined ? { reference_number: raw.referenceNumber || null } : {}),
+    ...(raw.preparedBy !== undefined ? { prepared_by: raw.preparedBy || null } : {}),
+    ...(raw.versionNumber !== undefined ? { version_number: raw.versionNumber || null } : {}),
+    ...(raw.additionalNotes !== undefined ? { additional_notes: raw.additionalNotes || null } : {}),
+    ...(raw.theme !== undefined ? { theme: raw.theme || "editorial" } : {}),
+    ...(raw.presentation !== undefined ? { presentation_data: raw.presentation } : {}),
+  };
+
+  let res: any = boardId
+    ? await supabase
+        .from("mood_boards")
+        .update(extendedValues)
+        .eq("workspace_id", wid)
+        .eq("id", boardId)
+        .select("*")
+        .maybeSingle()
+    : await supabase
+        .from("mood_boards")
+        .insert({
+          ...extendedValues,
+          workspace_id: wid,
+          created_by: scoped.access.userId,
+        })
+        .select("*")
+        .single();
+
+  if (isMissingMoodBoardColumnError(res.error)) {
+    res = boardId
+      ? await supabase
+          .from("mood_boards")
+          .update(baseValues)
+          .eq("workspace_id", wid)
+          .eq("id", boardId)
+          .select("*")
+          .maybeSingle()
+      : await supabase
+          .from("mood_boards")
+          .insert({
+            ...baseValues,
+            workspace_id: wid,
+            created_by: scoped.access.userId,
+          })
+          .select("*")
+          .single();
+  }
+
+  if (res.error || !res.data) {
+    console.error(JSON.stringify({ requestId: id, event: "mood_board_save_failed", error: res.error }));
+    return fail("VALIDATION_ERROR", "Mood board could not be saved.", 400, id);
+  }
+
+  const savedId = String(res.data.id);
+  const mergedSnapshot: StoredMoodBoardSnapshot = {
+    ...(existingSnapshot || {}),
+    ...(raw.projectId !== undefined ? { projectId: String(raw.projectId || "") } : {}),
+    ...(raw.projectName !== undefined ? { projectName: raw.projectName || undefined } : {}),
+    ...(raw.clientId !== undefined ? { clientId: String(raw.clientId || "") } : {}),
+    ...(raw.clientName !== undefined ? { clientName: raw.clientName || undefined } : {}),
+    ...(raw.clientSubtitle !== undefined ? { clientSubtitle: raw.clientSubtitle || undefined } : {}),
+    ...(raw.boqReference !== undefined ? { boqReference: raw.boqReference || undefined } : {}),
+    ...(raw.leadId !== undefined ? { leadId: raw.leadId ? String(raw.leadId) : undefined } : {}),
+    ...(raw.leadName !== undefined ? { leadName: raw.leadName || undefined } : {}),
+    ...(raw.selectedTemplate !== undefined ? { selectedTemplate: raw.selectedTemplate } : {}),
+    ...(raw.subtitle !== undefined ? { subtitle: raw.subtitle || undefined } : {}),
+    ...(raw.projectLocation !== undefined ? { projectLocation: raw.projectLocation || undefined } : {}),
+    ...(raw.projectType !== undefined ? { projectType: raw.projectType || undefined } : {}),
+    ...(raw.creationDate !== undefined ? { creationDate: raw.creationDate || undefined } : {}),
+    ...(raw.referenceNumber !== undefined ? { referenceNumber: raw.referenceNumber || undefined } : {}),
+    ...(raw.preparedBy !== undefined ? { preparedBy: raw.preparedBy || undefined } : {}),
+    ...(raw.versionNumber !== undefined ? { versionNumber: raw.versionNumber || undefined } : {}),
+    ...(raw.additionalNotes !== undefined ? { additionalNotes: raw.additionalNotes || undefined } : {}),
+    ...(raw.theme !== undefined ? { theme: raw.theme } : {}),
+    ...(raw.presentation !== undefined ? { presentation: raw.presentation } : {}),
+  };
+
+  await saveMoodBoardSnapshot(wid, savedId, mergedSnapshot);
+
+  const [project, lead, defaults] = await Promise.all([
+    res.data.project_id
+      ? supabase
+          .from("projects")
+          .select("id,name,project_code,client_name,project_type,location")
+          .eq("id", res.data.project_id)
+          .maybeSingle()
+      : Promise.resolve({ data: null as any }),
+    res.data.lead_id
+      ? supabase.from("leads").select("id,name").eq("id", res.data.lead_id).maybeSingle()
+      : Promise.resolve({ data: null as any }),
+    resolveMoodBoardDefaults(supabase, wid, scoped.access.userId),
   ]);
-  return ok(moodDto(res.data, project.data, lead.data), boardId ? 200 : 201, id);
+
+  let dto = buildMoodBoardDtoFromRow(res.data, {
+    project: project.data,
+    lead: lead.data,
+    snapshot: mergedSnapshot,
+    defaults,
+  });
+  dto = await refreshSignedStorageUrls(dto, wid);
+  return ok(dto, boardId ? 200 : 201, id);
+}
+
+async function moodBoardPdfApi(
+  supabase: SupabaseClient,
+  id: string,
+  boardId: string
+) {
+  const scoped = await workspaceAccess(supabase, id);
+  if ("response" in scoped) return scoped.response;
+  const wid = scoped.access.workspaceId;
+
+  let res: any = await supabase
+    .from("mood_boards")
+    .select(MOOD_BOARD_EXTENDED_SELECT)
+    .eq("workspace_id", wid)
+    .eq("id", boardId)
+    .maybeSingle();
+
+  if (isMissingMoodBoardColumnError(res.error)) {
+    res = await supabase
+      .from("mood_boards")
+      .select(MOOD_BOARD_BASE_SELECT)
+      .eq("workspace_id", wid)
+      .eq("id", boardId)
+      .maybeSingle();
+  }
+
+  if (res.error || !res.data) {
+    return fail("NOT_FOUND", "Mood board was not found.", 404, id);
+  }
+
+  const row = res.data as Record<string, any>;
+  const [snapshot, defaults, projectRes, leadRes, creatorRes] = await Promise.all([
+    loadMoodBoardSnapshot(wid, boardId),
+    resolveMoodBoardDefaults(supabase, wid, scoped.access.userId),
+    row.project_id
+      ? supabase
+          .from("projects")
+          .select("id,name,project_code,client_name,project_type,location")
+          .eq("id", row.project_id)
+          .maybeSingle()
+      : Promise.resolve({ data: null }),
+    row.lead_id
+      ? supabase.from("leads").select("id,name").eq("id", row.lead_id).maybeSingle()
+      : Promise.resolve({ data: null }),
+    row.created_by
+      ? supabase
+          .from("user_profiles")
+          .select("user_id,display_name")
+          .eq("user_id", row.created_by)
+          .maybeSingle()
+      : Promise.resolve({ data: null }),
+  ]);
+
+  const dto = buildMoodBoardDtoFromRow(row, {
+    project: projectRes.data,
+    lead: leadRes.data,
+    creator: creatorRes.data,
+    snapshot,
+    defaults,
+  });
+
+  const hydrated = await inlineMoodBoardImagesForPdf(dto, wid);
+  const { pdfBytes, pageCount } = await renderMoodBoardPdfWithBrowser(hydrated);
+  const filename = sanitizeFilename(dto.name || "Moodboard");
+
+  return new Response(Buffer.from(pdfBytes), {
+    status: 200,
+    headers: {
+      "Content-Type": "application/pdf",
+      "Content-Disposition": `attachment; filename="${filename}"`,
+      "Cache-Control": "private, no-store",
+      "X-Moodboard-Pages": String(pageCount),
+      "X-Request-Id": id,
+    },
+  });
+}
+
+async function moodBoardPreviewPdfApi(
+  request: Request,
+  supabase: SupabaseClient,
+  id: string
+) {
+  const scoped = await workspaceAccess(supabase, id);
+  if ("response" in scoped) return scoped.response;
+  const wid = scoped.access.workspaceId;
+
+  const input = await parsed(request, moodBoardPreviewPdfSchema, id);
+  if (input.response) return input.response;
+
+  const defaults = await resolveMoodBoardDefaults(supabase, wid, scoped.access.userId);
+  const rawBoard = input.data.moodBoard as unknown as MoodBoard;
+  const normalized = normalizeMoodBoard(
+    {
+      ...rawBoard,
+      id: rawBoard.id || "preview",
+      projectId: rawBoard.projectId || "",
+      projectName: rawBoard.projectName || "Project",
+      clientId: rawBoard.clientId || "",
+      clientName: rawBoard.clientName || "Client",
+      images: rawBoard.images || [],
+      status: rawBoard.status || "DRAFT",
+      createdBy: rawBoard.createdBy || defaults.preparedBy || "Team member",
+      createdAt: rawBoard.createdAt || new Date().toISOString(),
+      updatedAt: rawBoard.updatedAt || new Date().toISOString(),
+    },
+    defaults
+  );
+
+  const hydrated = await inlineMoodBoardImagesForPdf(normalized, wid);
+  const { pdfBytes, pageCount } = await renderMoodBoardPdfWithBrowser(hydrated);
+  const filename = sanitizeFilename(normalized.name || "Moodboard");
+
+  return new Response(Buffer.from(pdfBytes), {
+    status: 200,
+    headers: {
+      "Content-Type": "application/pdf",
+      "Content-Disposition": `inline; filename="${filename}"`,
+      "Cache-Control": "private, no-store",
+      "X-Moodboard-Pages": String(pageCount),
+      "X-Request-Id": id,
+    },
+  });
 }
 
 // ======================================================
@@ -18085,6 +18678,12 @@ async function dispatch(request: NextRequest, path: string[]) {
   const leadRelatedMatch = route.match(/^leads\/([0-9a-f-]{36})\/(projects|boqs|proposals|invoices|tasks|approvals)$/i); if (leadRelatedMatch && request.method === "GET") { if (leadRelatedMatch[2] !== "projects") return ok({ items: [], page: 1, pageSize: 10, total: 0, hasMore: false }, 200, id); const scoped = await workspaceAccess(supabase, id); if ("response" in scoped) return scoped.response; const q = await supabase.from("projects").select("id,project_code,name,project_type,status,location,project_value,approved_budget,start_date,target_completion_date,cover_image,updated_at").eq("workspace_id", scoped.access.workspaceId).eq("id", (await supabase.from("leads").select("project_id").eq("id", leadRelatedMatch[1]).single()).data?.project_id || ""); return ok({ items: q.data || [], page: 1, pageSize: 10, total: q.data?.length || 0, hasMore: false }, 200, id); }
   if (request.method === "GET" && route === "mood-boards") return moodBoardApi(request, supabase, id);
   if (request.method === "POST" && route === "mood-boards") return moodBoardApi(request, supabase, id);
+  if (request.method === "GET" && route === "mood-boards/defaults") return moodBoardDefaultsApi(supabase, id);
+  if (request.method === "POST" && route === "mood-boards/upload-image") return uploadMoodBoardImageApi(request, supabase, id);
+  if ((request.method === "DELETE" && route === "mood-boards/upload-image") || (request.method === "POST" && route === "mood-boards/delete-image")) return deleteMoodBoardImageApi(request, supabase, id);
+  if (request.method === "POST" && route === "mood-boards/preview-pdf") return moodBoardPreviewPdfApi(request, supabase, id);
+  const moodBoardPdfMatch = route.match(/^mood-boards\/([0-9a-f-]{36})\/pdf$/i);
+  if (moodBoardPdfMatch && request.method === "GET") return moodBoardPdfApi(supabase, id, moodBoardPdfMatch[1]);
   const moodBoardMatch = route.match(/^mood-boards\/([0-9a-f-]{36})(?:\/(duplicate))?$/i); if (moodBoardMatch && request.method === "GET") return moodBoardApi(request, supabase, id, moodBoardMatch[1]); if (moodBoardMatch && request.method === "POST" && moodBoardMatch[2] === "duplicate") return moodBoardApi(request, supabase, id, moodBoardMatch[1], "duplicate"); if (moodBoardMatch && request.method === "PATCH") return moodBoardApi(request, supabase, id, moodBoardMatch[1]); if (moodBoardMatch && request.method === "DELETE") return moodBoardApi(request, supabase, id, moodBoardMatch[1]);
   if (request.method === "GET" && route === "projects") return listProjects(request, supabase, id);
   if (request.method === "GET" && (route === "projects/designers" || route === "workspace/designers")) return listWorkspaceDesigners(request, supabase, id);

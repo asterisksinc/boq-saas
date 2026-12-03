@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import { createPortal } from "react-dom";
 import { X, FolderPlus } from "lucide-react";
 
 export interface AddCategoryModalProps {
@@ -40,6 +41,15 @@ export default function AddCategoryModal({
     };
   }, [isOpen, onClose]);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [isOpen]);
+
   if (!isOpen) return null;
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -62,7 +72,7 @@ export default function AddCategoryModal({
     onClose();
   };
 
-  return (
+  return createPortal((
     <div
       className="new-mb-overlay"
       role="dialog"
@@ -153,5 +163,5 @@ export default function AddCategoryModal({
         </form>
       </div>
     </div>
-  );
+  ), document.body);
 }

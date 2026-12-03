@@ -323,12 +323,12 @@ export default function ProposalsPage() {
 
     const hasActiveFilters = Boolean(
         searchQuery.trim() ||
-            statusFilter !== "all" ||
-            clientFilter ||
-            projectFilter ||
-            dateFrom ||
-            dateTo ||
-            sortOption !== "updatedAt:desc"
+        statusFilter !== "all" ||
+        clientFilter ||
+        projectFilter ||
+        dateFrom ||
+        dateTo ||
+        sortOption !== "updatedAt:desc"
     );
 
     const clearAllFilters = () => {
@@ -723,13 +723,13 @@ export default function ProposalsPage() {
                         </div>
                     </section>
 
-                    {/* Proposals Listing Table */}
+                    {/* Proposals & Quotations Listing Table */}
                     <div className="proposals-table-container">
                         <div className="proposals-table-wrapper">
                             <table className="proposals-table">
                                 <thead>
                                     <tr>
-                                        <th className="col-th-quote">Proposal Number</th>
+                                        <th className="col-th-quote">Quote Number</th>
                                         <th className="col-th-name">Proposal Name</th>
                                         <th className="col-th-client">Client</th>
                                         <th className="col-th-project">Project</th>
@@ -859,14 +859,12 @@ export default function ProposalsPage() {
                                                             <span className={`status-badge ${badge.className}`}>
                                                                 {badge.label}
                                                             </span>
-                                                            <span
-                                                                className={`proposal-views-chip${Number(item.viewCount || 0) > 0 ? " has-views" : ""}`}
-                                                                title="Number of times the client viewed this proposal"
-                                                                aria-label={`${Number(item.viewCount || 0)} client ${Number(item.viewCount || 0) === 1 ? "view" : "views"}`}
-                                                            >
-                                                                <Eye size={12} />
-                                                                <span>{Number(item.viewCount || 0)} {Number(item.viewCount || 0) === 1 ? "view" : "views"}</span>
-                                                            </span>
+                                                            {Number(item.viewCount || 0) > 0 && (
+                                                                <span className="proposal-views-chip" title="Client views">
+                                                                    <Eye size={11} />
+                                                                    {item.viewCount}
+                                                                </span>
+                                                            )}
                                                         </div>
                                                     </td>
                                                     <td className="proposals-actions-cell">
@@ -1025,41 +1023,41 @@ export default function ProposalsPage() {
                                                                     {!["accepted", "approved", "won"].includes(
                                                                         String(item.status).toLowerCase()
                                                                     ) && (
-                                                                        <button
-                                                                            type="button"
-                                                                            className="proposals-dropdown-item"
-                                                                            role="menuitem"
-                                                                            onClick={() =>
-                                                                                void handleStatusChange(
-                                                                                    item,
-                                                                                    "accepted",
-                                                                                    "Accepted"
-                                                                                )
-                                                                            }
-                                                                        >
-                                                                            <CheckCircle2 size={14} color="#16A34A" />
-                                                                            <span>Mark Accepted</span>
-                                                                        </button>
-                                                                    )}
+                                                                            <button
+                                                                                type="button"
+                                                                                className="proposals-dropdown-item"
+                                                                                role="menuitem"
+                                                                                onClick={() =>
+                                                                                    void handleStatusChange(
+                                                                                        item,
+                                                                                        "accepted",
+                                                                                        "Accepted"
+                                                                                    )
+                                                                                }
+                                                                            >
+                                                                                <CheckCircle2 size={14} color="#16A34A" />
+                                                                                <span>Mark Accepted</span>
+                                                                            </button>
+                                                                        )}
                                                                     {!["rejected", "lost"].includes(
                                                                         String(item.status).toLowerCase()
                                                                     ) && (
-                                                                        <button
-                                                                            type="button"
-                                                                            className="proposals-dropdown-item"
-                                                                            role="menuitem"
-                                                                            onClick={() =>
-                                                                                void handleStatusChange(
-                                                                                    item,
-                                                                                    "rejected",
-                                                                                    "Rejected"
-                                                                                )
-                                                                            }
-                                                                        >
-                                                                            <XCircle size={14} color="#DC2626" />
-                                                                            <span>Mark Rejected</span>
-                                                                        </button>
-                                                                    )}
+                                                                            <button
+                                                                                type="button"
+                                                                                className="proposals-dropdown-item"
+                                                                                role="menuitem"
+                                                                                onClick={() =>
+                                                                                    void handleStatusChange(
+                                                                                        item,
+                                                                                        "rejected",
+                                                                                        "Rejected"
+                                                                                    )
+                                                                                }
+                                                                            >
+                                                                                <XCircle size={14} color="#DC2626" />
+                                                                                <span>Mark Rejected</span>
+                                                                            </button>
+                                                                        )}
                                                                     <button
                                                                         type="button"
                                                                         className="proposals-dropdown-item danger"
@@ -1209,30 +1207,23 @@ export default function ProposalsPage() {
                         editorModal.open
                             ? () => setPreviewModal(DEFAULT_PREVIEW_STATE)
                             : previewModal.proposalId
-                            ? (prop) => {
-                                  const targetId = prop?.id || previewModal.proposalId;
-                                  setPreviewModal(DEFAULT_PREVIEW_STATE);
-                                  if (targetId) {
-                                      setEditorModal({
-                                          open: true,
-                                          mode: "edit",
-                                          proposalId: targetId,
-                                          initialTemplate: null,
-                                      });
-                                  }
-                              }
-                            : undefined
+                                ? (prop) => {
+                                    const targetId = prop?.id || previewModal.proposalId;
+                                    setPreviewModal(DEFAULT_PREVIEW_STATE);
+                                    if (targetId) {
+                                        setEditorModal({
+                                            open: true,
+                                            mode: "edit",
+                                            proposalId: targetId,
+                                            initialTemplate: null,
+                                        });
+                                    }
+                                }
+                                : undefined
                     }
                     onRefresh={() => {
                         void loadProposals();
                         void loadSummary();
-                    }}
-                    onViewRecorded={(proposalId, viewCount) => {
-                        setProposals((current) =>
-                            current.map((item) =>
-                                item.id === proposalId ? { ...item, viewCount } : item
-                            )
-                        );
                     }}
                     onRevisionCreated={(rev) => {
                         void loadProposals();
@@ -1323,12 +1314,12 @@ function ProposalTemplatesModal({
             onClick={onClose}
             role="dialog"
             aria-modal="true"
-            aria-label="Proposal Templates"
+            aria-label="Quotation Templates"
         >
             <div className="proposal-modal-card" style={{ maxWidth: 680 }} onClick={(e) => e.stopPropagation()}>
                 <div className="proposal-modal-header">
                     <div className="proposal-modal-title-group">
-                        <h2 className="proposal-modal-title">Proposal Templates</h2>
+                        <h2 className="proposal-modal-title">Quotation Templates</h2>
                         <p className="proposal-modal-subtitle">
                             Start with a pre-structured interior quotation scope and standard payment schedule.
                         </p>

@@ -1,68 +1,55 @@
 "use client";
 
 import React, { useState, useRef, useEffect } from "react";
-import { UploadCloud, X, Check, AlertCircle } from "lucide-react";
+import { UploadCloud, X, AlertCircle, Loader2 } from "lucide-react";
 import { MoodBoardImage } from "@/lib/mood-boards/types";
-import { generateId } from "@/lib/mood-boards/helpers";
+import {
+  processUploadedImage,
+  validateMoodBoardImageFile,
+} from "@/lib/mood-boards/image-utils";
 
-interface PendingImage {
+interface PendingUploadItem {
   id: string;
-  name: string;
   file: File;
-  objectUrl: string;
-  size: number;
-  type: string;
+  name: string;
+  progress: number;
+  status: "queued" | "uploading" | "done" | "error";
+  error?: string;
 }
 
 interface MoodBoardImageUploaderProps {
   isOpen: boolean;
+  moodBoardId?: string;
   onClose: () => void;
   onAddImages: (newImages: MoodBoardImage[]) => void;
 }
 
-const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
-
 export default function MoodBoardImageUploader({
   isOpen,
+  moodBoardId,
   onClose,
   onAddImages,
 }: MoodBoardImageUploaderProps) {
-  const [pendingImages, setPendingImages] = useState<PendingImage[]>([]);
+  const [pendingFiles, setPendingFiles] = useState<PendingUploadItem[]>([]);
+  const [previews, setPreviews] = useState<Record<string, string>>({});
   const [isDragging, setIsDragging] = useState(false);
+  const [isUploading, setIsUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const objectUrlsRef = useRef<string[]>([]);
-
-  // Cleanup object URLs when component unmounts or modal closes
-  const cleanupObjectUrls = () => {
-    objectUrlsRef.current.forEach((url) => {
-      try {
-        URL.revokeObjectURL(url);
-      } catch {
-        // Ignore
-      }
-    });
-    objectUrlsRef.current = [];
-  };
-
-  useEffect(() => {
-    return () => {
-      cleanupObjectUrls();
-    };
-  }, []);
 
   useEffect(() => {
     if (!isOpen) {
-      cleanupObjectUrls();
-      setPendingImages([]);
+      setPendingFiles([]);
+      setPreviews({});
       setError(null);
+      setIsUploading(false);
     }
   }, [isOpen]);
 
   useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape" && !isUploading) onClose();
     }
     if (isOpen) {
       document.addEventListener("keydown", handleKeyDown);
@@ -70,82 +57,96 @@ export default function MoodBoardImageUploader({
     return () => {
       document.removeEventListener("keydown", handleKeyDown);
     };
-  }, [isOpen, onClose]);
+  }, [isOpen, isUploading, onClose]);
 
   if (!isOpen) return null;
 
   const handleFiles = (files: FileList | File[]) => {
     setError(null);
-    const newItems: PendingImage[] = [];
+    const added: PendingUploadItem[] = [];
 
     Array.from(files).forEach((file) => {
-      if (!file.type.startsWith("image/")) {
-        setError(`"${file.name}" is not a supported image file.`);
-        return;
-      }
-      if (file.size > MAX_FILE_SIZE) {
-        setError(`"${file.name}" exceeds the 10MB limit.`);
+      const validationMsg = validateMoodBoardImageFile(file);
+      if (validationMsg) {
+        setError(validationMsg);
         return;
       }
 
-      const objectUrl = URL.createObjectURL(file);
-      objectUrlsRef.current.push(objectUrl);
-
-      newItems.push({
-        id: generateId("img"),
-        name: file.name,
+      const tempId = `pending-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+      added.push({
+        id: tempId,
         file,
-        objectUrl,
-        size: file.size,
-        type: file.type,
+        name: file.name,
+        progress: 0,
+        status: "queued",
       });
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        if (typeof reader.result === "string") {
+          setPreviews((prev) => ({ ...prev, [tempId]: reader.result as string }));
+        }
+      };
+      reader.readAsDataURL(file);
     });
 
-    if (newItems.length > 0) {
-      setPendingImages((prev) => [...prev, ...newItems]);
+    if (added.length > 0) {
+      setPendingFiles((prev) => [...prev, ...added]);
     }
   };
 
   const handleRemovePending = (id: string) => {
-    setPendingImages((prev) => {
-      const target = prev.find((p) => p.id === id);
-      if (target) {
-        try {
-          URL.revokeObjectURL(target.objectUrl);
-        } catch {
-          // Ignore
-        }
-      }
-      return prev.filter((p) => p.id !== id);
-    });
+    setPendingFiles((prev) => prev.filter((p) => p.id !== id));
   };
 
-  const handleConfirm = () => {
-    if (pendingImages.length === 0) return;
+  const handleConfirm = async () => {
+    if (pendingFiles.length === 0 || isUploading) return;
+    setIsUploading(true);
+    setError(null);
 
-    // Convert to MoodBoardImage objects
-    // Note: We retain objectUrls for active browser session preview
-    const imagesToAdd: MoodBoardImage[] = pendingImages.map((p, index) => ({
-      id: p.id,
-      name: p.name,
-      previewUrl: p.objectUrl,
-      fileType: p.type,
-      size: p.size,
-      isCover: false,
-      uploadedAt: new Date().toISOString(),
-    }));
+    const uploadedImages: MoodBoardImage[] = [];
+    for (let i = 0; i < pendingFiles.length; i++) {
+      const item = pendingFiles[i];
+      setPendingFiles((prev) =>
+        prev.map((p) => (p.id === item.id ? { ...p, status: "uploading", progress: 10 } : p))
+      );
 
-    onAddImages(imagesToAdd);
-    // Don't revoke URLs that are being added to the active session image canvas
-    objectUrlsRef.current = [];
-    setPendingImages([]);
-    onClose();
+      try {
+        const img = await processUploadedImage(item.file, i, {
+          moodBoardId,
+          sectionRole: "general",
+          onProgress: (pct) => {
+            setPendingFiles((prev) =>
+              prev.map((p) => (p.id === item.id ? { ...p, progress: pct } : p))
+            );
+          },
+        });
+        uploadedImages.push(img);
+        setPendingFiles((prev) =>
+          prev.map((p) => (p.id === item.id ? { ...p, status: "done", progress: 100 } : p))
+        );
+      } catch (err: any) {
+        const msg = err?.message || `Failed to upload "${item.name}".`;
+        setError(msg);
+        setPendingFiles((prev) =>
+          prev.map((p) => (p.id === item.id ? { ...p, status: "error", error: msg } : p))
+        );
+      }
+    }
+
+    setIsUploading(false);
+    if (uploadedImages.length > 0) {
+      onAddImages(uploadedImages);
+      setPendingFiles([]);
+      setPreviews({});
+      onClose();
+    }
   };
 
   return (
     <div
       className="mb-modal-overlay"
-      onClick={onClose}
+      onClick={() => !isUploading && onClose()}
       role="dialog"
       aria-modal="true"
       aria-labelledby="upload-images-title"
@@ -167,18 +168,18 @@ export default function MoodBoardImageUploader({
           <button
             type="button"
             className="mb-modal-close"
-            onClick={onClose}
+            onClick={() => !isUploading && onClose()}
             aria-label="Close modal"
+            disabled={isUploading}
           >
             <X size={20} />
           </button>
         </div>
 
         <div className="mb-modal-body">
-          {/* Dropzone */}
           <div
             className={`mb-dropzone ${isDragging ? "is-dragging" : ""}`}
-            onClick={() => fileInputRef.current?.click()}
+            onClick={() => !isUploading && fileInputRef.current?.click()}
             onDragOver={(e) => {
               e.preventDefault();
               setIsDragging(true);
@@ -187,7 +188,7 @@ export default function MoodBoardImageUploader({
             onDrop={(e) => {
               e.preventDefault();
               setIsDragging(false);
-              if (e.dataTransfer.files) handleFiles(e.dataTransfer.files);
+              if (!isUploading && e.dataTransfer.files) handleFiles(e.dataTransfer.files);
             }}
           >
             <UploadCloud size={32} className="mb-dropzone-icon" />
@@ -195,13 +196,13 @@ export default function MoodBoardImageUploader({
               Drag and drop images here, or click to browse
             </span>
             <span className="mb-dropzone-hint">
-              JPG, PNG, WEBP, or SVG up to 10MB each
+              JPG, PNG, WEBP, GIF, or SVG up to 15MB each
             </span>
             <input
               ref={fileInputRef}
               type="file"
               multiple
-              accept="image/*"
+              accept="image/jpeg,image/png,image/webp,image/gif,image/svg+xml"
               style={{ display: "none" }}
               onChange={(e) => {
                 if (e.target.files) handleFiles(e.target.files);
@@ -209,7 +210,6 @@ export default function MoodBoardImageUploader({
             />
           </div>
 
-          {/* Error Message */}
           {error && (
             <div
               style={{
@@ -229,8 +229,7 @@ export default function MoodBoardImageUploader({
             </div>
           )}
 
-          {/* Pending Images Preview */}
-          {pendingImages.length > 0 && (
+          {pendingFiles.length > 0 && (
             <div>
               <div
                 style={{
@@ -243,24 +242,26 @@ export default function MoodBoardImageUploader({
                   color: "#0F172A",
                 }}
               >
-                <span>Selected Images ({pendingImages.length})</span>
-                <button
-                  type="button"
-                  style={{
-                    background: "transparent",
-                    border: "none",
-                    color: "#64748B",
-                    fontSize: 12,
-                    cursor: "pointer",
-                    textDecoration: "underline",
-                  }}
-                  onClick={() => {
-                    cleanupObjectUrls();
-                    setPendingImages([]);
-                  }}
-                >
-                  Clear All
-                </button>
+                <span>Selected Images ({pendingFiles.length})</span>
+                {!isUploading && (
+                  <button
+                    type="button"
+                    style={{
+                      background: "transparent",
+                      border: "none",
+                      color: "#64748B",
+                      fontSize: 12,
+                      cursor: "pointer",
+                      textDecoration: "underline",
+                    }}
+                    onClick={() => {
+                      setPendingFiles([]);
+                      setPreviews({});
+                    }}
+                  >
+                    Clear All
+                  </button>
+                )}
               </div>
 
               <div
@@ -273,7 +274,7 @@ export default function MoodBoardImageUploader({
                   padding: 4,
                 }}
               >
-                {pendingImages.map((p) => (
+                {pendingFiles.map((p) => (
                   <div
                     key={p.id}
                     style={{
@@ -285,32 +286,55 @@ export default function MoodBoardImageUploader({
                       aspectRatio: "1/1",
                     }}
                   >
-                    <img
-                      src={p.objectUrl}
-                      alt={p.name}
-                      style={{ width: "100%", height: "100%", objectFit: "cover" }}
-                    />
-                    <button
-                      type="button"
-                      onClick={() => handleRemovePending(p.id)}
-                      style={{
-                        position: "absolute",
-                        top: 4,
-                        right: 4,
-                        background: "rgba(15, 23, 42, 0.75)",
-                        color: "#fff",
-                        border: "none",
-                        borderRadius: "50%",
-                        width: 20,
-                        height: 20,
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        cursor: "pointer",
-                      }}
-                    >
-                      <X size={12} />
-                    </button>
+                    {previews[p.id] && (
+                      <img
+                        src={previews[p.id]}
+                        alt={p.name}
+                        style={{ width: "100%", height: "100%", objectFit: "cover" }}
+                      />
+                    )}
+                    {p.status === "uploading" && (
+                      <div
+                        style={{
+                          position: "absolute",
+                          inset: 0,
+                          background: "rgba(15, 23, 42, 0.55)",
+                          display: "flex",
+                          flexDirection: "column",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          color: "#fff",
+                          fontSize: 11,
+                          gap: 4,
+                        }}
+                      >
+                        <Loader2 size={16} className="animate-spin" />
+                        <span>{p.progress}%</span>
+                      </div>
+                    )}
+                    {!isUploading && (
+                      <button
+                        type="button"
+                        onClick={() => handleRemovePending(p.id)}
+                        style={{
+                          position: "absolute",
+                          top: 4,
+                          right: 4,
+                          background: "rgba(15, 23, 42, 0.75)",
+                          color: "#fff",
+                          border: "none",
+                          borderRadius: "50%",
+                          width: 20,
+                          height: 20,
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          cursor: "pointer",
+                        }}
+                      >
+                        <X size={12} />
+                      </button>
+                    )}
                     <span
                       style={{
                         position: "absolute",
@@ -340,16 +364,26 @@ export default function MoodBoardImageUploader({
             type="button"
             className="mb-btn mb-btn-secondary"
             onClick={onClose}
+            disabled={isUploading}
           >
             Cancel
           </button>
           <button
             type="button"
             className="mb-btn mb-btn-primary"
-            disabled={pendingImages.length === 0}
+            disabled={pendingFiles.length === 0 || isUploading}
             onClick={handleConfirm}
           >
-            Add {pendingImages.length} {pendingImages.length === 1 ? "Image" : "Images"}
+            {isUploading ? (
+              <>
+                <Loader2 size={15} className="animate-spin" />
+                <span>Uploading...</span>
+              </>
+            ) : (
+              <span>
+                Add {pendingFiles.length} {pendingFiles.length === 1 ? "Image" : "Images"}
+              </span>
+            )}
           </button>
         </div>
       </div>

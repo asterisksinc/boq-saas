@@ -27,6 +27,7 @@ import {
   createSampleImageSvg,
 } from "@/lib/mood-boards/mock-data";
 import { generateId } from "@/lib/mood-boards/helpers";
+import { processUploadedImage } from "@/lib/mood-boards/image-utils";
 import MoodBoardStatusBadge from "./MoodBoardStatusBadge";
 
 interface NewMoodBoardEditorProps {
@@ -103,25 +104,19 @@ export default function NewMoodBoardEditor({
     };
   }, []);
 
-  // Handle uploaded files
-  const handleFiles = (files: FileList | null) => {
+  // Handle uploaded files persistently (Supabase Storage in browser, data URL fallback offline)
+  const handleFiles = async (files: FileList | null) => {
     if (!files || files.length === 0) return;
 
-    const newImages: MoodBoardImage[] = [];
-    Array.from(files).forEach((file) => {
-      if (!file.type.startsWith("image/")) return;
-      const objectUrl = URL.createObjectURL(file);
-      objectUrlsRef.current.push(objectUrl);
+    const validFiles = Array.from(files).filter((file) => file.type.startsWith("image/"));
+    if (validFiles.length === 0) return;
 
-      newImages.push({
-        id: `img-upload-${generateId()}`,
-        name: file.name,
-        previewUrl: objectUrl,
-        fileType: file.type,
-        size: file.size,
-        uploadedAt: new Date().toISOString(),
-      });
-    });
+    const processed = await Promise.allSettled(
+      validFiles.map((file) => processUploadedImage(file))
+    );
+    const newImages: MoodBoardImage[] = processed
+      .filter((res): res is PromiseFulfilledResult<MoodBoardImage> => res.status === "fulfilled")
+      .map((res) => res.value);
 
     if (newImages.length > 0) {
       setImages((prev) => {

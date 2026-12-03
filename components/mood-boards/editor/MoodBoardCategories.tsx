@@ -4,38 +4,53 @@ import React, { useState, useRef } from "react";
 import {
   ChevronDown,
   ChevronUp,
-  ChevronRight,
   Plus,
   GripVertical,
   Trash2,
   Edit2,
   UploadCloud,
   X,
-  Image as ImageIcon,
   Check,
   RefreshCw,
-  Folder,
-  FolderOpen,
+  ArrowLeft,
+  ArrowRight,
+  Loader2,
+  AlertCircle,
 } from "lucide-react";
-import { MoodBoardCategory, MoodBoardImage } from "@/lib/mood-boards/types";
-import { processUploadedImage } from "@/lib/mood-boards/image-utils";
+import type {
+  MoodBoardCategory,
+  MoodBoardImage,
+  MoodBoardRoomLayout,
+} from "@/lib/mood-boards/types";
+import {
+  processUploadedImage,
+  validateMoodBoardImageFile,
+} from "@/lib/mood-boards/image-utils";
+import { ROOM_PRESETS, formatRomanLabel } from "@/lib/mood-boards/presentation";
 import AddCategoryModal from "./AddCategoryModal";
-import EditImageTitleModal from "./EditImageTitleModal";
+import EditImageTitleModal, { type EditImageMetaPayload } from "./EditImageTitleModal";
 
 export interface MoodBoardCategoriesProps {
   categories: MoodBoardCategory[];
   activeCategoryId: string;
+  moodBoardId?: string;
   onSelectCategory: (id: string) => void;
   onToggleExpand: (id: string) => void;
   onAddCategory: (name: string, description?: string) => void;
   onDeleteCategory: (id: string) => void;
   onRenameCategory: (id: string, newName: string) => void;
   onReorderCategories: (newOrder: MoodBoardCategory[]) => void;
+  onUpdateCategoryMeta?: (categoryId: string, patch: Partial<MoodBoardCategory>) => void;
   onAddImagesToCategory: (categoryId: string, images: MoodBoardImage[]) => void;
   onRemoveImageFromCategory: (categoryId: string, imageId: string) => void;
-  onUpdateImageTitle: (categoryId: string, imageId: string, newTitle: string) => void;
+  onReorderImagesInCategory?: (categoryId: string, images: MoodBoardImage[]) => void;
+  onUpdateImageTitle: (
+    categoryId: string,
+    imageId: string,
+    newTitle: string,
+    meta?: EditImageMetaPayload
+  ) => void;
   onReplaceImage?: (categoryId: string, imageId: string, newImage: MoodBoardImage) => void;
-  // For backwards compatibility with legacy props
   activeGroupId?: string;
   onSelectGroup?: (groupId: string) => void;
 }
@@ -43,30 +58,35 @@ export interface MoodBoardCategoriesProps {
 export default function MoodBoardCategories({
   categories,
   activeCategoryId,
+  moodBoardId,
   onSelectCategory,
   onToggleExpand,
   onAddCategory,
   onDeleteCategory,
   onRenameCategory,
   onReorderCategories,
+  onUpdateCategoryMeta,
   onAddImagesToCategory,
   onRemoveImageFromCategory,
+  onReorderImagesInCategory,
   onUpdateImageTitle,
   onReplaceImage,
 }: MoodBoardCategoriesProps) {
-  // Modal states
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [editingCatId, setEditingCatId] = useState<string | null>(null);
   const [editCatName, setEditCatName] = useState("");
   const [editCatError, setEditCatError] = useState("");
   const [draggedCatIndex, setDraggedCatIndex] = useState<number | null>(null);
+  const [draggedImg, setDraggedImg] = useState<{ catId: string; idx: number } | null>(null);
 
-  // Image title editing modal
   const [titleModalState, setTitleModalState] = useState<{
     isOpen: boolean;
     categoryId: string;
     imageId: string;
     currentTitle: string;
+    currentCaption?: string;
+    currentLabel?: string;
+    currentCrop?: MoodBoardImage["cropSettings"];
     thumbnail: string;
   }>({
     isOpen: false,
@@ -76,11 +96,11 @@ export default function MoodBoardCategories({
     thumbnail: "",
   });
 
-  // Drag-and-drop file upload states per category
   const [dragOverCatId, setDragOverCatId] = useState<string | null>(null);
   const [isUploading, setIsUploading] = useState<string | null>(null);
+  const [uploadProgress, setUploadProgress] = useState<number>(0);
+  const [uploadError, setUploadError] = useState<string | null>(null);
 
-  // Hidden file inputs
   const fileInputRefs = useRef<{ [key: string]: HTMLInputElement | null }>({});
   const replaceInputRefs = useRef<{ [key: string]: HTMLInputElement | null }>({});
   const [replaceTarget, setReplaceTarget] = useState<{
@@ -88,7 +108,6 @@ export default function MoodBoardCategories({
     imageId: string;
   } | null>(null);
 
-  // Inline rename logic
   const handleStartRename = (cat: MoodBoardCategory, e: React.MouseEvent) => {
     e.stopPropagation();
     setEditingCatId(cat.id);
@@ -112,7 +131,6 @@ export default function MoodBoardCategories({
     setEditingCatId(null);
   };
 
-  // Drag and drop reordering
   const handleDragStart = (index: number) => {
     setDraggedCatIndex(index);
   };
@@ -132,58 +150,103 @@ export default function MoodBoardCategories({
     setDraggedCatIndex(null);
   };
 
-  // File Upload Logic
+  const handleImageDragOver = (e: React.DragEvent, catId: string, targetIdx: number) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!draggedImg || draggedImg.catId !== catId || draggedImg.idx === targetIdx) return;
+    const cat = categories.find((c) => c.id === catId);
+    if (!cat || !cat.images) return;
+    const updated = [...cat.images];
+    const [moved] = updated.splice(draggedImg.idx, 1);
+    updated.splice(targetIdx, 0, moved);
+    const reindexed = updated.map((im, i) => ({ ...im, position: i }));
+    setDraggedImg({ catId, idx: targetIdx });
+    onReorderImagesInCategory?.(catId, reindexed);
+  };
+
+  const moveImageStep = (catId: string, idx: number, dir: -1 | 1) => {
+    const cat = categories.find((c) => c.id === catId);
+    if (!cat || !cat.images) return;
+    const target = idx + dir;
+    if (target < 0 || target >= cat.images.length) return;
+    const updated = [...cat.images];
+    const [moved] = updated.splice(idx, 1);
+    updated.splice(target, 0, moved);
+    onReorderImagesInCategory?.(
+      catId,
+      updated.map((im, i) => ({ ...im, position: i }))
+    );
+  };
+
   const handleFilesSelected = async (categoryId: string, fileList: FileList | null) => {
     if (!fileList || fileList.length === 0) return;
+    setUploadError(null);
 
-    const files = Array.from(fileList).filter((f) => {
-      const type = f.type.toLowerCase();
-      const name = f.name.toLowerCase();
-      return (
-        type.startsWith("image/") ||
-        name.endsWith(".jpg") ||
-        name.endsWith(".jpeg") ||
-        name.endsWith(".png") ||
-        name.endsWith(".webp")
-      );
-    });
+    const validFiles: File[] = [];
+    for (const f of Array.from(fileList)) {
+      const msg = validateMoodBoardImageFile(f);
+      if (msg) {
+        setUploadError(msg);
+      } else {
+        validFiles.push(f);
+      }
+    }
 
-    if (files.length === 0) return;
+    if (validFiles.length === 0) return;
 
     setIsUploading(categoryId);
+    setUploadProgress(0);
     try {
       const cat = categories.find((c) => c.id === categoryId);
       const startPosition = cat?.images?.length || 0;
 
       const processedImages: MoodBoardImage[] = [];
-      for (let i = 0; i < files.length; i++) {
-        const img = await processUploadedImage(files[i], startPosition + i);
+      for (let i = 0; i < validFiles.length; i++) {
+        const img = await processUploadedImage(validFiles[i], startPosition + i, {
+          moodBoardId,
+          sectionRole: "room",
+          onProgress: (pct) => {
+            const overall = Math.round(((i + pct / 100) / validFiles.length) * 100);
+            setUploadProgress(overall);
+          },
+        });
         processedImages.push(img);
       }
 
       onAddImagesToCategory(categoryId, processedImages);
-    } catch (err) {
-      console.error("Error processing images:", err);
+    } catch (err: any) {
+      setUploadError(err?.message || "Failed to upload images.");
     } finally {
       setIsUploading(null);
+      setUploadProgress(0);
     }
   };
 
-  // Image Replacement Logic
   const handleReplaceFileSelected = async (fileList: FileList | null) => {
     if (!fileList || fileList.length === 0 || !replaceTarget) return;
     const file = fileList[0];
+    const msg = validateMoodBoardImageFile(file);
+    if (msg) {
+      setUploadError(msg);
+      setReplaceTarget(null);
+      return;
+    }
+    setIsUploading(replaceTarget.categoryId);
+    setUploadError(null);
     try {
-      const newImg = await processUploadedImage(file, 0);
+      const newImg = await processUploadedImage(file, 0, {
+        moodBoardId,
+        sectionRole: "room",
+      });
       onReplaceImage?.(replaceTarget.categoryId, replaceTarget.imageId, newImg);
-    } catch (err) {
-      console.error("Failed to replace image:", err);
+    } catch (err: any) {
+      setUploadError(err?.message || "Failed to replace image.");
     } finally {
+      setIsUploading(null);
       setReplaceTarget(null);
     }
   };
 
-  // Delete category with confirmation if contains images
   const handleDeleteCategoryPrompt = (cat: MoodBoardCategory, e: React.MouseEvent) => {
     e.stopPropagation();
     const count = cat.images?.length || 0;
@@ -200,11 +263,10 @@ export default function MoodBoardCategories({
 
   return (
     <section className="categories-section mb-section-card mb-categories-management" aria-labelledby="mb-categories-heading">
-      {/* Header: Title "Categories", count & Add Category button */}
       <div className="mb-categories-header-wrap">
         <div className="mb-categories-header-left">
           <h2 id="mb-categories-heading" className="mb-categories-section-title">
-            Categories
+            Categories &amp; Rooms
           </h2>
           <span className="mb-categories-total-badge">
             {categories.length} {categories.length === 1 ? "Category" : "Categories"}
@@ -216,7 +278,7 @@ export default function MoodBoardCategories({
           className="mb-btn-add-category"
           data-test="Add More Category"
           onClick={() => setIsAddModalOpen(true)}
-          title="Add a new custom category"
+          title="Add a new custom room or category"
         >
           <Plus size={16} />
           <span>Add Category</span>
@@ -224,8 +286,50 @@ export default function MoodBoardCategories({
       </div>
 
       <p className="mb-categories-sub-hint">
-        Organize your moodboard by rooms, materials, furniture, or design themes.
+        Add rooms or spaces, select each page&apos;s collage layout, and drag images to reorder.
       </p>
+
+      {/* Quick-add Room Presets */}
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 12 }}>
+        {ROOM_PRESETS.filter(
+          (preset) => !categories.some((c) => c.name.toLowerCase() === preset.toLowerCase())
+        ).map((preset) => (
+          <button
+            key={preset}
+            type="button"
+            className="mb-preset-chip"
+            onClick={() => onAddCategory(preset)}
+          >
+            + {preset}
+          </button>
+        ))}
+      </div>
+
+      {uploadError && (
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: 8,
+            background: "#FEF2F2",
+            border: "1px solid #FECACA",
+            borderRadius: 6,
+            padding: "8px 12px",
+            color: "#B91C1C",
+            fontSize: 13,
+            marginBottom: 12,
+          }}
+        >
+          <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+            <AlertCircle size={15} />
+            {uploadError}
+          </span>
+          <button type="button" onClick={() => setUploadError(null)} style={{ border: "none", background: "transparent", cursor: "pointer" }}>
+            <X size={14} />
+          </button>
+        </div>
+      )}
 
       {/* Categories Accordion List */}
       <div className="mb-categories-accordion-list" role="list">
@@ -236,6 +340,8 @@ export default function MoodBoardCategories({
           const imageCount = images.length;
           const isCategoryUploading = isUploading === category.id;
           const isDragOver = dragOverCatId === category.id;
+          const layoutType: MoodBoardRoomLayout =
+            category.layoutType || (index === 2 ? "layout-b" : "layout-a");
 
           return (
             <div
@@ -243,9 +349,13 @@ export default function MoodBoardCategories({
               className={`mb-category-accordion-card ${
                 isSelected ? "is-selected-category" : ""
               } ${isExpanded ? "is-expanded" : "is-collapsed"}`}
-              draggable
-              onDragStart={() => handleDragStart(index)}
-              onDragOver={(e) => handleDragOver(e, index)}
+              draggable={!draggedImg}
+              onDragStart={() => {
+                if (!draggedImg) handleDragStart(index);
+              }}
+              onDragOver={(e) => {
+                if (!draggedImg) handleDragOver(e, index);
+              }}
               onDragEnd={handleDragEnd}
             >
               {/* Category Accordion Header */}
@@ -266,7 +376,6 @@ export default function MoodBoardCategories({
                   }
                 }}
               >
-                {/* Left Header: Drag Handle + Category Name + Image Count */}
                 <div className="mb-cat-head-left">
                   <div
                     className="mb-cat-drag-handle"
@@ -336,7 +445,6 @@ export default function MoodBoardCategories({
                   )}
                 </div>
 
-                {/* Right Header Actions: Edit, Delete, Expand/Collapse */}
                 <div className="mb-cat-head-right" onClick={(e) => e.stopPropagation()}>
                   <button
                     type="button"
@@ -375,15 +483,70 @@ export default function MoodBoardCategories({
                 </div>
               </div>
 
-              {/* Accordion Body: Image Upload & Management when expanded */}
+              {/* Accordion Body */}
               {isExpanded && (
                 <div className="mb-category-accordion-body">
-                  {/* Category Description if available */}
-                  {category.description && (
-                    <p className="mb-category-desc-note">{category.description}</p>
+                  {/* Room Metadata & Layout Selection */}
+                  {onUpdateCategoryMeta && (
+                    <div className="mb-room-meta-controls">
+                      <div className="mb-two-col-row">
+                        <div className="mb-editor-field flex-1">
+                          <label className="mb-editor-label" style={{ fontSize: 12 }}>
+                            <span>PDF Page Layout</span>
+                          </label>
+                          <select
+                            className="mb-editor-select"
+                            value={layoutType}
+                            onChange={(e) =>
+                              onUpdateCategoryMeta(category.id, {
+                                layoutType: e.target.value as MoodBoardRoomLayout,
+                              })
+                            }
+                          >
+                            <option value="layout-a">Layout A — 4-Image Asymmetric Collage (Pages 3–4)</option>
+                            <option value="layout-b">Layout B — 2-Image Side-by-Side (Page 5)</option>
+                            <option value="grid-4x4">Grid 4×2 Editorial</option>
+                            <option value="split">3-Column Architectural</option>
+                          </select>
+                        </div>
+
+                        <label className="mb-toggle-pill-label" style={{ alignSelf: "end", marginBottom: 4 }}>
+                          <input
+                            type="checkbox"
+                            checked={category.includeInPdf !== false}
+                            onChange={(e) =>
+                              onUpdateCategoryMeta(category.id, {
+                                includeInPdf: e.target.checked,
+                              })
+                            }
+                          />
+                          <span>Include in PDF</span>
+                        </label>
+                      </div>
+
+                      <div className="mb-two-col-row" style={{ marginTop: 8 }}>
+                        <input
+                          type="text"
+                          className="mb-editor-input"
+                          placeholder="Room description (optional)"
+                          value={category.description || ""}
+                          onChange={(e) =>
+                            onUpdateCategoryMeta(category.id, { description: e.target.value })
+                          }
+                        />
+                        <input
+                          type="text"
+                          className="mb-editor-input"
+                          placeholder="Design notes (optional)"
+                          value={category.designNotes || ""}
+                          onChange={(e) =>
+                            onUpdateCategoryMeta(category.id, { designNotes: e.target.value })
+                          }
+                        />
+                      </div>
+                    </div>
                   )}
 
-                  {/* Empty Category State */}
                   {images.length === 0 ? (
                     <div
                       className={`mb-category-empty-dropzone ${
@@ -407,13 +570,17 @@ export default function MoodBoardCategories({
                         }}
                         type="file"
                         multiple
-                        accept="image/jpeg,image/png,image/webp,image/jpg"
+                        accept="image/jpeg,image/png,image/webp,image/jpg,image/gif"
                         style={{ display: "none" }}
                         onChange={(e) => handleFilesSelected(category.id, e.target.files)}
                       />
 
                       <div className="mb-empty-upload-icon-circle">
-                        <UploadCloud size={24} className="text-blue-600" />
+                        {isCategoryUploading ? (
+                          <Loader2 size={24} className="animate-spin text-blue-600" />
+                        ) : (
+                          <UploadCloud size={24} className="text-blue-600" />
+                        )}
                       </div>
 
                       <h4 className="mb-empty-upload-title">
@@ -432,43 +599,61 @@ export default function MoodBoardCategories({
                           fileInputRefs.current[category.id]?.click();
                         }}
                       >
-                        {isCategoryUploading ? "Processing..." : "Add Images"}
+                        {isCategoryUploading ? `Uploading (${uploadProgress}%)...` : "Add Images"}
                       </button>
                     </div>
                   ) : (
-                    /* Populated Category: 3-Column Image Cards Grid */
                     <div className="mb-category-images-container">
                       <div
                         className={`category-image-grid mb-category-images-grid ${
                           isDragOver ? "is-grid-dragover" : ""
                         }`}
                         onDragOver={(e) => {
-                          e.preventDefault();
-                          setDragOverCatId(category.id);
+                          if (e.dataTransfer.types.includes("Files")) {
+                            e.preventDefault();
+                            setDragOverCatId(category.id);
+                          }
                         }}
                         onDragLeave={() => setDragOverCatId(null)}
                         onDrop={(e) => {
-                          e.preventDefault();
-                          setDragOverCatId(null);
-                          handleFilesSelected(category.id, e.dataTransfer.files);
+                          if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+                            e.preventDefault();
+                            setDragOverCatId(null);
+                            handleFilesSelected(category.id, e.dataTransfer.files);
+                          }
                         }}
                       >
-                        {images.map((img) => {
+                        {images.map((img, imgIdx) => {
                           const displayTitle = img.title || img.name || "Untitled";
                           const hasTitle = Boolean(img.title && img.title.trim());
 
                           return (
-                            <div key={img.id} className="mb-image-card">
-                              {/* Thumbnail Container */}
+                            <div
+                              key={img.id}
+                              className="mb-image-card"
+                              draggable
+                              onDragStart={(e) => {
+                                e.stopPropagation();
+                                setDraggedImg({ catId: category.id, idx: imgIdx });
+                              }}
+                              onDragOver={(e) => handleImageDragOver(e, category.id, imgIdx)}
+                              onDragEnd={() => setDraggedImg(null)}
+                            >
                               <div className="mb-image-thumb-wrapper">
                                 <img
                                   src={img.previewUrl}
                                   alt={displayTitle}
                                   className="mb-image-thumb"
                                   loading="lazy"
+                                  style={{
+                                    objectPosition: `${img.cropSettings?.x ?? 50}% ${img.cropSettings?.y ?? 50}%`,
+                                  }}
                                 />
 
-                                {/* Top-right Remove button */}
+                                <span className="mb-img-roman-pill">
+                                  {formatRomanLabel(imgIdx + 1)}
+                                </span>
+
                                 <button
                                   type="button"
                                   className="mb-img-remove-btn"
@@ -482,8 +667,36 @@ export default function MoodBoardCategories({
                                   <X size={14} />
                                 </button>
 
-                                {/* Hover actions overlay */}
                                 <div className="mb-image-hover-bar">
+                                  {onReorderImagesInCategory && (
+                                    <>
+                                      <button
+                                        type="button"
+                                        className="mb-img-hover-action-btn"
+                                        disabled={imgIdx === 0}
+                                        onClick={(e) => {
+                                          e.stopPropagation();
+                                          moveImageStep(category.id, imgIdx, -1);
+                                        }}
+                                        title="Move earlier"
+                                      >
+                                        <ArrowLeft size={12} />
+                                      </button>
+                                      <button
+                                        type="button"
+                                        className="mb-img-hover-action-btn"
+                                        disabled={imgIdx === images.length - 1}
+                                        onClick={(e) => {
+                                          e.stopPropagation();
+                                          moveImageStep(category.id, imgIdx, 1);
+                                        }}
+                                        title="Move later"
+                                      >
+                                        <ArrowRight size={12} />
+                                      </button>
+                                    </>
+                                  )}
+
                                   <button
                                     type="button"
                                     className="mb-img-hover-action-btn"
@@ -494,13 +707,16 @@ export default function MoodBoardCategories({
                                         categoryId: category.id,
                                         imageId: img.id,
                                         currentTitle: displayTitle,
+                                        currentCaption: img.caption || "",
+                                        currentLabel: img.label || "",
+                                        currentCrop: img.cropSettings || { x: 50, y: 50, zoom: 1 },
                                         thumbnail: img.previewUrl,
                                       });
                                     }}
-                                    title="Edit title"
+                                    title="Edit title & crop"
                                   >
                                     <Edit2 size={13} />
-                                    <span>Edit Title</span>
+                                    <span>Edit</span>
                                   </button>
 
                                   {onReplaceImage && (
@@ -518,13 +734,11 @@ export default function MoodBoardCategories({
                                       title="Replace image"
                                     >
                                       <RefreshCw size={13} />
-                                      <span>Replace</span>
                                     </button>
                                   )}
                                 </div>
                               </div>
 
-                              {/* Title Display & Quick Edit */}
                               <div
                                 className="mb-image-card-footer"
                                 onClick={() => {
@@ -533,10 +747,13 @@ export default function MoodBoardCategories({
                                     categoryId: category.id,
                                     imageId: img.id,
                                     currentTitle: displayTitle,
+                                    currentCaption: img.caption || "",
+                                    currentLabel: img.label || "",
+                                    currentCrop: img.cropSettings || { x: 50, y: 50, zoom: 1 },
                                     thumbnail: img.previewUrl,
                                   });
                                 }}
-                                title="Click to edit title"
+                                title="Click to edit title & crop"
                               >
                                 <span
                                   className={`mb-image-title-text ${
@@ -551,38 +768,41 @@ export default function MoodBoardCategories({
                           );
                         })}
 
-                        {/* Compact "+ Add More" Dropzone Tile */}
                         <div
                           className="mb-add-more-tile"
-                          onClick={() => fileInputRefs.current[category.id]?.click()}
+                          onClick={() => !isCategoryUploading && fileInputRefs.current[category.id]?.click()}
                           title="Upload more images to this category"
                         >
-                          <Plus size={20} className="mb-add-more-icon" />
-                          <span className="mb-add-more-label">Add Images</span>
+                          {isCategoryUploading ? (
+                            <Loader2 size={20} className="animate-spin text-blue-600" />
+                          ) : (
+                            <Plus size={20} className="mb-add-more-icon" />
+                          )}
+                          <span className="mb-add-more-label">
+                            {isCategoryUploading ? `${uploadProgress}%` : "Add Images"}
+                          </span>
                         </div>
                       </div>
 
-                      {/* Hidden File Input for this populated category */}
                       <input
                         ref={(el) => {
                           fileInputRefs.current[category.id] = el;
                         }}
                         type="file"
                         multiple
-                        accept="image/jpeg,image/png,image/webp,image/jpg"
+                        accept="image/jpeg,image/png,image/webp,image/jpg,image/gif"
                         style={{ display: "none" }}
                         onChange={(e) => handleFilesSelected(category.id, e.target.files)}
                       />
                     </div>
                   )}
 
-                  {/* Hidden Replace File Input */}
                   <input
                     ref={(el) => {
                       replaceInputRefs.current[category.id] = el;
                     }}
                     type="file"
-                    accept="image/jpeg,image/png,image/webp,image/jpg"
+                    accept="image/jpeg,image/png,image/webp,image/jpg,image/gif"
                     style={{ display: "none" }}
                     onChange={(e) => handleReplaceFileSelected(e.target.files)}
                   />
@@ -593,7 +813,6 @@ export default function MoodBoardCategories({
         })}
       </div>
 
-      {/* Add Category Modal */}
       <AddCategoryModal
         isOpen={isAddModalOpen}
         onClose={() => setIsAddModalOpen(false)}
@@ -604,17 +823,20 @@ export default function MoodBoardCategories({
         existingNames={categories.map((c) => c.name)}
       />
 
-      {/* Edit Image Title Modal */}
       <EditImageTitleModal
         isOpen={titleModalState.isOpen}
         onClose={() => setTitleModalState((prev) => ({ ...prev, isOpen: false }))}
         currentTitle={titleModalState.currentTitle}
+        currentCaption={titleModalState.currentCaption}
+        currentLabel={titleModalState.currentLabel}
+        currentCrop={titleModalState.currentCrop}
         imageThumbnail={titleModalState.thumbnail}
-        onSaveTitle={(newTitle) => {
+        onSaveTitle={(newTitle, meta) => {
           onUpdateImageTitle(
             titleModalState.categoryId,
             titleModalState.imageId,
-            newTitle
+            newTitle,
+            meta
           );
         }}
       />

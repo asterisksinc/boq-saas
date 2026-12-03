@@ -1,8 +1,11 @@
 "use client";
 
 import React, { useEffect } from "react";
-import { X, ChevronLeft, ChevronRight, Maximize2 } from "lucide-react";
-import { MoodBoardCategory, MoodBoardTemplateLayout } from "@/lib/mood-boards/types";
+import { createPortal } from "react-dom";
+import { X, ChevronLeft, ChevronRight } from "lucide-react";
+import type { MoodBoard, MoodBoardCategory, MoodBoardTemplateLayout } from "@/lib/mood-boards/types";
+import type { PresentationPage } from "@/lib/mood-boards/presentation";
+import MoodBoardPresentationSheet from "./MoodBoardPresentationSheet";
 
 export interface MoodBoardFullscreenModalProps {
   isOpen: boolean;
@@ -14,6 +17,10 @@ export interface MoodBoardFullscreenModalProps {
   moodboardName: string;
   projectName: string;
   renderTemplateCanvas: (category: MoodBoardCategory, isFullscreen?: boolean) => React.ReactNode;
+  presentationBoard?: MoodBoard;
+  presentationPages?: PresentationPage[];
+  activePageIndex?: number;
+  onPageIndexChange?: (idx: number) => void;
 }
 
 export default function MoodBoardFullscreenModal({
@@ -22,96 +29,136 @@ export default function MoodBoardFullscreenModal({
   categories,
   activeCategoryId,
   onSelectCategory,
-  selectedTemplate,
   moodboardName,
   projectName,
   renderTemplateCanvas,
+  presentationBoard,
+  presentationPages,
+  activePageIndex = 0,
+  onPageIndexChange,
 }: MoodBoardFullscreenModalProps) {
+  const isPresentationMode = Boolean(
+    presentationBoard && presentationPages && presentationPages.length > 0 && onPageIndexChange
+  );
+
   const currentIndex = categories.findIndex((c) => c.id === activeCategoryId);
   const activeCategory =
     categories[currentIndex] || categories[0] || { id: "default", name: "General", images: [] };
+
+  const totalCount = isPresentationMode ? presentationPages!.length : categories.length;
+  const activeIdx = isPresentationMode ? activePageIndex : currentIndex;
 
   useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
       if (e.key === "Escape") onClose();
       if (e.key === "ArrowLeft") {
-        if (currentIndex > 0) onSelectCategory(categories[currentIndex - 1].id);
+        if (isPresentationMode && onPageIndexChange && activePageIndex > 0) {
+          onPageIndexChange(activePageIndex - 1);
+        } else if (!isPresentationMode && currentIndex > 0) {
+          onSelectCategory(categories[currentIndex - 1].id);
+        }
       }
       if (e.key === "ArrowRight") {
-        if (currentIndex < categories.length - 1) onSelectCategory(categories[currentIndex + 1].id);
+        if (isPresentationMode && onPageIndexChange && activePageIndex < presentationPages!.length - 1) {
+          onPageIndexChange(activePageIndex + 1);
+        } else if (!isPresentationMode && currentIndex < categories.length - 1) {
+          onSelectCategory(categories[currentIndex + 1].id);
+        }
       }
     }
     if (isOpen) {
       document.addEventListener("keydown", handleKeyDown);
-      document.body.style.overflow = "hidden";
     }
     return () => {
       document.removeEventListener("keydown", handleKeyDown);
-      document.body.style.overflow = "";
     };
-  }, [isOpen, onClose, currentIndex, categories, onSelectCategory]);
+  }, [
+    isOpen,
+    onClose,
+    currentIndex,
+    categories,
+    onSelectCategory,
+    isPresentationMode,
+    activePageIndex,
+    onPageIndexChange,
+    presentationPages,
+  ]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
   const handlePrev = () => {
-    if (currentIndex > 0) {
+    if (isPresentationMode && onPageIndexChange && activePageIndex > 0) {
+      onPageIndexChange(activePageIndex - 1);
+    } else if (!isPresentationMode && currentIndex > 0) {
       onSelectCategory(categories[currentIndex - 1].id);
     }
   };
 
   const handleNext = () => {
-    if (currentIndex < categories.length - 1) {
+    if (isPresentationMode && onPageIndexChange && activePageIndex < presentationPages!.length - 1) {
+      onPageIndexChange(activePageIndex + 1);
+    } else if (!isPresentationMode && currentIndex < categories.length - 1) {
       onSelectCategory(categories[currentIndex + 1].id);
     }
   };
 
-  return (
+  const currentPresPage = isPresentationMode
+    ? presentationPages![Math.min(activePageIndex, presentationPages!.length - 1)]
+    : null;
+
+  return createPortal((
     <div
       className="mb-fullscreen-overlay"
       role="dialog"
       aria-modal="true"
       aria-label="Fullscreen Moodboard Preview"
     >
-      {/* Top Controls Bar */}
       <div className="mb-fullscreen-topbar">
         <div className="mb-fullscreen-title-area">
           <span className="mb-fullscreen-badge">Fullscreen Preview</span>
           <h2 className="mb-fullscreen-board-title">
-            {activeCategory.name}
+            {currentPresPage ? currentPresPage.label : activeCategory.name}
           </h2>
           <span className="mb-fullscreen-meta-sub">
             {projectName || "Project"} | {moodboardName || "Moodboard"}
           </span>
         </div>
 
-        {/* Center Category Navigator */}
         <div className="mb-fullscreen-nav-center">
           <button
             type="button"
             className="mb-fs-nav-btn"
-            disabled={currentIndex <= 0}
+            disabled={activeIdx <= 0}
             onClick={handlePrev}
-            title="Previous category (Arrow Left)"
+            title="Previous (Arrow Left)"
           >
             <ChevronLeft size={18} />
           </button>
 
           <span className="mb-fs-page-indicator">
-            {activeCategory.name} ({currentIndex + 1} / {categories.length})
+            {currentPresPage ? currentPresPage.label : activeCategory.name} ({activeIdx + 1} / {totalCount})
           </span>
 
           <button
             type="button"
             className="mb-fs-nav-btn"
-            disabled={currentIndex >= categories.length - 1}
+            disabled={activeIdx >= totalCount - 1}
             onClick={handleNext}
-            title="Next category (Arrow Right)"
+            title="Next (Arrow Right)"
           >
             <ChevronRight size={18} />
           </button>
         </div>
 
-        {/* Close Button */}
         <button
           type="button"
           className="mb-fullscreen-close-btn"
@@ -123,12 +170,15 @@ export default function MoodBoardFullscreenModal({
         </button>
       </div>
 
-      {/* Main Fullscreen Canvas Container */}
       <div className="mb-fullscreen-content-viewport">
-        <div className="mb-fullscreen-canvas-wrapper">
-          {renderTemplateCanvas(activeCategory, true)}
+        <div className={`mb-fullscreen-canvas-wrapper ${isPresentationMode ? "is-presentation" : ""}`}>
+          {currentPresPage && presentationBoard ? (
+            <MoodBoardPresentationSheet moodBoard={presentationBoard} page={currentPresPage} />
+          ) : (
+            renderTemplateCanvas(activeCategory, true)
+          )}
         </div>
       </div>
     </div>
-  );
+  ), document.body);
 }

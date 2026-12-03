@@ -1,10 +1,11 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import Link from "next/link";
-import { CheckCircle2, ArrowRight, LayoutTemplate, FolderCheck, Plus, Sparkles } from "lucide-react";
+import { CheckCircle2, ArrowRight, LayoutTemplate, Plus, Download, Loader2 } from "lucide-react";
 import { MoodBoard } from "@/lib/mood-boards/types";
 import { LAYOUT_TEMPLATES } from "@/lib/mood-boards/templates-data";
+import { downloadMoodBoardPdf } from "@/lib/mood-boards/export-service";
 
 export interface MoodBoardCompleteStepProps {
   createdMoodBoard: MoodBoard | null;
@@ -15,6 +16,8 @@ export default function MoodBoardCompleteStep({
   createdMoodBoard,
   onReset,
 }: MoodBoardCompleteStepProps) {
+  const [downloading, setDownloading] = useState(false);
+
   const templateInfo = LAYOUT_TEMPLATES.find(
     (t) => t.id === createdMoodBoard?.selectedTemplate
   );
@@ -26,10 +29,19 @@ export default function MoodBoardCompleteStep({
       0
     ) || createdMoodBoard?.images?.length || 0;
 
+  const handleDownload = async () => {
+    if (!createdMoodBoard || downloading) return;
+    setDownloading(true);
+    try {
+      await downloadMoodBoardPdf(createdMoodBoard);
+    } finally {
+      setDownloading(false);
+    }
+  };
+
   return (
     <div className="mb-complete-step-container">
       <div className="mb-complete-success-card">
-        {/* Celebration / Success Icon */}
         <div className="mb-complete-icon-outer">
           <div className="mb-complete-icon-inner">
             <CheckCircle2 size={42} className="text-white" strokeWidth={2.5} />
@@ -39,10 +51,9 @@ export default function MoodBoardCompleteStep({
         <span className="mb-complete-step-badge">Step 3: Complete</span>
         <h2 className="mb-complete-title">Moodboard Created Successfully!</h2>
         <p className="mb-complete-subtitle">
-          Your visual collection has been generated and is ready to share with clients, architects, and collaborators.
+          Your architectural presentation has been saved and is ready to preview, download as PDF, or share with clients.
         </p>
 
-        {/* Created Summary Card */}
         {createdMoodBoard && (
           <div className="mb-complete-details-box">
             <div className="mb-complete-detail-row">
@@ -70,7 +81,7 @@ export default function MoodBoardCompleteStep({
               <span className="detail-label">Template Layout</span>
               <span className="detail-value flex items-center gap-1.5 text-blue-600 font-medium">
                 <LayoutTemplate size={14} />
-                <span>{templateInfo?.name || "Grid 4 × 4"}</span>
+                <span>{templateInfo?.name || "Architectural Presentation"}</span>
               </span>
             </div>
 
@@ -83,12 +94,23 @@ export default function MoodBoardCompleteStep({
           </div>
         )}
 
-        {/* Primary Action Buttons */}
         <div className="mb-complete-actions-group">
+          {createdMoodBoard && (
+            <button
+              type="button"
+              className="mb-complete-btn-primary"
+              onClick={handleDownload}
+              disabled={downloading}
+            >
+              {downloading ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />}
+              <span>{downloading ? "Generating PDF..." : "Download Moodboard PDF"}</span>
+            </button>
+          )}
+
           {createdMoodBoard && (
             <Link
               href={`/mood-boards/${createdMoodBoard.id}`}
-              className="mb-complete-btn-primary"
+              className="mb-complete-btn-secondary"
             >
               <span>View Moodboard</span>
               <ArrowRight size={16} />

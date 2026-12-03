@@ -1468,6 +1468,110 @@ export const clientOnboardingStepSchema = z
   })
   .strict();
 
+const moodBoardCropSchema = z
+  .object({
+    x: z.coerce.number().min(0).max(100).default(50),
+    y: z.coerce.number().min(0).max(100).default(50),
+    zoom: z.coerce.number().min(0.5).max(3).optional(),
+  })
+  .passthrough();
+
+const moodBoardImageSchema = z
+  .object({
+    id: z.string().max(120),
+    name: z.string().max(300).default(""),
+    title: z.string().max(300).optional(),
+    caption: z.string().max(1000).optional(),
+    label: z.string().max(120).optional(),
+    previewUrl: z.string().max(2_500_000).default(""),
+    storagePath: z.string().max(500).optional(),
+    fileType: z.string().max(100).optional(),
+    size: z.coerce.number().min(0).optional(),
+    isCover: z.boolean().optional(),
+    uploadedAt: z.string().max(100).optional(),
+    notes: z.string().max(2000).optional(),
+    originalFileName: z.string().max(300).optional(),
+    position: z.coerce.number().int().min(0).optional(),
+    cropSettings: moodBoardCropSchema.optional(),
+    sectionRole: z.string().max(80).optional(),
+    width: z.coerce.number().optional(),
+    height: z.coerce.number().optional(),
+  })
+  .passthrough();
+
+const moodBoardCategorySchema = z
+  .object({
+    id: z.string().max(120),
+    name: z.string().max(200),
+    description: z.string().max(4000).optional(),
+    designNotes: z.string().max(4000).optional(),
+    expanded: z.boolean().optional(),
+    imageCount: z.coerce.number().int().min(0).optional(),
+    images: z.array(moodBoardImageSchema).max(200).optional(),
+    position: z.coerce.number().int().min(0).optional(),
+    layoutType: z.enum(["layout-a", "layout-b", "grid-4x4", "split"]).optional(),
+    includeInPdf: z.boolean().optional(),
+    categoryType: z.enum(["room", "materials", "general"]).optional(),
+    itemGroups: z.array(z.record(z.string(), z.unknown())).optional(),
+  })
+  .passthrough();
+
+export const moodBoardPresentationSchema = z
+  .object({
+    general: z.record(z.string(), z.unknown()).optional(),
+    aboutStudio: z.record(z.string(), z.unknown()).optional(),
+    materials: z.record(z.string(), z.unknown()).optional(),
+    services: z.record(z.string(), z.unknown()).optional(),
+    designProcess: z.record(z.string(), z.unknown()).optional(),
+    contact: z.record(z.string(), z.unknown()).optional(),
+    pdfSettings: z.record(z.string(), z.unknown()).optional(),
+  })
+  .passthrough();
+
+export const moodBoardCreateSchema = z
+  .object({
+    name: z.string().trim().min(1, "Moodboard title is required").max(160),
+    projectId: z.string().max(120).nullable().optional(),
+    projectName: z.string().trim().max(200).nullable().optional(),
+    clientId: z.string().max(120).nullable().optional(),
+    clientName: z.string().trim().max(200).nullable().optional(),
+    clientSubtitle: z.string().trim().max(200).nullable().optional(),
+    boqReference: z.string().trim().max(120).nullable().optional(),
+    leadId: z.string().max(120).nullable().optional(),
+    leadName: z.string().trim().max(200).nullable().optional(),
+    mode: z.enum(["blank", "template"]).default("blank"),
+    selectedTemplate: z.string().max(80).optional(),
+    categories: z.array(moodBoardCategorySchema).max(100).default([]),
+    images: z.array(moodBoardImageSchema).max(500).default([]),
+    description: z.string().max(5000).nullable().optional(),
+    status: z.enum(["DRAFT", "IN_PROGRESS", "COMPLETED", "ARCHIVED"]).default("DRAFT"),
+    coverImage: z.string().max(2_500_000).nullable().optional(),
+    createdBy: z.string().max(160).optional(),
+    subtitle: z.string().max(500).nullable().optional(),
+    projectLocation: z.string().max(300).nullable().optional(),
+    projectType: z.string().max(160).nullable().optional(),
+    creationDate: z.string().max(60).nullable().optional(),
+    referenceNumber: z.string().max(120).nullable().optional(),
+    preparedBy: z.string().max(160).nullable().optional(),
+    versionNumber: z.string().max(60).nullable().optional(),
+    additionalNotes: z.string().max(5000).nullable().optional(),
+    theme: z.enum(["editorial", "light", "dark"]).optional(),
+    presentation: moodBoardPresentationSchema.optional(),
+  })
+  .passthrough();
+
+export const moodBoardPatchSchema = moodBoardCreateSchema.partial();
+
+export const moodBoardPreviewPdfSchema = z
+  .object({
+    moodBoard: moodBoardCreateSchema.extend({
+      id: z.string().max(120).optional(),
+      createdAt: z.string().optional(),
+      updatedAt: z.string().optional(),
+    }),
+  })
+  .passthrough();
+
 export function fieldErrors(error: z.ZodError) {
   const result: Record<string, string[]> = {};
 

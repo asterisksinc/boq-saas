@@ -1,11 +1,13 @@
 "use client";
 
 import React from "react";
-import { ArrowLeft, Check, ChevronRight, Save, Sparkles } from "lucide-react";
+import { ArrowLeft, Check, ChevronRight, Download, Eye, Save } from "lucide-react";
 
 export interface MoodBoardActionBarProps {
   title?: string;
   subtitle?: string;
+  breadcrumbLabel?: string;
+  isEditMode?: boolean;
   currentStep?: 1 | 2 | 3;
   onStepClick?: (step: 1 | 2 | 3) => void;
   onBack: () => void;
@@ -13,13 +15,17 @@ export interface MoodBoardActionBarProps {
   onSaveDraft: () => void;
   onContinueToReview?: () => void;
   onCreate: () => void;
+  onPreviewPdf?: () => void;
+  onDownloadPdf?: () => void;
   isSaving?: boolean;
   canProceedToReview?: boolean;
 }
 
 export default function MoodBoardActionBar({
   title = "Create Moodboard",
-  subtitle = "Add categories, upload images, and organize your design inspiration.",
+  subtitle = "Add categories, upload images, and organize your architectural presentation.",
+  breadcrumbLabel = "New Moodboard",
+  isEditMode = false,
   currentStep = 1,
   onStepClick,
   onBack,
@@ -27,6 +33,8 @@ export default function MoodBoardActionBar({
   onSaveDraft,
   onContinueToReview,
   onCreate,
+  onPreviewPdf,
+  onDownloadPdf,
   isSaving = false,
   canProceedToReview = true,
 }: MoodBoardActionBarProps) {
@@ -38,7 +46,6 @@ export default function MoodBoardActionBar({
 
   return (
     <header className="moodboard-header mb-action-bar-frame" role="toolbar" aria-label="Moodboard editor toolbar">
-      {/* Top Left: Back Navigation, Title & Subtitle */}
       <div className="mb-action-bar-left">
         <div className="mb-page-navigation-row">
           <button
@@ -52,7 +59,9 @@ export default function MoodBoardActionBar({
             <span>Back to Moodboards</span>
           </button>
           <ChevronRight size={13} className="mb-breadcrumb-chevron" aria-hidden="true" />
-          <span className="mb-current-crumb mb-page-section-title" aria-current="page">New Moodboard</span>
+          <span className="mb-current-crumb mb-page-section-title" aria-current="page">
+            {breadcrumbLabel}
+          </span>
         </div>
         <div className="mb-header-title-wrap">
           <h1 className="mb-action-bar-title">{title}</h1>
@@ -61,7 +70,6 @@ export default function MoodBoardActionBar({
       </div>
 
       <div className="mb-action-bar-top-right">
-        {/* Three-Step Progress Indicator */}
         <nav className="mb-workflow-stepper" aria-label="Moodboard Creation Progress">
           <ol className="mb-steps-list">
             {steps.map((st, index) => {
@@ -102,83 +110,112 @@ export default function MoodBoardActionBar({
           </ol>
         </nav>
 
-        {/* Header workflow actions */}
         <div className="mb-action-bar-right">
-        {currentStep === 1 && (
-          <>
+          {currentStep === 1 && (
+            <>
+              <button
+                type="button"
+                className="mb-action-btn-cancel"
+                onClick={onCancel}
+                disabled={isSaving}
+              >
+                Cancel
+              </button>
+
+              {onPreviewPdf && (
+                <button
+                  type="button"
+                  className="mb-action-btn-draft"
+                  onClick={onPreviewPdf}
+                  disabled={isSaving}
+                  title="Preview generated A4 PDF"
+                >
+                  <Eye size={15} />
+                  <span>Preview</span>
+                </button>
+              )}
+
+              {onDownloadPdf && (
+                <button
+                  type="button"
+                  className="mb-action-btn-draft"
+                  onClick={onDownloadPdf}
+                  disabled={isSaving}
+                  title="Download A4 Landscape PDF"
+                >
+                  <Download size={15} />
+                  <span>Download PDF</span>
+                </button>
+              )}
+
+              <button
+                type="button"
+                className="mb-action-btn-draft"
+                onClick={onSaveDraft}
+                disabled={isSaving}
+                title="Save working progress"
+              >
+                <Save size={15} />
+                <span>{isEditMode ? "Save Changes" : "Save as Draft"}</span>
+              </button>
+
+              <button
+                type="button"
+                className="mb-action-btn-create"
+                onClick={onContinueToReview || onCreate}
+                disabled={isSaving}
+              >
+                <span>Continue to Review</span>
+                <ChevronRight size={16} />
+              </button>
+            </>
+          )}
+
+          {currentStep === 2 && (
+            <>
+              <button
+                type="button"
+                className="mb-action-btn-cancel"
+                onClick={() => onStepClick?.(1)}
+                disabled={isSaving}
+              >
+                ← Back to Edit
+              </button>
+
+              <button
+                type="button"
+                className="mb-action-btn-draft"
+                onClick={onSaveDraft}
+                disabled={isSaving}
+              >
+                <Save size={15} />
+                <span>{isEditMode ? "Save Changes" : "Save as Draft"}</span>
+              </button>
+
+              <button
+                type="button"
+                className="mb-action-btn-create"
+                onClick={onCreate}
+                disabled={isSaving}
+              >
+                {isSaving
+                  ? "Saving..."
+                  : isEditMode
+                  ? "Save & Finish"
+                  : "Create Mood Board"}
+              </button>
+            </>
+          )}
+
+          {currentStep === 3 && (
             <button
               type="button"
               className="mb-action-btn-cancel"
-              onClick={onCancel}
-              disabled={isSaving}
+              onClick={onBack}
             >
-              Cancel
+              ← Back to Moodboards
             </button>
-
-            <button
-              type="button"
-              className="mb-action-btn-draft"
-              onClick={onSaveDraft}
-              disabled={isSaving}
-              title="Save working progress locally"
-            >
-              <Save size={15} />
-              <span>Save as Draft</span>
-            </button>
-
-            <button
-              type="button"
-              className="mb-action-btn-create"
-              onClick={onContinueToReview || onCreate}
-              disabled={isSaving}
-            >
-              <span>Continue to Review</span>
-              <ChevronRight size={16} />
-            </button>
-          </>
-        )}
-
-        {currentStep === 2 && (
-          <>
-            <button
-              type="button"
-              className="mb-action-btn-cancel"
-              onClick={() => onStepClick?.(1)}
-              disabled={isSaving}
-            >
-              ← Back to Edit
-            </button>
-
-            <button
-              type="button"
-              className="mb-action-btn-draft"
-              onClick={onSaveDraft}
-              disabled={isSaving}
-            >
-              <Save size={15} />
-              <span>Save as Draft</span>
-            </button>
-
-            <button
-              type="button"
-              className="mb-action-btn-create"
-              onClick={onCreate}
-              disabled={isSaving}
-            >
-              {isSaving ? "Creating..." : "Create Mood Board"}
-            </button>
-          </>
-        )}
-
-        {currentStep === 3 && (
-          <button
-            type="button"
-            className="mb-action-btn-cancel"
-            onClick={onBack}
-          >
-            ← Back to Moodboards
-          </button>
-        )}
+          )}
         </div>
       </div>
     </header>

@@ -1,21 +1,24 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import {
   CheckCircle2,
   AlertCircle,
   Folder,
-  Layers,
   ArrowLeft,
   LayoutTemplate,
-  Sparkles,
+  Download,
+  FileText,
 } from "lucide-react";
-import {
+import type {
+  MoodBoard,
   MoodBoardCategory,
-  MoodBoardImage,
+  MoodBoardPresentationData,
   MoodBoardTemplateLayout,
 } from "@/lib/mood-boards/types";
 import { LAYOUT_TEMPLATES } from "@/lib/mood-boards/templates-data";
+import { buildPresentationPages, normalizeMoodBoard } from "@/lib/mood-boards/presentation";
+import MoodBoardPresentationSheet from "./MoodBoardPresentationSheet";
 
 export interface MoodBoardReviewStepProps {
   name: string;
@@ -24,9 +27,14 @@ export interface MoodBoardReviewStepProps {
   description: string;
   selectedTemplate: MoodBoardTemplateLayout;
   categories: MoodBoardCategory[];
+  presentation?: MoodBoardPresentationData;
+  coverImage?: string;
+  isEditMode?: boolean;
   onBackToEdit: () => void;
   onSaveDraft: () => void;
   onCreate: () => void;
+  onPreviewExactPdf?: () => void;
+  onDownloadPdf?: () => void;
   isSaving: boolean;
 }
 
@@ -37,13 +45,47 @@ export default function MoodBoardReviewStep({
   description,
   selectedTemplate,
   categories,
+  presentation,
+  coverImage,
+  isEditMode = false,
   onBackToEdit,
   onSaveDraft,
   onCreate,
+  onPreviewExactPdf,
+  onDownloadPdf,
   isSaving,
 }: MoodBoardReviewStepProps) {
   const [activeTabCatId, setActiveTabCatId] = useState<string>(
     categories[0]?.id || ""
+  );
+  const [selectedPageIdx, setSelectedPageIdx] = useState(0);
+
+  const liveBoard: MoodBoard = useMemo(
+    () =>
+      normalizeMoodBoard({
+        id: "review",
+        name: name || "Untitled Moodboard",
+        description,
+        projectId: "",
+        projectName,
+        clientId: "",
+        clientName,
+        selectedTemplate,
+        categories,
+        images: categories.flatMap((c) => c.images || []),
+        status: "DRAFT",
+        createdBy: presentation?.general?.preparedBy || "Team",
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        coverImage,
+        presentation,
+      }),
+    [name, projectName, clientName, description, selectedTemplate, categories, coverImage, presentation]
+  );
+
+  const presentationPages = useMemo(
+    () => buildPresentationPages(liveBoard, { mode: "pdf" }),
+    [liveBoard]
   );
 
   const activeCategory =
@@ -53,10 +95,10 @@ export default function MoodBoardReviewStep({
     (sum, c) => sum + (c.images?.length || 0),
     0
   );
+  const totalMaterials = presentation?.materials?.items?.length || 0;
 
   const templateInfo = LAYOUT_TEMPLATES.find((t) => t.id === selectedTemplate);
 
-  // Check if any image is missing a title
   const untitledImagesCount = categories.reduce((sum, c) => {
     const untitledInCat = (c.images || []).filter(
       (img) => !img.title || !img.title.trim()
@@ -64,16 +106,18 @@ export default function MoodBoardReviewStep({
     return sum + untitledInCat;
   }, 0);
 
+  const currentPresPage =
+    presentationPages[Math.min(selectedPageIdx, Math.max(0, presentationPages.length - 1))];
+
   return (
     <div className="mb-review-step-container">
-      {/* Review Summary Banner */}
       <div className="mb-review-summary-banner">
         <div className="mb-review-summary-main">
           <div className="mb-review-badge-row">
             <span className="mb-review-step-tag">Step 2: Review</span>
             <span className="mb-review-template-pill">
               <LayoutTemplate size={13} />
-              <span>{templateInfo?.name || "Grid 4 × 4"}</span>
+              <span>{templateInfo?.name || "Architectural Presentation"}</span>
             </span>
           </div>
 
@@ -90,25 +134,28 @@ export default function MoodBoardReviewStep({
               <span className="chip-val">{clientName || "None selected"}</span>
             </div>
             <div className="mb-review-chip">
-              <span className="chip-label">Categories:</span>
-              <span className="chip-val">{categories.length}</span>
+              <span className="chip-label">PDF Pages:</span>
+              <span className="chip-val">{presentationPages.length}</span>
             </div>
             <div className="mb-review-chip">
-              <span className="chip-label">Total Images:</span>
+              <span className="chip-label">Room Images:</span>
               <span className="chip-val">{totalImages}</span>
+            </div>
+            <div className="mb-review-chip">
+              <span className="chip-label">Materials:</span>
+              <span className="chip-val">{totalMaterials}</span>
             </div>
           </div>
         </div>
 
-        {/* Validation Status Pill */}
         <div className="mb-review-status-card">
-          {untitledImagesCount === 0 && totalImages > 0 ? (
+          {untitledImagesCount === 0 && (totalImages > 0 || totalMaterials > 0) ? (
             <div className="mb-validation-good">
               <CheckCircle2 size={20} className="text-emerald-500" />
               <div>
-                <p className="validation-title">Ready for Final Creation</p>
+                <p className="validation-title">Ready for Final Export</p>
                 <p className="validation-sub">
-                  All {totalImages} images have descriptive titles.
+                  {presentationPages.length} A4 landscape pages prepared with embedded assets.
                 </p>
               </div>
             </div>
@@ -117,17 +164,65 @@ export default function MoodBoardReviewStep({
               <AlertCircle size={20} className="text-amber-500" />
               <div>
                 <p className="validation-title">
-                  {totalImages === 0
+                  {totalImages === 0 && totalMaterials === 0
                     ? "No images uploaded yet"
                     : `${untitledImagesCount} image(s) missing titles`}
                 </p>
                 <p className="validation-sub">
-                  You can still go back and refine titles or add more visuals.
+                  You can go back to upload photographs or continue to save.
                 </p>
               </div>
             </div>
           )}
         </div>
+      </div>
+
+      {/* Full Presentation Page Preview Strip */}
+      <div className="mb-review-canvas-wrapper" style={{ marginBottom: 20 }}>
+        <div className="mb-review-canvas-header">
+          <div>
+            <h3 className="mb-review-active-cat-title">
+              Presentation Page Preview ({selectedPageIdx + 1} / {presentationPages.length})
+            </h3>
+            <p className="mb-review-active-cat-sub">
+              Inspect every page exactly as it will export in your A4 Landscape PDF.
+            </p>
+          </div>
+          <div style={{ display: "flex", gap: 8 }}>
+            {onPreviewExactPdf && (
+              <button type="button" className="mb-review-edit-cat-btn" onClick={onPreviewExactPdf}>
+                <FileText size={14} />
+                <span>Inspect Exact PDF</span>
+              </button>
+            )}
+            {onDownloadPdf && (
+              <button type="button" className="mb-review-edit-cat-btn" onClick={onDownloadPdf}>
+                <Download size={14} />
+                <span>Download PDF</span>
+              </button>
+            )}
+          </div>
+        </div>
+
+        <div className="mb-pres-page-pills" style={{ marginBottom: 14 }}>
+          {presentationPages.map((pg, idx) => (
+            <button
+              key={pg.id}
+              type="button"
+              className={`mb-pres-page-pill ${idx === selectedPageIdx ? "is-active" : ""} ${pg.dark ? "is-dark" : ""}`}
+              onClick={() => setSelectedPageIdx(idx)}
+            >
+              <span className="pill-num">{String(pg.pageNumber).padStart(2, "0")}</span>
+              <span className="pill-label">{pg.label}</span>
+            </button>
+          ))}
+        </div>
+
+        {currentPresPage && (
+          <div style={{ maxWidth: 940, margin: "0 auto" }}>
+            <MoodBoardPresentationSheet moodBoard={liveBoard} page={currentPresPage} />
+          </div>
+        )}
       </div>
 
       {/* Category Tabs Strip */}
@@ -153,13 +248,13 @@ export default function MoodBoardReviewStep({
         })}
       </div>
 
-      {/* Review Canvas for Active Tab */}
+      {/* Room Assets Breakdown */}
       <div className="mb-review-canvas-wrapper">
         <div className="mb-review-canvas-header">
           <div>
             <h3 className="mb-review-active-cat-title">{activeCategory?.name}</h3>
             <p className="mb-review-active-cat-sub">
-              Rendered using the <strong>{templateInfo?.name}</strong> layout.
+              Layout: <strong>{activeCategory?.layoutType || templateInfo?.name}</strong>
             </p>
           </div>
           <button
@@ -198,7 +293,6 @@ export default function MoodBoardReviewStep({
         )}
       </div>
 
-      {/* Bottom Sticky Action Bar */}
       <div className="mb-review-bottom-actions">
         <button
           type="button"
@@ -217,7 +311,7 @@ export default function MoodBoardReviewStep({
             onClick={onSaveDraft}
             disabled={isSaving}
           >
-            Save as Draft
+            {isEditMode ? "Save Changes" : "Save as Draft"}
           </button>
 
           <button
@@ -226,7 +320,7 @@ export default function MoodBoardReviewStep({
             onClick={onCreate}
             disabled={isSaving}
           >
-            {isSaving ? "Creating..." : "Create Moodboard"}
+            {isSaving ? "Saving..." : isEditMode ? "Save & Complete" : "Create Moodboard"}
           </button>
         </div>
       </div>

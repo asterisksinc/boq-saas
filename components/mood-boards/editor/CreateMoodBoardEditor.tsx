@@ -2,13 +2,28 @@
 
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { useRouter } from "next/navigation";
-import { CheckCircle2, AlertCircle, ChevronRight } from "lucide-react";
 import {
+  CheckCircle2,
+  AlertCircle,
+  Building2,
+  FileText,
+  Layers,
+  Palette,
+  Briefcase,
+  GitBranch,
+  Phone,
+  Sliders,
+} from "lucide-react";
+import type {
+  ImageCropSettings,
   MoodBoard,
   MoodBoardCategory,
+  MoodBoardDefaults,
   MoodBoardImage,
+  MoodBoardPresentationData,
   MoodBoardTemplate,
   MoodBoardTemplateLayout,
+  MoodBoardThemeMode,
 } from "@/lib/mood-boards/types";
 import {
   MOCK_PROJECTS,
@@ -22,6 +37,12 @@ import {
   clearDraftMoodBoard,
 } from "@/lib/mood-boards/storage";
 import { generateId } from "@/lib/mood-boards/helpers";
+import {
+  buildDefaultPresentationData,
+  collectAllBoardImages,
+  normalizeMoodBoard,
+} from "@/lib/mood-boards/presentation";
+import { downloadMoodBoardPdf } from "@/lib/mood-boards/export-service";
 import MoodBoardActionBar from "./MoodBoardActionBar";
 import MoodBoardBasicDetails from "./MoodBoardBasicDetails";
 import MoodBoardCategories from "./MoodBoardCategories";
@@ -29,37 +50,64 @@ import MoodBoardPreview from "./MoodBoardPreview";
 import MoodBoardReviewStep from "./MoodBoardReviewStep";
 import MoodBoardCompleteStep from "./MoodBoardCompleteStep";
 import UnsavedChangesDialog from "./UnsavedChangesDialog";
+import MoodBoardPdfPreviewModal from "./MoodBoardPdfPreviewModal";
+import AboutStudioSectionEditor from "./sections/AboutStudioSectionEditor";
+import MaterialsSectionEditor from "./sections/MaterialsSectionEditor";
+import ServicesSectionEditor from "./sections/ServicesSectionEditor";
+import DesignProcessSectionEditor from "./sections/DesignProcessSectionEditor";
+import ContactSectionEditor from "./sections/ContactSectionEditor";
+import PdfSettingsSectionEditor from "./sections/PdfSettingsSectionEditor";
+import type { EditImageMetaPayload } from "./EditImageTitleModal";
+
+export type EditorSectionKey =
+  | "general"
+  | "aboutStudio"
+  | "rooms"
+  | "materials"
+  | "services"
+  | "designProcess"
+  | "contact"
+  | "pdfSettings";
 
 export interface CreateMoodBoardEditorProps {
   initialTemplate?: MoodBoardTemplate | null;
   mode?: "blank" | "template";
+  existingMoodBoard?: MoodBoard | null;
+  onSaved?: (saved: MoodBoard) => void;
+  onCancelOverride?: () => void;
 }
 
 function createInitialCleanCategories(): MoodBoardCategory[] {
   return [
     {
-      id: "cat-bedroom",
-      name: "Bedroom",
+      id: "cat-living",
+      name: "Living Room",
       expanded: true,
       imageCount: 0,
       images: [],
       position: 0,
+      layoutType: "layout-a",
+      includeInPdf: true,
     },
     {
-      id: "cat-living",
-      name: "Living Room",
+      id: "cat-bedroom",
+      name: "Bedroom",
       expanded: false,
       imageCount: 0,
       images: [],
       position: 1,
+      layoutType: "layout-a",
+      includeInPdf: true,
     },
     {
-      id: "cat-materials",
-      name: "Materials",
+      id: "cat-kitchen",
+      name: "Kitchen",
       expanded: false,
       imageCount: 0,
       images: [],
       position: 2,
+      layoutType: "layout-b",
+      includeInPdf: true,
     },
   ];
 }
@@ -67,35 +115,59 @@ function createInitialCleanCategories(): MoodBoardCategory[] {
 export default function CreateMoodBoardEditor({
   initialTemplate = null,
   mode = "blank",
+  existingMoodBoard = null,
+  onSaved,
+  onCancelOverride,
 }: CreateMoodBoardEditorProps) {
   const router = useRouter();
+  const isEditMode = Boolean(existingMoodBoard?.id);
 
-  // Workflow Step State (1: Add Content, 2: Review, 3: Complete)
   const [currentStep, setCurrentStep] = useState<1 | 2 | 3>(1);
+  const [activeSection, setActiveSection] = useState<EditorSectionKey>("general");
+  const [defaults, setDefaults] = useState<MoodBoardDefaults | null>(null);
+
+  const normalizedExisting = useMemo(
+    () => (existingMoodBoard ? normalizeMoodBoard(existingMoodBoard) : null),
+    [existingMoodBoard]
+  );
 
   // Core Form State
+  const [savedBoardId, setSavedBoardId] = useState<string | undefined>(
+    normalizedExisting?.id
+  );
   const [name, setName] = useState(
-    initialTemplate ? `${initialTemplate.name} Concept` : ""
+    normalizedExisting?.name || (initialTemplate ? `${initialTemplate.name} Concept` : "")
   );
-  const [projectId, setProjectId] = useState(MOCK_PROJECTS[0]?.id || "");
+  const [projectId, setProjectId] = useState(
+    normalizedExisting?.projectId || MOCK_PROJECTS[0]?.id || ""
+  );
+  const [customProjectName, setCustomProjectName] = useState(
+    normalizedExisting?.projectName || ""
+  );
   const [clientId, setClientId] = useState(
-    MOCK_PROJECTS[0]?.defaultClientId || MOCK_CLIENTS[0]?.id || ""
+    normalizedExisting?.clientId || MOCK_PROJECTS[0]?.defaultClientId || MOCK_CLIENTS[0]?.id || ""
   );
-  const [leadId, setLeadId] = useState(MOCK_LEADS[0]?.id || "");
+  const [customClientName, setCustomClientName] = useState(
+    normalizedExisting?.clientName || ""
+  );
+  const [leadId, setLeadId] = useState(
+    normalizedExisting?.leadId || MOCK_LEADS[0]?.id || ""
+  );
   const [description, setDescription] = useState(
-    initialTemplate?.description || ""
+    normalizedExisting?.description || initialTemplate?.description || ""
+  );
+  const [selectedTemplate, setSelectedTemplate] = useState<MoodBoardTemplateLayout>(
+    (normalizedExisting?.selectedTemplate as MoodBoardTemplateLayout) || "grid-4x4"
   );
 
-  // Selected Template Layout (grid-4x4, collage, modern, minimal, magazine, split)
-  const [selectedTemplate, setSelectedTemplate] =
-    useState<MoodBoardTemplateLayout>("grid-4x4");
-
-  // Categories & Image Collection State
   const [categories, setCategories] = useState<MoodBoardCategory[]>(() => {
+    if (normalizedExisting?.categories && normalizedExisting.categories.length > 0) {
+      return normalizedExisting.categories;
+    }
     if (initialTemplate && initialTemplate.images && initialTemplate.images.length > 0) {
       return [
         {
-          id: `cat-template-primary`,
+          id: "cat-template-primary",
           name: initialTemplate.category || "Design Palette",
           expanded: true,
           imageCount: initialTemplate.images.length,
@@ -105,14 +177,8 @@ export default function CreateMoodBoardEditor({
             position: idx,
           })),
           position: 0,
-        },
-        {
-          id: "cat-materials",
-          name: "Materials & Finishes",
-          expanded: false,
-          imageCount: 0,
-          images: [],
-          position: 1,
+          layoutType: "layout-a",
+          includeInPdf: true,
         },
       ];
     }
@@ -120,29 +186,31 @@ export default function CreateMoodBoardEditor({
   });
 
   const [activeCategoryId, setActiveCategoryId] = useState<string>(
-    categories[0]?.id || "cat-bedroom"
+    categories[0]?.id || "cat-living"
   );
-
-  // Cover image
   const [coverImage, setCoverImage] = useState<string>(
-    initialTemplate?.coverImage || ""
+    normalizedExisting?.coverImage || initialTemplate?.coverImage || ""
   );
 
-  // Validation errors
+  const [presentation, setPresentation] = useState<MoodBoardPresentationData>(() =>
+    normalizedExisting?.presentation || buildDefaultPresentationData(null, normalizedExisting)
+  );
+
   const [errors, setErrors] = useState<{
     name?: string;
     project?: string;
     client?: string;
   }>({});
 
-  // UI state
   const [isDirty, setIsDirty] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
+  const [isPdfPreviewOpen, setIsPdfPreviewOpen] = useState(false);
   const [isUnsavedOpen, setIsUnsavedOpen] = useState(false);
   const [pendingNavigation, setPendingNavigation] = useState<string | null>(null);
-  const [createdMoodBoard, setCreatedMoodBoard] = useState<MoodBoard | null>(null);
-
-  // Toast state
+  const [createdMoodBoard, setCreatedMoodBoard] = useState<MoodBoard | null>(
+    normalizedExisting || null
+  );
   const [toast, setToast] = useState<{
     message: string;
     type: "success" | "error";
@@ -158,9 +226,60 @@ export default function CreateMoodBoardEditor({
     []
   );
 
-  // Restore draft if available on blank mode
+  // Hydrate workspace/company defaults & real projects from backend
   useEffect(() => {
-    if (!initialTemplate) {
+    let active = true;
+    moodBoardRepository.getDefaults?.().then((defs) => {
+      if (!active || !defs) return;
+      setDefaults(defs);
+
+      if (!isEditMode) {
+        if (defs.projects?.length > 0 && (!projectId || !defs.projects.some((p) => p.id === projectId))) {
+          const first = defs.projects[0];
+          setProjectId(first.id);
+          setCustomProjectName(first.name);
+          setCustomClientName(first.clientName || "General Client");
+          setPresentation((prev) => ({
+            ...prev,
+            general: {
+              ...prev.general,
+              projectLocation: prev.general.projectLocation || first.location || "",
+              projectType: prev.general.projectType || first.projectType || "",
+              referenceNumber: prev.general.referenceNumber || first.projectCode || "",
+            },
+          }));
+        }
+
+        setPresentation((prev) => ({
+          ...prev,
+          general: {
+            ...prev.general,
+            companyName: prev.general.companyName || defs.companyName || "",
+            companyLogo: prev.general.companyLogo ?? defs.companyLogo ?? null,
+            preparedBy: prev.general.preparedBy || defs.preparedBy || "",
+          },
+          contact: prev.contact.overrideCompanyProfile
+            ? prev.contact
+            : {
+                ...prev.contact,
+                phone: prev.contact.phone || defs.phone || "",
+                website: prev.contact.website || defs.website || "",
+                email: prev.contact.email || defs.email || "",
+                address: prev.contact.address || defs.address || "",
+                companyName: prev.contact.companyName || defs.companyName || "",
+                tagline: prev.contact.tagline || defs.tagline || "Thoughtful design. Meaningful spaces.",
+              },
+        }));
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [isEditMode, projectId]);
+
+  // Restore draft in blank new mode
+  useEffect(() => {
+    if (!initialTemplate && !isEditMode) {
       const draft = loadDraftMoodBoard();
       if (draft && draft.name) {
         setName(draft.name || "");
@@ -174,23 +293,45 @@ export default function CreateMoodBoardEditor({
           setActiveCategoryId(draft.categories[0].id);
         }
         if (draft.coverImage) setCoverImage(draft.coverImage);
+        if (draft.presentation) setPresentation(draft.presentation);
         if (draft.step) setCurrentStep(draft.step);
       }
     }
-  }, [initialTemplate]);
+  }, [initialTemplate, isEditMode]);
 
-  // Derived Project and Client References
   const currentProject = useMemo(() => {
+    if (projectId === "custom-project") {
+      return {
+        id: "custom-project",
+        name: customProjectName || "Custom Project",
+        defaultClientId: clientId,
+        defaultClientName: customClientName || "Client",
+        boqReference: presentation.general.referenceNumber,
+      };
+    }
+    const liveMatch = defaults?.projects?.find((p) => p.id === projectId);
+    if (liveMatch) {
+      return {
+        id: liveMatch.id,
+        name: liveMatch.name,
+        defaultClientId: clientId,
+        defaultClientName: liveMatch.clientName || customClientName || "General Client",
+        boqReference: liveMatch.projectCode || undefined,
+      };
+    }
     return MOCK_PROJECTS.find((p) => p.id === projectId) || MOCK_PROJECTS[0];
-  }, [projectId]);
+  }, [projectId, customProjectName, customClientName, clientId, defaults?.projects, presentation.general.referenceNumber]);
 
   const currentClient = useMemo(() => {
+    if (customClientName.trim()) {
+      return { id: clientId || "custom", name: customClientName.trim(), subtitle: presentation.general.projectType || "" };
+    }
     return (
       MOCK_CLIENTS.find((c) => c.id === clientId) ||
-      MOCK_CLIENTS.find((c) => c.id === currentProject?.defaultClientId) ||
+      MOCK_CLIENTS.find((c) => c.id === (currentProject as any)?.defaultClientId) ||
       MOCK_CLIENTS[0]
     );
-  }, [clientId, currentProject]);
+  }, [clientId, customClientName, currentProject, presentation.general.projectType]);
 
   const currentLead = useMemo(() => {
     return MOCK_LEADS.find((l) => l.id === leadId) || MOCK_LEADS[0];
@@ -208,7 +349,98 @@ export default function CreateMoodBoardEditor({
     );
   }, [categories, activeCategoryId]);
 
-  // Handlers for Basic Details
+  const allAvailableImages = useMemo(() => {
+    const tempBoard: MoodBoard = {
+      id: savedBoardId || "draft",
+      name,
+      projectId,
+      projectName: currentProject?.name || "",
+      clientId,
+      clientName: currentClient?.name || "",
+      categories,
+      images: categories.flatMap((c) => c.images || []),
+      status: "DRAFT",
+      createdBy: presentation.general.preparedBy || "",
+      createdAt: "",
+      updatedAt: "",
+      coverImage,
+      presentation,
+    };
+    return collectAllBoardImages(tempBoard);
+  }, [savedBoardId, name, projectId, currentProject, clientId, currentClient, categories, coverImage, presentation]);
+
+  // Assemble full live MoodBoard payload for save & PDF preview
+  const buildMoodBoardPayload = useCallback(
+    (targetStatus?: "DRAFT" | "IN_PROGRESS" | "COMPLETED" | "ARCHIVED"): MoodBoard => {
+      const allCategoryImages = categories.reduce<MoodBoardImage[]>(
+        (acc, c) => acc.concat(c.images || []),
+        []
+      );
+      const effectiveProjectName =
+        projectId === "custom-project"
+          ? customProjectName.trim() || "Untitled Project"
+          : currentProject?.name || "Untitled Project";
+      const effectiveClientName =
+        customClientName.trim() ||
+        (currentProject as any)?.defaultClientName ||
+        currentClient?.name ||
+        "General Client";
+
+      return {
+        id: savedBoardId || "draft",
+        name: name.trim() || "Untitled Moodboard",
+        projectId,
+        projectName: effectiveProjectName,
+        clientId,
+        clientName: effectiveClientName,
+        clientSubtitle: presentation.general.projectType || (currentClient as any)?.subtitle || "",
+        boqReference: presentation.general.referenceNumber || currentProject?.boqReference || "",
+        leadId,
+        leadName: currentLead?.name,
+        description: description.trim(),
+        mode,
+        selectedTemplate,
+        categories,
+        coverImage: coverImage || allCategoryImages[0]?.previewUrl || "",
+        images: allCategoryImages,
+        status: targetStatus || existingMoodBoard?.status || "DRAFT",
+        createdBy: presentation.general.preparedBy || currentLead?.name || "Team member",
+        createdAt: existingMoodBoard?.createdAt || new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        subtitle: presentation.general.subtitle,
+        projectLocation: presentation.general.projectLocation,
+        projectType: presentation.general.projectType,
+        creationDate: presentation.general.creationDate,
+        referenceNumber: presentation.general.referenceNumber,
+        preparedBy: presentation.general.preparedBy,
+        versionNumber: presentation.general.versionNumber,
+        additionalNotes: presentation.general.additionalNotes,
+        theme: presentation.pdfSettings.theme,
+        presentation,
+      };
+    },
+    [
+      categories,
+      projectId,
+      customProjectName,
+      currentProject,
+      customClientName,
+      currentClient,
+      presentation,
+      savedBoardId,
+      name,
+      clientId,
+      leadId,
+      currentLead,
+      description,
+      mode,
+      selectedTemplate,
+      coverImage,
+      existingMoodBoard,
+    ]
+  );
+
+  // Handlers
   const handleNameChange = (val: string) => {
     setName(val);
     setIsDirty(true);
@@ -220,26 +452,48 @@ export default function CreateMoodBoardEditor({
     setIsDirty(true);
     if (errors.project) setErrors((prev) => ({ ...prev, project: undefined }));
 
-    // Automatically associate client if matching project has a default client
+    const live = defaults?.projects?.find((p) => p.id === val);
+    if (live) {
+      setCustomProjectName(live.name);
+      if (live.clientName) setCustomClientName(live.clientName);
+      setPresentation((prev) => ({
+        ...prev,
+        general: {
+          ...prev.general,
+          projectLocation: live.location || prev.general.projectLocation,
+          projectType: live.projectType || prev.general.projectType,
+          referenceNumber: live.projectCode || prev.general.referenceNumber,
+        },
+      }));
+      return;
+    }
+
     const matched = MOCK_PROJECTS.find((p) => p.id === val);
-    if (matched && matched.defaultClientId) {
-      setClientId(matched.defaultClientId);
+    if (matched) {
+      setCustomProjectName(matched.name);
+      if (matched.defaultClientId) setClientId(matched.defaultClientId);
+      if (matched.defaultClientName) setCustomClientName(matched.defaultClientName);
       if (errors.client) setErrors((prev) => ({ ...prev, client: undefined }));
     }
   };
 
   const handleClientChange = (val: string) => {
     setClientId(val);
+    const matched = MOCK_CLIENTS.find((c) => c.id === val);
+    if (matched) setCustomClientName(matched.name);
     setIsDirty(true);
     if (errors.client) setErrors((prev) => ({ ...prev, client: undefined }));
   };
 
   const handleDescriptionChange = (val: string) => {
     setDescription(val);
+    setPresentation((prev) => ({
+      ...prev,
+      general: { ...prev.general, coverSubtitle: val },
+    }));
     setIsDirty(true);
   };
 
-  // Category Actions
   const handleSelectCategory = (id: string) => {
     setActiveCategoryId(id);
   };
@@ -259,6 +513,8 @@ export default function CreateMoodBoardEditor({
       imageCount: 0,
       images: [],
       position: categories.length,
+      layoutType: categories.length % 3 === 2 ? "layout-b" : "layout-a",
+      includeInPdf: true,
     };
     setCategories((prev) => [...prev, newCat]);
     setActiveCategoryId(newCat.id);
@@ -286,13 +542,21 @@ export default function CreateMoodBoardEditor({
     showToast(`Category renamed to "${newName}".`);
   };
 
-  const handleReorderCategories = (newOrder: MoodBoardCategory[]) => {
-    const reindexed = newOrder.map((c, i) => ({ ...c, position: i }));
-    setCategories(reindexed);
+  const handleUpdateCategoryMeta = (
+    categoryId: string,
+    patch: Partial<MoodBoardCategory>
+  ) => {
+    setCategories((prev) =>
+      prev.map((c) => (c.id === categoryId ? { ...c, ...patch } : c))
+    );
     setIsDirty(true);
   };
 
-  // Image Actions
+  const handleReorderCategories = (newOrder: MoodBoardCategory[]) => {
+    setCategories(newOrder.map((c, i) => ({ ...c, position: i })));
+    setIsDirty(true);
+  };
+
   const handleAddImagesToCategory = (
     categoryId: string,
     newImages: MoodBoardImage[]
@@ -300,8 +564,7 @@ export default function CreateMoodBoardEditor({
     setCategories((prev) =>
       prev.map((cat) => {
         if (cat.id !== categoryId) return cat;
-        const currentImages = cat.images || [];
-        const combined = [...currentImages, ...newImages];
+        const combined = [...(cat.images || []), ...newImages];
         return {
           ...cat,
           images: combined,
@@ -316,16 +579,11 @@ export default function CreateMoodBoardEditor({
     }
 
     showToast(
-      `Added ${newImages.length} ${
-        newImages.length === 1 ? "image" : "images"
-      } to ${activeCategory.name}.`
+      `Added ${newImages.length} ${newImages.length === 1 ? "image" : "images"} to ${activeCategory.name}.`
     );
   };
 
-  const handleRemoveImageFromCategory = (
-    categoryId: string,
-    imageId: string
-  ) => {
+  const handleRemoveImageFromCategory = (categoryId: string, imageId: string) => {
     setCategories((prev) =>
       prev.map((cat) => {
         if (cat.id !== categoryId) return cat;
@@ -341,27 +599,42 @@ export default function CreateMoodBoardEditor({
     showToast("Image removed.");
   };
 
+  const handleReorderImagesInCategory = (
+    categoryId: string,
+    reordered: MoodBoardImage[]
+  ) => {
+    setCategories((prev) =>
+      prev.map((cat) => (cat.id === categoryId ? { ...cat, images: reordered } : cat))
+    );
+    setIsDirty(true);
+  };
+
   const handleUpdateImageTitle = (
     categoryId: string,
     imageId: string,
-    newTitle: string
+    newTitle: string,
+    meta?: EditImageMetaPayload
   ) => {
     setCategories((prev) =>
       prev.map((cat) => {
         if (cat.id !== categoryId) return cat;
         const updatedImages = (cat.images || []).map((img) =>
           img.id === imageId
-            ? { ...img, title: newTitle, name: newTitle }
+            ? {
+                ...img,
+                title: newTitle,
+                name: newTitle,
+                ...(meta?.caption !== undefined ? { caption: meta.caption } : {}),
+                ...(meta?.label !== undefined ? { label: meta.label } : {}),
+                ...(meta?.cropSettings ? { cropSettings: meta.cropSettings } : {}),
+              }
             : img
         );
-        return {
-          ...cat,
-          images: updatedImages,
-        };
+        return { ...cat, images: updatedImages };
       })
     );
     setIsDirty(true);
-    showToast("Image title updated.");
+    showToast("Image updated.");
   };
 
   const handleReplaceImage = (
@@ -377,78 +650,86 @@ export default function CreateMoodBoardEditor({
             ? {
                 ...img,
                 previewUrl: newImg.previewUrl,
+                storagePath: newImg.storagePath,
                 originalFileName: newImg.originalFileName,
                 fileType: newImg.fileType,
                 size: newImg.size,
               }
             : img
         );
-        return {
-          ...cat,
-          images: updatedImages,
-        };
+        return { ...cat, images: updatedImages };
       })
     );
     setIsDirty(true);
     showToast("Image replaced successfully.");
   };
 
-  // Template Change Handler
   const handleSelectTemplate = (tpl: MoodBoardTemplateLayout) => {
     setSelectedTemplate(tpl);
     setIsDirty(true);
   };
 
-  // Navigation & Safety Check
   const handleBackOrCancel = (destination: string = "/mood-boards") => {
     if (isDirty) {
       setPendingNavigation(destination);
       setIsUnsavedOpen(true);
+    } else if (onCancelOverride) {
+      onCancelOverride();
     } else {
       router.push(destination);
     }
   };
 
-  // Save as Draft
-  const handleSaveDraft = () => {
-    const draftData = {
-      name: name.trim() || "Untitled Moodboard",
-      projectId,
-      clientId,
-      leadId,
-      description: description.trim(),
-      selectedTemplate,
-      categories,
-      coverImage,
+  // Persist to DB (when edited or named) + local draft backup
+  const handleSaveDraft = async () => {
+    const payload = buildMoodBoardPayload("DRAFT");
+    saveDraftMoodBoard({
+      ...payload,
       step: currentStep,
       savedAt: new Date().toISOString(),
-    };
+    });
 
-    saveDraftMoodBoard(draftData);
-    setIsDirty(false);
-    showToast("Draft saved successfully to local storage.");
+    if (name.trim()) {
+      setIsSaving(true);
+      try {
+        const saved = savedBoardId
+          ? await moodBoardRepository.update(savedBoardId, payload)
+          : await moodBoardRepository.create(payload);
+        setSavedBoardId(saved.id);
+        setCreatedMoodBoard(saved);
+        clearDraftMoodBoard();
+        setIsDirty(false);
+        onSaved?.(saved);
+        showToast(isEditMode ? "Changes saved to workspace." : "Draft saved to workspace.");
+        return;
+      } catch (err: any) {
+        showToast(err?.message || "Saved locally; server save failed.", "error");
+      } finally {
+        setIsSaving(false);
+      }
+    } else {
+      setIsDirty(false);
+      showToast("Draft saved locally. Enter a title to persist to workspace.");
+    }
   };
 
-  // Validation Before Proceeding to Review
   const validateBeforeReview = (): boolean => {
     const newErrors: { name?: string; project?: string; client?: string } = {};
-
     if (!name.trim()) {
       newErrors.name = "Moodboard name is required";
     }
-    if (!projectId) {
+    if (!projectId && !customProjectName.trim()) {
       newErrors.project = "Please select a project";
     }
-    if (!clientId) {
+    if (!clientId && !customClientName.trim()) {
       newErrors.client = "Please select a client";
     }
 
     if (categories.length === 0) {
-      showToast("Please add at least one category.", "error");
+      showToast("Please add at least one room or category.", "error");
       return false;
     }
 
-    // Check that every uploaded image has a title
     for (const cat of categories) {
       for (const img of cat.images || []) {
         if (!img.title || !img.title.trim()) {
@@ -463,6 +744,7 @@ export default function CreateMoodBoardEditor({
 
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors);
+      setActiveSection("general");
       showToast("Please fill in all required fields.", "error");
       return false;
     }
@@ -477,77 +759,100 @@ export default function CreateMoodBoardEditor({
     }
   };
 
-  // Final Creation Handler (Step 2 -> Step 3)
   const handleCreate = async () => {
     if (!validateBeforeReview()) return;
 
     setIsSaving(true);
     try {
-      // Collect all images from all categories
-      const allCategoryImages = categories.reduce<MoodBoardImage[]>(
-        (acc, c) => acc.concat(c.images || []),
-        []
+      const payload = buildMoodBoardPayload(
+        isEditMode ? existingMoodBoard?.status || "IN_PROGRESS" : "COMPLETED"
       );
 
-      const created = await moodBoardRepository.create({
-        name: name.trim(),
-        projectId,
-        projectName: currentProject?.name,
-        clientId,
-        clientName: currentClient?.name,
-        clientSubtitle: currentClient?.subtitle,
-        boqReference: currentProject?.boqReference || "BOQ-0029",
-        leadId,
-        leadName: currentLead?.name,
-        description: description.trim(),
-        mode,
-        selectedTemplate,
-        categories,
-        coverImage: coverImage || allCategoryImages[0]?.previewUrl,
-        images: allCategoryImages,
-        status: "DRAFT",
-        createdBy: currentLead?.name || "Jenny Wilson",
-      });
+      const saved = savedBoardId
+        ? await moodBoardRepository.update(savedBoardId, payload)
+        : await moodBoardRepository.create(payload);
 
       clearDraftMoodBoard();
       setIsDirty(false);
-      setCreatedMoodBoard(created);
+      setSavedBoardId(saved.id);
+      setCreatedMoodBoard(saved);
+      onSaved?.(saved);
+
+      if (isEditMode && onCancelOverride) {
+        showToast(`Moodboard "${saved.name}" updated successfully!`);
+        onCancelOverride();
+        return;
+      }
+
       setCurrentStep(3);
-      showToast(`Moodboard "${created.name}" created successfully!`);
-      // URL query for moodboards listing success modal integration
-      const successQueryUrl = `/mood-boards?created=${created.id}`;
-    } catch (err) {
+      showToast(`Moodboard "${saved.name}" saved successfully!`);
+      const _successQueryUrl = `/mood-boards?created=${saved.id}`;
+      void _successQueryUrl;
+    } catch (err: any) {
       console.error(err);
-      showToast("Failed to create moodboard. Please try again.", "error");
+      showToast(err?.message || "Failed to save moodboard. Please try again.", "error");
     } finally {
       setIsSaving(false);
     }
   };
 
-  // Reset to create another moodboard
   const handleResetForAnother = () => {
     clearDraftMoodBoard();
+    setSavedBoardId(undefined);
     setName("");
-    setProjectId(MOCK_PROJECTS[0]?.id || "");
-    setClientId(MOCK_PROJECTS[0]?.defaultClientId || MOCK_CLIENTS[0]?.id || "");
     setDescription("");
     setSelectedTemplate("grid-4x4");
     setCategories(createInitialCleanCategories());
-    setActiveCategoryId("cat-bedroom");
+    setActiveCategoryId("cat-living");
     setCoverImage("");
+    setPresentation(buildDefaultPresentationData(defaults, null));
     setErrors({});
     setIsDirty(false);
     setCreatedMoodBoard(null);
     setCurrentStep(1);
+    setActiveSection("general");
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
+  const handleDownloadPdf = async () => {
+    if (isDownloadingPdf) return;
+    setIsDownloadingPdf(true);
+    try {
+      const board = buildMoodBoardPayload();
+      await downloadMoodBoardPdf(board);
+      showToast(`Downloaded "${board.name}" PDF.`);
+    } catch (err: any) {
+      showToast(err?.message || "Failed to download PDF.", "error");
+    } finally {
+      setIsDownloadingPdf(false);
+    }
+  };
+
+  const sectionNavItems: Array<{
+    key: EditorSectionKey;
+    label: string;
+    icon: React.ReactNode;
+    badge?: string | number;
+  }> = [
+    { key: "general", label: "General Info", icon: <FileText size={15} /> },
+    { key: "aboutStudio", label: "About Studio", icon: <Building2 size={15} /> },
+    { key: "rooms", label: "Rooms", icon: <Layers size={15} />, badge: categories.length },
+    { key: "materials", label: "Materials", icon: <Palette size={15} />, badge: presentation.materials.items.length },
+    { key: "services", label: "Services", icon: <Briefcase size={15} />, badge: presentation.services.items.length },
+    { key: "designProcess", label: "Design Process", icon: <GitBranch size={15} />, badge: presentation.designProcess.steps.length },
+    { key: "contact", label: "Contact", icon: <Phone size={15} /> },
+    { key: "pdfSettings", label: "PDF Settings", icon: <Sliders size={15} /> },
+  ];
+
+  const livePreviewBoard = useMemo(() => buildMoodBoardPayload(), [buildMoodBoardPayload]);
+
   return (
     <div className="moodboard-create-container mb-create-editor-view">
-      {/* Top Action Bar & 3-Step Progress Indicator */}
       <MoodBoardActionBar
-        title="Create Moodboard"
-        subtitle="Add categories, upload images, and organize your design inspiration."
+        title={isEditMode ? `Edit: ${name || "Moodboard"}` : "Create Moodboard"}
+        subtitle="Build your architectural presentation, organize rooms & materials, and export print-ready A4 PDF."
+        breadcrumbLabel={isEditMode ? "Edit Moodboard" : "New Moodboard"}
+        isEditMode={isEditMode}
         currentStep={currentStep}
         onStepClick={(targetStep) => {
           if (targetStep === 1) {
@@ -561,67 +866,211 @@ export default function CreateMoodBoardEditor({
         onSaveDraft={handleSaveDraft}
         onContinueToReview={handleContinueToReview}
         onCreate={handleCreate}
-        isSaving={isSaving}
+        onPreviewPdf={() => setIsPdfPreviewOpen(true)}
+        onDownloadPdf={handleDownloadPdf}
+        isSaving={isSaving || isDownloadingPdf}
       />
 
-      {/* STEP 1: Add Content — Two-Column Layout */}
       {currentStep === 1 && (
-        <div className="moodboard-content-grid mb-editor-columns-grid">
-          {/* Left Panel: Configuration & Categories (529px at reference width) */}
-          <div className="moodboard-left-panel mb-left-config-column">
-            {/* Section 1: Basic Details */}
-            <MoodBoardBasicDetails
-              name={name}
-              projectId={projectId}
-              clientId={clientId}
-              leadId={leadId}
-              description={description}
-              onNameChange={handleNameChange}
-              onProjectChange={handleProjectChange}
-              onClientChange={handleClientChange}
-              onDescriptionChange={handleDescriptionChange}
-              errors={errors}
-            />
+        <div className="mb-studio-workspace-grid">
+          {/* Left Section Navigation Sidebar */}
+          <aside className="mb-studio-section-nav" aria-label="Moodboard Sections">
+            <div className="mb-studio-nav-title">Presentation Sections</div>
+            <div className="mb-studio-nav-list">
+              {sectionNavItems.map((item) => {
+                const active = activeSection === item.key;
+                return (
+                  <button
+                    key={item.key}
+                    type="button"
+                    className={`mb-studio-nav-btn ${active ? "is-active" : ""}`}
+                    onClick={() => setActiveSection(item.key)}
+                  >
+                    <span className="mb-studio-nav-icon">{item.icon}</span>
+                    <span className="mb-studio-nav-label">{item.label}</span>
+                    {item.badge !== undefined && (
+                      <span className="mb-studio-nav-badge">{item.badge}</span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          </aside>
 
-            {/* Section 2: Categories Management & Upload Accordion */}
-            <MoodBoardCategories
-              categories={categories}
-              activeCategoryId={activeCategoryId}
-              onSelectCategory={handleSelectCategory}
-              onToggleExpand={handleToggleExpand}
-              onAddCategory={handleAddCategory}
-              onDeleteCategory={handleDeleteCategory}
-              onRenameCategory={handleRenameCategory}
-              onReorderCategories={handleReorderCategories}
-              onAddImagesToCategory={handleAddImagesToCategory}
-              onRemoveImageFromCategory={handleRemoveImageFromCategory}
-              onUpdateImageTitle={handleUpdateImageTitle}
-              onReplaceImage={handleReplaceImage}
-            />
-          </div>
+          {/* Main Content + Right Live Preview */}
+          <div className="moodboard-content-grid mb-editor-columns-grid">
+            <div className="moodboard-left-panel mb-left-config-column">
+              {activeSection === "general" && (
+                <MoodBoardBasicDetails
+                  name={name}
+                  projectId={projectId}
+                  clientId={clientId}
+                  leadId={leadId}
+                  description={description}
+                  onNameChange={handleNameChange}
+                  onProjectChange={handleProjectChange}
+                  onClientChange={handleClientChange}
+                  onDescriptionChange={handleDescriptionChange}
+                  projectName={customProjectName}
+                  clientName={customClientName}
+                  onProjectNameChange={(val) => {
+                    setCustomProjectName(val);
+                    setIsDirty(true);
+                  }}
+                  onClientNameChange={(val) => {
+                    setCustomClientName(val);
+                    setIsDirty(true);
+                  }}
+                  generalInfo={presentation.general}
+                  onGeneralInfoChange={(gen) => {
+                    setPresentation((prev) => ({ ...prev, general: gen }));
+                    setIsDirty(true);
+                  }}
+                  coverImage={coverImage}
+                  onCoverImageChange={(url: string, pos?: ImageCropSettings) => {
+                    setCoverImage(url);
+                    setPresentation((prev) => ({
+                      ...prev,
+                      general: {
+                        ...prev.general,
+                        coverImagePosition: pos || prev.general.coverImagePosition || { x: 50, y: 50, zoom: 1 },
+                      },
+                    }));
+                    setIsDirty(true);
+                  }}
+                  theme={presentation.pdfSettings.theme}
+                  onThemeChange={(theme: MoodBoardThemeMode) => {
+                    setPresentation((prev) => ({
+                      ...prev,
+                      pdfSettings: { ...prev.pdfSettings, theme },
+                    }));
+                    setIsDirty(true);
+                  }}
+                  defaults={defaults}
+                  availableImages={allAvailableImages}
+                  moodBoardId={savedBoardId}
+                  errors={errors}
+                />
+              )}
 
-          {/* Right Panel: Live Moodboard Preview (781px at reference width) */}
-          <div className="moodboard-right-panel mb-right-preview-column">
-            <MoodBoardPreview
-              name={name}
-              projectName={currentProject?.name || ""}
-              leadName={currentLead?.name || ""}
-              clientName={currentClient?.name || ""}
-              description={description}
-              categories={categories}
-              activeCategory={activeCategory}
-              selectedTemplate={selectedTemplate}
-              onSelectTemplate={handleSelectTemplate}
-              onSelectCategory={handleSelectCategory}
-              coverImage={coverImage}
-              onSetCoverImage={(url) => setCoverImage(url)}
-            />
+              {activeSection === "aboutStudio" && (
+                <AboutStudioSectionEditor
+                  value={presentation.aboutStudio}
+                  availableImages={allAvailableImages}
+                  moodBoardId={savedBoardId}
+                  onChange={(aboutStudio) => {
+                    setPresentation((prev) => ({ ...prev, aboutStudio }));
+                    setIsDirty(true);
+                  }}
+                />
+              )}
 
+              {activeSection === "rooms" && (
+                <MoodBoardCategories
+                  categories={categories}
+                  activeCategoryId={activeCategoryId}
+                  moodBoardId={savedBoardId}
+                  onSelectCategory={handleSelectCategory}
+                  onToggleExpand={handleToggleExpand}
+                  onAddCategory={handleAddCategory}
+                  onDeleteCategory={handleDeleteCategory}
+                  onRenameCategory={handleRenameCategory}
+                  onReorderCategories={handleReorderCategories}
+                  onUpdateCategoryMeta={handleUpdateCategoryMeta}
+                  onAddImagesToCategory={handleAddImagesToCategory}
+                  onRemoveImageFromCategory={handleRemoveImageFromCategory}
+                  onReorderImagesInCategory={handleReorderImagesInCategory}
+                  onUpdateImageTitle={handleUpdateImageTitle}
+                  onReplaceImage={handleReplaceImage}
+                />
+              )}
+
+              {activeSection === "materials" && (
+                <MaterialsSectionEditor
+                  value={presentation.materials}
+                  moodBoardId={savedBoardId}
+                  onChange={(materials) => {
+                    setPresentation((prev) => ({ ...prev, materials }));
+                    setIsDirty(true);
+                  }}
+                />
+              )}
+
+              {activeSection === "services" && (
+                <ServicesSectionEditor
+                  value={presentation.services}
+                  availableImages={allAvailableImages}
+                  moodBoardId={savedBoardId}
+                  onChange={(services) => {
+                    setPresentation((prev) => ({ ...prev, services }));
+                    setIsDirty(true);
+                  }}
+                />
+              )}
+
+              {activeSection === "designProcess" && (
+                <DesignProcessSectionEditor
+                  value={presentation.designProcess}
+                  availableImages={allAvailableImages}
+                  moodBoardId={savedBoardId}
+                  onChange={(designProcess) => {
+                    setPresentation((prev) => ({ ...prev, designProcess }));
+                    setIsDirty(true);
+                  }}
+                />
+              )}
+
+              {activeSection === "contact" && (
+                <ContactSectionEditor
+                  value={presentation.contact}
+                  companyDefaults={defaults}
+                  availableImages={allAvailableImages}
+                  moodBoardId={savedBoardId}
+                  onChange={(contact) => {
+                    setPresentation((prev) => ({ ...prev, contact }));
+                    setIsDirty(true);
+                  }}
+                />
+              )}
+
+              {activeSection === "pdfSettings" && (
+                <PdfSettingsSectionEditor
+                  value={presentation.pdfSettings}
+                  onChange={(pdfSettings) => {
+                    setPresentation((prev) => ({ ...prev, pdfSettings }));
+                    setIsDirty(true);
+                  }}
+                  onPreviewExactPdf={() => setIsPdfPreviewOpen(true)}
+                  onDownloadPdf={handleDownloadPdf}
+                />
+              )}
+            </div>
+
+            <div className="moodboard-right-panel mb-right-preview-column">
+              <MoodBoardPreview
+                name={name}
+                projectName={currentProject?.name || ""}
+                leadName={currentLead?.name || ""}
+                clientName={currentClient?.name || ""}
+                description={description}
+                categories={categories}
+                activeCategory={activeCategory}
+                selectedTemplate={selectedTemplate}
+                onSelectTemplate={handleSelectTemplate}
+                onSelectCategory={handleSelectCategory}
+                coverImage={coverImage}
+                onSetCoverImage={(url) => setCoverImage(url)}
+                presentation={presentation}
+                activeSectionKey={activeSection}
+                onPreviewExactPdf={() => setIsPdfPreviewOpen(true)}
+                onDownloadPdf={handleDownloadPdf}
+                isDownloadingPdf={isDownloadingPdf}
+              />
+            </div>
           </div>
         </div>
       )}
 
-      {/* STEP 2: Review — Complete Moodboard Overview */}
       {currentStep === 2 && (
         <MoodBoardReviewStep
           name={name}
@@ -630,14 +1079,18 @@ export default function CreateMoodBoardEditor({
           description={description}
           selectedTemplate={selectedTemplate}
           categories={categories}
+          presentation={presentation}
+          coverImage={coverImage}
+          isEditMode={isEditMode}
           onBackToEdit={() => setCurrentStep(1)}
           onSaveDraft={handleSaveDraft}
           onCreate={handleCreate}
+          onPreviewExactPdf={() => setIsPdfPreviewOpen(true)}
+          onDownloadPdf={handleDownloadPdf}
           isSaving={isSaving}
         />
       )}
 
-      {/* STEP 3: Complete — Confirmation & Success Actions */}
       {currentStep === 3 && (
         <MoodBoardCompleteStep
           createdMoodBoard={createdMoodBoard}
@@ -645,22 +1098,34 @@ export default function CreateMoodBoardEditor({
         />
       )}
 
-      {/* Unsaved Changes Confirmation Dialog */}
+      <MoodBoardPdfPreviewModal
+        isOpen={isPdfPreviewOpen}
+        moodBoard={livePreviewBoard}
+        onClose={() => setIsPdfPreviewOpen(false)}
+      />
+
       <UnsavedChangesDialog
         isOpen={isUnsavedOpen}
         onClose={() => setIsUnsavedOpen(false)}
         onConfirmLeave={() => {
           setIsUnsavedOpen(false);
-          if (pendingNavigation) router.push(pendingNavigation);
+          if (onCancelOverride) {
+            onCancelOverride();
+          } else if (pendingNavigation) {
+            router.push(pendingNavigation);
+          }
         }}
-        onSaveDraftAndLeave={() => {
-          handleSaveDraft();
+        onSaveDraftAndLeave={async () => {
+          await handleSaveDraft();
           setIsUnsavedOpen(false);
-          if (pendingNavigation) router.push(pendingNavigation);
+          if (onCancelOverride) {
+            onCancelOverride();
+          } else if (pendingNavigation) {
+            router.push(pendingNavigation);
+          }
         }}
       />
 
-      {/* Toast Feedback */}
       {toast && (
         <div className="mb-toast" role="status" aria-live="polite">
           {toast.type === "success" ? (

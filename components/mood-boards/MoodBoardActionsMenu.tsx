@@ -26,6 +26,7 @@ export default function MoodBoardActionsMenu({
 }: MoodBoardActionsMenuProps) {
   const [isOpen, setIsOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
+  const menuContentRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const [menuPosition, setMenuPosition] = useState({ top: 0, left: 0 });
 
@@ -44,7 +45,8 @@ export default function MoodBoardActionsMenu({
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
-      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
+      const target = event.target as Node;
+      if (!menuRef.current?.contains(target) && !menuContentRef.current?.contains(target)) {
         setIsOpen(false);
       }
     }
@@ -91,6 +93,7 @@ export default function MoodBoardActionsMenu({
       {isOpen && typeof document !== "undefined" && createPortal(
         <div
           className="mb-dropdown-menu mb-dropdown-menu-fixed"
+          ref={menuContentRef}
           role="menu"
           style={menuPosition}
           onClick={(e) => e.stopPropagation()}

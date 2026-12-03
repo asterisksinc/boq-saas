@@ -360,7 +360,7 @@ export default function MoodBoardsPage({ rail }: MoodBoardsPageProps) {
                 <MoodBoardTable
                   moodBoards={paginatedBoards}
                   onView={handleView}
-                  onEdit={(mb) => setEditingBoard(mb)}
+                  onEdit={(mb) => router.push(`/mood-boards/${mb.id}?mode=edit`)}
                   onDuplicate={handleDuplicate}
                   onArchive={handleArchive}
                   onDelete={(mb) => setDeletingBoard(mb)}
@@ -382,7 +382,7 @@ export default function MoodBoardsPage({ rail }: MoodBoardsPageProps) {
                 <MoodBoardGrid
                   moodBoards={paginatedBoards}
                   onView={handleView}
-                  onEdit={(mb) => setEditingBoard(mb)}
+                  onEdit={(mb) => router.push(`/mood-boards/${mb.id}?mode=edit`)}
                   onDuplicate={handleDuplicate}
                   onArchive={handleArchive}
                   onDelete={(mb) => setDeletingBoard(mb)}
