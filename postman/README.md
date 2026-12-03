@@ -18,6 +18,7 @@ all Supabase migrations in timestamp order, and start the app with
 
 Run the collection folders in numeric order:
 
+0. BOQ Core Flow (All-in-one)
 1. Authentication
 2. Current User
 3. Onboarding
@@ -36,6 +37,8 @@ Run the collection folders in numeric order:
 16. Billing & Settings (User)
 17. Activities (User)
 18. Help & Support (User)
+
+The `00 — BOQ Core Flow (All-in-one)` folder is the shortest integration smoke test. Run Authentication and Onboarding first, then run its five requests in order. It stores `leadId`, `projectId`, `boqId`, `proposalId`, and `invoiceId` as collection variables. It only calls workspace/admin APIs and does not call client-portal or user-security APIs.
 
 For OTP requests, copy the six-digit Gmail code into the environment `otp`
 value before running the corresponding verification request. For document
@@ -70,6 +73,8 @@ Folders 16-18 cover Billing/Settings, Activities, and Help/Support. The seeded
 Billing and organization-setting mutations require an owner/admin session and
 will correctly return `403` for the demo member. Billing uses internal provider
 mode and never accepts raw card numbers.
+
+Integration administration is owner/admin-only for writes. The public custom website capture URL is `POST /api/v1/webhooks/{publicToken}` and accepts external JSON without an authenticated cookie.
 
 ## Common failures
 

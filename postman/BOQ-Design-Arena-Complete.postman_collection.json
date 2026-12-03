@@ -2,9 +2,9 @@
   "info": {
     "_postman_id": "14bb9735-4d2c-4ca0-b253-f0ef23690c11",
     "name": "BOQ Design Arena — Complete API",
-    "description": "Complete authenticated API for Auth, User, Projects, BOQs, Costing, Reports, Proposals, Documents, and Invoices. Keep Postman's cookie jar enabled.",
+    "description": "Authenticated API collection for the BOQ workflow: Lead -> Project -> BOQ -> Proposal -> Invoice, plus workspace/admin APIs. Keep Postman's cookie jar enabled.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "version": "2.0.0"
+    "version": "2.1.0"
   },
   "event": [
     {
@@ -123,9 +123,174 @@
     {
       "key": "supportTicketId",
       "value": "f3200000-0000-4000-8000-000000000001"
+    },
+    {
+      "key": "leadId",
+      "value": ""
     }
   ],
   "item": [
+    {
+      "name": "00 — BOQ Core Flow (All-in-one)",
+      "description": "Run after Authentication/Onboarding. Each request captures its ID for the next step. This folder changes workspace/admin data only; it does not call client or user integration APIs.",
+      "item": [
+        {
+          "name": "1. Create Lead",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "pm.test('request succeeds', () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));",
+                  "pm.test('lead is created', () => pm.expect(json.data?.id, 'lead id').to.be.a('string'));",
+                  "if (json.data?.id) pm.collectionVariables.set('leadId', json.data.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Postman BOQ Lead\",\n  \"email\": \"postman.lead@example.com\",\n  \"phone\": \"+91 98765 43210\",\n  \"location\": \"Mumbai\",\n  \"source\": \"referral\",\n  \"stage\": \"new\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/leads"
+          }
+        },
+        {
+          "name": "2. Create Project from Lead",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "pm.test('request succeeds', () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));",
+                  "pm.test('project is created', () => pm.expect(json.data?.id, 'project id').to.be.a('string'));",
+                  "if (json.data?.id) pm.collectionVariables.set('projectId', json.data.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Postman BOQ Project\",\n  \"clientName\": \"Postman BOQ Lead\",\n  \"clientEmail\": \"postman.lead@example.com\",\n  \"clientContact\": \"+91 98765 43210\",\n  \"projectType\": \"Residential\",\n  \"status\": \"planning\",\n  \"location\": \"Mumbai\",\n  \"leadId\": \"{{leadId}}\",\n  \"startDate\": \"2026-12-03\",\n  \"targetCompletionDate\": \"2027-03-31\",\n  \"projectValue\": 2500000,\n  \"approvedBudget\": 2200000\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/projects"
+          }
+        },
+        {
+          "name": "3. Create BOQ",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "pm.test('request succeeds', () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));",
+                  "pm.test('BOQ is created', () => pm.expect(json.data?.id, 'boq id').to.be.a('string'));",
+                  "if (json.data?.id) pm.collectionVariables.set('boqId', json.data.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"projectId\": \"{{projectId}}\",\n  \"method\": \"blank\",\n  \"markupPercent\": 10,\n  \"taxPercent\": 18\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/boqs"
+          }
+        },
+        {
+          "name": "4. Create Proposal from BOQ",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "pm.test('request succeeds', () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));",
+                  "pm.test('proposal is created', () => pm.expect(json.data?.id, 'proposal id').to.be.a('string'));",
+                  "if (json.data?.id) pm.collectionVariables.set('proposalId', json.data.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"projectId\": \"{{projectId}}\",\n  \"projectName\": \"Postman BOQ Project\",\n  \"clientName\": \"Postman BOQ Lead\",\n  \"proposedValue\": 2500000,\n  \"sourceType\": \"boq\",\n  \"status\": \"draft\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/proposals"
+          }
+        },
+        {
+          "name": "5. Create Invoice",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "pm.test('request succeeds', () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));",
+                  "pm.test('invoice is created', () => pm.expect(json.data?.id, 'invoice id').to.be.a('string'));",
+                  "if (json.data?.id) pm.collectionVariables.set('invoiceId', json.data.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"invoice\",\n  \"clientName\": \"Postman BOQ Lead\",\n  \"billingAddress\": \"Mumbai, India\",\n  \"projectId\": \"{{projectId}}\",\n  \"projectName\": \"Postman BOQ Project\",\n  \"issueDate\": \"2026-12-03\",\n  \"dueDate\": \"2026-12-31\",\n  \"milestone\": \"Advance\",\n  \"items\": [\n    {\n      \"description\": \"BOQ project advance\",\n      \"quantity\": 1,\n      \"unit\": \"job\",\n      \"rate\": 2500000\n    }\n  ]\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/invoices"
+          }
+        }
+      ]
+    },
     {
       "name": "01 — Authentication",
       "description": "Supabase Auth is accessed only through the application API. Registration verification confirms the email; login verification populates Postman's cookie jar.",

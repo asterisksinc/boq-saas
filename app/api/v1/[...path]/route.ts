@@ -4395,6 +4395,15 @@ async function createProject(request: Request, supabase: SupabaseClient, id: str
     console.error(JSON.stringify({ requestId: id, event: "project_create_failed", code: error.code, message: error.message }));
     return fail(error.code === "23505" ? "CONFLICT" : "VALIDATION_ERROR", error.code === "23505" ? "A project with these details already exists." : "Project could not be created.", error.code === "23505" ? 409 : 400, id);
   }
+  // Keep the Lead -> Project relationship in sync. A project may be created
+  // from any lead stage; creating the project moves an unqualified lead into
+  // the active pipeline while preserving qualified/won leads.
+  if (input.data.leadId) {
+    const leadUpdate: Record<string, unknown> = { project_id: input.data.leadId ? data?.id : null };
+    const lead = await supabase.from("leads").select("stage").eq("workspace_id", scoped.access.workspaceId).eq("id", input.data.leadId).is("archived_at", null).maybeSingle();
+    if (lead.data && !["qualified", "won"].includes(lead.data.stage)) leadUpdate.stage = "interested";
+    await supabase.from("leads").update(leadUpdate).eq("workspace_id", scoped.access.workspaceId).eq("id", input.data.leadId).is("archived_at", null);
+  }
   await audit(supabase, "project.created", id);
 
   let designerName: string | null = null;
@@ -17340,9 +17349,13 @@ async function exportFormLeads(supabase: SupabaseClient, id: string, formId: str
 }
 
 async function integrationWebhook(request: NextRequest, supabase: SupabaseClient, id: string, token: string) {
+  // Webhooks are public by design. Use the service client for the lookup and
+  // write so Supabase RLS does not reject an unauthenticated website visitor.
+  let webhookDb: SupabaseClient = supabase;
+  try { webhookDb = createSupabaseAdminClient(); } catch { /* use the request client as a safe fallback */ }
   let form: any = null;
   try {
-    const res = await supabase.from("integration_forms").select("id, workspace_id, integration_id, status").eq("public_token", token).maybeSingle();
+    const res = await webhookDb.from("integration_forms").select("id, workspace_id, integration_id, created_by, status").eq("public_token", token).maybeSingle();
     if (res.data) form = res.data;
   } catch {
     // fallback
@@ -17351,7 +17364,7 @@ async function integrationWebhook(request: NextRequest, supabase: SupabaseClient
   let fallbackWid: string | null = null;
   if (!form) {
     // Search across workspace_settings
-    const { data: allWs } = await supabase.from("workspace_settings").select("workspace_id, integrations");
+    const { data: allWs } = await webhookDb.from("workspace_settings").select("workspace_id, integrations");
     for (const ws of allWs || []) {
       const intg = ws.integrations as Record<string, unknown> | undefined;
       const forms = Array.isArray(intg?.forms) ? intg!.forms : [];
@@ -17382,16 +17395,40 @@ async function integrationWebhook(request: NextRequest, supabase: SupabaseClient
   };
 
   try {
-    const { error: leadError } = await supabase.from("integration_leads").insert(newLead);
-    if (!leadError) return ok({ success: true }, 200, id);
+    const { error: leadError } = await webhookDb.from("integration_leads").insert(newLead);
+    if (leadError) throw leadError;
+
+    // Mirror captured integration leads into the workspace Leads module so
+    // admins see one pipeline regardless of whether a lead came from the UI or
+    // an external form. Common field aliases keep custom form payloads useful.
+    const payload = bodyData as Record<string, unknown>;
+    const pick = (...keys: string[]) => keys.map((key) => payload[key]).find((value) => value != null && String(value).trim() !== "") ?? null;
+    const name = String(pick("name", "full_name", "fullName", "lead_name") ?? "Website lead").trim().slice(0, 160);
+    const email = pick("email", "email_address");
+    const phone = pick("phone", "phone_number", "mobile");
+    const location = pick("location", "city", "address");
+    if (wid && form.created_by) {
+      await webhookDb.from("leads").insert({
+        workspace_id: wid,
+        created_by: form.created_by,
+        lead_code: `Lead-${Date.now().toString().slice(-7)}`,
+        name,
+        email: email == null ? null : String(email).slice(0, 254),
+        phone: phone == null ? null : String(phone).slice(0, 40),
+        location: location == null ? null : String(location).slice(0, 240),
+        source: form.integration_id ? "custom_website" : "other",
+        stage: "new",
+      });
+    }
+    return ok({ success: true }, 200, id);
   } catch {
     // fallback
   }
 
   if (wid) {
-    const { leads } = await getWorkspaceIntegrationsData(supabase, wid);
+    const { leads } = await getWorkspaceIntegrationsData(webhookDb, wid);
     leads.unshift(newLead);
-    await updateWorkspaceIntegrationsData(supabase, wid, { leads });
+    await updateWorkspaceIntegrationsData(webhookDb, wid, { leads });
   }
 
   return ok({ success: true }, 200, id);

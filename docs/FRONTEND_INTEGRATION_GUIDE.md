@@ -1,6 +1,50 @@
 # BOQ Design Arena frontend integration guide
 
-This guide describes how the existing Next.js App Router frontend should integrate with Auth/User/Dashboard, Projects and project Excel import, Proposals, Documents, and Invoices. It does not require the frontend to call Supabase directly.
+This guide describes how the existing Next.js App Router frontend should integrate with Auth, workspace APIs, the BOQ workflow, and workspace/admin integrations. It does not require the frontend to call Supabase directly. Client-portal and user-security integrations are intentionally outside the admin/workspace integration flow described here.
+
+## Core BOQ workflow
+
+The supported workspace flow is:
+
+`Create Lead -> Create Project -> Create BOQ -> Create Proposal -> Create Invoice`
+
+Each step returns its record in `payload.data`; pass the returned IDs into the next request. The Postman collection includes this as `00 — BOQ Core Flow (All-in-one)`.
+
+| Step | API | Required link |
+|---|---|---|
+| Create lead | `POST /leads` | Save `data.id` as `leadId` |
+| Create project | `POST /projects` | Send `leadId`; the backend links the project to the lead and moves a non-qualified lead to `interested` |
+| Create BOQ | `POST /boqs` | Send `projectId`; BOQ number/version are server-generated |
+| Create proposal | `POST /proposals` | Send `projectId` and proposal value/details |
+| Create invoice | `POST /invoices` | Send `projectId`, dates, and at least one item; totals are server-calculated |
+
+Do not send workspace IDs, creator IDs, generated codes, BOQ version/number, invoice totals, or payment totals from the browser. Keep the same-origin authenticated cookie on every workspace request.
+
+### Leads
+
+| UI action | API |
+|---|---|
+| List/search/filter leads | `GET /leads?page=1&pageSize=20&search=&stage=&source=&assignedTo=` |
+| Create/detail/edit/archive | `POST /leads`, `GET /leads/{leadId}`, `PATCH`/`DELETE /leads/{leadId}` |
+| Related projects | `GET /leads/{leadId}/projects` |
+| Call logs and notes | `GET`/`POST`/`PATCH`/`DELETE /leads/{leadId}/call-logs` or `/notes` |
+| Export/import | `GET /leads/export` and `POST /leads/import` (multipart `file`) |
+
+When a project is created with `leadId`, the backend writes the relationship. Leads already in `qualified` or `won` remain unchanged; earlier stages move to `interested` so the project creation is visible in the pipeline.
+
+### Admin/workspace integrations
+
+Integration management is owner/admin-only for writes; workspace members may read integration status and captured leads.
+
+| UI action | API |
+|---|---|
+| List/summary | `GET /integrations`, `GET /integrations/summary` |
+| Connect/pause/resume/disconnect | `POST /integrations/connect`, `POST /integrations/{integrationId}/pause`, `/resume`, `/disconnect` |
+| Custom form CRUD | `GET`/`POST /integrations/forms`, `GET`/`PATCH`/`DELETE /integrations/forms/{formId}` |
+| Form leads/export | `GET /integrations/forms/{formId}/leads`, `GET /integrations/forms/{formId}/export` |
+| Public website capture | `POST /webhooks/{publicToken}` |
+
+The public webhook validates the active form token, stores the raw payload in `integration_leads`, and mirrors common name/email/phone/location fields into the workspace Leads module with `source: "custom_website"`. Never expose a Supabase service-role key in the browser or Postman.
 
 ## Billing, Settings, Activities, and Help integration (backend implemented; frontend unchanged)
 
