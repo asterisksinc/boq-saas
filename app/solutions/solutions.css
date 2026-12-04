@@ -15,8 +15,8 @@
   color: #ffffff;
   font-size: 14px;
   font-weight: 600;
-  background: linear-gradient(145deg, #fb923c, #ea580c);
-  box-shadow: 0 10px 24px rgba(234, 88, 12, 0.22);
+  background: linear-gradient(145deg, #3b6ff5, #043ebf);
+  box-shadow: 0 10px 24px rgba(4, 62, 191, 0.22);
 }
 
 /* Workflow cards: feature link pinned to the bottom. */
@@ -67,7 +67,7 @@
   margin-bottom: 20px;
   border-radius: 12px;
   color: #ffffff;
-  background: linear-gradient(145deg, #fb923c, #ea580c);
+  background: linear-gradient(145deg, #3b6ff5, #043ebf);
 }
 .sp-task-icon svg {
   width: 20px;

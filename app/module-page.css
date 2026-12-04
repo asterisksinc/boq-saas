@@ -76,8 +76,8 @@
   margin-top: 110px;
   padding: 110px 0;
   background:
-    radial-gradient(50% 40% at 50% 0%, rgba(249, 115, 22, 0.1), rgba(249, 115, 22, 0) 70%),
-    linear-gradient(180deg, #fff7f1 0%, #ffffff 60%);
+    radial-gradient(50% 40% at 50% 0%, rgba(37, 99, 235, 0.1), rgba(37, 99, 235, 0) 70%),
+    linear-gradient(180deg, #f3f7ff 0%, #ffffff 60%);
 }
 .mp-section--glow + .mp-section,
 .mp-section--glow + .rv-integrations {
@@ -124,8 +124,8 @@
     #ffffff;
 }
 .mp-art--warn .mp-tile {
-  background: linear-gradient(145deg, #fb923c, #ea580c);
-  box-shadow: 0 12px 28px rgba(234, 88, 12, 0.25);
+  background: linear-gradient(145deg, #3b6ff5, #043ebf);
+  box-shadow: 0 12px 28px rgba(4, 62, 191, 0.25);
 }
 .mp-page h3 {
   color: var(--rv-ink);
@@ -343,7 +343,7 @@
   width: 20px;
   height: 20px;
   margin-top: 4px;
-  color: #ea580c;
+  color: var(--rv-brand);
 }
 .mp-points h3 {
   font-size: 18px;
