@@ -18,6 +18,11 @@ describe("Feature detail pages (Nov website copy)", () => {
       "lead-management",
       "project-activities",
       "invoicing",
+      "proposals",
+      "expense-management",
+      "payments-tracking",
+      "margins-tracking",
+      "reporting",
     ]);
   });
 
@@ -43,5 +48,9 @@ describe("Feature detail pages (Nov website copy)", () => {
     expect(read("middleware.ts")).toContain('pathname.startsWith("/features/")');
     expect(featureHref(FEATURE_LINKS["BOQ Creation"])).toBe("/features/boq-creation");
     expect(read("components/home/MarketingBlocks.tsx")).toContain("FEATURE_LINKS");
+    // Footer "Features" column (Figma): every item with a detail page links to it.
+    for (const item of ["BOQ Creation", "Excel Import", "BOQ Templates", "Client Approvals", "Documents", "Costing Library", "Project Management", "Lead Management", "Project Activities", "Invoicing", "Proposals", "Expense Management", "Payments Tracking", "Margin Tracking", "Reporting"]) {
+      expect(FEATURE_LINKS[item]).toBeTruthy();
+    }
   });
 });

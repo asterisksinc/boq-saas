@@ -7,11 +7,14 @@ import {
   BarChart3,
   Calculator,
   CalendarCheck,
+  CalendarDays,
   ClipboardCheck,
   Contact,
+  CreditCard,
   Download,
   Eye,
   FileCheck2,
+  FileDown,
   FilePlus2,
   FileSpreadsheet,
   FileText,
@@ -22,6 +25,7 @@ import {
   Home,
   Images,
   KanbanSquare,
+  Landmark,
   LayoutGrid,
   LayoutTemplate,
   Library,
@@ -32,12 +36,16 @@ import {
   Milestone,
   MousePointerClick,
   PenLine,
+  Percent,
   ReceiptIndianRupee,
   Repeat,
   Save,
   Search,
+  Send,
   Shapes,
   Share2,
+  Signature,
+  Tags,
   TrendingUp,
   Upload,
   UserPlus,
@@ -54,7 +62,12 @@ export type FeatureSlug =
   | "project-management"
   | "lead-management"
   | "project-activities"
-  | "invoicing";
+  | "invoicing"
+  | "proposals"
+  | "expense-management"
+  | "payments-tracking"
+  | "margins-tracking"
+  | "reporting";
 
 export type FeatureStep = { title: string; text: string; icon: LucideIcon };
 
@@ -706,6 +719,320 @@ export const FEATURE_DETAILS: Record<FeatureSlug, FeatureDetail> = {
       secondary: "Book a Demo",
     },
   },
+  proposals: {
+    slug: "proposals",
+    name: "Proposals & Quotations",
+    hero: {
+      tag: "Proposals & Quotations",
+      title: "Turn your approved BOQ into a client-ready proposal.",
+      text: "Create, sign, share, and track proposals in one connected workflow—without rebuilding the same details again.",
+      primary: "Start Free",
+      secondary: "See How It Works",
+    },
+    summary: {
+      paragraphs: [
+        "The Proposals / Quotations module helps you turn your approved BOQ into a clear, client-ready proposal without rebuilding the same information again.",
+        "Instead of copying rooms, items, and values from one document to another, you can create a proposal and let RVYO auto-fetch the data from the selected BOQ. This makes it easier to create accurate proposals, reduce manual work, and keep your sales documents connected to the work.",
+        "Once the proposal is created, you can sign it, track and manage it, and share it with your client. You can also download the proposal and share it easily, so your client always has a clear, professional document to review.",
+      ],
+      image: "/assets/home/workflow-leads.jpg",
+      imageAlt: "RVYO lead detail with linked BOQs and proposals",
+    },
+    workflow: {
+      tag: "Core Workflow",
+      title: "From approved BOQ to shared proposal in five clear steps.",
+      cta: "See How It Works",
+      steps: [
+        { icon: FilePlus2, title: "Create Proposal", text: "Start by creating a new proposal for the project you want to share with your client." },
+        { icon: Signature, title: "Sign Proposal", text: "Sign the proposal to confirm the details and move it forward." },
+        { icon: FolderOpen, title: "Track & Manage and Access Proposals", text: "Track, manage, and access your proposals from one organised view, so you always know where things stand." },
+        { icon: Download, title: "Data Auto-Fetched from Selected BOQ", text: "The data is auto-fetched from the selected BOQ, so you do not have to rebuild the same details again." },
+        { icon: Share2, title: "Share, Download & Share Proposal with Client", text: "Share your proposal with your client, download it, and share it easily so your client always has a clear document to review." },
+      ],
+    },
+    experience: {
+      tag: "Product Experience",
+      title: "See how RVYO makes proposals simple.",
+      text: "Create, sign, share, and track proposals in one connected workflow—without rebuilding the same details again.",
+      cta: "See How It Works",
+      image: "/assets/home/hero-dashboard.png",
+      imageAlt: "RVYO project dashboard with BOQ value and project status",
+    },
+    integrations,
+    faq: {
+      tag: "Proposals & Quotations",
+      title: "Everything you need to know",
+      text: "Understand how RVYO helps you create, sign, share, and track proposals with clarity and control.",
+      items: [
+        { q: "What is the Proposals / Quotations module?", a: "The Proposals / Quotations module helps you turn your approved BOQ into a clear, client-ready proposal without rebuilding the same information again." },
+        { q: "How do I create a proposal?", a: "Go to the Proposals module, create a new proposal, and select the BOQ you want to base it on." },
+        { q: "Can I create a proposal from an approved BOQ?", a: "Yes. You can select an approved BOQ and let RVYO auto-fetch the data for your proposal." },
+        { q: "Can I sign a proposal?", a: "Yes. You can sign the proposal to confirm the details and move it forward." },
+        { q: "Can I track and manage proposals?", a: "Yes. You can track, manage, and access your proposals from one organised view." },
+        { q: "Can I share a proposal with my client?", a: "Yes. You can share your proposal with your client so they can review it easily." },
+        { q: "Can I download a proposal?", a: "Yes. You can download the proposal and share it easily with your client." },
+        { q: "Do I need technical knowledge to create proposals?", a: "No. RVYO is designed to be simple and intuitive, so you can create and manage proposals without technical complexity." },
+      ],
+    },
+    cta: {
+      title: "Turn your approved BOQ into a client-ready proposal.",
+      text: "Create, sign, share, and track proposals in one connected workflow—without rebuilding the same details again.",
+      primary: "Start Free",
+      secondary: "Book a Demo",
+    },
+  },
+
+  "expense-management": {
+    slug: "expense-management",
+    name: "Expense Management",
+    hero: {
+      tag: "Expense Management",
+      title: "Track every expense, see every project’s true cost.",
+      text: "Add, categorise, and link expenses to projects and BOQs—so you can see where your money is going and what your project is actually earning.",
+      primary: "Start Free",
+      secondary: "See How It Works",
+    },
+    summary: {
+      paragraphs: [
+        "The Expense Management module helps you add, track, and manage every expense related to your business in one organised workspace.",
+        "Instead of losing track of spending across receipts, spreadsheets, and chats, you can record each expense, choose its type, and link it to the right project or BOQ. This makes it easier to see where your money is going, which projects are costing more, and what still needs attention.",
+        "RVYO gives you a clear view of your expenses and revenue, so you can tally your expenses against the project received amount and understand your total net profit. This helps you make better decisions, protect your margins, and keep your business financially clear.",
+      ],
+      image: "/assets/features/insights.jpg",
+      imageAlt: "RVYO analytics overview with revenue, expenses and margin trends",
+    },
+    workflow: {
+      tag: "Core Workflow",
+      title: "From expense entry to net profit visibility in five clear steps.",
+      cta: "See How It Works",
+      steps: [
+        { icon: Wallet, title: "Add Expenses", text: "Start by adding the expenses you need to track, so nothing gets missed." },
+        { icon: Tags, title: "Choose Expense Type & Link Projects / BOQs", text: "Choose the type of expense—vendor, fixed, or project expense—and link it to the projects and BOQs it is connected to." },
+        { icon: ListChecks, title: "Track & Manage Expenses", text: "Track and manage your expenses in one organised view, so you always know where your money is going." },
+        { icon: BarChart3, title: "Get Detailed Expense & Revenue Reports", text: "Get a detailed report of your expenses and revenue so you can see the full financial picture." },
+        { icon: TrendingUp, title: "Tally Expenses & Received Amount for Net Profit", text: "Tally your expenses against the project received amount to understand your total net profit." },
+      ],
+    },
+    experience: {
+      tag: "Product Experience",
+      title: "See how RVYO makes expense management simple.",
+      text: "Add, categorise, and link expenses to projects and BOQs—so you can see where your money is going and what your project is actually earning.",
+      cta: "See How It Works",
+      image: "/assets/home/hero-dashboard.png",
+      imageAlt: "RVYO project dashboard with project value and gross margin",
+    },
+    integrations,
+    faq: {
+      tag: "Expense Management",
+      title: "Everything you need to know",
+      text: "Understand how RVYO helps you track, manage, and report on expenses with clarity and control.",
+      items: [
+        { q: "What is the Expense Management module?", a: "The Expense Management module helps you add, track, and manage every expense related to your business in one organised workspace." },
+        { q: "How do I add an expense?", a: "Go to the Expense Management module, add a new expense, and fill in the details you need to track it." },
+        { q: "What types of expenses can I track?", a: "You can track vendor expenses, fixed expenses, and project expenses." },
+        { q: "Can I link an expense to a project?", a: "Yes. You can link an expense to the relevant project so it stays connected to the right work." },
+        { q: "Can I link an expense to a BOQ?", a: "Yes. You can link an expense to the relevant BOQ so your costing stays connected to the work." },
+        { q: "Can I get a report of my expenses and revenue?", a: "Yes. You can get a detailed report of your expenses and revenue so you can see the full financial picture." },
+        { q: "Can I see my net profit?", a: "Yes. You can tally your expenses against the project received amount to understand your total net profit." },
+        { q: "Do I need technical knowledge to use Expense Management?", a: "No. RVYO is designed to be simple and intuitive, so you can manage expenses without technical complexity." },
+      ],
+    },
+    cta: {
+      title: "Track every expense, see every project’s true cost.",
+      text: "Add, categorise, and link expenses to projects and BOQs—so you can see where your money is going and what your project is actually earning.",
+      primary: "Start Free",
+      secondary: "Book a Demo",
+    },
+  },
+
+  "payments-tracking": {
+    slug: "payments-tracking",
+    name: "Payments Tracking",
+    hero: {
+      tag: "Payments Tracking",
+      title: "Track every payment from request to receipt.",
+      text: "Create payments, link them to projects and invoices, and track what has been received—so you always know where your cash flow stands.",
+      primary: "Start Free",
+      secondary: "See How It Works",
+    },
+    summary: {
+      paragraphs: [
+        "The Payments Tracking module helps you create, manage, and track every payment related to your business in one organised workspace.",
+        "Instead of chasing payments across chats, spreadsheets, and bank statements, you can create a payment, link it to the right project, BOQ, or invoice, and send an invoice or payment request to your client. This makes it easier to see what has been requested, what has been received, and what still needs follow-up.",
+        "RVYO gives you a clear view of your payments, so you can track what has been received, export the data when you need it, and keep your cash flow organised.",
+      ],
+      image: "/assets/home/workflow-invoices.jpg",
+      imageAlt: "RVYO invoices with totals collected, outstanding and overdue",
+    },
+    workflow: {
+      tag: "Core Workflow",
+      title: "From payment creation to clear cash flow visibility in five steps.",
+      cta: "See How It Works",
+      steps: [
+        { icon: CreditCard, title: "Create Payments", text: "Start by creating a new payment record for the amount you need to track." },
+        { icon: Link2, title: "Link Payments to Projects, BOQs & Invoices", text: "Link the payment to the relevant project, BOQ, or invoice so it stays connected to the right work." },
+        { icon: Send, title: "Manage Payment & Send Invoice / Payment Request", text: "Manage your payment and send an invoice or payment request to your client so they know what is due." },
+        { icon: Landmark, title: "Integrate Razorpay to Receive Payments", text: "Integrate Razorpay to start receiving your payments directly to your bank account." },
+        { icon: FileSpreadsheet, title: "Export Payment Report & Tally Received Payments", text: "Export the payment report as an Excel file and tally your payments received so you always know where your cash flow stands." },
+      ],
+    },
+    experience: {
+      tag: "Product Experience",
+      title: "See how RVYO makes payments tracking simple.",
+      text: "Create payments, link them to projects and invoices, and track what has been received in one connected workflow.",
+      cta: "See How It Works",
+      image: "/assets/home/hero-dashboard.png",
+      imageAlt: "RVYO project dashboard with BOQ value and payments",
+    },
+    integrations,
+    faq: {
+      tag: "Payments Tracking",
+      title: "Everything you need to know",
+      text: "Understand how RVYO helps you create, track, and manage payments with clarity and control.",
+      items: [
+        { q: "What is the Payments Tracking module?", a: "The Payments Tracking module helps you create, manage, and track every payment related to your business in one organised workspace." },
+        { q: "How do I create a payment?", a: "Go to the Payments module, create a new payment, and fill in the details you need to track it." },
+        { q: "Can I link a payment to a project?", a: "Yes. You can link a payment to the relevant project so it stays connected to the right work." },
+        { q: "Can I link a payment to a BOQ or invoice?", a: "Yes. You can link a payment to the relevant BOQ or invoice so your billing stays connected to the work." },
+        { q: "Can I send a payment request to my client?", a: "Yes. You can send an invoice or payment request to your client so they know what is due." },
+        { q: "Can I receive payments directly to my bank account?", a: "Yes. You can integrate Razorpay to start receiving your payments directly to your bank account." },
+        { q: "Can I export my payment report?", a: "Yes. You can export the payment report as an Excel file and tally your payments received." },
+        { q: "Do I need technical knowledge to use Payments Tracking?", a: "No. RVYO is designed to be simple and intuitive, so you can manage payments without technical complexity." },
+      ],
+    },
+    cta: {
+      title: "Track every payment from request to receipt.",
+      text: "Create payments, link them to projects and invoices, and track what has been received—so you always know where your cash flow stands.",
+      primary: "Start Free",
+      secondary: "Book a Demo",
+    },
+  },
+
+  "margins-tracking": {
+    slug: "margins-tracking",
+    name: "Margins Tracking",
+    hero: {
+      tag: "Margins Tracking",
+      title: "See the real margin behind every project.",
+      text: "Track margins across BOQs, costing, payments, and expenses—so you always know what you are earning and where your money is going.",
+      primary: "Start Free",
+      secondary: "See How It Works",
+    },
+    summary: {
+      paragraphs: [
+        "The Margins Tracking module helps you understand the real margin behind every project by bringing together the information that matters most.",
+        "Instead of guessing whether a project is profitable, RVYO tracks margins using BOQs, project information, payments, and expenses across the platform. This gives you a clearer view of what you are charging, what you are spending, and what you are actually earning.",
+        "You can also track margins from the Costing Library by comparing the cost of the items you source with the selling price you keep them at. Along with the overall margin percentage of the BOQ, this helps you see where your profit is coming from and where it may be slipping.",
+      ],
+      image: "/assets/features/costing.jpg",
+      imageAlt: "RVYO costing library with base cost, selling rate and margin per item",
+    },
+    workflow: {
+      tag: "Core Workflow",
+      title: "From BOQ to net profit visibility in five clear steps.",
+      cta: "See How It Works",
+      steps: [
+        { icon: Calculator, title: "Track Margins from BOQs & Project Information", text: "Track the margins of your business using BOQs and project information across the platform." },
+        { icon: Library, title: "Track Item-Level Margins from Costing Library", text: "Track margins from the Costing Library by comparing the cost of the items you source with the selling price you keep them at." },
+        { icon: Percent, title: "Track Overall BOQ Margin Percentage", text: "Track the overall margin percentage of the BOQ so you can see how profitable each estimate is." },
+        { icon: Wallet, title: "Track Payments Received & Expenses", text: "Using the Payments and Expenses modules, track the payments received and the expenses incurred in a month." },
+        { icon: TrendingUp, title: "Understand Earnings, Expenditure & Net Profit", text: "Get an overall understanding of your earnings and expenditure so you can see your net profit with clarity." },
+      ],
+    },
+    experience: {
+      tag: "Product Experience",
+      title: "See how RVYO makes margin tracking simple.",
+      text: "Track margins across BOQs, costing, payments, and expenses—so you always know what you are earning and where your money is going.",
+      cta: "See How It Works",
+      image: "/assets/home/hero-dashboard.png",
+      imageAlt: "RVYO project dashboard with total BOQ value and gross margin",
+    },
+    integrations,
+    faq: {
+      tag: "Margins Tracking",
+      title: "Everything you need to know",
+      text: "Understand how RVYO helps you track margins across BOQs, costing, payments, and expenses with clarity and control.",
+      items: [
+        { q: "What is the Margins Tracking module?", a: "The Margins Tracking module helps you understand the real margin behind every project by bringing together BOQs, project information, payments, and expenses." },
+        { q: "How does RVYO calculate margins?", a: "RVYO tracks margins using BOQs, project information, payments, and expenses across the platform." },
+        { q: "Can I track margins from the Costing Library?", a: "Yes. You can track margins from the Costing Library by comparing the cost of the items you source with the selling price you keep them at." },
+        { q: "Can I see the overall margin percentage of a BOQ?", a: "Yes. You can track the overall margin percentage of the BOQ so you can see how profitable each estimate is." },
+        { q: "Can I track payments received and expenses?", a: "Yes. Using the Payments and Expenses modules, you can track the payments received and the expenses incurred in a month." },
+        { q: "Can I see my net profit?", a: "Yes. You can get an overall understanding of your earnings and expenditure so you can see your net profit with clarity." },
+        { q: "Can I see where my profit is coming from?", a: "Yes. By tracking margins at the item level and across BOQs, you can see where your profit is coming from and where it may be slipping." },
+        { q: "Do I need technical knowledge to use Margins Tracking?", a: "No. RVYO is designed to be simple and intuitive, so you can track margins without technical complexity." },
+      ],
+    },
+    cta: {
+      title: "See the real margin behind every project.",
+      text: "Track margins across BOQs, costing, payments, and expenses—so you always know what you are earning and where your money is going.",
+      primary: "Start Free",
+      secondary: "Book a Demo",
+    },
+  },
+
+  reporting: {
+    slug: "reporting",
+    name: "Reporting",
+    hero: {
+      tag: "Reporting",
+      title: "Turn your business data into clear, ready-to-share reports.",
+      text: "Generate reports across projects, BOQs, payments, expenses, leads, and more—then choose your dates and export a PDF-ready report in minutes.",
+      primary: "Start Free",
+      secondary: "See How It Works",
+    },
+    summary: {
+      paragraphs: [
+        "The Reporting module helps you turn the data across your business into clear, ready-to-share reports.",
+        "Instead of pulling information from multiple tools and rebuilding it manually, you can get reports across projects, BOQs, payments, expenses, call logs, proposals, invoices, mood boards, leads, notes, and more. This makes it easier to see what is happening across your business and share the right information with the right people.",
+        "RVYO also gives you business reporting and finance reporting, so you can support your finance team with the information they need. Every module has a dedicated report option at the top—just choose your dates and export a PDF-ready report quickly.",
+      ],
+      image: "/assets/features/insights.jpg",
+      imageAlt: "RVYO analytics overview with project value and margin trends",
+    },
+    workflow: {
+      tag: "Core Workflow",
+      title: "From module data to ready-to-share reports in five clear steps.",
+      cta: "See How It Works",
+      steps: [
+        { icon: FolderOpen, title: "Open the Module You Want to Report On", text: "Go to the module you want to report on, such as projects, BOQs, payments, expenses, or leads." },
+        { icon: MousePointerClick, title: "Click on the Dedicated Report Option", text: "Click on the dedicated report option at the top of the module to begin creating your report." },
+        { icon: CalendarDays, title: "Choose Your Dates", text: "Choose the date range you want to report on so you get the information you need." },
+        { icon: BarChart3, title: "Generate the Report", text: "Generate the report based on the module and date range you selected." },
+        { icon: FileDown, title: "Export a PDF-Ready Report", text: "Export the report as a PDF-ready file so you can share it quickly with your team, clients, or finance people." },
+      ],
+    },
+    experience: {
+      tag: "Product Experience",
+      title: "See how RVYO makes reporting simple.",
+      text: "Generate reports across projects, BOQs, payments, expenses, leads, and more—then choose your dates and export a PDF-ready report in minutes.",
+      cta: "See How It Works",
+      image: "/assets/home/hero-dashboard.png",
+      imageAlt: "RVYO project dashboard with analytics across projects and BOQs",
+    },
+    integrations,
+    faq: {
+      tag: "Reporting",
+      title: "Everything you need to know",
+      text: "Understand how RVYO helps you generate, manage, and share reports across your business with clarity and control.",
+      items: [
+        { q: "What is the Reporting module?", a: "The Reporting module helps you turn the data across your business into clear, ready-to-share reports." },
+        { q: "Which modules generate reports?", a: "Every module in the system generates reports of its own fields, so you can get reports across projects, BOQs, payments, expenses, leads, and more." },
+        { q: "Can I get reports across projects, BOQs, and payments?", a: "Yes. You can get reports across projects, BOQs, payments, expenses, call logs, proposals, invoices, mood boards, leads, notes, and more." },
+        { q: "Can I get business reporting?", a: "Yes. RVYO provides business reporting so you can see what is happening across your business." },
+        { q: "Can I get finance reporting?", a: "Yes. You can get reports from the finance module to help you report to your finance people." },
+        { q: "How do I create a report?", a: "Go to the module you want to report on, click on the dedicated report option at the top, choose your dates, and export the report." },
+        { q: "Can I export a report as a PDF?", a: "Yes. You can export a PDF-ready report quickly after choosing your date range." },
+        { q: "Do I need technical knowledge to use Reporting?", a: "No. RVYO is designed to be simple and intuitive, so you can create and share reports without technical complexity." },
+      ],
+    },
+    cta: {
+      title: "Turn your business data into clear, ready-to-share reports.",
+      text: "Generate reports across projects, BOQs, payments, expenses, leads, and more—then choose your dates and export a PDF-ready report in minutes.",
+      primary: "Start Free",
+      secondary: "Book a Demo",
+    },
+  },
 };
 
 export const featureHref = (slug: FeatureSlug) => `/features/${slug}`;
@@ -725,11 +1052,18 @@ export const FEATURE_LINKS: Record<string, FeatureSlug> = {
   "Lead Management": "lead-management",
   "Project Activities": "project-activities",
   Invoicing: "invoicing",
+  Proposals: "proposals",
+  "Expense Management": "expense-management",
+  "Payments Tracking": "payments-tracking",
+  "Margin Tracking": "margins-tracking",
+  "Margins Tracking": "margins-tracking",
+  Reporting: "reporting",
+  "Reports & Analytics": "reporting",
 };
 
 // ---------- Features page: capability grid and FAQ ----------
-// Cards with a detail page use that page's hero one-liner; the rest reuse the Features page copy (bento and flow).
-// Margin Tracking was written for the grid, and the FAQ was written for the page.
+// Cards with a detail page use that page's hero one-liner; the rest reuse the Features page copy (bento and Insights).
+// The FAQ was written for the page.
 
 export const FEATURE_GROUPS = ["Relationship & Projects", "Design & Estimation", "Sales & Finance", "Insights & Reports"] as const;
 export type FeatureGroup = (typeof FEATURE_GROUPS)[number];
@@ -747,11 +1081,13 @@ export const FEATURE_CARDS: FeatureCard[] = [
   { name: "BOQ Templates", group: "Design & Estimation", icon: LayoutTemplate, slug: "boq-templates", text: "Build standardised BOQ templates for project types, rooms, and categories—so every estimate starts from a reliable foundation." },
   { name: "Costing Library", group: "Design & Estimation", icon: Library, slug: "costing-library", text: "Create, categorise, and reuse costing items across BOQs, proposals, and invoices—so every estimate starts from a reliable foundation." },
   { name: "Client Approvals", group: "Design & Estimation", icon: ClipboardCheck, slug: "client-approvals", text: "Create approval requests, share them with clients, and track feedback in one connected workflow." },
-  { name: "Proposals", group: "Sales & Finance", icon: FileText, text: "Turn your BOQ into a professional, client-ready proposal with clear scope, pricing, and terms." },
+  { name: "Proposals", group: "Sales & Finance", icon: FileText, slug: "proposals", text: "Create, sign, share, and track proposals in one connected workflow—without rebuilding the same details again." },
   { name: "Invoicing", group: "Sales & Finance", icon: ReceiptIndianRupee, slug: "invoicing", text: "Turn approved BOQs into clear invoices, add the details you need, and track every payment record in one connected workflow." },
-  { name: "Expense Tracking", group: "Sales & Finance", icon: Wallet, text: "Record project, vendor, and business expenses to protect your margins." },
+  { name: "Expense Management", group: "Sales & Finance", icon: Wallet, slug: "expense-management", text: "Add, categorise, and link expenses to projects and BOQs—so you can see where your money is going and what your project is actually earning." },
+  { name: "Payments Tracking", group: "Sales & Finance", icon: CreditCard, slug: "payments-tracking", text: "Create payments, link them to projects and invoices, and track what has been received—so you always know where your cash flow stands." },
+  { name: "Reporting", group: "Insights & Reports", icon: FileDown, slug: "reporting", text: "Generate reports across projects, BOQs, payments, expenses, leads, and more—then choose your dates and export a PDF-ready report in minutes." },
   { name: "Analytics", group: "Insights & Reports", icon: BarChart3, text: "Track leads, projects, revenue, expenses, and financial performance to make better decisions with confidence." },
-  { name: "Margin Tracking", group: "Insights & Reports", icon: TrendingUp, text: "See the margin on every item and project, so you can protect profitability before work begins." },
+  { name: "Margin Tracking", group: "Insights & Reports", icon: TrendingUp, slug: "margins-tracking", text: "Track margins across BOQs, costing, payments, and expenses—so you always know what you are earning and where your money is going." },
 ];
 
 export const FEATURES_FAQ = {
