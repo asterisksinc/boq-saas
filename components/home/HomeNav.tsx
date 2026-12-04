@@ -4,7 +4,7 @@ import { Menu, X } from "lucide-react";
 import { useState } from "react";
 
 const links = [
-  { label: "Product", href: "/#product" },
+  { label: "Product", href: "/product" },
   { label: "Features", href: "/features" },
   { label: "Pricing", href: "/#pricing" },
   { label: "Solutions", href: "/#solutions" },
