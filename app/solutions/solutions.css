@@ -1,0 +1,176 @@
+/* Solutions detail pages (/solutions/[slug]). Figma "BOQ DESIGN ARENA" › Solutions Template.
+   Builds on app/home.css and app/module-page.css; only the solution-specific blocks live here. */
+
+/* Problem cards: numbered pain points (no artwork). */
+.sp-page .mp-card {
+  padding: 26px 8px 28px;
+}
+.sp-num {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin: 0 18px 22px;
+  border-radius: 12px;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  background: linear-gradient(145deg, #fb923c, #ea580c);
+  box-shadow: 0 10px 24px rgba(234, 88, 12, 0.22);
+}
+
+/* Workflow cards: feature link pinned to the bottom. */
+.sp-page .mp-step {
+  display: flex;
+  flex-direction: column;
+}
+.sp-page .mp-step ul {
+  flex: 1;
+}
+.sp-step-link {
+  margin-top: 20px;
+  font-size: 14px;
+}
+
+/* Tasks: heading stays put while the ten cards scroll past (Figma "Smarter workflows" block). */
+.sp-tasks {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: 64px;
+  align-items: start;
+}
+.sp-tasks-head {
+  position: sticky;
+  top: 120px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+}
+.sp-page .sp-task-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  list-style: none;
+}
+.sp-task-list li {
+  padding: 26px 26px 28px;
+  border: 1px solid var(--rv-line);
+  border-radius: 14px;
+  background: var(--rv-soft);
+}
+.sp-task-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-bottom: 20px;
+  border-radius: 12px;
+  color: #ffffff;
+  background: linear-gradient(145deg, #fb923c, #ea580c);
+}
+.sp-task-icon svg {
+  width: 20px;
+  height: 20px;
+}
+.sp-task-list p {
+  margin-top: 8px;
+  color: var(--rv-muted);
+  font-size: 15px;
+  line-height: 23px;
+}
+
+/* Easy migration */
+.sp-migrate {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 48px;
+  align-items: center;
+  padding: 56px;
+  border: 1px solid var(--rv-line);
+  border-radius: 20px;
+  background:
+    radial-gradient(60% 80% at 100% 50%, rgba(37, 99, 235, 0.12), rgba(37, 99, 235, 0) 70%),
+    var(--rv-soft);
+}
+.sp-migrate-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+}
+.sp-migrate-copy .rv-btn {
+  margin-top: 8px;
+}
+.sp-migrate-art {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+}
+.sp-migrate-sources {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.sp-migrate-sources span {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border: 1px solid var(--rv-line);
+  border-radius: 12px;
+  background: #ffffff;
+  color: var(--rv-ink);
+  font-size: 14px;
+  font-weight: 500;
+  box-shadow: 0 8px 20px rgba(10, 10, 10, 0.05);
+}
+.sp-migrate-sources svg {
+  width: 18px;
+  height: 18px;
+  color: var(--rv-muted);
+}
+.sp-migrate-arrow {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  color: var(--rv-brand);
+}
+.sp-migrate-target {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 26px 30px;
+  border-radius: 18px;
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 600;
+  background: linear-gradient(145deg, #3b6ff5, #043ebf);
+  box-shadow: 0 16px 36px rgba(4, 62, 191, 0.28);
+}
+.sp-migrate-target img {
+  width: 40px;
+  height: 40px;
+  filter: brightness(0) invert(1);
+}
+
+@media (max-width: 900px) {
+  .sp-tasks,
+  .sp-migrate {
+    grid-template-columns: 1fr;
+  }
+  .sp-tasks-head {
+    position: static;
+  }
+  .sp-migrate {
+    padding: 32px 24px;
+  }
+  .sp-migrate-art {
+    flex-direction: column;
+  }
+  .sp-migrate-arrow {
+    transform: rotate(90deg);
+  }
+}
