@@ -1,0 +1,177 @@
+/* Book a Demo and Contact — Figma "BOQ DESIGN ARENA" › Book a Demo / Contact.
+   Hero over the blue dotted background, then a white card holding the form. */
+
+.lp-page section h1,
+.lp-page section h2,
+.lp-page section h3 {
+  font-family: "Geist", "Urbanist", ui-sans-serif, system-ui, sans-serif;
+}
+
+.lp-hero {
+  position: relative;
+  padding: 96px 0 120px;
+  background: url("/assets/marketing/lead-hero-bg.jpg") center top / cover no-repeat, #ffffff;
+}
+.lp-hero::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 180px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0), #ffffff);
+  pointer-events: none;
+}
+.lp-hero-copy {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  text-align: center;
+}
+.lp-hero h1 {
+  max-width: 760px;
+  color: var(--rv-ink);
+  font-size: clamp(36px, 4.4vw, 52px);
+  font-weight: 500;
+  line-height: 1.06;
+  letter-spacing: -0.047em;
+}
+.lp-hero-copy .rv-lead {
+  max-width: 620px;
+}
+.lp-card {
+  position: relative;
+  z-index: 1;
+  width: min(900px, calc(100% - 32px));
+  margin: 48px auto 0;
+  padding: 40px;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 20px;
+  background: #ffffff;
+  box-shadow: 0 30px 80px rgba(4, 62, 191, 0.18);
+}
+
+/* ---------- Form ---------- */
+.lf-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 20px;
+}
+.lf-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.lf-field--wide {
+  grid-column: 1 / -1;
+}
+.lf-field > span {
+  color: var(--rv-ink);
+  font-size: 14px;
+  font-weight: 500;
+}
+.lf-field em {
+  color: #dc2626;
+  font-style: normal;
+}
+.lf-field input,
+.lf-field select,
+.lf-field textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--rv-line);
+  border-radius: 10px;
+  background: var(--rv-soft);
+  color: var(--rv-ink);
+  font: inherit;
+  font-size: 15px;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+.lf-field textarea {
+  resize: vertical;
+  min-height: 120px;
+}
+.lf-field input:focus,
+.lf-field select:focus,
+.lf-field textarea:focus {
+  border-color: var(--rv-brand);
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+}
+.lf-field.has-error input,
+.lf-field.has-error select,
+.lf-field.has-error textarea {
+  border-color: #dc2626;
+}
+.lf-field small {
+  color: #dc2626;
+  font-size: 13px;
+}
+.lf-hp {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+.lf-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  margin-top: 26px;
+}
+.lf-actions .rv-btn[disabled] {
+  opacity: 0.7;
+  cursor: progress;
+}
+.lp-page .lf-actions p {
+  color: var(--rv-muted);
+  font-size: 13px;
+}
+.lf-actions a {
+  color: var(--rv-brand);
+  text-decoration: underline;
+}
+.lp-page .lf-error {
+  margin-top: 18px;
+  padding: 12px 14px;
+  border: 1px solid #fecaca;
+  border-radius: 10px;
+  background: #fef2f2;
+  color: #b91c1c;
+  font-size: 14px;
+}
+.lf-done {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 40px 0;
+  text-align: center;
+}
+.lf-done svg {
+  width: 48px;
+  height: 48px;
+  color: #16a34a;
+}
+.lf-done h2 {
+  color: var(--rv-ink);
+  font-size: 26px;
+  font-weight: 500;
+}
+.lp-page .lf-done p {
+  color: var(--rv-muted);
+  font-size: 16px;
+}
+
+@media (max-width: 700px) {
+  .lp-card {
+    padding: 24px 18px;
+  }
+  .lf-grid {
+    grid-template-columns: 1fr;
+  }
+}

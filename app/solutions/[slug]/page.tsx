@@ -114,7 +114,7 @@ export default async function SolutionPage({ params }: { params: Promise<{ slug:
         <p>Bring BOQs, costing, approvals, documents, integrations, and commercial visibility into one system built for modern interior project teams.</p>
         <div>
           <a className="button soft" href="/register">Start Creating BOQ</a>
-          <a className="button dark" href="/#demo">Book a Demo</a>
+          <a className="button dark" href="/book-a-demo">Book a Demo</a>
         </div>
       </section>
       <MarketingFooter />
