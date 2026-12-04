@@ -1068,13 +1068,13 @@ export const FEATURE_LINKS: Record<string, FeatureSlug> = {
 export const FEATURE_GROUPS = ["Relationship & Projects", "Design & Estimation", "Sales & Finance", "Insights & Reports"] as const;
 export type FeatureGroup = (typeof FEATURE_GROUPS)[number];
 
-export type FeatureCard = { name: string; group: FeatureGroup; text: string; icon: LucideIcon; slug?: FeatureSlug };
+export type FeatureCard = { name: string; group: FeatureGroup; text: string; icon: LucideIcon; slug?: FeatureSlug; href?: string };
 
 export const FEATURE_CARDS: FeatureCard[] = [
   { name: "Lead Management", group: "Relationship & Projects", icon: UserPlus, slug: "lead-management", text: "Create leads, track their status, and manage every project, BOQ, proposal, and payment linked to them in one connected workspace." },
   { name: "Project Management", group: "Relationship & Projects", icon: FolderKanban, slug: "project-management", text: "Track project details, BOQs, costing, expenses, documents, payments, and activity in one organised view." },
   { name: "Project Activities", group: "Relationship & Projects", icon: CalendarCheck, slug: "project-activities", text: "Create project stages, assign tasks, and request client approvals—so your team stays aligned and your project keeps moving." },
-  { name: "Mood Boards", group: "Relationship & Projects", icon: Images, text: "Create, organise, and share client-ready mood boards in a few clicks." },
+  { name: "Mood Boards", group: "Relationship & Projects", icon: Images, href: "/features/mood-boards", text: "Create, organise, and share client-ready mood boards in a few clicks." },
   { name: "Documents", group: "Relationship & Projects", icon: FolderPlus, slug: "documents", text: "Upload, organise, and share project documents in one connected workspace—so your team and clients always have the latest context." },
   { name: "BOQ Creation", group: "Design & Estimation", icon: Calculator, slug: "boq-creation", text: "Build structured, client-ready BOQs with clear items, quantities, rates, and revisions—without starting from scratch." },
   { name: "Excel Import", group: "Design & Estimation", icon: FileSpreadsheet, slug: "excel-import", text: "Use our ready-to-fill Excel template to bring your existing data into RVYO without manual entry." },

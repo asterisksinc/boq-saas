@@ -18,6 +18,9 @@ const publicPaths = new Set([
     "/security",
     "/features",
     "/product",
+    "/about",
+    "/vendor-marketplace",
+    "/client-portal",
     "/terms-of-service",
 ]);
 
