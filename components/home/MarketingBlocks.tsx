@@ -230,7 +230,26 @@ const footerColumns: FooterGroup[][] = [
   [["Product", ["Product Overview", "BOQ Builder", "Costing Library", "Material Management", "Client Approvals", "Project Management", "Documents", "Reports & Analytics", "Integrations", "Pricing"]]],
   [
     ["Solutions", ["Interior Designers", "Interior Design Studios", "Architecture Firms", "Turnkey Contractors", "Design-Build Firms", "Modular Furniture Companies", "Interior Contractors", "Growing Project Teams"]],
-    ["Features", ["BOQ Creation", "Excel Import", "BOQ Templates", "Costing", "Material Library", "Client Approvals", "Project Documents", "Project Activities", "Margin Tracking", "Reporting", "Notifications", "Revision Management"]],
+    [
+      "Features",
+      [
+        "BOQ Creation",
+        "Excel Import",
+        "BOQ Templates",
+        "Client Approvals",
+        "Documents",
+        "Costing Library",
+        "Project Management",
+        "Lead Management",
+        "Project Activities",
+        "Invoicing",
+        "Proposals",
+        "Expense Management",
+        "Payments Tracking",
+        "Margin Tracking",
+        "Reporting",
+      ],
+    ],
   ],
   [
     ["Integrations", ["Google Ad Forms", "Meta Ad Forms", "Custom Forms", "WhatsApp", "Email", "Razorpay", "All Integrations"]],
@@ -250,7 +269,8 @@ function footerHref(group: string, item: string, home: string) {
     return solution ? `/solutions/${solution.slug}` : `${home}#solutions`;
   }
   if ((group === "Features" || group === "Product") && item in FEATURE_LINKS) return featureHref(FEATURE_LINKS[item]);
-  if (group === "Features" || item === "Product Overview") return "/features";
+  if (group === "Features") return "/features#core-features";
+  if (item === "Product Overview") return "/features";
   if (item === "Pricing") return `${home}#pricing`;
   if (group === "Integrations") return item in integrationLinks ? `/connect/${integrationLinks[item]}` : "/connect";
   if (item === "Integrations") return "/connect";

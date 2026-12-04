@@ -44,5 +44,9 @@ describe("Feature detail pages (Nov website copy)", () => {
     expect(read("middleware.ts")).toContain('pathname.startsWith("/features/")');
     expect(featureHref(FEATURE_LINKS["BOQ Creation"])).toBe("/features/boq-creation");
     expect(read("components/home/MarketingBlocks.tsx")).toContain("FEATURE_LINKS");
+    // Footer "Features" column (Figma): every item with a detail page links to it.
+    for (const item of ["BOQ Creation", "Excel Import", "BOQ Templates", "Client Approvals", "Documents", "Costing Library", "Project Management", "Lead Management", "Project Activities", "Invoicing", "Reporting"]) {
+      expect(FEATURE_LINKS[item]).toBeTruthy();
+    }
   });
 });
