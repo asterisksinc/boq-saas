@@ -98,7 +98,7 @@ export function LegalPage({ slug }: { slug: LegalSlug }) {
         </h2>
         <p>Streamline your sales process with powerful automation insights—helping you close deals faster, boost efficiency, and scale your business with confidence.</p>
         <div>
-          <a className="button legal-cta-primary" href="/#demo">
+          <a className="button legal-cta-primary" href="/contact">
             <span className="legal-cta-dot" aria-hidden="true" />
             Talk to Sales
           </a>

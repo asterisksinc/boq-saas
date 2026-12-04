@@ -62,7 +62,7 @@ export function FaqSection({
           <div className="ix-help">
             <h3>{help.title}</h3>
             <p>{help.text}</p>
-            <a className="rv-btn rv-btn-brand" href={help.href ?? "/#demo"}>
+            <a className="rv-btn rv-btn-brand" href={help.href ?? "/contact"}>
               <span className="rv-btn-dot" aria-hidden="true" />
               {help.cta}
             </a>

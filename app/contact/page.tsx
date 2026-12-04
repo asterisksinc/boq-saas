@@ -1,0 +1,56 @@
+import type { Metadata } from "next";
+import HomeNav from "@/components/home/HomeNav";
+import { FaqSection } from "@/components/home/IntegrationBlocks";
+import LeadForm from "@/components/home/LeadForm";
+import { IntegrationsSection, SiteFooter, Tag } from "@/components/home/MarketingBlocks";
+import { DEMO_HREF } from "@/lib/marketing/lead-form";
+import { PRODUCT_FAQS } from "@/lib/marketing/product-overview";
+import "../home.css";
+import "../connect/connect.css";
+import "../lead-page.css";
+
+// Figma "BOQ DESIGN ARENA" › Contact: hero with the form card, FAQ with the help card, integrations.
+// Hero copy is a draft (the doc has no Contact tab yet); the FAQ reuses the approved Product Overview FAQ.
+
+export const metadata: Metadata = {
+  title: "Contact | RVYO",
+  description: "Questions about RVYO, pricing, or moving your data? Send us a message and our team will get back to you.",
+};
+
+export default function ContactPage() {
+  return (
+    <main className="rv-home lp-page">
+      <HomeNav />
+      <section className="lp-hero">
+        <div className="lp-hero-copy rv-container">
+          <Tag arrow>Contact</Tag>
+          <h1>Talk to the RVYO team.</h1>
+          <p className="rv-lead">Questions about features, pricing, or moving your data? Send us a message and our team will get back to you.</p>
+        </div>
+        <div className="lp-card">
+          <LeadForm kind="contact" />
+        </div>
+      </section>
+
+      <FaqSection
+        tag="FAQs"
+        title="Everything you need to know about RVYO."
+        faqs={PRODUCT_FAQS}
+        help={{
+          title: "Want to see it in action?",
+          text: "Book a demo and our team will walk you through RVYO and show you how it fits your business.",
+          cta: "Book a Demo",
+          href: DEMO_HREF,
+        }}
+      />
+
+      <IntegrationsSection
+        tag="Smart Integrations"
+        title="Connect the tools your business already uses."
+        text="RVYO connects with the platforms you rely on to capture leads, communicate with clients, collect payments, and run your design business."
+      />
+
+      <SiteFooter />
+    </main>
+  );
+}

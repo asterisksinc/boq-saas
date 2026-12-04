@@ -81,7 +81,7 @@ export default function ProductOverviewPage() {
               <span className="rv-btn-dot" aria-hidden="true" />
               Start Free
             </a>
-            <a className="rv-btn rv-btn-dark" href="/register">
+            <a className="rv-btn rv-btn-dark" href="/book-a-demo">
               Book a Demo
             </a>
           </div>
@@ -303,7 +303,7 @@ export default function ProductOverviewPage() {
           title: "Still have a question?",
           text: "Our team will walk you through RVYO and show you how it fits your business.",
           cta: "Talk to Us",
-          href: "/register",
+          href: "/contact",
         }}
       />
 

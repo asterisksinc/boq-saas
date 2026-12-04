@@ -2,6 +2,7 @@ import { ChevronRight } from "lucide-react";
 import { marketingSolutions } from "@/lib/marketing-solutions";
 import { FEATURE_LINKS, featureHref } from "@/lib/marketing/features";
 import { modulePath } from "@/lib/marketing/modules";
+import { CONTACT_HREF, DEMO_HREF } from "@/lib/marketing/lead-form";
 
 // Shared building blocks for the RVYO marketing pages (Home, Features). Styles live in app/home.css under .rv-home.
 
@@ -89,7 +90,7 @@ export function CtaBand({
   title,
   text,
   primary = { label: "Start Free", href: "/register" },
-  secondary = { label: "Book a Demo", href: "/register" },
+  secondary = { label: "Book a Demo", href: DEMO_HREF },
   variant = "blue",
 }: {
   tag?: string;
@@ -280,7 +281,8 @@ function footerHref(group: string, item: string, home: string) {
   if (item === "Pricing") return `${home}#pricing`;
   if (group === "Integrations") return item in integrationLinks ? `/connect/${integrationLinks[item]}` : "/connect";
   if (item === "Integrations") return "/connect";
-  if (item === "Book a Demo" || item === "Contact") return `${home}#demo`;
+  if (item === "Book a Demo") return DEMO_HREF;
+  if (item === "Contact") return CONTACT_HREF;
   return "#";
 }
 

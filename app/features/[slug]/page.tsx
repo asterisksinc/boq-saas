@@ -126,7 +126,7 @@ export default async function FeatureDetailPage({ params }: Params) {
         title={cta.title}
         text={cta.text}
         primary={{ label: cta.primary, href: "/register" }}
-        secondary={{ label: cta.secondary, href: "/register" }}
+        secondary={{ label: cta.secondary, href: cta.secondary === "Book a Demo" ? "/book-a-demo" : "/register" }}
       />
 
       <SiteFooter />

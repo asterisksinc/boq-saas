@@ -232,7 +232,7 @@ export default function ModulePageView({ page }: { page: ModulePage }) {
         tag={faq.tag}
         title={faq.title}
         faqs={faq.items}
-        help={{ title: "Still have a question?", text: faq.help, cta: "Talk to Us", href: "/register" }}
+        help={{ title: "Still have a question?", text: faq.help, cta: "Talk to Us", href: "/contact" }}
       />
 
       <CtaBand tag={cta.tag} title={cta.title} text={cta.text} />

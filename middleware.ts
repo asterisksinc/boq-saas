@@ -21,6 +21,8 @@ const publicPaths = new Set([
     "/about",
     "/vendor-marketplace",
     "/client-portal",
+    "/book-a-demo",
+    "/contact",
     "/terms-of-service",
 ]);
 
