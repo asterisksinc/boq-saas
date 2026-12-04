@@ -18,6 +18,7 @@ describe("Feature detail pages (Nov website copy)", () => {
       "lead-management",
       "project-activities",
       "invoicing",
+      "reporting",
     ]);
   });
 

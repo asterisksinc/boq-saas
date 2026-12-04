@@ -7,11 +7,13 @@ import {
   BarChart3,
   Calculator,
   CalendarCheck,
+  CalendarDays,
   ClipboardCheck,
   Contact,
   Download,
   Eye,
   FileCheck2,
+  FileDown,
   FilePlus2,
   FileSpreadsheet,
   FileText,
@@ -54,7 +56,8 @@ export type FeatureSlug =
   | "project-management"
   | "lead-management"
   | "project-activities"
-  | "invoicing";
+  | "invoicing"
+  | "reporting";
 
 export type FeatureStep = { title: string; text: string; icon: LucideIcon };
 
@@ -706,6 +709,68 @@ export const FEATURE_DETAILS: Record<FeatureSlug, FeatureDetail> = {
       secondary: "Book a Demo",
     },
   },
+  reporting: {
+    slug: "reporting",
+    name: "Reporting",
+    hero: {
+      tag: "Reporting",
+      title: "Turn your business data into clear, ready-to-share reports.",
+      text: "Generate reports across projects, BOQs, payments, expenses, leads, and more—then choose your dates and export a PDF-ready report in minutes.",
+      primary: "Start Free",
+      secondary: "See How It Works",
+    },
+    summary: {
+      paragraphs: [
+        "The Reporting module helps you turn the data across your business into clear, ready-to-share reports.",
+        "Instead of pulling information from multiple tools and rebuilding it manually, you can get reports across projects, BOQs, payments, expenses, call logs, proposals, invoices, mood boards, leads, notes, and more. This makes it easier to see what is happening across your business and share the right information with the right people.",
+        "RVYO also gives you business reporting and finance reporting, so you can support your finance team with the information they need. Every module has a dedicated report option at the top—just choose your dates and export a PDF-ready report quickly.",
+      ],
+      image: "/assets/features/insights.jpg",
+      imageAlt: "RVYO analytics overview with project value and margin trends",
+    },
+    workflow: {
+      tag: "Core Workflow",
+      title: "From module data to ready-to-share reports in five clear steps.",
+      cta: "See How It Works",
+      steps: [
+        { icon: FolderOpen, title: "Open the Module You Want to Report On", text: "Go to the module you want to report on, such as projects, BOQs, payments, expenses, or leads." },
+        { icon: MousePointerClick, title: "Click on the Dedicated Report Option", text: "Click on the dedicated report option at the top of the module to begin creating your report." },
+        { icon: CalendarDays, title: "Choose Your Dates", text: "Choose the date range you want to report on so you get the information you need." },
+        { icon: BarChart3, title: "Generate the Report", text: "Generate the report based on the module and date range you selected." },
+        { icon: FileDown, title: "Export a PDF-Ready Report", text: "Export the report as a PDF-ready file so you can share it quickly with your team, clients, or finance people." },
+      ],
+    },
+    experience: {
+      tag: "Product Experience",
+      title: "See how RVYO makes reporting simple.",
+      text: "Generate reports across projects, BOQs, payments, expenses, leads, and more—then choose your dates and export a PDF-ready report in minutes.",
+      cta: "See How It Works",
+      image: "/assets/home/hero-dashboard.png",
+      imageAlt: "RVYO project dashboard with analytics across projects and BOQs",
+    },
+    integrations,
+    faq: {
+      tag: "Reporting",
+      title: "Everything you need to know",
+      text: "Understand how RVYO helps you generate, manage, and share reports across your business with clarity and control.",
+      items: [
+        { q: "What is the Reporting module?", a: "The Reporting module helps you turn the data across your business into clear, ready-to-share reports." },
+        { q: "Which modules generate reports?", a: "Every module in the system generates reports of its own fields, so you can get reports across projects, BOQs, payments, expenses, leads, and more." },
+        { q: "Can I get reports across projects, BOQs, and payments?", a: "Yes. You can get reports across projects, BOQs, payments, expenses, call logs, proposals, invoices, mood boards, leads, notes, and more." },
+        { q: "Can I get business reporting?", a: "Yes. RVYO provides business reporting so you can see what is happening across your business." },
+        { q: "Can I get finance reporting?", a: "Yes. You can get reports from the finance module to help you report to your finance people." },
+        { q: "How do I create a report?", a: "Go to the module you want to report on, click on the dedicated report option at the top, choose your dates, and export the report." },
+        { q: "Can I export a report as a PDF?", a: "Yes. You can export a PDF-ready report quickly after choosing your date range." },
+        { q: "Do I need technical knowledge to use Reporting?", a: "No. RVYO is designed to be simple and intuitive, so you can create and share reports without technical complexity." },
+      ],
+    },
+    cta: {
+      title: "Turn your business data into clear, ready-to-share reports.",
+      text: "Generate reports across projects, BOQs, payments, expenses, leads, and more—then choose your dates and export a PDF-ready report in minutes.",
+      primary: "Start Free",
+      secondary: "Book a Demo",
+    },
+  },
 };
 
 export const featureHref = (slug: FeatureSlug) => `/features/${slug}`;
@@ -725,6 +790,8 @@ export const FEATURE_LINKS: Record<string, FeatureSlug> = {
   "Lead Management": "lead-management",
   "Project Activities": "project-activities",
   Invoicing: "invoicing",
+  Reporting: "reporting",
+  "Reports & Analytics": "reporting",
 };
 
 // ---------- Features page: capability grid and FAQ ----------
@@ -750,6 +817,7 @@ export const FEATURE_CARDS: FeatureCard[] = [
   { name: "Proposals", group: "Sales & Finance", icon: FileText, text: "Turn your BOQ into a professional, client-ready proposal with clear scope, pricing, and terms." },
   { name: "Invoicing", group: "Sales & Finance", icon: ReceiptIndianRupee, slug: "invoicing", text: "Turn approved BOQs into clear invoices, add the details you need, and track every payment record in one connected workflow." },
   { name: "Expense Tracking", group: "Sales & Finance", icon: Wallet, text: "Record project, vendor, and business expenses to protect your margins." },
+  { name: "Reporting", group: "Insights & Reports", icon: FileDown, slug: "reporting", text: "Generate reports across projects, BOQs, payments, expenses, leads, and more—then choose your dates and export a PDF-ready report in minutes." },
   { name: "Analytics", group: "Insights & Reports", icon: BarChart3, text: "Track leads, projects, revenue, expenses, and financial performance to make better decisions with confidence." },
   { name: "Margin Tracking", group: "Insights & Reports", icon: TrendingUp, text: "See the margin on every item and project, so you can protect profitability before work begins." },
 ];
