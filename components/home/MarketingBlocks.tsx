@@ -270,7 +270,7 @@ function footerHref(group: string, item: string, home: string) {
   }
   if ((group === "Features" || group === "Product") && item in FEATURE_LINKS) return featureHref(FEATURE_LINKS[item]);
   if (group === "Features") return "/features#core-features";
-  if (item === "Product Overview") return "/features";
+  if (item === "Product Overview") return "/product";
   if (item === "Pricing") return `${home}#pricing`;
   if (group === "Integrations") return item in integrationLinks ? `/connect/${integrationLinks[item]}` : "/connect";
   if (item === "Integrations") return "/connect";
