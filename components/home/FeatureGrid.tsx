@@ -31,7 +31,9 @@ export default function FeatureGrid() {
       </div>
 
       <ul className="fx-grid" role="tabpanel" aria-label={`${tab} features`}>
-        {cards.map(({ name, text, icon: Icon, slug }) => (
+        {cards.map(({ name, text, icon: Icon, slug, href }) => {
+          const link = slug ? featureHref(slug) : href;
+          return (
           <li className="fx-grid-card" key={name}>
             <div className="fx-grid-media" aria-hidden="true">
               <span className="fx-grid-icon">
@@ -42,12 +44,13 @@ export default function FeatureGrid() {
             <div className="fx-grid-body">
               <h3>{name}</h3>
               <p>{text}</p>
-              <a className="fx-grid-link" href={slug ? featureHref(slug) : "/register"}>
-                {slug ? "Learn More" : "Get Started"} <ArrowRight aria-hidden="true" />
+              <a className="fx-grid-link" href={link ?? "/register"}>
+                {link ? "Learn More" : "Get Started"} <ArrowRight aria-hidden="true" />
               </a>
             </div>
           </li>
-        ))}
+          );
+        })}
       </ul>
     </>
   );

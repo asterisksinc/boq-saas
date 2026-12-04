@@ -1,6 +1,7 @@
 import { ChevronRight } from "lucide-react";
 import { marketingSolutions } from "@/lib/marketing-solutions";
 import { FEATURE_LINKS, featureHref } from "@/lib/marketing/features";
+import { modulePath } from "@/lib/marketing/modules";
 
 // Shared building blocks for the RVYO marketing pages (Home, Features). Styles live in app/home.css under .rv-home.
 
@@ -227,7 +228,7 @@ const integrationLinks: Record<string, string> = {
 type FooterGroup = [string, string[]];
 
 const footerColumns: FooterGroup[][] = [
-  [["Product", ["Product Overview", "BOQ Builder", "Costing Library", "Material Management", "Client Approvals", "Project Management", "Documents", "Reports & Analytics", "Integrations", "Pricing"]]],
+  [["Product", ["Product Overview", "BOQ Builder", "Relationship & Projects", "Design & Estimations", "Sales & Finance", "Integrations", "Vendor Marketplace", "Pricing", "Mood Board Generator", "Client Portal"]]],
   [
     ["Solutions", ["Interior Designers", "Interior Design Studios", "Architecture Firms", "Turnkey Contractors", "Design-Build Firms", "Modular Furniture Companies", "Interior Contractors", "Growing Project Teams"]],
     [
@@ -256,7 +257,7 @@ const footerColumns: FooterGroup[][] = [
     ["Resources", ["Resource Center", "Blog", "BOQ Templates", "Costing Templates", "Guides", "Case Studies", "Product Updates", "Help Center", "FAQs"]],
   ],
   [
-    ["Company", ["About RVYO", "Customers", "Contact", "Book a Demo", "Support"]],
+    ["Company", ["About RVYO", "Customers", "Contact", "Book a Demo"]],
     ["Legal", Object.keys(legalLinks)],
   ],
 ];
@@ -271,6 +272,11 @@ function footerHref(group: string, item: string, home: string) {
   if ((group === "Features" || group === "Product") && item in FEATURE_LINKS) return featureHref(FEATURE_LINKS[item]);
   if (group === "Features") return "/features#core-features";
   if (item === "Product Overview") return "/product";
+  if (item === "Vendor Marketplace") return modulePath["vendor-marketplace"];
+  if (item === "Client Portal") return modulePath["client-portal"];
+  if (item === "Mood Board Generator") return modulePath["mood-boards"];
+  if (item === "About RVYO") return "/about";
+  if (group === "Product" && ["Relationship & Projects", "Design & Estimations", "Sales & Finance"].includes(item)) return "/features#core-features";
   if (item === "Pricing") return `${home}#pricing`;
   if (group === "Integrations") return item in integrationLinks ? `/connect/${integrationLinks[item]}` : "/connect";
   if (item === "Integrations") return "/connect";
