@@ -2,6 +2,7 @@
 
 import { Menu, X } from "lucide-react";
 import { useState } from "react";
+import ScrollReveal from "@/components/home/ScrollReveal";
 
 const links = [
   { label: "Product", href: "/product" },
@@ -17,6 +18,7 @@ export default function HomeNav() {
 
   return (
     <header className="rv-nav">
+      <ScrollReveal />
       <div className="rv-nav-inner">
         <a className="rv-logo" href="/" aria-label="RVYO home">
           RVYO

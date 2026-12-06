@@ -1679,3 +1679,97 @@
     padding: 0 18px 18px;
   }
 }
+
+/* ---------- Motion: scroll reveal, hero entrance, card hover (all marketing pages) ---------- */
+/* Anchor links (#faq, #flow…) land below the sticky nav. Smooth scrolling itself is set on html in globals.css. */
+html:has(.rv-home) {
+  scroll-padding-top: 88px;
+}
+.rv-reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition:
+    opacity 0.7s ease var(--rv-delay, 0ms),
+    transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) var(--rv-delay, 0ms);
+}
+.rv-reveal.is-in {
+  opacity: 1;
+  transform: none;
+}
+/* Hero copy rises in on load (pure CSS, so there is no flash before JavaScript runs). */
+@keyframes rv-rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.mp-hero-copy > *,
+.po-hero-copy > *,
+.lp-hero-copy > * {
+  animation: rv-rise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.mp-hero-copy > :nth-child(2),
+.po-hero-copy > :nth-child(2),
+.lp-hero-copy > :nth-child(2) {
+  animation-delay: 0.08s;
+}
+.mp-hero-copy > :nth-child(3),
+.po-hero-copy > :nth-child(3),
+.lp-hero-copy > :nth-child(3) {
+  animation-delay: 0.16s;
+}
+.mp-hero-copy > :nth-child(n + 4),
+.po-hero-copy > :nth-child(n + 4),
+.lp-hero-copy > :nth-child(n + 4) {
+  animation-delay: 0.24s;
+}
+.mp-hero-shot,
+.po-hero-shot {
+  animation: rv-rise 1s cubic-bezier(0.2, 0.7, 0.2, 1) 0.3s both;
+}
+/* Cards lift slightly on hover. */
+.rv-home :is(.mp-card, .mp-bento-card, .mp-step, .mp-related a, .mp-audience li, .sp-task-list li, .mp-features a, .po-card) {
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease,
+    border-color 0.25s ease;
+}
+.rv-home :is(.mp-card, .mp-bento-card, .mp-step, .mp-related a, .mp-audience li, .sp-task-list li, .mp-features a, .po-card):hover {
+  border-color: #c9d6f5;
+  box-shadow: 0 16px 36px rgba(4, 62, 191, 0.08);
+  transform: translateY(-3px);
+}
+.rv-home .rv-btn {
+  transition:
+    background-color 0.2s ease,
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+.rv-home .rv-btn:hover {
+  transform: translateY(-1px);
+}
+@media (prefers-reduced-motion: reduce) {
+  html:has(.rv-home) {
+    scroll-behavior: auto;
+  }
+  .rv-reveal,
+  .rv-reveal.is-in {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .mp-hero-copy > *,
+  .po-hero-copy > *,
+  .lp-hero-copy > *,
+  .mp-hero-shot,
+  .po-hero-shot {
+    animation: none;
+  }
+  .rv-home :is(.mp-card, .mp-bento-card, .mp-step, .mp-related a, .mp-audience li, .sp-task-list li, .mp-features a, .po-card, .rv-btn):hover {
+    transform: none;
+  }
+}

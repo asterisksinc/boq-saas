@@ -100,6 +100,35 @@
 .mp-head > .rv-btn {
   flex: none;
 }
+/* Split: title left, text and button in a column on the right (Figma "Empowering Teams" / "Smarter workflows"). */
+.mp-head--split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  align-items: end;
+  gap: 48px;
+}
+.mp-head--split > div {
+  max-width: none;
+}
+.mp-head-aside {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 20px;
+}
+.mp-head-aside .rv-lead {
+  font-size: 16px;
+  line-height: 25px;
+}
+/* Centred (Figma "Simplify management. Amplify growth." / "Built-in capabilities"). */
+.mp-head--center {
+  justify-content: center;
+  text-align: center;
+}
+.mp-head--center > div {
+  align-items: center;
+  max-width: 760px;
+}
 .mp-tile {
   display: grid;
   place-items: center;
@@ -183,7 +212,7 @@
 /* ---------- Bento (1 large + 1, 2 halves, 1 wide) ---------- */
 .mp-bento {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(12, minmax(0, 1fr));
   gap: 12px;
 }
 .mp-bento-card {
@@ -194,33 +223,22 @@
   border-radius: 16px;
   background: var(--rv-soft);
 }
-.mp-bento-card:nth-child(1) {
+/* Figma: three cards over two (the second row splits roughly 45 / 55). */
+.mp-bento-card {
   grid-column: span 4;
 }
-.mp-bento-card:nth-child(2) {
-  grid-column: span 2;
-}
-.mp-bento-card:nth-child(3),
 .mp-bento-card:nth-child(4) {
-  grid-column: span 3;
+  grid-column: span 5;
 }
 .mp-bento-card:nth-child(5) {
-  grid-column: span 6;
-  flex-direction: row;
-  align-items: center;
-}
-.mp-bento-card:nth-child(5) .mp-art {
-  flex: 1;
-  order: 2;
-}
-.mp-bento-card:nth-child(5) .mp-bento-body {
-  flex: 1;
+  grid-column: span 7;
 }
 .mp-bento-card .mp-art {
+  flex: 1;
   min-height: 200px;
 }
-.mp-bento-card:nth-child(1) .mp-art {
-  min-height: 260px;
+.mp-bento-card:nth-child(n + 4) .mp-art {
+  min-height: 240px;
 }
 .mp-bento-body {
   padding: 20px 18px 18px;
@@ -249,10 +267,11 @@
 .mp-steps--slider {
   grid-template-columns: none;
   grid-auto-flow: column;
-  grid-auto-columns: minmax(280px, 1fr);
+  grid-auto-columns: minmax(300px, 340px);
   overflow-x: auto;
-  padding-bottom: 12px;
   scroll-snap-type: x mandatory;
+  scroll-padding-left: 0;
+  scrollbar-width: thin;
 }
 .mp-step {
   padding: 22px 20px 24px;
@@ -357,6 +376,15 @@
 }
 
 /* ---------- Integration cards ---------- */
+/* Grey band behind the integrations block (Figma "More control at every stage of the project"). */
+.mp-band {
+  margin-top: 110px;
+  padding: 100px 0;
+  background: var(--rv-soft);
+}
+.mp-band + .mp-section {
+  padding-top: 110px;
+}
 .mp-int {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -431,8 +459,7 @@
 .mp-audience--6 {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
-.mp-audience li,
-.mp-related li {
+.mp-audience li {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -441,10 +468,36 @@
   border-radius: 14px;
   background: var(--rv-soft);
 }
-.mp-audience p,
-.mp-related p {
+.mp-audience p {
   flex: 1;
   margin-bottom: 18px;
+}
+.mp-related a {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 8px;
+  border: 1px solid var(--rv-line);
+  border-radius: 16px;
+  background: var(--rv-soft);
+}
+.mp-art--sm {
+  min-height: 150px;
+}
+.mp-art--sm .mp-tile {
+  width: 56px;
+  height: 56px;
+}
+.mp-related-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 18px 14px 14px;
+}
+.mp-related-body p {
+  flex: 1;
+  margin-bottom: 16px;
 }
 .mp-audience-icon {
   display: grid;
@@ -517,13 +570,26 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+@media (max-width: 1100px) {
+  .mp-related,
+  .mp-int {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
 @media (max-width: 900px) {
   .mp-head {
     flex-direction: column;
     align-items: flex-start;
   }
+  .mp-head--split {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .mp-head--center {
+    align-items: center;
+  }
+  .mp-page .mp-points,
   .mp-cards,
-  .mp-points,
   .mp-int,
   .mp-related,
   .mp-audience,
@@ -541,12 +607,30 @@
   .mp-features li:nth-child(n) {
     grid-column: auto;
   }
-  .mp-bento-card:nth-child(5) {
-    flex-direction: column;
-    align-items: stretch;
+  .mp-band {
+    margin-top: 80px;
+    padding: 72px 0;
   }
-  .mp-bento-card:nth-child(5) .mp-art {
-    order: 0;
+  .mp-section {
+    padding-top: 80px;
+  }
+  .mp-section--glow {
+    margin-top: 80px;
+    padding: 80px 0;
+  }
+  .mp-page ol.mp-steps--slider {
+    padding-right: 16px;
+  }
+  .mp-art,
+  .mp-bento-card .mp-art,
+  .mp-bento-card:nth-child(n + 4) .mp-art {
+    min-height: 140px;
+  }
+  .mp-art--sm {
+    min-height: 110px;
+  }
+  .mp-steps--slider {
+    grid-auto-columns: 82%;
   }
 }
 
@@ -554,4 +638,12 @@
 .mp-page ol.mp-steps {
   margin: 0;
   padding-left: 0;
+}
+/* The slider runs to the right edge of the window, so the last visible card is never cut inside the container. */
+.mp-page ol.mp-steps--slider {
+  margin-right: calc(50% - 50vw);
+  padding: 4px 32px 16px 0;
+}
+.mp-page {
+  overflow-x: clip;
 }
