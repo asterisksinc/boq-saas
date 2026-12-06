@@ -1,31 +1,13 @@
 import { ArrowRight } from "lucide-react";
 import HomeNav from "@/components/home/HomeNav";
 import { FaqSection } from "@/components/home/IntegrationBlocks";
-import { CtaBand, IntegrationsSection, SiteFooter, Tag, TrustedLogos } from "@/components/home/MarketingBlocks";
-import { integrationBySlug } from "@/lib/marketing/integrations";
+import { CtaBand, SiteFooter, Tag, TrustedLogos } from "@/components/home/MarketingBlocks";
+import { IntegrationCards, RelatedCards, SectionHead } from "@/components/home/SectionBlocks";
 import { solutionHref, type ModulePage, type StepsSection } from "@/lib/marketing/modules";
 
 // Shared template for the module pages (Moodboards, Vendor Marketplace, Client Portal).
 // Figma "BOQ DESIGN ARENA" › Moodboard / Vendor Marketplace / Client Portal. Styles: app/module-page.css
 // (pages also import app/home.css and app/connect/connect.css for the FAQ with the help card).
-
-function SectionHead({ tag, title, text, cta }: { tag: string; title: string; text?: string; cta?: { label: string; href: string; dark?: boolean } }) {
-  return (
-    <div className="mp-head">
-      <div>
-        <Tag>{tag}</Tag>
-        <h2 className="rv-h2">{title}</h2>
-        {text ? <p className="rv-lead">{text}</p> : null}
-      </div>
-      {cta ? (
-        <a className={`rv-btn ${cta.dark ? "rv-btn-dark" : "rv-btn-brand"}`} href={cta.href}>
-          <span className="rv-btn-dot" aria-hidden="true" />
-          {cta.label}
-        </a>
-      ) : null}
-    </div>
-  );
-}
 
 function Steps({ section, glow = false }: { section: StepsSection; glow?: boolean }) {
   const withPoints = section.steps.some((s) => s.points);
@@ -36,7 +18,7 @@ function Steps({ section, glow = false }: { section: StepsSection; glow?: boolea
           tag={section.tag}
           title={section.title}
           text={section.text}
-          cta={section.cta ? { label: section.cta, href: "#overview", dark: true } : undefined}
+          cta={section.cta ? { label: section.cta, href: "#overview" } : undefined}
         />
         <ol className={`mp-steps ${withPoints ? "mp-steps--slider" : ""}`.trim()} style={{ ["--mp-steps" as string]: section.steps.length }}>
           {section.steps.map(({ tag, text, points, icon: Icon }, i) => (
@@ -98,7 +80,7 @@ export default function ModulePageView({ page }: { page: ModulePage }) {
 
       {/* Problem */}
       <section className="mp-section rv-container" id="problem">
-        <SectionHead tag={problem.tag} title={problem.title} text={problem.text} />
+        <SectionHead tag={problem.tag} title={problem.title} text={problem.text} layout="split" />
         <ul className="mp-cards">
           {problem.cards.map(({ icon: Icon, tag, text }) => (
             <li className="mp-card" key={tag}>
@@ -116,7 +98,7 @@ export default function ModulePageView({ page }: { page: ModulePage }) {
 
       {/* Bento: core workflow (Moodboards) or solution overview */}
       <section className="mp-section rv-container" id={bento.id}>
-        <SectionHead tag={bento.tag} title={bento.title} text={bento.text} />
+        <SectionHead tag={bento.tag} title={bento.title} text={bento.text} layout="center" />
         <ul className="mp-bento">
           {bento.cards.map(({ icon: Icon, tag, text }, i) => (
             <li className="mp-bento-card" key={tag}>
@@ -140,7 +122,7 @@ export default function ModulePageView({ page }: { page: ModulePage }) {
       {/* Product experience / showcase */}
       <section className="mp-section mp-section--glow" id="showcase">
         <div className="rv-container">
-          <SectionHead tag={showcase.tag} title={showcase.title} text={showcase.text} cta={{ label: showcase.cta, href: showcase.ctaHref, dark: true }} />
+          <SectionHead tag={showcase.tag} title={showcase.title} text={showcase.text} cta={{ label: showcase.cta, href: showcase.ctaHref }} layout="split" />
           <div className="mp-shot">
             <img src={showcase.image} alt={showcase.imageAlt} loading="lazy" />
           </div>
@@ -160,31 +142,8 @@ export default function ModulePageView({ page }: { page: ModulePage }) {
 
       {page.flow ? <Steps section={page.flow} /> : null}
 
-      {/* Integrations: cards when the copy lists them, otherwise the shared hub artwork */}
-      {integrations?.items ? (
-        <section className="mp-section rv-container" id="integrations">
-          <SectionHead tag={integrations.tag} title={integrations.title} text={integrations.text} cta={{ label: "Explore Integrations", href: "/connect" }} />
-          <ul className="mp-int">
-            {integrations.items.map((item) => (
-              <li key={item.slug}>
-                <a href={`/connect/${item.slug}`}>
-                  <span className="mp-int-icon">
-                    <img src={integrationBySlug(item.slug)?.icon} alt="" />
-                  </span>
-                  <span className="mp-int-copy">
-                    <small>{item.stage}</small>
-                    <strong>{item.name}</strong>
-                    <span>{item.text}</span>
-                  </span>
-                  <ArrowRight className="mp-int-arrow" aria-hidden="true" />
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ) : integrations ? (
-        <IntegrationsSection tag={integrations.tag} title={integrations.title} text={integrations.text} />
-      ) : null}
+      {/* Integrations: 3 × 2 cards (Figma "More control at every stage") */}
+      {integrations ? <IntegrationCards tag={integrations.tag} title={integrations.title} text={integrations.text} items={integrations.items} /> : null}
 
       {/* Who it's for */}
       <section className="mp-section rv-container" id="who-its-for">
@@ -192,7 +151,7 @@ export default function ModulePageView({ page }: { page: ModulePage }) {
           tag={audience.tag}
           title={audience.title}
           text={audience.text}
-          cta={audience.cta ? { label: audience.cta, href: "/#solutions" } : undefined}
+          cta={audience.cta ? { label: audience.cta, href: "/#solutions", brand: true } : undefined}
         />
         <ul className={`mp-audience ${audience.cards.length === 6 ? "mp-audience--6" : ""}`.trim()}>
           {audience.cards.map(({ icon: Icon, tag, text, solution }) => (
@@ -211,22 +170,7 @@ export default function ModulePageView({ page }: { page: ModulePage }) {
       </section>
 
       {/* Related features */}
-      {related ? (
-        <section className="mp-section rv-container" id="related">
-          <SectionHead tag={related.tag} title={related.title} text={related.text} />
-          <ul className="mp-related">
-            {related.cards.map((card) => (
-              <li key={card.tag}>
-                <h3>{card.tag}</h3>
-                <p>{card.text}</p>
-                <a className="mp-link" href={card.href}>
-                  {card.cta} <ArrowRight aria-hidden="true" />
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ) : null}
+      {related ? <RelatedCards tag={related.tag} title={related.title} text={related.text} cards={related.cards} /> : null}
 
       <FaqSection
         tag={faq.tag}
