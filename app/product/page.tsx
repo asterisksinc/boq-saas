@@ -1,14 +1,17 @@
 import type { Metadata } from "next";
 import {
   ArrowRight,
+  ArrowUpRight,
   BarChart3,
   CircleAlert,
   Copy,
   EyeOff,
   FileCheck2,
   FileSpreadsheet,
+  FileText,
   FolderKanban,
   Gauge,
+  Hash,
   ListChecks,
   Receipt,
   Unplug,
@@ -34,6 +37,21 @@ export const metadata: Metadata = {
   description:
     "RVYO is the operating platform for interior design and build businesses. Run leads, BOQs, proposals, projects, invoices, and margins in one connected workspace.",
 };
+
+const CONNECTED_FLOWS = [
+  { icon: UserPlus, label: "Lead", tone: "blue" },
+  { icon: Hash, label: "Project", tone: "purple" },
+  { icon: FileSpreadsheet, label: "BOQ", tone: "ink" },
+  { icon: FileText, label: "Proposal", tone: "red" },
+  { icon: Receipt, label: "Invoice", tone: "red" },
+  { icon: Wallet, label: "Payments", tone: "red" },
+];
+
+const CONNECT_STEPS: [string, string][] = [
+  ["Connect your apps", "Link your lead forms, WhatsApp, email, and payment gateway. RVYO only reads the accounts and channels you choose."],
+  ["Bring in a project", "Start from a template, or import a BOQ from Excel with its items, rates, and owners intact."],
+  ["Add a few rules", "Start with the reminders and approvals your team chases most often. Add more once those are running."],
+];
 
 const problems = [
   { icon: Unplug, tag: "Scattered Tools", text: "Leads, files, approvals, and payments sit in different apps, so nobody sees the full picture of a project." },
@@ -137,46 +155,81 @@ export default function ProductOverviewPage() {
         </div>
       </section>
 
-      {/* Platform map */}
-      <section className="po-section rv-container" id="platform-map">
-        <div className="po-head">
-          <div>
-            <Tag>Platform Map</Tag>
-            <h2 className="rv-h2">Every module you need, connected from the start.</h2>
-            <p className="rv-lead">Fifteen modules in five groups work as one system, so what you create once is used everywhere.</p>
-          </div>
-          <a className="rv-btn rv-btn-brand" href="/features#core-features">
-            <span className="rv-btn-dot" aria-hidden="true" />
-            Explore All Modules
-          </a>
-        </div>
-        <div className="po-map">
-          <div className="po-map-inner">
-            <span className="po-map-hub">
-              <span className="po-art-tile">
-                <img src="/assets/home/rvyo-logo.png" alt="" />
-              </span>
-              <strong>RVYO</strong>
-              <small>One workspace</small>
-            </span>
-            <div className="po-map-groups">
-              {PLATFORM_MAP.map((group) => (
-                <div className="po-map-group" key={group.name}>
-                  <h3>{group.name}</h3>
-                  <ul>
-                    {group.modules.map((m) => (
-                      <li key={m.slug}>
-                        <a href={featureHref(m.slug)}>
-                          {m.name}
-                          <ArrowRight aria-hidden="true" />
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
+      {/* Platform map: connected flows illustration (Figma "More control at every stage", second block) */}
+      <section className="po-section po-connect" id="platform-map">
+        <div className="rv-container">
+          <div className="po-head">
+            <div>
+              <Tag>Platform Map</Tag>
+              <h2 className="po-light-h2">Every module you need, connected from the start.</h2>
+              <p className="po-light-lead">Fifteen modules in five groups work as one system, so what you create once is used everywhere.</p>
+            </div>
+            <div className="po-connects">
+              <small>Connects to</small>
+              <ul>
+                {PRODUCT_INTEGRATIONS.map((item) => (
+                  <li key={item.slug}>
+                    <a href={`/connect/${item.slug}`} title={item.name} aria-label={item.name}>
+                      <img src={integrationBySlug(item.slug)?.icon} alt="" />
+                    </a>
+                  </li>
+                ))}
+              </ul>
             </div>
           </div>
+          <div className="po-map">
+            <div className="po-flowmap">
+              <div className="po-flowmap-list">
+                <small>Connected flows</small>
+                <ul>
+                  {CONNECTED_FLOWS.map(({ icon: Icon, label, tone }) => (
+                    <li key={label}>
+                      <Icon className={`po-tone-${tone}`} aria-hidden="true" />
+                      {label}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <svg className="po-flowmap-lines" viewBox="0 0 100 300" preserveAspectRatio="none" aria-hidden="true">
+                {[79, 129, 179, 229].map((y) => (
+                  <path key={y} d={`M0 ${y} C 55 ${y}, 45 125, 100 125`} />
+                ))}
+              </svg>
+              <span className="po-flowmap-hub">
+                <span className="po-flowmap-tile">
+                  <img src="/assets/home/nav-mark.svg" alt="" />
+                </span>
+                <strong>RVYO</strong>
+                <small>Your workspace</small>
+              </span>
+              <span className="po-flowmap-line" aria-hidden="true" />
+              <div className="po-flowmap-card">
+                <small>Project PRJ-19203</small>
+                <strong>Rvyo Residency</strong>
+                <svg viewBox="0 0 170 110" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="po-chart-fill" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="#2563eb" stopOpacity="0.22" />
+                      <stop offset="100%" stopColor="#2563eb" stopOpacity="0" />
+                    </linearGradient>
+                  </defs>
+                  <path className="po-chart-area" d="M2 100 L12 66 L36 50 L60 48 L84 18 L108 26 L132 42 L156 16 L168 2 L168 110 L2 110 Z" fill="url(#po-chart-fill)" />
+                  <polyline className="po-chart-line" points="2,100 12,66 36,50 60,48 84,18 108,26 132,42 156,16 168,2" />
+                </svg>
+                <a href="/book-a-demo">
+                  Open the demo <ArrowUpRight aria-hidden="true" />
+                </a>
+              </div>
+            </div>
+          </div>
+          <ul className="po-connect-steps">
+            {CONNECT_STEPS.map(([title, text]) => (
+              <li key={title}>
+                <h3>{title}</h3>
+                <p>{text}</p>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
