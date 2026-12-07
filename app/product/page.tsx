@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import {
   ArrowRight,
   ArrowUpRight,
-  BarChart3,
   CircleAlert,
   Copy,
   EyeOff,
@@ -59,19 +58,20 @@ const problems = [
   { icon: EyeOff, tag: "Hidden Margins", text: "Costs, payments, and expenses live apart, so you only learn what a project earned after it's over." },
 ];
 
-const flowSteps = [
-  { icon: UserPlus, name: "Lead" },
-  { icon: FileSpreadsheet, name: "BOQ" },
-  { icon: FileCheck2, name: "Proposal & Approval" },
-  { icon: FolderKanban, name: "Project" },
-  { icon: Receipt, name: "Invoice & Payment" },
-  { icon: BarChart3, name: "Margin & Report" },
-];
-
-const flowCards = [
-  { tag: "Build Once, Reuse Everywhere", text: "Your approved BOQ feeds the proposal and invoice, so nothing is retyped between stages." },
-  { tag: "Every Decision on Record", text: "Client approvals, tasks, and activity stay linked to the project, so you can always trace what happened." },
-  { tag: "Know Your Real Profit", text: "Payments, expenses, and margins roll into reports, so profitability is visible while projects are still running." },
+const CORE_FEATURES = [
+  { title: "Build Structured BOQs", text: "Create room-wise BOQs with categories, rates, and margins, ready to turn into a proposal.", image: "/assets/features/costing.jpg" },
+  { title: "Integrate effortlessly", text: "Easily connect your favorite tools and platforms with seamless integrations.", image: null },
+  { title: "Track performance in real time", text: "Track your progress and gain actionable insights in real time.", image: "/assets/features/insights.jpg" },
+  {
+    title: "Smart & easy project handling",
+    text: "Easily manage, track, and deliver every project from one intuitive dashboard that keeps your business running smoothly.",
+    image: "/assets/features/admin.jpg",
+  },
+  {
+    title: "Export data instantly. Report with ease.",
+    text: "Export your data effortlessly and generate detailed reports in just a few clicks, giving you the clarity to make smarter business decisions.",
+    image: "/assets/home/workflow-invoices.jpg",
+  },
 ];
 
 const deepDiveIcons = [FolderKanban, FileSpreadsheet, FileCheck2, Wallet, Gauge];
@@ -233,34 +233,44 @@ export default function ProductOverviewPage() {
         </div>
       </section>
 
-      {/* End-to-end flow */}
-      <section className="po-section po-section--glow" id="flow">
-        <div className="rv-container">
-          <div className="rv-section-head">
-            <Tag>End-to-End Flow</Tag>
-            <h2 className="rv-h2">From first enquiry to final profit, in one continuous flow.</h2>
-            <p className="rv-lead">Follow a project through RVYO: Lead, BOQ, Proposal and Approval, Project, Invoice and Payment, Margin and Report.</p>
-          </div>
-          <ol className="po-flow">
-            {flowSteps.map(({ icon: Icon, name }, i) => (
-              <li key={name}>
-                <span className="po-flow-icon">
-                  <Icon aria-hidden="true" />
-                </span>
-                <small>Step {String(i + 1).padStart(2, "0")}</small>
-                <strong>{name}</strong>
-              </li>
-            ))}
-          </ol>
-          <ul className="po-strip">
-            {flowCards.map((card) => (
-              <li key={card.tag}>
-                <h3>{card.tag}</h3>
-                <p>{card.text}</p>
-              </li>
-            ))}
-          </ul>
+      {/* Core features bento (Figma "Simplify management. Amplify growth.") */}
+      <section className="po-section rv-container" id="core-features">
+        <div className="rv-section-head">
+          <Tag>Core Features</Tag>
+          <h2 className="rv-h2">Simplify management. Amplify growth.</h2>
+          <p className="rv-lead">See everything that matters at a glance. Track your sales, revenue, profits, and customer behavior in real time — always up to date.</p>
         </div>
+        <ul className="po-core">
+          {CORE_FEATURES.map(({ title, text, image }) => (
+            <li key={title}>
+              <div className="po-core-copy">
+                <h3>{title}</h3>
+                <p>{text}</p>
+              </div>
+              <div className={`po-core-art ${image ? "" : "po-core-art--int"}`.trim()} aria-hidden="true">
+                {image ? (
+                  <img src={image} alt="" loading="lazy" />
+                ) : (
+                  <ul>
+                    {PRODUCT_INTEGRATIONS.slice(0, 3).map((item) => (
+                      <li key={item.slug}>
+                        <img src={integrationBySlug(item.slug)?.icon} alt="" />
+                      </li>
+                    ))}
+                    <li className="po-core-hub">
+                      <img src="/assets/home/nav-mark.svg" alt="" />
+                    </li>
+                    {PRODUCT_INTEGRATIONS.slice(3).map((item) => (
+                      <li key={item.slug}>
+                        <img src={integrationBySlug(item.slug)?.icon} alt="" />
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </li>
+          ))}
+        </ul>
       </section>
 
       {/* Module deep dives */}
