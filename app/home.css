@@ -185,12 +185,52 @@
 /* ---------- Navigation ---------- */
 
 .rv-nav {
+  --rv-strip-h: 36px;
   position: sticky;
-  top: 0;
+  /* Pin only the bar: the announcement strip above it scrolls out of view. */
+  top: calc(-1 * var(--rv-strip-h));
   z-index: 50;
   border-bottom: 1px solid var(--rv-grid-line);
   background: rgba(252, 252, 252, 0.92);
   backdrop-filter: blur(10px);
+}
+
+.rv-nav-strip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--rv-strip-h);
+  padding: 0 16px;
+  background: #171717;
+  color: #ffffff;
+  font-size: 13px;
+  line-height: 16px;
+  letter-spacing: -0.02em;
+  text-align: center;
+}
+
+.rv-nav-strip p {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.rv-nav-strip a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #ffffff;
+  font-weight: 500;
+}
+
+.rv-nav-strip a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.rv-nav-strip svg {
+  width: 14px;
+  height: 14px;
 }
 
 .rv-nav-inner {
@@ -261,6 +301,19 @@
 
 .rv-nav-cta:hover {
   background: var(--rv-brand-hover);
+}
+
+.rv-nav-cta--dark {
+  margin-left: -12px;
+  background: var(--rv-ink);
+}
+
+.rv-nav-cta--dark:hover {
+  background: #333333;
+}
+
+.rv-nav-mobile-demo {
+  display: none;
 }
 
 .rv-nav-toggle {
@@ -1348,6 +1401,10 @@
     display: flex;
   }
 
+  .rv-nav-mobile .rv-nav-mobile-demo {
+    display: none;
+  }
+
   .rv-nav-mobile a {
     padding: 12px 0;
     border-bottom: 1px solid #f0f0f0;
@@ -1771,5 +1828,20 @@ html:has(.rv-home) {
   }
   .rv-home :is(.mp-card, .mp-bento-card, .mp-step, .mp-related a, .mp-audience li, .sp-task-list li, .mp-features a, .po-card, .rv-btn):hover {
     transform: none;
+  }
+}
+
+/* Header on phones: Book a Demo moves into the menu so the bar keeps logo, Get Started and the toggle. */
+@media (max-width: 600px) {
+  .rv-nav-cta--dark {
+    display: none;
+  }
+
+  .rv-nav-mobile .rv-nav-mobile-demo {
+    display: block;
+  }
+
+  .rv-nav-strip {
+    font-size: 12px;
   }
 }
