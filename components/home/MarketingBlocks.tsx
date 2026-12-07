@@ -208,16 +208,22 @@ function Quote({ data, size }: { data: (typeof testimonials)[keyof typeof testim
 }
 
 /** Customer quotes in three columns with the hillside photo in the middle. */
-export function Testimonials({ tag }: { tag: string }) {
+export function Testimonials({
+  tag,
+  title = "Built for the way interior design businesses work",
+  text = "See how design studios and business owners use RVYO to bring clarity to their projects, clients, and operations.",
+}: {
+  tag: string;
+  title?: string;
+  text?: string;
+}) {
   return (
     <section className="rv-testimonials" id="insights">
       <div className="rv-container">
         <div className="rv-section-head">
           <Tag>{tag}</Tag>
-          <h2 className="rv-h2">Built for the way interior design businesses work</h2>
-          <p className="rv-lead">
-            See how design studios and business owners use RVYO to bring clarity to their projects, clients, and operations.
-          </p>
+          <h2 className="rv-h2">{title}</h2>
+          <p className="rv-lead">{text}</p>
         </div>
         <div className="rv-testimonial-grid">
           <div className="rv-testimonial-col">

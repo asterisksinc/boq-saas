@@ -19,7 +19,7 @@ import {
 } from "lucide-react";
 import HomeNav from "@/components/home/HomeNav";
 import { FaqSection } from "@/components/home/IntegrationBlocks";
-import { CtaBand, SiteFooter, Tag, TrustedLogos } from "@/components/home/MarketingBlocks";
+import { CtaBand, SiteFooter, Tag, Testimonials, TrustedLogos } from "@/components/home/MarketingBlocks";
 import { featureHref } from "@/lib/marketing/features";
 import { CONTACT_HREF } from "@/lib/marketing/lead-form";
 import { integrationBySlug } from "@/lib/marketing/integrations";
@@ -351,6 +351,12 @@ export default function ProductOverviewPage() {
           ))}
         </ul>
       </section>
+
+      <Testimonials
+        tag="Testimonials"
+        title="Voices of our customers"
+        text="Interior design teams use RVYO to simplify workflows, keep projects organised, and see clear, measurable results."
+      />
 
       <FaqSection
         tag="FAQs"
