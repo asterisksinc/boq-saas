@@ -1378,9 +1378,78 @@
   line-height: 22px;
 }
 
-.rv-footer-bottom > img {
-  width: 43px;
-  height: 43px;
+.rv-footer-bottom {
+  align-items: flex-end;
+}
+
+.rv-store-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.rv-home a.rv-store-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 14px 0 10px;
+  border: 1px solid #a6a6a6;
+  border-radius: 7px;
+  background: #000000;
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.rv-home a.rv-store-badge:hover {
+  opacity: 0.85;
+}
+
+.rv-store-badge svg {
+  width: 22px;
+  height: 22px;
+  flex: none;
+}
+
+.rv-store-badge span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.rv-footer-bottom .rv-store-badge small {
+  font-size: 9px;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0.02em;
+}
+
+.rv-footer-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.rv-footer-brand .rv-logo {
+  font-size: 30px;
+  line-height: 34px;
+}
+
+.rv-footer-brand .rv-logo img {
+  width: 26px;
+  height: 16px;
+}
+
+.rv-footer-credit {
+  color: var(--rv-muted);
+  font-size: 11px;
+  line-height: 14px;
+  letter-spacing: 0.01em;
 }
 
 /* ---------- Responsive ---------- */
@@ -1967,5 +2036,17 @@ html:has(.rv-home) {
 
   .rv-cta-split-shot--bottom {
     width: 62%;
+  }
+}
+
+@media (max-width: 600px) {
+  .rv-footer-bottom {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 28px;
+  }
+
+  .rv-footer-brand {
+    align-items: flex-start;
   }
 }
