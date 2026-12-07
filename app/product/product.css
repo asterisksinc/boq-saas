@@ -13,10 +13,15 @@
   position: relative;
   overflow: hidden;
   padding: 120px 0 0;
-  background:
-    radial-gradient(60% 50% at 50% 0%, rgba(37, 99, 235, 0.14), rgba(37, 99, 235, 0) 70%),
-    radial-gradient(30% 60% at 100% 20%, rgba(37, 99, 235, 0.12), rgba(37, 99, 235, 0) 70%),
-    #ffffff;
+  /* Figma Product Overview: rising blue bars behind the hero, white in the middle. */
+  background: #ffffff url("/assets/product/hero-bars.png") center top / cover no-repeat;
+}
+@media (max-width: 900px) {
+  .po-hero {
+    padding-top: 80px;
+    background-position: center bottom;
+    background-size: 240% auto;
+  }
 }
 .po-hero-copy {
   display: flex;
@@ -26,15 +31,17 @@
   text-align: center;
 }
 .po-hero h1 {
-  max-width: 820px;
+  max-width: 680px;
   color: var(--rv-ink);
-  font-size: clamp(36px, 4.4vw, 52px);
+  font-size: clamp(34px, 3.4vw, 44px);
   font-weight: 500;
-  line-height: 1.06;
+  line-height: 1.04;
   letter-spacing: -0.047em;
 }
 .po-hero-copy .rv-lead {
-  max-width: 640px;
+  max-width: 560px;
+  font-size: 15px;
+  line-height: 22px;
 }
 .po-actions {
   display: flex;
@@ -45,18 +52,20 @@
 }
 .po-hero-shot {
   position: relative;
+  max-width: 1000px;
   margin-top: 64px;
 }
 .po-hero-shot img {
   display: block;
   width: 100%;
   height: auto;
+  border-radius: 8px 8px 0 0;
 }
 .po-hero-shot::after {
   content: "";
   position: absolute;
   inset: auto -1px 0;
-  height: 25%;
+  height: 40%;
   background: linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, #ffffff 92%);
   pointer-events: none;
 }

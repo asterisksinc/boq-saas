@@ -19,6 +19,7 @@ import HomeNav from "@/components/home/HomeNav";
 import { FaqSection } from "@/components/home/IntegrationBlocks";
 import { CtaBand, SiteFooter, Tag, TrustedLogos } from "@/components/home/MarketingBlocks";
 import { featureHref } from "@/lib/marketing/features";
+import { CONTACT_HREF } from "@/lib/marketing/lead-form";
 import { integrationBySlug } from "@/lib/marketing/integrations";
 import { DEEP_DIVES, PLATFORM_MAP, PRODUCT_FAQS, PRODUCT_INTEGRATIONS } from "@/lib/marketing/product-overview";
 import "../home.css";
@@ -71,23 +72,24 @@ export default function ProductOverviewPage() {
       {/* Hero */}
       <section className="po-hero">
         <div className="po-hero-copy rv-container">
-          <Tag arrow>Product Overview</Tag>
-          <h1>RVYO is the operating platform for interior design and build businesses.</h1>
+          <Tag arrow>RVYO is now live</Tag>
+          <h1>The Commercial Operating System for Interior Design teams.</h1>
           <p className="rv-lead">
-            Run leads, BOQs, proposals, projects, invoices, and margins in one connected workspace, from the first enquiry to the final payment.
+            Streamline your sales process with powerful automation insights—helping you close deals faster, boost efficiency, and scale your business with
+            confidence.
           </p>
           <div className="po-actions">
-            <a className="rv-btn rv-btn-brand" href="/register">
+            <a className="rv-btn rv-btn-brand" href={CONTACT_HREF}>
               <span className="rv-btn-dot" aria-hidden="true" />
-              Start Free
+              Talk to Sales
             </a>
-            <a className="rv-btn rv-btn-dark" href="/book-a-demo">
-              Book a Demo
+            <a className="rv-btn rv-btn-dark" href="/register">
+              Start Free Trial
             </a>
           </div>
         </div>
         <div className="po-hero-shot rv-container">
-          <img src="/assets/features/hero-dashboard.png" alt="RVYO dashboard with revenue trend and project overview" width={1222} height={571} />
+          <img src="/assets/home/hero-dashboard.png" alt="RVYO overview dashboard with analytics, projects and BOQs" width={1222} height={655} />
         </div>
       </section>
 
