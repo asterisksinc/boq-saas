@@ -11,7 +11,7 @@ describe("Product Overview page", () => {
 
   it("uses the copy from the website doc", () => {
     for (const text of [
-      "RVYO is the operating platform for interior design and build businesses.",
+      "The Commercial Operating System for Interior Design teams.",
       "Your business runs on ten tools. Your profit leaks between them.",
       "Every module you need, connected from the start.",
       "From first enquiry to final profit, in one continuous flow.",

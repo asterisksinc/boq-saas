@@ -1,14 +1,16 @@
 import type { Metadata } from "next";
 import {
   ArrowRight,
-  BarChart3,
+  ArrowUpRight,
   CircleAlert,
   Copy,
   EyeOff,
   FileCheck2,
   FileSpreadsheet,
+  FileText,
   FolderKanban,
   Gauge,
+  Hash,
   ListChecks,
   Receipt,
   Unplug,
@@ -17,8 +19,9 @@ import {
 } from "lucide-react";
 import HomeNav from "@/components/home/HomeNav";
 import { FaqSection } from "@/components/home/IntegrationBlocks";
-import { CtaBand, SiteFooter, Tag, TrustedLogos } from "@/components/home/MarketingBlocks";
+import { CtaBand, SiteFooter, Tag, Testimonials, TrustedLogos } from "@/components/home/MarketingBlocks";
 import { featureHref } from "@/lib/marketing/features";
+import { CONTACT_HREF } from "@/lib/marketing/lead-form";
 import { integrationBySlug } from "@/lib/marketing/integrations";
 import { DEEP_DIVES, PLATFORM_MAP, PRODUCT_FAQS, PRODUCT_INTEGRATIONS } from "@/lib/marketing/product-overview";
 import "../home.css";
@@ -34,25 +37,39 @@ export const metadata: Metadata = {
     "RVYO is the operating platform for interior design and build businesses. Run leads, BOQs, proposals, projects, invoices, and margins in one connected workspace.",
 };
 
+const CONNECTED_FLOWS = [
+  { icon: UserPlus, label: "Lead", tone: "blue" },
+  { icon: Hash, label: "Project", tone: "purple" },
+  { icon: FileSpreadsheet, label: "BOQ", tone: "ink" },
+  { icon: FileText, label: "Proposal", tone: "red" },
+  { icon: Receipt, label: "Invoice", tone: "red" },
+  { icon: Wallet, label: "Payments", tone: "red" },
+];
+
+const CONNECT_STEPS: [string, string][] = [
+  ["Connect your apps", "Link your lead forms, WhatsApp, email, and payment gateway. RVYO only reads the accounts and channels you choose."],
+  ["Bring in a project", "Start from a template, or import a BOQ from Excel with its items, rates, and owners intact."],
+  ["Add a few rules", "Start with the reminders and approvals your team chases most often. Add more once those are running."],
+];
+
 const problems = [
   { icon: Unplug, tag: "Scattered Tools", text: "Leads, files, approvals, and payments sit in different apps, so nobody sees the full picture of a project." },
   { icon: Copy, tag: "Retyped Data", text: "The same estimate is rebuilt for the proposal and again for the invoice, and every copy invites mistakes." },
   { icon: EyeOff, tag: "Hidden Margins", text: "Costs, payments, and expenses live apart, so you only learn what a project earned after it's over." },
 ];
 
-const flowSteps = [
-  { icon: UserPlus, name: "Lead" },
-  { icon: FileSpreadsheet, name: "BOQ" },
-  { icon: FileCheck2, name: "Proposal & Approval" },
-  { icon: FolderKanban, name: "Project" },
-  { icon: Receipt, name: "Invoice & Payment" },
-  { icon: BarChart3, name: "Margin & Report" },
-];
-
-const flowCards = [
-  { tag: "Build Once, Reuse Everywhere", text: "Your approved BOQ feeds the proposal and invoice, so nothing is retyped between stages." },
-  { tag: "Every Decision on Record", text: "Client approvals, tasks, and activity stay linked to the project, so you can always trace what happened." },
-  { tag: "Know Your Real Profit", text: "Payments, expenses, and margins roll into reports, so profitability is visible while projects are still running." },
+const CORE_FEATURES = [
+  { title: "Build Structured BOQs", text: "Create room-wise BOQs with categories, rates, and margins, ready to turn into a proposal." },
+  { title: "Integrate effortlessly", text: "Easily connect your favorite tools and platforms with seamless integrations." },
+  { title: "Track performance in real time", text: "Track your progress and gain actionable insights in real time." },
+  {
+    title: "Smart & easy project handling",
+    text: "Easily manage, track, and deliver every project from one intuitive dashboard that keeps your business running smoothly.",
+  },
+  {
+    title: "Export data instantly. Report with ease.",
+    text: "Export your data effortlessly and generate detailed reports in just a few clicks, giving you the clarity to make smarter business decisions.",
+  },
 ];
 
 const deepDiveIcons = [FolderKanban, FileSpreadsheet, FileCheck2, Wallet, Gauge];
@@ -71,23 +88,24 @@ export default function ProductOverviewPage() {
       {/* Hero */}
       <section className="po-hero">
         <div className="po-hero-copy rv-container">
-          <Tag arrow>Product Overview</Tag>
-          <h1>RVYO is the operating platform for interior design and build businesses.</h1>
+          <Tag arrow>RVYO is now live</Tag>
+          <h1>The Commercial Operating System for Interior Design teams.</h1>
           <p className="rv-lead">
-            Run leads, BOQs, proposals, projects, invoices, and margins in one connected workspace, from the first enquiry to the final payment.
+            Streamline your sales process with powerful automation insights—helping you close deals faster, boost efficiency, and scale your business with
+            confidence.
           </p>
           <div className="po-actions">
-            <a className="rv-btn rv-btn-brand" href="/register">
+            <a className="rv-btn rv-btn-brand" href={CONTACT_HREF}>
               <span className="rv-btn-dot" aria-hidden="true" />
-              Start Free
+              Talk to Sales
             </a>
-            <a className="rv-btn rv-btn-dark" href="/book-a-demo">
-              Book a Demo
+            <a className="rv-btn rv-btn-dark" href="/register">
+              Start Free Trial
             </a>
           </div>
         </div>
         <div className="po-hero-shot rv-container">
-          <img src="/assets/features/hero-dashboard.png" alt="RVYO dashboard with revenue trend and project overview" width={1222} height={571} />
+          <img src="/assets/home/hero-dashboard.png" alt="RVYO overview dashboard with analytics, projects and BOQs" width={1222} height={655} />
         </div>
       </section>
 
@@ -115,82 +133,121 @@ export default function ProductOverviewPage() {
             </li>
           ))}
         </ul>
-        <p className="po-bridge">
-          <strong>One platform instead.</strong> RVYO connects the whole journey, so every number, file, and decision flows forward without being rebuilt.
-        </p>
       </section>
 
-      {/* Platform map */}
-      <section className="po-section rv-container" id="platform-map">
+      {/* Smart integrations: heading and one large product image (Figma "More control at every stage") */}
+      <section className="po-section rv-container" id="control">
         <div className="po-head">
           <div>
-            <Tag>Platform Map</Tag>
-            <h2 className="rv-h2">Every module you need, connected from the start.</h2>
-            <p className="rv-lead">Fifteen modules in five groups work as one system, so what you create once is used everywhere.</p>
+            <Tag>Smart Integrations</Tag>
+            <h2 className="rv-h2">More control at every stage of the project.</h2>
+            <p className="rv-lead">Run finance operations, gather insights, and track performance on one customisable interface.</p>
           </div>
-          <a className="rv-btn rv-btn-brand" href="/features#core-features">
+          <a className="rv-btn rv-btn-brand" href="/connect">
             <span className="rv-btn-dot" aria-hidden="true" />
-            Explore All Modules
+            Explore Our Integrations
           </a>
         </div>
-        <div className="po-map">
-          <div className="po-map-inner">
-            <span className="po-map-hub">
-              <span className="po-art-tile">
-                <img src="/assets/home/rvyo-logo.png" alt="" />
-              </span>
-              <strong>RVYO</strong>
-              <small>One workspace</small>
-            </span>
-            <div className="po-map-groups">
-              {PLATFORM_MAP.map((group) => (
-                <div className="po-map-group" key={group.name}>
-                  <h3>{group.name}</h3>
-                  <ul>
-                    {group.modules.map((m) => (
-                      <li key={m.slug}>
-                        <a href={featureHref(m.slug)}>
-                          {m.name}
-                          <ArrowRight aria-hidden="true" />
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-            </div>
-          </div>
+        <div className="po-shot po-shot--tall">
+          <img src="/assets/features/costing.jpg" alt="RVYO costing library with rates, margins and suppliers" loading="lazy" />
         </div>
       </section>
 
-      {/* End-to-end flow */}
-      <section className="po-section po-section--glow" id="flow">
+      {/* Platform map: connected flows illustration (Figma "More control at every stage", second block) */}
+      <section className="po-section po-connect" id="platform-map">
         <div className="rv-container">
-          <div className="rv-section-head">
-            <Tag>End-to-End Flow</Tag>
-            <h2 className="rv-h2">From first enquiry to final profit, in one continuous flow.</h2>
-            <p className="rv-lead">Follow a project through RVYO: Lead, BOQ, Proposal and Approval, Project, Invoice and Payment, Margin and Report.</p>
+          <div className="po-head">
+            <div>
+              <Tag>Platform Map</Tag>
+              <h2 className="po-light-h2">Every module you need, connected from the start.</h2>
+              <p className="po-light-lead">Fifteen modules in five groups work as one system, so what you create once is used everywhere.</p>
+            </div>
+            <div className="po-connects">
+              <small>Connects to</small>
+              <ul>
+                {PRODUCT_INTEGRATIONS.map((item) => (
+                  <li key={item.slug}>
+                    <a href={`/connect/${item.slug}`} title={item.name} aria-label={item.name}>
+                      <img src={integrationBySlug(item.slug)?.icon} alt="" />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
-          <ol className="po-flow">
-            {flowSteps.map(({ icon: Icon, name }, i) => (
-              <li key={name}>
-                <span className="po-flow-icon">
-                  <Icon aria-hidden="true" />
+          <div className="po-map">
+            <div className="po-flowmap">
+              <div className="po-flowmap-list">
+                <small>Connected flows</small>
+                <ul>
+                  {CONNECTED_FLOWS.map(({ icon: Icon, label, tone }) => (
+                    <li key={label}>
+                      <Icon className={`po-tone-${tone}`} aria-hidden="true" />
+                      {label}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <svg className="po-flowmap-lines" viewBox="0 0 100 300" preserveAspectRatio="none" aria-hidden="true">
+                {[79, 129, 179, 229].map((y) => (
+                  <path key={y} d={`M0 ${y} C 55 ${y}, 45 125, 100 125`} />
+                ))}
+              </svg>
+              <span className="po-flowmap-hub">
+                <span className="po-flowmap-tile">
+                  <img src="/assets/home/nav-mark.svg" alt="" />
                 </span>
-                <small>Step {String(i + 1).padStart(2, "0")}</small>
-                <strong>{name}</strong>
-              </li>
-            ))}
-          </ol>
-          <ul className="po-strip">
-            {flowCards.map((card) => (
-              <li key={card.tag}>
-                <h3>{card.tag}</h3>
-                <p>{card.text}</p>
+                <strong>RVYO</strong>
+                <small>Your workspace</small>
+              </span>
+              <span className="po-flowmap-line" aria-hidden="true" />
+              <div className="po-flowmap-card">
+                <small>Project PRJ-19203</small>
+                <strong>Rvyo Residency</strong>
+                <svg viewBox="0 0 170 110" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="po-chart-fill" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="#2563eb" stopOpacity="0.22" />
+                      <stop offset="100%" stopColor="#2563eb" stopOpacity="0" />
+                    </linearGradient>
+                  </defs>
+                  <path className="po-chart-area" d="M2 100 L12 66 L36 50 L60 48 L84 18 L108 26 L132 42 L156 16 L168 2 L168 110 L2 110 Z" fill="url(#po-chart-fill)" />
+                  <polyline className="po-chart-line" points="2,100 12,66 36,50 60,48 84,18 108,26 132,42 156,16 168,2" />
+                </svg>
+                <a href="/book-a-demo">
+                  Open the demo <ArrowUpRight aria-hidden="true" />
+                </a>
+              </div>
+            </div>
+          </div>
+          <ul className="po-connect-steps">
+            {CONNECT_STEPS.map(([title, text]) => (
+              <li key={title}>
+                <h3>{title}</h3>
+                <p>{text}</p>
               </li>
             ))}
           </ul>
         </div>
+      </section>
+
+      {/* Core features bento (Figma "Simplify management. Amplify growth.") */}
+      <section className="po-section rv-container" id="core-features">
+        <div className="rv-section-head">
+          <Tag>Core Features</Tag>
+          <h2 className="rv-h2">Simplify management. Amplify growth.</h2>
+          <p className="rv-lead">See everything that matters at a glance. Track your sales, revenue, profits, and customer behavior in real time — always up to date.</p>
+        </div>
+        <ul className="po-core">
+          {CORE_FEATURES.map(({ title, text }) => (
+            <li key={title}>
+              <div className="po-core-copy">
+                <h3>{title}</h3>
+                <p>{text}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
       </section>
 
       {/* Module deep dives */}
@@ -294,6 +351,12 @@ export default function ProductOverviewPage() {
           ))}
         </ul>
       </section>
+
+      <Testimonials
+        tag="Testimonials"
+        title="Voices of our customers"
+        text="Interior design teams use RVYO to simplify workflows, keep projects organised, and see clear, measurable results."
+      />
 
       <FaqSection
         tag="FAQs"

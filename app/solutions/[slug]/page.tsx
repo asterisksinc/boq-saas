@@ -176,7 +176,7 @@ export default async function SolutionPage({ params }: { params: Promise<{ slug:
 
       {/* Workflow */}
       <section className="mp-section rv-container" id="workflow">
-        <SectionHead tag={workflow.tag} title={workflow.title} cta={{ label: "See the Full Workflow", href: "/product#flow" }} />
+        <SectionHead tag={workflow.tag} title={workflow.title} cta={{ label: "See the Full Workflow", href: "/product#platform-map" }} />
         <ol className="mp-steps mp-steps--slider">
           {workflow.steps.map((step, i) => {
             const Icon = featureIcon(step.slug);

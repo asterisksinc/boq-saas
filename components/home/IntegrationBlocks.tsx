@@ -62,10 +62,16 @@ export function FaqSection({
           <div className="ix-help">
             <h3>{help.title}</h3>
             <p>{help.text}</p>
-            <a className="rv-btn rv-btn-brand" href={help.href ?? "/contact"}>
-              <span className="rv-btn-dot" aria-hidden="true" />
-              {help.cta}
-            </a>
+            <div className="ix-help-foot">
+              <span className="ix-help-team" aria-hidden="true">
+                {[1, 2, 3].map((n) => (
+                  <img key={n} src={`/assets/home/avatar-${n}.png`} alt="" />
+                ))}
+              </span>
+              <a className="rv-btn rv-btn-brand" href={help.href ?? "/contact"}>
+                {help.cta}
+              </a>
+            </div>
           </div>
         ) : null}
       </div>

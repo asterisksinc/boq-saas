@@ -599,35 +599,56 @@
 }
 
 /* ---------- Help card (left column under the FAQ heading) ---------- */
+/* "Still have a question?" card: Figma FAQ help card in RVYO blues. */
 .ix-help {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 10px;
+  align-items: stretch;
+  gap: 8px;
   width: 100%;
+  max-width: 340px;
   margin-top: 12px;
-  padding: 24px;
-  border: 1px solid #c9d6f5;
-  border-radius: 12px;
-  background:
-    radial-gradient(70% 120% at 100% 0%, rgba(37, 99, 235, 0.16), rgba(37, 99, 235, 0) 70%),
-    #eef3ff;
+  padding: 20px 18px 18px;
+  border: 1px solid #e1e8f8;
+  border-radius: 14px;
+  background: #f3f6fd;
 }
 .ix-help h3 {
   color: var(--rv-ink);
-  font-size: 18px;
-  font-weight: 600;
+  font-size: 17px;
+  font-weight: 500;
   line-height: 24px;
+  letter-spacing: -0.01em;
 }
 .ix-help p {
   color: var(--rv-muted);
-  font-size: 14px;
-  line-height: 21px;
+  font-size: 13px;
+  line-height: 19px;
+}
+.ix-help-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 14px;
+}
+.ix-help-team {
+  display: flex;
+}
+.ix-help-team img {
+  width: 26px;
+  height: 26px;
+  border: 2px solid #f3f6fd;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.ix-help-team img + img {
+  margin-left: -8px;
 }
 .ix-help .rv-btn {
-  margin-top: 8px;
-  min-height: 40px;
-  padding: 10px 18px;
+  min-height: 38px;
+  padding: 9px 16px;
+  font-size: 14px;
 }
 
 /* ---------- Hero tile grid ---------- */
