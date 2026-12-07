@@ -117,9 +117,6 @@ export default function ProductOverviewPage() {
             </li>
           ))}
         </ul>
-        <p className="po-bridge">
-          <strong>One platform instead.</strong> RVYO connects the whole journey, so every number, file, and decision flows forward without being rebuilt.
-        </p>
       </section>
 
       {/* Platform map */}
