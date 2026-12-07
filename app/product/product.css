@@ -98,6 +98,10 @@
   gap: 16px;
   max-width: 660px;
 }
+/* "More control" title runs on one line, as in the design. */
+#control .po-head > div:first-child {
+  max-width: 860px;
+}
 .po-head > .rv-lead {
   max-width: 380px;
 }
@@ -452,6 +456,10 @@
   aspect-ratio: 16 / 9;
   object-fit: cover;
   object-position: top left;
+}
+/* "More control" image: Figma frame is 16:10. */
+.po-shot--tall img {
+  aspect-ratio: 16 / 10;
 }
 .po-page .po-points {
   display: grid;

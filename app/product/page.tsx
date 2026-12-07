@@ -119,6 +119,24 @@ export default function ProductOverviewPage() {
         </ul>
       </section>
 
+      {/* Smart integrations: heading and one large product image (Figma "More control at every stage") */}
+      <section className="po-section rv-container" id="control">
+        <div className="po-head">
+          <div>
+            <Tag>Smart Integrations</Tag>
+            <h2 className="rv-h2">More control at every stage of the project.</h2>
+            <p className="rv-lead">Run finance operations, gather insights, and track performance on one customisable interface.</p>
+          </div>
+          <a className="rv-btn rv-btn-brand" href="/connect">
+            <span className="rv-btn-dot" aria-hidden="true" />
+            Explore Our Integrations
+          </a>
+        </div>
+        <div className="po-shot po-shot--tall">
+          <img src="/assets/features/costing.jpg" alt="RVYO costing library with rates, margins and suppliers" loading="lazy" />
+        </div>
+      </section>
+
       {/* Platform map */}
       <section className="po-section rv-container" id="platform-map">
         <div className="po-head">
