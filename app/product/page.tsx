@@ -59,18 +59,16 @@ const problems = [
 ];
 
 const CORE_FEATURES = [
-  { title: "Build Structured BOQs", text: "Create room-wise BOQs with categories, rates, and margins, ready to turn into a proposal.", image: "/assets/features/costing.jpg" },
-  { title: "Integrate effortlessly", text: "Easily connect your favorite tools and platforms with seamless integrations.", image: null },
-  { title: "Track performance in real time", text: "Track your progress and gain actionable insights in real time.", image: "/assets/features/insights.jpg" },
+  { title: "Build Structured BOQs", text: "Create room-wise BOQs with categories, rates, and margins, ready to turn into a proposal." },
+  { title: "Integrate effortlessly", text: "Easily connect your favorite tools and platforms with seamless integrations." },
+  { title: "Track performance in real time", text: "Track your progress and gain actionable insights in real time." },
   {
     title: "Smart & easy project handling",
     text: "Easily manage, track, and deliver every project from one intuitive dashboard that keeps your business running smoothly.",
-    image: "/assets/features/admin.jpg",
   },
   {
     title: "Export data instantly. Report with ease.",
     text: "Export your data effortlessly and generate detailed reports in just a few clicks, giving you the clarity to make smarter business decisions.",
-    image: "/assets/home/workflow-invoices.jpg",
   },
 ];
 
@@ -241,32 +239,11 @@ export default function ProductOverviewPage() {
           <p className="rv-lead">See everything that matters at a glance. Track your sales, revenue, profits, and customer behavior in real time — always up to date.</p>
         </div>
         <ul className="po-core">
-          {CORE_FEATURES.map(({ title, text, image }) => (
+          {CORE_FEATURES.map(({ title, text }) => (
             <li key={title}>
               <div className="po-core-copy">
                 <h3>{title}</h3>
                 <p>{text}</p>
-              </div>
-              <div className={`po-core-art ${image ? "" : "po-core-art--int"}`.trim()} aria-hidden="true">
-                {image ? (
-                  <img src={image} alt="" loading="lazy" />
-                ) : (
-                  <ul>
-                    {PRODUCT_INTEGRATIONS.slice(0, 3).map((item) => (
-                      <li key={item.slug}>
-                        <img src={integrationBySlug(item.slug)?.icon} alt="" />
-                      </li>
-                    ))}
-                    <li className="po-core-hub">
-                      <img src="/assets/home/nav-mark.svg" alt="" />
-                    </li>
-                    {PRODUCT_INTEGRATIONS.slice(3).map((item) => (
-                      <li key={item.slug}>
-                        <img src={integrationBySlug(item.slug)?.icon} alt="" />
-                      </li>
-                    ))}
-                  </ul>
-                )}
               </div>
             </li>
           ))}
