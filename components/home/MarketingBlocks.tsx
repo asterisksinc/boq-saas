@@ -98,9 +98,38 @@ export function CtaBand({
   text: string;
   primary?: { label: string; href: string };
   secondary?: { label: string; href: string };
-  /** "glow": white band with the blue light-beam glow (Figma Legal / Integrations CTA). */
-  variant?: "blue" | "glow";
+  /**
+   * "glow": white band with the blue light-beam glow (Figma Legal / Integrations CTA).
+   * "split": grey card, copy on the left, product screenshots floating over a checker panel on the right.
+   */
+  variant?: "blue" | "glow" | "split";
 }) {
+  if (variant === "split") {
+    return (
+      <section className="rv-cta-split rv-container" id="demo">
+        <div className="rv-cta-split-copy">
+          {tag ? <Tag>{tag}</Tag> : null}
+          <h2>{title}</h2>
+          <p>{text}</p>
+          <div className="rv-cta-split-actions">
+            <a className="rv-btn rv-btn-brand" href={primary.href}>
+              <span className="rv-btn-dot" aria-hidden="true" />
+              {primary.label}
+            </a>
+            <a className="rv-btn rv-btn-dark" href={secondary.href}>
+              {secondary.label}
+            </a>
+          </div>
+        </div>
+        <div className="rv-cta-split-art" aria-hidden="true">
+          <span className="rv-cta-split-checker" />
+          <img className="rv-cta-split-shot rv-cta-split-shot--top" src="/assets/home/workflow-leads.jpg" alt="" loading="lazy" />
+          <img className="rv-cta-split-shot rv-cta-split-shot--bottom" src="/assets/features/costing.jpg" alt="" loading="lazy" />
+        </div>
+      </section>
+    );
+  }
+
   return (
     <section className={`rv-cta rv-container ${variant === "glow" ? "rv-cta--glow" : ""}`.trim()} id="demo">
       <div className="rv-cta-inner">

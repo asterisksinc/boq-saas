@@ -240,6 +240,8 @@ export default function Home() {
 
       {/* CTA */}
       <CtaBand
+        variant="split"
+        tag="Get Started"
         title="Bring clarity to your interior design business."
         text="Manage leads, BOQs, costs, projects, invoices, and client communication in one connected platform."
       />
