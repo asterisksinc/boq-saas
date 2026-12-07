@@ -635,8 +635,14 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 32px;
-  max-width: 380px;
+  gap: 28px;
+  max-width: 600px;
+}
+
+/* Description fits on two lines beside the heading. */
+.rv-workflow-head-right .rv-lead {
+  font-size: 14px;
+  line-height: 22px;
 }
 
 .rv-workflow-shot {
