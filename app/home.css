@@ -1259,12 +1259,10 @@
 
 .rv-footer-card-icon {
   display: grid;
-  width: 40px;
+  width: 24px;
   height: 40px;
   margin-bottom: 15px;
   place-items: center;
-  border: 1px solid #ececec;
-  border-radius: 4px;
 }
 
 .rv-footer-card-icon img {
@@ -1329,7 +1327,7 @@
 .rv-footer-group ul {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 3px;
 }
 
 .rv-footer-group a {
@@ -1384,25 +1382,28 @@
 
 .rv-store-badges {
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
 }
 
 .rv-home a.rv-store-badge {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  height: 40px;
-  padding: 0 14px 0 10px;
+  min-width: 124px;
+  height: 36px;
+  white-space: nowrap;
+  padding: 0 10px 0 8px;
   border: 1px solid #a6a6a6;
   border-radius: 7px;
   background: #000000;
   color: #ffffff;
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 500;
   line-height: 1;
   letter-spacing: -0.02em;
-  transition: transform 0.2s ease, opacity 0.2s ease;
+  transition: opacity 0.2s ease;
 }
 
 .rv-home a.rv-store-badge:hover {
@@ -1410,8 +1411,8 @@
 }
 
 .rv-store-badge svg {
-  width: 22px;
-  height: 22px;
+  width: 20px;
+  height: 20px;
   flex: none;
 }
 
@@ -1421,7 +1422,7 @@
   gap: 2px;
 }
 
-.rv-footer-bottom .rv-store-badge small {
+.rv-store-badge small {
   font-size: 9px;
   font-weight: 400;
   line-height: 1;
