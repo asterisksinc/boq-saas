@@ -435,7 +435,7 @@ export function SiteFooter({ onHome = false }: { onHome?: boolean }) {
           <div className="rv-footer-brand">
             <a className="rv-logo" href="/" aria-label="RVYO home">
               RVYO
-              <img src="/assets/home/nav-mark.svg" alt="" aria-hidden="true" />
+              <img src="/assets/home/rvyo-mark.svg" alt="" aria-hidden="true" />
             </a>
             <span className="rv-footer-credit">assembled by Asterisks.Inc</span>
           </div>

@@ -278,7 +278,7 @@ export default async function SolutionPage({ params }: { params: Promise<{ slug:
               <ArrowRight />
             </span>
             <span className="sp-migrate-target">
-              <img src="/assets/home/nav-mark.svg" alt="" />
+              <img src="/assets/home/rvyo-mark.svg" alt="" />
               RVYO
             </span>
           </div>

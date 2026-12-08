@@ -32,7 +32,7 @@ export default function HomeNav() {
       <div className="rv-nav-inner">
         <a className="rv-logo" href="/" aria-label="RVYO home">
           RVYO
-          <img src="/assets/home/nav-mark.svg" alt="" aria-hidden="true" />
+          <img src="/assets/home/rvyo-mark.svg" alt="" aria-hidden="true" />
         </a>
 
         <div className="rv-nav-right">

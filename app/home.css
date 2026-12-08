@@ -253,8 +253,9 @@
 }
 
 .rv-logo img {
-  width: 21px;
+  width: 20px;
   height: 13px;
+  object-fit: contain;
 }
 
 .rv-nav-right {
@@ -1442,7 +1443,7 @@
 }
 
 .rv-footer-brand .rv-logo img {
-  width: 26px;
+  width: 25px;
   height: 16px;
 }
 

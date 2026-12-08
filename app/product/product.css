@@ -278,8 +278,9 @@
   box-shadow: 0 10px 24px rgba(37, 99, 235, 0.25);
 }
 .po-flowmap-tile img {
-  width: 26px;
+  width: 25px;
   height: 16px;
+  object-fit: contain;
   filter: brightness(0) invert(1);
 }
 .po-flowmap-hub strong {
