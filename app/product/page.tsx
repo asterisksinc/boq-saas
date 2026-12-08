@@ -195,7 +195,7 @@ export default function ProductOverviewPage() {
               </svg>
               <span className="po-flowmap-hub">
                 <span className="po-flowmap-tile">
-                  <img src="/assets/home/nav-mark.svg" alt="" />
+                  <img src="/assets/home/rvyo-mark.svg" alt="" />
                 </span>
                 <strong>RVYO</strong>
                 <small>Your workspace</small>
