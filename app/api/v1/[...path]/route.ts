@@ -155,6 +155,7 @@ import { sanitizeFilename } from "@/lib/mood-boards/export-service";
 import { normalizeMoodBoard } from "@/lib/mood-boards/presentation";
 import type { MoodBoard } from "@/lib/mood-boards/types";
 import { z } from "zod";
+import { handleVendorApi } from "@/lib/vendors/backend";
 
 export const dynamic = "force-dynamic";
 type Params = { params: Promise<{ path: string[] }> };
@@ -18446,6 +18447,12 @@ async function dispatch(request: NextRequest, path: string[]) {
   if (route.startsWith("client/")) {
     const clientAuth = await requireClientUser(supabase, id);
     if (clientAuth.response) return clientAuth.response;
+  }
+
+  // Vendor Marketplace API: discovery, profiles, workspace state, sourcing lists and OTP contact access.
+  if (route === "vendors" || route.startsWith("vendors/") || route === "saved-vendors" || route.startsWith("saved-vendors/") || route === "recent-vendors" || route === "contact-disclosures" || route.startsWith("contact-disclosures/") || route === "sourcing-lists" || route.startsWith("sourcing-lists/")) {
+    const response = await handleVendorApi(request, supabase, id, path);
+    if (response) return response;
   }
 
   if (request.method === "GET" && route === "auth/oauth/google") {

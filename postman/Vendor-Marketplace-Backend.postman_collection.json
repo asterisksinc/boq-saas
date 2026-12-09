@@ -1,0 +1,27 @@
+{
+  "info": {
+    "name": "BOQ Design Arena - Vendor Marketplace Backend",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Discovery, vendor profiles, workspace saved state, sourcing lists and OTP contact disclosure for the 15 Vendor Marketplace Figma states."
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000" },
+    { "key": "accessToken", "value": "" },
+    { "key": "vendorId", "value": "studio-surface" },
+    { "key": "listId", "value": "" },
+    { "key": "challengeId", "value": "" }
+  ],
+  "item": [
+    { "name": "Marketplace metadata", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }], "url": "{{baseUrl}}/api/v1/vendors/meta" } },
+    { "name": "Search vendors", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }], "url": "{{baseUrl}}/api/v1/vendors?q=Italian%20Marble&place=hyd&radius=25&sort=relevance" } },
+    { "name": "Vendor profile", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }], "url": "{{baseUrl}}/api/v1/vendors/{{vendorId}}" } },
+    { "name": "Saved vendors", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }], "url": "{{baseUrl}}/api/v1/saved-vendors" } },
+    { "name": "Save vendor", "request": { "method": "PUT", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }], "url": "{{baseUrl}}/api/v1/saved-vendors/{{vendorId}}" } },
+    { "name": "Recent vendors", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }], "url": "{{baseUrl}}/api/v1/recent-vendors" } },
+    { "name": "Create sourcing list", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"name\": \"Parkview Residence - Marble sourcing\",\n  \"projectId\": null,\n  \"projectName\": \"Parkview Residence\",\n  \"location\": \"Hyderabad\",\n  \"categories\": [\"flooring\"],\n  \"notes\": \"Confirm bulk pricing\"\n}" }, "url": "{{baseUrl}}/api/v1/sourcing-lists" }, "event": [{ "listen": "test", "script": { "exec": ["const body = pm.response.json();", "if (body.data?.id) pm.collectionVariables.set('listId', body.data.id);"] } }] },
+    { "name": "Add vendor to sourcing list", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"category\": \"flooring\"\n}" }, "url": "{{baseUrl}}/api/v1/sourcing-lists/{{listId}}/items/{{vendorId}}" } },
+    { "name": "Request contact OTP", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"method\": \"email\"\n}" }, "url": "{{baseUrl}}/api/v1/vendors/{{vendorId}}/contact-disclosures" }, "event": [{ "listen": "test", "script": { "exec": ["const body = pm.response.json();", "if (body.data?.challengeId) pm.collectionVariables.set('challengeId', body.data.challengeId);"] } }] },
+    { "name": "Verify contact OTP (local dev code: 123456)", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"code\": \"123456\"\n}" }, "url": "{{baseUrl}}/api/v1/contact-disclosures/{{challengeId}}/verify" } },
+    { "name": "Contact disclosure history", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }], "url": "{{baseUrl}}/api/v1/contact-disclosures" } }
+  ]
+}
