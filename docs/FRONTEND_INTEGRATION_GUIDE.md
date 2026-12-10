@@ -2,6 +2,37 @@
 
 This guide describes how the existing Next.js App Router frontend should integrate with Auth, workspace APIs, the BOQ workflow, and workspace/admin integrations. It does not require the frontend to call Supabase directly. Client-portal and user-security integrations are intentionally outside the admin/workspace integration flow described here.
 
+## Provider integrations, credits, and automations (backend implemented; frontend unchanged)
+
+The backend now supports real provider credentials and server-side delivery. Provider secrets are encrypted at rest and are never returned in integration DTOs. All endpoints below use the existing authenticated `/api/v1` session.
+
+| Capability | Endpoint | Notes |
+| --- | --- | --- |
+| Start Gmail / Meta / Google OAuth | `GET /integrations/{integrationId}/oauth/start?provider=email\|meta_lead_ads\|google_ads` | Returns `authorizationUrl`; callback is `/api/integrations/oauth/callback/{provider}`. |
+| Complete WhatsApp connection | `POST /integrations/{integrationId}/whatsapp/complete` | Send `accessToken`, `phoneNumberId`, and `businessAccountId` from Meta Embedded Signup. |
+| Pull Meta/Google leads | `POST /integrations/{integrationId}/sync` | Imports provider leads into `integration_leads` and mirrors normalized rows into `leads`. |
+| Credit balance/history | `GET /credits` | One automation message consumes one credit. |
+| Grant monthly credits | `POST /credits/grant` | Owner/admin only; amount is an integer credit count. |
+| Send an automation | `POST /automations/send` | `channel` is `whatsapp` or `email`; blocked with `402` when credits are insufficient. |
+| Delivery history | `GET /automation-deliveries` | Shows pending, sent, failed, and provider message IDs. |
+
+Example automation payload:
+
+```json
+{
+  "channel": "email",
+  "recipient": "client@example.com",
+  "subject": "Invoice updated",
+  "body": "Your invoice has been updated.",
+  "eventType": "invoice_update",
+  "referenceId": "invoice-id"
+}
+```
+
+The pricing rule is represented as one credit per outbound utility message. If the commercial price is ₹1 per credit and the provider utility charge is ₹0.25/message, the provider cost remains internal accounting; do not expose provider tokens or pricing secrets to the browser.
+
+Required server environment variables are listed in `.env.example`: `INTEGRATION_TOKEN_ENCRYPTION_KEY`, Google OAuth/Ads credentials, Meta app credentials, and `META_WEBHOOK_VERIFY_TOKEN`. Run the migration `20261210120000_integrations_automation_credits.sql` before using these endpoints. The single ready-to-import Postman collection is `postman/BOQ-Design-Arena-Complete.postman_collection.json` under `19 — Integrations, Credits & Automations`.
+
 ## Core BOQ workflow
 
 The supported workspace flow is:

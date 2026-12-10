@@ -156,6 +156,7 @@ import { normalizeMoodBoard } from "@/lib/mood-boards/presentation";
 import type { MoodBoard } from "@/lib/mood-boards/types";
 import { z } from "zod";
 import { handleVendorApi } from "@/lib/vendors/backend";
+import { decryptIntegrationSecret, encodeMime, encryptIntegrationSecret, exchangeGoogleCode, exchangeMetaCode, google, graph, normalizeLead, oauthUrl } from "@/lib/integrations/server";
 
 export const dynamic = "force-dynamic";
 type Params = { params: Promise<{ path: string[] }> };
@@ -17456,6 +17457,97 @@ async function integrationWebhook(request: NextRequest, supabase: SupabaseClient
   return ok({ success: true }, 200, id);
 }
 
+async function integrationOAuthStart(request: NextRequest, supabase: SupabaseClient, id: string, integrationId: string) {
+  const scoped = await workspaceAccess(supabase, id, true); if ("response" in scoped) return scoped.response;
+  if (!["owner", "admin"].includes(scoped.access.role)) return fail("FORBIDDEN", "Not allowed to manage integrations.", 403, id);
+  const provider = request.nextUrl.searchParams.get("provider") as "email" | "meta_lead_ads" | "google_ads" | null;
+  if (!provider || !["email", "meta_lead_ads", "google_ads"].includes(provider)) return fail("VALIDATION_ERROR", "provider must be email, meta_lead_ads, or google_ads.", 400, id);
+  const redirectUri = `${process.env.APP_URL || request.nextUrl.origin}/api/integrations/oauth/callback/${provider}`;
+  const state = randomBytes(32).toString("base64url");
+  const hash = createHash("sha256").update(state).digest("hex");
+  const { data: integration } = await supabase.from("integrations").select("id").eq("workspace_id", scoped.access.workspaceId).or(`id.eq.${integrationId},provider.eq.${integrationId}`).maybeSingle();
+  const { error } = await supabase.from("integration_oauth_states").insert({ workspace_id: scoped.access.workspaceId, integration_id: integration?.id || null, provider, state_hash: hash, redirect_uri: redirectUri, expires_at: new Date(Date.now() + 10 * 60_000).toISOString(), created_by: scoped.access.userId });
+  if (error) return fail("INTERNAL_ERROR", "OAuth state storage is not available. Run the integrations migration.", 503, id);
+  return ok({ provider, authorizationUrl: oauthUrl(provider, state, redirectUri), expiresInSeconds: 600 }, 200, id);
+}
+
+async function completeWhatsAppConnection(request: NextRequest, supabase: SupabaseClient, id: string, integrationId: string) {
+  const scoped = await workspaceAccess(supabase, id, true); if ("response" in scoped) return scoped.response;
+  if (!["owner", "admin"].includes(scoped.access.role)) return fail("FORBIDDEN", "Not allowed to manage integrations.", 403, id);
+  const input = await body(request); const accessToken = String(input?.accessToken || ""); const phoneNumberId = String(input?.phoneNumberId || ""); const businessAccountId = String(input?.businessAccountId || "");
+  if (!accessToken || !phoneNumberId || !businessAccountId) return fail("VALIDATION_ERROR", "accessToken, phoneNumberId, and businessAccountId are required.", 400, id);
+  try { await graph(`/${phoneNumberId}?fields=display_phone_number,verified_name`, accessToken); } catch (e) { return fail("VALIDATION_ERROR", e instanceof Error ? e.message : "WhatsApp validation failed.", 400, id); }
+  const config = { businessAccountId, phoneNumberId, displayPhoneNumber: input.displayPhoneNumber || null, accessToken: encryptIntegrationSecret(accessToken) };
+  const { data, error } = await supabase.from("integrations").update({ status: "connected", config, connected_at: new Date().toISOString(), updated_at: new Date().toISOString() }).eq("workspace_id", scoped.access.workspaceId).or(`id.eq.${integrationId},provider.eq.whatsapp`).select("*").single();
+  if (error || !data) return fail("NOT_FOUND", "WhatsApp integration not found. Connect the WhatsApp provider first.", 404, id);
+  return ok(integrationDto(data), 200, id);
+}
+
+async function listCredits(supabase: SupabaseClient, id: string) {
+  const scoped = await workspaceAccess(supabase, id); if ("response" in scoped) return scoped.response;
+  const [account, ledger] = await Promise.all([supabase.from("credit_accounts").select("balance,updated_at").eq("workspace_id", scoped.access.workspaceId).maybeSingle(), supabase.from("credit_ledger").select("id,amount,kind,channel,reference_id,description,created_at").eq("workspace_id", scoped.access.workspaceId).order("created_at", { ascending: false }).limit(50)]);
+  return ok({ balance: account.data?.balance || 0, updatedAt: account.data?.updated_at || null, ledger: ledger.data || [] }, 200, id);
+}
+
+async function grantCredits(request: NextRequest, supabase: SupabaseClient, id: string) {
+  const scoped = await workspaceAccess(supabase, id, true); if ("response" in scoped) return scoped.response;
+  if (!["owner", "admin"].includes(scoped.access.role)) return fail("FORBIDDEN", "Only workspace admins can grant credits.", 403, id);
+  const input = await body(request); const amount = Number(input?.amount); if (!Number.isInteger(amount) || amount <= 0) return fail("VALIDATION_ERROR", "amount must be a positive integer.", 400, id);
+  const { error } = await supabase.from("credit_ledger").insert({ workspace_id: scoped.access.workspaceId, amount, kind: "grant", channel: input?.channel || "monthly", reference_id: input?.referenceId || null, description: input?.description || "Credit grant", created_by: scoped.access.userId });
+  if (error) return fail("INTERNAL_ERROR", error.message, 500, id); return listCredits(supabase, id);
+}
+
+async function listAutomationDeliveries(request: NextRequest, supabase: SupabaseClient, id: string) {
+  const scoped = await workspaceAccess(supabase, id); if ("response" in scoped) return scoped.response;
+  const limit = Math.min(Number(request.nextUrl.searchParams.get("limit") || 50), 100); const { data, error } = await supabase.from("automation_deliveries").select("*").eq("workspace_id", scoped.access.workspaceId).order("created_at", { ascending: false }).limit(limit);
+  if (error) return fail("INTERNAL_ERROR", error.message, 500, id); return ok({ items: data || [] }, 200, id);
+}
+
+async function sendAutomation(request: NextRequest, supabase: SupabaseClient, id: string) {
+  const scoped = await workspaceAccess(supabase, id, true); if ("response" in scoped) return scoped.response;
+  const input = await body(request); const channel = input?.channel === "email" ? "email" : "whatsapp"; const recipient = String(input?.recipient || ""); const text = String(input?.body || ""); const eventType = String(input?.eventType || "manual");
+  if (!recipient || !text) return fail("VALIDATION_ERROR", "recipient and body are required.", 400, id);
+  const { data: integration } = await supabase.from("integrations").select("id,config,status").eq("workspace_id", scoped.access.workspaceId).eq("provider", channel).maybeSingle();
+  if (!integration || integration.status !== "connected") return fail("CONFLICT", `${channel} integration is not connected.`, 409, id);
+  const credits = 1;
+  const { data: remaining, error: creditError } = await supabase.rpc("consume_credits", { p_workspace_id: scoped.access.workspaceId, p_amount: credits, p_channel: channel, p_reference_id: input?.referenceId || null, p_description: `${eventType} automation` });
+  if (creditError) return fail("CONFLICT", "Not enough credits to send this automation.", 402, id);
+  const delivery = { workspace_id: scoped.access.workspaceId, integration_id: integration.id, channel, recipient, subject: input?.subject || null, body: text, event_type: eventType, reference_id: input?.referenceId || null, credits, credit_price_inr: 1, provider_cost_inr: channel === "whatsapp" ? 0.25 : 0, status: "pending" };
+  const { data: row, error: insertError } = await supabase.from("automation_deliveries").insert(delivery).select("*").single(); if (insertError) return fail("INTERNAL_ERROR", insertError.message, 500, id);
+  try {
+    let providerId = null;
+    if (channel === "whatsapp") { const token = decryptIntegrationSecret(String((integration.config as any).accessToken)); const result = await graph(`/${(integration.config as any).phoneNumberId}/messages`, token, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ messaging_product: "whatsapp", to: recipient.replace(/\D/g, ""), type: "text", text: { body: text } }) }); providerId = result.messages?.[0]?.id || null; }
+    else { const token = decryptIntegrationSecret(String((integration.config as any).accessToken)); const result = await google("/gmail/v1/users/me/messages/send", token, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ raw: encodeMime((integration.config as any).email || scoped.access.email || "", recipient, String(input?.subject || "RVYO update"), text) }) }); providerId = result.id || null; }
+    const { data: updated } = await supabase.from("automation_deliveries").update({ status: "sent", provider_message_id: providerId, sent_at: new Date().toISOString() }).eq("id", row.id).select("*").single(); return ok({ delivery: updated || row, remainingCredits: remaining }, 201, id);
+  } catch (e) { await supabase.from("automation_deliveries").update({ status: "failed", error_message: e instanceof Error ? e.message : "Provider delivery failed" }).eq("id", row.id); return fail("INTERNAL_ERROR", e instanceof Error ? e.message : "Provider delivery failed.", 502, id); }
+}
+
+async function syncLeadProvider(request: NextRequest, supabase: SupabaseClient, id: string, integrationId: string) {
+  const scoped = await workspaceAccess(supabase, id, true); if ("response" in scoped) return scoped.response;
+  const { data: integration } = await supabase.from("integrations").select("*").eq("workspace_id", scoped.access.workspaceId).or(`id.eq.${integrationId},provider.eq.${integrationId}`).maybeSingle();
+  if (!integration || !["meta_lead_ads", "google_ads"].includes(integration.provider)) return fail("NOT_FOUND", "Meta Ads or Google Ads integration not found.", 404, id);
+  if (integration.status !== "connected") return fail("CONFLICT", "Connect the integration before syncing leads.", 409, id);
+  const cfg = integration.config as Record<string, any>; const token = decryptIntegrationSecret(String(cfg.accessToken)); const imported: any[] = [];
+  try {
+    if (integration.provider === "meta_lead_ads") {
+      const forms: string[] = Array.isArray(cfg.formIds) ? cfg.formIds : [];
+      for (const formId of forms) { const result = await graph(`/${formId}/leads?fields=id,created_time,field_data,campaign_name,ad_name` , token); for (const item of result.data || []) { const fields = Object.fromEntries((item.field_data || []).map((f: any) => [f.name, Array.isArray(f.values) ? f.values[0] : f.values])); imported.push({ externalId: item.id, payload: { ...fields, meta: item }, source: "meta_ads" }); } }
+    } else {
+      const customerId = String(cfg.customerId || "").replace(/\D/g, ""); if (!customerId) return fail("VALIDATION_ERROR", "Google Ads customerId is required.", 400, id);
+      const res = await fetch(`https://googleads.googleapis.com/v18/customers/${customerId}/googleAds:searchStream`, { method: "POST", headers: { authorization: `Bearer ${token}`, "developer-token": process.env.GOOGLE_ADS_DEVELOPER_TOKEN || "", "content-type": "application/json", ...(process.env.GOOGLE_ADS_LOGIN_CUSTOMER_ID ? { "login-customer-id": process.env.GOOGLE_ADS_LOGIN_CUSTOMER_ID } : {}) }, body: JSON.stringify({ query: "SELECT lead_form_submission_data.lead_form_submission, lead_form_submission_data.asset, campaign.id, campaign.name FROM lead_form_submission_data" }) });
+      if (!res.ok) throw new Error(`Google Ads API ${res.status}: ${await res.text()}`); const batches = await res.json(); for (const batch of Array.isArray(batches) ? batches : [batches]) for (const row of batch.results || []) imported.push({ externalId: row.leadFormSubmissionData?.leadFormSubmission || randomUUID(), payload: row, source: "google_ads" });
+    }
+    let saved = 0;
+    for (const lead of imported) {
+      const normalized = normalizeLead(lead.payload, lead.source); const { data: existing } = await supabase.from("integration_leads").select("id").eq("integration_id", integration.id).contains("payload", { externalId: lead.externalId }).maybeSingle(); if (existing) continue;
+      const { error } = await supabase.from("integration_leads").insert({ workspace_id: scoped.access.workspaceId, integration_id: integration.id, source_provider: lead.source, payload: { ...lead.payload, externalId: lead.externalId }, status: "delivered" }); if (error) continue;
+      await supabase.from("leads").insert({ workspace_id: scoped.access.workspaceId, created_by: scoped.access.userId, lead_code: `Lead-${Date.now().toString().slice(-7)}${saved}`, name: normalized.name, email: normalized.email, phone: normalized.phone, location: normalized.location, source: lead.source, stage: "new" }); saved++;
+    }
+    await supabase.from("integrations").update({ last_synced_at: new Date().toISOString() }).eq("id", integration.id);
+    return ok({ imported: saved, scanned: imported.length, provider: integration.provider, syncedAt: new Date().toISOString() }, 200, id);
+  } catch (e) { return fail("INTERNAL_ERROR", e instanceof Error ? e.message : "Lead sync failed.", 502, id); }
+}
+
 async function paymentSummary(supabase: SupabaseClient, id: string, integrationId: string) {
   const scoped = await workspaceAccess(supabase, id); if ("response" in scoped) return scoped.response;
   const wid = scoped.access.workspaceId;
@@ -18886,6 +18978,16 @@ async function dispatch(request: NextRequest, path: string[]) {
   if (request.method === "GET" && route === "integrations") return listIntegrations(request, supabase, id);
   if (request.method === "GET" && route === "integrations/summary") return integrationSummary(request, supabase, id);
   if (request.method === "POST" && route === "integrations/connect") return connectIntegration(request, supabase, id);
+  const intOAuthStartMatch = route.match(/^integrations\/([a-zA-Z0-9_-]+)\/oauth\/start$/i);
+  if (intOAuthStartMatch && request.method === "GET") return integrationOAuthStart(request, supabase, id, intOAuthStartMatch[1]);
+  const intWhatsappCompleteMatch = route.match(/^integrations\/([a-zA-Z0-9_-]+)\/whatsapp\/complete$/i);
+  if (intWhatsappCompleteMatch && request.method === "POST") return completeWhatsAppConnection(request, supabase, id, intWhatsappCompleteMatch[1]);
+  const intSyncMatch = route.match(/^integrations\/([a-zA-Z0-9_-]+)\/sync$/i);
+  if (intSyncMatch && request.method === "POST") return syncLeadProvider(request, supabase, id, intSyncMatch[1]);
+  if (request.method === "GET" && route === "credits") return listCredits(supabase, id);
+  if (request.method === "POST" && route === "credits/grant") return grantCredits(request, supabase, id);
+  if (request.method === "GET" && route === "automation-deliveries") return listAutomationDeliveries(request, supabase, id);
+  if (request.method === "POST" && route === "automations/send") return sendAutomation(request, supabase, id);
   
   const intFormListMatch = route.match(/^integrations\/forms$/i);
   if (intFormListMatch && request.method === "GET") return listIntegrationForms(request, supabase, id);

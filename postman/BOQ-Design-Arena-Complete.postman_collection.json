@@ -105,6 +105,14 @@
       "value": ""
     },
     {
+      "key": "integrationId",
+      "value": ""
+    },
+    {
+      "key": "publicFormToken",
+      "value": ""
+    },
+    {
       "key": "projectTemplateId",
       "value": ""
     },
@@ -2778,6 +2786,72 @@
               "raw": "{ \"status\": \"closed\" }"
             },
             "url": "{{baseUrl}}/api/v1/support/tickets/{{supportTicketId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "19 — Integrations, Credits & Automations",
+      "description": "Run after authentication. Provider secrets stay server-side. OAuth requests return a browser authorization URL.",
+      "item": [
+        {
+          "name": "Get credit balance and ledger",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/credits" }
+        },
+        {
+          "name": "Grant monthly credits",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"amount\": 100,\n  \"channel\": \"monthly\",\n  \"description\": \"Monthly plan credits\"\n}" },
+            "url": "{{baseUrl}}/api/v1/credits/grant"
+          }
+        },
+        {
+          "name": "Start Gmail OAuth",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/integrations/{{integrationId}}/oauth/start?provider=email" }
+        },
+        {
+          "name": "Start Meta Ads OAuth",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/integrations/{{integrationId}}/oauth/start?provider=meta_lead_ads" }
+        },
+        {
+          "name": "Start Google Ads OAuth",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/integrations/{{integrationId}}/oauth/start?provider=google_ads" }
+        },
+        {
+          "name": "Complete WhatsApp connection",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"accessToken\": \"replace-cloud-api-token\",\n  \"phoneNumberId\": \"replace-phone-number-id\",\n  \"businessAccountId\": \"replace-waba-id\"\n}" },
+            "url": "{{baseUrl}}/api/v1/integrations/{{integrationId}}/whatsapp/complete"
+          }
+        },
+        {
+          "name": "Sync Meta or Google leads",
+          "request": { "method": "POST", "url": "{{baseUrl}}/api/v1/integrations/{{integrationId}}/sync" }
+        },
+        {
+          "name": "Send WhatsApp or email automation",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"channel\": \"whatsapp\",\n  \"recipient\": \"919876543210\",\n  \"eventType\": \"stage_update\",\n  \"referenceId\": \"project-id\",\n  \"body\": \"Your project moved to Execution.\"\n}" },
+            "url": "{{baseUrl}}/api/v1/automations/send"
+          }
+        },
+        {
+          "name": "List automation deliveries",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/automation-deliveries?limit=50" }
+        },
+        {
+          "name": "Custom website form webhook",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Website visitor\",\n  \"email\": \"visitor@example.com\",\n  \"phone\": \"+919876543210\"\n}" },
+            "url": "{{baseUrl}}/api/v1/integrations/webhook/{{publicFormToken}}"
           }
         }
       ]
