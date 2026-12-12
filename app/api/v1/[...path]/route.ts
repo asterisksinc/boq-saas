@@ -4563,6 +4563,101 @@ function formatRoom(row: Record<string, unknown>) {
   };
 }
 
+async function getRazorpayWorkspaceConfig(supabase: SupabaseClient, workspaceId: string) {
+  const integration = await supabase.from("integrations").select("status,config").eq("workspace_id", workspaceId).eq("provider", "razorpay").maybeSingle();
+  if (integration.data) {
+    const config = (integration.data.config || {}) as Record<string, unknown>;
+    return { connected: integration.data.status === "connected", keyId: String(config.keyId || ""), keySecret: String(config.keySecret || "") };
+  }
+  const workspaceIntegrations = await getWorkspaceIntegrationsData(supabase, workspaceId);
+  const legacy = workspaceIntegrations.connected.find((item: any) => item.provider === "razorpay");
+  const config = (legacy?.config || {}) as Record<string, unknown>;
+  return { connected: legacy?.status === "connected", keyId: String(config.keyId || ""), keySecret: String(config.keySecret || "") };
+}
+
+async function projectPaymentLinkAvailability(supabase: SupabaseClient, id: string, projectId: string) {
+  const scoped = await workspaceAccess(supabase, id);
+  if ("response" in scoped) return scoped.response;
+  const project = await supabase.from("projects").select("id").eq("workspace_id", scoped.access.workspaceId).eq("id", projectId).is("archived_at", null).maybeSingle();
+  if (project.error || !project.data) return fail("NOT_FOUND", "Project was not found.", 404, id);
+  const razorpay = await getRazorpayWorkspaceConfig(supabase, scoped.access.workspaceId);
+  const available = razorpay.connected && Boolean(razorpay.keyId && razorpay.keySecret);
+  return ok({ available, message: available ? null : "Razorpay is not integrated, so this action cannot be performed." }, 200, id);
+}
+
+async function createProjectPaymentLink(request: Request, supabase: SupabaseClient, id: string, projectId: string) {
+  const scoped = await workspaceAccess(supabase, id, true);
+  if ("response" in scoped) return scoped.response;
+  const raw = await body(request) as Record<string, unknown> | null;
+  const title = String(raw?.title || "").trim();
+  const invoiceId = String(raw?.invoiceId || "");
+  const amount = Number(raw?.amount);
+  const deadline = String(raw?.deadline || "");
+  if (!title || title.length > 180 || !invoiceId || !Number.isFinite(amount) || amount <= 0 || !/^\d{4}-\d{2}-\d{2}$/.test(deadline)) {
+    return fail("VALIDATION_ERROR", "Enter a title, invoice, valid amount, and deadline.", 400, id);
+  }
+
+  const project = await supabase.from("projects").select("id,name,client_name,client_email,client_contact").eq("workspace_id", scoped.access.workspaceId).eq("id", projectId).is("archived_at", null).maybeSingle();
+  if (project.error || !project.data) return fail("NOT_FOUND", "Project was not found.", 404, id);
+  const invoice = await supabase.from("invoices").select("id,invoice_code,manual_number,document_type,client_name,project_id,total_amount,total_paid,currency,status,billing_address").eq("workspace_id", scoped.access.workspaceId).eq("id", invoiceId).eq("project_id", projectId).is("archived_at", null).maybeSingle();
+  if (invoice.error || !invoice.data || invoice.data.document_type !== "invoice") return fail("NOT_FOUND", "Select an invoice linked to this project.", 404, id);
+  const outstanding = Math.max(0, Number(invoice.data.total_amount || 0) - Number(invoice.data.total_paid || 0));
+  if (amount > outstanding + 0.001) return fail("VALIDATION_ERROR", "The payment amount cannot exceed the invoice balance.", 400, id);
+
+  const dueAt = new Date(`${deadline}T23:59:59.000Z`);
+  const now = Date.now();
+  if (!Number.isFinite(dueAt.getTime()) || dueAt.getTime() <= now || dueAt.getTime() > now + 180 * 24 * 60 * 60 * 1000) {
+    return fail("VALIDATION_ERROR", "Choose a future deadline within the next six months.", 400, id);
+  }
+
+  const billingAddress = (invoice.data.billing_address || {}) as Record<string, unknown>;
+  const clientEmail = String(project.data.client_email || billingAddress.email || billingAddress.emailAddress || "").trim();
+  if (!clientEmail) return fail("VALIDATION_ERROR", "Add the client's email to the project before requesting payment.", 400, id);
+  const razorpay = await getRazorpayWorkspaceConfig(supabase, scoped.access.workspaceId);
+  if (!razorpay.connected || !razorpay.keyId || !razorpay.keySecret) {
+    return fail("CONFLICT", "Razorpay is not integrated, so this action cannot be performed.", 409, id);
+  }
+
+  const currency = String(invoice.data.currency || "INR").toUpperCase();
+  const zeroDecimalCurrencies = new Set(["JPY", "KRW", "VND"]);
+  const threeDecimalCurrencies = new Set(["BHD", "JOD", "KWD", "OMR", "TND"]);
+  const factor = zeroDecimalCurrencies.has(currency) ? 1 : threeDecimalCurrencies.has(currency) ? 1000 : 100;
+  const amountMinor = Math.round(amount * factor);
+  const referenceId = `${String(invoice.data.manual_number || invoice.data.invoice_code).replace(/[^A-Za-z0-9_-]/g, "").slice(0, 20)}-${randomUUID().slice(0, 12)}`;
+  let razorpayResponse: Response;
+  try {
+    razorpayResponse = await fetch("https://api.razorpay.com/v1/payment_links", {
+      method: "POST",
+      headers: {
+        Authorization: `Basic ${Buffer.from(`${razorpay.keyId}:${razorpay.keySecret}`).toString("base64")}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        amount: amountMinor,
+        currency,
+        accept_partial: false,
+        description: title,
+        reference_id: referenceId,
+        expire_by: Math.floor(dueAt.getTime() / 1000),
+        customer: { name: project.data.client_name || invoice.data.client_name, email: clientEmail, contact: project.data.client_contact || undefined },
+        notify: { email: true, sms: false },
+        reminder_enable: true,
+        notes: { project_id: projectId, invoice_id: invoiceId, invoice_code: invoice.data.manual_number || invoice.data.invoice_code },
+      }),
+    });
+  } catch {
+    return fail("INTERNAL_ERROR", "Could not reach Razorpay. Please try again.", 502, id);
+  }
+  const linkPayload = await razorpayResponse.json().catch(() => null);
+  if (!razorpayResponse.ok || !linkPayload?.short_url || !linkPayload?.id) {
+    const message = linkPayload?.error?.description || "Razorpay could not create the payment link. Check the integration credentials and try again.";
+    return fail("INTERNAL_ERROR", message, 502, id);
+  }
+
+  await audit(supabase, "project.payment_link.created", id);
+  return ok({ id: linkPayload.id, shortUrl: linkPayload.short_url, status: linkPayload.status, invoiceId, amount, currency, deadline }, 201, id);
+}
+
 async function getProject(supabase: SupabaseClient, id: string, projectId: string) {
   const scoped = await workspaceAccess(supabase, id); if ("response" in scoped) return scoped.response;
   let project: any = await supabase.from("projects").select(projectSelect).eq("workspace_id", scoped.access.workspaceId).eq("id", projectId).is("archived_at", null).maybeSingle();
@@ -18984,6 +19079,10 @@ async function dispatch(request: NextRequest, path: string[]) {
   if (request.method === "GET" && route === "projects/imports") return projectImportHistory(request, supabase, id);
   if (request.method === "POST" && route === "projects/imports/preview") return previewProjectImport(request, supabase, id);
   if (request.method === "POST" && route === "projects/imports") return importProjects(request, supabase, id);
+  const projectPaymentLinksMatch = route.match(/^projects\/([0-9a-f-]{36})\/payment-links$/i);
+  if (projectPaymentLinksMatch && request.method === "POST") return createProjectPaymentLink(request, supabase, id, projectPaymentLinksMatch[1]);
+  const projectPaymentLinkAvailabilityMatch = route.match(/^projects\/([0-9a-f-]{36})\/payment-links\/availability$/i);
+  if (projectPaymentLinkAvailabilityMatch && request.method === "GET") return projectPaymentLinkAvailability(supabase, id, projectPaymentLinkAvailabilityMatch[1]);
   const projectMatch = route.match(/^projects\/([0-9a-f-]{36})$/i);
   if (projectMatch && request.method === "GET") return getProject(supabase, id, projectMatch[1]);
   if (projectMatch && request.method === "PATCH") return updateProject(request, supabase, id, projectMatch[1]);

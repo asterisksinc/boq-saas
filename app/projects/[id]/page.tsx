@@ -130,6 +130,7 @@ export type Boq = {
 
 export type Invoice = {
   id: string;
+  type?: string;
   invoiceNumber: string;
   projectId?: string;
   milestone?: string;
@@ -5034,7 +5035,7 @@ function Payments({
   showToast?: (msg: string) => void;
 }) {
   const [modal, setModal] = useState(false);
-  const [simulateModal, setSimulateModal] = useState(false);
+  const [requestPaymentModal, setRequestPaymentModal] = useState(false);
   const [drawerInvoice, setDrawerInvoice] = useState<Invoice | null>(null);
   const [recordModalInvoice, setRecordModalInvoice] = useState<Invoice | null>(null);
   const [activeMenuId, setActiveMenuId] = useState<string | null>(null);
@@ -5140,10 +5141,10 @@ function Payments({
           <div className="workspace-payment-schedule-actions">
             <button
               type="button"
-              className="workspace-payment-btn-simulate"
-              onClick={() => setSimulateModal(true)}
+              className="workspace-payment-btn-record"
+              onClick={() => setRequestPaymentModal(true)}
             >
-              Simulate Client Payment
+              Request Client Payment
             </button>
             <button
               type="button"
@@ -5348,11 +5349,12 @@ function Payments({
         />
       )}
 
-      {/* Simulate Client Payment Modal */}
-      {simulateModal && (
-        <SimulatePaymentModal
+      {/* Request Client Payment Modal */}
+      {requestPaymentModal && (
+        <RequestClientPaymentModal
+          project={p}
           invoices={rows}
-          close={() => setSimulateModal(false)}
+          close={() => setRequestPaymentModal(false)}
           load={load}
           showToast={showToast}
         />
@@ -5938,178 +5940,158 @@ function RecordPaymentModal({
   );
 }
 
-function SimulatePaymentModal({
+function RequestClientPaymentModal({
+  project,
   invoices,
   close,
   load,
   showToast,
 }: {
+  project: Project;
   invoices: Invoice[];
   close: () => void;
   load: () => void;
   showToast?: (msg: string) => void;
 }) {
-  const [invoiceId, setInvoiceId] = useState(invoices[0]?.id || "");
-  const selectedInvoice = invoices.find((x) => x.id === invoiceId) || invoices[0];
-  const [amount, setAmount] = useState(
-    selectedInvoice ? String(selectedInvoice.outstanding || selectedInvoice.totalAmount) : ""
-  );
-  const [method, setMethod] = useState("upi");
-  const [reference, setReference] = useState(() => `SIM-TXN-${Math.floor(100000 + Math.random() * 900000)}`);
+  const payableInvoices = invoices.filter((invoice) => (invoice.type || "invoice") === "invoice" && invoice.status !== "void" && invoice.outstanding > 0);
+  const [invoiceId, setInvoiceId] = useState(payableInvoices[0]?.id || "");
+  const selectedInvoice = payableInvoices.find((invoice) => invoice.id === invoiceId) || payableInvoices[0];
+  const [title, setTitle] = useState(selectedInvoice ? `Payment for ${selectedInvoice.invoiceNumber}` : "");
+  const [amount, setAmount] = useState(selectedInvoice ? String(selectedInvoice.outstanding) : "");
+  const [deadline, setDeadline] = useState(() => {
+    const due = new Date();
+    due.setDate(due.getDate() + 7);
+    return `${due.getFullYear()}-${String(due.getMonth() + 1).padStart(2, "0")}-${String(due.getDate()).padStart(2, "0")}`;
+  });
+  const [availability, setAvailability] = useState<"checking" | "available" | "unavailable">("checking");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
+  const [paymentLink, setPaymentLink] = useState("");
+
+  useEffect(() => {
+    fetch(`/api/v1/projects/${encodeURIComponent(project.id)}/payment-links/availability`, { credentials: "include", cache: "no-store" })
+      .then((res) => res.json().then((payload) => ({ res, payload })))
+      .then(({ res, payload }) => setAvailability(res.ok && payload.data?.available ? "available" : "unavailable"))
+      .catch(() => setAvailability("unavailable"));
+  }, [project.id]);
 
   const handleInvoiceChange = (id: string) => {
     setInvoiceId(id);
-    const sel = invoices.find((x) => x.id === id);
-    if (sel) {
-      setAmount(String(sel.outstanding || sel.totalAmount));
+    const selected = payableInvoices.find((invoice) => invoice.id === id);
+    if (selected) {
+      setAmount(String(selected.outstanding));
+      setTitle(`Payment for ${selected.invoiceNumber}`);
     }
   };
 
-  const handleSimulate = async () => {
-    if (!invoiceId) {
-      setError("Please select an invoice to simulate payment for.");
+  const requestPayment = async () => {
+    if (!invoiceId || !title.trim() || !amount || !deadline) {
+      setError("Complete all payment request fields.");
       return;
     }
-    const numAmount = Number(amount);
-    if (isNaN(numAmount) || numAmount <= 0) {
-      setError("Please enter a valid payment amount.");
-      return;
-    }
-
     setIsSubmitting(true);
     setError("");
     try {
-      await recordPayment(invoiceId, {
-        amount: numAmount,
-        method,
-        reference: reference.trim() || `SIM-${Date.now()}`,
-        paidAt: new Date().toISOString(),
-        notes: "Simulated online client payment from project dashboard",
-        milestone: selectedInvoice?.milestone || undefined,
+      const res = await fetch(`/api/v1/projects/${encodeURIComponent(project.id)}/payment-links`, {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title: title.trim(), invoiceId, amount: Number(amount), deadline }),
       });
+      const payload = await res.json().catch(() => null);
+      if (!res.ok) throw new Error(payload?.error?.message || "Payment link could not be created.");
+      setPaymentLink(String(payload.data?.shortUrl || ""));
+      showToast?.("Payment link created and sent to the client by Razorpay.");
       load();
-      showToast?.(`Client payment of ₹${numAmount.toLocaleString("en-IN")} simulated successfully!`);
-      close();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to simulate payment.");
+    } catch (requestError) {
+      setError(requestError instanceof Error ? requestError.message : "Payment link could not be created.");
+    } finally {
       setIsSubmitting(false);
     }
   };
 
+  const copyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(paymentLink);
+      showToast?.("Payment link copied.");
+    } catch {
+      setError("Could not copy the payment link. Select and copy it manually.");
+    }
+  };
+
+  const goCreateInvoice = () => location.assign(`/invoices?create=true&projectId=${encodeURIComponent(project.id)}`);
+
   return (
-    <div className="workspace-doc-modal-backdrop" onClick={close}>
-      <div className="workspace-doc-modal-card workspace-simulate-modal" style={{ maxWidth: "520px" }} onClick={(e) => e.stopPropagation()}>
+    <div className="workspace-doc-modal-backdrop" onClick={() => !isSubmitting && close()}>
+      <div className="workspace-doc-modal-card workspace-request-payment-modal" role="dialog" aria-modal="true" aria-labelledby="request-payment-title" onClick={(e) => e.stopPropagation()}>
         <div className="workspace-doc-modal-header">
           <div>
-            <h3 className="workspace-doc-modal-title">Simulate Client Payment</h3>
-            <p style={{ margin: "4px 0 0", color: "#64748B", fontSize: "13px", fontFamily: "'Urbanist', sans-serif" }}>
-              Simulate an incoming online payment transaction as if made by the client.
-            </p>
+            <h3 id="request-payment-title" className="workspace-doc-modal-title">Request Client Payment</h3>
+            <p className="workspace-request-payment-subtitle">Create a Razorpay payment link and email it to the client.</p>
           </div>
-          <button className="workspace-doc-modal-close" onClick={close} aria-label="Close modal">
-            <X size={18} />
-          </button>
+          <button type="button" className="workspace-doc-modal-close" onClick={close} disabled={isSubmitting} aria-label="Close modal"><X size={18} /></button>
         </div>
 
-        <div className="workspace-simulate-content">
-          {error && (
-            <div style={{ color: "#DC2626", background: "#FEF2F2", padding: "8px 12px", borderRadius: "6px", fontSize: "13px", marginBottom: "14px" }}>
-              {error}
+        <div className="workspace-request-payment-content">
+          {availability === "checking" ? (
+            <div className="workspace-request-payment-notice">Checking Razorpay connection…</div>
+          ) : availability === "unavailable" ? (
+            <div className="workspace-request-payment-notice is-warning" role="alert">
+              <span>Your Razorpay is not integrated, so this action cannot be performed.</span>
+              <button type="button" onClick={() => location.assign("/integrations")}>Connect Razorpay</button>
+            </div>
+          ) : null}
+
+          {error && <div className="workspace-doc-modal-error" role="alert">{error}</div>}
+
+          {paymentLink ? (
+            <div className="workspace-request-payment-success">
+              <strong>Payment link created and emailed to the client.</strong>
+              <a href={paymentLink} target="_blank" rel="noreferrer">{paymentLink}</a>
+              <button type="button" className="workspace-doc-btn-upload" onClick={copyLink}>Copy Payment Link</button>
+            </div>
+          ) : payableInvoices.length === 0 ? (
+            <div className="workspace-request-payment-empty">
+              <p>This project has no invoices with an outstanding balance. Create an invoice, then return here to request payment.</p>
+            </div>
+          ) : (
+            <div className="workspace-request-payment-fields">
+              <label className="workspace-doc-modal-label">
+                <span>Title <span className="required">*</span></span>
+                <input className="workspace-doc-modal-input" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={180} placeholder="Payment request title" />
+              </label>
+              <label className="workspace-doc-modal-label">
+                <span>Linked Invoice <span className="required">*</span></span>
+                <select className="workspace-doc-modal-select" value={invoiceId} onChange={(e) => handleInvoiceChange(e.target.value)}>
+                  {payableInvoices.map((invoice) => (
+                    <option key={invoice.id} value={invoice.id}>{invoice.invoiceNumber} — {money(invoice.outstanding)} outstanding</option>
+                  ))}
+                </select>
+              </label>
+              <label className="workspace-doc-modal-label">
+                <span>Amount to Pay <span className="required">*</span></span>
+                <input className="workspace-doc-modal-input" type="number" value={amount} onChange={(e) => setAmount(e.target.value)} min="0.01" max={selectedInvoice?.outstanding || undefined} step="0.01" />
+                <small>Outstanding invoice balance: {money(selectedInvoice?.outstanding || 0)}</small>
+              </label>
+              <label className="workspace-doc-modal-label">
+                <span>Deadline <span className="required">*</span></span>
+                <input className="workspace-doc-modal-input" type="date" value={deadline} onChange={(e) => setDeadline(e.target.value)} />
+              </label>
             </div>
           )}
+        </div>
 
-          <div style={{ display: "flex", flexDirection: "column", gap: "14px", margin: "16px 0" }}>
-          <div>
-            <label style={{ display: "block", fontSize: "13px", fontWeight: 600, color: "#0F172A", marginBottom: "6px", fontFamily: "'Urbanist', sans-serif" }}>
-              Select Invoice / Milestone *
-            </label>
-            {invoices.length > 0 ? (
-              <select
-                value={invoiceId}
-                onChange={(e) => handleInvoiceChange(e.target.value)}
-                style={{ width: "100%", padding: "10px 12px", border: "1px solid #CBD5E1", borderRadius: "6px", fontSize: "14px", fontFamily: "'Urbanist', sans-serif", background: "#FFFFFF", color: "#0F172A" }}
-              >
-                {invoices.map((inv) => (
-                  <option key={inv.id} value={inv.id}>
-                    {inv.invoiceNumber || "Invoice"} — {inv.milestone || "Milestone"} (Due: {money(inv.outstanding)})
-                  </option>
-                ))}
-              </select>
-            ) : (
-              <div style={{ fontSize: "13px", color: "#94A3B8" }}>No invoices available to simulate.</div>
-            )}
-          </div>
-
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px" }}>
-            <div>
-              <label style={{ display: "block", fontSize: "13px", fontWeight: 600, color: "#0F172A", marginBottom: "6px", fontFamily: "'Urbanist', sans-serif" }}>
-                Amount to Pay (₹) *
-              </label>
-              <input
-                type="number"
-                value={amount}
-                onChange={(e) => setAmount(e.target.value)}
-                min="1"
-                placeholder="0"
-                style={{ width: "100%", padding: "10px 12px", border: "1px solid #CBD5E1", borderRadius: "6px", fontSize: "14px", fontFamily: "'Urbanist', sans-serif", boxSizing: "border-box" }}
-              />
-            </div>
-            <div>
-              <label style={{ display: "block", fontSize: "13px", fontWeight: 600, color: "#0F172A", marginBottom: "6px", fontFamily: "'Urbanist', sans-serif" }}>
-                Payment Method
-              </label>
-              <select
-                value={method}
-                onChange={(e) => setMethod(e.target.value)}
-                style={{ width: "100%", padding: "10px 12px", border: "1px solid #CBD5E1", borderRadius: "6px", fontSize: "14px", fontFamily: "'Urbanist', sans-serif", background: "#FFFFFF", color: "#0F172A" }}
-              >
-                <option value="upi">UPI / Instant Pay</option>
-                <option value="bank_transfer">Bank Transfer (NEFT/RTGS)</option>
-                <option value="card">Credit / Debit Card</option>
-                <option value="net_banking">Net Banking</option>
-                <option value="cheque">Cheque</option>
-              </select>
-            </div>
-          </div>
-
-          <div>
-            <label style={{ display: "block", fontSize: "13px", fontWeight: 600, color: "#0F172A", marginBottom: "6px", fontFamily: "'Urbanist', sans-serif" }}>
-              Simulated Reference ID
-            </label>
-            <input
-              type="text"
-              value={reference}
-              onChange={(e) => setReference(e.target.value)}
-              placeholder="e.g. SIM-TXN-123456"
-              style={{ width: "100%", padding: "10px 12px", border: "1px solid #CBD5E1", borderRadius: "6px", fontSize: "14px", fontFamily: "'Urbanist', sans-serif", boxSizing: "border-box" }}
-            />
-          </div>
-
-          <div style={{ background: "#F1F5F9", borderRadius: "6px", padding: "10px 14px", fontSize: "12px", color: "#64748B", lineHeight: 1.4 }}>
-            💡 <strong>Notice:</strong> This simulates an instantaneous customer payment event, updates the invoice status, ledger, and payment schedule in real time.
-          </div>
-          </div>
-
-          <div className="workspace-doc-modal-actions" style={{ justifyContent: "flex-end" }}>
-            <button
-              type="button"
-              className="workspace-doc-btn-cancel"
-              onClick={close}
-              disabled={isSubmitting}
-            >
-              Cancel
+        <div className="workspace-doc-modal-actions workspace-request-payment-actions">
+          <button type="button" className="workspace-doc-btn-cancel" onClick={close} disabled={isSubmitting}>Cancel</button>
+          {paymentLink ? (
+            <button type="button" className="workspace-payment-btn-record" onClick={close}>Done</button>
+          ) : payableInvoices.length === 0 ? (
+            <button type="button" className="workspace-payment-btn-record" onClick={goCreateInvoice}>Create / Add Invoice</button>
+          ) : (
+            <button type="button" className="workspace-payment-btn-record" onClick={() => void requestPayment()} disabled={isSubmitting || availability !== "available"}>
+              {isSubmitting ? "Creating Payment Link…" : "Request Payment"}
             </button>
-            <button
-              type="button"
-              className="workspace-doc-btn-primary"
-              onClick={handleSimulate}
-              disabled={isSubmitting || !invoices.length}
-            >
-              {isSubmitting ? "Processing..." : "Simulate Payment"}
-            </button>
-          </div>
+          )}
         </div>
       </div>
     </div>

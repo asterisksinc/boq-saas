@@ -1117,6 +1117,103 @@
   transition: width 120ms linear;
 }
 
+.workspace-request-payment-modal {
+  width: min(520px, calc(100vw - 32px));
+}
+
+.workspace-request-payment-subtitle {
+  margin: 4px 0 0;
+  color: #64748B;
+  font-size: 13px;
+}
+
+.workspace-request-payment-content {
+  padding: 18px 24px 22px;
+  background: #FFFFFF;
+  border-radius: 8px;
+}
+
+.workspace-request-payment-fields {
+  display: grid;
+  gap: 16px;
+}
+
+.workspace-request-payment-fields .workspace-doc-modal-label {
+  gap: 6px;
+}
+
+.workspace-request-payment-fields .workspace-doc-modal-label small {
+  color: #64748B;
+  font-size: 12px;
+}
+
+.workspace-request-payment-notice,
+.workspace-request-payment-empty {
+  padding: 12px 14px;
+  border: 1px solid #E2E8F0;
+  border-radius: 8px;
+  color: #475569;
+  background: #F8FAFC;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.workspace-request-payment-notice.is-warning {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-color: #FDE68A;
+  color: #92400E;
+  background: #FFFBEB;
+}
+
+.workspace-request-payment-notice button {
+  flex: 0 0 auto;
+  border: 0;
+  background: transparent;
+  color: #1D4ED8;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.workspace-request-payment-empty p {
+  margin: 0;
+}
+
+.workspace-request-payment-success {
+  display: grid;
+  gap: 12px;
+  color: #166534;
+  font-size: 14px;
+}
+
+.workspace-request-payment-success a {
+  overflow-wrap: anywhere;
+  color: #1D4ED8;
+}
+
+.workspace-request-payment-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 0 24px 22px;
+  box-sizing: border-box;
+}
+
+@media (max-width: 520px) {
+  .workspace-request-payment-content {
+    padding: 16px;
+  }
+
+  .workspace-request-payment-actions {
+    padding: 0 16px 16px;
+  }
+}
+
 @media (max-width: 840px) {
   .workspace-ui .documents .workspace-doc-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
