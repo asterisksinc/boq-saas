@@ -37,8 +37,12 @@ import {
   GitBranch,
   FileDown,
   Folder as FolderIcon,
+  Image as ImageIcon,
+  FileArchive,
+  Loader2,
 } from "lucide-react";
 import * as XLSX from "xlsx";
+import { createPortal } from "react-dom";
 import { ChangeEvent, FormEvent, useEffect, useMemo, useRef, useState, useCallback } from "react";
 import { useParams } from "next/navigation";
 import DashboardRail from "@/components/DashboardRail";
@@ -47,8 +51,10 @@ import { ProjectExpenses } from "@/components/expenses/ProjectExpenses";
 import TableEmptyState from "@/components/shared/TableEmptyState";
 import "../../leads/leads.css";
 import "../../expenses/expenses.css";
+import "./project-documents.css";
 import { recordPayment } from "@/lib/api/invoices";
 import { getCostingAnalysis } from "@/lib/api/costing";
+import { projectExpenseTotal } from "@/lib/expenses/store";
 import { resolveDesignerDisplay, formatIndianCurrency, calculateStageProgress } from "@/lib/domain/project-stages";
 
 export type Project = {
@@ -233,10 +239,28 @@ export default function ProjectPage() {
   const [error, setError] = useState("");
   const [toast, setToast] = useState("");
   const [uploadFolderId, setUploadFolderId] = useState<string>("");
-  const [stagedFile, setStagedFile] = useState<File | null>(null);
+  const [stagedFiles, setStagedFiles] = useState<File[]>([]);
+  const stagedFile = stagedFiles[0] ?? null;
   const [isUploading, setIsUploading] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState("");
+  const [uploadPercent, setUploadPercent] = useState(0);
+  const [uploadCurrentFile, setUploadCurrentFile] = useState("");
+  const uploadXhrRef = useRef<XMLHttpRequest | null>(null);
+  const uploadCancelledRef = useRef(false);
+  const [uploadError, setUploadError] = useState("");
   const [dragOver, setDragOver] = useState(false);
   const [isCreatingFolder, setIsCreatingFolder] = useState(false);
+  const [folderError, setFolderError] = useState("");
+  const [foldersLoading, setFoldersLoading] = useState(true);
+  const [docsLoading, setDocsLoading] = useState(false);
+  const [docsError, setDocsError] = useState("");
+  const openReqRef = useRef(0);
+  const folderRef = useRef<Folder | null>(null);
+  const initialQueryHandledRef = useRef(false);
+
+  useEffect(() => {
+    folderRef.current = folder;
+  }, [folder]);
 
   // Modals & Menu State
   const [menuOpen, setMenuOpen] = useState(false);
@@ -244,6 +268,7 @@ export default function ProjectPage() {
   const [reviewPendingOpen, setReviewPendingOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
   const [invitation, setInvitation] = useState<ClientInvitation | null>(null);
+  const [showAcceptedInviteOnce, setShowAcceptedInviteOnce] = useState(false);
 
   const showToast = useCallback((msg: string) => {
     setToast(msg);
@@ -252,40 +277,160 @@ export default function ProjectPage() {
     }, 4000);
   }, []);
 
-  const load = useCallback(async () => {
+  const syncUrlParams = useCallback((nextTab: string, nextFolderId?: string | null) => {
+    if (typeof window === "undefined") return;
+    try {
+      const url = new URL(window.location.href);
+      if (nextTab === tabs[0] && !nextFolderId) {
+        url.searchParams.delete("tab");
+        url.searchParams.delete("folder");
+      } else {
+        url.searchParams.set("tab", nextTab);
+        if (nextTab === "Documents" && nextFolderId) {
+          url.searchParams.set("folder", nextFolderId);
+        } else {
+          url.searchParams.delete("folder");
+        }
+      }
+      window.history.replaceState(null, "", url.toString());
+    } catch {}
+  }, []);
+
+  const open = useCallback(async (f: Folder): Promise<boolean> => {
+    const reqId = ++openReqRef.current;
+    setFolder(f);
+    folderRef.current = f;
+    setDocsError("");
+    setDocsLoading(true);
+    syncUrlParams("Documents", f.id);
+    try {
+      const r = await fetch(`/api/v1/documents?folderId=${encodeURIComponent(f.id)}&projectId=${encodeURIComponent(id)}&pageSize=100`, {
+        credentials: "include",
+        cache: "no-store",
+      });
+      const b = await r.json().catch(() => null);
+      if (reqId !== openReqRef.current) return false;
+      if (!r.ok) {
+        setDocsError(b?.error?.message || "Documents could not be loaded.");
+        return false;
+      }
+      setD((b?.data?.items || []).filter((x: Doc) => !x.projectId || x.projectId === id));
+      return true;
+    } catch {
+      if (reqId === openReqRef.current) {
+        setDocsError("Documents could not be loaded. Please check your connection and try again.");
+      }
+      return false;
+    } finally {
+      if (reqId === openReqRef.current) {
+        setDocsLoading(false);
+      }
+    }
+  }, [id, syncUrlParams]);
+
+  const load = useCallback(async (): Promise<Folder[]> => {
     try {
       const rs = await Promise.all([
-        fetch(`/api/v1/projects/${id}`, { credentials: "include" }),
-        fetch(`/api/v1/boqs?projectId=${id}&pageSize=100`, { credentials: "include" }),
-        fetch(`/api/v1/invoices?projectId=${encodeURIComponent(id)}&pageSize=100`, { credentials: "include" }),
-        fetch("/api/v1/document-folders", { credentials: "include" }),
-        fetch(`/api/v1/projects/${id}/client-invite`, { credentials: "include" }).catch(() => null),
+        fetch(`/api/v1/projects/${id}`, { credentials: "include", cache: "no-store" }),
+        fetch(`/api/v1/boqs?projectId=${id}&pageSize=100`, { credentials: "include", cache: "no-store" }),
+        fetch(`/api/v1/invoices?projectId=${encodeURIComponent(id)}&pageSize=100`, { credentials: "include", cache: "no-store" }),
+        fetch(`/api/v1/document-folders?projectId=${encodeURIComponent(id)}`, { credentials: "include", cache: "no-store" }),
+        fetch(`/api/v1/projects/${id}/client-invite`, { credentials: "include", cache: "no-store" }).catch(() => null),
       ]);
-      const bs = await Promise.all(rs.map((x) => (x ? x.json() : null)));
+      const bs = await Promise.all(rs.map((x) => (x ? x.json().catch(() => null) : null)));
       if (!rs[0].ok) throw Error(bs[0]?.error?.message || "Project could not be loaded.");
       setP(bs[0].data);
       setB(bs[1]?.data?.items || []);
       setI((bs[2]?.data?.items || []).filter((x: Invoice) => x.projectId === id));
-      setF(bs[3]?.data?.items || []);
+      const fetchedFolders: Folder[] = rs[3].ok ? (bs[3]?.data?.items || []) : [];
+      if (!rs[3].ok) {
+        setDocsError(bs[3]?.error?.message || "Folders could not be loaded.");
+      } else {
+        setF(fetchedFolders);
+        if (folderRef.current) {
+          const updatedActive = fetchedFolders.find((x) => x.id === folderRef.current?.id);
+          if (updatedActive) {
+            setFolder(updatedActive);
+            folderRef.current = updatedActive;
+          }
+        }
+      }
       if (bs[4]?.data?.invitation) {
         setInvitation(bs[4].data.invitation);
       } else {
         setInvitation(null);
       }
+      setFoldersLoading(false);
+      return fetchedFolders;
     } catch (e) {
+      setFoldersLoading(false);
       setError(e instanceof Error ? e.message : "Project could not be loaded.");
+      return [];
     }
   }, [id]);
 
   useEffect(() => {
-    void load();
-  }, [load]);
+    void load().then((fetchedFolders) => {
+      if (initialQueryHandledRef.current || typeof window === "undefined") return;
+      initialQueryHandledRef.current = true;
+      const params = new URLSearchParams(window.location.search);
+      const tabParam = params.get("tab");
+      const folderParam = params.get("folder");
+      if (tabParam && tabs.includes(tabParam)) {
+        setTab(tabParam);
+        if (tabParam === "Documents" && folderParam) {
+          const match = fetchedFolders.find((x) => x.id === folderParam);
+          if (match) void open(match);
+        }
+      }
+    });
+  }, [load, open]);
 
-  const open = async (f: Folder) => {
-    setFolder(f);
-    const r = await fetch(`/api/v1/documents?folderId=${f.id}&projectId=${encodeURIComponent(id)}&approvedOnly=true&pageSize=100`, { credentials: "include" });
-    const b = await r.json();
-    setD((b.data?.items || []).filter((x: Doc) => !x.projectId || x.projectId === id));
+  useEffect(() => {
+    if (invitation?.status !== "accepted") {
+      setShowAcceptedInviteOnce(false);
+      return;
+    }
+    const key = `boq.client-invite.accepted-seen.${id}`;
+    try {
+      if (localStorage.getItem(key)) {
+        setShowAcceptedInviteOnce(false);
+      } else {
+        setShowAcceptedInviteOnce(true);
+        localStorage.setItem(key, "1");
+      }
+    } catch {
+      setShowAcceptedInviteOnce(true);
+    }
+  }, [id, invitation?.status]);
+
+  useEffect(() => {
+    if (invitation?.status !== "pending") return;
+    const refreshInvitation = async () => {
+      try {
+        const res = await fetch(`/api/v1/projects/${id}/client-invite`, { credentials: "include" });
+        const payload = await res.json();
+        if (res.ok) setInvitation(payload.data?.invitation ?? null);
+      } catch {}
+    };
+    const interval = window.setInterval(() => void refreshInvitation(), 15000);
+    return () => window.clearInterval(interval);
+  }, [id, invitation?.status]);
+
+  const handleTabSelect = (nextTab: string) => {
+    setTab(nextTab);
+    syncUrlParams(nextTab, nextTab === "Documents" ? folder?.id ?? null : null);
+  };
+
+  const handleBackToRoot = () => {
+    openReqRef.current += 1;
+    setFolder(null);
+    folderRef.current = null;
+    setD([]);
+    setDocsError("");
+    setDocsLoading(false);
+    syncUrlParams("Documents", null);
+    void load();
   };
 
   const stats = useMemo(
@@ -299,8 +444,9 @@ export default function ProjectPage() {
   );
 
   const create = async () => {
-    if (!name.trim()) return;
+    if (!name.trim() || isCreatingFolder) return;
     setIsCreatingFolder(true);
+    setFolderError("");
     try {
       const r = await fetch("/api/v1/document-folders", {
         method: "POST",
@@ -308,60 +454,208 @@ export default function ProjectPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name: name.trim(), parentId: folder?.id || null }),
       });
+      const payload = await r.json().catch(() => null);
       if (!r.ok) {
-        showToast("Folder could not be created.");
+        const msg = payload?.error?.message || "Folder could not be created.";
+        setFolderError(msg);
+        showToast(msg);
         setIsCreatingFolder(false);
         return;
+      }
+      const createdFolder = payload?.data as Folder | undefined;
+      if (createdFolder && !folder) {
+        setF((prev) => (prev.some((x) => x.id === createdFolder.id) ? prev : [createdFolder, ...prev]));
       }
       showToast("Folder created successfully.");
       setNewFolder(false);
       setName("");
+      setFolderError("");
       setIsCreatingFolder(false);
       void load();
     } catch {
-      showToast("Folder could not be created.");
+      const msg = "Folder could not be created.";
+      setFolderError(msg);
+      showToast(msg);
       setIsCreatingFolder(false);
     }
   };
 
   const handleUploadStaged = async () => {
-    if (!stagedFile || !p) return;
-    const targetFolderId = uploadFolderId || folder?.id || (folders.length > 0 ? folders[0].id : null);
+    if (!stagedFiles.length || !p || isUploading) return;
     setIsUploading(true);
-    const d = new FormData();
-    d.append("file", stagedFile);
-    if (targetFolderId) d.append("folderId", targetFolderId);
-    d.append("projectId", p.id);
-    d.append("projectName", p.name);
+    setUpload(false);
+    setUploadPercent(0);
+    setUploadCurrentFile("");
+    uploadCancelledRef.current = false;
+    setUploadError("");
+    let targetFolderId = uploadFolderId || folder?.id || (folders.length > 0 ? folders[0].id : "");
+    const totalBytes = stagedFiles.reduce((sum, file) => sum + file.size, 0);
+    let completedBytes = 0;
+    const uploadedDocs: Doc[] = [];
+
     try {
-      const r = await fetch("/api/v1/documents/upload", { method: "POST", credentials: "include", body: d });
-      if (!r.ok) {
-        showToast("File could not be uploaded.");
-        setIsUploading(false);
+      // Ensure a valid folder exists if workspace has zero folders
+      if (!targetFolderId) {
+        setUploadProgress("Preparing folder...");
+        const folderRes = await fetch("/api/v1/document-folders", {
+          method: "POST",
+          credentials: "include",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name: "General", parentId: null }),
+        });
+        const folderPayload = await folderRes.json().catch(() => null);
+        if (!folderRes.ok || !folderPayload?.data?.id) {
+          const msg = folderPayload?.error?.message || "Could not prepare upload folder.";
+          setUploadError(msg);
+          showToast(msg);
+          setIsUploading(false);
+          setUpload(true);
+          setUploadProgress("");
+          return;
+        }
+        targetFolderId = folderPayload.data.id;
+      }
+
+      for (let i = 0; i < stagedFiles.length; i += 1) {
+        if (uploadCancelledRef.current) throw new DOMException("Upload cancelled", "AbortError");
+        const file = stagedFiles[i];
+        setUploadCurrentFile(file.name);
+        setUploadProgress(
+          stagedFiles.length > 1
+            ? `Uploading ${i + 1} of ${stagedFiles.length} (${file.name})...`
+            : `Uploading ${file.name}...`
+        );
+        const d = new FormData();
+        d.append("file", file);
+        d.append("folderId", targetFolderId);
+        d.append("projectId", p.id);
+        d.append("projectName", p.name);
+        const payload = await new Promise<any>((resolve, reject) => {
+          const xhr = new XMLHttpRequest();
+          uploadXhrRef.current = xhr;
+          xhr.open("POST", "/api/v1/documents/upload");
+          xhr.withCredentials = true;
+          xhr.upload.onprogress = (event) => {
+            if (!event.lengthComputable || totalBytes <= 0) return;
+            const currentFileProgress = file.size * (event.loaded / event.total);
+            setUploadPercent(Math.min(100, Math.round(((completedBytes + currentFileProgress) / totalBytes) * 100)));
+          };
+          xhr.onload = () => {
+            uploadXhrRef.current = null;
+            let result: any = null;
+            try { result = JSON.parse(xhr.responseText); } catch {}
+            if (xhr.status >= 200 && xhr.status < 300) resolve(result);
+            else reject(new Error(result?.error?.message || `Failed to upload ${file.name}.`));
+          };
+          xhr.onerror = () => {
+            uploadXhrRef.current = null;
+            reject(new Error(`Failed to upload ${file.name}.`));
+          };
+          xhr.onabort = () => {
+            uploadXhrRef.current = null;
+            reject(new DOMException("Upload cancelled", "AbortError"));
+          };
+          xhr.send(d);
+        }).catch((error: unknown) => {
+          if (error instanceof Error) throw error;
+          throw new Error(`Failed to upload ${file.name}.`);
+        });
+        completedBytes += file.size;
+        setUploadPercent(totalBytes > 0 ? Math.round((completedBytes / totalBytes) * 100) : 100);
+        if (!payload?.data) {
+          const msg = `Failed to upload ${file.name}.`;
+          setUploadError(msg);
+          showToast(msg);
+          setIsUploading(false);
+          setUpload(true);
+          setUploadProgress("");
+          if (uploadedDocs.length > 0) {
+            const freshFolders = await load();
+            const targetFolder =
+              freshFolders.find((x) => x.id === targetFolderId) ||
+              folders.find((x) => x.id === targetFolderId) ||
+              folder;
+            if (targetFolder) {
+              setD((prev) => {
+                const seen = new Set(prev.map((x) => x.id));
+                return [...uploadedDocs.filter((x) => !seen.has(x.id)), ...prev];
+              });
+              void open(targetFolder);
+            }
+          }
+          return;
+        }
+        if (payload?.data) uploadedDocs.push(payload.data as Doc);
+      }
+
+      showToast(
+        uploadedDocs.length === 1
+          ? "File uploaded successfully."
+          : `${uploadedDocs.length} files uploaded successfully.`
+      );
+      setUpload(false);
+      setStagedFiles([]);
+      setUploadError("");
+      setUploadProgress("");
+      setIsUploading(false);
+      uploadXhrRef.current = null;
+      setUploadPercent(100);
+
+      const uploadNavToken = openReqRef.current;
+      const freshFolders = await load();
+      if (openReqRef.current !== uploadNavToken) {
         return;
       }
-      showToast("File uploaded successfully.");
-      setUpload(false);
-      setStagedFile(null);
-      setIsUploading(false);
-      if (folder) {
-        void open(folder);
-      } else if (targetFolderId) {
-        const targetFolder = folders.find((x) => x.id === targetFolderId);
-        if (targetFolder) void open(targetFolder);
-      } else {
-        void load();
-      }
-    } catch {
-      showToast("File could not be uploaded.");
-      setIsUploading(false);
-    }
-  };
+      const targetFolder =
+        freshFolders.find((x) => x.id === targetFolderId) ||
+        folders.find((x) => x.id === targetFolderId) ||
+        folder;
 
-  const send = async (e: ChangeEvent<HTMLInputElement>) => {
-    const f = e.target.files?.[0];
-    if (!f || !p) return;
-    setStagedFile(f);
+      if (targetFolder) {
+        setFolder(targetFolder);
+        folderRef.current = targetFolder;
+        setD((prev) => {
+          const base = folder?.id === targetFolder.id ? prev : [];
+          const seen = new Set(base.map((x) => x.id));
+          return [...uploadedDocs.filter((x) => !seen.has(x.id)), ...base];
+        });
+        const refreshed = await open(targetFolder);
+        if (!refreshed && uploadedDocs.length > 0) {
+          setD((prev) => {
+            const seen = new Set(prev.map((x) => x.id));
+            return [...uploadedDocs.filter((x) => !seen.has(x.id)), ...prev];
+          });
+          setDocsError("File uploaded, but the document list could not be refreshed. Click Retry to sync.");
+        }
+      }
+    } catch (error) {
+      if (uploadCancelledRef.current) {
+        setIsUploading(false);
+        setUploadProgress("");
+        setUploadCurrentFile("");
+        setUploadPercent(0);
+        setStagedFiles([]);
+        showToast("Upload cancelled.");
+        if (uploadedDocs.length > 0) {
+          const freshFolders = await load();
+          const targetFolder = freshFolders.find((x) => x.id === targetFolderId) || folders.find((x) => x.id === targetFolderId) || folder;
+          if (targetFolder) void open(targetFolder);
+        }
+        return;
+      }
+      const msg = error instanceof Error ? error.message : "File could not be uploaded. Please try again.";
+      setUploadError(msg);
+      setUpload(true);
+      showToast(msg);
+      setIsUploading(false);
+      uploadXhrRef.current = null;
+      setUploadProgress("");
+      if (uploadedDocs.length > 0) {
+        const freshFolders = await load();
+        const targetFolder = freshFolders.find((x) => x.id === targetFolderId) || folders.find((x) => x.id === targetFolderId) || folder;
+        if (targetFolder) void open(targetFolder);
+      }
+    }
   };
 
   if (!p) return <div className="workspace-loading">{error || "Loading project workspace…"}</div>;
@@ -372,7 +666,7 @@ export default function ProjectPage() {
       <DashboardRail current="/projects" />
       <div className="fig-dashboard-main">
         <DashboardHeader title="Projects" />
-        <section className="workspace-content">
+        <section className={`workspace-content${tab === "Documents" ? " is-documents-tab" : ""}`}>
           <div className="po-header workspace-title">
             <div className="po-header-left">
               <button className="po-back-btn" onClick={() => location.assign("/projects")} aria-label="Back to projects">
@@ -385,18 +679,6 @@ export default function ProjectPage() {
             <div className="po-header-right" style={{ display: "flex", gap: "12px", alignItems: "center", position: "relative" }}>
               <button className="po-btn-primary primary" onClick={() => setReviewPendingOpen(true)}>
                 Review Pending Actions
-              </button>
-              <button
-                className="po-btn-secondary"
-                onClick={() => setInviteOpen(true)}
-              >
-                {!invitation
-                  ? "Send Invite to Client"
-                  : invitation.status === "accepted"
-                    ? "Invitation Sent - Client Accepted"
-                    : invitation.status === "pending"
-                      ? "Invitation Sent - Client Yet to Accept"
-                      : "Send Invite to Client"}
               </button>
               <button className="po-btn-secondary" onClick={() => setEditOpen(true)}>
                 Edit Project
@@ -426,7 +708,7 @@ export default function ProjectPage() {
 
           <nav className="po-tabs-container workspace-tabs">
             {tabs.map((x) => (
-              <button key={x} className={`po-tab-btn ${tab === x ? "is-active active" : ""}`} onClick={() => setTab(x)}>
+              <button key={x} className={`po-tab-btn ${tab === x ? "is-active active" : ""}`} onClick={() => handleTabSelect(x)}>
                 {x}
               </button>
             ))}
@@ -434,7 +716,7 @@ export default function ProjectPage() {
 
           {tab === "Overview" && <Overview p={p} b={boqs} s={stats} rows={invoices} onNavigateTab={setTab} />}
           {tab === "Project Details" && <Details p={p} />}
-          {tab === "BOQs" && <Boqs p={p} b={boqs} onReload={load} showToast={showToast} />}
+          {tab === "BOQs" && <Boqs p={p} b={boqs} invitation={invitation} showAcceptedInviteOnce={showAcceptedInviteOnce} onInvite={() => setInviteOpen(true)} onReload={() => { void load(); }} showToast={showToast} />}
           {tab === "Costing" && <Costing p={p} b={boqs} />}
           {tab === "Expenses" && (
             <ProjectExpenses
@@ -453,13 +735,32 @@ export default function ProjectPage() {
               docs={docs}
               grid={grid}
               setGrid={setGrid}
-              open={open}
-              back={() => setFolder(null)}
-              upload={() => setUpload(true)}
-              add={() => setNewFolder(true)}
+              open={(f) => void open(f)}
+              back={handleBackToRoot}
+              upload={() => {
+                setUploadFolderId(folder?.id || folders[0]?.id || "");
+                setStagedFiles([]);
+                setUploadError("");
+                setUploadProgress("");
+                setUpload(true);
+              }}
+              add={() => {
+                setFolderError("");
+                setName("");
+                setNewFolder(true);
+              }}
               project={p}
-              onReload={load}
+              onReload={() => void load()}
+              onFolderDeleted={(deletedId) => setF((prev) => prev.filter((x) => x.id !== deletedId))}
+              onDocDeleted={(deletedId) => setD((prev) => prev.filter((x) => x.id !== deletedId))}
               showToast={showToast}
+              foldersLoading={foldersLoading}
+              docsLoading={docsLoading}
+              docsError={docsError}
+              onRetry={() => {
+                if (folder) void open(folder);
+                else void load();
+              }}
             />
           )}
           {tab === "Payments" && <Payments p={p} b={boqs} rows={invoices} s={stats} load={load} showToast={showToast} />}
@@ -467,17 +768,55 @@ export default function ProjectPage() {
         </section>
       </div>
 
+      {isUploading && (
+        <aside className="workspace-doc-upload-progress" role="status" aria-live="polite">
+          <div className="workspace-doc-upload-progress-header">
+            <strong>Uploading {stagedFiles.length} {stagedFiles.length === 1 ? "item" : "items"}</strong>
+            <button
+              type="button"
+              onClick={() => {
+                uploadCancelledRef.current = true;
+                uploadXhrRef.current?.abort();
+              }}
+              aria-label="Cancel upload"
+            >
+              Cancel
+            </button>
+          </div>
+          <div className="workspace-doc-upload-progress-copy">
+            <span>{uploadCurrentFile || uploadProgress || "Preparing upload…"}</span>
+            <span>{uploadPercent}%</span>
+          </div>
+          <div className="workspace-doc-upload-progress-track" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={uploadPercent}>
+            <span style={{ width: `${uploadPercent}%` }} />
+          </div>
+        </aside>
+      )}
+
       {/* Figma Frame 2147225094 Upload Files Modal */}
       {upload && (
-        <div className="workspace-doc-modal-backdrop" onClick={() => { setUpload(false); setStagedFile(null); }}>
-          <div className="workspace-doc-modal-card" onClick={(e) => e.stopPropagation()}>
+        <div
+          className="workspace-doc-modal-backdrop"
+          onClick={() => {
+            if (isUploading) return;
+            setUpload(false);
+            setStagedFiles([]);
+            setUploadError("");
+            setUploadProgress("");
+          }}
+        >
+          <div className="workspace-doc-modal-card" role="dialog" aria-modal="true" aria-labelledby="upload-modal-heading" onClick={(e) => e.stopPropagation()}>
             <div className="workspace-doc-modal-header">
-              <h3 className="workspace-doc-modal-title">Upload Files</h3>
+              <h3 id="upload-modal-heading" className="workspace-doc-modal-title">Upload Files</h3>
               <button
+                type="button"
                 className="workspace-doc-modal-close"
+                disabled={isUploading}
                 onClick={() => {
                   setUpload(false);
-                  setStagedFile(null);
+                  setStagedFiles([]);
+                  setUploadError("");
+                  setUploadProgress("");
                 }}
                 aria-label="Close modal"
               >
@@ -486,15 +825,22 @@ export default function ProjectPage() {
             </div>
 
             <div className="workspace-doc-modal-panel">
+              {uploadError && (
+                <div className="workspace-doc-modal-error" role="alert">
+                  {uploadError}
+                </div>
+              )}
+
               <label className="workspace-doc-modal-label">
                 <span>Upload to <span className="required" style={{ color: "#DC2626" }}>*</span></span>
                 <select
                   className="workspace-doc-modal-select"
                   value={uploadFolderId || folder?.id || (folders[0]?.id ?? "")}
                   onChange={(e) => setUploadFolderId(e.target.value)}
+                  disabled={isUploading}
                 >
                   {folders.length === 0 ? (
-                    <option value="">General (Root)</option>
+                    <option value="">General (Auto-created)</option>
                   ) : (
                     folders.map((f) => (
                       <option key={f.id} value={f.id}>
@@ -515,14 +861,22 @@ export default function ProjectPage() {
                 onDrop={(e) => {
                   e.preventDefault();
                   setDragOver(false);
-                  if (e.dataTransfer.files?.[0]) setStagedFile(e.dataTransfer.files[0]);
+                  if (e.dataTransfer.files?.length) {
+                    setUploadError("");
+                    setStagedFiles(Array.from(e.dataTransfer.files));
+                  }
                 }}
               >
                 <input
                   type="file"
+                  multiple
+                  disabled={isUploading}
                   style={{ display: "none" }}
                   onChange={(e) => {
-                    if (e.target.files?.[0]) setStagedFile(e.target.files[0]);
+                    if (e.target.files?.length) {
+                      setUploadError("");
+                      setStagedFiles(Array.from(e.target.files));
+                    }
                   }}
                 />
                 <div className="workspace-doc-dropzone-badge">
@@ -530,12 +884,13 @@ export default function ProjectPage() {
                 </div>
                 {stagedFile ? (
                   <div style={{ textAlign: "center" }}>
-                    <div className="workspace-doc-dropzone-text">{stagedFile.name}</div>
+                    <div className="workspace-doc-dropzone-text">
+                      {stagedFiles.length === 1 ? stagedFile.name : `${stagedFiles.length} files selected`}
+                    </div>
                     <div className="workspace-doc-dropzone-subtext">
-                      {stagedFile.size > 1048576
-                        ? `${(stagedFile.size / 1048576).toFixed(1)} MB`
-                        : `${Math.max(1, Math.ceil(stagedFile.size / 1024))} KB`}{" "}
-                      • Click to replace
+                      {stagedFiles.length === 1
+                        ? `${stagedFile.size > 1048576 ? `${(stagedFile.size / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.ceil(stagedFile.size / 1024))} KB`} • Click to replace`
+                        : "Click or drop to replace selection"}
                     </div>
                   </div>
                 ) : (
@@ -545,15 +900,38 @@ export default function ProjectPage() {
                   </>
                 )}
               </label>
+
+              {stagedFiles.length > 0 && (
+                <div className="workspace-doc-staged-list" aria-label="Selected files">
+                  {stagedFiles.map((file, idx) => (
+                    <div key={`${file.name}-${idx}`} className="workspace-doc-staged-item">
+                      <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", color: "#0F172A", fontWeight: 500 }}>
+                        {file.name}
+                      </span>
+                      <button
+                        type="button"
+                        disabled={isUploading}
+                        aria-label={`Remove ${file.name}`}
+                        onClick={() => setStagedFiles((prev) => prev.filter((_, i) => i !== idx))}
+                      >
+                        <X size={14} />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
 
             <div className="workspace-doc-modal-footer">
               <button
                 type="button"
                 className="workspace-doc-btn-cancel"
+                disabled={isUploading}
                 onClick={() => {
                   setUpload(false);
-                  setStagedFile(null);
+                  setStagedFiles([]);
+                  setUploadError("");
+                  setUploadProgress("");
                 }}
               >
                 Cancel
@@ -564,7 +942,7 @@ export default function ProjectPage() {
                 disabled={!stagedFile || isUploading}
                 onClick={handleUploadStaged}
               >
-                {isUploading ? "Uploading..." : "Save & Upload"}
+                {isUploading ? (uploadProgress || "Uploading...") : "Save & Upload"}
               </button>
             </div>
           </div>
@@ -573,15 +951,26 @@ export default function ProjectPage() {
 
       {/* Figma Frame 2147225093 New Folder Modal */}
       {newFolder && (
-        <div className="workspace-doc-modal-backdrop" onClick={() => { setNewFolder(false); setName(""); }}>
-          <div className="workspace-doc-modal-card" onClick={(e) => e.stopPropagation()}>
+        <div
+          className="workspace-doc-modal-backdrop"
+          onClick={() => {
+            if (isCreatingFolder) return;
+            setNewFolder(false);
+            setName("");
+            setFolderError("");
+          }}
+        >
+          <div className="workspace-doc-modal-card" role="dialog" aria-modal="true" aria-labelledby="new-folder-modal-heading" onClick={(e) => e.stopPropagation()}>
             <div className="workspace-doc-modal-header">
-              <h3 className="workspace-doc-modal-title">New Folder</h3>
+              <h3 id="new-folder-modal-heading" className="workspace-doc-modal-title">New Folder</h3>
               <button
+                type="button"
                 className="workspace-doc-modal-close"
+                disabled={isCreatingFolder}
                 onClick={() => {
                   setNewFolder(false);
                   setName("");
+                  setFolderError("");
                 }}
                 aria-label="Close modal"
               >
@@ -590,13 +979,21 @@ export default function ProjectPage() {
             </div>
 
             <div className="workspace-doc-modal-panel">
+              {folderError && (
+                <div className="workspace-doc-modal-error" role="alert">
+                  {folderError}
+                </div>
+              )}
               <label className="workspace-doc-modal-label">
                 <span>Folder Name <span className="required" style={{ color: "#DC2626" }}>*</span></span>
                 <input
                   autoFocus
                   className="workspace-doc-modal-input"
                   value={name}
-                  onChange={(e) => setName(e.target.value)}
+                  onChange={(e) => {
+                    setFolderError("");
+                    setName(e.target.value);
+                  }}
                   placeholder="ex. Projects"
                   onKeyDown={(e) => {
                     if (e.key === "Enter" && name.trim()) void create();
@@ -609,9 +1006,11 @@ export default function ProjectPage() {
               <button
                 type="button"
                 className="workspace-doc-btn-cancel"
+                disabled={isCreatingFolder}
                 onClick={() => {
                   setNewFolder(false);
                   setName("");
+                  setFolderError("");
                 }}
               >
                 Cancel
@@ -1494,11 +1893,17 @@ function Table({ heads, children, className = "" }: { heads: string[]; children:
 function Boqs({
   p,
   b,
+  invitation,
+  showAcceptedInviteOnce,
+  onInvite,
   onReload,
   showToast,
 }: {
   p: Project;
   b: Boq[];
+  invitation: ClientInvitation | null;
+  showAcceptedInviteOnce: boolean;
+  onInvite: () => void;
   onReload?: () => Promise<void> | void;
   showToast?: (msg: string, type?: "success" | "error") => void;
 }) {
@@ -1507,7 +1912,40 @@ function Boqs({
   const [historyDrawerOpen, setHistoryDrawerOpen] = useState(false);
   const [historyBoq, setHistoryBoq] = useState<Boq | null>(null);
   const [activeMenuId, setActiveMenuId] = useState<string | null>(null);
+  const [activeMenuPosition, setActiveMenuPosition] = useState<{ top: number; left: number } | null>(null);
   const [creatingRevisionId, setCreatingRevisionId] = useState<string | null>(null);
+
+  const changeStatus = async (targetBoq: Boq, status: "draft" | "in_review" | "approved" | "archived") => {
+    setActiveMenuId(null);
+    try {
+      const res = await fetch(`/api/v1/boqs/${targetBoq.id}/status`, {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data?.error?.message || "BOQ status could not be changed.");
+      showToast?.(status === "approved" ? `BOQ ${targetBoq.boqNumber} approved.` : `BOQ ${targetBoq.boqNumber} status updated.`);
+      await onReload?.();
+    } catch (err) {
+      showToast?.(err instanceof Error ? err.message : "BOQ status could not be changed.", "error");
+    }
+  };
+
+  const deleteBoq = async (targetBoq: Boq) => {
+    if (!window.confirm(`Delete BOQ ${targetBoq.boqNumber}? This cannot be undone.`)) return;
+    setActiveMenuId(null);
+    try {
+      const res = await fetch(`/api/v1/boqs/${targetBoq.id}`, { method: "DELETE", credentials: "include" });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data?.error?.message || "BOQ could not be deleted.");
+      showToast?.(`BOQ ${targetBoq.boqNumber} deleted.`);
+      await onReload?.();
+    } catch (err) {
+      showToast?.(err instanceof Error ? err.message : "BOQ could not be deleted.", "error");
+    }
+  };
 
   useEffect(() => {
     if (!activeMenuId) return;
@@ -1581,6 +2019,13 @@ function Boqs({
           {b.length} {b.length === 1 ? "BOQ" : "BOQs"} for this project
         </p>
         <div className="po-boq-actions">
+          {invitation?.status === "pending" ? (
+            <button type="button" className="po-boq-btn-import" disabled>Invitation Sent</button>
+          ) : invitation?.status === "accepted" ? (
+            showAcceptedInviteOnce ? <button type="button" className="po-boq-btn-import" disabled>Invitation Accepted</button> : null
+          ) : (
+            <button type="button" className="po-boq-btn-import" onClick={onInvite}>Send invite to Client</button>
+          )}
           <button
             type="button"
             className="po-boq-btn-import"
@@ -1668,10 +2113,13 @@ function Boqs({
                     {x.assignedToName || p.leadDesigner || "Unassigned"}
                   </div>
                   <div className="po-boq-td po-boq-td-date">{date(x.createdAt || x.updatedAt)}</div>
-                  <div className="po-boq-td">
-                    <span className={`po-boq-status-badge ${getStatusClass(x.status)}`}>
-                      {getStatusLabel(x.status)}
-                    </span>
+                  <div className="po-boq-td" onClick={(e) => e.stopPropagation()}>
+                    <select className={`po-boq-status-select ${getStatusClass(x.status)}`} aria-label={`Change BOQ ${x.boqNumber} status`} value={(x.status || "draft").toLowerCase().replace(/-/g, "_")} onChange={(e) => void changeStatus(x, e.target.value as "draft" | "in_review" | "approved" | "archived")}>
+                      <option value="draft">Draft</option>
+                      <option value="in_review">In Review</option>
+                      <option value="approved">Approved</option>
+                      <option value="archived">Archived</option>
+                    </select>
                   </div>
                   <div
                     className="po-boq-td"
@@ -1683,22 +2131,39 @@ function Boqs({
                       className="po-boq-action-btn"
                       onClick={(e) => {
                         e.stopPropagation();
-                        setActiveMenuId(activeMenuId === x.id ? null : x.id);
+                        if (activeMenuId === x.id) {
+                          setActiveMenuId(null);
+                          setActiveMenuPosition(null);
+                        } else {
+                          const rect = e.currentTarget.getBoundingClientRect();
+                          const menuWidth = 216;
+                          const estimatedMenuHeight = 388;
+                          const top = window.innerHeight - rect.bottom < estimatedMenuHeight && rect.top > estimatedMenuHeight
+                            ? rect.top - estimatedMenuHeight - 4
+                            : Math.min(rect.bottom + 4, window.innerHeight - 12);
+                          const left = Math.max(8, Math.min(rect.right - menuWidth, window.innerWidth - menuWidth - 8));
+                          setActiveMenuPosition({ top, left });
+                          setActiveMenuId(x.id);
+                        }
                       }}
                       aria-label="BOQ Actions"
                     >
                       <MoreHorizontal size={20} />
                     </button>
 
-                    {activeMenuId === x.id && (
-                      <div className="po-boq-dropdown" onClick={(e) => e.stopPropagation()}>
+                    {activeMenuId === x.id && activeMenuPosition && typeof document !== "undefined" && createPortal(
+                      <div className="po-boq-dropdown po-boq-dropdown-portal" style={activeMenuPosition} onClick={(e) => e.stopPropagation()}>
                         <button
                           type="button"
                           className="po-boq-dropdown-item"
                           onClick={() => location.assign(`/boqs?id=${x.id}&projectId=${p.id}`)}
                         >
                           <Edit2 size={15} />
-                          Open in Editor
+                          Open BOQ
+                        </button>
+                        <button type="button" className="po-boq-dropdown-item" onClick={() => location.assign(`/boqs?id=${x.id}&projectId=${p.id}`)}>
+                          <Edit2 size={15} />
+                          Edit BOQ
                         </button>
                         <button
                           type="button"
@@ -1729,6 +2194,14 @@ function Boqs({
                           <Copy size={15} />
                           Duplicate BOQ
                         </button>
+                        <button type="button" className="po-boq-dropdown-item" disabled={x.status?.toLowerCase() === "approved"} onClick={() => void changeStatus(x, "approved")}>
+                          <Check size={15} />
+                          Approve BOQ
+                        </button>
+                        <button type="button" className="po-boq-dropdown-item" onClick={() => void deleteBoq(x)}>
+                          <Trash2 size={15} />
+                          Delete BOQ
+                        </button>
                         <button
                           type="button"
                           className="po-boq-dropdown-item"
@@ -1745,7 +2218,8 @@ function Boqs({
                           <FileSpreadsheet size={15} />
                           Export Excel
                         </button>
-                      </div>
+                      </div>,
+                      document.body
                     )}
                   </div>
                 </div>
@@ -2421,6 +2895,7 @@ function Costing({ p, b }: { p: Project; b: Boq[] }) {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("all");
+  const [expenses, setExpenses] = useState(0);
 
   useEffect(() => {
     setLoading(true);
@@ -2437,23 +2912,21 @@ function Costing({ p, b }: { p: Project; b: Boq[] }) {
     });
   }, [p.id]);
 
-  const summary = analysis?.summary;
-  const costOverview = analysis?.costOverview;
+  useEffect(() => {
+    setExpenses(projectExpenseTotal(p.id));
+  }, [p.id]);
 
   // 1. Approved Budget
-  const approvedBudget = Number(p.approvedBudget || summary?.totalBudget || p.projectValue || 0);
+  const approvedBoqs = useMemo(() => b.filter((boq) => boq.status?.toLowerCase() === "approved"), [b]);
+  const approvedBudget = approvedBoqs.reduce((sum, boq) => sum + Number(boq.grandTotal || 0), 0);
 
   // 2. Actual Cost
-  const actualCost = Number(summary?.actualCost ?? items.reduce((s, it) => s + Number(it.baseCost || it.base_cost || 0), 0));
-  const budgetUsedPct = approvedBudget > 0 ? Math.round((actualCost / approvedBudget) * 100) : 0;
-
-  // 3. Committed Cost
-  const committedCost = Number(summary?.committed ?? (actualCost > 0 ? Math.round(actualCost * 0.85) : 0));
+  const actualCost = items.reduce((sum, item) => sum + Number(item.baseCost || item.base_cost || 0) * Number(item.quantity || 1), 0);
 
   // 4. Gross Margin
   const grossMargin = approvedBudget > 0
-    ? Math.max(0, Math.round(((approvedBudget - actualCost) / approvedBudget) * 100))
-    : (costOverview?.markupPercent || 38);
+    ? Math.round(((approvedBudget - actualCost) / approvedBudget) * 100)
+    : 0;
 
 interface CategoryCostGroup {
   name: string;
@@ -2464,37 +2937,6 @@ interface CategoryCostGroup {
   variance: number;
   status: string;
 }
-
-  // 5. Approved BOQ Value
-  const approvedBoqs = useMemo(() => b.filter((boq) => boq.status === "approved"), [b]);
-  const approvedBoqValue = approvedBoqs.length > 0
-    ? approvedBoqs.reduce((s, boq) => s + Number(boq.grandTotal || 0), 0)
-    : (Number(p.projectValue) || Number(summary?.forecast) || approvedBudget);
-
-  // 6. Available Budget
-  const availableBudget = Math.max(0, approvedBudget - actualCost - committedCost);
-
-  // 7. Vendor Cost
-  const vendorCost = Number(
-    costOverview?.vendorCost ??
-    (items.some((it) => it.preferredVendor || it.preferred_vendor)
-      ? items.filter((it) => it.preferredVendor || it.preferred_vendor).reduce((s, it) => s + Number(it.baseCost || it.base_cost || 0), 0)
-      : (actualCost > 0 ? Math.round(actualCost * 0.64) : 0))
-  );
-
-  // 8. Labour Cost
-  const labourCost = Number(
-    costOverview?.labourCost ??
-    (items.some((it) => {
-      const c = (it.category || it.category_name || "").toLowerCase();
-      return c.includes("labour") || c.includes("labor") || c.includes("civil");
-    })
-      ? items.filter((it) => {
-          const c = (it.category || it.category_name || "").toLowerCase();
-          return c.includes("labour") || c.includes("labor") || c.includes("civil");
-        }).reduce((s, it) => s + Number(it.baseCost || it.base_cost || 0), 0)
-      : (actualCost > 0 ? Math.max(0, actualCost - vendorCost) : 0))
-  );
 
   // Group items into categories & merge with varianceByCategory
   const categoryGroups = useMemo<CategoryCostGroup[]>(() => {
@@ -2607,61 +3049,26 @@ interface CategoryCostGroup {
     <div className="po-costing-container">
       {/* 8-KPI Summary Panel (Frame 2147225071) */}
       <div className="po-costing-summary-panel">
-        {/* Row 1 (Frame 2147225122) */}
         <div className="po-costing-kpi-grid">
-          {/* Card 1: Approved Budget */}
           <div className="po-costing-kpi-card has-caption">
             <span className="po-costing-kpi-label">Approved Budget</span>
             <span className="po-costing-kpi-value">{money(approvedBudget)}</span>
-            <span className="po-costing-kpi-caption">Cost ceiling</span>
+            <span className="po-costing-kpi-caption">Total value of approved BOQs</span>
           </div>
-
-          {/* Card 2: Actual Cost */}
           <div className="po-costing-kpi-card has-caption">
             <span className="po-costing-kpi-label">Actual Cost</span>
             <span className="po-costing-kpi-value">{money(actualCost)}</span>
-            <span className="po-costing-kpi-caption">{budgetUsedPct}% of budget</span>
+            <span className="po-costing-kpi-caption">Acquisition cost of BOQ items</span>
           </div>
-
-          {/* Card 3: Committed Cost */}
-          <div className="po-costing-kpi-card has-caption">
-            <span className="po-costing-kpi-label">Committed Cost</span>
-            <span className="po-costing-kpi-value">{money(committedCost)}</span>
-            <span className="po-costing-kpi-caption">POs raised</span>
-          </div>
-
-          {/* Card 4: Gross Margin */}
           <div className="po-costing-kpi-card has-caption">
             <span className="po-costing-kpi-label">Gross Margin</span>
             <span className="po-costing-kpi-value">{grossMargin}%</span>
-            <span className="po-costing-kpi-caption">Target: 35%</span>
+            <span className="po-costing-kpi-caption">Based on approved BOQ value</span>
           </div>
-        </div>
-
-        {/* Row 2 (Frame 2147225123) */}
-        <div className="po-costing-kpi-grid">
-          {/* Card 5: Approved BOQ Value */}
-          <div className="po-costing-kpi-card">
-            <span className="po-costing-kpi-label">Approved BOQ Value</span>
-            <span className="po-costing-kpi-value">{money(approvedBoqValue)}</span>
-          </div>
-
-          {/* Card 6: Available Budget */}
-          <div className="po-costing-kpi-card">
-            <span className="po-costing-kpi-label">Available Budget</span>
-            <span className="po-costing-kpi-value">{money(availableBudget)}</span>
-          </div>
-
-          {/* Card 7: Vendor Cost */}
-          <div className="po-costing-kpi-card">
-            <span className="po-costing-kpi-label">Vendor Cost</span>
-            <span className="po-costing-kpi-value">{formatCompactMoney(vendorCost)}</span>
-          </div>
-
-          {/* Card 8: Labour Cost */}
-          <div className="po-costing-kpi-card">
-            <span className="po-costing-kpi-label">Labour Cost</span>
-            <span className="po-costing-kpi-value">{formatCompactMoney(labourCost)}</span>
+          <div className="po-costing-kpi-card has-caption">
+            <span className="po-costing-kpi-label">Expenses</span>
+            <span className="po-costing-kpi-value">{money(expenses)}</span>
+            <span className="po-costing-kpi-caption">Expenses recorded for this project</span>
           </div>
         </div>
       </div>
@@ -2671,7 +3078,7 @@ interface CategoryCostGroup {
         <div className="po-costing-section-header">
           <div>
             <h3 className="po-costing-section-title">CATEGORY-WISE COST</h3>
-            <span className="sr-only">Category-wise Cost Breakdown</span>
+            {/* <span className="sr-only">Category-wise Cost Breakdown</span> */}
           </div>
           <button
             type="button"
@@ -2732,7 +3139,7 @@ interface CategoryCostGroup {
       </div>
 
       {/* Costing Items Detailed Breakdown */}
-      <div className="po-costing-section-panel">
+      {false && <div className="po-costing-section-panel">
         <div className="po-costing-section-header">
           <div style={{ display: "flex", gap: "12px", alignItems: "center", flexWrap: "wrap" }}>
             <h3 className="po-costing-section-title">Costing Items ({filteredItems.length})</h3>
@@ -2799,7 +3206,7 @@ interface CategoryCostGroup {
             <TableEmptyState compact title="No Costing Items found" text="Costing lines are generated as items are added to the project's BOQs." />
           )}
         </div>
-      </div>
+      </div>}
     </div>
   );
 }
@@ -3451,7 +3858,13 @@ function Docs({
   add,
   project,
   onReload,
+  onFolderDeleted,
+  onDocDeleted,
   showToast,
+  foldersLoading = false,
+  docsLoading = false,
+  docsError = "",
+  onRetry,
 }: {
   folders: Folder[];
   folder: Folder | null;
@@ -3464,18 +3877,75 @@ function Docs({
   add: () => void;
   project?: Project | null;
   onReload?: () => void;
+  onFolderDeleted?: (folderId: string) => void;
+  onDocDeleted?: (docId: string) => void;
   showToast?: (msg: string) => void;
+  foldersLoading?: boolean;
+  docsLoading?: boolean;
+  docsError?: string;
+  onRetry?: () => void;
 }) {
   const [search, setSearch] = useState("");
   const [activeMenuId, setActiveMenuId] = useState<string | null>(null);
 
   useEffect(() => {
+    setSearch("");
+    setActiveMenuId(null);
+  }, [folder?.id]);
+
+  useEffect(() => {
     const handleDocClick = () => setActiveMenuId(null);
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setActiveMenuId(null);
+    };
     window.addEventListener("click", handleDocClick);
-    return () => window.removeEventListener("click", handleDocClick);
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      window.removeEventListener("click", handleDocClick);
+      window.removeEventListener("keydown", handleKeyDown);
+    };
   }, []);
 
-  const size = (x: number) => (x > 1048576 ? `${(x / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.ceil(x / 1024))} KB`);
+  const size = (x: number) =>
+    x <= 0 ? "0 KB" : x > 1048576 ? `${(x / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.ceil(x / 1024))} KB`;
+
+  const renderFileIcon = (fileName: string) => {
+    const ext = fileName.includes(".") ? fileName.split(".").pop()?.toLowerCase() : "";
+    if (ext && ["xlsx", "xls", "csv"].includes(ext)) return <FileSpreadsheet size={20} />;
+    if (ext && ["png", "jpg", "jpeg", "webp"].includes(ext)) return <ImageIcon size={20} />;
+    if (ext && ["zip"].includes(ext)) return <FileArchive size={20} />;
+    return <FileText size={20} />;
+  };
+
+  const handleDocAction = async (docItem: Doc, mode: "view" | "download", e?: React.MouseEvent) => {
+    e?.preventDefault();
+    e?.stopPropagation();
+    setActiveMenuId(null);
+    try {
+      const res = await fetch(`/api/v1/documents/${docItem.id}/download`, {
+        credentials: "include",
+        cache: "no-store",
+      });
+      const payload = await res.json().catch(() => null);
+      if (!res.ok || !payload?.data?.url) {
+        showToast?.(payload?.error?.message || "Document link could not be loaded.");
+        return;
+      }
+      if (mode === "view") {
+        window.open(payload.data.url, "_blank", "noopener,noreferrer");
+      } else {
+        const a = document.createElement("a");
+        a.href = payload.data.url;
+        a.download = payload.data.fileName || docItem.name;
+        a.target = "_blank";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      }
+    } catch {
+      showToast?.("Document link could not be loaded.");
+    }
+  };
 
   const handleExport = async (folderId: string, format: "excel" | "pdf", e?: React.MouseEvent) => {
     e?.stopPropagation();
@@ -3514,70 +3984,231 @@ function Docs({
   const [fileToDelete, setFileToDelete] = useState<Doc | null>(null);
   const [deleteFileConfirmed, setDeleteFileConfirmed] = useState(false);
   const [isDeletingFile, setIsDeletingFile] = useState(false);
+  const [deleteFileError, setDeleteFileError] = useState("");
 
   const [folderToDelete, setFolderToDelete] = useState<Folder | null>(null);
+  const [folderToEdit, setFolderToEdit] = useState<Folder | null>(null);
+  const [folderEditName, setFolderEditName] = useState("");
+  const [isSavingFolderEdit, setIsSavingFolderEdit] = useState(false);
+  const [folderEditError, setFolderEditError] = useState("");
   const [deleteFolderConfirmed, setDeleteFolderConfirmed] = useState(false);
   const [isDeletingFolder, setIsDeletingFolder] = useState(false);
+  const [deleteFolderError, setDeleteFolderError] = useState("");
+  const deleteModalRef = useRef<HTMLDivElement>(null);
+  const deleteTriggerRef = useRef<HTMLElement | null>(null);
+
+  const restoreDeleteModalFocus = useCallback(() => {
+    if (deleteTriggerRef.current && document.contains(deleteTriggerRef.current)) {
+      window.requestAnimationFrame(() => deleteTriggerRef.current?.focus());
+    }
+  }, []);
+
+  const closeDeleteFileModal = useCallback((restoreFocus = true) => {
+    if (isDeletingFile) return;
+    setFileToDelete(null);
+    setDeleteFileConfirmed(false);
+    setDeleteFileError("");
+    if (restoreFocus) restoreDeleteModalFocus();
+  }, [isDeletingFile, restoreDeleteModalFocus]);
+
+  const closeDeleteFolderModal = useCallback((restoreFocus = true) => {
+    if (isDeletingFolder) return;
+    setFolderToDelete(null);
+    setDeleteFolderConfirmed(false);
+    setDeleteFolderError("");
+    if (restoreFocus) restoreDeleteModalFocus();
+  }, [isDeletingFolder, restoreDeleteModalFocus]);
+
+  useEffect(() => {
+    const activeDeleteKind = folderToDelete ? "folder" : fileToDelete ? "file" : null;
+    if (!activeDeleteKind) return;
+    const isBusy = activeDeleteKind === "folder" ? isDeletingFolder : isDeletingFile;
+    const closeActive = activeDeleteKind === "folder" ? closeDeleteFolderModal : closeDeleteFileModal;
+    const modalEl = deleteModalRef.current;
+    const focusTimer = window.setTimeout(() => {
+      const firstFocusable = modalEl?.querySelector<HTMLElement>(
+        'button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])'
+      );
+      firstFocusable?.focus();
+    }, 0);
+
+    const handleModalKeyDown = (e: globalThis.KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        if (!isBusy) closeActive(true);
+        return;
+      }
+      if (e.key === "Tab" && modalEl) {
+        const focusables = Array.from(
+          modalEl.querySelectorAll<HTMLElement>('button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])')
+        );
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    };
+
+    window.addEventListener("keydown", handleModalKeyDown);
+    return () => {
+      window.clearTimeout(focusTimer);
+      window.removeEventListener("keydown", handleModalKeyDown);
+    };
+  }, [folderToDelete, isDeletingFolder, closeDeleteFolderModal, fileToDelete, isDeletingFile, closeDeleteFileModal]);
 
   const handleDeleteFolder = (f: Folder, e?: React.MouseEvent) => {
     e?.stopPropagation();
+    deleteTriggerRef.current = (e?.currentTarget as HTMLElement | null) ?? (document.activeElement as HTMLElement | null);
     setActiveMenuId(null);
+    setFileToDelete(null);
+    setDeleteFileConfirmed(false);
+    setDeleteFileError("");
     setFolderToDelete(f);
     setDeleteFolderConfirmed(false);
+    setDeleteFolderError("");
+  };
+
+  const handleEditFolder = (f: Folder, e?: React.MouseEvent) => {
+    e?.stopPropagation();
+    setActiveMenuId(null);
+    setFolderToEdit(f);
+    setFolderEditName(f.name);
+    setFolderEditError("");
+  };
+
+  const saveFolderEdit = async () => {
+    if (!folderToEdit || !folderEditName.trim() || isSavingFolderEdit) return;
+    setIsSavingFolderEdit(true);
+    setFolderEditError("");
+    try {
+      const res = await fetch(`/api/v1/document-folders/${folderToEdit.id}`, {
+        method: "PATCH",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: folderEditName.trim() }),
+      });
+      const payload = await res.json().catch(() => null);
+      if (!res.ok) {
+        const message = payload?.error?.message || "Folder could not be updated.";
+        setFolderEditError(message);
+        showToast?.(message);
+        setIsSavingFolderEdit(false);
+        return;
+      }
+      setFolderToEdit(null);
+      setIsSavingFolderEdit(false);
+      if (folder?.id === folderToEdit.id) {
+        void open({ ...folder, name: payload?.data?.name || folderEditName.trim() });
+      }
+      onReload?.();
+      showToast?.("Folder updated successfully.");
+    } catch {
+      const message = "Folder could not be updated.";
+      setFolderEditError(message);
+      showToast?.(message);
+      setIsSavingFolderEdit(false);
+    }
   };
 
   const confirmDeleteFolder = async () => {
-    if (!folderToDelete) return;
+    if (!folderToDelete || isDeletingFolder) return;
+    const targetFolder = folderToDelete;
     setIsDeletingFolder(true);
+    setDeleteFolderError("");
     try {
-      const res = await fetch(`/api/v1/document-folders/${folderToDelete.id}`, {
+      const res = await fetch(`/api/v1/document-folders/${targetFolder.id}`, {
         method: "DELETE",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
-        body: JSON.stringify({ confirmation: folderToDelete.name }),
+        body: JSON.stringify({
+          confirmation: targetFolder.name,
+          projectId: project?.id ?? null,
+        }),
       });
+      const d = await res.json().catch(() => null);
       if (!res.ok) {
-        const d = await res.json().catch(() => null);
-        showToast?.(d?.error?.message || "Could not delete folder.");
+        const msg =
+          res.status === 403
+            ? "You don't have permission to delete folders. Only workspace owners or admins can delete folders."
+            : d?.error?.message || "Unable to delete this folder. Please try again.";
+        setDeleteFolderError(msg);
+        showToast?.(msg);
         setIsDeletingFolder(false);
         return;
       }
-      showToast?.("Folder deleted successfully.");
-      setFolderToDelete(null);
+      const wasOpenFolder = folder?.id === targetFolder.id;
       setIsDeletingFolder(false);
+      setFolderToDelete(null);
+      setDeleteFolderConfirmed(false);
+      setDeleteFolderError("");
+      onFolderDeleted?.(targetFolder.id);
+      if (wasOpenFolder) back();
       onReload?.();
+      showToast?.("Folder deleted successfully.");
     } catch {
-      showToast?.("Failed to delete folder.");
+      const msg = "Unable to delete this folder. Please try again.";
+      setDeleteFolderError(msg);
+      showToast?.(msg);
       setIsDeletingFolder(false);
     }
   };
 
   const handleDeleteDoc = (d: Doc, e?: React.MouseEvent) => {
     e?.stopPropagation();
+    deleteTriggerRef.current = (e?.currentTarget as HTMLElement | null) ?? (document.activeElement as HTMLElement | null);
     setActiveMenuId(null);
+    setFolderToDelete(null);
+    setDeleteFolderConfirmed(false);
+    setDeleteFolderError("");
     setFileToDelete(d);
     setDeleteFileConfirmed(false);
+    setDeleteFileError("");
   };
 
   const confirmDeleteDoc = async () => {
-    if (!fileToDelete) return;
+    if (!fileToDelete || isDeletingFile) return;
+    const targetDoc = fileToDelete;
+    const currentFolder = folder;
     setIsDeletingFile(true);
+    setDeleteFileError("");
     try {
-      const res = await fetch(`/api/v1/documents/${fileToDelete.id}`, { method: "DELETE", credentials: "include" });
+      const res = await fetch(`/api/v1/documents/${targetDoc.id}`, {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({
+          projectId: project?.id ?? null,
+        }),
+      });
+      const data = await res.json().catch(() => null);
       if (!res.ok) {
-        const data = await res.json().catch(() => null);
-        showToast?.(data?.error?.message || "Could not delete file.");
+        const msg =
+          res.status === 403
+            ? "You don't have permission to delete files. Only workspace owners or admins can delete files."
+            : data?.error?.message || "Unable to delete this file. Please try again.";
+        setDeleteFileError(msg);
+        showToast?.(msg);
         setIsDeletingFile(false);
         return;
       }
-      showToast?.("File deleted successfully.");
-      const currentFolder = folder;
-      setFileToDelete(null);
       setIsDeletingFile(false);
+      setFileToDelete(null);
+      setDeleteFileConfirmed(false);
+      setDeleteFileError("");
+      onDocDeleted?.(targetDoc.id);
+      onReload?.();
       if (currentFolder) open(currentFolder);
-      else onReload?.();
+      showToast?.("File deleted successfully.");
     } catch {
-      showToast?.("Failed to delete file.");
+      const msg = "Unable to delete this file. Please try again.";
+      setDeleteFileError(msg);
+      showToast?.(msg);
       setIsDeletingFile(false);
     }
   };
@@ -3600,34 +4231,39 @@ function Docs({
               <input
                 type="text"
                 placeholder="Search..."
+                aria-label="Search folders"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
               />
             </div>
-            <button className="workspace-doc-btn-new" onClick={add} style={{ order: 3 }}>
-              <Plus size={16} />
+            <button type="button" className="workspace-doc-btn-new" onClick={add} style={{ order: 3 }}>
+              <Plus size={20} aria-hidden="true" />
               New Folder
             </button>
-            <button className="workspace-doc-btn-upload" onClick={upload} style={{ order: 2 }}>
-              <Upload size={16} />
+            <button type="button" className="workspace-doc-btn-upload" onClick={upload} style={{ order: 2 }}>
+              <Upload size={16} aria-hidden="true" />
               Upload
             </button>
-            <div className="workspace-doc-view-toggle" style={{ order: 1 }}>
+            <div className="workspace-doc-view-toggle" style={{ order: 1 }} role="group" aria-label="View mode">
               <button
+                type="button"
                 className={!grid ? "active" : ""}
                 onClick={() => setGrid(false)}
                 title="List View"
                 aria-label="List View"
+                aria-pressed={!grid}
               >
-                <LayoutList size={18} />
+                <LayoutList size={20} aria-hidden="true" />
               </button>
               <button
+                type="button"
                 className={grid ? "active" : ""}
                 onClick={() => setGrid(true)}
                 title="Grid View"
                 aria-label="Grid View"
+                aria-pressed={grid}
               >
-                <Grid2X2 size={18} />
+                <Grid2X2 size={20} aria-hidden="true" />
               </button>
             </div>
           </div>
@@ -3650,30 +4286,35 @@ function Docs({
               <input
                 type="text"
                 placeholder="Search files..."
+                aria-label="Search files"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
               />
             </div>
-            <div className="workspace-doc-view-toggle">
+            <div className="workspace-doc-view-toggle" role="group" aria-label="View mode">
               <button
+                type="button"
                 className={!grid ? "active" : ""}
                 onClick={() => setGrid(false)}
                 title="List View"
                 aria-label="List View"
+                aria-pressed={!grid}
               >
-                <LayoutList size={18} />
+                <LayoutList size={20} aria-hidden="true" />
               </button>
               <button
+                type="button"
                 className={grid ? "active" : ""}
                 onClick={() => setGrid(true)}
                 title="Grid View"
                 aria-label="Grid View"
+                aria-pressed={grid}
               >
-                <Grid2X2 size={18} />
+                <Grid2X2 size={20} aria-hidden="true" />
               </button>
             </div>
-            <button className="workspace-doc-btn-upload" onClick={upload}>
-              <Upload size={16} />
+            <button type="button" className="workspace-doc-btn-upload" onClick={upload}>
+              <Upload size={16} aria-hidden="true" />
               Upload
             </button>
           </div>
@@ -3690,7 +4331,7 @@ function Docs({
             <div className="workspace-doc-summary-info">
               <div className="workspace-doc-summary-name">{folder.name}</div>
               <div className="workspace-doc-summary-meta">
-                {folder.itemCount} items | {size(folder.sizeBytes)}
+                {folder.itemCount === 1 ? "1 item" : `${folder.itemCount} items`} | {size(folder.sizeBytes)}
               </div>
             </div>
           </div>
@@ -3728,11 +4369,11 @@ function Docs({
               </button>
               {activeMenuId === `summary-${folder.id}` && (
                 <div className="workspace-doc-dropdown" onClick={(e) => e.stopPropagation()}>
-                  <button className="workspace-doc-dropdown-item" onClick={(e) => handleExport(folder.id, "excel", e)}>
-                    <FileSpreadsheet size={15} /> Download Approved Files — Excel (.xlsx)
+                  <button className="workspace-doc-dropdown-item" onClick={() => { setActiveMenuId(null); open(folder); }}>
+                    <FolderIcon size={15} /> Open Folder
                   </button>
-                  <button className="workspace-doc-dropdown-item" onClick={(e) => handleExport(folder.id, "pdf", e)}>
-                    <FileDown size={15} /> Download Approved Files — PDF (.pdf)
+                  <button className="workspace-doc-dropdown-item" onClick={(e) => handleEditFolder(folder, e)}>
+                    <Edit2 size={15} /> Edit Folder
                   </button>
                   <div className="workspace-doc-dropdown-sep" />
                   <button className="workspace-doc-dropdown-item danger" onClick={(e) => handleDeleteFolder(folder, e)}>
@@ -3745,279 +4386,388 @@ function Docs({
         </div>
       )}
 
-      {/* Root View Content: Folders List / Grid */}
-      {!folder ? (
+      {docsError && (
+        <div className="workspace-doc-error-banner" role="alert">
+          <span>{docsError}</span>
+          {onRetry && (
+            <button type="button" className="workspace-doc-error-retry" onClick={onRetry}>
+              Retry
+            </button>
+          )}
+        </div>
+      )}
+
+      {/* Root / Folder Listing Surface (Figma Frame 2147225139 / Frame 2147225174) */}
+      <div className={`workspace-doc-surface${grid ? " is-grid" : ""}`}>
+      {(folder ? docsLoading : foldersLoading) ? (
+        grid ? (
+          <div className="workspace-doc-grid" aria-busy="true" aria-label="Loading documents">
+            {[0, 1, 2, 3].map((idx) => (
+              <div key={idx} className="workspace-doc-skeleton-card">
+                <div className="workspace-doc-skeleton-pulse" style={{ width: "40px", height: "40px", borderRadius: "48px" }} />
+                <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+                  <div className="workspace-doc-skeleton-pulse" style={{ width: "70%", height: "16px" }} />
+                  <div className="workspace-doc-skeleton-pulse" style={{ width: "45%", height: "14px" }} />
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="workspace-doc-table-card" aria-busy="true" aria-label="Loading documents">
+            {[0, 1, 2, 3].map((idx) => (
+              <div key={idx} className="workspace-doc-skeleton-row">
+                <div className="workspace-doc-skeleton-pulse" style={{ width: "40px", height: "40px", borderRadius: "48px", flexShrink: 0 }} />
+                <div className="workspace-doc-skeleton-pulse" style={{ width: "40%", height: "16px" }} />
+                <div className="workspace-doc-skeleton-pulse" style={{ width: "80px", height: "14px", marginLeft: "auto" }} />
+              </div>
+            ))}
+          </div>
+        )
+      ) : !folder ? (
         !filteredFolders.length ? (
           <TableEmptyState compact title="No Folders found" text="Create a folder to organise this project's files." actionLabel="New Folder" onAction={add} />
         ) : !grid ? (
           <div className="workspace-doc-table-card">
-            <div className="workspace-doc-table-head">
-              <div>NAME</div>
-              <div>ITEMS</div>
-              <div>SIZE</div>
-              <div>LAST MODIFIED</div>
-              <div />
-            </div>
-            <div className="workspace-doc-table-body">
-              {filteredFolders.map((f) => (
-                <div key={f.id} className="workspace-doc-table-row" onClick={() => open(f)}>
-                  <div className="workspace-doc-col-name">
-                    <div className="workspace-doc-icon-folder">
-                      <FolderIcon size={18} />
-                    </div>
-                    <span className="workspace-doc-name-text">{f.name}</span>
-                  </div>
-                  <span className="workspace-doc-cell-muted">{f.itemCount} items</span>
-                  <span className="workspace-doc-cell-muted">{size(f.sizeBytes)}</span>
-                  <span className="workspace-doc-cell-muted">{date(f.updatedAt)}</span>
-                  <div className="workspace-doc-col-action" onClick={(e) => e.stopPropagation()}>
-                    <button
-                      className="workspace-doc-action-btn"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setActiveMenuId(activeMenuId === f.id ? null : f.id);
-                      }}
-                      title="More options"
-                      aria-label="More options"
-                    >
-                      <MoreHorizontal size={18} />
-                    </button>
-                    {activeMenuId === f.id && (
-                      <div className="workspace-doc-dropdown" onClick={(e) => e.stopPropagation()}>
-                        <button
-                          className="workspace-doc-dropdown-item"
-                          onClick={() => {
-                            setActiveMenuId(null);
-                            open(f);
-                          }}
-                        >
-                          <FolderIcon size={15} /> Open Folder
-                        </button>
-                        <button
-                          className="workspace-doc-dropdown-item"
-                          onClick={(e) => handleExport(f.id, "excel", e)}
-                        >
-                          <FileSpreadsheet size={15} /> Download Approved Files — Excel (.xlsx)
-                        </button>
-                        <button
-                          className="workspace-doc-dropdown-item"
-                          onClick={(e) => handleExport(f.id, "pdf", e)}
-                        >
-                          <FileDown size={15} /> Download Approved Files — PDF (.pdf)
-                        </button>
-                        <div className="workspace-doc-dropdown-sep" />
-                        <button
-                          className="workspace-doc-dropdown-item danger"
-                          onClick={(e) => handleDeleteFolder(f, e)}
-                        >
-                          <Trash2 size={15} /> Delete Folder
-                        </button>
+            <div className="workspace-doc-table-inner" role="table" aria-label="Project document folders">
+              <div className="workspace-doc-table-head" role="row">
+                <div role="columnheader"><div>NAME</div></div>
+                <div role="columnheader"><div>ITEMS</div></div>
+                <div role="columnheader"><div>SIZE</div></div>
+                <div role="columnheader"><div>LAST MODIFIED</div></div>
+                <div role="columnheader" aria-label="Actions" />
+              </div>
+              <div className="workspace-doc-table-body" role="rowgroup">
+                {filteredFolders.map((f) => (
+                  <div
+                    key={f.id}
+                    className={`workspace-doc-table-row${activeMenuId === f.id ? " is-menu-open" : ""}`}
+                    onClick={() => open(f)}
+                    onKeyDown={(e) => {
+                      if (e.target !== e.currentTarget) return;
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        open(f);
+                      }
+                    }}
+                    role="row"
+                    tabIndex={0}
+                    aria-label={`Open folder ${f.name}`}
+                  >
+                    <div className="workspace-doc-col-name" role="cell">
+                      <div className="workspace-doc-icon-folder" aria-hidden="true">
+                        <FolderIcon size={20} />
                       </div>
-                    )}
+                      <span className="workspace-doc-name-text" title={f.name}>{f.name}</span>
+                    </div>
+                    <span className="workspace-doc-cell-muted" role="cell">{f.itemCount} items</span>
+                    <span className="workspace-doc-cell-muted" role="cell">{size(f.sizeBytes)}</span>
+                    <span className="workspace-doc-cell-muted" role="cell">{date(f.updatedAt)}</span>
+                    <div className="workspace-doc-col-action" role="cell" onClick={(e) => e.stopPropagation()}>
+                      <button
+                        type="button"
+                        className="workspace-doc-action-btn"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setActiveMenuId(activeMenuId === f.id ? null : f.id);
+                        }}
+                        title="More options"
+                        aria-label={`More options for ${f.name}`}
+                        aria-haspopup="menu"
+                        aria-expanded={activeMenuId === f.id}
+                      >
+                        <MoreHorizontal size={20} aria-hidden="true" />
+                      </button>
+                      {activeMenuId === f.id && (
+                        <div className="workspace-doc-dropdown" role="menu" onClick={(e) => e.stopPropagation()}>
+                          <button
+                            type="button"
+                            className="workspace-doc-dropdown-item"
+                            role="menuitem"
+                            onClick={() => {
+                              setActiveMenuId(null);
+                              open(f);
+                            }}
+                          >
+                            <FolderIcon size={18} aria-hidden="true" /> Open Folder
+                          </button>
+                          <button
+                            type="button"
+                            className="workspace-doc-dropdown-item"
+                            role="menuitem"
+                            onClick={(e) => handleEditFolder(f, e)}
+                          >
+                            <Edit2 size={18} aria-hidden="true" /> Edit Folder
+                          </button>
+                          <button
+                            type="button"
+                            className="workspace-doc-dropdown-item danger"
+                            role="menuitem"
+                            onClick={(e) => handleDeleteFolder(f, e)}
+                          >
+                            <Trash2 size={18} aria-hidden="true" /> Delete Folder
+                          </button>
+                        </div>
+                      )}
+                    </div>
                   </div>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
           </div>
         ) : (
-          <div className="workspace-doc-grid">
+          <div className="workspace-doc-grid" role="grid" aria-label="Project document folders">
             {filteredFolders.map((f) => (
-              <div key={f.id} className="workspace-doc-grid-card" onClick={() => open(f)}>
+              <div
+                key={f.id}
+                className={`workspace-doc-grid-card is-folder-card${activeMenuId === f.id ? " is-menu-open" : ""}`}
+                onClick={() => open(f)}
+                onKeyDown={(e) => {
+                  if (e.target !== e.currentTarget) return;
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    open(f);
+                  }
+                }}
+                role="gridcell"
+                tabIndex={0}
+                aria-label={`Open folder ${f.name}`}
+              >
                 <div className="workspace-doc-grid-top">
-                  <div className="workspace-doc-icon-folder">
+                  <div className="workspace-doc-icon-folder" aria-hidden="true">
                     <FolderIcon size={20} />
                   </div>
                   <div className="workspace-doc-col-action" onClick={(e) => e.stopPropagation()}>
                     <button
+                      type="button"
                       className="workspace-doc-action-btn"
                       onClick={(e) => {
                         e.stopPropagation();
                         setActiveMenuId(activeMenuId === f.id ? null : f.id);
                       }}
                       title="More options"
-                      aria-label="More options"
+                      aria-label={`More options for ${f.name}`}
+                      aria-haspopup="menu"
+                      aria-expanded={activeMenuId === f.id}
                     >
-                      <MoreHorizontal size={18} />
+                      <MoreHorizontal size={22} aria-hidden="true" />
                     </button>
                     {activeMenuId === f.id && (
-                      <div className="workspace-doc-dropdown" onClick={(e) => e.stopPropagation()}>
+                      <div className="workspace-doc-dropdown" role="menu" onClick={(e) => e.stopPropagation()}>
                         <button
+                          type="button"
                           className="workspace-doc-dropdown-item"
+                          role="menuitem"
                           onClick={() => {
                             setActiveMenuId(null);
                             open(f);
                           }}
                         >
-                          <FolderIcon size={15} /> Open Folder
+                          <FolderIcon size={18} aria-hidden="true" /> Open Folder
                         </button>
                         <button
+                          type="button"
                           className="workspace-doc-dropdown-item"
-                          onClick={(e) => handleExport(f.id, "excel", e)}
+                          role="menuitem"
+                          onClick={(e) => handleEditFolder(f, e)}
                         >
-                          <FileSpreadsheet size={15} /> Download Approved Files — Excel (.xlsx)
+                          <Edit2 size={18} aria-hidden="true" /> Edit Folder
                         </button>
                         <button
-                          className="workspace-doc-dropdown-item"
-                          onClick={(e) => handleExport(f.id, "pdf", e)}
-                        >
-                          <FileDown size={15} /> Download Approved Files — PDF (.pdf)
-                        </button>
-                        <div className="workspace-doc-dropdown-sep" />
-                        <button
+                          type="button"
                           className="workspace-doc-dropdown-item danger"
+                          role="menuitem"
                           onClick={(e) => handleDeleteFolder(f, e)}
                         >
-                          <Trash2 size={15} /> Delete Folder
+                          <Trash2 size={18} aria-hidden="true" /> Delete Folder
                         </button>
                       </div>
                     )}
                   </div>
                 </div>
                 <div className="workspace-doc-grid-info">
-                  <span className="workspace-doc-name-text">{f.name}</span>
-                  <span className="workspace-doc-cell-muted">
-                    {f.itemCount} items | {size(f.sizeBytes)}
-                  </span>
-                </div>
-                <div className="workspace-doc-grid-bottom">
-                  <span>Modified: {date(f.updatedAt)}</span>
+                  <div className="workspace-doc-grid-row-1">
+                    <span className="workspace-doc-name-text" title={f.name}>{f.name}</span>
+                    <time className="workspace-doc-grid-date">{date(f.updatedAt)}</time>
+                  </div>
+                  <div className="workspace-doc-grid-row-2">
+                    <span className="workspace-doc-grid-count">
+                      {f.itemCount === 1 ? "1 item" : `${f.itemCount} items`}
+                    </span>
+                    <span className="workspace-doc-grid-size">{size(f.sizeBytes)}</span>
+                  </div>
                 </div>
               </div>
             ))}
           </div>
         )
       ) : (
-        /* Folder View Content: Approved Documents List / Grid */
+        /* Folder View Content: Documents List / Grid */
         !filteredDocs.length ? (
           <TableEmptyState compact title="No Files found" text="Upload a file to add it to this folder." actionLabel="Upload File" onAction={upload} />
         ) : !grid ? (
           <div className="workspace-doc-table-card">
-            <div className="workspace-doc-table-head doc-mode">
-              <div>NAME</div>
-              <div>PROJECT</div>
-              <div>SIZE</div>
-              <div>MODIFIED</div>
-              <div />
-            </div>
-            <div className="workspace-doc-table-body">
-              {filteredDocs.map((x) => (
-                <div key={x.id} className="workspace-doc-table-row doc-mode">
-                  <div className="workspace-doc-col-name">
-                    <div className="workspace-doc-icon-file">
-                      <FileText size={18} />
-                    </div>
-                    <span className="workspace-doc-name-text">{x.name}</span>
-                    {(x.isApproved || x.approvalStatus === "approved") && (
-                      <span className="workspace-doc-approved-badge">
-                        <Check size={11} /> Approved
-                      </span>
-                    )}
-                  </div>
-                  <span className="workspace-doc-cell-muted">{x.projectName || project?.name || "General"}</span>
-                  <span className="workspace-doc-cell-muted">{size(x.sizeBytes)}</span>
-                  <span className="workspace-doc-cell-muted">{date(x.updatedAt)}</span>
-                  <div className="workspace-doc-col-action" onClick={(e) => e.stopPropagation()}>
-                    <button
-                      className="workspace-doc-action-btn"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setActiveMenuId(activeMenuId === x.id ? null : x.id);
-                      }}
-                      title="File options"
-                      aria-label="More options"
-                    >
-                      <MoreHorizontal size={18} />
-                    </button>
-                    {activeMenuId === x.id && (
-                      <div className="workspace-doc-dropdown" onClick={(e) => e.stopPropagation()}>
-                        <a
-                          className="workspace-doc-dropdown-item"
-                          href={`/api/v1/documents/${x.id}/download`}
-                          target="_blank"
-                          rel="noreferrer"
-                          onClick={() => setActiveMenuId(null)}
-                        >
-                          <Eye size={15} /> View
-                        </a>
-                        <a
-                          className="workspace-doc-dropdown-item"
-                          href={`/api/v1/documents/${x.id}/download`}
-                          download={x.name}
-                          onClick={() => setActiveMenuId(null)}
-                        >
-                          <Download size={15} /> Download
-                        </a>
-                        <div className="workspace-doc-dropdown-sep" />
-                        <button
-                          className="workspace-doc-dropdown-item danger"
-                          onClick={(e) => handleDeleteDoc(x, e)}
-                        >
-                          <Trash2 size={15} /> Delete
-                        </button>
+            <div className="workspace-doc-table-inner" role="table" aria-label="Folder documents">
+              <div className="workspace-doc-table-head doc-mode" role="row">
+                <div role="columnheader"><div>NAME</div></div>
+                <div role="columnheader"><div>PROJECT</div></div>
+                <div role="columnheader"><div>SIZE</div></div>
+                <div role="columnheader"><div>MODIFIED</div></div>
+                <div role="columnheader" aria-label="Actions" />
+              </div>
+              <div className="workspace-doc-table-body" role="rowgroup">
+                {filteredDocs.map((x) => (
+                  <div
+                    key={x.id}
+                    className={`workspace-doc-table-row doc-mode${activeMenuId === x.id ? " is-menu-open" : ""}`}
+                    role="row"
+                  >
+                    <div className="workspace-doc-col-name" role="cell">
+                      <div className="workspace-doc-icon-file" aria-hidden="true">
+                        {renderFileIcon(x.name)}
                       </div>
-                    )}
+                      <span className="workspace-doc-name-text" title={x.name}>{x.name}</span>
+                      {(x.isApproved || x.approvalStatus === "approved") && (
+                        <span className="workspace-doc-approved-badge">
+                          <Check size={11} /> Approved
+                        </span>
+                      )}
+                    </div>
+                    <span className="workspace-doc-cell-muted" role="cell">{x.projectName || project?.name || "General"}</span>
+                    <span className="workspace-doc-cell-muted" role="cell">{size(x.sizeBytes)}</span>
+                    <span className="workspace-doc-cell-muted" role="cell">{date(x.updatedAt)}</span>
+                    <div className="workspace-doc-col-action" role="cell" onClick={(e) => e.stopPropagation()}>
+                      <button
+                        type="button"
+                        className="workspace-doc-action-btn"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setActiveMenuId(activeMenuId === x.id ? null : x.id);
+                        }}
+                        title="File options"
+                        aria-label={`More options for ${x.name}`}
+                        aria-haspopup="menu"
+                        aria-expanded={activeMenuId === x.id}
+                      >
+                        <MoreHorizontal size={20} aria-hidden="true" />
+                      </button>
+                      {activeMenuId === x.id && (
+                        <div className="workspace-doc-dropdown" role="menu" onClick={(e) => e.stopPropagation()}>
+                          <a
+                            className="workspace-doc-dropdown-item"
+                            role="menuitem"
+                            href={`/api/v1/documents/${x.id}/download`}
+                            target="_blank"
+                            rel="noreferrer"
+                            onClick={(e) => void handleDocAction(x, "view", e)}
+                          >
+                            <Eye size={18} aria-hidden="true" /> View
+                          </a>
+                          <a
+                            className="workspace-doc-dropdown-item"
+                            role="menuitem"
+                            href={`/api/v1/documents/${x.id}/download`}
+                            download={x.name}
+                            onClick={(e) => void handleDocAction(x, "download", e)}
+                          >
+                            <Download size={18} aria-hidden="true" /> Download
+                          </a>
+                          <div className="workspace-doc-dropdown-sep" role="separator" />
+                          <button
+                            type="button"
+                            className="workspace-doc-dropdown-item danger"
+                            role="menuitem"
+                            onClick={(e) => handleDeleteDoc(x, e)}
+                          >
+                            <Trash2 size={18} aria-hidden="true" /> Delete
+                          </button>
+                        </div>
+                      )}
+                    </div>
                   </div>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
           </div>
         ) : (
-          <div className="workspace-doc-grid">
+          <div className="workspace-doc-grid" role="grid" aria-label="Folder documents">
             {filteredDocs.map((x) => (
-              <div key={x.id} className="workspace-doc-grid-card">
+              <div
+                key={x.id}
+                className={`workspace-doc-grid-card${activeMenuId === x.id ? " is-menu-open" : ""}`}
+                onClick={() => void handleDocAction(x, "view")}
+                onKeyDown={(e) => {
+                  if (e.target !== e.currentTarget) return;
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    void handleDocAction(x, "view");
+                  }
+                }}
+                role="gridcell"
+                tabIndex={0}
+                aria-label={`Open document ${x.name}`}
+              >
                 <div className="workspace-doc-grid-top">
-                  <div className="workspace-doc-icon-file">
-                    <FileText size={20} />
+                  <div className="workspace-doc-icon-file" aria-hidden="true">
+                    {renderFileIcon(x.name)}
                   </div>
                   <div className="workspace-doc-col-action" onClick={(e) => e.stopPropagation()}>
                     <button
+                      type="button"
                       className="workspace-doc-action-btn"
                       onClick={(e) => {
                         e.stopPropagation();
                         setActiveMenuId(activeMenuId === x.id ? null : x.id);
                       }}
                       title="File options"
-                      aria-label="More options"
+                      aria-label={`More options for ${x.name}`}
+                      aria-haspopup="menu"
+                      aria-expanded={activeMenuId === x.id}
                     >
-                      <MoreHorizontal size={18} />
+                      <MoreHorizontal size={22} aria-hidden="true" />
                     </button>
                     {activeMenuId === x.id && (
-                      <div className="workspace-doc-dropdown" onClick={(e) => e.stopPropagation()}>
+                      <div className="workspace-doc-dropdown" role="menu" onClick={(e) => e.stopPropagation()}>
                         <a
                           className="workspace-doc-dropdown-item"
+                          role="menuitem"
                           href={`/api/v1/documents/${x.id}/download`}
                           target="_blank"
                           rel="noreferrer"
-                          onClick={() => setActiveMenuId(null)}
+                          onClick={(e) => void handleDocAction(x, "view", e)}
                         >
-                          <Eye size={15} /> View
+                          <Eye size={18} aria-hidden="true" /> View
                         </a>
                         <a
                           className="workspace-doc-dropdown-item"
+                          role="menuitem"
                           href={`/api/v1/documents/${x.id}/download`}
                           download={x.name}
-                          onClick={() => setActiveMenuId(null)}
+                          onClick={(e) => void handleDocAction(x, "download", e)}
                         >
-                          <Download size={15} /> Download
+                          <Download size={18} aria-hidden="true" /> Download
                         </a>
-                        <div className="workspace-doc-dropdown-sep" />
+                        <div className="workspace-doc-dropdown-sep" role="separator" />
                         <button
+                          type="button"
                           className="workspace-doc-dropdown-item danger"
+                          role="menuitem"
                           onClick={(e) => handleDeleteDoc(x, e)}
                         >
-                          <Trash2 size={15} /> Delete
+                          <Trash2 size={18} aria-hidden="true" /> Delete
                         </button>
                       </div>
                     )}
                   </div>
                 </div>
                 <div className="workspace-doc-grid-info">
-                  <span className="workspace-doc-name-text">{x.name}</span>
-                  <span className="workspace-doc-cell-muted">{x.projectName || project?.name || "General"}</span>
-                </div>
-                <div className="workspace-doc-grid-bottom">
-                  <span>{size(x.sizeBytes)}</span>
-                  <span>{date(x.updatedAt)}</span>
+                  <div className="workspace-doc-grid-row-1">
+                    <span className="workspace-doc-name-text" title={x.name}>{x.name}</span>
+                    <time className="workspace-doc-grid-date">{date(x.updatedAt)}</time>
+                  </div>
+                  <div className="workspace-doc-grid-row-2">
+                    <span className="workspace-doc-grid-count">{x.projectName || project?.name || "General"}</span>
+                    <span className="workspace-doc-grid-size">{size(x.sizeBytes)}</span>
+                  </div>
                 </div>
               </div>
             ))}
@@ -4025,44 +4775,64 @@ function Docs({
         )
       )}
       </div>
+      </div>
 
       {/* Figma Frame 2147225094 / Frame 2147225027 Delete File Confirmation Modal */}
       {fileToDelete && (
-        <div className="workspace-doc-modal-backdrop" onClick={() => setFileToDelete(null)}>
-          <div className="workspace-doc-modal-card" onClick={(e) => e.stopPropagation()}>
-            <div className="workspace-doc-modal-header">
-              <h3 className="workspace-doc-modal-title">Delete File?</h3>
+        <div
+          className="workspace-doc-modal-backdrop"
+          onClick={() => {
+            if (!isDeletingFile) closeDeleteFileModal(true);
+          }}
+        >
+          <div
+            ref={deleteModalRef}
+            className="workspace-doc-modal-card is-delete-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="delete-file-modal-title"
+            aria-describedby="delete-file-modal-desc"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="workspace-doc-delete-inner">
               <button
-                className="workspace-doc-modal-close"
-                onClick={() => setFileToDelete(null)}
+                type="button"
+                className="workspace-doc-delete-close"
+                disabled={isDeletingFile}
+                onClick={() => closeDeleteFileModal(true)}
                 aria-label="Close modal"
               >
                 <X size={18} />
               </button>
-            </div>
 
-            <div className="workspace-doc-modal-panel" style={{ alignItems: "center", textAlign: "center", padding: "24px 16px", gap: "14px" }}>
-              <div className="workspace-doc-delete-badge">
+              <div className="workspace-doc-delete-badge" aria-hidden="true">
                 <Trash2 size={28} />
               </div>
-              <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
-                <h4 style={{ margin: 0, fontFamily: "Urbanist, sans-serif", fontSize: "18px", fontWeight: 600, color: "#0F172A" }}>
+
+              <div className="workspace-doc-delete-copy">
+                <h4 id="delete-file-modal-title" className="workspace-doc-delete-heading">
                   Delete File?
                 </h4>
-                <p style={{ margin: 0, fontFamily: "Urbanist, sans-serif", fontSize: "14px", fontWeight: 500, color: "#64748B", lineHeight: "140%" }}>
+                <p id="delete-file-modal-desc" className="workspace-doc-delete-desc">
                   This file will be permanently deleted from &quot;{fileToDelete.name}&quot;. This action cannot be undone.
                 </p>
               </div>
 
-              <div className="workspace-doc-delete-file-card">
-                <div className="workspace-doc-delete-file-badge">
-                  <FileText size={20} />
+              {deleteFileError && (
+                <div className="workspace-doc-modal-error" role="alert" style={{ width: "100%", textAlign: "left" }}>
+                  {deleteFileError}
                 </div>
-                <div style={{ display: "flex", flexDirection: "column", minWidth: 0, flex: 1 }}>
-                  <span style={{ fontFamily: "Urbanist, sans-serif", fontWeight: 600, fontSize: "14px", color: "#0F172A", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+              )}
+
+              <div className="workspace-doc-delete-file-card">
+                <div className="workspace-doc-delete-file-badge is-file-badge" aria-hidden="true">
+                  {renderFileIcon(fileToDelete.name)}
+                </div>
+                <div className="workspace-doc-delete-folder-info">
+                  <span className="workspace-doc-delete-folder-name" title={fileToDelete.name}>
                     {fileToDelete.name}
                   </span>
-                  <span style={{ fontFamily: "Urbanist, sans-serif", fontSize: "12px", color: "#64748B" }}>
+                  <span className="workspace-doc-delete-folder-meta">
                     {size(fileToDelete.sizeBytes)}
                   </span>
                 </div>
@@ -4072,19 +4842,19 @@ function Docs({
                 <input
                   type="checkbox"
                   checked={deleteFileConfirmed}
+                  disabled={isDeletingFile}
                   onChange={(e) => setDeleteFileConfirmed(e.target.checked)}
-                  style={{ width: "18px", height: "18px", accentColor: "#EF4444", cursor: "pointer" }}
                 />
                 <span>I understand this action cannot be undone</span>
               </label>
             </div>
 
-            <div className="workspace-doc-modal-footer" style={{ justifyContent: "space-between", gap: "12px" }}>
+            <div className="workspace-doc-modal-footer">
               <button
                 type="button"
                 className="workspace-doc-btn-cancel"
-                style={{ flex: 1 }}
-                onClick={() => setFileToDelete(null)}
+                disabled={isDeletingFile}
+                onClick={() => closeDeleteFileModal(true)}
               >
                 No, Keep It,
               </button>
@@ -4092,53 +4862,82 @@ function Docs({
                 type="button"
                 className="workspace-doc-btn-danger"
                 disabled={!deleteFileConfirmed || isDeletingFile}
+                aria-busy={isDeletingFile}
                 onClick={confirmDeleteDoc}
               >
-                {isDeletingFile ? "Deleting..." : "Yes, Delete!"}
+                {isDeletingFile ? (
+                  <>
+                    <Loader2 size={16} className="workspace-doc-spin" aria-hidden="true" />
+                    Deleting...
+                  </>
+                ) : (
+                  "Yes, Delete!"
+                )}
               </button>
             </div>
           </div>
         </div>
       )}
 
-      {/* Delete Folder Confirmation Modal (Matching Figma Design) */}
+      {/* Delete Folder Confirmation Modal (Figma Frame 2147225093 & Frame 2147225027) */}
       {folderToDelete && (
-        <div className="workspace-doc-modal-backdrop" onClick={() => setFolderToDelete(null)}>
-          <div className="workspace-doc-modal-card" onClick={(e) => e.stopPropagation()}>
-            <div className="workspace-doc-modal-header">
-              <h3 className="workspace-doc-modal-title">Delete Folder?</h3>
+        <div
+          className="workspace-doc-modal-backdrop"
+          onClick={() => {
+            if (!isDeletingFolder) closeDeleteFolderModal(true);
+          }}
+        >
+          <div
+            ref={deleteModalRef}
+            className="workspace-doc-modal-card is-delete-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="delete-folder-modal-title"
+            aria-describedby="delete-folder-modal-desc"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="workspace-doc-delete-inner">
               <button
-                className="workspace-doc-modal-close"
-                onClick={() => setFolderToDelete(null)}
+                type="button"
+                className="workspace-doc-delete-close"
+                disabled={isDeletingFolder}
+                onClick={() => closeDeleteFolderModal(true)}
                 aria-label="Close modal"
               >
                 <X size={18} />
               </button>
-            </div>
 
-            <div className="workspace-doc-modal-panel" style={{ alignItems: "center", textAlign: "center", padding: "24px 16px", gap: "14px" }}>
-              <div className="workspace-doc-delete-badge">
+              <div className="workspace-doc-delete-badge" aria-hidden="true">
                 <Trash2 size={28} />
               </div>
-              <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
-                <h4 style={{ margin: 0, fontFamily: "Urbanist, sans-serif", fontSize: "18px", fontWeight: 600, color: "#0F172A" }}>
+
+              <div className="workspace-doc-delete-copy">
+                <h4 id="delete-folder-modal-title" className="workspace-doc-delete-heading">
                   Delete Folder?
                 </h4>
-                <p style={{ margin: 0, fontFamily: "Urbanist, sans-serif", fontSize: "14px", fontWeight: 500, color: "#64748B", lineHeight: "140%" }}>
-                  This folder and its contents will be permanently deleted from &quot;{folderToDelete.name}&quot;. This action cannot be undone.
+                <p id="delete-folder-modal-desc" className="workspace-doc-delete-desc">
+                  {folderToDelete.itemCount === 0
+                    ? `This will permanently delete the empty folder “${folderToDelete.name}” (including any nested subfolders). This action cannot be undone.`
+                    : `This will permanently delete “${folderToDelete.name}” including all ${folderToDelete.itemCount === 1 ? "1 file" : `${folderToDelete.itemCount} files`} and any nested subfolders inside it. This action cannot be undone.`}
                 </p>
               </div>
 
+              {deleteFolderError && (
+                <div className="workspace-doc-modal-error" role="alert" style={{ width: "100%", textAlign: "left" }}>
+                  {deleteFolderError}
+                </div>
+              )}
+
               <div className="workspace-doc-delete-file-card">
-                <div className="workspace-doc-delete-file-badge" style={{ background: "#E4ECFB", color: "#2563EB" }}>
+                <div className="workspace-doc-delete-file-badge" aria-hidden="true">
                   <FolderIcon size={20} />
                 </div>
-                <div style={{ display: "flex", flexDirection: "column", minWidth: 0, flex: 1 }}>
-                  <span style={{ fontFamily: "Urbanist, sans-serif", fontWeight: 600, fontSize: "14px", color: "#0F172A", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                <div className="workspace-doc-delete-folder-info">
+                  <span className="workspace-doc-delete-folder-name" title={folderToDelete.name}>
                     {folderToDelete.name}
                   </span>
-                  <span style={{ fontFamily: "Urbanist, sans-serif", fontSize: "12px", color: "#64748B" }}>
-                    {folderToDelete.itemCount} items • {size(folderToDelete.sizeBytes)}
+                  <span className="workspace-doc-delete-folder-meta">
+                    {folderToDelete.itemCount === 1 ? "1 item" : `${folderToDelete.itemCount} items`} | {size(folderToDelete.sizeBytes)}
                   </span>
                 </div>
               </div>
@@ -4147,19 +4946,20 @@ function Docs({
                 <input
                   type="checkbox"
                   checked={deleteFolderConfirmed}
+                  disabled={isDeletingFolder}
                   onChange={(e) => setDeleteFolderConfirmed(e.target.checked)}
-                  style={{ width: "18px", height: "18px", accentColor: "#EF4444", cursor: "pointer" }}
+                  style={{ width: "20px", height: "20px", accentColor: "#EF4444", cursor: isDeletingFolder ? "not-allowed" : "pointer", flexShrink: 0 }}
                 />
                 <span>I understand this action cannot be undone</span>
               </label>
             </div>
 
-            <div className="workspace-doc-modal-footer" style={{ justifyContent: "space-between", gap: "12px" }}>
+            <div className="workspace-doc-modal-footer">
               <button
                 type="button"
                 className="workspace-doc-btn-cancel"
-                style={{ flex: 1 }}
-                onClick={() => setFolderToDelete(null)}
+                disabled={isDeletingFolder}
+                onClick={() => closeDeleteFolderModal(true)}
               >
                 No, Keep It,
               </button>
@@ -4169,7 +4969,46 @@ function Docs({
                 disabled={!deleteFolderConfirmed || isDeletingFolder}
                 onClick={confirmDeleteFolder}
               >
-                {isDeletingFolder ? "Deleting..." : "Yes, Delete!"}
+                {isDeletingFolder ? (
+                  <>
+                    <Loader2 size={16} className="workspace-doc-spin" aria-hidden="true" />
+                    <span>Deleting...</span>
+                  </>
+                ) : (
+                  "Yes, Delete!"
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {folderToEdit && (
+        <div className="workspace-doc-modal-backdrop" onClick={() => !isSavingFolderEdit && setFolderToEdit(null)}>
+          <div className="workspace-doc-modal-card" role="dialog" aria-modal="true" aria-labelledby="edit-folder-modal-heading" onClick={(e) => e.stopPropagation()}>
+            <div className="workspace-doc-modal-header">
+              <h3 id="edit-folder-modal-heading" className="workspace-doc-modal-title">Edit Folder</h3>
+              <button type="button" className="workspace-doc-modal-close" disabled={isSavingFolderEdit} onClick={() => setFolderToEdit(null)} aria-label="Close modal">
+                <X size={18} />
+              </button>
+            </div>
+            <div className="workspace-doc-modal-panel">
+              {folderEditError && <div className="workspace-doc-modal-error" role="alert">{folderEditError}</div>}
+              <label className="workspace-doc-modal-label">
+                <span>Folder Name <span className="required" style={{ color: "#DC2626" }}>*</span></span>
+                <input
+                  autoFocus
+                  className="workspace-doc-modal-input"
+                  value={folderEditName}
+                  onChange={(e) => { setFolderEditName(e.target.value); setFolderEditError(""); }}
+                  onKeyDown={(e) => { if (e.key === "Enter") void saveFolderEdit(); }}
+                />
+              </label>
+            </div>
+            <div className="workspace-doc-modal-footer">
+              <button type="button" className="workspace-doc-btn-cancel" disabled={isSavingFolderEdit} onClick={() => setFolderToEdit(null)}>Cancel</button>
+              <button type="button" className="workspace-doc-btn-submit" disabled={!folderEditName.trim() || isSavingFolderEdit} onClick={saveFolderEdit}>
+                {isSavingFolderEdit ? "Saving..." : "Save Changes"}
               </button>
             </div>
           </div>

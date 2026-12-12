@@ -361,7 +361,7 @@ export default function DashboardHeader({
                 </div>
 
                 {/* 4. USER PROFILE AVATAR */}
-                <div className="fig-dashboard-avatar" title="Profile">
+                <button type="button" className="fig-dashboard-avatar" title="Profile" aria-label="Open profile settings" onClick={() => router.push("/settings?tab=profile")}>
                     {avatarUrl ? (
                         <img
                             src={avatarUrl}
@@ -376,7 +376,7 @@ export default function DashboardHeader({
                     ) : (
                         userInitials
                     )}
-                </div>
+                </button>
             </div>
         </header>
     );

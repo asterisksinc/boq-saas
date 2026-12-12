@@ -5158,6 +5158,9 @@ textarea {
     box-shadow: 0px 8px 24px rgba(37, 99, 235, 0.15);
 }
 
+.kanban-card.is-lost { background: #fffafa; border-color: #fee2e2; }
+.kanban-card.is-won { background: #fafffb; border-color: #dcfce7; }
+
 .kanban-column-empty {
     display: flex;
     flex-direction: column;
@@ -58001,9 +58004,8 @@ input[type="number"]::-webkit-outer-spin-button {
 .workspace-doc-modal-footer {
     display: flex;
     flex-direction: row;
-    justify-content: flex-end;
     align-items: center;
-    gap: 8px;
+    gap: 155px;
     width: 100%;
 }
 
@@ -61620,6 +61622,17 @@ input[type="number"]::-webkit-outer-spin-button {
     height: 24px;
 }
 
+.fig-side-menu .fig-side-menu-logo {
+    width: 40px;
+    height: 40px;
+    border: 0;
+}
+
+.fig-side-menu .fig-side-menu-logo img {
+    width: 36px;
+    height: 36px;
+}
+
 .fig-rail-expand {
     position: absolute;
     top: 9px;
@@ -61762,10 +61775,13 @@ html[data-sidebar="expanded"] .fig-side-menu {
     flex: 1 1 auto;
     min-height: 0;
     overflow-y: auto;
+    scrollbar-width: none;
     display: flex;
     flex-direction: column;
     gap: 16px;
 }
+
+.fig-side-menu-nav::-webkit-scrollbar { display: none; }
 
 .fig-side-menu-group {
     display: flex;
@@ -61974,6 +61990,11 @@ tbody tr:has(> td > .tes), tbody tr:has(> td > .tes):hover { background: transpa
    ========================================================================== */
 .fig-dashboard-main { min-height: calc(100vh - 32px); }
 
+/* Keep the overview fitted to shorter browser viewports, including macOS Safari's dynamic viewport. */
+.fig-dashboard .fig-dashboard-main { min-height: calc(100dvh - 32px); }
+.fig-dashboard .fig-dashboard-layout,
+.fig-dashboard .fig-dashboard-left { min-height: 0; }
+
 /* Leads, Expenses (list + board) */
 .leads-page:not(.lead-detail-page) .fig-dashboard-main > .ld-table-card,
 .leads-page .fig-dashboard-main > .ld-board { flex: 1 1 auto; }
@@ -61984,6 +62005,21 @@ tbody tr:has(> td > .tes), tbody tr:has(> td > .tes):hover { background: transpa
 .fig-dashboard-main > .projects-content { flex: 1 1 auto; }
 .projects-content > .projects-table-card,
 .projects-content > .projects-kanban-board { flex: 1 1 auto; }
+
+.project-ui .fig-dashboard-main { height: calc(100dvh - 32px); min-height: 0; }
+.project-ui .projects-content { min-height: 0; }
+.project-ui .projects-table-card { min-height: 0; overflow: hidden; }
+.project-ui .projects-table-wrap { flex: 1 1 auto; min-height: 0; overflow: auto; }
+.project-ui .projects-kanban-board { width: 100%; min-width: 0; min-height: 0; height: auto; flex: 1 1 0; grid-template-columns: repeat(var(--kanban-stage-count, 1), minmax(280px, 1fr)); overflow: auto; overscroll-behavior: contain; scroll-snap-type: x proximity; }
+.project-ui .kanban-column { min-height: 0; height: 100%; scroll-snap-align: start; }
+.project-ui .kanban-cards-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior-y: contain; }
+.projects-pagination { display: flex; flex: 0 0 auto; align-items: center; justify-content: flex-end; gap: 12px; width: 100%; padding-top: 12px; color: #64748b; font: 500 12px 'Urbanist', Inter, sans-serif; }
+.projects-pagination label { display: flex; align-items: center; gap: 6px; }
+.projects-pagination select, .projects-pagination button { height: 30px; padding: 0 9px; border: 1px solid #e2e8f0; border-radius: 6px; background: #fff; color: #475569; font: inherit; }
+.projects-pagination button { cursor: pointer; }
+.projects-pagination button:disabled { opacity: .45; cursor: not-allowed; }
+.projects-table .cell-stage select, .projects-table .cell-status select { max-width: 145px; height: 30px; padding: 0 24px 0 8px; border: 1px solid #e2e8f0; border-radius: 6px; background: #fff; color: #334155; font: 500 12px 'Urbanist', Inter, sans-serif; }
+.projects-table .cell-stage select option, .projects-table .cell-status select option { color: #334155; }
 
 /* Proposals */
 .fig-dashboard-main > .proposals-main-container { flex: 1 1 auto; }

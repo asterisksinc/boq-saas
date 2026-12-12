@@ -338,6 +338,17 @@ const date = (x?: string | null) =>
 
 const label = (x: string) => x.replace(/_/g, " ");
 
+const projectStatusColor = (status: string) => {
+  const colors: Record<string, string> = {
+    planning: "#7C3AED",
+    active: "#16A34A",
+    in_progress: "#2563EB",
+    on_hold: "#D97706",
+    completed: "#15803D",
+  };
+  return colors[status.toLowerCase().replace(/\s+/g, "_")] || "#475569";
+};
+
 const formatTimeline = (start?: string | null, end?: string | null) => {
   if (!start && !end) return "—";
   const fmt = (d: string) => {
@@ -1180,6 +1191,8 @@ export default function ProjectsPage() {
                 summary={summary}
                 activeMenuId={menuState?.project.id ?? null}
                 toggleMenu={toggleMenu}
+                onMoveWorkflow={moveProjectWorkflow}
+                onChangeStatus={status}
               />
             )}
           </section>
@@ -1219,7 +1232,6 @@ export default function ProjectsPage() {
             >
               <Menu
                 project={menuState.project}
-                stages={stages}
                 status={status}
                 archive={archive}
                 duplicate={duplicate}
@@ -1227,10 +1239,6 @@ export default function ProjectsPage() {
                 exportProject={exportSingleProject}
                 openEdit={openEditDetails}
                 closeMenu={() => setMenuState(null)}
-                onMoveWorkflow={(id, stg) => {
-                  setMenuState(null);
-                  moveProjectWorkflow(id, stg);
-                }}
               />
             </div>
           </>
@@ -1359,15 +1367,24 @@ function Table({
   summary,
   activeMenuId,
   toggleMenu,
+  onMoveWorkflow,
+  onChangeStatus,
 }: {
   projects: Project[];
   stages?: any[];
   summary?: any;
   activeMenuId: string | null;
   toggleMenu: (p: Project, btn: HTMLElement) => void;
+  onMoveWorkflow: (projectId: string, stageKey: string) => Promise<void>;
+  onChangeStatus: (project: Project, next: string) => void;
 }) {
   const [sortField, setSortField] = useState<string>("date");
   const [sortAsc, setSortAsc] = useState<boolean>(false);
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+  const [updatedStageIds, setUpdatedStageIds] = useState<Set<string>>(() => new Set());
+  const [updatedStatusIds, setUpdatedStatusIds] = useState<Set<string>>(() => new Set());
+  const stageList = stages ?? [];
 
   const handleSort = (field: string) => {
     if (sortField === field) {
@@ -1419,6 +1436,10 @@ function Table({
     });
   }, [projects, sortField, sortAsc, summary, stages]);
 
+  const pageCount = Math.max(1, Math.ceil(sortedProjects.length / pageSize));
+  useEffect(() => setPage((current) => Math.min(current, pageCount)), [pageCount]);
+  const visibleProjects = sortedProjects.slice((page - 1) * pageSize, page * pageSize);
+
   return (
     <div className="projects-table-card">
       <div className="projects-table-wrap">
@@ -1439,12 +1460,13 @@ function Table({
             </tr>
           </thead>
           <tbody>
-            {sortedProjects.map((p, i) => {
-              const displayStage = getProjectDisplayStage(p, stages);
+            {visibleProjects.map((p, i) => {
+              const displayStage = getProjectDisplayStage(p, stageList);
               const stageColor = getStageColor(displayStage);
+              const displayIndex = (page - 1) * pageSize + i;
               return (
                 <tr key={p.id} onClick={() => location.assign(`/projects/${p.id}`)}>
-                  <td className="cell-id">{getProjectDisplayCode(p, i)}</td>
+                  <td className="cell-id">{getProjectDisplayCode(p, displayIndex)}</td>
                   <td className="cell-project">
                     <div className="project-cell-content">
                       <span className="project-cell-name">
@@ -1456,22 +1478,15 @@ function Table({
                     </div>
                   </td>
                   <td className="cell-type">{p.projectType || "—"}</td>
-                  <td className="cell-stage">
-                    <span
-                      className="project-stage-badge"
-                      style={{
-                        backgroundColor: `${stageColor}18`,
-                        color: stageColor,
-                        borderColor: `${stageColor}30`,
-                      }}
-                    >
-                      {displayStage}
-                    </span>
+                  <td className="cell-stage" onClick={(e) => e.stopPropagation()}>
+                    <select aria-label={`Change ${p.name} stage`} style={{ color: updatedStageIds.has(p.id) ? stageColor : "#334155" }} value={resolveProjectCanonicalStage(p, stageList)?.id || p.currentStageId || p.stageId || displayStage} onChange={(e) => { setUpdatedStageIds((current) => new Set(current).add(p.id)); void onMoveWorkflow(p.id, e.target.value); }}>
+                      {(stageList.length ? stageList : DEFAULT_PROJECT_STAGES).map((stage: any) => <option key={stage.id || stage.name} value={stage.id || stage.name}>{stage.name}</option>)}
+                    </select>
                   </td>
-                  <td className="cell-status">
-                    <span className={`project-status-badge status-${(p.status || "").toLowerCase().replace(/\s+/g, "_")}`}>
-                      {label(p.status)}
-                    </span>
+                  <td className="cell-status" onClick={(e) => e.stopPropagation()}>
+                    <select aria-label={`Change ${p.name} status`} style={{ color: updatedStatusIds.has(p.id) ? projectStatusColor(p.status || "planning") : "#334155" }} value={p.status || "planning"} onChange={(e) => { setUpdatedStatusIds((current) => new Set(current).add(p.id)); onChangeStatus(p, e.target.value); }}>
+                      {["planning", "active", "in_progress", "on_hold", "completed"].map((item) => <option key={item} value={item}>{label(item)}</option>)}
+                    </select>
                   </td>
                   <td className="cell-designer">
                     {resolveDesignerDisplay(p.leadDesigner || p.designer, p.companyName || summary?.companyName)}
@@ -1479,7 +1494,7 @@ function Table({
                   <td className="cell-boqs cell-boq-value">
                     {formatIndianCurrency(p.boqValue)}
                   </td>
-                  <td className="cell-margin">{p.margin != null ? `${p.margin}%` : "—"}</td>
+                  <td className="cell-margin">{p.margin ?? 0}%</td>
                   <td className="cell-progress">
                     <div
                       className="project-progress-wrap"
@@ -1525,6 +1540,13 @@ function Table({
             })}
           </tbody>
         </table>
+      </div>
+      <div className="projects-pagination" aria-label="Projects pagination">
+        <span>{sortedProjects.length ? `${(page - 1) * pageSize + 1}–${Math.min(page * pageSize, sortedProjects.length)} of ${sortedProjects.length} projects` : "0 projects"}</span>
+        <label>Rows per page <select value={pageSize} onChange={(e) => { setPageSize(Number(e.target.value)); setPage(1); }}>{[10, 25, 50].map((size) => <option key={size} value={size}>{size}</option>)}</select></label>
+        <button type="button" disabled={page <= 1} onClick={() => setPage((current) => current - 1)}>Previous</button>
+        <span>Page {page} of {pageCount}</span>
+        <button type="button" disabled={page >= pageCount} onClick={() => setPage((current) => current + 1)}>Next</button>
       </div>
     </div>
   );
@@ -1608,7 +1630,7 @@ function Grid({
                   </div>
                   <div className="project-card-col">
                     <span className="project-card-label">Margin</span>
-                    <span className="project-card-value">{p.margin != null ? `${p.margin}%` : "—"}</span>
+                    <span className="project-card-value">{p.margin ?? 0}%</span>
                   </div>
                 </div>
               </div>
@@ -1684,6 +1706,8 @@ function Board({
 }) {
   const [draggedId, setDraggedId] = useState<string | null>(null);
   const [dragOverCol, setDragOverCol] = useState<string | null>(null);
+  const [dropBeforeId, setDropBeforeId] = useState<string | null>(null);
+  const [cardOrder, setCardOrder] = useState<Record<string, string[]>>({});
 
   const boardStages = useMemo(() => {
     if (stages && stages.length > 0) {
@@ -1715,14 +1739,18 @@ function Board({
     projects.forEach((p) => {
       const canonical = resolveProjectCanonicalStage(p, boardStages);
       if (canonical && map[canonical.id]) {
-        map[canonical.id].push(p);
+      map[canonical.id].push(p);
       } else if (boardStages[0]) {
         map[boardStages[0].id].push(p);
       }
     });
 
+    Object.entries(map).forEach(([stageId, stageProjects]) => {
+      const order = cardOrder[stageId];
+      if (order) stageProjects.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
+    });
     return map;
-  }, [projects, boardStages]);
+  }, [projects, boardStages, cardOrder]);
 
   const handleDragStart = (e: React.DragEvent, project: Project) => {
     setDraggedId(project.id);
@@ -1733,6 +1761,7 @@ function Board({
   const handleDragEnd = () => {
     setDraggedId(null);
     setDragOverCol(null);
+    setDropBeforeId(null);
   };
 
   const handleDragOverCol = (e: React.DragEvent, colKey: string) => {
@@ -1754,8 +1783,29 @@ function Board({
     setDragOverCol(null);
     const id = draggedId || e.dataTransfer.getData("text/plain");
     setDraggedId(null);
+    setDropBeforeId(null);
     if (!id) return;
+    const existing = cardOrder[colKey] || (columns[colKey] || []).map((project) => project.id);
+    setCardOrder((current) => ({ ...current, [colKey]: [...existing.filter((projectId) => projectId !== id), id] }));
     onMoveProject(id, colKey);
+  };
+
+  const handleDropOnCard = (e: React.DragEvent, stageId: string, targetIndex: number, stageProjects: Project[]) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const id = draggedId || e.dataTransfer.getData("text/plain");
+    if (!id) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const after = e.clientY >= rect.top + rect.height / 2;
+    const remaining = stageProjects.filter((project) => project.id !== id);
+    const draggedIndex = stageProjects.findIndex((project) => project.id === id);
+    const insertAt = Math.max(0, Math.min(remaining.length, targetIndex + (after ? 1 : 0) - (draggedIndex >= 0 && draggedIndex < targetIndex ? 1 : 0)));
+    remaining.splice(insertAt, 0, projects.find((project) => project.id === id)!);
+    setCardOrder((current) => ({ ...current, [stageId]: remaining.map((project) => project.id) }));
+    setDraggedId(null);
+    setDragOverCol(null);
+    setDropBeforeId(null);
+    void onMoveProject(id, stageId);
   };
 
   return (
@@ -1831,10 +1881,22 @@ function Board({
                   return (
                     <div
                       key={p.id}
-                      className={`kanban-card ${isBeingDragged ? "is-dragging" : ""}`}
+                      className={`kanban-card ${isBeingDragged ? "is-dragging" : ""} ${dropBeforeId === p.id ? "is-drop-before" : ""} ${/lost/i.test(col.label) ? "is-lost" : /won|win/i.test(col.label) ? "is-won" : ""}`}
                       draggable={true}
                       onDragStart={(e) => handleDragStart(e, p)}
                       onDragEnd={handleDragEnd}
+                      onDragOver={(e) => {
+                        if (!draggedId || draggedId === p.id) return;
+                        e.preventDefault();
+                        e.stopPropagation();
+                        const rect = e.currentTarget.getBoundingClientRect();
+                        const after = e.clientY >= rect.top + rect.height / 2;
+                        const targetIndex = colProjects.findIndex((project) => project.id === p.id);
+                        const next = after ? colProjects[targetIndex + 1]?.id ?? null : p.id;
+                        setDropBeforeId(next);
+                        setDragOverCol(col.id);
+                      }}
+                      onDrop={(e) => handleDropOnCard(e, col.id, idx, colProjects)}
                       onClick={() => location.assign(`/projects/${p.id}`)}
                       role="button"
                       tabIndex={0}
@@ -1901,11 +1963,11 @@ function Board({
                         <span className="kanban-card-boqs">
                           {formatIndianCurrency(p.boqValue)}
                         </span>
-                        {p.margin != null && (
+                        {(
                           <>
                             <span className="kanban-card-dot">·</span>
                             <span className="kanban-card-pill" style={{ color: "#0F172A", fontWeight: 600 }}>
-                              Margin: {p.margin}%
+                              Margin: {p.margin ?? 0}%
                             </span>
                           </>
                         )}
@@ -1951,7 +2013,6 @@ function Board({
 
 function Menu({
   project,
-  stages,
   status,
   archive,
   duplicate,
@@ -1959,10 +2020,8 @@ function Menu({
   exportProject,
   openEdit,
   closeMenu,
-  onMoveWorkflow,
 }: {
   project: Project;
-  stages?: any[];
   status: (p: Project, x: string) => void;
   archive: (p: Project) => void;
   duplicate: (p: Project) => void;
@@ -1970,7 +2029,6 @@ function Menu({
   exportProject: (p: Project) => void;
   openEdit: (p: Project) => void;
   closeMenu: () => void;
-  onMoveWorkflow?: (projectId: string, stageKey: string) => void;
 }) {
   const go = (path: string) => (e: React.MouseEvent) => {
     e.preventDefault();
@@ -1985,26 +2043,6 @@ function Menu({
     closeMenu();
     fn();
   };
-
-  const menuStages = useMemo(() => {
-    if (stages && stages.length > 0) {
-      return stages.map((s) => ({
-        id: s.id as string,
-        title: s.name as string,
-        name: s.name as string,
-        color: (s.color || "#2563EB") as string,
-      }));
-    }
-    return WORKFLOW_STAGES.map((s) => ({
-      id: s.id,
-      title: s.title,
-      name: s.title,
-      color: "#2563EB",
-    }));
-  }, [stages]);
-
-  const canonicalStage = resolveProjectCanonicalStage(project, menuStages);
-  const currentStageKey = canonicalStage?.id || getProjectStageKey(project);
 
   return (
     <>
@@ -2028,28 +2066,6 @@ function Menu({
         <img src="/assets/projects/menu-export.svg" alt="" width={18} height={18} />
         Export
       </button>
-
-      {onMoveWorkflow && (
-        <div className="menu-section-divider">
-          <span className="menu-section-title">MOVE TO STAGE</span>
-          {menuStages.map((s) => {
-            const isCurrent = currentStageKey === s.id;
-            return (
-              <button
-                key={s.id}
-                type="button"
-                className={isCurrent ? "selected-option" : ""}
-                onClick={act(() => onMoveWorkflow(project.id, s.id))}
-              >
-                <span style={{ width: 14, display: "inline-flex" }}>
-                  {isCurrent ? "✓" : "•"}
-                </span>
-                {s.title}
-              </button>
-            );
-          })}
-        </div>
-      )}
 
       <button
         type="button"

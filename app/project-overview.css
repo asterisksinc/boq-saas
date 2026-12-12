@@ -1128,7 +1128,7 @@
 /* Table Header: Frame 57 */
 .po-boq-thead {
   display: grid;
-  grid-template-columns: 120px minmax(200px, 1.8fr) 100px 90px 90px 150px 140px 120px 110px 64px;
+  grid-template-columns: 120px minmax(200px, 1.8fr) 100px 90px 90px 150px 140px 120px 130px 64px;
   align-items: center;
   height: 36px;
   background: #E4ECFB;
@@ -1155,7 +1155,7 @@
 /* Table Row: Frame 59 */
 .po-boq-row {
   display: grid;
-  grid-template-columns: 120px minmax(200px, 1.8fr) 100px 90px 90px 150px 140px 120px 110px 64px;
+  grid-template-columns: 120px minmax(200px, 1.8fr) 100px 90px 90px 150px 140px 120px 130px 64px;
   align-items: center;
   min-height: 56px;
   border-bottom: 1px solid #EBEBEB;
@@ -1263,6 +1263,23 @@
   background: rgba(100, 116, 139, 0.12);
   color: #64748B;
 }
+
+.po-boq-status-select {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  padding: 4px 18px 4px 6px;
+  border: 0;
+  border-radius: 9999px;
+  font: 500 11px 'Urbanist', Inter, sans-serif;
+  line-height: 120%;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.po-boq-status-select option { background: #fff; color: #334155; }
+.po-boq-dropdown { max-height: min(430px, calc(100vh - 24px)); overflow-y: auto; }
+.po-boq-dropdown-portal { position: fixed; z-index: 10000; width: 216px; max-width: calc(100vw - 16px); margin: 0; }
 
 /* Actions Menu Button */
 .po-boq-action-btn {

@@ -95,7 +95,7 @@ export function ProjectExpenses({
             </div>
 
             <header className="pe-head">
-                <h3>{count} Expense{count === 1 ? "" : "s"} for this project</h3>
+                <h3></h3>
                 <div className="pe-head-actions">
                     <button type="button" className="ld-btn" onClick={doExport} disabled={exporting || !count}>{exporting ? "Exporting…" : "Export"}</button>
                     <button type="button" className="ld-btn ld-btn--primary" onClick={openNew}><Plus size={18} /> New Expense</button>

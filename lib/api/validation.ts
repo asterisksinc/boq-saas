@@ -1010,6 +1010,13 @@ export const folderPatchSchema = z
 export const folderDeleteSchema = z
   .object({
     confirmation: z.string().trim().min(1).max(160),
+    projectId: optionalNullableUuid,
+  })
+  .strict();
+
+export const documentDeleteSchema = z
+  .object({
+    projectId: optionalNullableUuid,
   })
   .strict();
 

@@ -71,6 +71,7 @@ import {
   boqImportSchema,
 
   // Friend's changes
+  documentDeleteSchema,
   documentPatchSchema,
   folderCreateSchema,
   folderDeleteSchema,
@@ -1391,7 +1392,7 @@ async function acceptProjectClientInvite(request: NextRequest, supabase: Supabas
   const admin = createSupabaseAdminClient();
   const invitation = await admin
     .from("project_client_invitations")
-    .select("id, workspace_id, project_id, email, role, status, expires_at, projects(name)")
+    .select("id, workspace_id, project_id, email, client_name, role, status, expires_at, invited_by, projects(name,created_by)")
     .eq("token", token)
     .maybeSingle();
   if (invitation.error) return fail("INTERNAL_ERROR", "The invitation could not be accepted.", 500, id);
@@ -1440,15 +1441,31 @@ async function acceptProjectClientInvite(request: NextRequest, supabase: Supabas
     });
   } catch {}
 
-  const projectObj = Array.isArray(row.projects) ? row.projects[0] : row.projects;
-  return ok({ accepted: true, projectId: row.project_id, projectName: projectObj?.name ?? "Project" }, 200, id);
+  const acceptedProject = Array.isArray(row.projects) ? row.projects[0] : row.projects;
+  await notifyClientJoinedProject(admin, row.workspace_id, row.project_id, row.invited_by || acceptedProject?.created_by, row.client_name || row.email, acceptedProject?.name || "Project", id);
+
+  return ok({ accepted: true, projectId: row.project_id, projectName: acceptedProject?.name ?? "Project" }, 200, id);
+}
+
+async function notifyClientJoinedProject(admin: SupabaseClient, workspaceId: string, projectId: string, recipientId: string | null | undefined, clientName: string, projectName: string, requestId: string) {
+  if (!recipientId) return;
+  const { error } = await admin.from("notifications").insert({
+    workspace_id: workspaceId,
+    recipient_user_id: recipientId,
+    type: "client_project_joined",
+    title: `${clientName} joined ${projectName}`,
+    priority: "normal",
+    target_type: "project",
+    target_id: projectId,
+  });
+  if (error) console.error(JSON.stringify({ requestId, event: "client_project_join_notification_failed", code: error.code }));
 }
 
 async function registerProjectClientInvite(request: NextRequest, supabase: SupabaseClient, id: string, token: string) {
   const admin = createSupabaseAdminClient();
   const invitation = await admin
     .from("project_client_invitations")
-    .select("id, workspace_id, project_id, email, client_name, role, status, expires_at, projects(name)")
+    .select("id, workspace_id, project_id, email, client_name, role, status, expires_at, invited_by, projects(name,created_by)")
     .eq("token", token)
     .maybeSingle();
   if (invitation.error || !invitation.data) {
@@ -1536,6 +1553,9 @@ async function registerProjectClientInvite(request: NextRequest, supabase: Supab
     });
   } catch {}
 
+  const registeredProject = Array.isArray(row.projects) ? row.projects[0] : row.projects;
+  await notifyClientJoinedProject(admin, row.workspace_id, row.project_id, row.invited_by || registeredProject?.created_by, input.data.fullName || row.client_name || row.email, registeredProject?.name || "Project", id);
+
   try {
     const link = await admin.auth.admin.generateLink({ type: "magiclink", email: input.data.email });
     const tokenHash = link.data?.properties?.hashed_token;
@@ -1546,12 +1566,11 @@ async function registerProjectClientInvite(request: NextRequest, supabase: Supab
     console.warn("Auto-login session generation:", err);
   }
 
-  const projectObj = Array.isArray(row.projects) ? row.projects[0] : row.projects;
   return ok({
     success: true,
     userId: newUser.id,
     projectId: row.project_id,
-    projectName: projectObj?.name ?? "Project",
+    projectName: registeredProject?.name ?? "Project",
   }, 201, id);
 }
 
@@ -4063,25 +4082,22 @@ async function computeProjectsMetrics(
     // Requirement 3: Total monetary value of all associated eligible BOQs
     const boqValue = totalBoqGrand;
 
-    // Requirement 4: Margin must strictly use confirmed/approved BOQs (exclude draft, in_review, archived)
-    const confirmedBoqs = pBoqs.filter((b) =>
-      ["approved", "confirmed"].includes(String(b.status || "").toLowerCase())
-    );
-
-    let margin: number | null = null;
-    if (confirmedBoqs.length > 0) {
-      let confirmedCost = 0;
-      let confirmedRevenue = 0;
-      for (const cb of confirmedBoqs) {
+    // Margin reflects BOQ items as they are added; no priced items means a 0% margin.
+    const marginBoqs = pBoqs.filter((b) => !["archived", "cancelled"].includes(String(b.status || "").toLowerCase()));
+    let margin = 0;
+    if (marginBoqs.length > 0) {
+      let itemCost = 0;
+      let itemRevenue = 0;
+      for (const cb of marginBoqs) {
         const s = stats.get(String(cb.id)) ?? { rooms: 0, items: 0, subtotal: 0 };
         const subtotal = Number(s.subtotal ?? 0);
         const markupPct = Number(cb.markup_percent ?? 0);
         const markup = Math.round(subtotal * markupPct) / 100;
-        confirmedCost += subtotal;
-        confirmedRevenue += subtotal + markup;
+        itemCost += subtotal;
+        itemRevenue += subtotal + markup;
       }
-      if (confirmedRevenue > 0) {
-        const rawMargin = ((confirmedRevenue - confirmedCost) / confirmedRevenue) * 100;
+      if (itemRevenue > 0) {
+        const rawMargin = ((itemRevenue - itemCost) / itemRevenue) * 100;
         margin = Math.round(rawMargin * 10) / 10;
       } else {
         margin = 0;
@@ -7024,6 +7040,7 @@ function documentDto(row: Record<string, unknown>, isApproved?: boolean) {
 async function listFolders(request: NextRequest, supabase: SupabaseClient, id: string) {
   const scoped = await workspaceAccess(supabase, id); if ("response" in scoped) return scoped.response;
   const parentId = request.nextUrl.searchParams.get("parentId");
+  const projectId = request.nextUrl.searchParams.get("projectId");
   const admin = createSupabaseAdminClient();
   let foldersQuery = admin.from("document_folders").select("id,parent_id,name,created_at,updated_at").eq("workspace_id", scoped.access.workspaceId).order("updated_at", { ascending: false });
   foldersQuery = parentId ? foldersQuery.eq("parent_id", parentId) : foldersQuery.is("parent_id", null);
@@ -7049,9 +7066,17 @@ async function listFolders(request: NextRequest, supabase: SupabaseClient, id: s
   if (scoped.access.role === "client") {
     const userEmail = (scoped.access.email ?? "").toLowerCase();
     const accessibleProjectIds = await getClientAccessibleProjectIds(admin, userEmail, scoped.access.userId);
-    docsQuery = accessibleProjectIds.length > 0
-      ? docsQuery.in("project_id", accessibleProjectIds)
-      : docsQuery.eq("id", "00000000-0000-0000-0000-000000000000");
+    if (projectId && z.string().uuid().safeParse(projectId).success) {
+      docsQuery = accessibleProjectIds.includes(projectId)
+        ? docsQuery.eq("project_id", projectId)
+        : docsQuery.eq("id", "00000000-0000-0000-0000-000000000000");
+    } else {
+      docsQuery = accessibleProjectIds.length > 0
+        ? docsQuery.in("project_id", accessibleProjectIds)
+        : docsQuery.eq("id", "00000000-0000-0000-0000-000000000000");
+    }
+  } else if (projectId && z.string().uuid().safeParse(projectId).success) {
+    docsQuery = docsQuery.eq("project_id", projectId);
   }
 
   const docs = ids.length ? await docsQuery.in("folder_id", ids) : { data: [], error: null };
@@ -7119,6 +7144,23 @@ async function deleteFolder(request: Request, supabase: SupabaseClient, id: stri
   if (folder.error) return fail("NOT_FOUND", "Folder was not found.", 404, id);
   if (input.data.confirmation !== folder.data.name) return fail("VALIDATION_ERROR", "Folder name confirmation does not match.", 400, id);
 
+  const queryProjectId = new URL(request.url, "http://localhost").searchParams.get("projectId");
+  const projectId = input.data.projectId ?? queryProjectId ?? null;
+  if (projectId) {
+    if (!z.string().uuid().safeParse(projectId).success) {
+      return fail("VALIDATION_ERROR", "projectId must be a valid UUID.", 400, id);
+    }
+    const { data: targetProject } = await admin
+      .from("projects")
+      .select("id")
+      .eq("workspace_id", scoped.access.workspaceId)
+      .eq("id", projectId)
+      .maybeSingle();
+    if (!targetProject) {
+      return fail("NOT_FOUND", "Project was not found in this workspace.", 404, id);
+    }
+  }
+
   const defaultFolderNames = new Set(["projects", "boq files", "proposals", "invoices", "vendor quotes", "drawings"]);
   if (scoped.access.role === "client") {
     if (defaultFolderNames.has(folder.data.name.toLowerCase()) || folder.data.created_by !== scoped.access.userId) {
@@ -7131,8 +7173,14 @@ async function deleteFolder(request: Request, supabase: SupabaseClient, id: stri
   let folderIds: string[];
   try { folderIds = await descendantFolderIds(admin, scoped.access.workspaceId, folderId); }
   catch { return fail("INTERNAL_ERROR", "Folder contents could not be resolved.", 500, id); }
-  const files = await admin.from("documents").select("storage_path").eq("workspace_id", scoped.access.workspaceId).in("folder_id", folderIds);
+  const files = await admin.from("documents").select("storage_path,project_id").eq("workspace_id", scoped.access.workspaceId).in("folder_id", folderIds);
   if (files.error) return fail("INTERNAL_ERROR", "Folder contents could not be loaded.", 500, id);
+  if (projectId) {
+    const hasOtherProjectDocs = (files.data ?? []).some((file) => file.project_id && file.project_id !== projectId);
+    if (hasOtherProjectDocs) {
+      return fail("CONFLICT", "This folder contains files belonging to another project and cannot be deleted from this project.", 409, id);
+    }
+  }
   const paths = (files.data ?? []).map((file) => file.storage_path);
   if (paths.length) {
     const storage = admin.storage.from("workspace-documents");
@@ -7219,8 +7267,48 @@ async function listDocuments(request: NextRequest, supabase: SupabaseClient, id:
   if (search) query = query.ilike("name", `%${search.replace(/[%_]/g, " ")}%`);
   const result = await query;
   if (result.error) return fail("INTERNAL_ERROR", "Documents could not be loaded.", 500, id);
+  const rows = result.data ?? [];
+  const docIds = rows.map((row) => String(row.id));
+  const approvedDocIds = new Set<string>();
+  if (docIds.length > 0) {
+    const [{ data: auditApprovals }, { data: sigApprovals }] = await Promise.all([
+      admin
+        .from("audit_logs")
+        .select("entity_id")
+        .eq("workspace_id", scoped.access.workspaceId)
+        .eq("entity_type", "document")
+        .eq("action", "document.approved")
+        .in("entity_id", docIds),
+      admin
+        .from("client_document_signatures")
+        .select("document_id")
+        .eq("workspace_id", scoped.access.workspaceId)
+        .eq("status", "signed")
+        .in("document_id", docIds),
+    ]);
+    for (const row of auditApprovals ?? []) {
+      if (row.entity_id) approvedDocIds.add(String(row.entity_id));
+    }
+    for (const row of sigApprovals ?? []) {
+      if (row.document_id) approvedDocIds.add(String(row.document_id));
+    }
+  }
   const total = result.count ?? 0;
-  return ok({ items: (result.data ?? []).map((row) => documentDto(row as Record<string, unknown>)), page, pageSize, total, hasMore: to + 1 < total }, 200, id);
+  return ok(
+    {
+      items: rows.map((row) => {
+        const docRow = row as Record<string, unknown>;
+        const approved = approvedDocIds.has(String(docRow.id));
+        return documentDto(docRow, approved);
+      }),
+      page,
+      pageSize,
+      total,
+      hasMore: to + 1 < total,
+    },
+    200,
+    id
+  );
 }
 
 const allowedDocumentExtensions = new Set(["pdf", "png", "jpg", "jpeg", "webp", "doc", "docx", "xls", "xlsx", "csv", "dwg", "dxf", "txt", "zip"]);
@@ -7262,6 +7350,16 @@ async function uploadDocument(request: Request, supabase: SupabaseClient, id: st
     }
   }
 
+  if (!projectName && projectId && z.string().uuid().safeParse(projectId).success) {
+    const { data: p } = await admin
+      .from("projects")
+      .select("name")
+      .eq("workspace_id", scoped.access.workspaceId)
+      .eq("id", projectId)
+      .maybeSingle();
+    if (p?.name) projectName = p.name;
+  }
+
   const bytes = Buffer.from(await file.arrayBuffer());
   const storagePath = `${scoped.access.workspaceId}/${folderId}/${randomUUID()}-${safeName}`;
   const storage = admin.storage.from("workspace-documents");
@@ -7280,6 +7378,11 @@ async function uploadDocument(request: Request, supabase: SupabaseClient, id: st
   })
     .select("id,folder_id,proposal_id,project_id,project_name,name,mime_type,size_bytes,created_at,updated_at").single();
   if (inserted.error) { await storage.remove([storagePath]); return fail("VALIDATION_ERROR", "Document metadata could not be saved.", 400, id); }
+  await admin
+    .from("document_folders")
+    .update({ updated_at: new Date().toISOString(), updated_by: scoped.access.userId })
+    .eq("workspace_id", scoped.access.workspaceId)
+    .eq("id", folderId);
   await audit(supabase, "document.uploaded", id);
   return ok(documentDto(inserted.data as Record<string, unknown>), 201, id);
 }
@@ -7321,11 +7424,45 @@ async function downloadDocument(supabase: SupabaseClient, id: string, documentId
   return signed.error ? fail("INTERNAL_ERROR", "Download link could not be created.", 500, id) : ok({ url: signed.data.signedUrl, expiresIn: 60, fileName: result.data.name }, 200, id);
 }
 
-async function deleteDocument(supabase: SupabaseClient, id: string, documentId: string) {
+async function deleteDocument(request: Request, supabase: SupabaseClient, id: string, documentId: string) {
   const scoped = await workspaceAccess(supabase, id, true, false); if ("response" in scoped) return scoped.response;
+  const url = new URL(request.url);
+  const queryProjectId = url.searchParams.get("projectId");
+  let targetProjectId: string | null = null;
+
+  if (queryProjectId) {
+    if (!z.string().uuid().safeParse(queryProjectId).success) {
+      return fail("VALIDATION_ERROR", "projectId must be a valid UUID.", 400, id);
+    }
+    targetProjectId = queryProjectId;
+  }
+
+  const rawBody = await request.text().catch(() => "");
+  if (rawBody.trim().length > 0) {
+    let parsedJson: unknown;
+    try {
+      parsedJson = JSON.parse(rawBody);
+    } catch {
+      return fail("VALIDATION_ERROR", "Invalid JSON request body.", 400, id);
+    }
+    const validatedBody = documentDeleteSchema.safeParse(parsedJson);
+    if (!validatedBody.success) {
+      return fail("VALIDATION_ERROR", validatedBody.error.issues[0]?.message || "Invalid delete request payload.", 400, id);
+    }
+    if (validatedBody.data.projectId) {
+      targetProjectId = validatedBody.data.projectId;
+    }
+  }
+
   const admin = createSupabaseAdminClient();
-  const result = await admin.from("documents").select("storage_path,uploaded_by,project_id").eq("workspace_id", scoped.access.workspaceId).eq("id", documentId).single();
-  if (result.error) return fail("NOT_FOUND", "Document was not found.", 404, id);
+  const result = await admin
+    .from("documents")
+    .select("id,folder_id,storage_path,uploaded_by,project_id")
+    .eq("workspace_id", scoped.access.workspaceId)
+    .eq("id", documentId)
+    .maybeSingle();
+  if (result.error) return fail("INTERNAL_ERROR", "Document could not be verified.", 500, id);
+  if (!result.data) return fail("NOT_FOUND", "Document was not found or may have already been deleted.", 404, id);
 
   if (scoped.access.role === "client") {
     const userEmail = (scoped.access.email ?? "").toLowerCase();
@@ -7339,12 +7476,46 @@ async function deleteDocument(supabase: SupabaseClient, id: string, documentId: 
     return fail("FORBIDDEN", "Your workspace role cannot perform this action.", 403, id);
   }
 
-  const removed = await admin.storage.from("workspace-documents").remove([result.data.storage_path]);
-  if (removed.error) return fail("INTERNAL_ERROR", "Stored file could not be deleted.", 500, id);
-  const deleted = await admin.from("documents").delete().eq("workspace_id", scoped.access.workspaceId).eq("id", documentId);
+  if (targetProjectId) {
+    const projectCheck = await admin
+      .from("projects")
+      .select("id")
+      .eq("workspace_id", scoped.access.workspaceId)
+      .eq("id", targetProjectId)
+      .maybeSingle();
+    if (projectCheck.error || !projectCheck.data) {
+      return fail("NOT_FOUND", "Project was not found in this workspace.", 404, id);
+    }
+    if (result.data.project_id && result.data.project_id !== targetProjectId) {
+      return fail("CONFLICT", "This document belongs to a different project and cannot be deleted here.", 409, id);
+    }
+  }
+
+  if (result.data.storage_path) {
+    const removed = await admin.storage.from("workspace-documents").remove([result.data.storage_path]);
+    if (removed.error) return fail("INTERNAL_ERROR", "Stored file could not be deleted.", 500, id);
+  }
+
+  const deleted = await admin
+    .from("documents")
+    .delete()
+    .eq("workspace_id", scoped.access.workspaceId)
+    .eq("id", documentId)
+    .select("id")
+    .maybeSingle();
   if (deleted.error) return fail("INTERNAL_ERROR", "Document metadata could not be deleted.", 500, id);
+  if (!deleted.data) return fail("NOT_FOUND", "Document was not found or may have already been deleted.", 404, id);
+
+  if (result.data.folder_id) {
+    await admin
+      .from("document_folders")
+      .update({ updated_at: new Date().toISOString(), updated_by: scoped.access.userId })
+      .eq("workspace_id", scoped.access.workspaceId)
+      .eq("id", result.data.folder_id);
+  }
+
   await audit(supabase, "document.deleted", id);
-  return ok({ deleted: true }, 200, id);
+  return ok({ deleted: true, id: documentId }, 200, id);
 }
 
 async function approveDocument(supabase: SupabaseClient, id: string, documentId: string) {
@@ -8251,6 +8422,20 @@ async function setBoqStatus(request: Request, supabase: SupabaseClient, id: stri
     result.data.assigned_to ? supabase.from("user_profiles").select("display_name").eq("user_id", result.data.assigned_to).maybeSingle() : Promise.resolve({ data: null }),
   ]);
   return ok(boqDto(result.data as Record<string, unknown>, 0, 0, 0, projectRes.data?.name ?? null, profileRes.data?.display_name ?? null), 200, id);
+}
+
+async function deleteBoq(supabase: SupabaseClient, id: string, boqId: string) {
+  const scoped = await workspaceAccess(supabase, id, true, true);
+  if ("response" in scoped) return scoped.response;
+  const result = await supabase.from("boqs").delete()
+    .eq("workspace_id", scoped.access.workspaceId)
+    .eq("id", boqId)
+    .select("id")
+    .maybeSingle();
+  if (result.error) return fail("VALIDATION_ERROR", "BOQ could not be deleted.", 400, id);
+  if (!result.data) return fail("NOT_FOUND", "BOQ was not found.", 404, id);
+  await audit(supabase, "boq.deleted", id);
+  return ok({ id: boqId, deleted: true }, 200, id);
 }
 
 async function duplicateBoq(supabase: SupabaseClient, id: string, boqId: string) {
@@ -10787,9 +10972,15 @@ async function costingItems(request: NextRequest,supabase:SupabaseClient,id:stri
   const scoped=await workspaceAccess(supabase,id);if("response" in scoped)return scoped.response;const{page,pageSize,from,to}=pagination(request.nextUrl.searchParams);const categoryId=request.nextUrl.searchParams.get("categoryId");const rateStatus=request.nextUrl.searchParams.get("rateStatus");const projectId=request.nextUrl.searchParams.get("projectId");const search=request.nextUrl.searchParams.get("search")?.trim().replace(/[%_,()]/g," ").slice(0,120);
 
   if (projectId) {
-    const boqsRes = await supabase.from("boqs").select("id, boq_number, name").eq("workspace_id", scoped.access.workspaceId).eq("project_id", projectId).is("archived_at", null);
-    const boqIds = (boqsRes.data ?? []).map((b: { id: string }) => b.id);
+    const boqsRes = await supabase.from("boqs").select("id, boq_number, name, status").eq("workspace_id", scoped.access.workspaceId).eq("project_id", projectId).is("archived_at", null);
+    const boqIds = (boqsRes.data ?? []).filter((b: { status?: string }) => b.status?.toLowerCase() === "approved").map((b: { id: string }) => b.id);
+    if (boqIds.length === 0) return ok({ items: [], page, pageSize, total: 0, hasMore: false }, 200, id);
     if (boqIds.length > 0) {
+      const catalogRes = await supabase.from("costing_items").select("id, name, unit, base_cost, selling_rate, preferred_vendor, category_id").eq("workspace_id", scoped.access.workspaceId).is("archived_at", null);
+      const catalogByName = new Map<string, Record<string, unknown>>();
+      for (const catalogItem of catalogRes.data ?? []) {
+        catalogByName.set(`${String(catalogItem.name).trim().toLowerCase()}|${String(catalogItem.unit).trim().toLowerCase()}`, catalogItem as Record<string, unknown>);
+      }
       let bItemsQuery = supabase.from("boq_items").select("id, boq_id, category_id, name, amount, rate, quantity, unit, description, boq_categories(name)").eq("workspace_id", scoped.access.workspaceId).in("boq_id", boqIds).order("created_at", { ascending: false });
       if (search) bItemsQuery = bItemsQuery.ilike("name", `%${search}%`);
       const bItemsRes = await bItemsQuery.range(from, to);
@@ -10799,7 +10990,7 @@ async function costingItems(request: NextRequest,supabase:SupabaseClient,id:stri
         const rate = Number(bi.rate || 0);
         const qty = Number(bi.quantity || 1);
         const amt = Number(bi.amount || (rate * qty));
-        const selling = Math.round(rate * 1.18);
+        const catalog = catalogByName.get(`${String(bi.name).trim().toLowerCase()}|${String(bi.unit).trim().toLowerCase()}`);
         return {
           id: bi.id,
           code: `BOQ-${String(bi.id).slice(0, 6).toUpperCase()}`,
@@ -10807,18 +10998,18 @@ async function costingItems(request: NextRequest,supabase:SupabaseClient,id:stri
           category: cat?.name || "General",
           categoryName: cat?.name || "General",
           unit: bi.unit || "Nos",
-          baseCost: rate,
+          baseCost: catalog ? num(catalog.base_cost) : 0,
           rate: rate,
           quantity: qty,
           amount: amt,
-          sellingRate: selling,
+          sellingRate: catalog ? num(catalog.selling_rate) : rate,
           rateStatus: "final",
           spec: bi.description || "",
-          preferredVendor: "Approved Supplier",
-          vendor: "Approved Supplier",
+          preferredVendor: catalog?.preferred_vendor ?? null,
+          vendor: catalog?.preferred_vendor ?? null,
           boqId: bi.boq_id,
-          marginPercent: 18,
-          margin: "18%",
+          marginPercent: num(catalog?.selling_rate) ? Math.round((num(catalog?.selling_rate) - num(catalog?.base_cost)) * 10000 / num(catalog?.selling_rate)) / 100 : 0,
+          margin: num(catalog?.selling_rate) ? `${Math.round((num(catalog?.selling_rate) - num(catalog?.base_cost)) * 10000 / num(catalog?.selling_rate)) / 100}%` : "0%",
         };
       });
       return ok({ items, page, pageSize, total: items.length, hasMore: to + 1 < items.length }, 200, id);
@@ -18865,6 +19056,7 @@ async function dispatch(request: NextRequest, path: string[]) {
   const boqMatch = route.match(/^boqs\/([0-9a-f-]{36})$/i);
   if (boqMatch && request.method === "GET") return getBoq(supabase, id, boqMatch[1]);
   if (boqMatch && request.method === "PATCH") return updateBoq(request, supabase, id, boqMatch[1]);
+  if (boqMatch && request.method === "DELETE") return deleteBoq(supabase, id, boqMatch[1]);
   const boqStatusMatch = route.match(/^boqs\/([0-9a-f-]{36})\/status$/i);
   if (boqStatusMatch && request.method === "POST") return setBoqStatus(request, supabase, id, boqStatusMatch[1]);
   const boqDuplicateMatch = route.match(/^boqs\/([0-9a-f-]{36})\/duplicate$/i);
@@ -18953,7 +19145,7 @@ async function dispatch(request: NextRequest, path: string[]) {
   if (request.method === "POST" && route === "documents/upload") return uploadDocument(request, supabase, id);
   const documentMatch = route.match(/^documents\/([0-9a-f-]{36})$/i);
   if (documentMatch && request.method === "PATCH") return updateDocument(request, supabase, id, documentMatch[1]);
-  if (documentMatch && request.method === "DELETE") return deleteDocument(supabase, id, documentMatch[1]);
+  if (documentMatch && request.method === "DELETE") return deleteDocument(request, supabase, id, documentMatch[1]);
   const documentApproveMatch = route.match(/^documents\/([0-9a-f-]{36})\/approve$/i);
   if (documentApproveMatch && request.method === "POST") return approveDocument(supabase, id, documentApproveMatch[1]);
   const downloadMatch = route.match(/^documents\/([0-9a-f-]{36})\/download$/i);
