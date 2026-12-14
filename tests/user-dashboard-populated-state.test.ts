@@ -181,14 +181,16 @@ describe("User Dashboard Dynamic Populated State — Figma Design Specifications
             // Projects query with financial fields
             expect(routeContent).toContain('supabase.from("projects").select("id,status,created_at,project_value,approved_budget,progress")');
 
-            // BOQs query
-            expect(routeContent).toContain('supabase.from("boqs").select("id,status,grand_total,created_at")');
+            // BOQs query (real schema computes grand_total dynamically from boq_items + markup/tax)
+            expect(routeContent).toContain('supabase.from("boqs").select("id,status,markup_percent,tax_percent,created_at").eq("workspace_id", wid)');
+            expect(routeContent).toContain('supabase.from("boq_items").select("boq_id,amount").eq("workspace_id", wid)');
 
             // Invoices query
             expect(routeContent).toContain('supabase.from("invoices").select("id,status,subtotal,total_amount,total_paid,created_at")');
 
             // Aggregation logic
-            expect(routeContent).toContain("totalBoqValue = allBoqs.reduce");
+            expect(routeContent).toContain("totalBoqValueRaw = Math.round(allBoqs.reduce");
+            expect(routeContent).toContain("totalBoqValue = canViewFin ? totalBoqValueRaw : null");
             expect(routeContent).toContain("totalActualCost = allInvoices.reduce");
             expect(routeContent).toContain("calculatedEstValue");
             expect(routeContent).toContain("calcTrend");

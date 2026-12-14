@@ -130,8 +130,8 @@ export default function ClientInvitationPage() {
         router.push(`/client/create-account?token=${encodeURIComponent(token)}`);
     }
 
-    // Dynamic description text matching Figma reference:
-    // "Alex Morgan from Meridian Build Co. has invited you to collaborate on this project."
+    // Dynamic description text matching the invitation metadata:
+    // "<Inviter> from <Company> has invited you to collaborate on this project."
     const descriptionText = (() => {
         if (!invite) return "";
         if (invite.inviterName && invite.companyName) {

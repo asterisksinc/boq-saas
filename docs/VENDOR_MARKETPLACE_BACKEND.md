@@ -9,8 +9,10 @@ All endpoints are under `/api/v1` and require the existing authenticated workspa
 | Screen capability | Endpoint |
 | --- | --- |
 | Categories, places, radius metadata | `GET /vendors/meta` |
+| Hydrated workspace vendor state | `GET /vendors/state` |
 | Search and map results | `GET /vendors?q=&place=&radius=&quick=&advanced=&sort=` |
 | Vendor profile | `GET /vendors/:vendorId` |
+| Report a vendor listing | `POST /vendors/:vendorId/report` with `{ "reason", "details?" }` |
 | Saved vendors | `GET /saved-vendors`, `PUT/DELETE /saved-vendors/:vendorId` |
 | Recently viewed | `GET /recent-vendors` |
 | Sourcing lists | `GET/POST /sourcing-lists`, `GET/PATCH/DELETE /sourcing-lists/:listId` |
@@ -18,14 +20,13 @@ All endpoints are under `/api/v1` and require the existing authenticated workspa
 | Company-private note | `GET/PUT/PATCH /vendors/:vendorId/notes` with `{ "note": "..." }` |
 | Contact history | `GET /contact-disclosures` |
 | Request contact OTP | `POST /vendors/:vendorId/contact-disclosures` with `{ "method": "email" | "sms" }` |
-| Verify contact | `POST /contact-disclosures/:challengeId/verify` with `{ "code": "123456" }` |
+| Resend contact OTP | `POST /contact-disclosures/:challengeId/resend` |
+| Verify contact | `POST /contact-disclosures/:challengeId/verify` with `{ "code": "<6-digit OTP>" }` |
 
-Public vendor responses never include phone, email, or street address. Contact data is returned only after a successful disclosure verification and is persisted as a workspace-level access event. OTP challenges expire after five minutes, allow five attempts, and have a thirty-second resend window. Local development returns `devCode: 123456`; production must be wired to the configured email/SMS provider before launch.
+Vendor listings (`public.marketplace_vendors`) and contact details (`public.marketplace_vendor_contacts`, restricted via RLS to `service_role`) are stored in PostgreSQL rather than static code files. Public vendor responses never include phone, email, or street address. Contact data is returned only after cryptographic OTP verification (`randomInt`) and is persisted as a workspace-level access event. OTP challenges expire after five minutes, allow five attempts, and enforce a thirty-second resend window and hourly rate cap. No hardcoded `devCode` or default OTP fallback exists: email OTP requires `GMAIL_SMTP_USER` and `GMAIL_SMTP_APP_PASSWORD`, and unconfigured delivery channels return `503 SERVICE_UNAVAILABLE`.
 
 ## Frontend integration
 
-Use the existing API client and forward the authenticated session. The discovery screen should request `GET /vendors` whenever query, place, radius, filters, or sort changes. Render `exact` first, then `related`; `outsideRadius`, `nearbyCities`, and `certifiedOnly` drive the empty/expanded-radius states. Keep `distanceKm` null vendors off the map.
+Use the Zustand-free store (`lib/vendors/store.ts`) which hydrates from `GET /api/v1/vendors/state` and persists all saved vendors, notes, sourcing lists, reports, and OTP disclosures directly via `/api/v1/*` with explicit error + retry states.
 
-The profile screen calls `GET /vendors/:id`, then uses `PUT /saved-vendors/:id`, the sourcing-list item endpoint, and the notes endpoint for actions. The secure-contact modal calls the disclosure endpoint, stores `challengeId`, then posts the code to verify; replace the local-only `devCode` path with your OTP UI in production.
-
-Apply the migration `supabase/migrations/20261209120000_vendor_marketplace_backend.sql` before enabling these calls. The ready-to-import Postman collection is `postman/Vendor-Marketplace-Backend.postman_collection.json`.
+Apply migrations `supabase/migrations/20261209120000_vendor_marketplace_backend.sql` and `supabase/migrations/20261215120000_production_audit_fixes.sql` before enabling these calls. The Postman collection is `postman/Vendor-Marketplace-Backend.postman_collection.json`.

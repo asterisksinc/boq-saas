@@ -44,7 +44,6 @@ interface PaymentsTableProps {
     onDeletePayment: (payment: PaymentRecord) => void;
     onClearFilters: () => void;
     onNewPayment: () => void;
-    onLoadSampleData?: () => void;
     canRecordPayment?: boolean;
 }
 
@@ -67,7 +66,6 @@ export default function PaymentsTable({
     onDeletePayment,
     onClearFilters,
     onNewPayment,
-    onLoadSampleData,
     canRecordPayment = true,
 }: PaymentsTableProps) {
     const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
@@ -216,8 +214,8 @@ export default function PaymentsTable({
                                             onDownloadInvoicePdf={onDownloadInvoicePdf}
                                             onEdit={onEditPayment}
                                             onDelete={onDeletePayment}
-                                            canEdit={payment.isMock}
-                                            canDelete={payment.isMock}
+                                            canEdit={canRecordPayment}
+                                            canDelete={canRecordPayment}
                                         />
                                     </td>
                                 </tr>
@@ -239,11 +237,6 @@ export default function PaymentsTable({
                                                 </button>
                                             ) : (
                                                 <div className="pay-empty-actions">
-                                                    {onLoadSampleData ? (
-                                                        <button type="button" className="pay-btn" onClick={onLoadSampleData}>
-                                                            Preview Sample Data
-                                                        </button>
-                                                    ) : null}
                                                     <button
                                                         type="button"
                                                         className="pay-btn pay-btn--primary"

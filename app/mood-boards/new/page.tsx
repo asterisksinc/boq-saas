@@ -6,7 +6,7 @@ import DashboardRail from "@/components/DashboardRail";
 import MoodBoardTemplateSelection from "@/components/mood-boards/MoodBoardTemplateSelection";
 import CreateMoodBoardEditor from "@/components/mood-boards/editor/CreateMoodBoardEditor";
 import { MoodBoardTemplate } from "@/lib/mood-boards/types";
-import { MOCK_MOOD_BOARD_TEMPLATES } from "@/lib/mood-boards/mock-data";
+import { MOOD_BOARD_TEMPLATES } from "@/lib/mood-boards/templates";
 import "../mood-boards.css";
 
 function NewMoodBoardContent({ rail }: { rail: React.ReactNode }) {
@@ -20,7 +20,7 @@ function NewMoodBoardContent({ rail }: { rail: React.ReactNode }) {
   const [selectedTemplate, setSelectedTemplate] = useState<MoodBoardTemplate | null>(() => {
     if (initialTemplateId) {
       return (
-        MOCK_MOOD_BOARD_TEMPLATES.find((t) => t.id === initialTemplateId) || null
+        MOOD_BOARD_TEMPLATES.find((t) => t.id === initialTemplateId) || null
       );
     }
     return null;
@@ -37,7 +37,7 @@ function NewMoodBoardContent({ rail }: { rail: React.ReactNode }) {
 
     const tplId = searchParams.get("templateId");
     if (tplId) {
-      const found = MOCK_MOOD_BOARD_TEMPLATES.find((t) => t.id === tplId);
+      const found = MOOD_BOARD_TEMPLATES.find((t) => t.id === tplId);
       if (found) {
         setSelectedTemplate(found);
       }

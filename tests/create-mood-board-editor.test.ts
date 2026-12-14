@@ -1,17 +1,11 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
-import {
-  MOCK_PROJECTS,
-  MOCK_CLIENTS,
-  MOCK_LEADS,
-} from "../lib/mood-boards/mock-data";
+import { MOOD_BOARD_TEMPLATES } from "../lib/mood-boards/templates";
 import {
   saveDraftMoodBoard,
   loadDraftMoodBoard,
   clearDraftMoodBoard,
-  loadMoodBoards,
-  addMoodBoard,
 } from "../lib/mood-boards/storage";
 import { moodBoardRepository } from "../lib/mood-boards/repository";
 import { LAYOUT_TEMPLATES } from "../lib/mood-boards/templates-data";
@@ -119,16 +113,16 @@ describe("Redesigned Moodboard Creation Workflow — Category-Based Image Collec
       expect(detailsContent).toContain("Enter moodboard name");
     });
 
-    it("contains Project * dropdown populated with MOCK_PROJECTS", () => {
+    it("contains Project * dropdown populated from live workspace defaults", () => {
       expect(detailsContent).toContain("Select Project");
-      expect(detailsContent).toContain("MOCK_PROJECTS");
-      expect(MOCK_PROJECTS.length).toBeGreaterThan(0);
+      expect(detailsContent).toContain("defaults?.projects");
+      expect(MOOD_BOARD_TEMPLATES.length).toBeGreaterThan(0);
     });
 
-    it("contains Client * dropdown populated with project clients and MOCK_CLIENTS", () => {
+    it("contains Client * dropdown populated from live workspace defaults", () => {
       expect(detailsContent).toContain("Select Client");
-      expect(detailsContent).toContain("MOCK_CLIENTS");
-      expect(MOCK_CLIENTS.length).toBeGreaterThan(0);
+      expect(detailsContent).toContain("defaults?.clients");
+      expect(detailsContent).toContain("defaults?.leads");
     });
 
     it("contains Description textarea with concept guidance placeholder", () => {
@@ -382,16 +376,18 @@ describe("Redesigned Moodboard Creation Workflow — Category-Based Image Collec
       expect(afterClear).toBeNull();
     });
 
-    it("repository create persists category collection, selected template, and metadata", async () => {
-      const created = await moodBoardRepository.create({
+    it("repository create persists category collection, selected template, and metadata via backend API", async () => {
+      const createdPayload = {
+        id: "mb-coastal-01",
         name: "Coastal Contemporary Villa",
         projectId: "proj-2",
         projectName: "Skyline Penthouse",
         clientId: "client-2",
         clientName: "Sharma Developers",
         description: "Full visual moodboard concept",
-        mode: "blank",
-        selectedTemplate: "modern",
+        mode: "blank" as const,
+        status: "COMPLETED" as const,
+        selectedTemplate: "modern" as const,
         categories: [
           {
             id: "cat-living",
@@ -406,18 +402,50 @@ describe("Redesigned Moodboard Creation Workflow — Category-Based Image Collec
             ],
           },
         ],
+        images: [],
+        createdBy: "Priya",
+        createdAt: "2026-12-01T00:00:00.000Z",
+        updatedAt: "2026-12-01T00:00:00.000Z",
+      };
+      const fetchMock = vi.fn(async (_url: string | URL | Request, init?: RequestInit) => {
+        if (init?.method === "POST") {
+          return new Response(JSON.stringify({ data: createdPayload }), {
+            status: 201,
+            headers: { "Content-Type": "application/json" },
+          });
+        }
+        return new Response(JSON.stringify({ data: createdPayload }), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        });
       });
+      vi.stubGlobal("fetch", fetchMock);
+      try {
+        const created = await moodBoardRepository.create({
+          name: "Coastal Contemporary Villa",
+          projectId: "proj-2",
+          projectName: "Skyline Penthouse",
+          clientId: "client-2",
+          clientName: "Sharma Developers",
+          description: "Full visual moodboard concept",
+          mode: "blank",
+          selectedTemplate: "modern",
+          categories: createdPayload.categories,
+        });
 
-      expect(created.id).toBeDefined();
-      expect(created.name).toBe("Coastal Contemporary Villa");
-      expect(created.selectedTemplate).toBe("modern");
-      expect(created.categories?.length).toBe(1);
-      expect(created.categories![0].images![0].title).toBe("Modular Bouclé Sofa");
+        expect(created.id).toBe("mb-coastal-01");
+        expect(created.name).toBe("Coastal Contemporary Villa");
+        expect(created.selectedTemplate).toBe("modern");
+        expect(created.categories?.length).toBe(1);
+        expect(created.categories![0].images![0].title).toBe("Modular Bouclé Sofa");
 
-      const fetched = await moodBoardRepository.getById(created.id);
-      expect(fetched).toBeDefined();
-      expect(fetched?.name).toBe("Coastal Contemporary Villa");
-      expect(fetched?.selectedTemplate).toBe("modern");
+        const fetched = await moodBoardRepository.getById(created.id);
+        expect(fetched).toBeDefined();
+        expect(fetched?.name).toBe("Coastal Contemporary Villa");
+        expect(fetched?.selectedTemplate).toBe("modern");
+      } finally {
+        vi.unstubAllGlobals();
+      }
     });
   });
 

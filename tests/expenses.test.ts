@@ -1,9 +1,10 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import {
-    __resetExpenses, computeAmounts, createExpense, projectExpenseKpis, projectExpenseTotal, deleteExpense, exportExpenses, listExpenses, updateExpense, validateExpense,
-    type ExpenseInput,
+    computeAmounts, createExpense, projectExpenseKpis, projectExpenseTotal, deleteExpense, exportExpenses, listExpenses, updateExpense, validateExpense,
+    type Expense, type ExpenseInput,
 } from "../lib/expenses/store";
+import { computeExpenseAmounts } from "../lib/server/expenses";
 
 const input = (over: Partial<ExpenseInput> = {}): ExpenseInput => ({
     type: "project", date: "2026-08-02", baseAmount: 84590, taxApplicable: true, taxRate: 18, category: "materials",
@@ -12,11 +13,19 @@ const input = (over: Partial<ExpenseInput> = {}): ExpenseInput => ({
 });
 
 describe("Expenses (Sales & Finance)", () => {
-    beforeEach(() => __resetExpenses());
+    beforeEach(() => {
+        vi.restoreAllMocks();
+    });
 
-    it("adds GST on top of the base amount", () => {
+    afterEach(() => {
+        vi.unstubAllGlobals();
+    });
+
+    it("adds GST on top of the base amount consistently on client and server", () => {
         expect(computeAmounts(84590, true, 18)).toEqual({ baseAmount: 84590, taxAmount: 15226.2, totalAmount: 99816.2 });
         expect(computeAmounts(99790, false, 18)).toEqual({ baseAmount: 99790, taxAmount: 0, totalAmount: 99790 });
+        expect(computeExpenseAmounts(84590, true, 18)).toEqual({ baseAmount: 84590, taxAmount: 15226.2, totalAmount: 99816.2 });
+        expect(computeExpenseAmounts(99790, false, 18)).toEqual({ baseAmount: 99790, taxAmount: 0, totalAmount: 99790 });
     });
 
     it("validates required fields like the Figma form", () => {
@@ -27,32 +36,78 @@ describe("Expenses (Sales & Finance)", () => {
         expect(validateExpense(input({ type: "office", projectId: null }), new Date("2026-11-27"))).toEqual({});
     });
 
-    it("numbers expenses EXP-0001 upwards, lists newest first and searches by amount or project", () => {
-        const a = createExpense(input({ date: "2026-08-01" }));
-        const b = createExpense(input({ date: "2026-08-03", type: "office", projectId: "x", projectName: "ignored", category: "office", taxApplicable: false, baseAmount: 1200 }));
-        expect([a.code, b.code]).toEqual(["EXP-0001", "EXP-0002"]);
-        expect(b.projectId).toBeNull();
-        expect(b.projectName).toBeNull();
-        expect(listExpenses().items.map((e) => e.code)).toEqual(["EXP-0002", "EXP-0001"]);
-        expect(listExpenses({ search: "99816" }).items.map((e) => e.code)).toEqual(["EXP-0001"]);
-        expect(listExpenses({ search: "oberoi" }).total).toBe(1);
-        expect(listExpenses({ receipt: "missing" }).total).toBe(2);
-        expect(listExpenses().totals).toEqual({ amount: 101016.2, tax: 15226.2 });
-    });
+    it("sends create, list, filter, update, and delete operations to backend API without local mock fallback", async () => {
+        const createdA: Expense = {
+            id: "exp-1",
+            code: "EXP-0001",
+            type: "project",
+            date: "2026-08-01",
+            baseAmount: 84590,
+            taxApplicable: true,
+            taxRate: 18,
+            taxAmount: 15226.2,
+            totalAmount: 99816.2,
+            category: "materials",
+            projectId: "p1",
+            projectName: "Oberoi Residence - Bandra",
+            projectType: "Residential",
+            paymentMethod: "cash",
+            reference: null,
+            receipt: null,
+            createdAt: "2026-08-01T00:00:00.000Z",
+            updatedAt: "2026-08-01T00:00:00.000Z",
+        };
+        const fetchMock = vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
+            const target = String(url);
+            if (target === "/api/v1/expenses" && init?.method === "POST") {
+                const body = JSON.parse(String(init.body));
+                expect(body.projectId).toBe(body.type === "office" ? null : "p1");
+                return new Response(JSON.stringify({ data: createdA }), { status: 201, headers: { "Content-Type": "application/json" } });
+            }
+            if (target.startsWith("/api/v1/expenses?") || target === "/api/v1/expenses") {
+                return new Response(
+                    JSON.stringify({ data: { items: [createdA], total: 1, totals: { amount: 99816.2, tax: 15226.2 } } }),
+                    { status: 200, headers: { "Content-Type": "application/json" } }
+                );
+            }
+            if (target === "/api/v1/expenses/exp-1" && init?.method === "PATCH") {
+                return new Response(
+                    JSON.stringify({ data: { ...createdA, taxRate: 5, taxAmount: 4229.5, totalAmount: 88819.5 } }),
+                    { status: 200, headers: { "Content-Type": "application/json" } }
+                );
+            }
+            if (target === "/api/v1/expenses/exp-1" && init?.method === "DELETE") {
+                return new Response(JSON.stringify({ data: { deleted: true } }), { status: 200, headers: { "Content-Type": "application/json" } });
+            }
+            return new Response(JSON.stringify({ error: { message: "Unexpected URL" } }), { status: 404 });
+        });
+        vi.stubGlobal("fetch", fetchMock);
 
-    it("edits keep the code and recompute tax; delete removes the expense", () => {
-        const a = createExpense(input());
-        const edited = updateExpense(a.id, input({ taxRate: 5 }));
+        const a = await createExpense(input({ date: "2026-08-01" }));
+        expect(a.code).toBe("EXP-0001");
+        const listed = await listExpenses({ search: "oberoi", receipt: "missing" });
+        expect(listed.total).toBe(1);
+        expect(listed.items[0].code).toBe("EXP-0001");
+
+        const edited = await updateExpense(a.id, input({ taxRate: 5 }));
         expect(edited.code).toBe(a.code);
         expect(edited.taxAmount).toBe(4229.5);
-        expect(() => updateExpense(a.id, input({ baseAmount: -1 }))).toThrow(/greater than 0/);
-        deleteExpense(a.id);
-        expect(listExpenses().total).toBe(0);
+        await expect(updateExpense(a.id, input({ baseAmount: -1 }))).rejects.toThrow(/greater than 0/);
+
+        await deleteExpense(a.id);
+        expect(fetchMock).toHaveBeenCalledWith("/api/v1/expenses/exp-1", expect.objectContaining({ method: "DELETE" }));
     });
 
-    it("exports to Excel", async () => {
-        createExpense(input());
-        const blob = await exportExpenses({});
+    it("exports to Excel via /api/v1/expenses/export", async () => {
+        const fetchMock = vi.fn(async (url: string | URL | Request) => {
+            expect(String(url)).toBe("/api/v1/expenses/export?projectId=p1");
+            return new Response(new Uint8Array(1200), {
+                status: 200,
+                headers: { "Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" },
+            });
+        });
+        vi.stubGlobal("fetch", fetchMock);
+        const blob = await exportExpenses({ projectId: "p1" });
         expect(blob.size).toBeGreaterThan(1000);
     });
 
@@ -66,14 +121,21 @@ describe("Expenses (Sales & Finance)", () => {
         for (const text of ["Expense Type", "Expense Date", "Base Amount (INR)", "Tax Applicable", "Link to Project", "Payment Method", "Reference Number (Optional)", "Receipt / Supporting Documents", "Edit Expense", "Add Expense"]) expect(drawer).toContain(text);
     });
 
-    it("computes the project KPI cards from received, expenses and outstanding", () => {
-        createExpense(input({ baseAmount: 10000, taxApplicable: true, taxRate: 18 })); // 11,800
-        createExpense(input({ baseAmount: 5000, taxApplicable: false }));               // 5,000
-        createExpense(input({ projectId: "p2", baseAmount: 999, taxApplicable: false })); // other project
-        createExpense(input({ type: "office", projectId: null, baseAmount: 700, taxApplicable: false }));
-        expect(projectExpenseTotal("p1")).toBe(16800);
+    it("computes the project KPI cards from received, backend expenses total, and outstanding", async () => {
+        vi.stubGlobal(
+            "fetch",
+            vi.fn(async (url: string | URL | Request) => {
+                expect(String(url)).toBe("/api/v1/expenses/summary?projectId=p1");
+                return new Response(JSON.stringify({ data: { totalAmount: 16800 } }), {
+                    status: 200,
+                    headers: { "Content-Type": "application/json" },
+                });
+            })
+        );
+        const total = await projectExpenseTotal("p1");
+        expect(total).toBe(16800);
         // Received 50,000 of 80,000 invoiced -> 30,000 outstanding.
-        expect(projectExpenseKpis({ received: 50000, outstanding: 30000, expenses: projectExpenseTotal("p1") }))
+        expect(projectExpenseKpis({ received: 50000, outstanding: 30000, expenses: total }))
             .toEqual({ received: 50000, expenses: 16800, balance: 33200, outstanding: 30000 });
         // Spending more than received gives a negative balance.
         expect(projectExpenseKpis({ received: 10000, outstanding: 0, expenses: 16800 }).balance).toBe(-6800);
@@ -84,7 +146,7 @@ describe("Expenses (Sales & Finance)", () => {
         expect(page).toMatch(/"Costing", "Expenses", "Project Workspace"/);
         expect(page).toContain("<ProjectExpenses");
         const tab = readFileSync("components/expenses/ProjectExpenses.tsx", "utf8");
-        for (const k of ["Amount Received from Client", "Total Expenses", "Project Balance", "Outstanding Balance", " for this project"]) expect(tab).toContain(k);
+        for (const k of ["Amount Received from Client", "Total Expenses", "Project Balance", "Outstanding Balance", " on this project"]) expect(tab).toContain(k);
         const drawer = readFileSync("components/expenses/ExpenseDrawer.tsx", "utf8");
         expect(drawer).toContain("Expenses Preview");
         expect(drawer).toContain("Approval Timeline &amp; Audit History");

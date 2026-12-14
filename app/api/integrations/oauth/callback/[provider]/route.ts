@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createHash } from "node:crypto";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
-import { encryptIntegrationSecret, exchangeGoogleCode, exchangeMetaCode, google } from "@/lib/integrations/server";
+import { encryptIntegrationSecret, exchangeGoogleCode, exchangeMetaCode, getStoredIntegrationCredentials, google } from "@/lib/integrations/server";
 
 export const dynamic = "force-dynamic";
 
@@ -13,7 +13,11 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   const { data: oauth } = await db.from("integration_oauth_states").select("*").eq("state_hash", hash).eq("provider", provider).gt("expires_at", new Date().toISOString()).maybeSingle();
   if (!oauth) return NextResponse.json({ error: "OAuth state is invalid or expired." }, { status: 400 });
   try {
-    const token = provider === "meta_lead_ads" ? await exchangeMetaCode(code, oauth.redirect_uri) : await exchangeGoogleCode(code, oauth.redirect_uri);
+    const credentials = await getStoredIntegrationCredentials(db, String(oauth.workspace_id || ""), String(oauth.created_by || ""));
+    const token =
+      provider === "meta_lead_ads"
+        ? await exchangeMetaCode(code, oauth.redirect_uri, credentials)
+        : await exchangeGoogleCode(code, oauth.redirect_uri, credentials);
     const config: Record<string, unknown> = { accessToken: encryptIntegrationSecret(String(token.access_token)), refreshToken: token.refresh_token ? encryptIntegrationSecret(String(token.refresh_token)) : undefined, expiresAt: token.expires_in ? Date.now() + Number(token.expires_in) * 1000 : null };
     if (provider === "email") { const profile = await google("/oauth2/v2/userinfo", String(token.access_token)); config.email = profile.email; config.displayName = profile.name || null; }
     if (provider === "google_ads") { config.customerId = request.nextUrl.searchParams.get("customerId") || process.env.GOOGLE_ADS_CUSTOMER_ID || null; }

@@ -30,27 +30,44 @@ export function ProjectExpenses({
 }) {
     const [page, setPage] = useState(1);
     const [pageSize, setPageSize] = useState(10);
-    const [result, setResult] = useState<ReturnType<typeof listExpenses>>({ items: [], total: 0, totals: { amount: 0, tax: 0 } });
+    const [result, setResult] = useState<{ items: Expense[]; total: number; totals: { amount: number | null; tax: number | null } }>({ items: [], total: 0, totals: { amount: 0, tax: 0 } });
     const [spent, setSpent] = useState(0);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState<string | null>(null);
     const [drawer, setDrawer] = useState<{ open: boolean; expense: Expense | null }>({ open: false, expense: null });
     const [exporting, setExporting] = useState(false);
 
-    const load = useCallback(() => {
-        const next = listExpenses({ projectId: project.value, page, pageSize });
-        if (!next.items.length && page > 1 && next.total) { setPage(1); return; }
-        setResult(next);
-        setSpent(projectExpenseTotal(project.value));
+    const load = useCallback(async () => {
+        setLoading(true);
+        setError(null);
+        try {
+            const [next, total] = await Promise.all([
+                listExpenses({ projectId: project.value, page, pageSize }),
+                projectExpenseTotal(project.value),
+            ]);
+            if (!next.items.length && page > 1 && next.total) { setPage(1); return; }
+            setResult(next);
+            setSpent(total);
+        } catch (err) {
+            setError(err instanceof Error ? err.message : "Failed to load expenses.");
+        } finally {
+            setLoading(false);
+        }
     }, [project.value, page, pageSize]);
 
-    useEffect(() => { load(); }, [load]);
+    useEffect(() => { void load(); }, [load]);
 
     const kpi = projectExpenseKpis({ received, outstanding, expenses: spent });
 
-    const remove = (e: Expense) => {
+    const remove = async (e: Expense) => {
         if (!window.confirm(`Delete ${e.code} (${formatINR(e.totalAmount)})? This can't be undone.`)) return;
-        deleteExpense(e.id);
-        notify(`${e.code} deleted.`);
-        load();
+        try {
+            await deleteExpense(e.id);
+            notify(`${e.code} deleted.`);
+            await load();
+        } catch (err) {
+            notify(err instanceof Error ? err.message : "Could not delete expense.");
+        }
     };
 
     const doExport = async () => {
@@ -117,7 +134,22 @@ export function ProjectExpenses({
                             </tr>
                         </thead>
                         <tbody>
-                            {result.items.length ? (
+                            {loading ? (
+                                Array.from({ length: 4 }, (_, i) => (
+                                    <tr key={i} className="ld-skeleton-row"><td colSpan={7}><span /></td></tr>
+                                ))
+                            ) : error ? (
+                                <tr>
+                                    <td colSpan={7}>
+                                        <EmptyState
+                                            compact
+                                            title="Expenses could not be loaded"
+                                            text={error}
+                                            action={<button type="button" className="tes-btn" onClick={() => void load()}>Retry</button>}
+                                        />
+                                    </td>
+                                </tr>
+                            ) : result.items.length ? (
                                 result.items.map((e) => (
                                     <tr key={e.id} onClick={() => setDrawer({ open: true, expense: e })}>
                                         <td className="ld-muted">{e.code}</td>
@@ -145,7 +177,7 @@ export function ProjectExpenses({
                                                 label={`Actions for ${e.code}`}
                                                 actions={[
                                                     { label: "View Expense", onSelect: () => setDrawer({ open: true, expense: e }) },
-                                                    { label: "Delete Expense", onSelect: () => remove(e), danger: true },
+                                                    { label: "Delete Expense", onSelect: () => void remove(e), danger: true },
                                                 ]}
                                             />
                                         </td>

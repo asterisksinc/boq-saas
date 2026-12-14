@@ -38,6 +38,9 @@ Run the collection folders in numeric order:
 17. Activities (User)
 18. Help & Support (User)
 19. Integrations, Credits & Automations
+20. Expenses & Payments
+21. Mood Boards & Leads
+22. Platform Admin Portal
 
 The `00 — BOQ Core Flow (All-in-one)` folder is the shortest integration smoke test. Run Authentication and Onboarding first, then run its five requests in order. It stores `leadId`, `projectId`, `boqId`, `proposalId`, and `invoiceId` as collection variables. It only calls workspace/admin APIs and does not call client-portal or user-security APIs.
 

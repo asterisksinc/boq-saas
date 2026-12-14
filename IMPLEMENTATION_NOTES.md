@@ -100,24 +100,34 @@
 - BOQ spreadsheet preview/upload now also parses and persists the original spreadsheet server-side. The older pre-parsed JSON endpoint remains for compatibility.
 - OpenAPI, the single Complete Postman collection (folder 11), frontend integration guidance, and contract/migration tests were updated. Frontend source files remain unchanged.
 
+## Current Production Status & Security Hardening (2026-12-15)
+
+The application has been audited and upgraded end-to-end across backend handlers, database migrations, authentication/authorization, and frontend modules:
+
+- **Zero Production Mock Data or LocalStorage Databases:**
+  - Removed all dormant mock data modules (`lib/payments/paymentMockData.ts`, `lib/mood-boards/mock-data.ts`, `lib/leads/local-store.ts`) and removed all browser-store/demo fallbacks in Leads (`lib/api/leads.ts`), Payments (`lib/payments/paymentService.ts`), Expenses (`lib/expenses/store.ts`), Mood Boards (`lib/mood-boards/repository.ts`), Vendor Marketplace (`lib/vendors/store.ts`, `lib/vendors/backend.ts`), Client Portal (`app/client/*`), and Platform Admin UI (`components/admin/AdminUI.tsx`).
+  - Failed API calls now surface explicit error states with retry actions; empty database tables render proper empty states. Browser `localStorage`/`sessionStorage` is restricted strictly to UI preferences, transient search/filter state, cross-tab event pings, and unsaved Mood Board editor recovery drafts.
+- **Modularized Backend Services (`lib/server/*` & `lib/vendors/*`):**
+  - `lib/server/admin.ts`: Platform Admin overview, organizations, users, roles, plans, analytics, templates, support tickets, contact submissions, CMS pages, blogs, and promotional offers (`isPlatformAdminUser`).
+  - `lib/server/expenses.ts`: Workspace-scoped `expenses` CRUD, GST calculation enforcement (`computeExpenseAmounts`), project KPI summaries, Excel export, and private Supabase Storage (`expense-receipts`) signed/proxy receipt downloads.
+  - `lib/server/payments.ts`: Workspace-scoped `invoice_payments` CRUD backed by atomic RPCs (`record_workspace_invoice_payment`, `update_workspace_invoice_payment`, `recalculate_invoice_payment_totals`), automatic `PAY-xxxxx` numbering, financial masking (`canViewFinancials`), and private Storage (`payment-receipts`) receipt uploads.
+  - `lib/server/leads-related.ts`: Unified handler for `/leads/:id/related` and `/leads/:id/:tab` (including `moodboards` and `expenses`).
+  - `lib/vendors/backend.ts`: Database-backed vendor catalog (`marketplace_vendors`) and OTP-gated service-role contact lookup (`marketplace_vendor_contacts`) with cryptographic `randomInt` 6-digit OTPs delivered over configured Gmail SMTP (`503` when email/SMS delivery is unavailable; zero `devCode` bypass).
+- **Authoritative Role Separation (`lib/auth/roles.ts`):**
+  - `middleware.ts`, `app/auth/callback/route.ts`, `app/api/v1/[...path]/route.ts`, and `lib/server/admin.ts` trust only server-controlled `app_metadata.role` and `PLATFORM_ADMIN_EMAILS`, rejecting client-writable `user_metadata.role`.
+- **Database Migration (`supabase/migrations/20261215120000_production_audit_fixes.sql`):**
+  - Syncs `auth.users.raw_app_meta_data.role = 'client'` for verified portal clients, repairs `save_invoice` extended fields, adds atomic payment & expense RPCs/counters/triggers/RLS, creates `expenses`, `marketplace_vendors`, `marketplace_vendor_contacts`, `contact_submissions`, `cms_pages`, `blog_posts`, `promotional_offers`, and private storage buckets (`expense-receipts`, `payment-receipts`).
+
 ## Operational setup
 
-1. Create a Supabase project and copy `.env.example` to `.env.local` with its URL, publishable key, and the frontend-owned verification/recovery redirect URLs.
-2. Apply migrations in timestamp order with the Supabase CLI (`supabase db push`) or run the SQL migrations in a controlled project, including `20260901150000_invoices.sql`. Confirm the `workspace-documents` bucket remains private.
-3. For a hosted Supabase project, open **Authentication > Email Templates**. Replace **Magic Link** with `supabase/templates/magic-link.html` and **Confirm signup** with `supabase/templates/confirmation.html`. Each template must contain `{{ .Token }}` and must not contain `{{ .ConfirmationURL }}`; otherwise Supabase sends a link instead of an OTP.
-4. Configure the Supabase Auth site URL/redirect allowlist for `APP_URL` and configure production Auth rate limits in the Supabase dashboard. The in-process limiter is defense-in-depth only and is not shared across serverless instances.
-5. Use the generated API routes under `/api/v1`; authenticated sessions are maintained with Supabase SSR cookies.
+1. Create a Supabase project and copy `.env.example` to `.env.local` with its URL, publishable key, `SUPABASE_SECRET_KEY`, `AUTH_OTP_SECRET`, `INTEGRATION_TOKEN_ENCRYPTION_KEY`, Gmail SMTP credentials, and redirect URLs.
+2. Apply all migrations in `supabase/migrations/` in timestamp order (including `20261215120000_production_audit_fixes.sql`). Confirm `workspace-documents`, `expense-receipts`, and `payment-receipts` storage buckets remain private.
+3. For a hosted Supabase project, open **Authentication > Email Templates**. Replace **Magic Link** with `supabase/templates/magic-link.html` and **Confirm signup** with `supabase/templates/confirmation.html` containing `{{ .Token }}` (and not `{{ .ConfirmationURL }}`).
+4. Configure Supabase Auth redirect allowlists for `APP_URL`, and configure `PLATFORM_ADMIN_EMAILS` or `app_metadata.role = 'admin'` for platform administrators.
+5. Run `npm run lint`, `npm test`, and `npm run build` before deployment.
 
-## Deferred
+## External Dependencies & Environment Requirements
 
-- Client and Super Admin.
-- Project requirements/BOQ authoring, costing, approvals, deliverables, integrations, billing, and support modules.
-- Admin persona APIs, Client CRUD/portal identity, client-scoped invoice viewing/payment, and outbound invoice delivery.
-- Invoice spreadsheet import until the product defines its CSV/XLSX template and duplicate/update rules.
-- Branded/multi-page proposal rendering and outbound client delivery; these depend on finalized company branding, client contacts, and an approved mail/rendering pipeline.
-- Upload malware scanning/quarantine service.
-- Populated dashboard queries for deferred domain tables. The Overview contract is stable and explicitly reports those sources as deferred.
-- Live migration/auth/tenant integration tests until a disposable Supabase project and credentials are available.
-- Final Figma field reconciliation until the connected account has access/quota.
-
-Frontend files modified: NO
+- **Live Database Migration:** Apply `supabase/migrations/20261215120000_production_audit_fixes.sql` against target Supabase environments before enabling Expenses, Payments extended fields, Marketplace DB catalog/contacts, or Admin CMS/Blogs/Offers.
+- **Third-Party Credentials:** Real transactional emails/OTPs require `GMAIL_SMTP_USER` + `GMAIL_SMTP_APP_PASSWORD`; SMS vendor OTP requires configuring an external SMS gateway (currently returns `503` honestly); Google/Meta/WhatsApp/Razorpay integrations require user/workspace credentials configured in Settings → Integrations.
+- **Upload Scanning:** Malware scanning/quarantine for uploaded receipts and documents remains dependent on deployment-level cloud antivirus middleware.

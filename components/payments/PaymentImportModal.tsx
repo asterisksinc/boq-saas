@@ -137,12 +137,12 @@ export default function PaymentImportModal({
         const sample = [
             {
                 Purpose: "Advance Payment",
-                "Linked Project": firstOpen?.projectName || "Parkview Residence",
-                "Linked Invoice": firstOpen?.invoiceNumber || "INV-00291",
-                Amount: firstOpen ? Math.min(50000, firstOpen.outstanding) : 120000,
+                "Linked Project": firstOpen?.projectName || "Example Project",
+                "Linked Invoice": firstOpen?.invoiceNumber || "INV-0001",
+                Amount: firstOpen ? Math.min(50000, firstOpen.outstanding) : 10000,
                 Date: new Date().toISOString().slice(0, 10),
                 "Payment Method": "Bank Transfer",
-                Reference: "UTR-SAMPLE-001",
+                Reference: "UTR-000001",
                 Notes: "Imported via Excel template",
             },
         ];
@@ -214,8 +214,7 @@ export default function PaymentImportModal({
                         <div className="pay-import-warning" role="status">
                             <AlertCircle size={18} aria-hidden="true" />
                             <span>
-                                Backend integration is unavailable in demo/offline mode. You can upload and preview
-                                validation below, but records will not be imported until connected to a live workspace.
+                                Unable to reach the workspace backend. Retry loading the payments workspace before importing payment records.
                             </span>
                         </div>
                     ) : null}

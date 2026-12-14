@@ -2,17 +2,20 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import { X, UploadCloud, Image as ImageIcon } from "lucide-react";
-import { CreateMoodBoardInput, MoodBoardStatus } from "@/lib/mood-boards/types";
-import { MOCK_PROJECTS, MOCK_CLIENTS, createSampleImageSvg } from "@/lib/mood-boards/mock-data";
+import { CreateMoodBoardInput, MoodBoardDefaults, MoodBoardStatus } from "@/lib/mood-boards/types";
+import { moodBoardRepository } from "@/lib/mood-boards/repository";
+import { templateSwatchSvg } from "@/lib/mood-boards/templates";
 
 interface CreateMoodBoardModalProps {
   isOpen: boolean;
+  defaults?: MoodBoardDefaults | null;
   onClose: () => void;
   onSubmit: (input: CreateMoodBoardInput) => void;
 }
 
 export default function CreateMoodBoardModal({
   isOpen,
+  defaults: propDefaults,
   onClose,
   onSubmit,
 }: CreateMoodBoardModalProps) {
@@ -24,6 +27,7 @@ export default function CreateMoodBoardModal({
   const [status, setStatus] = useState<MoodBoardStatus>("DRAFT");
   const [coverPreview, setCoverPreview] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState(false);
+  const [liveDefaults, setLiveDefaults] = useState<MoodBoardDefaults | null>(propDefaults ?? null);
 
   const [touched, setTouched] = useState({
     name: false,
@@ -46,7 +50,7 @@ export default function CreateMoodBoardModal({
     };
   }, [isOpen, onClose]);
 
-  // Reset form when opened
+  // Reset form when opened & ensure defaults loaded
   useEffect(() => {
     if (isOpen) {
       setName("");
@@ -57,21 +61,31 @@ export default function CreateMoodBoardModal({
       setStatus("DRAFT");
       setCoverPreview(null);
       setTouched({ name: false, project: false, client: false });
+      if (propDefaults) {
+        setLiveDefaults(propDefaults);
+      } else {
+        moodBoardRepository.getDefaults().then(setLiveDefaults).catch(() => {});
+      }
     }
-  }, [isOpen]);
+  }, [isOpen, propDefaults]);
 
   if (!isOpen) return null;
+
+  const projectOptions = liveDefaults?.projects || [];
+  const clientOptions = liveDefaults?.clients || [];
 
   // When project changes, auto-populate associated client
   const handleProjectChange = (selectedProjectId: string) => {
     setProjectId(selectedProjectId);
     setTouched((prev) => ({ ...prev, project: true }));
 
-    const project = MOCK_PROJECTS.find((p) => p.id === selectedProjectId);
+    const project = projectOptions.find((p) => p.id === selectedProjectId);
     if (project) {
-      setClientId(project.defaultClientId);
-      setClientSubtitle(project.defaultClientSubtitle || "");
-      setTouched((prev) => ({ ...prev, client: true }));
+      if (project.clientName) {
+        setClientId(project.clientName);
+        setTouched((prev) => ({ ...prev, client: true }));
+      }
+      setClientSubtitle(project.projectType || "");
     }
   };
 
@@ -79,7 +93,7 @@ export default function CreateMoodBoardModal({
     setClientId(selectedClientId);
     setTouched((prev) => ({ ...prev, client: true }));
 
-    const client = MOCK_CLIENTS.find((c) => c.id === selectedClientId);
+    const client = clientOptions.find((c) => c.id === selectedClientId || c.name === selectedClientId);
     if (client && client.subtitle) {
       setClientSubtitle(client.subtitle);
     }
@@ -107,26 +121,26 @@ export default function CreateMoodBoardModal({
     setTouched({ name: true, project: true, client: true });
     if (!isFormValid) return;
 
-    const matchedProject = MOCK_PROJECTS.find((p) => p.id === projectId);
-    const matchedClient = MOCK_CLIENTS.find((c) => c.id === clientId);
+    const matchedProject = projectOptions.find((p) => p.id === projectId);
+    const matchedClient = clientOptions.find((c) => c.id === clientId || c.name === clientId);
 
     const input: CreateMoodBoardInput = {
       name: name.trim(),
       projectId,
       projectName: matchedProject?.name || "Untitled Project",
       clientId,
-      clientName: matchedClient?.name || "General Client",
-      clientSubtitle: clientSubtitle || matchedClient?.subtitle || "",
+      clientName: matchedClient?.name || matchedProject?.clientName || clientId.trim() || "Client",
+      clientSubtitle: clientSubtitle || matchedClient?.subtitle || matchedProject?.projectType || "",
       description: description.trim() || undefined,
       status,
       coverImage:
         coverPreview ||
-        createSampleImageSvg(
+        templateSwatchSvg(
           name.trim(),
           ["#1e293b", "#334155", "#475569"],
           matchedProject?.name || "Project Concept"
         ),
-      createdBy: "Jenny Wilson",
+      createdBy: liveDefaults?.preparedBy || "",
     };
 
     onSubmit(input);
@@ -193,7 +207,7 @@ export default function CreateMoodBoardModal({
                 onBlur={() => setTouched((p) => ({ ...p, project: true }))}
               >
                 <option value="">Select a project...</option>
-                {MOCK_PROJECTS.map((proj) => (
+                {projectOptions.map((proj) => (
                   <option key={proj.id} value={proj.id}>
                     {proj.name}
                   </option>
@@ -207,20 +221,32 @@ export default function CreateMoodBoardModal({
               <label htmlFor="create-mb-client" className="mb-form-label">
                 Client <span className="mb-form-req">*</span>
               </label>
-              <select
-                id="create-mb-client"
-                className={`mb-form-select ${clientError ? "has-error" : ""}`}
-                value={clientId}
-                onChange={(e) => handleClientChange(e.target.value)}
-                onBlur={() => setTouched((p) => ({ ...p, client: true }))}
-              >
-                <option value="">Select a client...</option>
-                {MOCK_CLIENTS.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name} {c.subtitle ? `(${c.subtitle})` : ""}
-                  </option>
-                ))}
-              </select>
+              {clientOptions.length > 0 ? (
+                <select
+                  id="create-mb-client"
+                  className={`mb-form-select ${clientError ? "has-error" : ""}`}
+                  value={clientId}
+                  onChange={(e) => handleClientChange(e.target.value)}
+                  onBlur={() => setTouched((p) => ({ ...p, client: true }))}
+                >
+                  <option value="">Select a client...</option>
+                  {clientOptions.map((c) => (
+                    <option key={c.id} value={c.name}>
+                      {c.name} {c.subtitle ? `(${c.subtitle})` : ""}
+                    </option>
+                  ))}
+                </select>
+              ) : (
+                <input
+                  id="create-mb-client"
+                  type="text"
+                  className={`mb-form-input ${clientError ? "has-error" : ""}`}
+                  placeholder="Enter client name"
+                  value={clientId}
+                  onChange={(e) => setClientId(e.target.value)}
+                  onBlur={() => setTouched((p) => ({ ...p, client: true }))}
+                />
+              )}
               {clientError && <span className="mb-form-error">{clientError}</span>}
             </div>
 

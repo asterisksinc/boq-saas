@@ -4,7 +4,7 @@ import React, { useState, useMemo } from "react";
 import Link from "next/link";
 import { ArrowLeft, Search, Layers, Sparkles, Check, Eye, X } from "lucide-react";
 import { MoodBoardTemplate } from "@/lib/mood-boards/types";
-import { MOCK_MOOD_BOARD_TEMPLATES } from "@/lib/mood-boards/mock-data";
+import { MOOD_BOARD_TEMPLATES } from "@/lib/mood-boards/templates";
 
 interface MoodBoardTemplateSelectionProps {
   onSelectTemplate: (template: MoodBoardTemplate) => void;
@@ -21,12 +21,12 @@ export default function MoodBoardTemplateSelection({
 
   const categories = useMemo(() => {
     const set = new Set<string>();
-    MOCK_MOOD_BOARD_TEMPLATES.forEach((t) => set.add(t.category));
+    MOOD_BOARD_TEMPLATES.forEach((t) => set.add(t.category));
     return ["ALL", ...Array.from(set)];
   }, []);
 
   const filteredTemplates = useMemo(() => {
-    return MOCK_MOOD_BOARD_TEMPLATES.filter((tpl) => {
+    return MOOD_BOARD_TEMPLATES.filter((tpl) => {
       const matchesCategory =
         selectedCategory === "ALL" || tpl.category === selectedCategory;
       const q = search.toLowerCase().trim();

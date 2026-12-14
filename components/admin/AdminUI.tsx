@@ -11,9 +11,7 @@ import {
   CircleHelp,
   Contact,
   Download,
-  Eye,
   FileText,
-  Filter,
   Gauge,
   ImageIcon,
   LifeBuoy,
@@ -27,14 +25,14 @@ import {
   Trash2,
   UserCircle,
   Users,
+  X,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ReactNode, useEffect, useMemo, useState } from "react";
+import { ReactNode, useCallback, useEffect, useMemo, useState } from "react";
 
 type BadgeTone = "green" | "blue" | "orange" | "red" | "gray" | "purple";
 type AdminTableColumn<T> = { key: string; label: string; width?: string; render: (row: T) => ReactNode };
-type AdminTableProps<T> = { columns: AdminTableColumn<T>[]; rows: T[]; menu?: ReactNode };
 
 const navItems = [
   { href: "/admin", label: "Overview", icon: Gauge },
@@ -52,113 +50,87 @@ const navItems = [
   { href: "/admin/analytics?tab=events", label: "Activity Search", icon: Activity },
 ];
 
-const orgRows = [
-  ["Northline Design Studio", "ORG-1042", "Jane Cooper", "Interior Design", "Professional", "ACTIVE", 24, 18, 126, "$48k/mo", "5 Aug 2024", "1 hr ago", "Healthy"],
-  ["Verona Infra", "ORG-1068", "Guy Hawkins", "Contractor", "Starter", "Suspended", 12, 8, 19, "$18k/mo", "5 Aug 2024", "1 hr ago", "Healthy"],
-  ["Blueprint Design House", "ORG-1042", "Bessie Cooper", "Interior Design", "Business", "ACTIVE", 16, 32, 95, "$48k/mo", "5 Aug 2024", "1 hr ago", "Healthy"],
-  ["Forma Living", "ORG-1014", "Kristin Watson", "Architecture", "Professional", "Suspended", 41, 5, 248, "$62k/mo", "5 Aug 2024", "2 hrs ago", "Warning"],
-  ["Meridian Interiors", "ORG-1009", "Arlene McCoy", "Interior Design", "Business", "TRIAL", 8, 12, 24, "$12k/mo", "5 Aug 2024", "1 day ago", "Healthy"],
-  ["Arc Habitat", "ORG-1021", "Annette Black", "Architecture", "Business", "ACTIVE", 27, 21, 155, "$48k/mo", "5 Aug 2024", "1 hr ago", "Warning"],
-  ["Dwellcraft Studio", "ORG-1077", "Dianne Russell", "Architecture", "Starter", "ACTIVE", 17, 21, 94, "$28k/mo", "5 Aug 2024", "1 hr ago", "Healthy"],
-].map(([name, code, owner, businessType, plan, status, users, projects, boqs, revenue, created, lastActivity, health]) => ({
-  name, code, owner, businessType, plan, status, users, projects, boqs, revenue, created, lastActivity, health,
-}));
-
-const userRows = [
-  ["Kathryn Murphy", "alma.lawson@example.com", "Studio Arc", "ORG-1029", "Editor", "Design", "ACTIVE", "18 min ago", "Email + Password", "Enabled", "5 Aug 2024"],
-  ["Albert Flores", "michelle.rivera@example.com", "Northline Design Studio", "ORG-1042", "Designer", "Design", "Pending", "2 hrs ago", "Google", "Enabled", "5 Aug 2024"],
-  ["Jenny Wilson", "nathan.roberts@example.com", "Forma Living", "ORG-1014", "Editor", "Design", "ACTIVE", "Yesterday", "Google", "Enabled", "5 Aug 2024"],
-  ["Wade Warren", "curtis.weaver@example.com", "Forma Living", "ORG-1014", "Contributor", "Engineering", "Suspended", "32 min ago", "Email + Password", "Disabled", "5 Aug 2024"],
-  ["Devon Lane", "dolores.chambers@example.com", "Northline Design Studio", "ORG-1042", "Organization Owner", "Management", "TRIAL", "1 hr ago", "Email + Password", "Enabled", "5 Aug 2024"],
-  ["Bessie Cooper", "willie.jennings@example.com", "Meridian Interiors", "ORG-1009", "Manager", "Operations", "ACTIVE", "2 days ago", "Email + Password", "Disabled", "5 Aug 2024"],
-  ["Marvin McKinney", "kenzi.lawson@example.com", "Forma Living", "ORG-1042", "Organization Admin", "Management", "ACTIVE", "1 day ago", "Email + Password", "Enabled", "5 Aug 2024"],
-].map(([name, email, organization, orgCode, role, team, status, lastLogin, auth, twoFa, created]) => ({
-  name, email, organization, orgCode, role, team, status, lastLogin, auth, twoFa, created,
-}));
-
-const roleRows = [
-  ["Content Admin", "SYSTEM", "Platform", "Manage platform content and CMS templates", "15 Permissions", 8, "Active", "Jul 20, 2026 by Admin"],
-  ["Contributor", "CUSTOM", "Organization", "Create and update permitted records and project items", "8 Permissions", 290, "Active", "Jul 20, 2026 by Mike D."],
-  ["Editor", "CUSTOM", "Organization", "Create and edit assigned content and project data", "12 Permissions", 430, "Active", "Jul 20, 2026 by Mike D."],
-  ["External User", "CUSTOM", "Project", "Restricted external auditor and client subcontractor access", "3 Permissions", 0, "Active", "Jul 20, 2026 by Admin"],
-  ["Finance Admin", "CUSTOM", "Platform", "Manage billing, subscriptions, invoices, and financial operations", "18 Permissions", 12, "Active", "Jul 20, 2026 by Admin"],
-  ["Manager", "CUSTOM", "Organization", "Manage tenant users, projects and operational workflows", "16 Permissions", 640, "Active", "Jul 20, 2026 by Sarah T."],
-  ["Organization Admin", "SYSTEM", "Organization", "Manage billing, subscriptions, invoices, and financial operations", "20 Permissions", 512, "Active", "Jul 20, 2026 by Sarah T."],
-].map(([name, type, scope, description, permissions, users, status, modified]) => ({
-  name, type, scope, description, permissions, users, status, modified,
-}));
-
-const templates = [
-  ["Professional Proposal", "TPL-PROP-001", "Document", "Proposal", "Clean Detailed", "2,840", 38.4, "Active"],
-  ["Modern Contract", "TPL-CON-002", "Document", "Contract", "Modern", "1,920", 24.7, "Active"],
-  ["Quick Estimate", "TPL-INV-003", "Invoice", "Quote / Estimation", "Minimal", "3,420", 45.1, "Active"],
-  ["Pro Invoice", "TPL-INV-004", "Invoice", "Invoice", "Futuristic", "1,680", 18.2, "Paused"],
-  ["Standard BOQ", "TPL-BOQ-005", "BOQ", "BOQ", "Clean Detailed", "980", 12.5, "Active"],
-  ["Minimal Proposal", "TPL-PROP-006", "Document", "Proposal", "Minimal", "760", 10.8, "Active"],
-  ["Futuristic Contract", "TPL-CON-007", "Document", "Contract", "Futuristic", "620", 8.1, "Active"],
-  ["Modern Quote", "TPL-PROP-008", "Invoice", "Quote / Estimation", "Modern", "540", 6.9, "Active"],
-].map(([name, code, category, type, style, uses, preference, status]) => ({
-  name, code, category, type, style, uses, preference: Number(preference), status,
-}));
-
-const modules = {
-  blogs: [
-    ["Lorem ipsum dolor self amet consectetur adipiscing alie", "TPL-PROP-001", "Blog", "2,840", "30th Sept, 2026\n12:11:03", "30th Sept, 2026\n12:11:03", "Active"],
-    ["Lorem ipsum dolor self amet consectetur adipiscing alie", "TPL-CON-002", "Blog", "1,920", "30th Sept, 2026\n12:11:03", "30th Sept, 2026\n12:11:03", "Active"],
-    ["Lorem ipsum dolor self amet consectetur adipiscing alie", "TPL-INV-003", "Resource", "3,420", "30th Sept, 2026\n12:11:03", "30th Sept, 2026\n12:11:03", "Paused"],
-    ["Lorem ipsum dolor self amet consectetur adipiscing alie", "TPL-INV-004", "Blog", "1,680", "30th Sept, 2026\n12:11:03", "30th Sept, 2026\n12:11:03", "Paused"],
-    ["Lorem ipsum dolor self amet consectetur adipiscing alie", "TPL-BOQ-005", "Resource", "980", "30th Sept, 2026\n12:11:03", "30th Sept, 2026\n12:11:03", "Active"],
-    ["Lorem ipsum dolor self amet consectetur adipiscing alie", "TPL-PROP-006", "Resource", "760", "30th Sept, 2026\n12:11:03", "30th Sept, 2026\n12:11:03", "Active"],
-    ["Lorem ipsum dolor self amet consectetur adipiscing alie", "TPL-CON-007", "Resource", "620", "30th Sept, 2026\n12:11:03", "30th Sept, 2026\n12:11:03", "Active"],
-    ["Lorem ipsum dolor self amet consectetur adipiscing alie", "TPL-PROP-008", "Resource", "540", "30th Sept, 2026\n12:11:03", "30th Sept, 2026\n12:11:03", "Active"],
-  ],
-  offers: [
-    ["Lorem Ipsum Dolor", "₹4,99 OFF", "For first purchase", "(₹) Discount", "RYVOFIRST", "2,745", "ACTIVE", "5 Aug 2024"],
-    ["Lorem Ipsum Dolor", "8% OFF", "For first purchase", "(%) Discount", "RYVO8OFF", "2,745", "ACTIVE", "5 Aug 2024"],
-    ["Lorem Ipsum Dolor", "₹4,99 OFF", "on Pro Plan", "Plan Offer", "PROISME", "2,745", "ACTIVE", "5 Aug 2024"],
-    ["Lorem Ipsum Dolor", "20% OFF", "on All Plans", "Sale", "HAPPYUSER", "2,745", "ACTIVE", "5 Aug 2024"],
-    ["Lorem Ipsum Dolor", "₹4,99 OFF", "on Pro Plan", "Plan Offer", "PROISME", "2,745", "ACTIVE", "5 Aug 2024"],
-    ["Lorem Ipsum Dolor", "₹4,99 OFF", "on Pro Plan", "Plan Offer", "PROISME", "2,745", "ACTIVE", "5 Aug 2024"],
-    ["Lorem Ipsum Dolor", "₹4,99 OFF", "on Pro Plan", "Plan Offer", "PROISME", "2,745", "ACTIVE", "5 Aug 2024"],
-  ],
-  support: [
-    ["Failed Integration", "Payments", "Attention Required", "12", "8 min ago"],
-    ["Failed Payments", "Billing", "Attention Required", "12", "16 min ago"],
-    ["Open Support Tickets", "Support", "Active", "12", "1 hr ago"],
-    ["Pending Abuse Reviews", "Trust", "Warning", "4", "2 hrs ago"],
-  ],
-  contacts: [
-    ["Kathryn Murphy", "kathryn@gmail.com", "+910 123456789", "Contact Page", "Form-01", "ACTIVE", "5 Aug 2024"],
-    ["Kathryn Murphy", "kathryn@gmail.com", "+910 123456789", "Contact Page", "Form-01", "ACTIVE", "5 Aug 2024"],
-    ["Kathryn Murphy", "kathryn@gmail.com", "+910 123456789", "Contact Page", "Form-01", "ACTIVE", "5 Aug 2024"],
-    ["Kathryn Murphy", "kathryn@gmail.com", "+910 123456789", "Contact Page", "Form-01", "ACTIVE", "5 Aug 2024"],
-    ["Kathryn Murphy", "kathryn@gmail.com", "+910 123456789", "Contact Page", "Form-01", "ACTIVE", "5 Aug 2024"],
-    ["Kathryn Murphy", "kathryn@gmail.com", "+910 123456789", "Contact Page", "Form-01", "ACTIVE", "5 Aug 2024"],
-    ["Kathryn Murphy", "kathryn@gmail.com", "+910 123456789", "Contact Page", "Form-01", "ACTIVE", "5 Aug 2024"],
-    ["Kathryn Murphy", "kathryn@gmail.com", "+910 123456789", "Contact Page", "Form-01", "ACTIVE", "5 Aug 2024"],
-  ],
-  cms: [
-    ["Home hero", "Landing Page", "Published", "20", "Updated 12 min ago"],
-    ["Pricing FAQ", "CMS Block", "Draft", "8", "Updated 2 hrs ago"],
-    ["Onboarding checklist", "Guide", "Published", "14", "Updated yesterday"],
-    ["Invoice email template", "Email", "Review", "6", "Updated 3 days ago"],
-  ],
-};
-
-function useAdminResource<T>(resource: string, fallback: T) {
-  const [value, setValue] = useState<T>(fallback);
-  useEffect(() => {
-    let cancelled = false;
-    fetch(`/api/v1/admin/${resource}`, { credentials: "include", cache: "no-store" })
-      .then(response => response.ok ? response.json() : null)
-      .then(payload => { if (!cancelled && payload?.data) setValue(payload.data as T); })
-      .catch(() => undefined);
-    return () => { cancelled = true; };
-  }, [resource]);
-  return value;
+async function adminApi<T>(resource: string, init: RequestInit = {}): Promise<T> {
+  const response = await fetch(`/api/v1/admin/${resource}`, {
+    credentials: "include",
+    cache: "no-store",
+    ...init,
+    headers: {
+      ...(init.body ? { "Content-Type": "application/json" } : {}),
+      ...(init.headers || {}),
+    },
+  });
+  const payload = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(payload?.error?.message || `Admin request failed (${response.status}).`);
+  }
+  return payload.data as T;
 }
 
-export function AdminShell({ title, children, actionLabel = "New" }: { title: string; children: ReactNode; actionLabel?: string }) {
+function useAdminResource<T>(resource: string, query = "") {
+  const [data, setData] = useState<T | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [tick, setTick] = useState(0);
+
+  const refresh = useCallback(() => setTick((n) => n + 1), []);
+
+  useEffect(() => {
+    let cancelled = false;
+    setLoading(true);
+    setError(null);
+    const sep = resource.includes("?") ? "&" : "?";
+    const qs = query.trim() ? `${sep}search=${encodeURIComponent(query.trim())}` : "";
+    adminApi<T>(`${resource}${qs}`)
+      .then((res) => {
+        if (!cancelled) setData(res);
+      })
+      .catch((err) => {
+        if (!cancelled) setError(err instanceof Error ? err.message : "Failed to load admin data.");
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [resource, query, tick]);
+
+  return { data, loading, error, refresh };
+}
+
+function fmtMoney(value: number, currency = "INR") {
+  try {
+    return new Intl.NumberFormat("en-IN", { style: "currency", currency, maximumFractionDigits: 0 }).format(
+      Number(value || 0),
+    );
+  } catch {
+    return `${currency} ${Number(value || 0).toFixed(0)}`;
+  }
+}
+
+function fmtDate(iso?: string | null) {
+  if (!iso) return "—";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "—";
+  return d.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+}
+
+export function AdminShell({
+  title,
+  children,
+  actionLabel = "New",
+  onAction,
+  searchValue,
+  onSearchChange,
+}: {
+  title: string;
+  children: ReactNode;
+  actionLabel?: string;
+  onAction?: () => void;
+  searchValue?: string;
+  onSearchChange?: (val: string) => void;
+}) {
   return (
     <main className="admin-fig">
       <div className="admin-fig-glow" />
@@ -167,11 +139,17 @@ export function AdminShell({ title, children, actionLabel = "New" }: { title: st
           <img src="/assets/boq-logo-small.svg" alt="" />
         </Link>
         <nav className="admin-nav">
-          {navItems.map(({ href, label, icon: Icon }) => <AdminNavItem key={href} href={href} label={label} Icon={Icon} />)}
+          {navItems.map(({ href, label, icon: Icon }) => (
+            <AdminNavItem key={href} href={href} label={label} Icon={Icon} />
+          ))}
         </nav>
         <div className="admin-nav admin-nav-bottom">
-          <Link href="/help" title="Help" aria-label="Help"><CircleHelp size={20} /></Link>
-          <Link href="/settings" title="Settings" aria-label="Settings"><Settings size={20} /></Link>
+          <Link href="/help" title="Help" aria-label="Help">
+            <CircleHelp size={20} />
+          </Link>
+          <Link href="/settings" title="Settings" aria-label="Settings">
+            <Settings size={20} />
+          </Link>
         </div>
       </aside>
       <section className="admin-main">
@@ -180,10 +158,25 @@ export function AdminShell({ title, children, actionLabel = "New" }: { title: st
           <div className="admin-top-actions">
             <label className="admin-search">
               <Search size={16} />
-              <input placeholder="Search..." aria-label="Search" />
+              <input
+                placeholder="Search..."
+                aria-label="Search"
+                value={searchValue ?? ""}
+                onChange={(e) => onSearchChange?.(e.target.value)}
+                readOnly={!onSearchChange}
+              />
             </label>
-            <button className="admin-primary"><Plus size={18} /><span>{actionLabel}</span><i /><ChevronDown size={18} /></button>
-            <button className="admin-icon-button" aria-label="Notifications"><Bell size={19} /></button>
+            {onAction ? (
+              <button type="button" className="admin-primary" onClick={onAction}>
+                <Plus size={18} />
+                <span>{actionLabel}</span>
+                <i />
+                <ChevronDown size={18} />
+              </button>
+            ) : null}
+            <Link href="/admin/support" className="admin-icon-button" aria-label="Support alerts">
+              <Bell size={19} />
+            </Link>
             <div className="admin-avatar">AD</div>
           </div>
         </header>
@@ -197,269 +190,1348 @@ function AdminNavItem({ href, label, Icon }: { href: string; label: string; Icon
   const pathname = usePathname();
   const path = href.split("?")[0];
   const active = pathname === path || (path !== "/admin" && Boolean(pathname?.startsWith(`${path}/`)));
-  return <Link className={active ? "active" : ""} href={href} title={label} aria-label={label}><Icon size={20} /></Link>;
+  return (
+    <Link className={active ? "active" : ""} href={href} title={label} aria-label={label}>
+      <Icon size={20} />
+    </Link>
+  );
+}
+
+function AdminErrorBox({ error, onRetry }: { error: string; onRetry: () => void }) {
+  return (
+    <Panel>
+      <div style={{ padding: 28, textAlign: "center" }} role="alert">
+        <AlertTriangle size={22} color="#DC2626" style={{ marginBottom: 8 }} />
+        <p style={{ fontWeight: 600, color: "#991B1B", margin: "0 0 6px" }}>Unable to load platform data</p>
+        <p style={{ color: "#64748B", fontSize: 13, margin: "0 0 14px" }}>{error}</p>
+        <button type="button" className="admin-secondary" onClick={onRetry}>
+          <RefreshCw size={14} /> Retry
+        </button>
+      </div>
+    </Panel>
+  );
+}
+
+interface OverviewPayload {
+  kpis: {
+    mrr: number;
+    activeSubscriptions: number;
+    organizations: number;
+    users: number;
+    projects: number;
+    boqs: number;
+    proposals: number;
+    invoices: number;
+    openTickets: number;
+    contactSubmissions: number;
+  };
+  planDistribution: Array<{ plan: string; count: number }>;
+  recentOrganizations: Array<{ id: string; name: string; status: string; created_at: string }>;
+  recentTickets: Array<{ id: string; subject: string; status: string; priority: string; created_at: string }>;
+  recentContacts: Array<{ id: string; kind: string; name: string; email: string; status: string; created_at: string }>;
 }
 
 export function AdminOverviewPage() {
-  const data = useAdminResource<{ counts?: { users?: number; projects?: number; leads?: number; moodBoards?: number }; subscription?: { plan_code?: string; status?: string } }>("overview", {});
-  const counts = data.counts || {};
+  const { data, loading, error, refresh } = useAdminResource<OverviewPayload>("overview");
+  const kpis = data?.kpis;
+  const openTickets = (data?.recentTickets || []).slice(0, 4);
+  const recentOrgs = (data?.recentOrganizations || []).slice(0, 5);
+  const planDist = data?.planDistribution || [];
+
   return (
     <AdminShell title="Overview">
-      <section className="admin-overview-grid">
-        <Panel className="admin-business-health">
-          <SectionTitle title="Business Health" detail="Platform growth and commercial performance" />
-          <div className="admin-metric-strip">
-            <Metric value="$2.4M" label="MRR" trend="+12%" />
-            <Metric value="12" label="New Organizations" trend="-3.2%" tone="red" />
-            <Metric value="18.6%" label="Trial Conversion" trend="-6.2%" tone="red" />
-            <Metric value="2.4%" label="Churn" trend="+1.2%" />
-          </div>
-          <ChartTabs legend={["Revenue", "New Organizations"]} />
-          <LineChart />
-        </Panel>
-        <Panel className="admin-blue-panel">
-          <SectionTitle title="Analytics Metric" />
-          <MetricRow icon={Building2} value="1" label="Organizations" />
-          <MetricRow icon={FileText} value={data.subscription?.status === "active" ? "1" : "0"} label="Active Subscriptions" />
-          <MetricRow icon={Gauge} value={data.subscription?.plan_code || "—"} label="Current Plan" />
-          <MetricRow icon={Users} value={String(counts.users ?? 0)} label="Active Users" trend="+6.2%" />
-        </Panel>
-        <Panel className="admin-product-health">
-          <SectionTitle title="Product Health" />
-          <div className="admin-mini-grid">
-            <Metric value={String(counts.users ?? 0)} label="Active Users" trend="+14.1%" />
-            <Metric value={String(counts.projects ?? 0)} label="Projects Created" trend="+14.1%" />
-            <Metric value={String(counts.leads ?? 0)} label="Leads" trend="+14.1%" />
-            <Metric value={String(counts.moodBoards ?? 0)} label="Mood Boards" trend="+14.1%" />
-            <Metric value="5,274" label="Proposals Generated" trend="+14.1%" />
-            <Metric value="3,891" label="Invoice Generated" trend="+14.1%" />
-          </div>
-        </Panel>
-        <Panel className="admin-operational-health">
-          <SectionTitle title="Operational Health" />
-          {modules.support.slice(0, 3).map((row) => <OpsRow key={row[0]} title={row[0]} label={row[2]} value={row[3]} />)}
-        </Panel>
-        <Panel className="admin-subscription-status">
-          <SectionTitle title="Subscription Status" />
-          <Donut value="248" label="Organizations" />
-        </Panel>
-        <Panel className="admin-recent-activity">
-          <SectionTitle title="Recent Activity" />
-          {["Organization Created", "Role permission updated", "Template published"].map((title) => (
-            <ActivityRow key={title} title={title} detail="Northline Design Studio" />
-          ))}
-        </Panel>
-      </section>
+      {error ? (
+        <AdminErrorBox error={error} onRetry={refresh} />
+      ) : (
+        <section className="admin-overview-grid">
+          <Panel className="admin-business-health">
+            <SectionTitle title="Business Health" detail="Live commercial & tenant totals from Supabase" />
+            <div className="admin-metric-strip">
+              <Metric value={loading ? "…" : fmtMoney(kpis?.mrr ?? 0)} label="MRR (INR)" />
+              <Metric value={loading ? "…" : String(kpis?.organizations ?? 0)} label="Organizations" />
+              <Metric value={loading ? "…" : String(kpis?.activeSubscriptions ?? 0)} label="Active Subscriptions" />
+              <Metric value={loading ? "…" : String(kpis?.contactSubmissions ?? 0)} label="Web Enquiries" />
+            </div>
+            <ChartTabs legend={["Subscriptions", "Organizations"]} />
+            <LineChart series={(data?.planDistribution || []).map((p) => p.count)} labels={planDist.map((p) => p.plan)} />
+          </Panel>
+
+          <Panel className="admin-blue-panel">
+            <SectionTitle title="Platform Counts" />
+            <MetricRow icon={Building2} value={String(kpis?.organizations ?? 0)} label="Organizations" />
+            <MetricRow icon={FileText} value={String(kpis?.activeSubscriptions ?? 0)} label="Active Subscriptions" />
+            <MetricRow icon={Gauge} value={String(kpis?.openTickets ?? 0)} label="Open Support Tickets" />
+            <MetricRow icon={Users} value={String(kpis?.users ?? 0)} label="Registered Profiles" />
+          </Panel>
+
+          <Panel className="admin-product-health">
+            <SectionTitle title="Product Health" />
+            <div className="admin-mini-grid">
+              <Metric value={String(kpis?.users ?? 0)} label="Users" />
+              <Metric value={String(kpis?.projects ?? 0)} label="Projects Created" />
+              <Metric value={String(kpis?.boqs ?? 0)} label="BOQs" />
+              <Metric value={String(kpis?.proposals ?? 0)} label="Proposals Generated" />
+              <Metric value={String(kpis?.invoices ?? 0)} label="Invoices Generated" />
+              <Metric value={String(kpis?.openTickets ?? 0)} label="Open Tickets" />
+            </div>
+          </Panel>
+
+          <Panel className="admin-operational-health">
+            <SectionTitle title="Operational Health" />
+            {openTickets.length ? (
+              openTickets.map((t) => (
+                <OpsRow key={t.id} title={t.subject} label={t.status} value={t.priority.toUpperCase()} />
+              ))
+            ) : (
+              <p style={{ color: "#64748B", fontSize: 13 }}>No active support tickets.</p>
+            )}
+          </Panel>
+
+          <Panel className="admin-subscription-status">
+            <SectionTitle title="Plan Distribution" />
+            <Donut
+              value={String(kpis?.organizations ?? 0)}
+              label="Organizations"
+              items={planDist.map((p) => ({ label: p.plan, count: p.count }))}
+            />
+          </Panel>
+
+          <Panel className="admin-recent-activity">
+            <SectionTitle title="Recent Organizations" />
+            {recentOrgs.length ? (
+              recentOrgs.map((org) => (
+                <ActivityRow key={org.id} title={org.name} detail={`${org.status} · ${fmtDate(org.created_at)}`} />
+              ))
+            ) : (
+              <p style={{ color: "#64748B", fontSize: 13 }}>No organizations created yet.</p>
+            )}
+          </Panel>
+        </section>
+      )}
     </AdminShell>
   );
+}
+
+interface AdminOrgRow {
+  id: string;
+  name: string;
+  status: string;
+  currency: string;
+  users: number;
+  projects: number;
+  plan: string;
+  monthlyPrice: number;
+  subscriptionStatus: string;
+  createdAt: string;
 }
 
 export function OrganizationsPage() {
-  const data = useAdminResource<{ items: any[]; total: number }>("organizations", { items: orgRows, total: orgRows.length });
-  const rows = data.items.map((row: any) => ({
-    name: row.name, code: row.id ? `ORG-${String(row.id).slice(0, 8).toUpperCase()}` : row.code, owner: row.owner || "—", businessType: row.businessType || "Interior Design", plan: row.plan || "—", status: String(row.status || "active").toUpperCase(), users: row.users || 0, projects: row.projects || 0, boqs: row.boqs || 0, revenue: row.revenue || "—", created: row.created_at ? new Date(row.created_at).toLocaleDateString() : row.created || "—", lastActivity: row.updated_at ? new Date(row.updated_at).toLocaleDateString() : row.lastActivity || "—", health: row.status === "suspended" ? "Warning" : "Healthy",
-  }));
-  const columns: AdminTableColumn<(typeof orgRows)[number]>[] = [
-    { key: "organization", label: "Organization", width: "180px", render: row => <TwoLine title={row.name as string} detail={row.code as string} /> },
-    { key: "owner", label: "Owner", width: "120px", render: row => row.owner },
-    { key: "businessType", label: "Business Type", width: "130px", render: row => row.businessType },
-    { key: "plan", label: "Plan", width: "105px", render: row => <Badge tone="gray">{row.plan}</Badge> },
-    { key: "status", label: "Status", width: "96px", render: row => <Badge tone={row.status === "Suspended" ? "orange" : row.status === "TRIAL" ? "blue" : "green"}>{row.status}</Badge> },
-    { key: "users", label: "Users", width: "68px", render: row => row.users },
-    { key: "projects", label: "Projects", width: "82px", render: row => row.projects },
-    { key: "boqs", label: "BOQs", width: "68px", render: row => row.boqs },
-    { key: "revenue", label: "Revenue", width: "90px", render: row => row.revenue },
-    { key: "created", label: "Created", width: "105px", render: row => row.created },
-    { key: "activity", label: "Last Activity", width: "120px", render: row => row.lastActivity },
-    { key: "health", label: "Health", width: "90px", render: row => <span className={row.health === "Warning" ? "admin-text-orange" : "admin-text-green"}>{row.health}</span> },
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("ALL");
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const { data, loading, error, refresh } = useAdminResource<{ items: AdminOrgRow[]; total: number }>(
+    "organizations",
+    search,
+  );
+
+  const items = useMemo(() => {
+    const raw = data?.items || [];
+    if (statusFilter === "ALL") return raw;
+    return raw.filter((r) => String(r.status).toLowerCase() === statusFilter.toLowerCase());
+  }, [data?.items, statusFilter]);
+
+  const toggleStatus = async (row: AdminOrgRow) => {
+    const nextStatus = row.status === "suspended" ? "active" : "suspended";
+    setBusyId(row.id);
+    setActionError(null);
+    try {
+      await adminApi("organizations", {
+        method: "PATCH",
+        body: JSON.stringify({ id: row.id, status: nextStatus }),
+      });
+      refresh();
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : "Failed to update organization.");
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const columns: AdminTableColumn<AdminOrgRow>[] = [
+    { key: "organization", label: "Organization", width: "220px", render: (row) => <TwoLine title={row.name} detail={`ORG-${row.id.slice(0, 8).toUpperCase()}`} /> },
+    { key: "plan", label: "Plan", width: "130px", render: (row) => <Badge tone="gray">{row.plan}</Badge> },
+    { key: "status", label: "Status", width: "110px", render: (row) => <Badge tone={row.status === "suspended" ? "orange" : row.status === "archived" ? "gray" : "green"}>{row.status.toUpperCase()}</Badge> },
+    { key: "sub", label: "Subscription", width: "120px", render: (row) => <Badge tone={row.subscriptionStatus === "active" ? "blue" : "gray"}>{row.subscriptionStatus}</Badge> },
+    { key: "users", label: "Users", width: "80px", render: (row) => row.users },
+    { key: "projects", label: "Projects", width: "86px", render: (row) => row.projects },
+    { key: "mrr", label: "Monthly Price", width: "120px", render: (row) => fmtMoney(row.monthlyPrice, row.currency || "INR") },
+    { key: "created", label: "Created", width: "120px", render: (row) => fmtDate(row.createdAt) },
   ];
-  return <ListPage title="Organizations" heading="Organizations" detail="Manage every subscribed company or workspace on the platform." action="New Organization" stats={[["Total Organizations", String(data.total)], ["Active", String(rows.filter(row => row.status === "ACTIVE").length), "green"], ["Trial", String(rows.filter(row => row.status === "TRIAL").length), "blue"], ["Attention Required", String(rows.filter(row => row.health === "Warning").length), "orange"]]} search="Search projects or clients..." table={<AdminTable rows={rows} columns={columns} />} />;
+
+  const allItems = data?.items || [];
+  return (
+    <ListPage
+      title="Organizations"
+      heading="Organizations"
+      detail="Manage every subscribed company and workspace across the platform."
+      searchValue={search}
+      onSearchChange={setSearch}
+      tabs={["ALL", "active", "suspended", "archived"]}
+      activeTab={statusFilter}
+      onTabChange={setStatusFilter}
+      loading={loading}
+      error={error || actionError}
+      onRefresh={refresh}
+      stats={[
+        ["Total Organizations", String(data?.total ?? 0)],
+        ["Active", String(allItems.filter((r) => r.status === "active").length), "green"],
+        ["Suspended", String(allItems.filter((r) => r.status === "suspended").length), "orange"],
+        ["Active Subscriptions", String(allItems.filter((r) => r.subscriptionStatus === "active").length), "blue"],
+      ]}
+      search="Search organization name or plan..."
+      hideAction
+      table={
+        <AdminTable
+          rows={items}
+          columns={columns}
+          emptyText="No organizations found."
+          renderMenu={(row) => (
+            <div className="admin-row-menu">
+              <button type="button" disabled={busyId === row.id} onClick={() => void toggleStatus(row)}>
+                {row.status === "suspended" ? "Activate Workspace" : "Suspend Workspace"}
+              </button>
+            </div>
+          )}
+        />
+      }
+    />
+  );
+}
+
+interface AdminUserRow {
+  id: string;
+  userId: string;
+  name: string;
+  jobTitle: string | null;
+  workspaceId: string;
+  workspaceName: string;
+  role: string;
+  status: string;
+  joinedAt: string;
 }
 
 export function UsersPage() {
-  const data = useAdminResource<{ items: any[]; total: number }>("users", { items: userRows, total: userRows.length });
-  const rows = data.items.map((row: any) => ({ name: row.name, email: row.email || "—", organization: row.organization || "Current workspace", orgCode: row.orgCode || "", role: row.role || "Member", team: row.team || "—", status: String(row.status || "active").toUpperCase(), lastLogin: row.lastLogin || "—", auth: row.auth || "Email + Password", twoFa: row.twoFa || "—", created: row.joinedAt ? new Date(row.joinedAt).toLocaleDateString() : row.created || "—" }));
-  const columns: AdminTableColumn<(typeof userRows)[number]>[] = [
-    { key: "user", label: "User", render: row => <TwoLine title={row.name} detail={row.email} /> },
-    { key: "organization", label: "Organization", width: "180px", render: row => <TwoLine title={row.organization} detail={row.orgCode} /> },
-    { key: "role", label: "Role", width: "160px", render: row => row.role },
-    { key: "team", label: "Team", width: "110px", render: row => row.team },
-    { key: "status", label: "Status", width: "96px", render: row => <Badge tone={row.status === "Suspended" ? "red" : row.status === "Pending" ? "orange" : row.status === "TRIAL" ? "blue" : "green"}>{row.status}</Badge> },
-    { key: "login", label: "Last Login", width: "110px", render: row => row.lastLogin },
-    { key: "auth", label: "Authentication", width: "142px", render: row => <Badge tone="gray">{row.auth}</Badge> },
-    { key: "twoFa", label: "2FA", width: "82px", render: row => <Badge tone={row.twoFa === "Enabled" ? "blue" : "gray"}>{row.twoFa}</Badge> },
-    { key: "created", label: "Created", width: "96px", render: row => row.created },
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("ALL");
+  const { data, loading, error, refresh } = useAdminResource<{ items: AdminUserRow[]; total: number }>(
+    "users",
+    search,
+  );
+
+  const allItems = data?.items || [];
+  const items = useMemo(() => {
+    if (statusFilter === "ALL") return allItems;
+    return allItems.filter((u) => u.status.toLowerCase() === statusFilter.toLowerCase());
+  }, [allItems, statusFilter]);
+
+  const columns: AdminTableColumn<AdminUserRow>[] = [
+    { key: "user", label: "User", render: (row) => <TwoLine title={row.name} detail={row.jobTitle || row.userId.slice(0, 8)} /> },
+    { key: "organization", label: "Organization", width: "220px", render: (row) => <TwoLine title={row.workspaceName} detail={row.workspaceId.slice(0, 8).toUpperCase()} /> },
+    { key: "role", label: "Role", width: "140px", render: (row) => row.role },
+    { key: "status", label: "Status", width: "110px", render: (row) => <Badge tone={row.status === "suspended" ? "red" : row.status === "invited" ? "orange" : "green"}>{row.status.toUpperCase()}</Badge> },
+    { key: "joined", label: "Joined", width: "120px", render: (row) => fmtDate(row.joinedAt) },
   ];
-  return <ListPage title="All User" heading="Users & Access" detail="Manage platform users, roles, organization access, and account status" action="Invite User" stats={[["Total Users", String(data.total)], ["Active Users", String(rows.filter(row => row.status === "ACTIVE").length), "green"], ["Pending Invitations", String(rows.filter(row => row.status === "INVITED").length), "orange"], ["Suspended Users", String(rows.filter(row => row.status === "SUSPENDED").length), "red"], ["2FA Enabled", "—"]]} search="Search organization or clients..." table={<AdminTable rows={rows} columns={columns} />} />;
+
+  return (
+    <ListPage
+      title="Users & Access"
+      heading="Users & Access"
+      detail="Platform workspace memberships, roles, and access statuses."
+      searchValue={search}
+      onSearchChange={setSearch}
+      tabs={["ALL", "active", "invited", "suspended"]}
+      activeTab={statusFilter}
+      onTabChange={setStatusFilter}
+      loading={loading}
+      error={error}
+      onRefresh={refresh}
+      hideAction
+      stats={[
+        ["Total Memberships", String(data?.total ?? 0)],
+        ["Active", String(allItems.filter((r) => r.status === "active").length), "green"],
+        ["Invited", String(allItems.filter((r) => r.status === "invited").length), "orange"],
+        ["Suspended", String(allItems.filter((r) => r.status === "suspended").length), "red"],
+      ]}
+      search="Search member name, workspace, or role..."
+      table={<AdminTable rows={items} columns={columns} emptyText="No users found." />}
+    />
+  );
+}
+
+interface AdminRoleRow {
+  id: string;
+  workspaceName: string;
+  name: string;
+  description: string | null;
+  is_system: boolean;
+  users: number;
+  created_at: string;
 }
 
 export function RolesPage() {
-  const data = useAdminResource<{ items: any[]; total: number }>("roles", { items: roleRows, total: roleRows.length });
-  const rows = data.items.map((row: any) => ({ name: row.name, type: row.is_system ? "SYSTEM" : "CUSTOM", scope: row.scope || "Organization", description: row.description || "—", permissions: row.permissions || "—", users: row.users || 0, status: row.status || "Active", modified: row.updated_at ? new Date(row.updated_at).toLocaleDateString() : row.modified || "—" }));
-  const columns: AdminTableColumn<(typeof roleRows)[number]>[] = [
-    { key: "name", label: "Role Name", width: "160px", render: row => row.name },
-    { key: "type", label: "Type", width: "96px", render: row => <Badge tone={row.type === "SYSTEM" ? "blue" : "purple"}>{row.type}</Badge> },
-    { key: "scope", label: "Scope", width: "110px", render: row => <Badge tone="gray">{row.scope}</Badge> },
-    { key: "description", label: "Description", render: row => row.description },
-    { key: "permissions", label: "Permissions", width: "120px", render: row => <Badge tone="gray">{row.permissions}</Badge> },
-    { key: "users", label: "Users", width: "70px", render: row => row.users },
-    { key: "status", label: "Status", width: "82px", render: row => <Badge tone="blue">{row.status}</Badge> },
-    { key: "modified", label: "Last Modified", width: "170px", render: row => row.modified },
+  const [search, setSearch] = useState("");
+  const { data, loading, error, refresh } = useAdminResource<{ items: AdminRoleRow[]; total: number }>(
+    "roles",
+    search,
+  );
+  const columns: AdminTableColumn<AdminRoleRow>[] = [
+    { key: "name", label: "Role Name", width: "180px", render: (row) => row.name },
+    { key: "type", label: "Type", width: "100px", render: (row) => <Badge tone={row.is_system ? "blue" : "purple"}>{row.is_system ? "SYSTEM" : "CUSTOM"}</Badge> },
+    { key: "workspace", label: "Workspace", width: "180px", render: (row) => row.workspaceName },
+    { key: "description", label: "Description", render: (row) => row.description || "—" },
+    { key: "users", label: "Assigned Users", width: "120px", render: (row) => row.users },
+    { key: "created", label: "Created", width: "120px", render: (row) => fmtDate(row.created_at) },
   ];
-  return <ListPage title="Roles" heading="Roles" detail="Manage platform roles and control the permissions available to users across the SaaS platform." action="Create Role" search="Search by role name, identifier, or description" table={<AdminTable rows={rows} columns={columns} />} />;
+  return (
+    <ListPage
+      title="Roles"
+      heading="Roles"
+      detail="Workspace roles defined across organizations."
+      searchValue={search}
+      onSearchChange={setSearch}
+      loading={loading}
+      error={error}
+      onRefresh={refresh}
+      hideAction
+      search="Search role name or workspace..."
+      table={<AdminTable rows={data?.items || []} columns={columns} emptyText="No workspace roles found." />}
+    />
+  );
+}
+
+interface AdminPlanRow {
+  code: string;
+  name: string;
+  description: string | null;
+  monthly_price: number | null;
+  currency: string | null;
+  limits: Record<string, unknown> | null;
+  features: Record<string, unknown> | null;
+  active: boolean;
+  subscribers: number;
 }
 
 export function PlansPage() {
-  const data = useAdminResource<{ items: any[]; total: number }>("plans", { items: [], total: 0 });
-  const rows = data.items.map((row: any) => ({ name: row.name, code: row.code, price: row.monthly_price == null ? "—" : `${row.currency || "INR"} ${row.monthly_price}/mo`, status: row.active ? "Active" : "Paused", limits: Object.keys(row.limits || {}).length, features: Object.keys(row.features || {}).length }));
-  const columns: AdminTableColumn<(typeof rows)[number]>[] = [
-    { key: "name", label: "Plan", render: row => <TwoLine title={row.name} detail={row.code} /> },
-    { key: "price", label: "Monthly Price", width: "150px", render: row => row.price },
-    { key: "limits", label: "Limits", width: "100px", render: row => row.limits },
-    { key: "features", label: "Features", width: "100px", render: row => row.features },
-    { key: "status", label: "Status", width: "100px", render: row => <Badge tone={row.status === "Active" ? "green" : "orange"}>{row.status}</Badge> },
+  const [search, setSearch] = useState("");
+  const [busyCode, setBusyCode] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const { data, loading, error, refresh } = useAdminResource<{ items: AdminPlanRow[]; total: number }>(
+    "plans",
+    search,
+  );
+
+  const toggleActive = async (row: AdminPlanRow) => {
+    setBusyCode(row.code);
+    setActionError(null);
+    try {
+      await adminApi("plans", {
+        method: "PATCH",
+        body: JSON.stringify({ code: row.code, active: !row.active }),
+      });
+      refresh();
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : "Could not update plan.");
+    } finally {
+      setBusyCode(null);
+    }
+  };
+
+  const rows = (data?.items || []).filter((p) =>
+    !search.trim() ? true : `${p.name} ${p.code}`.toLowerCase().includes(search.trim().toLowerCase()),
+  );
+
+  const columns: AdminTableColumn<AdminPlanRow>[] = [
+    { key: "name", label: "Plan", render: (row) => <TwoLine title={row.name} detail={row.code} /> },
+    { key: "price", label: "Monthly Price", width: "140px", render: (row) => (row.monthly_price == null ? "Custom" : fmtMoney(row.monthly_price, row.currency || "INR")) },
+    { key: "subscribers", label: "Active Subscribers", width: "140px", render: (row) => row.subscribers },
+    { key: "limits", label: "Limits", width: "90px", render: (row) => Object.keys(row.limits || {}).length },
+    { key: "status", label: "Status", width: "100px", render: (row) => <Badge tone={row.active ? "green" : "orange"}>{row.active ? "Active" : "Paused"}</Badge> },
   ];
-  return <ListPage title="Plans" heading="Plans" detail="Manage subscription plans, limits, and feature availability." action="New Plan" stats={[["Total Plans", String(data.total)], ["Active Plans", String(rows.filter(row => row.status === "Active").length), "green"]]} search="Search plans..." table={<AdminTable rows={rows} columns={columns} />} />;
+
+  return (
+    <ListPage
+      title="Plans"
+      heading="Plans"
+      detail="Manage subscription plans, pricing, and availability."
+      searchValue={search}
+      onSearchChange={setSearch}
+      loading={loading}
+      error={error || actionError}
+      onRefresh={refresh}
+      hideAction
+      stats={[
+        ["Total Plans", String(data?.total ?? 0)],
+        ["Active Plans", String((data?.items || []).filter((r) => r.active).length), "green"],
+      ]}
+      search="Search plans..."
+      table={
+        <AdminTable
+          rows={rows}
+          columns={columns}
+          emptyText="No subscription plans found."
+          renderMenu={(row) => (
+            <div className="admin-row-menu">
+              <button type="button" disabled={busyCode === row.code} onClick={() => void toggleActive(row)}>
+                {row.active ? "Pause Plan" : "Activate Plan"}
+              </button>
+            </div>
+          )}
+        />
+      }
+    />
+  );
+}
+
+interface AnalyticsPayload {
+  totals: {
+    organizations: number;
+    projects: number;
+    boqs: number;
+    invoicedVolume: number;
+    collectedVolume: number;
+  };
+  series: Array<{ month: string; organizations: number; projects: number; boqs: number; revenue: number }>;
 }
 
 export function AnalyticsPage() {
+  const { data, loading, error, refresh } = useAdminResource<AnalyticsPayload>("analytics");
+  const totals = data?.totals;
+  const series = data?.series || [];
+
+  const handleExport = () => {
+    const header = "Month,Organizations,Projects,BOQs,CollectedRevenue";
+    const lines = series.map((s) => `${s.month},${s.organizations},${s.projects},${s.boqs},${s.revenue}`);
+    const blob = new Blob([[header, ...lines].join("\n")], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "platform-analytics.csv";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+  };
+
   return (
     <AdminShell title="Analytics">
       <section className="admin-page-stack">
-        <PageHeading title="Admin Analytics" detail="Track growth, revenue, usage and customer health across the platform." actions={<><button className="admin-secondary"><CircleHelp size={16} />Help</button><button className="admin-secondary"><Download size={16} />Export</button><button className="admin-secondary square"><RefreshCw size={16} /></button></>} />
-        <div className="admin-filter-grid">
-          {["Time Period", "Comparison", "Segment", "User Type", "Platform"].map((item, index) => <SelectField key={item} label={item} value={["Last 30 Days", "Previous Period", "All Segments", "All Users", "All Platforms"][index]} />)}
-          <button className="admin-reset">Reset</button><button className="admin-apply">Apply</button>
-        </div>
-        <Segmented items={["Overview", "Acquisition", "Activation", "Revenue"]} />
-        <div className="admin-kpi-row">
-          <MetricCard label="Active Organisations" value="2,847" trend="12%" />
-          <MetricCard label="Weekly Active Users" value="28,416" trend="18%" />
-          <MetricCard label="Monthly Recurring Revenue" value="₹482,320" trend="14%" />
-          <MetricCard label="Net Revenue Retention" value="112%" trend="3%" />
-          <MetricCard label="Activation Rate" value="68%" trend="6%" />
-        </div>
-        <div className="admin-chart-row">
-          <ChartCard title="Growth & Performance" />
-          <ChartCard title="Revenue Trend" />
-          <ChartCard title="User Engagement" />
-        </div>
-        <div className="admin-bottom-row">
-          <Panel><SectionTitle title="Customer Health" /><Donut value="2,847" label="Organisations" compact /></Panel>
-          <Panel className="admin-wide"><SectionTitle title="Recent Alerts & Anomalies" />{["Unusual spike in churn", "Drop in feature adoption", "High support ticket volume"].map((x, i) => <AlertRow key={x} title={x} tone={i === 0 ? "red" : i === 1 ? "orange" : "blue"} />)}</Panel>
-          <Panel><SectionTitle title="Quick Insights" />{["Signups are up 24%", "Enterprise segment is growing", "Feature adoption improving"].map(x => <InsightRow key={x} title={x} />)}</Panel>
-        </div>
+        <PageHeading
+          title="Admin Analytics"
+          detail="Track platform growth, BOQ adoption, and invoice volume from live records."
+          actions={
+            <>
+              <button type="button" className="admin-secondary" onClick={handleExport} disabled={!series.length}>
+                <Download size={16} />
+                Export CSV
+              </button>
+              <button type="button" className="admin-secondary square" aria-label="Refresh" onClick={refresh}>
+                <RefreshCw size={16} />
+              </button>
+            </>
+          }
+        />
+        {error ? (
+          <AdminErrorBox error={error} onRetry={refresh} />
+        ) : (
+          <>
+            <div className="admin-kpi-row">
+              <MetricCard label="Organizations" value={loading ? "…" : String(totals?.organizations ?? 0)} sub="All workspaces" />
+              <MetricCard label="Projects" value={loading ? "…" : String(totals?.projects ?? 0)} sub="Total created" />
+              <MetricCard label="BOQs" value={loading ? "…" : String(totals?.boqs ?? 0)} sub="Active bills of quantities" />
+              <MetricCard label="Invoiced Volume" value={loading ? "…" : fmtMoney(totals?.invoicedVolume ?? 0)} sub="Gross invoiced" />
+              <MetricCard label="Collected Volume" value={loading ? "…" : fmtMoney(totals?.collectedVolume ?? 0)} sub="Verified payments" />
+            </div>
+            <div className="admin-chart-row">
+              <Panel>
+                <SectionTitle title="Monthly Revenue Collected" />
+                <LineChart series={series.map((s) => s.revenue)} labels={series.map((s) => s.month)} />
+              </Panel>
+              <Panel>
+                <SectionTitle title="Monthly BOQs Created" />
+                <LineChart series={series.map((s) => s.boqs)} labels={series.map((s) => s.month)} />
+              </Panel>
+              <Panel>
+                <SectionTitle title="Monthly Projects Created" />
+                <LineChart series={series.map((s) => s.projects)} labels={series.map((s) => s.month)} />
+              </Panel>
+            </div>
+          </>
+        )}
       </section>
     </AdminShell>
   );
+}
+
+interface AdminTemplateRow {
+  id: string;
+  name: string;
+  description: string | null;
+  kind: "boq_template" | "project_template";
+  status: string;
+  use_count: number;
+  created_at: string;
 }
 
 export function TemplatesAdminPage() {
-  const columns: AdminTableColumn<(typeof templates)[number]>[] = [
-    { key: "template", label: "Template", render: row => <div className="admin-template-cell"><span className="admin-thumb" /><TwoLine title={row.name} detail={row.code} /></div> },
-    { key: "category", label: "Category", width: "160px", render: row => row.category },
-    { key: "type", label: "Type", width: "180px", render: row => row.type },
-    { key: "style", label: "Style", width: "160px", render: row => <Badge tone={row.style === "Futuristic" ? "orange" : row.style === "Modern" ? "purple" : row.style === "Minimal" ? "gray" : "blue"}>{row.style}</Badge> },
-    { key: "uses", label: "Total Uses", width: "150px", render: row => row.uses },
-    { key: "preference", label: "Preference", width: "180px", render: row => <Progress value={row.preference} /> },
-    { key: "status", label: "Status", width: "120px", render: row => <Badge tone={row.status === "Paused" ? "orange" : "green"}>{row.status}</Badge> },
-  ];
-  return <ListPage title="Template" heading="Template" detail="Manage and monitor document templates available across the platform." action="New Template" stats={[["Total Templates", "24"], ["Active Templates", "20"], ["Total Uses", "12,840"], ["Uses This Month", "1,842"], ["Clean Detailed", "42%"]]} tabs={["All Templates", "BOQ", "Documents", "Invoices"]} search="Search by template name or ID..." table={<AdminTable rows={templates} columns={columns} menu={<Menu />} />} />;
-}
+  const [search, setSearch] = useState("");
+  const [tab, setTab] = useState("All Templates");
+  const { data, loading, error, refresh } = useAdminResource<{ items: AdminTemplateRow[]; total: number }>(
+    "templates",
+    search,
+  );
+  const all = data?.items || [];
+  const items = useMemo(() => {
+    if (tab === "BOQ") return all.filter((t) => t.kind === "boq_template");
+    if (tab === "Project") return all.filter((t) => t.kind === "project_template");
+    return all;
+  }, [all, tab]);
 
-export function ModulePage({ kind }: { kind: keyof typeof modules }) {
-  if (kind === "cms") {
-    return <CmsAdminPage />;
-  }
-  if (kind === "blogs") {
-    const columns: AdminTableColumn<(typeof modules.blogs)[number]>[] = [
-      { key: "article", label: "Article", render: row => <TwoLine title={row[0]} detail={row[1]} /> },
-      { key: "category", label: "Category", width: "160px", render: row => row[2] },
-      { key: "views", label: "Total Views", width: "160px", render: row => row[3] },
-      { key: "published", label: "Published On", width: "160px", render: row => <StackedText value={row[4]} /> },
-      { key: "edited", label: "Last Edited", width: "160px", render: row => <StackedText value={row[5]} /> },
-      { key: "status", label: "Status", width: "120px", render: row => <Badge tone={row[6] === "Paused" ? "orange" : "green"}>{row[6]}</Badge> },
-    ];
-    return <ListPage title="Blogs & Resources" heading="Blogs & Recources" detail="Create and manage blogs, resources, and content for the users." action="Create Resource" tabs={["All", "Blogs", "Resources"]} search="Search by resource name or ID...." table={<AdminTable rows={modules.blogs} columns={columns} />} />;
-  }
-  if (kind === "contacts") {
-    const columns: AdminTableColumn<(typeof modules.contacts)[number]>[] = [
-      { key: "name", label: "Contact Name", width: "281px", render: row => row[0] },
-      { key: "email", label: "Contact Email", width: "279px", render: row => row[1] },
-      { key: "phone", label: "Contact Phone", width: "206px", render: row => row[2] },
-      { key: "form", label: "Linked Form", width: "231px", render: row => <TwoLine title={row[3]} detail={row[4]} /> },
-      { key: "status", label: "Status", width: "124px", render: row => <Badge tone="green">{row[5]}</Badge> },
-      { key: "received", label: "Received On", width: "121px", render: row => row[6] },
-    ];
-    return <ListPage title="Contact Submissions" heading="Contact Submissions" detail="View & Manage contacts received upon website forms." action="" tabs={["All", "Contact", "Marketing Landing"]} search="Search by contact name or ID...." table={<AdminTable rows={modules.contacts} columns={columns} />} hideAction />;
-  }
-  if (kind === "offers" || kind === "support") {
-    const columns: AdminTableColumn<(typeof modules.offers)[number]>[] = [
-      { key: "name", label: "Coupon Name", width: "221px", render: row => row[0] },
-      { key: "discount", label: "Discount", width: "213px", render: row => <TwoLine title={row[1]} detail={row[2]} /> },
-      { key: "type", label: "Type", width: "142px", render: row => <Badge tone={row[3] === "Sale" ? "blue" : row[3] === "Plan Offer" ? "purple" : "orange"}>{row[3]}</Badge> },
-      { key: "code", label: "Code", width: "220px", render: row => row[4] },
-      { key: "uses", label: "Uses", width: "162px", render: row => row[5] },
-      { key: "status", label: "Status", width: "145px", render: row => <Badge tone="green">{row[6]}</Badge> },
-      { key: "created", label: "Created On", width: "142px", render: row => row[7] },
-    ];
-    const page = kind === "offers"
-      ? { title: "Offers & Coupons", detail: "Boost sales by giving users special offers & discounts.", action: "Create Coupon", stats: [["Total Coupons", "24"], ["Active Coupons", "20"], ["Total Uses", "12,840"], ["Uses This Month", "1,842"]], tabs: ["All", "Discount", "Plan Offer", "Sale"] }
-      : { title: "Support & Operations", detail: "Manage your user tickets & help desk operations.", action: "", stats: [["Total Tickets", "24"], ["Active Tickets", "20"], ["Pending Tickets", "1,842"], ["Closed Tickets", "12,840"]], tabs: ["Tickets", "Help Center"] };
-    return <ListPage title={page.title} heading={page.title} detail={page.detail} action={page.action} stats={page.stats} tabs={page.tabs} search="Search by contact name or ID...." table={<AdminTable rows={modules.offers} columns={columns} />} hideAction={kind === "support"} />;
-  }
-  const config = {
-    blogs: ["Blogs & Resources", "Publish, review and monitor educational content across the platform.", "New Resource", ["Total Resources", "42"], ["Published", "34"], ["In Review", "5"], ["Drafts", "3"]],
-    offers: ["Offers & Coupons", "Create and monitor promotional campaigns and subscription coupons.", "New Coupon", ["Active Coupons", "12"], ["Redemptions", "4,514"], ["Scheduled", "3"], ["Paused", "2"]],
-    support: ["Support & Operations", "Monitor incidents, failed jobs, payments and support workflows.", "New Workflow", ["Open Issues", "40"], ["Attention Required", "28"], ["SLA Risk", "6"], ["Resolved Today", "112"]],
-    contacts: ["Contact Submissions", "Review website enquiries and assign follow-up owners.", "New Entry", ["Total Contacts", "1,248"], ["New", "42"], ["Assigned", "86"], ["Closed", "1,120"]],
-    cms: ["Content & CMS", "Manage landing pages, CMS blocks, system copy and transactional content.", "New Content", ["Total Items", "68"], ["Published", "51"], ["Draft", "11"], ["Review", "6"]],
-  }[kind] as [string, string, string, ...string[][]];
-  const rows = modules[kind];
-  const columns: AdminTableColumn<(typeof rows)[number]>[] = [
-    { key: "name", label: kind === "contacts" ? "Submission" : "Name", render: row => <TwoLine title={row[0]} detail={row[1]} /> },
-    { key: "status", label: "Status", width: "160px", render: row => <Badge tone={row[2] === "Published" || row[2] === "Active" || row[2] === "Closed" ? "green" : row[2] === "Draft" || row[2] === "Paused" ? "gray" : row[2] === "New" || row[2] === "Scheduled" || row[2] === "Attention Required" || row[2] === "Warning" ? "orange" : "blue"}>{row[2]}</Badge> },
-    { key: "owner", label: kind === "support" ? "Count" : kind === "offers" ? "Redemptions" : "Owner", width: "180px", render: row => row[3] },
-    { key: "metric", label: kind === "support" ? "Last Event" : kind === "contacts" ? "Received" : "Metric", width: "180px", render: row => row[4] },
-    { key: "updated", label: "Updated", width: "180px", render: row => row[5] ?? "Just now" },
+  const columns: AdminTableColumn<AdminTemplateRow>[] = [
+    { key: "template", label: "Template", render: (row) => <div className="admin-template-cell"><span className="admin-thumb" /><TwoLine title={row.name} detail={row.description || row.id.slice(0, 8)} /></div> },
+    { key: "kind", label: "Category", width: "160px", render: (row) => (row.kind === "boq_template" ? "BOQ Template" : "Project Template") },
+    { key: "uses", label: "Total Uses", width: "120px", render: (row) => row.use_count ?? 0 },
+    { key: "status", label: "Status", width: "120px", render: (row) => <Badge tone={row.status === "paused" ? "orange" : "green"}>{row.status.toUpperCase()}</Badge> },
+    { key: "created", label: "Created", width: "130px", render: (row) => fmtDate(row.created_at) },
   ];
-  const stats = config.slice(3) as string[][];
-  return <ListPage title={config[0]} heading={config[0]} detail={config[1]} action={config[2]} stats={stats} search={`Search ${config[0].toLowerCase()}...`} table={<AdminTable rows={rows} columns={columns} />} />;
-}
 
-function ListPage({ title, heading, detail, action, stats, search, tabs, table, hideAction = false }: { title: string; heading: string; detail: string; action: string; stats?: string[][]; search: string; tabs?: string[]; table: ReactNode; hideAction?: boolean }) {
-  const [filterOpen, setFilterOpen] = useState(false);
   return (
-    <AdminShell title={title} actionLabel="New">
+    <ListPage
+      title="Template"
+      heading="Templates"
+      detail="Monitor BOQ and Project templates used across workspaces."
+      searchValue={search}
+      onSearchChange={setSearch}
+      loading={loading}
+      error={error}
+      onRefresh={refresh}
+      hideAction
+      stats={[
+        ["Total Templates", String(all.length)],
+        ["BOQ Templates", String(all.filter((t) => t.kind === "boq_template").length)],
+        ["Project Templates", String(all.filter((t) => t.kind === "project_template").length)],
+        ["Total Uses", String(all.reduce((s, t) => s + Number(t.use_count || 0), 0))],
+      ]}
+      tabs={["All Templates", "BOQ", "Project"]}
+      activeTab={tab}
+      onTabChange={setTab}
+      search="Search by template name or description..."
+      table={<AdminTable rows={items} columns={columns} emptyText="No templates found." />}
+    />
+  );
+}
+
+export function ModulePage({ kind }: { kind: "blogs" | "offers" | "support" | "contacts" | "cms" }) {
+  if (kind === "cms") return <CmsAdminPage />;
+  if (kind === "blogs") return <BlogsAdminPage />;
+  if (kind === "offers") return <OffersAdminPage />;
+  if (kind === "support") return <SupportAdminPage />;
+  return <ContactsAdminPage />;
+}
+
+interface CmsPageRow {
+  id: string;
+  slug: string;
+  title: string;
+  section: string;
+  content: Record<string, unknown>;
+  status: "draft" | "published" | "archived";
+  updated_at: string;
+}
+
+function CmsAdminPage() {
+  const [search, setSearch] = useState("");
+  const { data, loading, error, refresh } = useAdminResource<{ items: CmsPageRow[]; total: number }>("cms", search);
+  const items = data?.items || [];
+  const [selectedId, setSelectedId] = useState<string>("");
+  const selected = items.find((i) => i.id === selectedId) || items[0] || null;
+
+  const [title, setTitle] = useState("");
+  const [slug, setSlug] = useState("");
+  const [section, setSection] = useState("marketing");
+  const [status, setStatus] = useState<"draft" | "published" | "archived">("draft");
+  const [heading, setHeading] = useState("");
+  const [description, setDescription] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [feedback, setFeedback] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (selected) {
+      setSelectedId(selected.id);
+      setTitle(selected.title);
+      setSlug(selected.slug);
+      setSection(selected.section);
+      setStatus(selected.status);
+      setHeading(String(selected.content?.heading ?? ""));
+      setDescription(String(selected.content?.description ?? ""));
+    }
+  }, [selected?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const handleSave = async (asNew = false) => {
+    if (!title.trim() || !slug.trim()) {
+      setFeedback("Title and slug are required.");
+      return;
+    }
+    setBusy(true);
+    setFeedback(null);
+    try {
+      const payload = {
+        ...(selected && !asNew ? { id: selected.id } : {}),
+        title: title.trim(),
+        slug: slug.trim(),
+        section: section.trim() || "marketing",
+        status,
+        content: { heading, description },
+      };
+      const saved = await adminApi<CmsPageRow>("cms", {
+        method: selected && !asNew ? "PATCH" : "POST",
+        body: JSON.stringify(payload),
+      });
+      setSelectedId(saved.id);
+      setFeedback(asNew ? "CMS section created." : "CMS section updated.");
+      refresh();
+    } catch (err) {
+      setFeedback(err instanceof Error ? err.message : "Could not save CMS entry.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleDelete = async () => {
+    if (!selected) return;
+    setBusy(true);
+    setFeedback(null);
+    try {
+      await adminApi("cms", { method: "DELETE", body: JSON.stringify({ id: selected.id }) });
+      setSelectedId("");
+      setTitle("");
+      setSlug("");
+      setHeading("");
+      setDescription("");
+      setFeedback("CMS entry deleted.");
+      refresh();
+    } catch (err) {
+      setFeedback(err instanceof Error ? err.message : "Delete failed.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <AdminShell title="Content & CMS" searchValue={search} onSearchChange={setSearch}>
       <section className="admin-page-stack">
-        <PageHeading title={heading} detail={detail} actions={!hideAction && action ? <button className="admin-primary single"><Plus size={18} />{action}</button> : undefined} />
-        {stats && <div className="admin-stat-grid">{stats.map(([label, value, tone]) => <StatCard key={label} label={label} value={value} tone={tone as BadgeTone} />)}</div>}
-        <div className="admin-table-toolbar">
-          {tabs && <Segmented items={tabs} />}
-          <label className="admin-search admin-content-search"><Search size={16} /><input placeholder={search} /></label>
-          <button className={`admin-secondary ${filterOpen ? "active" : ""}`} onClick={() => setFilterOpen(!filterOpen)}><Filter size={16} />Filter</button>
-          <button className="admin-secondary square" aria-label="Refresh"><RefreshCw size={16} /></button>
-          {filterOpen && <div className="admin-filter-popover"><b>FILTER</b><label><input type="checkbox" defaultChecked /> Active</label><label><input type="checkbox" /> Trial</label><label><input type="checkbox" /> Attention required</label><button onClick={() => setFilterOpen(false)}>Apply Filters</button></div>}
-        </div>
-        {table}
+        <PageHeading
+          title="Content Management System"
+          detail="Manage public pages and structured CMS content stored in PostgreSQL."
+          actions={
+            <>
+              <button
+                type="button"
+                className="admin-secondary"
+                disabled={busy}
+                onClick={() => {
+                  setSelectedId("__new__");
+                  setTitle("New Section");
+                  setSlug(`section-${Date.now().toString().slice(-5)}`);
+                  setSection("marketing");
+                  setStatus("draft");
+                  setHeading("");
+                  setDescription("");
+                }}
+              >
+                <Plus size={16} /> New Entry
+              </button>
+              <button
+                type="button"
+                className="admin-primary single"
+                disabled={busy}
+                onClick={() => void handleSave(!selected || selectedId === "__new__")}
+              >
+                {busy ? "Saving…" : selected && selectedId !== "__new__" ? "Update CMS" : "Create CMS"}
+              </button>
+              <button type="button" className="admin-secondary square" aria-label="Refresh" onClick={refresh}>
+                <RefreshCw size={16} />
+              </button>
+            </>
+          }
+        />
+        {error ? (
+          <AdminErrorBox error={error} onRetry={refresh} />
+        ) : (
+          <div className="admin-cms-layout">
+            <Panel className="admin-cms-sidebar">
+              <div className="admin-cms-sidebar-head">
+                <div>
+                  <b>CMS ENTRIES</b>
+                  <span>{loading ? "Loading…" : `${items.length} Entries`}</span>
+                </div>
+              </div>
+              <div className="admin-rule" />
+              <div className="admin-cms-section-list">
+                {items.length ? (
+                  items.map((item) => (
+                    <button
+                      type="button"
+                      key={item.id}
+                      className={selected?.id === item.id && selectedId !== "__new__" ? "active" : ""}
+                      onClick={() => setSelectedId(item.id)}
+                    >
+                      <span>{item.section}</span>
+                      {item.title}
+                    </button>
+                  ))
+                ) : (
+                  <p style={{ padding: 12, color: "#64748B", fontSize: 13 }}>No CMS pages created yet.</p>
+                )}
+              </div>
+            </Panel>
+            <Panel className="admin-cms-editor">
+              <div className="admin-cms-card">
+                <label className="admin-field">
+                  <span>Page Title <i>*</i></span>
+                  <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Home hero" />
+                </label>
+                <label className="admin-field">
+                  <span>Slug <i>*</i></span>
+                  <input value={slug} onChange={(e) => setSlug(e.target.value)} placeholder="home-hero" />
+                </label>
+                <label className="admin-field">
+                  <span>Section</span>
+                  <input value={section} onChange={(e) => setSection(e.target.value)} placeholder="marketing" />
+                </label>
+                <label className="admin-field">
+                  <span>Status</span>
+                  <select value={status} onChange={(e) => setStatus(e.target.value as "draft" | "published" | "archived")} style={{ padding: "8px 10px", borderRadius: 8, border: "1px solid #CBD5E1" }}>
+                    <option value="draft">Draft</option>
+                    <option value="published">Published</option>
+                    <option value="archived">Archived</option>
+                  </select>
+                </label>
+                <label className="admin-field">
+                  <span>Section Heading</span>
+                  <input value={heading} onChange={(e) => setHeading(e.target.value)} placeholder="Enter Section Heading" />
+                </label>
+                <label className="admin-field">
+                  <span>Description</span>
+                  <textarea value={description} onChange={(e) => setDescription(e.target.value)} placeholder="CMS copy / content..." />
+                </label>
+                {feedback ? <p style={{ fontSize: 13, color: "#2563EB", margin: "4px 0" }}>{feedback}</p> : null}
+                {selected && selectedId !== "__new__" ? (
+                  <button type="button" className="admin-secondary" style={{ color: "#DC2626" }} disabled={busy} onClick={() => void handleDelete()}>
+                    <Trash2 size={14} /> Delete Entry
+                  </button>
+                ) : null}
+              </div>
+            </Panel>
+          </div>
+        )}
       </section>
     </AdminShell>
   );
 }
 
-function AdminTable<T>({ columns, rows, menu }: AdminTableProps<T>) {
+interface BlogRow {
+  id: string;
+  slug: string;
+  title: string;
+  summary: string | null;
+  category: string | null;
+  status: "draft" | "published" | "archived";
+  published_at: string | null;
+  updated_at: string;
+}
+
+function BlogsAdminPage() {
+  const [search, setSearch] = useState("");
+  const [tab, setTab] = useState("All");
+  const [modalOpen, setModalOpen] = useState(false);
+  const [title, setTitle] = useState("");
+  const [slug, setSlug] = useState("");
+  const [category, setCategory] = useState("Blog");
+  const [summary, setSummary] = useState("");
+  const [status, setStatus] = useState<"draft" | "published">("published");
+  const [busy, setBusy] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const { data, loading, error, refresh } = useAdminResource<{ items: BlogRow[]; total: number }>("blogs", search);
+
+  const all = data?.items || [];
+  const rows = useMemo(() => {
+    if (tab === "All") return all;
+    return all.filter((r) => (r.category || r.status).toLowerCase() === tab.toLowerCase());
+  }, [all, tab]);
+
+  const handleCreate = async () => {
+    if (!title.trim() || !slug.trim()) return setActionError("Title and slug are required.");
+    setBusy(true);
+    setActionError(null);
+    try {
+      await adminApi("blogs", {
+        method: "POST",
+        body: JSON.stringify({ title: title.trim(), slug: slug.trim(), category, summary, content: summary, status }),
+      });
+      setModalOpen(false);
+      setTitle("");
+      setSlug("");
+      setSummary("");
+      refresh();
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : "Could not create post.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const toggleStatus = async (row: BlogRow) => {
+    const next = row.status === "published" ? "draft" : "published";
+    await adminApi("blogs", { method: "PATCH", body: JSON.stringify({ id: row.id, status: next }) });
+    refresh();
+  };
+
+  const remove = async (row: BlogRow) => {
+    await adminApi("blogs", { method: "DELETE", body: JSON.stringify({ id: row.id }) });
+    refresh();
+  };
+
+  const columns: AdminTableColumn<BlogRow>[] = [
+    { key: "article", label: "Article", render: (row) => <TwoLine title={row.title} detail={row.slug} /> },
+    { key: "category", label: "Category", width: "140px", render: (row) => row.category || "Blog" },
+    { key: "published", label: "Published On", width: "140px", render: (row) => fmtDate(row.published_at) },
+    { key: "edited", label: "Last Edited", width: "140px", render: (row) => fmtDate(row.updated_at) },
+    { key: "status", label: "Status", width: "120px", render: (row) => <Badge tone={row.status === "published" ? "green" : row.status === "draft" ? "gray" : "orange"}>{row.status.toUpperCase()}</Badge> },
+  ];
+
+  return (
+    <>
+      <ListPage
+        title="Blogs & Resources"
+        heading="Blogs & Resources"
+        detail="Create and manage articles, guides, and customer resources."
+        action="Create Resource"
+        onAction={() => setModalOpen(true)}
+        searchValue={search}
+        onSearchChange={setSearch}
+        tabs={["All", "Blog", "Resource"]}
+        activeTab={tab}
+        onTabChange={setTab}
+        loading={loading}
+        error={error || actionError}
+        onRefresh={refresh}
+        search="Search by resource title or slug..."
+        table={
+          <AdminTable
+            rows={rows}
+            columns={columns}
+            emptyText="No blog posts or resources found."
+            renderMenu={(row) => (
+              <div className="admin-row-menu">
+                <button type="button" onClick={() => void toggleStatus(row)}>
+                  {row.status === "published" ? "Move to Draft" : "Publish"}
+                </button>
+                <button type="button" className="danger" onClick={() => void remove(row)}>
+                  <Trash2 size={15} /> Delete
+                </button>
+              </div>
+            )}
+          />
+        }
+      />
+      {modalOpen ? (
+        <AdminFormModal title="Create Blog / Resource" onClose={() => setModalOpen(false)}>
+          <label className="admin-field">
+            <span>Title <i>*</i></span>
+            <input value={title} onChange={(e) => { setTitle(e.target.value); if (!slug) setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9]+/g, "-")); }} />
+          </label>
+          <label className="admin-field">
+            <span>Slug <i>*</i></span>
+            <input value={slug} onChange={(e) => setSlug(e.target.value)} />
+          </label>
+          <label className="admin-field">
+            <span>Category</span>
+            <input value={category} onChange={(e) => setCategory(e.target.value)} />
+          </label>
+          <label className="admin-field">
+            <span>Summary / Content</span>
+            <textarea value={summary} onChange={(e) => setSummary(e.target.value)} rows={4} />
+          </label>
+          <label className="admin-field">
+            <span>Status</span>
+            <select value={status} onChange={(e) => setStatus(e.target.value as "draft" | "published")} style={{ padding: "8px 10px", borderRadius: 8, border: "1px solid #CBD5E1" }}>
+              <option value="published">Published</option>
+              <option value="draft">Draft</option>
+            </select>
+          </label>
+          <div style={{ display: "flex", gap: 8, justifyContent: "flex-end", marginTop: 12 }}>
+            <button type="button" className="admin-secondary" disabled={busy} onClick={() => setModalOpen(false)}>Cancel</button>
+            <button type="button" className="admin-primary single" disabled={busy} onClick={() => void handleCreate()}>{busy ? "Saving…" : "Save"}</button>
+          </div>
+        </AdminFormModal>
+      ) : null}
+    </>
+  );
+}
+
+interface OfferRow {
+  id: string;
+  code: string;
+  title: string;
+  discount_type: "percentage" | "fixed";
+  discount_value: number;
+  redemptions: number;
+  status: "draft" | "active" | "paused" | "expired";
+  created_at: string;
+}
+
+function OffersAdminPage() {
+  const [search, setSearch] = useState("");
+  const [tab, setTab] = useState("All");
+  const [modalOpen, setModalOpen] = useState(false);
+  const [code, setCode] = useState("");
+  const [title, setTitle] = useState("");
+  const [discountType, setDiscountType] = useState<"percentage" | "fixed">("percentage");
+  const [discountValue, setDiscountValue] = useState("10");
+  const [busy, setBusy] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const { data, loading, error, refresh } = useAdminResource<{ items: OfferRow[]; total: number }>("offers", search);
+
+  const all = data?.items || [];
+  const rows = useMemo(() => {
+    if (tab === "All") return all;
+    return all.filter((r) => r.status.toLowerCase() === tab.toLowerCase());
+  }, [all, tab]);
+
+  const handleCreate = async () => {
+    if (!code.trim() || !title.trim()) return setActionError("Code and title are required.");
+    setBusy(true);
+    setActionError(null);
+    try {
+      await adminApi("offers", {
+        method: "POST",
+        body: JSON.stringify({
+          code: code.trim().toUpperCase(),
+          title: title.trim(),
+          discountType,
+          discountValue: Number(discountValue) || 0,
+          status: "active",
+        }),
+      });
+      setModalOpen(false);
+      setCode("");
+      setTitle("");
+      refresh();
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : "Could not create coupon.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const toggleStatus = async (row: OfferRow) => {
+    const next = row.status === "active" ? "paused" : "active";
+    await adminApi("offers", { method: "PATCH", body: JSON.stringify({ id: row.id, status: next }) });
+    refresh();
+  };
+
+  const remove = async (row: OfferRow) => {
+    await adminApi("offers", { method: "DELETE", body: JSON.stringify({ id: row.id }) });
+    refresh();
+  };
+
+  const columns: AdminTableColumn<OfferRow>[] = [
+    { key: "name", label: "Offer Title", width: "220px", render: (row) => row.title },
+    { key: "discount", label: "Discount", width: "160px", render: (row) => (row.discount_type === "percentage" ? `${row.discount_value}% OFF` : `${fmtMoney(row.discount_value)} OFF`) },
+    { key: "code", label: "Code", width: "160px", render: (row) => <strong>{row.code}</strong> },
+    { key: "uses", label: "Redemptions", width: "120px", render: (row) => row.redemptions ?? 0 },
+    { key: "status", label: "Status", width: "120px", render: (row) => <Badge tone={row.status === "active" ? "green" : row.status === "paused" ? "orange" : "gray"}>{row.status.toUpperCase()}</Badge> },
+    { key: "created", label: "Created On", width: "130px", render: (row) => fmtDate(row.created_at) },
+  ];
+
+  return (
+    <>
+      <ListPage
+        title="Offers & Coupons"
+        heading="Offers & Coupons"
+        detail="Create and manage promotional offers and discount coupons."
+        action="Create Coupon"
+        onAction={() => setModalOpen(true)}
+        searchValue={search}
+        onSearchChange={setSearch}
+        loading={loading}
+        error={error || actionError}
+        onRefresh={refresh}
+        stats={[
+          ["Total Coupons", String(all.length)],
+          ["Active Coupons", String(all.filter((o) => o.status === "active").length), "green"],
+          ["Paused", String(all.filter((o) => o.status === "paused").length), "orange"],
+          ["Redemptions", String(all.reduce((s, o) => s + Number(o.redemptions || 0), 0))],
+        ]}
+        tabs={["All", "active", "paused", "draft"]}
+        activeTab={tab}
+        onTabChange={setTab}
+        search="Search by code or title..."
+        table={
+          <AdminTable
+            rows={rows}
+            columns={columns}
+            emptyText="No promotional offers found."
+            renderMenu={(row) => (
+              <div className="admin-row-menu">
+                <button type="button" onClick={() => void toggleStatus(row)}>
+                  {row.status === "active" ? "Pause Offer" : "Activate Offer"}
+                </button>
+                <button type="button" className="danger" onClick={() => void remove(row)}>
+                  <Trash2 size={15} /> Delete
+                </button>
+              </div>
+            )}
+          />
+        }
+      />
+      {modalOpen ? (
+        <AdminFormModal title="Create Coupon / Offer" onClose={() => setModalOpen(false)}>
+          <label className="admin-field">
+            <span>Offer Title <i>*</i></span>
+            <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="First Quarter Promo" />
+          </label>
+          <label className="admin-field">
+            <span>Coupon Code <i>*</i></span>
+            <input value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder="SAVE15" />
+          </label>
+          <label className="admin-field">
+            <span>Discount Type</span>
+            <select value={discountType} onChange={(e) => setDiscountType(e.target.value as "percentage" | "fixed")} style={{ padding: "8px 10px", borderRadius: 8, border: "1px solid #CBD5E1" }}>
+              <option value="percentage">Percentage (%)</option>
+              <option value="fixed">Fixed Amount (INR)</option>
+            </select>
+          </label>
+          <label className="admin-field">
+            <span>Discount Value</span>
+            <input type="number" min="0" value={discountValue} onChange={(e) => setDiscountValue(e.target.value)} />
+          </label>
+          <div style={{ display: "flex", gap: 8, justifyContent: "flex-end", marginTop: 12 }}>
+            <button type="button" className="admin-secondary" disabled={busy} onClick={() => setModalOpen(false)}>Cancel</button>
+            <button type="button" className="admin-primary single" disabled={busy} onClick={() => void handleCreate()}>{busy ? "Creating…" : "Create"}</button>
+          </div>
+        </AdminFormModal>
+      ) : null}
+    </>
+  );
+}
+
+interface TicketRow {
+  id: string;
+  workspace_id: string;
+  issue_type: string;
+  subject: string;
+  priority: "low" | "normal" | "high" | "urgent";
+  status: string;
+  created_at: string;
+}
+
+function SupportAdminPage() {
+  const [search, setSearch] = useState("");
+  const [tab, setTab] = useState("All");
+  const { data, loading, error, refresh } = useAdminResource<{ items: TicketRow[]; total: number }>("support", search);
+  const all = data?.items || [];
+  const rows = useMemo(() => {
+    if (tab === "All") return all;
+    return all.filter((r) => r.status.toLowerCase() === tab.toLowerCase());
+  }, [all, tab]);
+
+  const updateTicket = async (id: string, status: string) => {
+    await adminApi("support", { method: "PATCH", body: JSON.stringify({ id, status }) });
+    refresh();
+  };
+
+  const columns: AdminTableColumn<TicketRow>[] = [
+    { key: "subject", label: "Ticket", render: (row) => <TwoLine title={row.subject} detail={row.issue_type} /> },
+    { key: "priority", label: "Priority", width: "120px", render: (row) => <Badge tone={row.priority === "urgent" || row.priority === "high" ? "red" : "gray"}>{row.priority.toUpperCase()}</Badge> },
+    { key: "status", label: "Status", width: "140px", render: (row) => <Badge tone={row.status === "resolved" || row.status === "closed" ? "green" : row.status === "in_progress" ? "blue" : "orange"}>{row.status.toUpperCase()}</Badge> },
+    { key: "created", label: "Created", width: "130px", render: (row) => fmtDate(row.created_at) },
+  ];
+
+  return (
+    <ListPage
+      title="Support & Operations"
+      heading="Support & Operations"
+      detail="Manage workspace support tickets and vendor listing reports."
+      searchValue={search}
+      onSearchChange={setSearch}
+      loading={loading}
+      error={error}
+      onRefresh={refresh}
+      hideAction
+      stats={[
+        ["Total Tickets", String(all.length)],
+        ["Open", String(all.filter((t) => t.status === "open").length), "orange"],
+        ["In Progress", String(all.filter((t) => t.status === "in_progress").length), "blue"],
+        ["Resolved / Closed", String(all.filter((t) => ["resolved", "closed"].includes(t.status)).length), "green"],
+      ]}
+      tabs={["All", "open", "in_progress", "resolved", "closed"]}
+      activeTab={tab}
+      onTabChange={setTab}
+      search="Search tickets by subject or category..."
+      table={
+        <AdminTable
+          rows={rows}
+          columns={columns}
+          emptyText="No support tickets found."
+          renderMenu={(row) => (
+            <div className="admin-row-menu">
+              <button type="button" onClick={() => void updateTicket(row.id, "in_progress")}>Mark In Progress</button>
+              <button type="button" onClick={() => void updateTicket(row.id, "resolved")}>Mark Resolved</button>
+              <button type="button" onClick={() => void updateTicket(row.id, "closed")}>Close Ticket</button>
+            </div>
+          )}
+        />
+      }
+    />
+  );
+}
+
+interface ContactSubmissionRow {
+  id: string;
+  kind: "contact" | "demo";
+  name: string;
+  email: string;
+  phone: string | null;
+  company: string | null;
+  subject: string | null;
+  status: "new" | "reviewed" | "replied" | "archived";
+  created_at: string;
+}
+
+function ContactsAdminPage() {
+  const [search, setSearch] = useState("");
+  const [tab, setTab] = useState("All");
+  const { data, loading, error, refresh } = useAdminResource<{ items: ContactSubmissionRow[]; total: number }>(
+    "contacts",
+    search,
+  );
+  const all = data?.items || [];
+  const rows = useMemo(() => {
+    if (tab === "All") return all;
+    return all.filter((r) => r.kind === tab.toLowerCase());
+  }, [all, tab]);
+
+  const updateStatus = async (id: string, status: string) => {
+    await adminApi("contacts", { method: "PATCH", body: JSON.stringify({ id, status }) });
+    refresh();
+  };
+
+  const columns: AdminTableColumn<ContactSubmissionRow>[] = [
+    { key: "name", label: "Contact Name", width: "220px", render: (row) => <TwoLine title={row.name} detail={row.company || "Individual"} /> },
+    { key: "email", label: "Email", width: "220px", render: (row) => row.email },
+    { key: "phone", label: "Phone", width: "160px", render: (row) => row.phone || "—" },
+    { key: "kind", label: "Form", width: "140px", render: (row) => <TwoLine title={row.kind.toUpperCase()} detail={row.subject || "—"} /> },
+    { key: "status", label: "Status", width: "120px", render: (row) => <Badge tone={row.status === "replied" ? "green" : row.status === "new" ? "orange" : "blue"}>{row.status.toUpperCase()}</Badge> },
+    { key: "received", label: "Received On", width: "130px", render: (row) => fmtDate(row.created_at) },
+  ];
+
+  return (
+    <ListPage
+      title="Contact Submissions"
+      heading="Contact Submissions"
+      detail="View and triage inbound enquiries from website contact and demo forms."
+      searchValue={search}
+      onSearchChange={setSearch}
+      loading={loading}
+      error={error}
+      onRefresh={refresh}
+      hideAction
+      stats={[
+        ["Total Submissions", String(all.length)],
+        ["New", String(all.filter((c) => c.status === "new").length), "orange"],
+        ["Reviewed", String(all.filter((c) => c.status === "reviewed").length), "blue"],
+        ["Replied", String(all.filter((c) => c.status === "replied").length), "green"],
+      ]}
+      tabs={["All", "contact", "demo"]}
+      activeTab={tab}
+      onTabChange={setTab}
+      search="Search contact name, email, or company..."
+      table={
+        <AdminTable
+          rows={rows}
+          columns={columns}
+          emptyText="No contact submissions received yet."
+          renderMenu={(row) => (
+            <div className="admin-row-menu">
+              <button type="button" onClick={() => void updateStatus(row.id, "reviewed")}>Mark Reviewed</button>
+              <button type="button" onClick={() => void updateStatus(row.id, "replied")}>Mark Replied</button>
+              <button type="button" onClick={() => void updateStatus(row.id, "archived")}>Archive</button>
+            </div>
+          )}
+        />
+      }
+    />
+  );
+}
+
+function ListPage({
+  title,
+  heading,
+  detail,
+  action,
+  onAction,
+  stats,
+  search,
+  searchValue,
+  onSearchChange,
+  tabs,
+  activeTab,
+  onTabChange,
+  table,
+  hideAction = false,
+  loading,
+  error,
+  onRefresh,
+}: {
+  title: string;
+  heading: string;
+  detail: string;
+  action?: string;
+  onAction?: () => void;
+  stats?: string[][];
+  search: string;
+  searchValue?: string;
+  onSearchChange?: (val: string) => void;
+  tabs?: string[];
+  activeTab?: string;
+  onTabChange?: (tab: string) => void;
+  table: ReactNode;
+  hideAction?: boolean;
+  loading?: boolean;
+  error?: string | null;
+  onRefresh?: () => void;
+}) {
+  return (
+    <AdminShell title={title} actionLabel={action || "New"} onAction={!hideAction ? onAction : undefined} searchValue={searchValue} onSearchChange={onSearchChange}>
+      <section className="admin-page-stack">
+        <PageHeading
+          title={heading}
+          detail={detail}
+          actions={!hideAction && action && onAction ? <button type="button" className="admin-primary single" onClick={onAction}><Plus size={18} />{action}</button> : undefined}
+        />
+        {stats && <div className="admin-stat-grid">{stats.map(([label, value, tone]) => <StatCard key={label} label={label} value={loading ? "…" : value} tone={tone as BadgeTone} />)}</div>}
+        <div className="admin-table-toolbar">
+          {tabs && <Segmented items={tabs} active={activeTab} onChange={onTabChange} />}
+          <label className="admin-search admin-content-search">
+            <Search size={16} />
+            <input placeholder={search} value={searchValue ?? ""} onChange={(e) => onSearchChange?.(e.target.value)} />
+          </label>
+          {onRefresh ? (
+            <button type="button" className="admin-secondary square" aria-label="Refresh" onClick={onRefresh}>
+              <RefreshCw size={16} />
+            </button>
+          ) : null}
+        </div>
+        {error ? <AdminErrorBox error={error} onRetry={onRefresh || (() => {})} /> : loading ? <Panel><p style={{ padding: 24, color: "#64748B", textAlign: "center" }}>Loading…</p></Panel> : table}
+      </section>
+    </AdminShell>
+  );
+}
+
+function AdminTable<T>({
+  columns,
+  rows,
+  emptyText = "No records found.",
+  renderMenu,
+}: {
+  columns: AdminTableColumn<T>[];
+  rows: T[];
+  emptyText?: string;
+  renderMenu?: (row: T) => ReactNode;
+}) {
   const [open, setOpen] = useState(0);
   return (
     <Panel className="admin-table-panel">
       <div className="admin-table-scroll">
         <table className="admin-table">
-          <thead><tr>{columns.map(c => <th key={c.key} style={{ width: c.width }}>{c.label}</th>)}<th /></tr></thead>
+          <thead>
+            <tr>
+              {columns.map((c) => (
+                <th key={c.key} style={{ width: c.width }}>
+                  {c.label}
+                </th>
+              ))}
+              {renderMenu ? <th /> : null}
+            </tr>
+          </thead>
           <tbody>
-            {rows.map((row, index) => <tr key={index}>{columns.map(c => <td key={c.key} style={{ width: c.width }}>{c.render(row)}</td>)}<td className="admin-actions-cell"><button onClick={() => setOpen(open === index + 1 ? 0 : index + 1)}><MoreHorizontal size={18} /></button>{open === index + 1 && (menu ?? <Menu />)}</td></tr>)}
+            {rows.length === 0 ? (
+              <tr>
+                <td colSpan={columns.length + (renderMenu ? 1 : 0)} style={{ textAlign: "center", padding: 32, color: "#64748B" }}>
+                  {emptyText}
+                </td>
+              </tr>
+            ) : (
+              rows.map((row, index) => (
+                <tr key={index}>
+                  {columns.map((c) => (
+                    <td key={c.key} style={{ width: c.width }}>
+                      {c.render(row)}
+                    </td>
+                  ))}
+                  {renderMenu ? (
+                    <td className="admin-actions-cell">
+                      <button type="button" onClick={() => setOpen(open === index + 1 ? 0 : index + 1)} aria-label="Row actions">
+                        <MoreHorizontal size={18} />
+                      </button>
+                      {open === index + 1 ? (
+                        <div onClick={() => setOpen(0)}>{renderMenu(row)}</div>
+                      ) : null}
+                    </td>
+                  ) : null}
+                </tr>
+              ))
+            )}
           </tbody>
         </table>
       </div>
     </Panel>
+  );
+}
+
+function AdminFormModal({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
+  return (
+    <div
+      style={{
+        position: "fixed",
+        inset: 0,
+        zIndex: 90,
+        background: "rgba(15, 23, 42, 0.5)",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        padding: 16,
+      }}
+      onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+    >
+      <div
+        className="admin-panel"
+        style={{ width: "100%", maxWidth: 460, padding: 24, display: "flex", flexDirection: "column", gap: 12 }}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+          <h3 style={{ margin: 0, fontSize: 18 }}>{title}</h3>
+          <button type="button" className="admin-icon-button" onClick={onClose} aria-label="Close">
+            <X size={18} />
+          </button>
+        </div>
+        {children}
+      </div>
+    </div>
   );
 }
 
@@ -475,97 +1547,75 @@ function SectionTitle({ title, detail }: { title: string; detail?: string }) {
   return <div className="admin-section-title"><h3>{title}</h3>{detail && <p>{detail}</p>}</div>;
 }
 
-function Metric({ value, label, trend, tone = "green" }: { value: string; label: string; trend?: string; tone?: "green" | "red" }) {
-  return <div className="admin-metric"><div><strong>{value}</strong>{trend && <span className={tone}>{trend}</span>}</div><small>{label}</small></div>;
+function Metric({ value, label }: { value: string; label: string }) {
+  return <div className="admin-metric"><div><strong>{value}</strong></div><small>{label}</small></div>;
 }
 
-function MetricRow({ icon: Icon, value, label, trend = "+12.4%" }: { icon: typeof Gauge; value: string; label: string; trend?: string }) {
-  return <div className="admin-blue-metric"><span><Icon size={18} /></span><div><strong>{value}</strong><small>{label}</small></div><em>{trend}</em></div>;
+function MetricRow({ icon: Icon, value, label }: { icon: typeof Gauge; value: string; label: string }) {
+  return <div className="admin-blue-metric"><span><Icon size={18} /></span><div><strong>{value}</strong><small>{label}</small></div></div>;
 }
 
 function StatCard({ label, value, tone }: { label: string; value: string; tone?: BadgeTone }) {
   return <div className="admin-stat-card"><span>{label}</span><strong className={tone ? `tone-${tone}` : ""}>{value}</strong></div>;
 }
 
-function MetricCard({ label, value, trend }: { label: string; value: string; trend: string }) {
-  return <Panel className="admin-kpi-card"><span>{label}</span><strong>{value}</strong><small>+ {trend} vs previous period</small></Panel>;
+function MetricCard({ label, value, sub }: { label: string; value: string; sub: string }) {
+  return <Panel className="admin-kpi-card"><span>{label}</span><strong>{value}</strong><small>{sub}</small></Panel>;
 }
 
 function ChartTabs({ legend }: { legend: string[] }) {
-  return <div className="admin-chart-tabs"><div><button>Week</button><button className="active">Month</button><button>Quarter</button></div><p><i />{legend[0]}<b />{legend[1]}</p></div>;
+  return <div className="admin-chart-tabs"><div /><p><i />{legend[0]}<b />{legend[1]}</p></div>;
 }
 
-function LineChart() {
-  return <div className="admin-line-chart"><svg viewBox="0 0 900 210" preserveAspectRatio="none"><path d="M0 150 C150 100 250 88 360 80 S540 135 650 120 800 88 900 48" /><path className="alt" d="M0 155 C145 118 280 100 380 95 S520 142 650 124 800 95 900 66" /><path className="fill" d="M0 155 C145 118 280 100 380 95 S520 142 650 124 800 95 900 66 L900 210 L0 210Z" /></svg><div>{["Mar", "Apr", "May", "Jun", "Jul", "Aug"].map(x => <span key={x}>{x}</span>)}</div></div>;
-}
-
-function ChartCard({ title }: { title: string }) {
-  return <Panel><div className="admin-card-head"><SectionTitle title={title} /><button>Monthly <ChevronDown size={14} /></button></div><LineChart /></Panel>;
-}
-
-function Donut({ value, label, compact }: { value: string; label: string; compact?: boolean }) {
-  return <div className={`admin-donut-wrap ${compact ? "compact" : ""}`}><div className="admin-donut"><div className="admin-donut-center"><strong>{value}</strong><span>{label}</span></div></div><div className="admin-donut-legend"><span><i className="blue" />Active <b>186</b></span><span><i className="sky" />Trial <b>42</b></span><span><i className="orange" />Past Due <b>9</b></span><span><i className="purple" />Grace Period <b>5</b></span><span><i className="red" />Suspended <b>4</b></span><span><i className="gray" />Cancelled <b>2</b></span></div></div>;
-}
-
-function CmsAdminPage() {
-  const sections = Array.from({ length: 12 }, () => "Section Name");
+function LineChart({ series = [], labels = [] }: { series?: number[]; labels?: string[] }) {
+  const maxVal = Math.max(1, ...series);
+  const pts = series.length >= 2
+    ? series.map((v, idx) => `${((idx / (series.length - 1)) * 900).toFixed(0)},${(190 - (v / maxVal) * 150).toFixed(0)}`).join(" L ")
+    : series.length === 1
+      ? `0,${(190 - (series[0] / maxVal) * 150).toFixed(0)} L 900,${(190 - (series[0] / maxVal) * 150).toFixed(0)}`
+      : "0,190 L 900,190";
   return (
-    <AdminShell title="Content & CMS">
-      <section className="admin-page-stack">
-        <PageHeading
-          title="Content Management System"
-          detail="Manage and monitor your public pages content & images."
-          actions={<><button className="admin-secondary">Home Page <ChevronDown size={16} /></button><button className="admin-primary single">Update CMS</button><button className="admin-secondary square"><RefreshCw size={16} /></button></>}
-        />
-        <div className="admin-cms-layout">
-          <Panel className="admin-cms-sidebar">
-            <div className="admin-cms-sidebar-head"><div><b>HOME STRUCTURE</b><span>18 Sections</span></div><button className="admin-icon-button"><Search size={16} /></button></div>
-            <div className="admin-rule" />
-            <div className="admin-cms-section-list">{sections.map((section, index) => <button key={`${section}-${index}`} className={index === 0 ? "active" : ""}><span>::</span>{section}</button>)}</div>
-          </Panel>
-          <Panel className="admin-cms-editor">
-            <div className="admin-cms-card">
-              <InputField label="Heading" placeholder="Enter Section Heading" required />
-              <label className="admin-field"><span>Item Image</span><div className="admin-upload"><UploadMark /><b>Drag & Drop Your File Here</b></div></label>
-              <InputField label="Heading" placeholder="Enter Section Heading" required />
-              <InputField label="Heading" placeholder="Enter Section Heading" required />
-              <InputField label="Heading" placeholder="Enter Section Heading" required />
-              <InputField label="Heading" placeholder="Enter Section Heading" required />
-              <label className="admin-field"><span>Description <i>*</i></span><textarea placeholder="ex. lorem ipsum dolor sit amet, consectetur adipiscing elit..." /></label>
-            </div>
-          </Panel>
-        </div>
-      </section>
-    </AdminShell>
+    <div className="admin-line-chart">
+      <svg viewBox="0 0 900 210" preserveAspectRatio="none">
+        <path d={`M ${pts}`} />
+        <path className="fill" d={`M ${pts} L 900,210 L 0,210 Z`} />
+      </svg>
+      <div>{(labels.length ? labels : ["No data"]).map((x) => <span key={x}>{x}</span>)}</div>
+    </div>
   );
 }
 
-function StackedText({ value }: { value: string }) {
-  return <span className="admin-stacked-text">{value.split("\n").map((line) => <span key={line}>{line}</span>)}</span>;
-}
-
-function InputField({ label, placeholder, required }: { label: string; placeholder: string; required?: boolean }) {
-  return <label className="admin-field"><span>{label} {required && <i>*</i>}</span><input placeholder={placeholder} /></label>;
-}
-
-function UploadMark() {
-  return <span className="admin-upload-mark"><ImageIcon size={24} /></span>;
+function Donut({ value, label, items = [] }: { value: string; label: string; items?: Array<{ label: string; count: number }> }) {
+  return (
+    <div className="admin-donut-wrap">
+      <div className="admin-donut">
+        <div className="admin-donut-center">
+          <strong>{value}</strong>
+          <span>{label}</span>
+        </div>
+      </div>
+      <div className="admin-donut-legend">
+        {items.length ? (
+          items.map((it) => (
+            <span key={it.label}>
+              <i className="blue" />
+              {it.label} <b>{it.count}</b>
+            </span>
+          ))
+        ) : (
+          <span>No active subscriptions</span>
+        )}
+      </div>
+    </div>
+  );
 }
 
 function OpsRow({ title, label, value }: { title: string; label: string; value: string }) {
-  return <div className="admin-ops-row"><span><AlertTriangle size={17} /></span><div><b>{title}</b><small>{label}</small></div><strong>{value}</strong><ChevronDown size={16} /></div>;
+  return <div className="admin-ops-row"><span><AlertTriangle size={17} /></span><div><b>{title}</b><small>{label}</small></div><strong>{value}</strong></div>;
 }
 
 function ActivityRow({ title, detail }: { title: string; detail: string }) {
-  return <div className="admin-activity-row"><span><Building2 size={18} /></span><div><b>{title}</b><small>{detail}</small><small>2 min ago</small></div></div>;
-}
-
-function AlertRow({ title, tone }: { title: string; tone: BadgeTone }) {
-  return <div className="admin-alert-row"><span className={`tone-${tone}`}><AlertTriangle size={16} /></span><div><b>{title}</b><small>Churn rate increased by 2.3% in the last 7 days.</small></div><em>2 hours ago</em></div>;
-}
-
-function InsightRow({ title }: { title: string }) {
-  return <div className="admin-alert-row insight"><span><Activity size={16} /></span><div><b>{title}</b><small>Your platform gained 1,240 new users this month.</small></div></div>;
+  return <div className="admin-activity-row"><span><Building2 size={18} /></span><div><b>{title}</b><small>{detail}</small></div></div>;
 }
 
 function TwoLine({ title, detail }: { title: ReactNode; detail: ReactNode }) {
@@ -576,23 +1626,36 @@ function Badge({ children, tone }: { children: ReactNode; tone: BadgeTone }) {
   return <span className={`admin-badge tone-${tone}`}>{children}</span>;
 }
 
-function Progress({ value }: { value: number }) {
-  return <div className="admin-progress"><span>{value}%</span><i><b style={{ width: `${Math.min(value * 2, 100)}%` }} /></i></div>;
-}
-
-function Segmented({ items }: { items: string[] }) {
-  const [active, setActive] = useState(items[0]);
-  return <div className="admin-segmented">{items.map(item => <button key={item} className={active === item ? "active" : ""} onClick={() => setActive(item)}>{item}</button>)}</div>;
-}
-
-function SelectField({ label, value }: { label: string; value: string }) {
-  return <label className="admin-select-field"><span>{label}</span><button>{value}<ChevronDown size={16} /></button></label>;
-}
-
-function Menu() {
-  return <div className="admin-row-menu"><button><Eye size={16} />View</button><button><CircleHelp size={16} />Pause</button><button className="danger"><Trash2 size={16} />Delete</button></div>;
+function Segmented({
+  items,
+  active,
+  onChange,
+}: {
+  items: string[];
+  active?: string;
+  onChange?: (item: string) => void;
+}) {
+  const [internal, setInternal] = useState(items[0]);
+  const cur = active ?? internal;
+  return (
+    <div className="admin-segmented">
+      {items.map((item) => (
+        <button
+          type="button"
+          key={item}
+          className={cur === item ? "active" : ""}
+          onClick={() => {
+            setInternal(item);
+            onChange?.(item);
+          }}
+        >
+          {item}
+        </button>
+      ))}
+    </div>
+  );
 }
 
 export function useFilteredRows<T extends Record<string, unknown>>(rows: T[], query: string) {
-  return useMemo(() => rows.filter(row => Object.values(row).join(" ").toLowerCase().includes(query.toLowerCase())), [rows, query]);
+  return useMemo(() => rows.filter((row) => Object.values(row).join(" ").toLowerCase().includes(query.toLowerCase())), [rows, query]);
 }

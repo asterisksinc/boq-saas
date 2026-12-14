@@ -175,7 +175,7 @@ export default function ClientInvoiceDetailPage({
           ]
               .filter(Boolean)
               .join(", ")
-        : "14 Palm Grove Road, Bengaluru, Karnataka 560001";
+        : "—";
 
     return (
         <main className="client-redesign-shell">
@@ -258,14 +258,14 @@ export default function ClientInvoiceDetailPage({
                                             <div className="client-invoice-kv-item">
                                                 <span className="client-invoice-kv-label">Email</span>
                                                 <span className="client-invoice-kv-value" style={{ fontWeight: 500, color: "#334155" }}>
-                                                    {invoice.clientEmail || "arjun@riverside.dev"}
+                                                    {invoice.clientEmail || "—"}
                                                 </span>
                                             </div>
                                         </div>
                                         <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
                                             <div className="client-invoice-kv-item">
                                                 <span className="client-invoice-kv-label">Company</span>
-                                                <span className="client-invoice-kv-value">{invoice.companyName || "Riverside Developments"}</span>
+                                                <span className="client-invoice-kv-value">{invoice.companyName || "—"}</span>
                                             </div>
                                             <div className="client-invoice-kv-item">
                                                 <span className="client-invoice-kv-label">Billing Address</span>
@@ -292,7 +292,7 @@ export default function ClientInvoiceDetailPage({
                                                 <span className="client-invoice-kv-label">Related BOQ</span>
                                                 <div>
                                                     <Link href="/client/boq" className="client-invoice-kv-link">
-                                                        {invoice.relatedBoqNumber || "BOQ-0071"}
+                                                        {invoice.relatedBoqNumber || "View BOQ"}
                                                     </Link>
                                                 </div>
                                             </div>
@@ -300,7 +300,7 @@ export default function ClientInvoiceDetailPage({
                                         <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
                                             <div className="client-invoice-kv-item">
                                                 <span className="client-invoice-kv-label">Project code</span>
-                                                <span className="client-invoice-kv-value">{invoice.projectCode || "PRJ-0091"}</span>
+                                                <span className="client-invoice-kv-value">{invoice.projectCode || "—"}</span>
                                             </div>
                                         </div>
                                     </div>
@@ -341,13 +341,8 @@ export default function ClientInvoiceDetailPage({
                                                     ))
                                                 ) : (
                                                     <tr className="client-invoice-detail-tr">
-                                                        <td className="client-invoice-detail-td client-invoice-detail-td-desc">
-                                                            Standard fit-out services
-                                                        </td>
-                                                        <td className="client-invoice-detail-td client-invoice-detail-td-qty">1</td>
-                                                        <td className="client-invoice-detail-td client-invoice-detail-td-rate">As agreed</td>
-                                                        <td className="client-invoice-detail-td client-invoice-detail-td-amount">
-                                                            {formatCompact(invoice.totalAmount, invoice.currency)}
+                                                        <td colSpan={4} className="client-invoice-detail-td" style={{ textAlign: "center", color: "#64748B" }}>
+                                                            No itemized lines provided on this invoice.
                                                         </td>
                                                     </tr>
                                                 )}
@@ -546,12 +541,12 @@ export default function ClientInvoiceDetailPage({
                             </div>
                         </div>
 
-                        {paymentMethod === "bank_transfer" && invoice.bankDetails && (
+                        {paymentMethod === "bank_transfer" && invoice.bankDetails && (invoice.bankDetails.accountNumber || invoice.bankDetails.bankName) && (
                             <div style={{ background: "rgba(248, 250, 252, 0.8)", borderRadius: "8px", border: "1px solid rgba(226, 232, 240, 0.8)", padding: "12px", marginBottom: "18px", fontSize: "12px", color: "#475569" }}>
                                 <div style={{ fontWeight: 600, color: "#0f172a", marginBottom: "4px" }}>Design Studio Beneficiary Account</div>
-                                <div>Bank: <strong>{invoice.bankDetails.bankName || "HDFC Bank"}</strong></div>
-                                <div>Account #: <strong>{invoice.bankDetails.accountNumber || "50200084920194"}</strong></div>
-                                <div>IFSC Code: <strong>{invoice.bankDetails.ifscCode || "HDFC0001234"}</strong></div>
+                                <div>Bank: <strong>{invoice.bankDetails.bankName || "—"}</strong></div>
+                                <div>Account #: <strong>{invoice.bankDetails.accountNumber || "—"}</strong></div>
+                                <div>IFSC Code: <strong>{invoice.bankDetails.ifscCode || "—"}</strong></div>
                             </div>
                         )}
 

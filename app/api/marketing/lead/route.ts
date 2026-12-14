@@ -1,6 +1,7 @@
 import nodemailer from "nodemailer";
 import { NextResponse } from "next/server";
 import { validateLead, type LeadInput } from "@/lib/marketing/lead-form";
+import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 
 // Book a Demo and Contact form submissions from the public site.
 // Emails the request to SALES_INBOX_EMAIL (falls back to the sending Gmail account),
@@ -41,6 +42,26 @@ export async function POST(request: Request) {
 
   // Bots fill the hidden field: pretend it worked and drop it.
   if (lead.website) return NextResponse.json({ ok: true });
+
+  // Persist submission in Postgres so /admin/contact-submissions has an audit record.
+  try {
+    const admin = createSupabaseAdminClient();
+    await admin.from("contact_submissions").insert({
+      kind: lead.kind,
+      name: lead.name,
+      email: lead.email,
+      phone: lead.phone ?? null,
+      company: lead.company ?? null,
+      business_type: lead.businessType ?? null,
+      team_size: lead.teamSize ?? null,
+      preferred_time: lead.preferredTime ?? null,
+      subject: lead.subject ?? null,
+      message: lead.message ?? null,
+      status: "new",
+    });
+  } catch (dbErr) {
+    console.warn("[marketing/lead] Failed to persist submission record", dbErr);
+  }
 
   const user = process.env.GMAIL_SMTP_USER?.trim();
   const pass = process.env.GMAIL_SMTP_APP_PASSWORD?.trim();

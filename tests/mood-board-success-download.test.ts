@@ -1,4 +1,4 @@
-import { describe, expect, it, beforeEach } from "vitest";
+import { describe, expect, it } from "vitest";
 import { readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import {
@@ -6,14 +6,29 @@ import {
   exportMoodBoardToPdf,
   downloadMoodBoardPdf,
 } from "../lib/mood-boards/export-service";
-import {
-  MOCK_PROJECTS,
-  MOCK_LEADS,
-  createInitialCategories,
-} from "../lib/mood-boards/mock-data";
+import { MOOD_BOARD_TEMPLATES } from "../lib/mood-boards/templates";
+import { saveDraftMoodBoard, loadDraftMoodBoard, clearDraftMoodBoard } from "../lib/mood-boards/storage";
 import { moodBoardRepository } from "../lib/mood-boards/repository";
-import { addMoodBoard, loadMoodBoards } from "../lib/mood-boards/storage";
-import { MoodBoard } from "../lib/mood-boards/types";
+import type { MoodBoard, MoodBoardCategory } from "../lib/mood-boards/types";
+
+const makeTestCategories = (): MoodBoardCategory[] => [
+  {
+    id: "cat-1",
+    name: "Living Room",
+    description: "Main lounge materials and soft furnishings",
+    expanded: true,
+    imageCount: 2,
+    images: [
+      { id: "img-1", name: "Oak Parquet", title: "Oak Parquet", previewUrl: "https://example.com/1.png", isCover: true },
+      { id: "img-2", name: "Boucle Sofa", title: "Boucle Sofa", previewUrl: "https://example.com/2.png" },
+    ],
+  },
+  { id: "cat-2", name: "Entrance", expanded: false, imageCount: 0, images: [] },
+  { id: "cat-3", name: "Master Bedroom", expanded: false, imageCount: 0, images: [] },
+  { id: "cat-4", name: "Kitchen", expanded: false, imageCount: 0, images: [] },
+  { id: "cat-4", name: "Dining", expanded: false, imageCount: 0, images: [] },
+  { id: "cat-5", name: "Bath & Stone", expanded: false, imageCount: 0, images: [] },
+];
 
 describe("Mood Board Creation Success & Download Experience — Figma Spec Verification", () => {
   const root = process.cwd();
@@ -37,7 +52,7 @@ describe("Mood Board Creation Success & Download Experience — Figma Spec Verif
     leadId: "lead-1",
     leadName: "Jenny Wilson",
     mode: "blank",
-    categories: createInitialCategories(),
+    categories: makeTestCategories(),
     images: [
       {
         id: "img-1",
@@ -101,9 +116,9 @@ describe("Mood Board Creation Success & Download Experience — Figma Spec Verif
     });
 
     it("supports multi-page pagination when categories or items increase", () => {
-      const largeCategories = [
-        ...createInitialCategories(),
-        ...createInitialCategories().map((c, i) => ({
+      const largeCategories: MoodBoardCategory[] = [
+        ...makeTestCategories(),
+        ...makeTestCategories().map((c, i) => ({
           ...c,
           id: `cat-extra-${i}`,
           name: `Extra Wing Room ${i + 1}`,
@@ -254,31 +269,67 @@ describe("Mood Board Creation Success & Download Experience — Figma Spec Verif
       expect(listingContent).toContain('router.replace("/mood-boards")');
     });
 
-    it("verifies repository preserves boqReference and metadata during creation", async () => {
-      const created = await moodBoardRepository.create({
+    it("verifies repository sends create and lookup calls to backend API with boqReference and metadata", async () => {
+      expect(MOOD_BOARD_TEMPLATES.length).toBeGreaterThan(0);
+      const originalFetch = globalThis.fetch;
+      const savedBoard: MoodBoard = {
+        ...sampleBoard,
+        id: "mb-nordic-01",
         name: "Nordic Haven Concept",
-        projectId: "proj-1",
         projectName: "Nikhil Oberoi",
-        clientId: "client-1",
         clientName: "Mehta Residence",
         boqReference: "BOQ-0029",
-        description: "Scandi minimalist retreat",
-        mode: "blank",
-        categories: createInitialCategories(),
-        images: [],
+        categories: makeTestCategories(),
         status: "DRAFT",
-        createdBy: "Jenny Wilson",
-      });
+      };
+      globalThis.fetch = (async (url: string | URL | Request, init?: RequestInit) => {
+        if (String(url) === "/api/v1/mood-boards" && init?.method === "POST") {
+          const parsed = JSON.parse(String(init.body));
+          expect(parsed.boqReference).toBe("BOQ-0029");
+          return new Response(JSON.stringify({ data: savedBoard }), {
+            status: 201,
+            headers: { "Content-Type": "application/json" },
+          });
+        }
+        return new Response(JSON.stringify({ data: savedBoard }), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        });
+      }) as typeof fetch;
 
-      expect(created.id).toBeDefined();
-      expect(created.name).toBe("Nordic Haven Concept");
-      expect(created.boqReference).toBe("BOQ-0029");
-      expect(created.categories?.length).toBe(5);
+      try {
+        const created = await moodBoardRepository.create({
+          name: "Nordic Haven Concept",
+          projectId: "proj-1",
+          projectName: "Nikhil Oberoi",
+          clientId: "client-1",
+          clientName: "Mehta Residence",
+          boqReference: "BOQ-0029",
+          description: "Scandi minimalist retreat",
+          mode: "blank",
+          categories: makeTestCategories(),
+          images: [],
+          status: "DRAFT",
+          createdBy: "Jenny Wilson",
+        });
 
-      const retrieved = await moodBoardRepository.getById(created.id);
-      expect(retrieved).not.toBeNull();
-      expect(retrieved?.boqReference).toBe("BOQ-0029");
-      expect(retrieved?.projectName).toBe("Nikhil Oberoi");
+        expect(created.id).toBe("mb-nordic-01");
+        expect(created.name).toBe("Nordic Haven Concept");
+        expect(created.boqReference).toBe("BOQ-0029");
+        expect(created.categories?.length).toBe(6);
+
+        const retrieved = await moodBoardRepository.getById(created.id);
+        expect(retrieved).not.toBeNull();
+        expect(retrieved?.boqReference).toBe("BOQ-0029");
+        expect(retrieved?.projectName).toBe("Nikhil Oberoi");
+
+        saveDraftMoodBoard(created);
+        expect(loadDraftMoodBoard<MoodBoard>()?.name).toBe("Nordic Haven Concept");
+        clearDraftMoodBoard();
+        expect(loadDraftMoodBoard()).toBeNull();
+      } finally {
+        globalThis.fetch = originalFetch;
+      }
     });
   });
 });

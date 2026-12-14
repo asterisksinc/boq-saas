@@ -2,7 +2,6 @@
 
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { Info, RefreshCw } from "lucide-react";
 import DashboardHeader from "@/components/DashboardHeader";
 import DashboardRail from "@/components/DashboardRail";
 import { usePermissions } from "@/components/PermissionsProvider";
@@ -14,7 +13,7 @@ import PaymentsTable from "@/components/payments/PaymentsTable";
 import PaymentsToolbar from "@/components/payments/PaymentsToolbar";
 import {
     EMPTY_PAYMENT_FILTERS,
-    deleteMockPayment,
+    deletePaymentRecord,
     downloadLinkedInvoicePdf,
     exportPaymentsToExcel,
     filterPayments,
@@ -56,7 +55,6 @@ function PaymentsPageInner() {
     });
     const [loading, setLoading] = useState(true);
     const [loadError, setLoadError] = useState<string | null>(null);
-    const [preferSample, setPreferSample] = useState(false);
 
     const [search, setSearch] = useState("");
     const [filters, setFilters] = useState<PaymentFilterState>(EMPTY_PAYMENT_FILTERS);
@@ -90,20 +88,18 @@ function PaymentsPageInner() {
         }
     }, [searchParams]);
 
-    const loadData = useCallback(async (sampleOverride?: boolean) => {
+    const loadData = useCallback(async () => {
         setLoading(true);
         setLoadError(null);
         try {
-            const next = await loadPaymentsWorkspace({
-                preferSample: sampleOverride ?? preferSample,
-            });
+            const next = await loadPaymentsWorkspace();
             setWorkspace(next);
         } catch (err) {
             setLoadError(err instanceof Error ? err.message : "Could not load payment records.");
         } finally {
             setLoading(false);
         }
-    }, [preferSample]);
+    }, []);
 
     useEffect(() => {
         void loadData();
@@ -181,15 +177,15 @@ function PaymentsPageInner() {
         }
     };
 
-    const handleConfirmDelete = (payment: PaymentRecord) => {
+    const handleConfirmDelete = async (payment: PaymentRecord) => {
         try {
-            deleteMockPayment(payment.id);
+            await deletePaymentRecord(payment.id);
             setDeletingPayment(null);
             if (selectedPayment?.id === payment.id) setSelectedPayment(null);
             notify(`${payment.paymentCode} deleted.`);
-            void loadData();
+            await loadData();
         } catch (err) {
-            notify(err instanceof Error ? err.message : "Could not delete payment.", "error");
+            notify(err instanceof Error ? err.message : "Failed to delete payment.", "error");
         }
     };
 
@@ -219,33 +215,6 @@ function PaymentsPageInner() {
                         <button type="button" onClick={() => void loadData()}>
                             Try again
                         </button>
-                    </div>
-                ) : null}
-
-                {workspace.usingMockData ? (
-                    <div className="pay-sample-banner" role="status">
-                        <div className="pay-sample-banner-text">
-                            <Info size={16} aria-hidden="true" />
-                            <span>
-                                <strong>Sample Mode (Mock Data):</strong>{" "}
-                                {workspace.backendAvailable
-                                    ? "Displaying mock payment records for preview. These are not actual customer transactions."
-                                    : "Backend payment data is currently unavailable. Displaying sample mock payment records."}
-                            </span>
-                        </div>
-                        {workspace.backendAvailable ? (
-                            <button
-                                type="button"
-                                className="pay-sample-switch"
-                                onClick={() => {
-                                    setPreferSample(false);
-                                    void loadData(false);
-                                }}
-                            >
-                                <RefreshCw size={14} aria-hidden="true" />
-                                <span>Return to Live Workspace</span>
-                            </button>
-                        ) : null}
                     </div>
                 ) : null}
 
@@ -303,14 +272,6 @@ function PaymentsPageInner() {
                         setPage(1);
                     }}
                     onNewPayment={openNewModal}
-                    onLoadSampleData={
-                        workspace.backendAvailable && !workspace.usingMockData
-                            ? () => {
-                                setPreferSample(true);
-                                void loadData(true);
-                            }
-                            : undefined
-                    }
                     canRecordPayment={canRecordPayment}
                 />
             </div>
@@ -320,7 +281,7 @@ function PaymentsPageInner() {
                 editingPayment={editingPayment}
                 projects={workspace.projects}
                 invoices={workspace.invoices}
-                useBackend={workspace.backendAvailable && !workspace.usingMockData && !editingPayment}
+                useBackend={true}
                 onClose={() => {
                     setNewModalOpen(false);
                     setEditingPayment(null);
@@ -345,7 +306,7 @@ function PaymentsPageInner() {
 
             <PaymentImportModal
                 open={importOpen}
-                backendAvailable={workspace.backendAvailable && !workspace.usingMockData}
+                backendAvailable={workspace.backendAvailable}
                 invoices={workspace.invoices}
                 onClose={() => setImportOpen(false)}
                 onSuccess={(importedCount) => {

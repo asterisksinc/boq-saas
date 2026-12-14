@@ -189,29 +189,25 @@ export default function PaymentDetailsModal({
                         Close
                     </button>
                     <div className="pay-details-foot-right">
-                        {!payment.isMock ? (
-                            <button
-                                type="button"
-                                className="pay-btn"
-                                onClick={() => onDownloadInvoicePdf(payment)}
-                            >
-                                <Download size={15} aria-hidden="true" />
-                                <span>Invoice PDF</span>
-                            </button>
-                        ) : null}
-                        {payment.isMock ? (
-                            <button
-                                type="button"
-                                className="pay-btn pay-btn--primary"
-                                onClick={() => {
-                                    onClose();
-                                    onEdit(payment);
-                                }}
-                            >
-                                <Edit3 size={15} aria-hidden="true" />
-                                <span>Edit Payment</span>
-                            </button>
-                        ) : null}
+                        <button
+                            type="button"
+                            className="pay-btn"
+                            onClick={() => onDownloadInvoicePdf(payment)}
+                        >
+                            <Download size={15} aria-hidden="true" />
+                            <span>Invoice PDF</span>
+                        </button>
+                        <button
+                            type="button"
+                            className="pay-btn pay-btn--primary"
+                            onClick={() => {
+                                onClose();
+                                onEdit(payment);
+                            }}
+                        >
+                            <Edit3 size={15} aria-hidden="true" />
+                            <span>Edit Payment</span>
+                        </button>
                     </div>
                 </footer>
             </aside>

@@ -4,7 +4,7 @@ import React, { useState, useEffect, useMemo, useCallback } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Plus, FileSpreadsheet, CheckCircle2, AlertCircle } from "lucide-react";
 import DashboardHeader from "@/components/DashboardHeader";
-import { MoodBoard, MoodBoardFilterState, CreateMoodBoardInput, UpdateMoodBoardInput } from "@/lib/mood-boards/types";
+import { MoodBoard, MoodBoardDefaults, MoodBoardFilterState, CreateMoodBoardInput, UpdateMoodBoardInput } from "@/lib/mood-boards/types";
 import { filterMoodBoards } from "@/lib/mood-boards/helpers";
 import { moodBoardRepository } from "@/lib/mood-boards/repository";
 import { downloadMoodBoardPdf } from "@/lib/mood-boards/export-service";
@@ -48,7 +48,9 @@ export default function MoodBoardsPage({ rail }: MoodBoardsPageProps) {
 
   // Core data states
   const [moodBoards, setMoodBoards] = useState<MoodBoard[]>([]);
+  const [defaults, setDefaults] = useState<MoodBoardDefaults | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   // Search & Filter states
   const [filters, setFilters] = useState<MoodBoardFilterState>(INITIAL_FILTERS);
@@ -101,16 +103,53 @@ export default function MoodBoardsPage({ rail }: MoodBoardsPageProps) {
 
   // Load data from repository
   const refreshData = useCallback(async () => {
+    setLoadError(null);
     try {
-      const data = await moodBoardRepository.getAll();
+      const [data, defs] = await Promise.all([
+        moodBoardRepository.getAll(),
+        moodBoardRepository.getDefaults().catch(() => null),
+      ]);
       setMoodBoards(data);
+      if (defs) setDefaults(defs);
     } catch (err) {
       console.error("Failed to load mood boards:", err);
-      showToast("Failed to load mood boards.", "error");
+      const message = err instanceof Error ? err.message : "Failed to load mood boards.";
+      setLoadError(message);
+      showToast(message, "error");
     } finally {
       setLoading(false);
     }
   }, [showToast]);
+
+  const filterOptions = useMemo(() => {
+    const projectMap = new Map<string, { id: string; name: string }>();
+    for (const p of defaults?.projects || []) {
+      projectMap.set(p.id, { id: p.id, name: p.name });
+    }
+    const clientMap = new Map<string, { id: string; name: string; subtitle?: string }>();
+    for (const c of defaults?.clients || []) {
+      clientMap.set(c.name, c);
+    }
+    const creatorSet = new Set<string>(defaults?.creators || []);
+    for (const mb of moodBoards) {
+      if (mb.projectId || mb.projectName) {
+        const pid = mb.projectId || mb.projectName;
+        if (!projectMap.has(pid)) projectMap.set(pid, { id: pid, name: mb.projectName || pid });
+      }
+      if (mb.clientName) {
+        const cid = mb.clientId || mb.clientName;
+        if (!clientMap.has(mb.clientName)) {
+          clientMap.set(mb.clientName, { id: cid, name: mb.clientName, subtitle: mb.clientSubtitle });
+        }
+      }
+      if (mb.createdBy) creatorSet.add(mb.createdBy);
+    }
+    return {
+      projects: Array.from(projectMap.values()),
+      clients: Array.from(clientMap.values()),
+      creators: Array.from(creatorSet),
+    };
+  }, [defaults, moodBoards]);
 
   useEffect(() => {
     refreshData();
@@ -338,6 +377,9 @@ export default function MoodBoardsPage({ rail }: MoodBoardsPageProps) {
               isOpen={isFilterOpen}
               onClose={() => setIsFilterOpen(false)}
               filters={filters}
+              projects={filterOptions.projects}
+              clients={filterOptions.clients}
+              creators={filterOptions.creators}
               onApply={(newFilters) => setFilters(newFilters)}
               onReset={() => setFilters(INITIAL_FILTERS)}
             />
@@ -348,6 +390,23 @@ export default function MoodBoardsPage({ rail }: MoodBoardsPageProps) {
             {loading ? (
               <div style={{ padding: 40, textAlign: "center", color: "#64748B" }}>
                 Loading mood boards...
+              </div>
+            ) : loadError ? (
+              <div style={{ padding: 48, textAlign: "center" }} role="alert">
+                <p style={{ color: "#B91C1C", fontWeight: 600, marginBottom: 8 }}>
+                  Unable to load mood boards
+                </p>
+                <p style={{ color: "#64748B", fontSize: 13, marginBottom: 16 }}>{loadError}</p>
+                <button
+                  type="button"
+                  className="mb-btn mb-btn-secondary"
+                  onClick={() => {
+                    setLoading(true);
+                    void refreshData();
+                  }}
+                >
+                  Retry
+                </button>
               </div>
             ) : filteredBoards.length === 0 ? (
               <MoodBoardEmptyState
@@ -422,6 +481,7 @@ export default function MoodBoardsPage({ rail }: MoodBoardsPageProps) {
       <EditMoodBoardModal
         isOpen={Boolean(editingBoard)}
         moodBoard={editingBoard}
+        defaults={defaults}
         onClose={() => setEditingBoard(null)}
         onSubmit={handleEditSubmit}
       />
@@ -437,6 +497,9 @@ export default function MoodBoardsPage({ rail }: MoodBoardsPageProps) {
       {/* Excel Import Dialog */}
       <MoodBoardImportDialog
         isOpen={isImportOpen}
+        projects={defaults?.projects || []}
+        clients={defaults?.clients || []}
+        defaultCreatedBy={defaults?.preparedBy || ""}
         onClose={() => setIsImportOpen(false)}
         onImportSuccess={handleBatchImport}
       />

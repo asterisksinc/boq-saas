@@ -16,7 +16,8 @@ import {
     formatFullINR,
     openReceiptInNewTab,
     recordNewPayment,
-    updateMockPayment,
+    updatePaymentRecord,
+    uploadPaymentReceipt,
     validatePaymentInput,
     validateReceiptFile,
 } from "@/lib/payments/paymentService";
@@ -169,14 +170,6 @@ function SearchableDropdown({
 
 const todayIso = () => new Date().toISOString().slice(0, 10);
 
-const readFileAsDataUrl = (file: File) =>
-    new Promise<string>((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(String(reader.result));
-        reader.onerror = () => reject(new Error("Could not read receipt file."));
-        reader.readAsDataURL(file);
-    });
-
 export default function NewPaymentModal({
     open,
     editingPayment,
@@ -198,6 +191,7 @@ export default function NewPaymentModal({
     const [errors, setErrors] = useState<Record<string, string>>({});
     const [submitError, setSubmitError] = useState<string | null>(null);
     const [saving, setSaving] = useState(false);
+    const [uploadingReceipt, setUploadingReceipt] = useState(false);
     const [dragOver, setDragOver] = useState(false);
     const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -346,20 +340,18 @@ export default function NewPaymentModal({
             setErrors((e) => ({ ...e, receipt: fileError }));
             return;
         }
+        setUploadingReceipt(true);
         try {
-            const dataUrl = await readFileAsDataUrl(file);
-            setReceipt({
-                name: file.name,
-                type: file.type || "application/octet-stream",
-                size: file.size,
-                url: dataUrl,
-            });
+            const uploaded = await uploadPaymentReceipt(file);
+            setReceipt(uploaded);
             setErrors((e) => ({ ...e, receipt: "" }));
         } catch (err) {
             setErrors((e) => ({
                 ...e,
-                receipt: err instanceof Error ? err.message : "Could not attach receipt.",
+                receipt: err instanceof Error ? err.message : "Could not upload receipt.",
             }));
+        } finally {
+            setUploadingReceipt(false);
         }
     };
 
@@ -395,22 +387,17 @@ export default function NewPaymentModal({
         setSaving(true);
         try {
             if (editingPayment) {
-                updateMockPayment(
-                    editingPayment.id,
-                    {
-                        purpose,
-                        projectId,
-                        invoiceId,
-                        amount: parsedAmount,
-                        paymentDate,
-                        method,
-                        reference,
-                        notes,
-                        receipt,
-                    },
-                    invoices,
-                    projects
-                );
+                await updatePaymentRecord(editingPayment.id, {
+                    purpose,
+                    projectId,
+                    invoiceId,
+                    amount: parsedAmount,
+                    paymentDate,
+                    method,
+                    reference,
+                    notes,
+                    receipt,
+                });
                 onSuccess(`${editingPayment.paymentCode} updated successfully.`);
             } else {
                 await recordNewPayment(
@@ -703,12 +690,14 @@ export default function NewPaymentModal({
                         <button type="button" className="pay-btn" onClick={onClose} disabled={saving}>
                             Cancel
                         </button>
-                        <button type="submit" className="pay-btn pay-btn--primary" disabled={saving}>
+                        <button type="submit" className="pay-btn pay-btn--primary" disabled={saving || uploadingReceipt}>
                             {saving
                                 ? "Saving..."
-                                : editingPayment
-                                    ? "Save Changes"
-                                    : "Record Payment"}
+                                : uploadingReceipt
+                                    ? "Uploading receipt..."
+                                    : editingPayment
+                                        ? "Save Changes"
+                                        : "Record Payment"}
                         </button>
                     </footer>
                 </form>

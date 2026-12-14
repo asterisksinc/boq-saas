@@ -176,9 +176,10 @@ describe("API Routing for Client Experience", () => {
         expect(code).toContain('pathname.startsWith("/client/invitation")');
         expect(code).toContain('pathname.startsWith("/client/create-account")');
 
-        // Client role routing to dedicated dashboard
-        expect(code).toContain('role === "client"');
-        expect(code).toContain('isClientUser(user) ? "/client/dashboard" : "/dashboard"');
+        // Client role routing via verified app_metadata helper
+        expect(code).toContain('from "@/lib/auth/roles"');
+        expect(code).toContain("isClientPortalUser(user)");
+        expect(code).toContain('isClientUser(user) ? "/client/dashboard" : isPlatformAdmin(user) ? "/admin" : "/dashboard"');
     });
 });
 

@@ -573,6 +573,182 @@ paths:
     parameters: [{ $ref: '#/components/parameters/TicketId' }]
     get: { summary: List ticket messages, responses: { '200': { description: Message list } } }
     post: { summary: Add a ticket message, requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/Comment' } } } }, responses: { '201': { description: Created } } }
+  /leads:
+    get: { summary: List leads or board view with search, stage, source, and assignee filters, responses: { '200': { description: Paged lead list or board columns } } }
+    post: { summary: Create a lead in the active workspace, responses: { '201': { description: Created }, '400': { $ref: '#/components/responses/Error' } } }
+  /leads/export:
+    get: { summary: Download workspace leads as Excel (.xlsx), responses: { '200': { description: XLSX binary } } }
+  /leads/import:
+    post: { summary: Import leads from multipart CSV/XLSX spreadsheet, responses: { '200': { description: Import summary } } }
+  /leads/{leadId}:
+    parameters: [{ in: path, name: leadId, required: true, schema: { type: string, format: uuid } }]
+    get: { summary: Get lead detail with permission-scoped financial metrics, responses: { '200': { description: Lead detail }, '404': { $ref: '#/components/responses/Error' } } }
+    patch: { summary: Update lead fields or stage, responses: { '200': { description: Updated } } }
+    delete: { summary: Archive or delete lead, responses: { '200': { description: Deleted } } }
+  /leads/{leadId}/related:
+    parameters: [{ in: path, name: leadId, required: true, schema: { type: string, format: uuid } }]
+    get: { summary: List related records across projects, boqs, proposals, invoices, moodboards, and expenses, responses: { '200': { description: Related records } } }
+  /leads/{leadId}/{tab}:
+    parameters:
+      - { in: path, name: leadId, required: true, schema: { type: string, format: uuid } }
+      - { in: path, name: tab, required: true, schema: { type: string, enum: [projects, boqs, proposals, invoices, moodboards, expenses] } }
+    get: { summary: List lead-linked entities for a specific tab, responses: { '200': { description: Tab items } } }
+  /leads/{leadId}/call-logs:
+    parameters: [{ in: path, name: leadId, required: true, schema: { type: string, format: uuid } }]
+    get: { summary: List lead call logs, responses: { '200': { description: Call log entries } } }
+    post: { summary: Record a call log entry, responses: { '201': { description: Created } } }
+  /leads/{leadId}/notes:
+    parameters: [{ in: path, name: leadId, required: true, schema: { type: string, format: uuid } }]
+    get: { summary: List lead notes, responses: { '200': { description: Lead notes } } }
+    post: { summary: Create a lead note, responses: { '201': { description: Created } } }
+  /expenses:
+    get: { summary: List workspace expenses with search, category, project, method, date, and receipt filters, responses: { '200': { description: Paged expenses and totals } } }
+    post: { summary: Create a project or office expense with server-recomputed GST and total amount, responses: { '201': { description: Created }, '400': { $ref: '#/components/responses/Error' } } }
+  /expenses/summary:
+    get: { summary: Get workspace or project expense totals masked by canViewFinancials, responses: { '200': { description: Expense summary } } }
+  /expenses/export:
+    get: { summary: Export workspace expenses as Excel (.xlsx), responses: { '200': { description: XLSX binary } } }
+  /expenses/receipts/upload:
+    post: { summary: Upload an expense receipt to private expense-receipts Storage bucket, responses: { '201': { description: Stored file metadata and signed URL } } }
+  /expenses/{expenseId}:
+    parameters: [{ in: path, name: expenseId, required: true, schema: { type: string, format: uuid } }]
+    patch: { summary: Update expense and recompute GST totals server-side, responses: { '200': { description: Updated } } }
+    delete: { summary: Soft-archive expense, responses: { '200': { description: Deleted } } }
+  /expenses/{expenseId}/receipt:
+    parameters: [{ in: path, name: expenseId, required: true, schema: { type: string, format: uuid } }]
+    get: { summary: Stream private expense receipt inline for authorized workspace member, responses: { '200': { description: Receipt binary } } }
+  /payments:
+    get: { summary: Load workspace payment ledger, projects, and open invoices, responses: { '200': { description: Payments workspace snapshot } } }
+    post: { summary: Atomically record an invoice payment and recalculate invoice totals/status via RPC, responses: { '201': { description: Created }, '409': { $ref: '#/components/responses/Error' } } }
+  /payments/receipts/upload:
+    post: { summary: Upload a payment receipt to private payment-receipts Storage bucket, responses: { '201': { description: Stored file metadata and signed URL } } }
+  /payments/{paymentId}:
+    parameters: [{ in: path, name: paymentId, required: true, schema: { type: string, format: uuid } }]
+    patch: { summary: Update payment atomically via RPC and recalculate invoice balance, responses: { '200': { description: Updated } } }
+    delete: { summary: Delete payment and atomically recalculate invoice totals/status, responses: { '200': { description: Deleted } } }
+  /payments/{paymentId}/receipt:
+    parameters: [{ in: path, name: paymentId, required: true, schema: { type: string, format: uuid } }]
+    get: { summary: Stream private payment receipt inline for authorized workspace member, responses: { '200': { description: Receipt binary } } }
+  /mood-boards:
+    get: { summary: List workspace mood boards, responses: { '200': { description: Mood board list } } }
+    post: { summary: Create a mood board, responses: { '201': { description: Created } } }
+  /mood-boards/defaults:
+    get: { summary: Load live workspace projects, clients, leads, and team creators for mood board forms, responses: { '200': { description: Live defaults } } }
+  /mood-boards/upload-image:
+    post: { summary: Upload a mood board image to private storage, responses: { '201': { description: Uploaded image metadata } } }
+    delete: { summary: Remove an uploaded mood board image from storage, responses: { '200': { description: Deleted } } }
+  /mood-boards/preview-pdf:
+    post: { summary: Generate a PDF preview for an unsaved or draft mood board payload, responses: { '200': { description: PDF binary } } }
+  /mood-boards/{moodBoardId}:
+    parameters: [{ in: path, name: moodBoardId, required: true, schema: { type: string, format: uuid } }]
+    get: { summary: Get mood board detail, responses: { '200': { description: Mood board }, '404': { $ref: '#/components/responses/Error' } } }
+    patch: { summary: Update mood board, responses: { '200': { description: Updated } } }
+    delete: { summary: Delete mood board, responses: { '200': { description: Deleted } } }
+  /mood-boards/{moodBoardId}/duplicate:
+    parameters: [{ in: path, name: moodBoardId, required: true, schema: { type: string, format: uuid } }]
+    post: { summary: Duplicate an existing mood board as a Draft, responses: { '201': { description: Duplicated } } }
+  /mood-boards/{moodBoardId}/pdf:
+    parameters: [{ in: path, name: moodBoardId, required: true, schema: { type: string, format: uuid } }]
+    get: { summary: Export saved mood board presentation PDF, responses: { '200': { description: PDF binary } } }
+  /vendors/meta:
+    get: { summary: Load marketplace categories, places, and category counts, responses: { '200': { description: Marketplace metadata } } }
+  /vendors/state:
+    get: { summary: Hydrate workspace vendor catalog, saved vendors, notes, sourcing lists, unlocked contacts, and credit usage, responses: { '200': { description: Vendor store hydration state } } }
+  /vendors:
+    get: { summary: Search discoverable DB vendors with location radius, filters, and sort, responses: { '200': { description: Exact and related hits } } }
+  /vendors/{vendorId}:
+    parameters: [{ in: path, name: vendorId, required: true, schema: { type: string } }]
+    get: { summary: Get public vendor profile without protected contact fields, responses: { '200': { description: Public vendor profile }, '404': { $ref: '#/components/responses/Error' } } }
+  /vendors/{vendorId}/report:
+    parameters: [{ in: path, name: vendorId, required: true, schema: { type: string } }]
+    post: { summary: Report a vendor listing (creates a support ticket audit record), responses: { '201': { description: Reported } } }
+  /vendors/{vendorId}/notes:
+    parameters: [{ in: path, name: vendorId, required: true, schema: { type: string } }]
+    get: { summary: Read workspace-private vendor note, responses: { '200': { description: Note } } }
+    put: { summary: Save workspace-private vendor note, responses: { '200': { description: Saved } } }
+    patch: { summary: Update workspace-private vendor note, responses: { '200': { description: Saved } } }
+  /vendors/{vendorId}/contact-disclosures:
+    parameters: [{ in: path, name: vendorId, required: true, schema: { type: string } }]
+    post: { summary: Request cryptographic 6-digit OTP via configured email or SMS channel (or reveal if already unlocked), responses: { '200': { description: Challenge or unlocked contact }, '402': { $ref: '#/components/responses/Error' }, '429': { $ref: '#/components/responses/Error' }, '503': { $ref: '#/components/responses/Error' } } }
+  /contact-disclosures:
+    get: { summary: List workspace vendor contact disclosure audit history, responses: { '200': { description: Disclosure events } } }
+  /contact-disclosures/{challengeId}/resend:
+    parameters: [{ in: path, name: challengeId, required: true, schema: { type: string } }]
+    post: { summary: Resend OTP challenge after cooldown, responses: { '200': { description: Challenge refreshed }, '429': { $ref: '#/components/responses/Error' }, '503': { $ref: '#/components/responses/Error' } } }
+  /contact-disclosures/{challengeId}/verify:
+    parameters: [{ in: path, name: challengeId, required: true, schema: { type: string } }]
+    post: { summary: Verify 6-digit OTP and unlock protected contact details, responses: { '200': { description: Unlocked contact }, '400': { $ref: '#/components/responses/Error' }, '401': { $ref: '#/components/responses/Error' }, '429': { $ref: '#/components/responses/Error' } } }
+  /saved-vendors:
+    get: { summary: List workspace saved vendors, responses: { '200': { description: Saved vendors } } }
+  /saved-vendors/{vendorId}:
+    parameters: [{ in: path, name: vendorId, required: true, schema: { type: string } }]
+    put: { summary: Save vendor for active workspace, responses: { '200': { description: Saved } } }
+    delete: { summary: Unsave vendor for active workspace, responses: { '200': { description: Removed } } }
+  /sourcing-lists:
+    get: { summary: List workspace sourcing lists, responses: { '200': { description: Lists } } }
+    post: { summary: Create a sourcing list, responses: { '201': { description: Created } } }
+  /sourcing-lists/{listId}:
+    parameters: [{ in: path, name: listId, required: true, schema: { type: string } }]
+    get: { summary: Get sourcing list detail, responses: { '200': { description: Detail } } }
+    patch: { summary: Update list name, notes, categories, or sharing flag, responses: { '200': { description: Updated } } }
+    delete: { summary: Delete sourcing list, responses: { '200': { description: Deleted } } }
+  /sourcing-lists/{listId}/items/{vendorId}:
+    parameters:
+      - { in: path, name: listId, required: true, schema: { type: string } }
+      - { in: path, name: vendorId, required: true, schema: { type: string } }
+    post: { summary: Add vendor to sourcing list, responses: { '201': { description: Added } } }
+    patch: { summary: Toggle vendor shortlisted state, responses: { '200': { description: Updated } } }
+    delete: { summary: Remove vendor from sourcing list, responses: { '200': { description: Removed } } }
+  /client/dashboard:
+    get: { summary: Get client-scoped dashboard KPIs and project summary (requires app_metadata.role=client), responses: { '200': { description: Dashboard summary }, '403': { $ref: '#/components/responses/Error' } } }
+  /client/projects:
+    get: { summary: List projects explicitly linked to the authenticated client, responses: { '200': { description: Linked projects } } }
+  /client/projects/{projectId}/onboarding:
+    parameters: [{ $ref: '#/components/parameters/ProjectId' }]
+    get: { summary: Get client project onboarding progress, responses: { '200': { description: Progress } } }
+    patch: { summary: Update client onboarding progress, responses: { '200': { description: Updated } } }
+  /client/boqs:
+    get: { summary: List client-accessible BOQs, responses: { '200': { description: Client BOQs } } }
+  /client/boqs/{boqId}/decision:
+    parameters: [{ in: path, name: boqId, required: true, schema: { type: string, format: uuid } }]
+    post: { summary: Submit client BOQ approval or revision request with optimistic version check, responses: { '200': { description: Recorded }, '409': { $ref: '#/components/responses/Error' } } }
+  /client/invoices/{invoiceId}/pay:
+    parameters: [{ $ref: '#/components/parameters/InvoiceId' }]
+    post: { summary: Record client payment proof atomically via record_client_invoice_payment RPC, responses: { '200': { description: Recorded }, '409': { $ref: '#/components/responses/Error' } } }
+  /admin/overview:
+    get: { summary: Platform admin KPI metrics, monthly telemetry series, and recent items (requires isPlatformAdminUser), responses: { '200': { description: Platform overview }, '403': { $ref: '#/components/responses/Error' } } }
+  /admin/organizations:
+    get: { summary: List platform tenant organizations with usage stats, responses: { '200': { description: Organizations } } }
+    post: { summary: Update organization status or plan (platform admin only), responses: { '200': { description: Updated } } }
+  /admin/users:
+    get: { summary: List platform users and workspace memberships, responses: { '200': { description: Users } } }
+  /admin/roles:
+    get: { summary: List workspace roles and permission definitions, responses: { '200': { description: Roles } } }
+  /admin/plans:
+    get: { summary: List subscription plans and active subscriber counts, responses: { '200': { description: Plans } } }
+    post: { summary: Create or update subscription plan tiers, responses: { '200': { description: Saved } } }
+  /admin/analytics:
+    get: { summary: Platform-wide revenue, user growth, and project telemetry analytics, responses: { '200': { description: Analytics dataset } } }
+  /admin/templates:
+    get: { summary: List platform project and BOQ templates, responses: { '200': { description: Templates } } }
+  /admin/support:
+    get: { summary: List support tickets across workspaces, responses: { '200': { description: Tickets } } }
+    patch: { summary: Update ticket status or priority, responses: { '200': { description: Updated } } }
+  /admin/contacts:
+    get: { summary: List marketing website contact and demo submissions, responses: { '200': { description: Submissions } } }
+    patch: { summary: Update contact submission workflow status, responses: { '200': { description: Updated } } }
+  /admin/cms:
+    get: { summary: List CMS pages, responses: { '200': { description: CMS pages } } }
+    post: { summary: Create or update CMS page, responses: { '200': { description: Saved } } }
+    delete: { summary: Delete CMS page, responses: { '200': { description: Deleted } } }
+  /admin/blogs:
+    get: { summary: List blog posts, responses: { '200': { description: Blog posts } } }
+    post: { summary: Create or update blog post, responses: { '200': { description: Saved } } }
+    delete: { summary: Delete blog post, responses: { '200': { description: Deleted } } }
+  /admin/offers:
+    get: { summary: List promotional offers, responses: { '200': { description: Offers } } }
+    post: { summary: Create or update promotional offer, responses: { '200': { description: Saved } } }
+    delete: { summary: Delete promotional offer, responses: { '200': { description: Deleted } } }
 components:
   securitySchemes:
     supabaseCookie: { type: apiKey, in: cookie, name: sb-access-token }

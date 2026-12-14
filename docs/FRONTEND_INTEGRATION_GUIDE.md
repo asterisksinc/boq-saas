@@ -1110,4 +1110,37 @@ loaded in a paginated table. The report endpoint is the authoritative aggregate.
   tenancy from the authenticated Supabase cookie.
 - Map `400 VALIDATION_ERROR` field errors to forms, `409 CONFLICT` to duplicate
   BOQ/category/item messages, and `403 FORBIDDEN` to permission UI.
-- Apply `20260902090000_boq_costing_reports.sql` before exercising these routes.
+- Apply `20260902090000_boq_costing_reports.sql` through
+  `20261215120000_production_audit_fixes.sql` before exercising all production routes.
+
+## 24. Full-Stack Production Audit & Module Integrations (2026-12-15)
+
+The following modules have been connected directly to live Supabase-backed API handlers with zero mock fallbacks or localStorage business stores:
+
+### Leads (`lib/api/leads.ts` -> `/api/v1/leads*`)
+- `LEADS_BACKEND_ENABLED` is permanently `true`; all list, board, detail, call-log, note, export, import, and related-item calls use `/api/v1/leads*`.
+- `GET /leads/{leadId}/related` and `GET /leads/{leadId}/{projects|boqs|proposals|invoices|moodboards|expenses}` are handled uniformly by `lib/server/leads-related.ts`.
+- Lead stats (`boqValue`, `invoicesPaid`, `invoicesTotal`, `outstandingAmount`, `expensesTotal`) return `null` when restricted by `canViewFinancials` and render `"Restricted"` cleanly in the UI.
+
+### Expenses (`lib/expenses/store.ts` -> `/api/v1/expenses*`)
+- `GET/POST /expenses`, `GET/PATCH/DELETE /expenses/{id}`, `GET /expenses/summary`, `GET /expenses/export`, `POST /expenses/receipts/upload`, and `GET /expenses/{id}/receipt`.
+- Server handler (`lib/server/expenses.ts`) enforces workspace scoping, validates project links, recomputes GST and total amounts (`computeExpenseAmounts`), masks restricted financial totals, and stores receipts in private bucket `expense-receipts`.
+
+### Payments (`lib/payments/paymentService.ts` -> `/api/v1/payments*`)
+- `GET/POST /payments`, `PATCH/DELETE /payments/{id}`, `POST /payments/receipts/upload`, and `GET /payments/{id}/receipt`.
+- Server handler (`lib/server/payments.ts`) invokes atomic Postgres RPCs (`record_workspace_invoice_payment`, `update_workspace_invoice_payment`, `recalculate_invoice_payment_totals`), enforces overpayment/void guards, assigns `PAY-xxxxx` codes via `workspace_payment_counters`, and stores receipts in private bucket `payment-receipts`.
+
+### Mood Boards (`lib/mood-boards/repository.ts` -> `/api/v1/mood-boards*`)
+- `ApiMoodBoardRepository` (`LocalMoodBoardRepository` alias) persists saved boards in Supabase Postgres and images in Supabase Storage; `lib/mood-boards/storage.ts` retains only temporary unsaved editor drafts (`saveDraftMoodBoard`, `loadDraftMoodBoard`, `clearDraftMoodBoard`).
+- `GET /mood-boards/defaults` returns real workspace projects, unique project clients, leads, and studio team members (`creators`).
+- `GET /mood-boards/{id}` returns `null` only on `404`; network/server errors throw so the UI displays explicit error + retry states.
+
+### Vendor Marketplace (`lib/vendors/store.ts`, `lib/vendors/backend.ts` -> `/api/v1/vendors*`)
+- Vendor listings (`marketplace_vendors`) and contact records (`marketplace_vendor_contacts`, `service_role`-only RLS) live in PostgreSQL.
+- `GET /vendors/state`, `GET /vendors/meta`, `GET /vendors`, `GET /vendors/{id}`, `POST /vendors/{id}/report`, `PUT/DELETE /saved-vendors/{id}`, `GET/PUT/PATCH /vendors/{id}/notes`, `/sourcing-lists*`, and `/contact-disclosures*` handle all discovery, saved/shortlist, reporting, and OTP disclosure flows.
+- No `devCode` or hardcoded OTP exists: cryptographic `randomInt` 6-digit codes are sent over Gmail SMTP when configured, and unconfigured email/SMS returns `503 SERVICE_UNAVAILABLE`.
+
+### Platform Admin & Client Portal (`lib/auth/roles.ts`, `lib/server/admin.ts`)
+- Persona checks (`isPlatformAdminUser`, `isClientPortalUser`) trust only server-controlled `app_metadata.role` and `PLATFORM_ADMIN_EMAILS`.
+- Platform Admin Console (`components/admin/AdminUI.tsx`) and endpoints (`/api/v1/admin/*`) operate against real Postgres tables (`workspaces`, `workspace_memberships`, `subscription_plans`, `project_templates`, `support_tickets`, `contact_submissions`, `cms_pages`, `blog_posts`, `promotional_offers`).
+- Client Portal (`app/client/*`) renders strictly verified project data and explicit error/empty states without hardcoded company/manager/bank fallbacks.

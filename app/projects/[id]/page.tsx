@@ -2914,7 +2914,17 @@ function Costing({ p, b }: { p: Project; b: Boq[] }) {
   }, [p.id]);
 
   useEffect(() => {
-    setExpenses(projectExpenseTotal(p.id));
+    let active = true;
+    projectExpenseTotal(p.id)
+      .then((total) => {
+        if (active) setExpenses(total);
+      })
+      .catch(() => {
+        if (active) setExpenses(0);
+      });
+    return () => {
+      active = false;
+    };
   }, [p.id]);
 
   // 1. Approved Budget

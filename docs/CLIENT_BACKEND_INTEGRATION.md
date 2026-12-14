@@ -1,6 +1,6 @@
 # Client portal backend integration guide
 
-This backend is scoped to users whose Supabase `app_metadata.role` or `user_metadata.role` is `client`. Existing non-client APIs and UI files were not changed. All client APIs are under `/api/v1/client/*` and use the existing cookie session or `Authorization: Bearer <access_token>`.
+This backend is scoped strictly to users whose server-controlled Supabase `app_metadata.role` is `"client"` (`isClientPortalUser` in `lib/auth/roles.ts`; client-writable `user_metadata.role` is never trusted). Existing non-client APIs remain isolated for workspace users. All client APIs are under `/api/v1/client/*` and use the existing SSR cookie session or `Authorization: Bearer <access_token>`.
 
 ## Demo accounts
 
@@ -66,15 +66,7 @@ Successful responses use the existing API envelope (`data`, `requestId`). On err
 
 ## Access and security notes
 
-- Client APIs reject non-client users before any client handler runs.
-- A client only sees projects matched by an accepted project invitation, matching project email, onboarding record, or active `client_project_access` row.
-- Workspace membership is not sufficient for client-portal access.
-- Payment submissions are recorded as invoice transactions. The API does not claim to be a payment-gateway checkout; connect Razorpay/Stripe separately and call this endpoint after the gateway confirms payment.
-- Documents remain private. Use the returned `viewUrl`/download URL through the authenticated session.
-
-## Database rollout
-
-1. Apply migrations, including `20261030120000_client_portal_backend.sql`.
-2. Run the base seed and then `supabase/client_portal_seed.sql` in a development database.
-3. Import `postman/BOQ-Design-Arena-Client.postman_collection.json` and set `access_token`.
+- Client APIs reject non-client users before any client handler runs, and no fallback mock data or fabricated manager/company bank details are returned if a query or API call fails.
+- Payment submissions execute through the atomic Postgres RPC `record_client_invoice_payment` (preventing negative amounts, voided/locked invoice writes, and race-condition overpayments) and support idempotency keys. Connect Razorpay/Stripe gateway verification separately before calling `/pay` in live card checkout.
+- Apply migrations through `20261215120000_production_audit_fixes.sql` (which backfills `raw_app_meta_data.role = 'client'` for verified `client_project_access` users and installs `record_client_invoice_payment`).
 

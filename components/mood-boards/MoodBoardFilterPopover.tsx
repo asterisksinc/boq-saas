@@ -3,12 +3,25 @@
 import React, { useRef, useEffect } from "react";
 import { X, Check } from "lucide-react";
 import { MoodBoardFilterState } from "@/lib/mood-boards/types";
-import { MOCK_PROJECTS, MOCK_CLIENTS, MOCK_CREATORS } from "@/lib/mood-boards/mock-data";
+
+interface FilterProjectOption {
+  id: string;
+  name: string;
+}
+
+interface FilterClientOption {
+  id: string;
+  name: string;
+  subtitle?: string;
+}
 
 interface MoodBoardFilterPopoverProps {
   isOpen: boolean;
   onClose: () => void;
   filters: MoodBoardFilterState;
+  projects?: FilterProjectOption[];
+  clients?: FilterClientOption[];
+  creators?: string[];
   onApply: (newFilters: MoodBoardFilterState) => void;
   onReset: () => void;
 }
@@ -17,6 +30,9 @@ export default function MoodBoardFilterPopover({
   isOpen,
   onClose,
   filters,
+  projects = [],
+  clients = [],
+  creators = [],
   onApply,
   onReset,
 }: MoodBoardFilterPopoverProps) {
@@ -105,7 +121,7 @@ export default function MoodBoardFilterPopover({
           onChange={(e) => setDraftFilters({ ...draftFilters, projectId: e.target.value })}
         >
           <option value="ALL">All Projects</option>
-          {MOCK_PROJECTS.map((p) => (
+          {projects.map((p) => (
             <option key={p.id} value={p.id}>
               {p.name}
             </option>
@@ -125,8 +141,8 @@ export default function MoodBoardFilterPopover({
           onChange={(e) => setDraftFilters({ ...draftFilters, clientId: e.target.value })}
         >
           <option value="ALL">All Clients</option>
-          {MOCK_CLIENTS.map((c) => (
-            <option key={c.id} value={c.id}>
+          {clients.map((c) => (
+            <option key={c.id} value={c.name}>
               {c.name} {c.subtitle ? `(${c.subtitle})` : ""}
             </option>
           ))}
@@ -145,7 +161,7 @@ export default function MoodBoardFilterPopover({
           onChange={(e) => setDraftFilters({ ...draftFilters, createdBy: e.target.value })}
         >
           <option value="ALL">All Team Members</option>
-          {MOCK_CREATORS.map((u) => (
+          {creators.map((u) => (
             <option key={u} value={u}>
               {u}
             </option>

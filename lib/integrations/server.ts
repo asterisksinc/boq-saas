@@ -1,6 +1,20 @@
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from "node:crypto";
+import type { SupabaseClient } from "@supabase/supabase-js";
 
-const secret = () => createHash("sha256").update(process.env.INTEGRATION_TOKEN_ENCRYPTION_KEY || process.env.AUTH_OTP_SECRET || "dev-only-change-me").digest();
+const secret = () => {
+  const configured =
+    process.env.INTEGRATION_TOKEN_ENCRYPTION_KEY?.trim() ||
+    process.env.AUTH_OTP_SECRET?.trim();
+  if (!configured) {
+    if (process.env.VITEST || process.env.NODE_ENV === "test") {
+      return createHash("sha256").update("vitest-ephemeral-integration-key").digest();
+    }
+    throw new Error(
+      "INTEGRATION_TOKEN_ENCRYPTION_KEY (or AUTH_OTP_SECRET) environment variable is required to encrypt or decrypt integration credentials."
+    );
+  }
+  return createHash("sha256").update(configured).digest();
+};
 export function encryptIntegrationSecret(value: string) {
   const iv = randomBytes(12); const cipher = createCipheriv("aes-256-gcm", secret(), iv);
   const encrypted = Buffer.concat([cipher.update(value, "utf8"), cipher.final()]);
@@ -14,6 +28,26 @@ export function decryptIntegrationSecret(value: string) {
 
 export type Provider = "whatsapp" | "email" | "meta_lead_ads" | "google_ads";
 export type IntegrationCredentials = Partial<Record<"googleClientId" | "googleClientSecret" | "googleAdsDeveloperToken" | "googleAdsLoginCustomerId" | "metaAppId" | "metaAppSecret" | "metaWebhookVerifyToken" | "whatsappGraphVersion", string>>;
+
+export async function getStoredIntegrationCredentials(
+  db: SupabaseClient,
+  workspaceId: string,
+  userId: string
+): Promise<IntegrationCredentials> {
+  if (!workspaceId || !userId) return {};
+  const { data } = await db
+    .from("user_integration_credentials")
+    .select("encrypted_config")
+    .eq("workspace_id", workspaceId)
+    .eq("user_id", userId)
+    .maybeSingle();
+  if (!data?.encrypted_config) return {};
+  try {
+    return JSON.parse(decryptIntegrationSecret(String(data.encrypted_config))) as IntegrationCredentials;
+  } catch {
+    return {};
+  }
+}
 export function oauthUrl(provider: Provider, state: string, redirectUri: string, credentials: IntegrationCredentials = {}) {
   const url = new URL(provider === "meta_lead_ads" ? "https://www.facebook.com/v22.0/dialog/oauth" : "https://accounts.google.com/o/oauth2/v2/auth");
   if (provider === "meta_lead_ads") {

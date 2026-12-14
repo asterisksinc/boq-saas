@@ -3,16 +3,20 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 const read = (...parts: string[]) => readFileSync(join(process.cwd(), ...parts), "utf8");
 
-describe("Leads — frontend-only data layer (backend to be integrated)", () => {
+describe("Leads — backend API data layer", () => {
     const client = read("lib", "api", "leads.ts");
-    const store = read("lib", "leads", "local-store.ts");
 
-    it("serves every lead call from the browser store unless the backend flag is on", () => {
-        expect(client).toContain('process.env.NEXT_PUBLIC_LEADS_BACKEND === "api"');
+    it("wires every lead operation directly to the backend API without browser local-store fallback", () => {
+        expect(client).toContain("export const LEADS_BACKEND_ENABLED = true");
+        expect(client).not.toContain('from "../leads/local-store"');
+        expect(client).toContain("/api/v1/leads");
+        expect(client).toContain('"moodboards"');
+        expect(client).toContain("expensesTotal?: number | null");
         for (const fn of ["listLeads", "listLeadBoard", "getLead", "createLead", "updateLead", "deleteLead", "exportLeads", "importLeads",
             "listLeadRelated", "listLeadCallLogs", "saveLeadCallLog", "deleteLeadCallLog", "listLeadNotes", "saveLeadNote", "deleteLeadNote"]) {
-            const body = client.slice(client.indexOf(`function ${fn}`), client.indexOf(`function ${fn}`) + 400);
-            expect(body, fn).toContain("if (!LEADS_BACKEND_ENABLED)");
+            const body = client.slice(client.indexOf(`function ${fn}`), client.indexOf(`function ${fn}`) + 450);
+            expect(body, fn).toMatch(/fetchApi|fetch\(`\/api\/v1\/leads/);
+            expect(body, fn).not.toContain("if (!LEADS_BACKEND_ENABLED)");
         }
     });
 
@@ -22,12 +26,12 @@ describe("Leads — frontend-only data layer (backend to be integrated)", () => 
         }
     });
 
-    it("persists to localStorage with sample data and the eight pipeline stages", () => {
-        expect(store).toContain('const STORAGE_KEY = "boq-saas:leads:v1"');
+    it("uses backend status pipeline and does not seed browser localStorage sample leads", () => {
+        expect(client).not.toContain("local-store");
+        expect(client).not.toContain("sampleStore");
         for (const stage of ["new", "contacted", "interested", "qualified", "unqualified", "lost", "won", "churned"]) {
-            expect(store).toContain(`"${stage}"`);
+            expect(client).toContain(`"${stage}"`);
         }
-        expect(store).toContain("sampleStore");
     });
 });
 

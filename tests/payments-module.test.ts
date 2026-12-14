@@ -1,32 +1,161 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import * as XLSX from "xlsx";
-import { MOCK_INVOICES, MOCK_PAYMENTS, MOCK_PROJECTS } from "../lib/payments/paymentMockData";
 import {
     EMPTY_PAYMENT_FILTERS,
-    __resetMockPayments,
-    deleteMockPayment,
-    deriveMockInvoices,
     exportPaymentsToExcel,
     filterPayments,
     formatCompactINR,
     formatFullINR,
     formatPaymentDate,
-    getMockPaymentsSnapshot,
+    loadPaymentsWorkspace,
     parsePaymentImportSheet,
     recordNewPayment,
     sortPayments,
-    updateMockPayment,
+    updatePaymentRecord,
+    deletePaymentRecord,
     validatePaymentInput,
     validateReceiptFile,
 } from "../lib/payments/paymentService";
+import type {
+    PaymentInvoiceOption,
+    PaymentProjectOption,
+    PaymentRecord,
+} from "../lib/payments/types";
+
+const TEST_PROJECTS: PaymentProjectOption[] = [
+    { id: "prj-214", name: "Parkview Residence", projectCode: "PRJ-2026-214", clientName: "Mehta Developers", boqRef: "BOQ-0029" },
+    { id: "prj-215", name: "Skyline Penthouse", projectCode: "PRJ-2026-215", clientName: "Sharma Developers", boqRef: "BOQ-0034" },
+];
+
+const TEST_INVOICES: PaymentInvoiceOption[] = [
+    {
+        id: "inv-291",
+        invoiceNumber: "INV-00291",
+        systemCode: "INV-00291",
+        projectId: "prj-214",
+        projectName: "Parkview Residence",
+        projectCode: "PRJ-2026-214",
+        boqRef: "BOQ-0029",
+        clientName: "Mehta Developers",
+        milestone: "Advance",
+        totalAmount: 3250000,
+        totalPaid: 120000,
+        outstanding: 3130000,
+        status: "partial",
+        currency: "INR",
+        dueDate: "2026-12-15",
+    },
+    {
+        id: "inv-309",
+        invoiceNumber: "INV-00309",
+        systemCode: "INV-00309",
+        projectId: "prj-214",
+        projectName: "Parkview Residence",
+        projectCode: "PRJ-2026-214",
+        boqRef: "BOQ-0029",
+        clientName: "Mehta Developers",
+        milestone: "Kitchen",
+        totalAmount: 1000000,
+        totalPaid: 150000,
+        outstanding: 850000,
+        status: "partial",
+        currency: "INR",
+        dueDate: "2026-12-20",
+    },
+];
+
+const TEST_PAYMENTS: PaymentRecord[] = [
+    {
+        id: "pay-192",
+        paymentCode: "PAY-00192",
+        purpose: "Advance Payment",
+        boqRef: "BOQ-0029",
+        projectId: "prj-214",
+        projectName: "Parkview Residence",
+        projectCode: "PRJ-2026-214",
+        invoiceId: "inv-291",
+        invoiceNumber: "INV-00291",
+        clientName: "Mehta Developers",
+        invoiceAmount: 3250000,
+        paidAmount: 120000,
+        invoiceBalance: 3130000,
+        currency: "INR",
+        paymentDate: "2026-11-30",
+        paidAtIso: "2026-11-30T10:00:00.000Z",
+        method: "upi",
+        status: "partial",
+        reference: "UPI-192",
+        notes: null,
+        receipt: { name: "receipt-192.pdf", type: "application/pdf", size: 2048, url: "https://example.com/r192.pdf" },
+        createdAt: "2026-11-30T10:00:00.000Z",
+        updatedAt: "2026-11-30T10:00:00.000Z",
+        isMock: false,
+    },
+    {
+        id: "pay-191",
+        paymentCode: "PAY-00191",
+        purpose: "Modular Kitchen Token",
+        boqRef: "BOQ-0029",
+        projectId: "prj-214",
+        projectName: "Parkview Residence",
+        projectCode: "PRJ-2026-214",
+        invoiceId: "inv-291",
+        invoiceNumber: "INV-00291",
+        clientName: "Mehta Developers",
+        invoiceAmount: 3250000,
+        paidAmount: 250000,
+        invoiceBalance: 2880000,
+        currency: "INR",
+        paymentDate: "2026-11-27",
+        paidAtIso: "2026-11-27T10:00:00.000Z",
+        method: "bank_transfer",
+        status: "partial",
+        reference: "NEFT-191",
+        notes: null,
+        receipt: null,
+        createdAt: "2026-11-27T10:00:00.000Z",
+        updatedAt: "2026-11-27T10:00:00.000Z",
+        isMock: false,
+    },
+    {
+        id: "pay-190",
+        paymentCode: "PAY-00190",
+        purpose: "Civil Handover Settlement",
+        boqRef: "BOQ-0034",
+        projectId: "prj-215",
+        projectName: "Skyline Penthouse",
+        projectCode: "PRJ-2026-215",
+        invoiceId: "inv-309",
+        invoiceNumber: "INV-00309",
+        clientName: "Sharma Developers",
+        invoiceAmount: 1000000,
+        paidAmount: 1000000,
+        invoiceBalance: 0,
+        currency: "INR",
+        paymentDate: "2026-11-24",
+        paidAtIso: "2026-11-24T10:00:00.000Z",
+        method: "cheque",
+        status: "paid",
+        reference: "CHQ-190",
+        notes: null,
+        receipt: null,
+        createdAt: "2026-11-24T10:00:00.000Z",
+        updatedAt: "2026-11-24T10:00:00.000Z",
+        isMock: false,
+    },
+];
 
 describe("Payments Module — Sidebar, Domain Logic, UI Parity & Export/Import", () => {
     const root = process.cwd();
 
     beforeEach(() => {
-        __resetMockPayments();
+        vi.restoreAllMocks();
+    });
+
+    afterEach(() => {
+        vi.unstubAllGlobals();
     });
 
     describe("1. Sidebar Navigation Integration", () => {
@@ -55,7 +184,7 @@ describe("Payments Module — Sidebar, Domain Logic, UI Parity & Export/Import",
         });
     });
 
-    describe("2. Mock Data & Formatting Helpers", () => {
+    describe("2. Domain Integrity & Formatting Helpers", () => {
         it("formats compact INR, full INR, and payment dates accurately", () => {
             expect(formatCompactINR(3250000)).toBe("₹32.5L");
             expect(formatCompactINR(120000)).toBe("₹1.2L");
@@ -64,48 +193,62 @@ describe("Payments Module — Sidebar, Domain Logic, UI Parity & Export/Import",
             expect(formatPaymentDate("2026-11-30")).toBe("30th Nov, 2026");
         });
 
-        it("provides realistic sample records clearly flagged as mock data", () => {
-            expect(MOCK_PAYMENTS.length).toBeGreaterThanOrEqual(10);
-            expect(MOCK_PAYMENTS.every((p) => p.isMock === true)).toBe(true);
-            const sample = MOCK_PAYMENTS.find((p) => p.paymentCode === "PAY-00192");
-            expect(sample).toBeDefined();
-            expect(sample?.purpose).toBe("Advance Payment");
-            expect(sample?.projectName).toBe("Parkview Residence");
-            expect(sample?.projectCode).toBe("PRJ-2026-214");
-            expect(sample?.invoiceNumber).toBe("INV-00291");
-            expect(sample?.invoiceAmount).toBe(3250000);
-            expect(sample?.paidAmount).toBe(120000);
-            expect(sample?.invoiceBalance).toBe(3130000);
-            expect(sample?.receipt).not.toBeNull();
+        it("loads live workspace data from /api/v1/payments and never imports mock fallback modules", async () => {
+            const serviceCode = readFileSync(join(root, "lib", "payments", "paymentService.ts"), "utf8");
+            expect(serviceCode).not.toContain("paymentMockData");
+            expect(serviceCode).not.toContain("getMockPaymentsSnapshot");
+
+            vi.stubGlobal(
+                "fetch",
+                vi.fn(async (url: string | URL | Request) => {
+                    expect(String(url)).toBe("/api/v1/payments");
+                    return new Response(
+                        JSON.stringify({
+                            data: {
+                                payments: TEST_PAYMENTS,
+                                projects: TEST_PROJECTS,
+                                invoices: TEST_INVOICES,
+                                currency: "INR",
+                            },
+                        }),
+                        { status: 200, headers: { "Content-Type": "application/json" } }
+                    );
+                })
+            );
+            const ws = await loadPaymentsWorkspace();
+            expect(ws.backendAvailable).toBe(true);
+            expect(ws.usingMockData).toBe(false);
+            expect(ws.payments.length).toBe(3);
+            expect(ws.invoices.length).toBe(2);
         });
     });
 
     describe("3. Search, Filtering & Sorting", () => {
         it("searches by payment ID, purpose, project name, invoice ID, and amount", () => {
-            expect(filterPayments(MOCK_PAYMENTS, "PAY-00192", EMPTY_PAYMENT_FILTERS).map((p) => p.paymentCode)).toEqual(["PAY-00192"]);
-            expect(filterPayments(MOCK_PAYMENTS, "Advance Payment", EMPTY_PAYMENT_FILTERS).map((p) => p.paymentCode)).toContain("PAY-00192");
-            expect(filterPayments(MOCK_PAYMENTS, "Parkview", EMPTY_PAYMENT_FILTERS).length).toBe(2);
-            expect(filterPayments(MOCK_PAYMENTS, "INV-00291", EMPTY_PAYMENT_FILTERS).length).toBe(2);
-            expect(filterPayments(MOCK_PAYMENTS, "1.2L", EMPTY_PAYMENT_FILTERS).map((p) => p.paymentCode)).toContain("PAY-00192");
-            expect(filterPayments(MOCK_PAYMENTS, "120000", EMPTY_PAYMENT_FILTERS).map((p) => p.paymentCode)).toContain("PAY-00192");
+            expect(filterPayments(TEST_PAYMENTS, "PAY-00192", EMPTY_PAYMENT_FILTERS).map((p) => p.paymentCode)).toEqual(["PAY-00192"]);
+            expect(filterPayments(TEST_PAYMENTS, "Advance Payment", EMPTY_PAYMENT_FILTERS).map((p) => p.paymentCode)).toContain("PAY-00192");
+            expect(filterPayments(TEST_PAYMENTS, "Parkview", EMPTY_PAYMENT_FILTERS).length).toBe(2);
+            expect(filterPayments(TEST_PAYMENTS, "INV-00291", EMPTY_PAYMENT_FILTERS).length).toBe(2);
+            expect(filterPayments(TEST_PAYMENTS, "1.2L", EMPTY_PAYMENT_FILTERS).map((p) => p.paymentCode)).toContain("PAY-00192");
+            expect(filterPayments(TEST_PAYMENTS, "120000", EMPTY_PAYMENT_FILTERS).map((p) => p.paymentCode)).toContain("PAY-00192");
         });
 
         it("filters by date range, project, invoice, status, and payment method", () => {
-            const byDate = filterPayments(MOCK_PAYMENTS, "", {
+            const byDate = filterPayments(TEST_PAYMENTS, "", {
                 ...EMPTY_PAYMENT_FILTERS,
                 dateFrom: "2026-11-24",
                 dateTo: "2026-11-30",
             });
             expect(byDate.map((p) => p.paymentCode)).toEqual(["PAY-00192", "PAY-00191", "PAY-00190"]);
 
-            const byMethod = filterPayments(MOCK_PAYMENTS, "", {
+            const byMethod = filterPayments(TEST_PAYMENTS, "", {
                 ...EMPTY_PAYMENT_FILTERS,
                 method: "upi",
             });
             expect(byMethod.every((p) => p.method === "upi")).toBe(true);
             expect(byMethod.length).toBeGreaterThan(0);
 
-            const byStatus = filterPayments(MOCK_PAYMENTS, "", {
+            const byStatus = filterPayments(TEST_PAYMENTS, "", {
                 ...EMPTY_PAYMENT_FILTERS,
                 status: "paid",
             });
@@ -113,17 +256,17 @@ describe("Payments Module — Sidebar, Domain Logic, UI Parity & Export/Import",
         });
 
         it("sorts payments ascending and descending by numeric and string fields", () => {
-            const ascAmount = sortPayments(MOCK_PAYMENTS, "paidAmount", "asc");
+            const ascAmount = sortPayments(TEST_PAYMENTS, "paidAmount", "asc");
             expect(ascAmount[0].paidAmount).toBeLessThanOrEqual(ascAmount[ascAmount.length - 1].paidAmount);
 
-            const descDate = sortPayments(MOCK_PAYMENTS, "paymentDate", "desc");
+            const descDate = sortPayments(TEST_PAYMENTS, "paymentDate", "desc");
             expect(descDate[0].paymentDate >= descDate[descDate.length - 1].paymentDate).toBe(true);
         });
     });
 
-    describe("4. Form Validation & Mock Payment CRUD", () => {
+    describe("4. Form Validation & Backend Payment CRUD", () => {
         it("validates required fields and blocks overpayments", () => {
-            const openInv = MOCK_INVOICES.find((i) => i.id === "mock-inv-309")!;
+            const openInv = TEST_INVOICES.find((i) => i.id === "inv-309")!;
             const missingErrors = validatePaymentInput(
                 { purpose: "", projectId: "", invoiceId: "", amount: 0, paymentDate: "", method: undefined },
                 openInv
@@ -140,7 +283,7 @@ describe("Payments Module — Sidebar, Domain Logic, UI Parity & Export/Import",
             const overpayErrors = validatePaymentInput(
                 {
                     purpose: "Kitchen Booking",
-                    projectId: "mock-prj-214",
+                    projectId: "prj-214",
                     invoiceId: openInv.id,
                     amount: openInv.outstanding + 500,
                     paymentDate: "2026-11-30",
@@ -159,12 +302,53 @@ describe("Payments Module — Sidebar, Domain Logic, UI Parity & Export/Import",
             expect(validateReceiptFile(validPdf)).toBeNull();
         });
 
-        it("records, updates, and deletes mock payments while recalculating invoice balances", async () => {
-            const openInv = MOCK_INVOICES.find((i) => i.id === "mock-inv-309")!;
+        it("records, updates, and deletes payments via /api/v1/payments endpoints", async () => {
+            const openInv = TEST_INVOICES.find((i) => i.id === "inv-309")!;
+            const createdRecord: PaymentRecord = {
+                ...TEST_PAYMENTS[0],
+                id: "pay-created-99",
+                paymentCode: "PAY-00193",
+                purpose: "Modular Kitchen Booking",
+                invoiceId: openInv.id,
+                invoiceNumber: openInv.invoiceNumber,
+                invoiceAmount: openInv.totalAmount,
+                paidAmount: 250000,
+                invoiceBalance: 600000,
+                method: "bank_transfer",
+            };
+            const fetchMock = vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
+                const u = String(url);
+                if (u === "/api/v1/payments" && init?.method === "POST") {
+                    const body = JSON.parse(String(init.body));
+                    expect(body.invoiceId).toBe(openInv.id);
+                    expect(body.amount).toBe(250000);
+                    return new Response(JSON.stringify({ data: createdRecord }), {
+                        status: 201,
+                        headers: { "Content-Type": "application/json" },
+                    });
+                }
+                if (u === "/api/v1/payments/pay-created-99" && init?.method === "PATCH") {
+                    return new Response(
+                        JSON.stringify({
+                            data: { ...createdRecord, paidAmount: 850000, invoiceBalance: 0, status: "paid", method: "upi" },
+                        }),
+                        { status: 200, headers: { "Content-Type": "application/json" } }
+                    );
+                }
+                if (u === "/api/v1/payments/pay-created-99" && init?.method === "DELETE") {
+                    return new Response(JSON.stringify({ data: { deleted: true } }), {
+                        status: 200,
+                        headers: { "Content-Type": "application/json" },
+                    });
+                }
+                return new Response(JSON.stringify({ error: { message: "Unexpected endpoint" } }), { status: 404 });
+            });
+            vi.stubGlobal("fetch", fetchMock);
+
             const { paymentId } = await recordNewPayment(
                 {
                     purpose: "Modular Kitchen Booking",
-                    projectId: "mock-prj-214",
+                    projectId: "prj-214",
                     invoiceId: openInv.id,
                     amount: 250000,
                     paymentDate: "2026-11-30",
@@ -172,43 +356,31 @@ describe("Payments Module — Sidebar, Domain Logic, UI Parity & Export/Import",
                     reference: "UTR-TEST-99",
                     notes: "Test payment",
                 },
-                { useBackend: false, invoices: deriveMockInvoices(MOCK_PAYMENTS), projects: MOCK_PROJECTS }
+                { invoices: TEST_INVOICES, projects: TEST_PROJECTS }
             );
-            expect(paymentId).toBeDefined();
+            expect(paymentId).toBe("pay-created-99");
 
-            const snapshotAfterCreate = getMockPaymentsSnapshot();
-            const created = snapshotAfterCreate.find((p) => p.id === paymentId);
-            expect(created).toBeDefined();
-            expect(created?.paymentCode).toBe("PAY-00193");
-            expect(created?.invoiceBalance).toBe(600000);
-
-            const updated = updateMockPayment(
-                paymentId!,
-                {
-                    purpose: "Modular Kitchen Final",
-                    projectId: "mock-prj-214",
-                    invoiceId: openInv.id,
-                    amount: 850000,
-                    paymentDate: "2026-11-30",
-                    method: "upi",
-                    reference: "UTR-TEST-99",
-                    notes: "Settled in full",
-                },
-                deriveMockInvoices(snapshotAfterCreate),
-                MOCK_PROJECTS
-            );
+            const updated = await updatePaymentRecord(paymentId!, {
+                purpose: "Modular Kitchen Final",
+                projectId: "prj-214",
+                invoiceId: openInv.id,
+                amount: 850000,
+                paymentDate: "2026-11-30",
+                method: "upi",
+                reference: "UTR-TEST-99",
+                notes: "Settled in full",
+            });
             expect(updated.invoiceBalance).toBe(0);
             expect(updated.status).toBe("paid");
 
-            deleteMockPayment(paymentId!);
-            const afterDelete = getMockPaymentsSnapshot();
-            expect(afterDelete.some((p) => p.id === paymentId)).toBe(false);
+            await deletePaymentRecord(paymentId!);
+            expect(fetchMock).toHaveBeenCalledWith("/api/v1/payments/pay-created-99", expect.objectContaining({ method: "DELETE" }));
         });
     });
 
     describe("5. Excel Export & Import Parsing", () => {
         it("exports filtered payments to an Excel workbook with expected headers", async () => {
-            const blob = exportPaymentsToExcel(MOCK_PAYMENTS.slice(0, 3));
+            const blob = exportPaymentsToExcel(TEST_PAYMENTS.slice(0, 3));
             expect(blob.size).toBeGreaterThan(1000);
             const buf = await blob.arrayBuffer();
             const wb = XLSX.read(buf, { type: "array" });
@@ -245,11 +417,11 @@ describe("Payments Module — Sidebar, Domain Logic, UI Parity & Export/Import",
                         "Payment Method": "Cash",
                     },
                 ],
-                MOCK_INVOICES
+                TEST_INVOICES
             );
 
             expect(parsed[0].valid).toBe(true);
-            expect(parsed[0].matchedInvoiceId).toBe("mock-inv-309");
+            expect(parsed[0].matchedInvoiceId).toBe("inv-309");
             expect(parsed[1].valid).toBe(false);
             expect(parsed[1].errors[0]).toMatch(/Exceeds remaining balance/i);
             expect(parsed[2].valid).toBe(false);
@@ -291,7 +463,7 @@ describe("Payments Module — Sidebar, Domain Logic, UI Parity & Export/Import",
             expect(css).toContain("--pay-divider: #ebebeb;");
             expect(css).toContain("height: 56px;");
             expect(css).toContain("height: 36px;");
-            expect(importModal).toContain("Backend integration is unavailable in demo/offline mode");
+            expect(importModal).toContain("Unable to reach the workspace backend.");
         });
     });
 });

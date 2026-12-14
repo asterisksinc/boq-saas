@@ -2876,6 +2876,89 @@
           }
         }
       ]
+    },
+    {
+      "name": "20 — Expenses & Payments",
+      "item": [
+        {
+          "name": "List workspace expenses",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/expenses?page=1&pageSize=50" }
+        },
+        {
+          "name": "Expense summary by project",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/expenses/summary?projectId={{projectId}}" }
+        },
+        {
+          "name": "Create project expense",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"type\": \"project\",\n  \"date\": \"2026-12-10\",\n  \"baseAmount\": 25000,\n  \"taxApplicable\": true,\n  \"taxRate\": 18,\n  \"category\": \"materials\",\n  \"projectId\": \"{{projectId}}\",\n  \"paymentMethod\": \"bank_transfer\",\n  \"reference\": \"UTR-EXP-001\"\n}" },
+            "url": "{{baseUrl}}/api/v1/expenses"
+          }
+        },
+        {
+          "name": "Export expenses Excel",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/expenses/export" }
+        },
+        {
+          "name": "Load payments workspace ledger",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/payments" }
+        },
+        {
+          "name": "Record workspace payment against invoice",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"invoiceId\": \"{{invoiceId}}\",\n  \"amount\": 10000,\n  \"paidAt\": \"2026-12-10\",\n  \"method\": \"upi\",\n  \"purpose\": \"Advance Milestone\",\n  \"reference\": \"UPI-REF-1001\"\n}" },
+            "url": "{{baseUrl}}/api/v1/payments"
+          }
+        }
+      ]
+    },
+    {
+      "name": "21 — Mood Boards & Leads",
+      "item": [
+        {
+          "name": "List mood boards",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/mood-boards" }
+        },
+        {
+          "name": "Mood board live defaults",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/mood-boards/defaults" }
+        },
+        {
+          "name": "Create mood board",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Studio Concept Board\",\n  \"projectId\": \"{{projectId}}\",\n  \"mode\": \"blank\",\n  \"status\": \"DRAFT\",\n  \"categories\": []\n}" },
+            "url": "{{baseUrl}}/api/v1/mood-boards"
+          }
+        },
+        {
+          "name": "Lead related records (projects/boqs/moodboards/expenses)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/leads/{{leadId}}/related" }
+        },
+        {
+          "name": "Lead related moodboards tab",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/leads/{{leadId}}/moodboards" }
+        }
+      ]
+    },
+    {
+      "name": "22 — Platform Admin Portal",
+      "item": [
+        { "name": "Admin overview", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/admin/overview" } },
+        { "name": "Admin organizations", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/admin/organizations" } },
+        { "name": "Admin users", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/admin/users" } },
+        { "name": "Admin plans", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/admin/plans" } },
+        { "name": "Admin analytics", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/admin/analytics" } },
+        { "name": "Admin contact submissions", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/admin/contacts" } },
+        { "name": "Admin CMS pages", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/admin/cms" } },
+        { "name": "Admin blog posts", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/admin/blogs" } },
+        { "name": "Admin promotional offers", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/admin/offers" } }
+      ]
     }
   ]
 }

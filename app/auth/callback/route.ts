@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { isClientPortalUser, isPlatformAdminUser } from "@/lib/auth/roles";
 
 function safeNextPath(value: string | null, origin: string) {
   if (!value?.startsWith("/") || value.startsWith("//") || value.includes("\\")) return null;
@@ -9,15 +10,6 @@ function safeNextPath(value: string | null, origin: string) {
   } catch {
     return null;
   }
-}
-
-function isConfiguredPlatformAdmin(email: string | undefined) {
-  if (!email) return false;
-  return (process.env.PLATFORM_ADMIN_EMAILS || "")
-    .split(",")
-    .map((value) => value.trim().toLowerCase())
-    .filter(Boolean)
-    .includes(email.toLowerCase());
 }
 
 export async function GET(request: NextRequest) {
@@ -35,12 +27,8 @@ export async function GET(request: NextRequest) {
     const user = data.user;
     if (error || !user) return NextResponse.redirect(errorUrl);
 
-    const appRole = typeof user.app_metadata?.role === "string" ? user.app_metadata.role : "";
-    const userRole = typeof user.user_metadata?.role === "string" ? user.user_metadata.role : "";
-    const email = user.email || undefined;
-    const isAdmin = [appRole, userRole].some((role) => role === "admin" || role === "platform_admin")
-      || isConfiguredPlatformAdmin(email);
-    const isClient = appRole === "client" || userRole === "client";
+    const isAdmin = isPlatformAdminUser(user);
+    const isClient = isClientPortalUser(user);
 
     // Google supplies profile fields under its own metadata keys. Copy them into
     // the app profile only when it has no name/avatar yet.

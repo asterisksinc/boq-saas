@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { isClientPortalUser, isPlatformAdminUser } from "@/lib/auth/roles";
 
 const publicPaths = new Set([
     "/",
@@ -39,19 +40,12 @@ function isPublicPath(pathname: string) {
     );
 }
 
-function isPlatformAdmin(user: { email?: string | null; app_metadata?: Record<string, unknown>; user_metadata?: Record<string, unknown> }) {
-    const configuredEmails = (process.env.PLATFORM_ADMIN_EMAILS || "")
-        .split(",")
-        .map((email) => email.trim().toLowerCase())
-        .filter(Boolean);
-    const email = user.email?.toLowerCase();
-    const appRole = user.app_metadata?.role;
-    const userRole = user.user_metadata?.role;
-    return appRole === "admin" || appRole === "platform_admin" || userRole === "platform_admin" || (!!email && configuredEmails.includes(email));
+function isPlatformAdmin(user: { email?: string | null; app_metadata?: Record<string, unknown> }) {
+    return isPlatformAdminUser(user);
 }
 
-function isClientUser(user: { app_metadata?: Record<string, unknown>; user_metadata?: Record<string, unknown> }) {
-    return user.app_metadata?.role === "client" || user.user_metadata?.role === "client";
+function isClientUser(user: { app_metadata?: Record<string, unknown> }) {
+    return isClientPortalUser(user);
 }
 
 function isPublicClientPath(pathname: string) {
@@ -89,19 +83,45 @@ export async function middleware(request: NextRequest) {
         }
     }
 
-    if (user && (request.nextUrl.pathname === "/dashboard" || request.nextUrl.pathname.startsWith("/dashboard/")) && isClientUser(user)) {
+    const pathname = request.nextUrl.pathname;
+    const isWorkspaceRoute = [
+        "/dashboard",
+        "/onboarding",
+        "/projects",
+        "/boqs",
+        "/costs",
+        "/proposals",
+        "/documents",
+        "/invoices",
+        "/payments",
+        "/expenses",
+        "/activities",
+        "/analytics",
+        "/leads",
+        "/mood-boards",
+        "/vendors",
+        "/templates",
+        "/integrations",
+        "/billing",
+        "/settings",
+        "/help",
+    ].some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
+
+    if (user && isWorkspaceRoute && isClientUser(user)) {
         return NextResponse.redirect(new URL("/client/dashboard", request.url));
+    }
+
+    if (user && (pathname === "/admin" || pathname.startsWith("/admin/"))) {
+        if (isClientUser(user)) {
+            return NextResponse.redirect(new URL("/client/dashboard", request.url));
+        }
+        if (!isPlatformAdmin(user)) {
+            return NextResponse.redirect(new URL("/dashboard", request.url));
+        }
     }
 
     if (user && (request.nextUrl.pathname === "/dashboard" || request.nextUrl.pathname.startsWith("/dashboard/")) && isPlatformAdmin(user)) {
         return NextResponse.redirect(new URL("/admin", request.url));
-    }
-
-    if (user && (request.nextUrl.pathname === "/admin" || request.nextUrl.pathname.startsWith("/admin/"))) {
-        if (!isPlatformAdmin(user)) {
-            const redirectPath = isClientUser(user) ? "/client/dashboard" : "/dashboard";
-            return NextResponse.redirect(new URL(redirectPath, request.url));
-        }
     }
 
     if (user && (request.nextUrl.pathname === "/login" || request.nextUrl.pathname === "/register")) {

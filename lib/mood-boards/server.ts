@@ -47,7 +47,7 @@ export async function resolveMoodBoardDefaults(
   workspaceId: string,
   userId?: string | null
 ): Promise<MoodBoardDefaults> {
-  const [wsRes, wpRes, settingsRes, userProfRes, projectsRes, leadsRes] =
+  const [wsRes, wpRes, settingsRes, userProfRes, projectsRes, leadsRes, membersRes] =
     await Promise.all([
       supabase
         .from("workspaces")
@@ -85,7 +85,31 @@ export async function resolveMoodBoardDefaults(
         .is("archived_at", null)
         .order("updated_at", { ascending: false })
         .limit(100),
+      supabase
+        .from("workspace_memberships")
+        .select("user_id")
+        .eq("workspace_id", workspaceId)
+        .eq("status", "active")
+        .limit(50),
     ]);
+
+  const memberIds = ((membersRes.data ?? []) as Array<{ user_id?: string }>)
+    .map((m) => m.user_id)
+    .filter((uid): uid is string => Boolean(uid));
+  const memberProfilesRes = memberIds.length
+    ? await supabase
+        .from("user_profiles")
+        .select("user_id,display_name")
+        .in("user_id", memberIds)
+    : { data: [] as Array<{ user_id: string; display_name?: string | null }> };
+
+  const creatorSet = new Set<string>();
+  const currentDisplayName = (userProfRes.data as { display_name?: string } | null)?.display_name?.trim();
+  if (currentDisplayName) creatorSet.add(currentDisplayName);
+  for (const prof of (memberProfilesRes.data ?? []) as Array<{ display_name?: string | null }>) {
+    const label = prof.display_name?.trim();
+    if (label) creatorSet.add(label);
+  }
 
   const ws = (wsRes.data ?? {}) as Record<string, unknown>;
   const wp = (wpRes.data ?? {}) as Record<string, unknown>;
@@ -123,6 +147,20 @@ export async function resolveMoodBoardDefaults(
         ""
     ) || null;
 
+  const projectRows = (projectsRes.data ?? []) as Array<Record<string, unknown>>;
+  const clientMap = new Map<string, { id: string; name: string; subtitle?: string }>();
+  for (const p of projectRows) {
+    const cname = p.client_name ? String(p.client_name).trim() : "";
+    if (!cname) continue;
+    if (!clientMap.has(cname)) {
+      clientMap.set(cname, {
+        id: cname,
+        name: cname,
+        subtitle: p.project_type ? String(p.project_type) : undefined,
+      });
+    }
+  }
+
   return {
     companyName,
     companyLogo,
@@ -143,25 +181,23 @@ export async function resolveMoodBoardDefaults(
         businessInfo.businessType ||
         "Thoughtful design. Meaningful spaces."
     ),
-    preparedBy: String(
-      (userProfRes.data as { display_name?: string } | null)?.display_name || ""
-    ),
-    projects: ((projectsRes.data ?? []) as Array<Record<string, unknown>>).map(
-      (p) => ({
-        id: String(p.id),
-        name: String(p.name || "Untitled Project"),
-        projectCode: p.project_code ? String(p.project_code) : null,
-        clientName: p.client_name ? String(p.client_name) : null,
-        location: p.location ? String(p.location) : null,
-        projectType: p.project_type ? String(p.project_type) : null,
-      })
-    ),
+    preparedBy: currentDisplayName || "",
+    projects: projectRows.map((p) => ({
+      id: String(p.id),
+      name: String(p.name || "Untitled Project"),
+      projectCode: p.project_code ? String(p.project_code) : null,
+      clientName: p.client_name ? String(p.client_name) : null,
+      location: p.location ? String(p.location) : null,
+      projectType: p.project_type ? String(p.project_type) : null,
+    })),
+    clients: Array.from(clientMap.values()),
     leads: ((leadsRes.data ?? []) as Array<Record<string, unknown>>).map(
       (l) => ({
         id: String(l.id),
         name: String(l.name || "Lead"),
       })
     ),
+    creators: Array.from(creatorSet),
   };
 }
 

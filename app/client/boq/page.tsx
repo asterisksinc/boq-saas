@@ -968,8 +968,8 @@ export default function ClientBoqPage() {
                                                     <div className="client-boq-meta-row">
                                                         <div className="client-boq-meta-cell">
                                                             <span className="client-boq-meta-label">Issued by</span>
-                                                            <span className="client-boq-meta-val" title={item.issuedBy || "Nikhil Oberoi"}>
-                                                                {item.issuedBy || "Nikhil Oberoi"}
+                                                            <span className="client-boq-meta-val" title={item.issuedBy || "—"}>
+                                                                {item.issuedBy || "—"}
                                                             </span>
                                                         </div>
                                                         <div className="client-boq-meta-cell">
@@ -978,17 +978,17 @@ export default function ClientBoqPage() {
                                                                 className="client-boq-meta-val"
                                                                 title={
                                                                     item.estimatedAreaValue ||
-                                                                    (item.grandTotal ? formatMoney(item.grandTotal) : "3,200 sqft")
+                                                                    (item.grandTotal ? formatMoney(item.grandTotal) : "—")
                                                                 }
                                                             >
                                                                 {item.estimatedAreaValue ||
-                                                                    (item.grandTotal ? formatMoney(item.grandTotal) : "3,200 sqft")}
+                                                                    (item.grandTotal ? formatMoney(item.grandTotal) : "—")}
                                                             </span>
                                                         </div>
                                                         <div className="client-boq-meta-cell">
                                                             <span className="client-boq-meta-label">Issued Date</span>
-                                                            <span className="client-boq-meta-val" title={item.date || "04 Sep 2026"}>
-                                                                {item.date || "04 Sep 2026"}
+                                                            <span className="client-boq-meta-val" title={item.date || "—"}>
+                                                                {item.date || "—"}
                                                             </span>
                                                         </div>
                                                     </div>
@@ -997,11 +997,11 @@ export default function ClientBoqPage() {
                                                     <div className="client-boq-meta-row">
                                                         <div className="client-boq-meta-cell">
                                                             <span className="client-boq-meta-label">Version</span>
-                                                            <span className="client-boq-meta-val">{item.version || "v7"}</span>
+                                                            <span className="client-boq-meta-val">{item.version || "—"}</span>
                                                         </div>
                                                         <div className="client-boq-meta-cell">
                                                             <span className="client-boq-meta-label">Rooms</span>
-                                                            <span className="client-boq-meta-val">{item.roomsCount ?? "8"}</span>
+                                                            <span className="client-boq-meta-val">{item.roomsCount ?? "0"}</span>
                                                         </div>
                                                         <div className="client-boq-meta-cell">
                                                             <span className="client-boq-meta-label">Items</span>
