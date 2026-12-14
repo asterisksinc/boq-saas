@@ -17106,6 +17106,43 @@ async function connectIntegration(request: NextRequest, supabase: SupabaseClient
   return ok(newInt, 201, id);
 }
 
+const USER_CREDENTIAL_KEYS = ["googleClientId", "googleClientSecret", "googleAdsDeveloperToken", "googleAdsLoginCustomerId", "metaAppId", "metaAppSecret", "metaWebhookVerifyToken", "whatsappGraphVersion"] as const;
+const SECRET_CREDENTIAL_KEYS = new Set(["googleClientSecret", "googleAdsDeveloperToken", "metaAppSecret", "metaWebhookVerifyToken"]);
+
+function credentialResponse(config: Record<string, unknown>) {
+  const values: Record<string, string> = {};
+  const configured: Record<string, boolean> = {};
+  for (const key of USER_CREDENTIAL_KEYS) {
+    const value = typeof config[key] === "string" ? String(config[key]) : "";
+    configured[key] = Boolean(value);
+    values[key] = SECRET_CREDENTIAL_KEYS.has(key) ? "" : value;
+  }
+  return { values, configured };
+}
+
+async function getUserIntegrationCredentials(supabase: SupabaseClient, access: WorkspaceAccess) {
+  const { data } = await supabase.from("user_integration_credentials").select("encrypted_config").eq("workspace_id", access.workspaceId).eq("user_id", access.userId).maybeSingle();
+  if (!data?.encrypted_config) return {};
+  try { return JSON.parse(decryptIntegrationSecret(data.encrypted_config)) as Record<string, string>; } catch { return {}; }
+}
+
+async function listUserIntegrationCredentials(supabase: SupabaseClient, id: string) {
+  const scoped = await workspaceAccess(supabase, id); if ("response" in scoped) return scoped.response;
+  return ok(credentialResponse(await getUserIntegrationCredentials(supabase, scoped.access)), 200, id);
+}
+
+async function saveUserIntegrationCredentials(request: NextRequest, supabase: SupabaseClient, id: string) {
+  const scoped = await workspaceAccess(supabase, id); if ("response" in scoped) return scoped.response;
+  const input = await body(request); if (!input || typeof input !== "object") return fail("VALIDATION_ERROR", "Credentials payload is required.", 400, id);
+  const current = await getUserIntegrationCredentials(supabase, scoped.access);
+  const next: Record<string, string> = { ...current };
+  for (const key of USER_CREDENTIAL_KEYS) if (typeof input[key] === "string" && input[key].trim()) next[key] = input[key].trim().slice(0, 1000);
+  if (!next.whatsappGraphVersion) next.whatsappGraphVersion = "v22.0";
+  const { error } = await supabase.from("user_integration_credentials").upsert({ workspace_id: scoped.access.workspaceId, user_id: scoped.access.userId, encrypted_config: encryptIntegrationSecret(JSON.stringify(next)), updated_at: new Date().toISOString() }, { onConflict: "workspace_id,user_id" });
+  if (error) return fail("INTERNAL_ERROR", "Credentials could not be saved. Run the credentials migration first.", 503, id);
+  return ok(credentialResponse(next), 200, id);
+}
+
 async function disconnectIntegration(supabase: SupabaseClient, id: string, integrationId: string) {
   const scoped = await workspaceAccess(supabase, id, true); if ("response" in scoped) return scoped.response;
   if (!["owner", "admin"].includes(scoped.access.role)) return fail("FORBIDDEN", "Not allowed to manage integrations.", 403, id);
@@ -17754,7 +17791,8 @@ async function integrationOAuthStart(request: NextRequest, supabase: SupabaseCli
   const { data: integration } = await supabase.from("integrations").select("id").eq("workspace_id", scoped.access.workspaceId).or(`id.eq.${integrationId},provider.eq.${integrationId}`).maybeSingle();
   const { error } = await supabase.from("integration_oauth_states").insert({ workspace_id: scoped.access.workspaceId, integration_id: integration?.id || null, provider, state_hash: hash, redirect_uri: redirectUri, expires_at: new Date(Date.now() + 10 * 60_000).toISOString(), created_by: scoped.access.userId });
   if (error) return fail("INTERNAL_ERROR", "OAuth state storage is not available. Run the integrations migration.", 503, id);
-  return ok({ provider, authorizationUrl: oauthUrl(provider, state, redirectUri), expiresInSeconds: 600 }, 200, id);
+  const credentials = await getUserIntegrationCredentials(supabase, scoped.access);
+  return ok({ provider, authorizationUrl: oauthUrl(provider, state, redirectUri, credentials), expiresInSeconds: 600 }, 200, id);
 }
 
 async function completeWhatsAppConnection(request: NextRequest, supabase: SupabaseClient, id: string, integrationId: string) {
@@ -19267,6 +19305,8 @@ async function dispatch(request: NextRequest, path: string[]) {
   if (webhookMatch && request.method === "POST") return integrationWebhook(request, supabase, id, webhookMatch[1]);
 
   if (request.method === "GET" && route === "integrations") return listIntegrations(request, supabase, id);
+  if (request.method === "GET" && route === "integration-credentials") return listUserIntegrationCredentials(supabase, id);
+  if (request.method === "PATCH" && route === "integration-credentials") return saveUserIntegrationCredentials(request, supabase, id);
   if (request.method === "GET" && route === "integrations/summary") return integrationSummary(request, supabase, id);
   if (request.method === "POST" && route === "integrations/connect") return connectIntegration(request, supabase, id);
   const intOAuthStartMatch = route.match(/^integrations\/([a-zA-Z0-9_-]+)\/oauth\/start$/i);

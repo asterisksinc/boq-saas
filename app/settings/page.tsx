@@ -32,6 +32,7 @@ import OrganizationSettings from "@/components/settings/OrganizationSettings";
 import BrandingSettingsComponent from "@/components/settings/branding/BrandingSettings";
 import BoqCostingLayout from "@/components/settings/boq-costing/BoqCostingLayout";
 import SettingsIntegrations from "@/components/settings/SettingsIntegrations";
+import IntegrationCredentials from "@/components/settings/IntegrationCredentials";
 import SettingsNotifications from "@/components/settings/SettingsNotifications";
 import SecurityAccessLayout from "@/components/settings/security/SecurityAccessLayout";
 import AdvancedSettingsLayout from "@/components/settings/advanced/AdvancedSettingsLayout";
@@ -249,10 +250,10 @@ export default function SettingsPage() {
 
         if (activeTab === "integrations") {
             return (
-                <SettingsIntegrations
-                    showNotice={showNotice}
-                    userRole={overview?.role}
-                />
+                <>
+                    <IntegrationCredentials showNotice={showNotice} />
+                    <SettingsIntegrations showNotice={showNotice} userRole={overview?.role} />
+                </>
             );
         }
 

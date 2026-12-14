@@ -2792,8 +2792,29 @@
     },
     {
       "name": "19 — Integrations, Credits & Automations",
-      "description": "Run after authentication. Provider secrets stay server-side. OAuth requests return a browser authorization URL.",
+      "description": "Run after authentication. Save per-user provider credentials first; secrets are encrypted server-side and masked on reads. OAuth requests return a browser authorization URL.",
       "item": [
+        {
+          "name": "Get my integration credentials",
+          "request": {
+            "method": "GET",
+            "description": "Returns non-secret credential values plus configured flags for the authenticated user and active workspace.",
+            "url": "{{baseUrl}}/api/v1/integration-credentials"
+          }
+        },
+        {
+          "name": "Save my integration credentials",
+          "request": {
+            "method": "PATCH",
+            "description": "Available to every authenticated workspace role. Blank fields preserve previously saved secrets.",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"googleClientId\": \"replace-google-client-id\",\n  \"googleClientSecret\": \"replace-google-client-secret\",\n  \"googleAdsDeveloperToken\": \"replace-google-ads-developer-token\",\n  \"googleAdsLoginCustomerId\": \"123-456-7890\",\n  \"metaAppId\": \"replace-meta-app-id\",\n  \"metaAppSecret\": \"replace-meta-app-secret\",\n  \"metaWebhookVerifyToken\": \"replace-meta-webhook-token\",\n  \"whatsappGraphVersion\": \"v22.0\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/integration-credentials"
+          }
+        },
         {
           "name": "Get credit balance and ledger",
           "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/credits" }

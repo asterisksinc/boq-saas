@@ -13,23 +13,24 @@ export function decryptIntegrationSecret(value: string) {
 }
 
 export type Provider = "whatsapp" | "email" | "meta_lead_ads" | "google_ads";
-export function oauthUrl(provider: Provider, state: string, redirectUri: string) {
+export type IntegrationCredentials = Partial<Record<"googleClientId" | "googleClientSecret" | "googleAdsDeveloperToken" | "googleAdsLoginCustomerId" | "metaAppId" | "metaAppSecret" | "metaWebhookVerifyToken" | "whatsappGraphVersion", string>>;
+export function oauthUrl(provider: Provider, state: string, redirectUri: string, credentials: IntegrationCredentials = {}) {
   const url = new URL(provider === "meta_lead_ads" ? "https://www.facebook.com/v22.0/dialog/oauth" : "https://accounts.google.com/o/oauth2/v2/auth");
   if (provider === "meta_lead_ads") {
-    url.searchParams.set("client_id", process.env.META_APP_ID || ""); url.searchParams.set("redirect_uri", redirectUri); url.searchParams.set("state", state); url.searchParams.set("scope", "leads_retrieval,ads_read,business_management");
+    url.searchParams.set("client_id", credentials.metaAppId || ""); url.searchParams.set("redirect_uri", redirectUri); url.searchParams.set("state", state); url.searchParams.set("scope", "leads_retrieval,ads_read,business_management");
   } else {
-    url.searchParams.set("client_id", process.env.GOOGLE_CLIENT_ID || ""); url.searchParams.set("redirect_uri", redirectUri); url.searchParams.set("response_type", "code"); url.searchParams.set("access_type", "offline"); url.searchParams.set("prompt", "consent"); url.searchParams.set("state", state);
+    url.searchParams.set("client_id", credentials.googleClientId || ""); url.searchParams.set("redirect_uri", redirectUri); url.searchParams.set("response_type", "code"); url.searchParams.set("access_type", "offline"); url.searchParams.set("prompt", "consent"); url.searchParams.set("state", state);
     url.searchParams.set("scope", provider === "email" ? "https://www.googleapis.com/auth/gmail.send https://www.googleapis.com/auth/userinfo.email" : "https://www.googleapis.com/auth/adwords https://www.googleapis.com/auth/userinfo.email");
   }
   return url.toString();
 }
 
-export async function exchangeGoogleCode(code: string, redirectUri: string) {
-  const res = await fetch("https://oauth2.googleapis.com/token", { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ code, client_id: process.env.GOOGLE_CLIENT_ID || "", client_secret: process.env.GOOGLE_CLIENT_SECRET || "", redirect_uri: redirectUri, grant_type: "authorization_code" }) });
+export async function exchangeGoogleCode(code: string, redirectUri: string, credentials: IntegrationCredentials = {}) {
+  const res = await fetch("https://oauth2.googleapis.com/token", { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ code, client_id: credentials.googleClientId || "", client_secret: credentials.googleClientSecret || "", redirect_uri: redirectUri, grant_type: "authorization_code" }) });
   if (!res.ok) throw new Error(`Google token exchange failed: ${res.status}`); return res.json();
 }
-export async function exchangeMetaCode(code: string, redirectUri: string) {
-  const url = new URL("https://graph.facebook.com/v22.0/oauth/access_token"); url.searchParams.set("client_id", process.env.META_APP_ID || ""); url.searchParams.set("client_secret", process.env.META_APP_SECRET || ""); url.searchParams.set("redirect_uri", redirectUri); url.searchParams.set("code", code);
+export async function exchangeMetaCode(code: string, redirectUri: string, credentials: IntegrationCredentials = {}) {
+  const url = new URL("https://graph.facebook.com/v22.0/oauth/access_token"); url.searchParams.set("client_id", credentials.metaAppId || ""); url.searchParams.set("client_secret", credentials.metaAppSecret || ""); url.searchParams.set("redirect_uri", redirectUri); url.searchParams.set("code", code);
   const res = await fetch(url); if (!res.ok) throw new Error(`Meta token exchange failed: ${res.status}`); return res.json();
 }
 export async function graph(path: string, token: string, init: RequestInit = {}) { const url = new URL(`https://graph.facebook.com/v22.0${path}`); url.searchParams.set("access_token", token); const res = await fetch(url, init); if (!res.ok) throw new Error(`Meta API ${res.status}: ${await res.text()}`); return res.json(); }

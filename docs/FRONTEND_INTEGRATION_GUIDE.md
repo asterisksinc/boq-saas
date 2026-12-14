@@ -1,13 +1,17 @@
 # BOQ Design Arena frontend integration guide
 
-This guide describes how the existing Next.js App Router frontend should integrate with Auth, workspace APIs, the BOQ workflow, and workspace/admin integrations. It does not require the frontend to call Supabase directly. Client-portal and user-security integrations are intentionally outside the admin/workspace integration flow described here.
+This guide describes how the Next.js App Router frontend should integrate with Auth, workspace APIs, the BOQ workflow, per-user provider credentials, and workspace/admin integrations. It does not require the frontend to call Supabase directly. Client-portal and user-security integrations are intentionally outside the admin/workspace integration flow described here.
 
-## Provider integrations, credits, and automations (backend implemented; frontend unchanged)
+## Provider integrations, credits, and automations
 
 The backend now supports real provider credentials and server-side delivery. Provider secrets are encrypted at rest and are never returned in integration DTOs. All endpoints below use the existing authenticated `/api/v1` session.
 
+Provider credentials are no longer shared server environment values. Keep only `INTEGRATION_TOKEN_ENCRYPTION_KEY` in server configuration; users enter their own Google, Meta, and WhatsApp values through the per-user credential endpoint below.
+
 | Capability | Endpoint | Notes |
 | --- | --- | --- |
+| Get current user's provider credentials | `GET /integration-credentials` | Returns non-secret values and `configured` flags. Secret values are always blank. Available to every signed-in workspace role. |
+| Save current user's provider credentials | `PATCH /integration-credentials` | Send any non-empty credential fields. Values are encrypted at rest and scoped to the authenticated user and active workspace. |
 | Start Gmail / Meta / Google OAuth | `GET /integrations/{integrationId}/oauth/start?provider=email\|meta_lead_ads\|google_ads` | Returns `authorizationUrl`; callback is `/api/integrations/oauth/callback/{provider}`. |
 | Complete WhatsApp connection | `POST /integrations/{integrationId}/whatsapp/complete` | Send `accessToken`, `phoneNumberId`, and `businessAccountId` from Meta Embedded Signup. |
 | Pull Meta/Google leads | `POST /integrations/{integrationId}/sync` | Imports provider leads into `integration_leads` and mirrors normalized rows into `leads`. |
@@ -32,6 +36,27 @@ Example automation payload:
 The pricing rule is represented as one credit per outbound utility message. If the commercial price is ₹1 per credit and the provider utility charge is ₹0.25/message, the provider cost remains internal accounting; do not expose provider tokens or pricing secrets to the browser.
 
 Required server environment variables are listed in `.env.example`: `INTEGRATION_TOKEN_ENCRYPTION_KEY`, Google OAuth/Ads credentials, Meta app credentials, and `META_WEBHOOK_VERIFY_TOKEN`. Run the migration `20261210120000_integrations_automation_credits.sql` before using these endpoints. The single ready-to-import Postman collection is `postman/BOQ-Design-Arena-Complete.postman_collection.json` under `19 — Integrations, Credits & Automations`.
+
+### Per-user credential payload
+
+Send provider credentials to `PATCH /api/v1/integration-credentials` from the authenticated frontend:
+
+```json
+{
+  "googleClientId": "your-google-client-id",
+  "googleClientSecret": "your-google-client-secret",
+  "googleAdsDeveloperToken": "your-google-ads-developer-token",
+  "googleAdsLoginCustomerId": "123-456-7890",
+  "metaAppId": "your-meta-app-id",
+  "metaAppSecret": "your-meta-app-secret",
+  "metaWebhookVerifyToken": "your-meta-webhook-token",
+  "whatsappGraphVersion": "v22.0"
+}
+```
+
+`GET /api/v1/integration-credentials` returns `data.values` and `data.configured`. Secret fields are returned as empty strings even when configured. Use `configured` for saved/masked UI state. Blank fields on PATCH preserve the existing value.
+
+The provider credential endpoint is available to every authenticated workspace role and stores credentials encrypted for the current user/workspace. Do not put provider secrets in shared `.env` files, Postman environments, or collection variables.
 
 ## Core BOQ workflow
 
@@ -66,6 +91,8 @@ When a project is created with `leadId`, the backend writes the relationship. Le
 ### Admin/workspace integrations
 
 Integration management is owner/admin-only for writes; workspace members may read integration status and captured leads.
+
+This restriction does not apply to `/integration-credentials`: every authenticated workspace role may manage that user's own credential record. Credentials are never returned to other users and are not included in integration list/detail DTOs.
 
 | UI action | API |
 |---|---|

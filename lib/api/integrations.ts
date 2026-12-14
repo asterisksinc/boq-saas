@@ -107,6 +107,8 @@ export type PaymentAnalyticsData = { paymentOverview: { date: string; label?: st
 export type Transaction = { id: string; paymentId: string; projectName: string; projectCode: string; boqRef: string; invoiceNumber: string; amount: number; currency: string; clientName: string; method: string; timestamp: string; status: string; };
 
 export const integrationsApi = {
+  credentials: () => request<{ values: Record<string, string>; configured: Record<string, boolean> }>('/api/v1/integration-credentials'),
+  saveCredentials: (input: Record<string, string>) => request<{ values: Record<string, string>; configured: Record<string, boolean> }>('/api/v1/integration-credentials', { method: 'PATCH', body: JSON.stringify(input) }),
   list: () => request<{ items: Integration[] }>('/api/v1/integrations'),
   summary: () => request<IntegrationSummary>('/api/v1/integrations/summary'),
   get: (id: string) => request<Integration>(`/api/v1/integrations/${id}`),
