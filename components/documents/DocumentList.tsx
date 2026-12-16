@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import { DocumentItem, formatDate, formatSize } from "./types";
 import { FolderFileIcon } from "./FolderFileIcon";
-import { getApiErrorMessage, parseApiResponse } from "@/lib/api/auth";
+import { apiRequest, getApiErrorMessage } from "@/lib/api/client";
 
 interface DocumentListProps {
     documents: DocumentItem[];
@@ -23,17 +23,6 @@ interface DocumentListProps {
     onDelete: (document: DocumentItem) => void;
     onUpload: () => void;
     searchQuery?: string;
-}
-
-async function apiJson<T>(url: string, init?: RequestInit) {
-    const response = await fetch(url, {
-        ...init,
-        credentials: "include",
-        cache: "no-store",
-    });
-    const payload = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(getApiErrorMessage(payload));
-    return parseApiResponse<T>(payload);
 }
 
 export default function DocumentList({
@@ -47,12 +36,14 @@ export default function DocumentList({
     searchQuery = "",
 }: DocumentListProps) {
     const [downloadingId, setDownloadingId] = useState<string | null>(null);
+    const [downloadError, setDownloadError] = useState<string | null>(null);
 
     async function viewDocument(doc: DocumentItem) {
         if (downloadingId) return;
         setDownloadingId(doc.id);
+        setDownloadError(null);
         try {
-            const result = await apiJson<{ url: string }>(
+            const result = await apiRequest<{ url: string }>(
                 `/api/v1/documents/${doc.id}/download`,
             );
             if (result?.url) {
@@ -60,7 +51,7 @@ export default function DocumentList({
             }
         } catch (err) {
             console.error("Failed to view document:", err);
-            alert(getApiErrorMessage(err));
+            setDownloadError(getApiErrorMessage(err));
         } finally {
             setDownloadingId(null);
         }
@@ -69,8 +60,9 @@ export default function DocumentList({
     async function downloadDocument(doc: DocumentItem) {
         if (downloadingId) return;
         setDownloadingId(doc.id);
+        setDownloadError(null);
         try {
-            const result = await apiJson<{ url: string; fileName?: string }>(
+            const result = await apiRequest<{ url: string; fileName?: string }>(
                 `/api/v1/documents/${doc.id}/download`,
             );
             if (result?.url) {
@@ -84,7 +76,7 @@ export default function DocumentList({
             }
         } catch (err) {
             console.error("Failed to download document:", err);
-            alert(getApiErrorMessage(err));
+            setDownloadError(getApiErrorMessage(err));
         } finally {
             setDownloadingId(null);
         }
@@ -116,6 +108,12 @@ export default function DocumentList({
 
     if (view === "grid") {
         return (
+            <>
+                {downloadError && (
+                    <div role="alert" style={{ marginBottom: 12, padding: "10px 14px", borderRadius: 8, background: "#FEF2F2", border: "1px solid #FECACA", color: "#991B1B", fontSize: 13 }}>
+                        {downloadError}
+                    </div>
+                )}
             <div className="doc-grid-container folder-grid-view" role="grid" aria-label="Documents grid">
                 {documents.map((doc) => {
                     const isMenuOpen = menuId === doc.id;
@@ -221,10 +219,17 @@ export default function DocumentList({
                     );
                 })}
             </div>
+            </>
         );
     }
 
     return (
+        <>
+            {downloadError && (
+                <div role="alert" style={{ marginBottom: 12, padding: "10px 14px", borderRadius: 8, background: "#FEF2F2", border: "1px solid #FECACA", color: "#991B1B", fontSize: 13 }}>
+                    {downloadError}
+                </div>
+            )}
         <div className="doc-table-scroll">
             <div className="doc-table" role="table" aria-label="Documents table">
                 {/* Table Header */}
@@ -367,5 +372,6 @@ export default function DocumentList({
                 </div>
             </div>
         </div>
+        </>
     );
 }

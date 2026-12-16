@@ -19,6 +19,7 @@ import {
   Layers,
   CheckSquare,
 } from "lucide-react";
+import { apiRequest, getApiErrorMessage } from "@/lib/api/client";
 
 export type BoqRule = {
   id: string;
@@ -294,27 +295,19 @@ export default function BoqTemplateRules({
   const persistRulesToBackend = async (newRules: BoqRule[]) => {
     try {
       setIsSaving(true);
-      const res = await fetch(`/api/v1/boq-templates/${template.id}`, {
+      await apiRequest(`/api/v1/boq-templates/${template.id}`, {
         method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
         body: JSON.stringify({
           metadata: {
             rules: newRules,
           },
         }),
       });
-      if (!res.ok) {
-        const data = await res.json().catch(() => ({}));
-        throw new Error(data.message || "Failed to update rules on server.");
-      }
       setRulesList(newRules);
       await onRefresh?.();
       return true;
     } catch (err) {
-      // Fallback: update local state so user can continue without blocking
-      setRulesList(newRules);
-      const msg = err instanceof Error ? err.message : "Error updating rules.";
+      const msg = getApiErrorMessage(err) || "Error updating rules.";
       onNotice?.(msg);
       return false;
     } finally {

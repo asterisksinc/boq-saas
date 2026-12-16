@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import {
     RefreshCw,
     Coins,
@@ -72,6 +73,7 @@ const SIDEBAR_NAV = [
 ];
 
 export default function SettingsTab() {
+    const router = useRouter();
     const [data, setData] = useState<CostingSettingsResponse | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
@@ -391,7 +393,7 @@ export default function SettingsTab() {
                                             <button
                                                 type="button"
                                                 onClick={() => {
-                                                    alert(`Opening ${card.title} configuration`);
+                                                    router.push("/settings?tab=boq-costing");
                                                 }}
                                                 style={{
                                                     background: "none",

@@ -7,6 +7,7 @@ import "./boq-rules-redesign.css";
 import "./boq-usage-redesign.css";
 import "./boq-versions-redesign.css";
 import "./boq-activity-redesign.css";
+import { AuthProvider } from "@/components/AuthProvider";
 import { PermissionsProvider } from "@/components/PermissionsProvider";
 import { sidebarInitScript } from "@/lib/sidebar";
 
@@ -29,7 +30,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <head>
         <script dangerouslySetInnerHTML={{ __html: sidebarInitScript }} />
       </head>
-      <body><PermissionsProvider>{children}</PermissionsProvider></body>
+      <body><AuthProvider><PermissionsProvider>{children}</PermissionsProvider></AuthProvider></body>
     </html>
   );
 }

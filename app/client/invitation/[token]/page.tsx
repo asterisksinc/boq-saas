@@ -7,6 +7,7 @@ import Link from "next/link";
 import { AlertCircle, Loader2 } from "lucide-react";
 import { ClientAuthLayout } from "@/components/client/ClientAuthLayout";
 import {
+    apiRequest,
     inspectClientInvite,
     acceptClientInvite,
     type ClientInvitationDetails,
@@ -42,15 +43,14 @@ export default function ClientInvitationPage() {
 
             // 1. Check if user is currently signed in
             try {
-                const meRes = await fetch("/api/v1/auth/me", { credentials: "include" });
-                if (meRes.ok) {
-                    const meData = await meRes.json();
-                    if (meData.data?.user) {
-                        setCurrentUser({
-                            email: meData.data.user.email,
-                            id: meData.data.user.id,
-                        });
-                    }
+                const meData = await apiRequest<{ user?: { id?: string; email?: string } }>("/api/v1/auth/me", {
+                    skipAuthRefresh: true,
+                });
+                if (meData?.user?.id && meData?.user?.email) {
+                    setCurrentUser({
+                        email: meData.user.email,
+                        id: meData.user.id,
+                    });
                 }
             } catch {
                 // Ignore auth error if unauthenticated

@@ -132,7 +132,7 @@ export function ExpenseDrawer({
 
     const submit = async () => {
         if (!editing) { setEditing(true); return; }
-        const input = { ...toInput(), createdBy: expense ? undefined : await currentUserName() };
+        const input = toInput();
         const next = validateExpense({ ...input, baseAmount: form.baseAmount.trim() === "" ? NaN : input.baseAmount });
         setErrors(next);
         if (Object.values(next).some(Boolean)) return;

@@ -193,8 +193,6 @@ const projectBaseSchema = z
     assignedDesignerId: z.string().uuid().nullable().optional(),
     leadId: z.string().uuid().nullable().optional(),
     currentStageId: z.string().uuid().nullable().optional(),
-    projectCode: z.string().trim().max(80).nullable().optional(),
-    progress: z.coerce.number().finite().min(0).max(100).nullable().optional(),
     tags: z.array(z.string().trim().min(1).max(40)).max(20).optional(),
     imageUrl: z.string().trim().max(2048).nullable().optional(),
     coverImage: z.string().trim().max(2048).nullable().optional(),
@@ -235,6 +233,15 @@ export const projectCreateSchema = projectBaseSchema.extend({
       ctx.addIssue({ code: "custom", path: ["targetCompletionDate"], message: "Target completion cannot be before the start date." });
     }
   });
+
+export const projectImportRowSchema = projectBaseSchema.extend({
+  projectCode: z.string().trim().max(80).nullable().optional(),
+  status: z.enum(["active", "planning", "in_progress", "on_hold", "completed"]).default("planning"),
+}).superRefine((value, ctx) => {
+  if (value.startDate && value.targetCompletionDate && value.targetCompletionDate < value.startDate) {
+    ctx.addIssue({ code: "custom", path: ["targetCompletionDate"], message: "Target completion cannot be before the start date." });
+  }
+});
 
 export const projectPatchSchema = projectBaseSchema.partial().strict().superRefine((value, ctx) => {
   if (Object.keys(value).length === 0) ctx.addIssue({ code: "custom", path: [], message: "At least one field is required." });
@@ -311,8 +318,6 @@ const percent = z.coerce.number().finite().min(0).max(100);
 
 export const boqCreateSchema = z.object({
   projectId: z.string().uuid(),
-  boqNumber: z.string().trim().min(1).max(80).optional(),
-  version: z.string().trim().min(1).max(40).optional(),
   assignedTo: z.string().uuid().nullable().optional(),
   method: z.enum(["blank", "template"]).default("blank"),
   templateId: z.string().uuid().nullable().optional(),
@@ -377,7 +382,6 @@ export const boqTemplatePatchSchema = z.object({
   status: z.string().trim().max(40).optional(),
   category: z.string().trim().max(80).optional(),
   projectType: z.string().trim().max(80).optional(),
-  version: z.string().trim().max(40).optional(),
   imageUrl: z.string().max(200000).nullable().optional(),
   metadata: z.record(z.string(), z.any()).optional(),
   snapshot: z.any().optional(),
@@ -873,10 +877,8 @@ export const proposalCreateSchema = z
     propertyName: z.string().trim().max(200).nullable().optional(),
     configuration: z.string().trim().max(120).nullable().optional(),
     siteLocation: z.string().trim().max(300).nullable().optional(),
-    subtotal: z.coerce.number().finite().min(0).max(9999999999999999).nullable().optional(),
     discountAmount: z.coerce.number().finite().min(0).max(9999999999999999).nullable().optional(),
     taxPercent: z.coerce.number().finite().min(0).max(100).nullable().optional(),
-    taxAmount: z.coerce.number().finite().min(0).max(9999999999999999).nullable().optional(),
     boqIds: z.array(uuid).max(50).optional(),
     quotationData: quotationDataSchema.nullable().optional(),
   })
@@ -930,10 +932,8 @@ export const proposalPatchSchema = z
     propertyName: z.string().trim().max(200).nullable().optional(),
     configuration: z.string().trim().max(120).nullable().optional(),
     siteLocation: z.string().trim().max(300).nullable().optional(),
-    subtotal: z.coerce.number().finite().min(0).max(9999999999999999).nullable().optional(),
     discountAmount: z.coerce.number().finite().min(0).max(9999999999999999).nullable().optional(),
     taxPercent: z.coerce.number().finite().min(0).max(100).nullable().optional(),
-    taxAmount: z.coerce.number().finite().min(0).max(9999999999999999).nullable().optional(),
     boqIds: z.array(uuid).max(50).optional(),
     quotationData: quotationDataSchema.nullable().optional(),
   })
@@ -1057,7 +1057,6 @@ const invoiceItemSchema = z
     hsnSacCode: z.string().trim().max(50).nullable().optional(),
     unit: z.string().trim().max(50).nullable().optional(),
     taxRate: z.coerce.number().finite().min(0).max(100).optional(),
-    taxAmount: z.coerce.number().finite().min(0).optional(),
     taxableAmount: z.coerce.number().finite().min(0).optional(),
   })
   .strict();
@@ -1643,7 +1642,6 @@ export const moodBoardCreateSchema = z
     description: z.string().max(5000).nullable().optional(),
     status: z.enum(["DRAFT", "IN_PROGRESS", "COMPLETED", "ARCHIVED"]).default("DRAFT"),
     coverImage: z.string().max(2_500_000).nullable().optional(),
-    createdBy: z.string().max(160).optional(),
     subtitle: z.string().max(500).nullable().optional(),
     projectLocation: z.string().max(300).nullable().optional(),
     projectType: z.string().max(160).nullable().optional(),
@@ -1655,17 +1653,18 @@ export const moodBoardCreateSchema = z
     theme: z.enum(["editorial", "light", "dark"]).optional(),
     presentation: moodBoardPresentationSchema.optional(),
   })
-  .passthrough();
+  .strict();
 
-export const moodBoardPatchSchema = moodBoardCreateSchema.partial();
+export const moodBoardPatchSchema = moodBoardCreateSchema.partial().strict();
 
 export const moodBoardPreviewPdfSchema = z
   .object({
     moodBoard: moodBoardCreateSchema.extend({
       id: z.string().max(120).optional(),
+      createdBy: z.string().max(160).optional(),
       createdAt: z.string().optional(),
       updatedAt: z.string().optional(),
-    }),
+    }).passthrough(),
   })
   .passthrough();
 

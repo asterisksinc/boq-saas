@@ -27,7 +27,7 @@ import DashboardHeader from "@/components/DashboardHeader";
 import TableEmptyState from "@/components/shared/TableEmptyState";
 import ProposalEditorModal from "@/components/proposals/ProposalEditorModal";
 import ProposalPreviewModal from "@/components/proposals/ProposalPreviewModal";
-import { getApiErrorMessage } from "@/lib/api/auth";
+import { apiRequest, getApiErrorMessage } from "@/lib/api/client";
 import {
     changeProposalStatus,
     createProposal,
@@ -51,58 +51,6 @@ interface ProposalTemplatePreset {
     estimatedValue: number;
     defaultScopeItems: string[];
 }
-
-const PROPOSAL_TEMPLATE_PRESETS: ProposalTemplatePreset[] = [
-    {
-        id: "tmpl-residential-turnkey",
-        name: "Residential Turnkey Interior Quotation",
-        category: "Residential",
-        description: "Full-home modular woodwork, wardrobes, accessories, and site installation scope.",
-        estimatedValue: 2850000,
-        defaultScopeItems: [
-            "Living Room TV unit, wall paneling & storage credenza",
-            "Modular Kitchen base & wall cabinets with hardware & accessories",
-            "Master & Guest Bedroom sliding wardrobes and dressing units",
-            "On-site installation, edge-banding finish & final handover",
-        ],
-    },
-    {
-        id: "tmpl-modular-kitchen",
-        name: "Modular Kitchen & Wardrobe Package",
-        category: "Modular Woodwork",
-        description: "Focused quotation for BWP ply/HDHMR carcasses, laminates, Hettich/Blum hardware & installation.",
-        estimatedValue: 1250000,
-        defaultScopeItems: [
-            "Modular L-shaped kitchen carcass & shutter fabrication",
-            "Tall pantry pull-out, tandem drawers & cutlery organizers",
-            "Full-height loft & bedroom wardrobe packages",
-        ],
-    },
-    {
-        id: "tmpl-commercial-fitout",
-        name: "Commercial Office Fit-Out Quotation",
-        category: "Commercial",
-        description: "Workstations, conference panelling, acoustic partitions, reception counter & storage.",
-        estimatedValue: 3600000,
-        defaultScopeItems: [
-            "Linear & manager workstation desks with cable raceways",
-            "Executive cabin acoustic paneling & conference table",
-            "Reception desk, full-height storage & pantry millwork",
-        ],
-    },
-    {
-        id: "tmpl-villa-custom",
-        name: "Villa Bespoke Woodwork & Millwork",
-        category: "Villa",
-        description: "Multi-floor bespoke veneer woodwork, pooja unit, bar counter & vanity cabinetry.",
-        estimatedValue: 4500000,
-        defaultScopeItems: [
-            "Veneer wall cladding, CNC jaali & pooja room woodwork",
-            "Island bar unit, walk-in closets & bathroom vanities",
-            "Hardware fittings, polish finishing & installation services",
-        ],
-    },
-];
 
 interface EditorModalState {
     open: boolean;
@@ -416,10 +364,8 @@ export default function ProposalsPage() {
                 propertyName: full.propertyName || null,
                 configuration: full.configuration || null,
                 siteLocation: full.siteLocation || null,
-                subtotal: full.subtotal ?? null,
                 discountAmount: full.discountAmount ?? null,
                 taxPercent: full.taxPercent ?? null,
-                taxAmount: full.taxAmount ?? null,
                 quotationData: q,
             });
             showToast(`Duplicated into ${duplicated.quotationNumber || duplicated.proposalCode}`);
@@ -1308,6 +1254,50 @@ function ProposalTemplatesModal({
     onClose: () => void;
     onSelectTemplate: (tmpl: ProposalTemplatePreset) => void;
 }) {
+    const [templates, setTemplates] = useState<ProposalTemplatePreset[]>([]);
+    const [loading, setLoading] = useState(true);
+    const [loadError, setLoadError] = useState<string | null>(null);
+
+    useEffect(() => {
+        let active = true;
+        async function fetchTemplates() {
+            setLoading(true);
+            setLoadError(null);
+            try {
+                const res = await apiRequest<{ items?: Array<Record<string, unknown>> }>("/api/v1/project-templates");
+                if (!active) return;
+                const mapped = (res?.items || []).map((item): ProposalTemplatePreset => {
+                    const snapshot = (item.snapshot as Record<string, unknown> | undefined) || {};
+                    const rooms = Array.isArray(item.rooms)
+                        ? item.rooms
+                        : Array.isArray(snapshot.rooms)
+                        ? snapshot.rooms
+                        : [];
+                    const scopeItems = rooms
+                        .map((room) => (room && typeof room === "object" ? String((room as Record<string, unknown>).name || "") : ""))
+                        .filter(Boolean);
+                    return {
+                        id: String(item.id || ""),
+                        name: String(item.name || "Untitled Template"),
+                        category: String(item.projectType || item.category || "Interior"),
+                        description: String(item.description || "Workspace quotation template"),
+                        estimatedValue: Number(item.estimatedBudget ?? item.estimatedValue ?? 0) || 0,
+                        defaultScopeItems: scopeItems,
+                    };
+                });
+                setTemplates(mapped);
+            } catch (err) {
+                if (active) setLoadError(getApiErrorMessage(err));
+            } finally {
+                if (active) setLoading(false);
+            }
+        }
+        void fetchTemplates();
+        return () => {
+            active = false;
+        };
+    }, []);
+
     return (
         <div
             className="proposal-modal-overlay"
@@ -1321,7 +1311,7 @@ function ProposalTemplatesModal({
                     <div className="proposal-modal-title-group">
                         <h2 className="proposal-modal-title">Quotation Templates</h2>
                         <p className="proposal-modal-subtitle">
-                            Start with a pre-structured interior quotation scope and standard payment schedule.
+                            Start with a workspace template scope and commercial defaults.
                         </p>
                     </div>
                     <button type="button" className="proposal-modal-close-btn" onClick={onClose} aria-label="Close">
@@ -1330,28 +1320,42 @@ function ProposalTemplatesModal({
                 </div>
 
                 <div className="proposal-modal-inner-card">
-                    <div className="proposal-options-grid">
-                        {PROPOSAL_TEMPLATE_PRESETS.map((tmpl) => (
-                            <button
-                                key={tmpl.id}
-                                type="button"
-                                className="proposal-option-card"
-                                onClick={() => onSelectTemplate(tmpl)}
-                            >
-                                <div className="proposal-option-icon">
-                                    <FileText size={20} color="#2563EB" />
-                                </div>
-                                <div className="proposal-option-text">
-                                    <h3 className="proposal-option-title">{tmpl.name}</h3>
-                                    <p className="proposal-option-desc">{tmpl.description}</p>
-                                    <div className="proposal-template-meta">
-                                        <span>{tmpl.category}</span>
-                                        <span>Est. {formatIndianRupee(tmpl.estimatedValue, false)}</span>
+                    {loading ? (
+                        <div style={{ padding: 24, textAlign: "center", fontSize: 13.5, color: "#64748B" }}>
+                            Loading workspace templates...
+                        </div>
+                    ) : loadError ? (
+                        <div style={{ padding: 16, fontSize: 13.5, color: "#B91C1C" }}>{loadError}</div>
+                    ) : templates.length === 0 ? (
+                        <div style={{ padding: 24, textAlign: "center", fontSize: 13.5, color: "#64748B" }}>
+                            No published project templates found yet. Create a project template or start a proposal from a BOQ.
+                        </div>
+                    ) : (
+                        <div className="proposal-options-grid">
+                            {templates.map((tmpl) => (
+                                <button
+                                    key={tmpl.id}
+                                    type="button"
+                                    className="proposal-option-card"
+                                    onClick={() => onSelectTemplate(tmpl)}
+                                >
+                                    <div className="proposal-option-icon">
+                                        <FileText size={20} color="#2563EB" />
                                     </div>
-                                </div>
-                            </button>
-                        ))}
-                    </div>
+                                    <div className="proposal-option-text">
+                                        <h3 className="proposal-option-title">{tmpl.name}</h3>
+                                        <p className="proposal-option-desc">{tmpl.description}</p>
+                                        <div className="proposal-template-meta">
+                                            <span>{tmpl.category}</span>
+                                            {tmpl.estimatedValue > 0 && (
+                                                <span>Est. {formatIndianRupee(tmpl.estimatedValue, false)}</span>
+                                            )}
+                                        </div>
+                                    </div>
+                                </button>
+                            ))}
+                        </div>
+                    )}
                 </div>
 
                 <div className="proposal-modal-footer" style={{ marginTop: 12 }}>

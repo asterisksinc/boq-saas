@@ -10,6 +10,7 @@ import {
 } from "@/lib/vendors/store";
 import { CertifiedBadge, Layer, Modal, VendorLogo, useContactUsage, useVendorStore } from "./VendorUi";
 import { usageLabel } from "@/lib/vendors/credits";
+import { apiRequest, getApiErrorMessage } from "@/lib/api/client";
 
 interface WorkspaceProjectOption {
     id: string;
@@ -43,11 +44,9 @@ function useWorkspaceProjects(open: boolean) {
         let active = true;
         setLoading(true);
         setError(null);
-        fetch("/api/v1/projects?page=1&pageSize=50", { credentials: "include", cache: "no-store" })
-            .then(async (r) => {
-                const json = await r.json().catch(() => ({}));
-                if (!r.ok) throw new Error(json?.error?.message || "Unable to load projects.");
-                const items = Array.isArray(json?.data?.items) ? json.data.items : [];
+        apiRequest<{ items?: Array<Record<string, unknown>> }>("/api/v1/projects?page=1&pageSize=50")
+            .then((data) => {
+                const items = Array.isArray(data?.items) ? data.items : [];
                 if (!active) return;
                 setProjects(
                     items.map((p: Record<string, unknown>) => ({
@@ -58,7 +57,7 @@ function useWorkspaceProjects(open: boolean) {
                 );
             })
             .catch((err) => {
-                if (active) setError(err instanceof Error ? err.message : "Unable to load projects.");
+                if (active) setError(getApiErrorMessage(err) || "Unable to load projects.");
             })
             .finally(() => {
                 if (active) setLoading(false);
@@ -515,11 +514,9 @@ export function BoqModal({ open, onClose, onFind }: { open: boolean; onClose: ()
     useEffect(() => {
         if (!open) return;
         let active = true;
-        fetch("/api/v1/boqs?page=1&pageSize=50", { credentials: "include", cache: "no-store" })
-            .then(async (r) => {
-                const json = await r.json().catch(() => ({}));
-                if (!r.ok) throw new Error(json?.error?.message || "Unable to load BOQs.");
-                const items = Array.isArray(json?.data?.items) ? json.data.items : [];
+        apiRequest<{ items?: Array<Record<string, unknown>> }>("/api/v1/boqs?page=1&pageSize=50")
+            .then((data) => {
+                const items = Array.isArray(data?.items) ? data.items : [];
                 if (!active) return;
                 const mapped = items.map((b: Record<string, unknown>) => ({
                     id: String(b.id),
@@ -530,7 +527,7 @@ export function BoqModal({ open, onClose, onFind }: { open: boolean; onClose: ()
                 setBoqList(mapped);
             })
             .catch((err) => {
-                if (active) setBoqError(err instanceof Error ? err.message : "Unable to load BOQs.");
+                if (active) setBoqError(getApiErrorMessage(err) || "Unable to load BOQs.");
             });
         return () => {
             active = false;
@@ -565,11 +562,9 @@ export function BoqModal({ open, onClose, onFind }: { open: boolean; onClose: ()
         let active = true;
         setLoadingLines(true);
         setBoqError(null);
-        fetch(`/api/v1/boqs/${encodeURIComponent(selectedBoqId)}`, { credentials: "include", cache: "no-store" })
-            .then(async (r) => {
-                const json = await r.json().catch(() => ({}));
-                if (!r.ok) throw new Error(json?.error?.message || "Unable to load BOQ items.");
-                const boq = json?.data?.boq || json?.data || {};
+        apiRequest<Record<string, unknown>>(`/api/v1/boqs/${encodeURIComponent(selectedBoqId)}`)
+            .then((data) => {
+                const boq = (data?.boq as Record<string, unknown>) || data || {};
                 const rawItems = Array.isArray(boq.items) ? boq.items : [];
                 if (!active) return;
                 setLines(
@@ -582,7 +577,7 @@ export function BoqModal({ open, onClose, onFind }: { open: boolean; onClose: ()
                 );
             })
             .catch((err) => {
-                if (active) setBoqError(err instanceof Error ? err.message : "Unable to load BOQ items.");
+                if (active) setBoqError(getApiErrorMessage(err) || "Unable to load BOQ items.");
             })
             .finally(() => {
                 if (active) setLoadingLines(false);

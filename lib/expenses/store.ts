@@ -10,6 +10,8 @@
  *   GET    /api/v1/expenses/export          xlsx
  */
 
+import { apiDownloadBlob, apiRequest as coreApiRequest } from "../api/client";
+
 export const EXPENSE_TYPES = [
     { value: "project", label: "Project Expense" },
     { value: "office", label: "Office / Overhead Expense" },
@@ -130,14 +132,7 @@ export function validateExpense(input: Partial<ExpenseInput>, today = new Date()
 }
 
 async function apiRequest<T>(url: string, init?: RequestInit): Promise<T> {
-    const res = await fetch(url, { credentials: "include", ...init });
-    const contentType = res.headers.get("content-type") || "";
-    if (!res.ok) {
-        const errPayload = contentType.includes("application/json") ? await res.json().catch(() => null) : null;
-        throw new Error(errPayload?.error?.message || `Request failed (${res.status}).`);
-    }
-    const payload = await res.json();
-    return payload.data as T;
+    return coreApiRequest<T>(url, init);
 }
 
 export async function uploadExpenseReceipt(file: File): Promise<ExpenseReceipt & { path?: string }> {
@@ -228,12 +223,7 @@ export async function exportExpenses(filters: ExpenseFilters): Promise<Blob> {
     const sp = new URLSearchParams();
     if (filters.projectId) sp.set("projectId", filters.projectId);
     const qs = sp.toString();
-    const res = await fetch(`/api/v1/expenses/export${qs ? `?${qs}` : ""}`, { credentials: "include" });
-    if (!res.ok) {
-        const err = await res.json().catch(() => null);
-        throw new Error(err?.error?.message || "Failed to export expenses.");
-    }
-    return res.blob();
+    return apiDownloadBlob(`/api/v1/expenses/export${qs ? `?${qs}` : ""}`);
 }
 
 /** Sum of every expense linked to a project (base + tax) from the backend database. */

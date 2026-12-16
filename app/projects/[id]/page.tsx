@@ -54,6 +54,8 @@ import "../../expenses/expenses.css";
 import "./project-documents.css";
 import { recordPayment } from "@/lib/api/invoices";
 import { getCostingAnalysis } from "@/lib/api/costing";
+import { previewBoqImport, uploadBoqImport } from "@/lib/api/boqs";
+import { apiFetch, getApiErrorMessage } from "@/lib/api/client";
 import { projectExpenseTotal } from "@/lib/expenses/store";
 import { resolveDesignerDisplay, formatIndianCurrency, calculateStageProgress } from "@/lib/domain/project-stages";
 
@@ -305,7 +307,7 @@ export default function ProjectPage() {
     setDocsLoading(true);
     syncUrlParams("Documents", f.id);
     try {
-      const r = await fetch(`/api/v1/documents?folderId=${encodeURIComponent(f.id)}&projectId=${encodeURIComponent(id)}&pageSize=100`, {
+      const r = await apiFetch(`/api/v1/documents?folderId=${encodeURIComponent(f.id)}&projectId=${encodeURIComponent(id)}&pageSize=100`, {
         credentials: "include",
         cache: "no-store",
       });
@@ -332,11 +334,11 @@ export default function ProjectPage() {
   const load = useCallback(async (): Promise<Folder[]> => {
     try {
       const rs = await Promise.all([
-        fetch(`/api/v1/projects/${id}`, { credentials: "include", cache: "no-store" }),
-        fetch(`/api/v1/boqs?projectId=${id}&pageSize=100`, { credentials: "include", cache: "no-store" }),
-        fetch(`/api/v1/invoices?projectId=${encodeURIComponent(id)}&pageSize=100`, { credentials: "include", cache: "no-store" }),
-        fetch(`/api/v1/document-folders?projectId=${encodeURIComponent(id)}`, { credentials: "include", cache: "no-store" }),
-        fetch(`/api/v1/projects/${id}/client-invite`, { credentials: "include", cache: "no-store" }).catch(() => null),
+        apiFetch(`/api/v1/projects/${id}`, { credentials: "include", cache: "no-store" }),
+        apiFetch(`/api/v1/boqs?projectId=${id}&pageSize=100`, { credentials: "include", cache: "no-store" }),
+        apiFetch(`/api/v1/invoices?projectId=${encodeURIComponent(id)}&pageSize=100`, { credentials: "include", cache: "no-store" }),
+        apiFetch(`/api/v1/document-folders?projectId=${encodeURIComponent(id)}`, { credentials: "include", cache: "no-store" }),
+        apiFetch(`/api/v1/projects/${id}/client-invite`, { credentials: "include", cache: "no-store" }).catch(() => null),
       ]);
       const bs = await Promise.all(rs.map((x) => (x ? x.json().catch(() => null) : null)));
       if (!rs[0].ok) throw Error(bs[0]?.error?.message || "Project could not be loaded.");
@@ -409,7 +411,7 @@ export default function ProjectPage() {
     if (invitation?.status !== "pending") return;
     const refreshInvitation = async () => {
       try {
-        const res = await fetch(`/api/v1/projects/${id}/client-invite`, { credentials: "include" });
+        const res = await apiFetch(`/api/v1/projects/${id}/client-invite`, { credentials: "include" });
         const payload = await res.json();
         if (res.ok) setInvitation(payload.data?.invitation ?? null);
       } catch {}
@@ -449,7 +451,7 @@ export default function ProjectPage() {
     setIsCreatingFolder(true);
     setFolderError("");
     try {
-      const r = await fetch("/api/v1/document-folders", {
+      const r = await apiFetch("/api/v1/document-folders", {
         method: "POST",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
@@ -498,7 +500,7 @@ export default function ProjectPage() {
       // Ensure a valid folder exists if workspace has zero folders
       if (!targetFolderId) {
         setUploadProgress("Preparing folder...");
-        const folderRes = await fetch("/api/v1/document-folders", {
+        const folderRes = await apiFetch("/api/v1/document-folders", {
           method: "POST",
           credentials: "include",
           headers: { "Content-Type": "application/json" },
@@ -1097,14 +1099,14 @@ function Overview({
   const [costingItems, setCostingItems] = useState<any[]>([]);
 
   useEffect(() => {
-    fetch(`/api/v1/projects/${encodeURIComponent(p.id)}/activities`, { credentials: "include" })
+    apiFetch(`/api/v1/projects/${encodeURIComponent(p.id)}/activities`, { credentials: "include" })
       .then((r) => r.json())
       .then((d) => setActivities((d.data?.items || []).slice(0, 5)))
       .catch(() => {});
 
     Promise.all([
       getCostingAnalysis({ projectId: p.id }).catch(() => null),
-      fetch(`/api/v1/costing/items?projectId=${encodeURIComponent(p.id)}&pageSize=100`, { credentials: "include" })
+      apiFetch(`/api/v1/costing/items?projectId=${encodeURIComponent(p.id)}&pageSize=100`, { credentials: "include" })
         .then((r) => r.json())
         .then((d) => d.data?.items || [])
         .catch(() => []),
@@ -1919,7 +1921,7 @@ function Boqs({
   const changeStatus = async (targetBoq: Boq, status: "draft" | "in_review" | "approved" | "archived") => {
     setActiveMenuId(null);
     try {
-      const res = await fetch(`/api/v1/boqs/${targetBoq.id}/status`, {
+      const res = await apiFetch(`/api/v1/boqs/${targetBoq.id}/status`, {
         method: "POST",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
@@ -1938,7 +1940,7 @@ function Boqs({
     if (!window.confirm(`Delete BOQ ${targetBoq.boqNumber}? This cannot be undone.`)) return;
     setActiveMenuId(null);
     try {
-      const res = await fetch(`/api/v1/boqs/${targetBoq.id}`, { method: "DELETE", credentials: "include" });
+      const res = await apiFetch(`/api/v1/boqs/${targetBoq.id}`, { method: "DELETE", credentials: "include" });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data?.error?.message || "BOQ could not be deleted.");
       showToast?.(`BOQ ${targetBoq.boqNumber} deleted.`);
@@ -1959,7 +1961,7 @@ function Boqs({
     try {
       setCreatingRevisionId(targetBoq.id);
       setActiveMenuId(null);
-      const res = await fetch(`/api/v1/boqs/${targetBoq.id}/revisions`, {
+      const res = await apiFetch(`/api/v1/boqs/${targetBoq.id}/revisions`, {
         method: "POST",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
@@ -1981,7 +1983,7 @@ function Boqs({
   const handleDuplicate = async (targetBoq: Boq) => {
     try {
       setActiveMenuId(null);
-      const res = await fetch(`/api/v1/boqs/${targetBoq.id}/duplicate`, {
+      const res = await apiFetch(`/api/v1/boqs/${targetBoq.id}/duplicate`, {
         method: "POST",
         credentials: "include",
       });
@@ -2289,7 +2291,7 @@ function VersionHistoryDrawer({
   const fetchHistory = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await fetch(`/api/v1/boqs/${boq.id}/revisions`, { credentials: "include" });
+      const res = await apiFetch(`/api/v1/boqs/${boq.id}/revisions`, { credentials: "include" });
       const data = await res.json().catch(() => ({}));
       if (res.ok && data?.data?.items) {
         setRevisions(data.data.items);
@@ -2310,7 +2312,7 @@ function VersionHistoryDrawer({
   const handleCreateNewRevision = async () => {
     setCreating(true);
     try {
-      const res = await fetch(`/api/v1/boqs/${boq.id}/revisions`, {
+      const res = await apiFetch(`/api/v1/boqs/${boq.id}/revisions`, {
         method: "POST",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
@@ -2461,124 +2463,52 @@ function ProjectBoqExcelImportModal({
 }) {
   const [file, setFile] = useState<File | null>(null);
   const [parsing, setParsing] = useState(false);
-  const [parsedRows, setParsedRows] = useState<any[]>([]);
+  const [previewData, setPreviewData] = useState<{
+    sheets: string[];
+    selectedSheet: string;
+    columns: string[];
+    rowCount: number;
+  } | null>(null);
   const [sheetName, setSheetName] = useState<string>("");
   const [isDragOver, setIsDragOver] = useState(false);
   const [error, setError] = useState<string>("");
 
-  const handleFile = async (f: File) => {
+  const handleFile = async (f: File, requestedSheet?: string) => {
     setError("");
     setFile(f);
     setParsing(true);
     try {
-      const buffer = await f.arrayBuffer();
-      const workbook = XLSX.read(buffer, { type: "array" });
-      const name = workbook.SheetNames[0] || "Sheet1";
-      setSheetName(name);
-      const sheet = workbook.Sheets[name];
-      const rows: any[] = XLSX.utils.sheet_to_json(sheet);
-      if (!rows.length) {
+      const preview = await previewBoqImport(f, p.id, requestedSheet);
+      if (!preview.rowCount || preview.rowCount < 1) {
         throw new Error("No data rows found in spreadsheet.");
       }
-      setParsedRows(rows);
+      setSheetName(preview.selectedSheet || preview.sheets?.[0] || "Sheet1");
+      setPreviewData(preview);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to parse spreadsheet file");
+      setError(getApiErrorMessage(err) || "Failed to preview spreadsheet file");
       setFile(null);
-      setParsedRows([]);
+      setPreviewData(null);
     } finally {
       setParsing(false);
     }
   };
 
   const handleImport = async () => {
-    if (!file || !parsedRows.length) return;
+    if (!file || !previewData?.rowCount) return;
     setParsing(true);
     setError("");
     try {
-      // 1. Create a new BOQ for this project
-      const boqRes = await fetch("/api/v1/boqs", {
-        method: "POST",
-        credentials: "include",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          projectId: p.id,
-          method: "blank",
-          markupPercent: 0,
-          taxPercent: 18,
-        }),
+      const result = await uploadBoqImport(file, p.id, {
+        createBoq: true,
+        sheet: sheetName || undefined,
       });
-      const boqData = await boqRes.json().catch(() => ({}));
-      if (!boqRes.ok) {
-        throw new Error(boqData?.error?.message || "Failed to create BOQ for import.");
-      }
-      const newBoq = boqData?.data;
-      if (!newBoq?.id) throw new Error("BOQ was created without a valid ID.");
-
-      // 2. Parse rooms and items into new BOQ
-      const createdRooms = new Map<string, string>();
-      const createdCats = new Map<string, string>();
-
-      for (const row of parsedRows) {
-        const roomName = String(row["Room"] || row["ROOM"] || row["room"] || "General Room").trim();
-        const itemName = String(row["Item"] || row["ITEM"] || row["Item Name"] || row["Description"] || "Line Item").trim();
-        const spec = String(row["Spec"] || row["SPEC"] || row["Specification"] || row["Description"] || "").trim();
-        const unit = String(row["Unit"] || row["UNIT"] || "No").trim();
-        const qty = Number(row["Quantity"] || row["QUANTITY"] || row["Qty"] || 1);
-        const rate = Number(row["Rate"] || row["RATE"] || row["Rate (INR)"] || 1000);
-
-        let roomId = createdRooms.get(roomName.toLowerCase());
-        if (!roomId) {
-          const rRes = await fetch(`/api/v1/boqs/${newBoq.id}/rooms`, {
-            method: "POST",
-            credentials: "include",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ name: roomName }),
-          });
-          if (rRes.ok) {
-            const rData = await rRes.json();
-            roomId = rData?.data?.id;
-            if (roomId) createdRooms.set(roomName.toLowerCase(), roomId);
-          }
-        }
-
-        if (roomId) {
-          let catId = createdCats.get(roomId);
-          if (!catId) {
-            const cRes = await fetch(`/api/v1/boqs/${newBoq.id}/rooms/${roomId}/categories`, {
-              method: "POST",
-              credentials: "include",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ name: "Imported Items" }),
-            });
-            if (cRes.ok) {
-              const cData = await cRes.json();
-              catId = cData?.data?.id;
-              if (catId) createdCats.set(roomId, catId);
-            }
-          }
-
-          if (catId) {
-            await fetch(`/api/v1/boqs/${newBoq.id}/categories/${catId}/items`, {
-              method: "POST",
-              credentials: "include",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                name: itemName,
-                description: spec || undefined,
-                unit,
-                quantity: qty > 0 ? qty : 1,
-                rate: rate >= 0 ? rate : 1000,
-              }),
-            });
-          }
-        }
-      }
-
-      showToast?.(`Imported ${parsedRows.length} items as new BOQ ${newBoq.boqNumber} (${newBoq.version})`, "success");
+      const importedCount = Number(result?.importedCount ?? result?.row_count ?? previewData.rowCount) || 0;
+      const boqLabel = result?.boqNumber ? `${result.boqNumber} (${result.version || "v1"})` : "new BOQ";
+      showToast?.(`Imported ${importedCount} items as new BOQ ${boqLabel}`, "success");
       await onReload?.();
       onClose();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to import spreadsheet");
+      setError(getApiErrorMessage(err) || "Failed to import spreadsheet");
     } finally {
       setParsing(false);
     }
@@ -2652,14 +2582,34 @@ function ProjectBoqExcelImportModal({
                 <button
                   type="button"
                   style={{ border: "none", background: "transparent", color: "#64748B", cursor: "pointer" }}
-                  onClick={() => { setFile(null); setParsedRows([]); }}
+                  onClick={() => { setFile(null); setPreviewData(null); }}
                 >
                   <X size={18} />
                 </button>
               </div>
 
+              {previewData && previewData.sheets.length > 1 && (
+                <div style={{ marginTop: "10px", display: "flex", alignItems: "center", gap: "8px", fontSize: "12px" }}>
+                  <label htmlFor="project-boq-import-sheet" style={{ color: "#475569", fontWeight: 500 }}>Worksheet:</label>
+                  <select
+                    id="project-boq-import-sheet"
+                    value={sheetName}
+                    onChange={(e) => {
+                      const next = e.target.value;
+                      setSheetName(next);
+                      if (file) void handleFile(file, next);
+                    }}
+                    style={{ border: "1px solid #CBD5E1", borderRadius: "6px", padding: "4px 8px", fontSize: "12px", background: "#FFF" }}
+                  >
+                    {previewData.sheets.map((s) => (
+                      <option key={s} value={s}>{s}</option>
+                    ))}
+                  </select>
+                </div>
+              )}
+
               <div style={{ marginTop: "12px", paddingTop: "12px", borderTop: "1px solid #E2E8F0", fontSize: "13px", color: "#334155" }}>
-                ✓ Detected <strong>{parsedRows.length} items</strong> ready to import.
+                ✓ Detected <strong>{previewData?.rowCount ?? 0} items</strong> ready to import.
                 <p style={{ margin: "6px 0 0", fontSize: "12px", color: "#64748B" }}>
                   A unique BOQ ID and the next major version will be automatically assigned.
                 </p>
@@ -2675,7 +2625,7 @@ function ProjectBoqExcelImportModal({
           <button
             type="button"
             className="po-boq-btn-primary primary"
-            disabled={!file || !parsedRows.length || parsing}
+            disabled={!file || !previewData?.rowCount || parsing}
             onClick={handleImport}
           >
             {parsing ? "Importing & Generating..." : "Import & Create BOQ"}
@@ -2709,7 +2659,7 @@ function ProjectNewBoqModal({
 
   useEffect(() => {
     if (isOpen) {
-      fetch("/api/v1/boq-templates?pageSize=50", { credentials: "include" })
+      apiFetch("/api/v1/boq-templates?pageSize=50", { credentials: "include" })
         .then((r) => r.json())
         .then((d) => {
           const items = d?.data?.items || [];
@@ -2734,7 +2684,7 @@ function ProjectNewBoqModal({
         if (!templateId) throw new Error("Please select a template.");
         payload.templateId = templateId;
       }
-      const res = await fetch("/api/v1/boqs", {
+      const res = await apiFetch("/api/v1/boqs", {
         method: "POST",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
@@ -2902,7 +2852,7 @@ function Costing({ p, b }: { p: Project; b: Boq[] }) {
     setLoading(true);
     Promise.all([
       getCostingAnalysis({ projectId: p.id }).catch(() => null),
-      fetch(`/api/v1/costing/items?projectId=${encodeURIComponent(p.id)}&pageSize=100`, { credentials: "include" })
+      apiFetch(`/api/v1/costing/items?projectId=${encodeURIComponent(p.id)}&pageSize=100`, { credentials: "include" })
         .then((r) => r.json())
         .then((d) => d.data?.items || [])
         .catch(() => []),
@@ -3280,11 +3230,11 @@ function Work({ p, b, showToast }: { p: Project; b: Boq[]; showToast?: (msg: str
   ], [p.startDate, p.targetCompletionDate, p.progress]);
 
   const loadWorkData = useCallback(() => {
-    fetch(`/api/v1/activities/stages`, { credentials: "include" })
+    apiFetch(`/api/v1/activities/stages`, { credentials: "include" })
       .then((r) => r.json())
       .then((d) => setStages(d.data?.items || []))
       .catch(() => {});
-    fetch(`/api/v1/activities/tasks?pageSize=100&projectId=${encodeURIComponent(p.id)}`, { credentials: "include" })
+    apiFetch(`/api/v1/activities/tasks?pageSize=100&projectId=${encodeURIComponent(p.id)}`, { credentials: "include" })
       .then((r) => r.json())
       .then((d) => setTasks(d.data?.items || []))
       .catch(() => {});
@@ -3401,7 +3351,7 @@ function Work({ p, b, showToast }: { p: Project; b: Boq[]; showToast?: (msg: str
     );
     try {
       if (taskId && !taskId.startsWith("task-")) {
-        await fetch(`/api/v1/activities/tasks/${encodeURIComponent(taskId)}`, {
+        await apiFetch(`/api/v1/activities/tasks/${encodeURIComponent(taskId)}`, {
           method: "PATCH",
           credentials: "include",
           headers: { "Content-Type": "application/json" },
@@ -3418,7 +3368,7 @@ function Work({ p, b, showToast }: { p: Project; b: Boq[]; showToast?: (msg: str
     setTasks((prev) => prev.filter((t) => t.id !== taskId));
     try {
       if (taskId && !taskId.startsWith("task-")) {
-        await fetch(`/api/v1/activities/tasks/${encodeURIComponent(taskId)}`, {
+        await apiFetch(`/api/v1/activities/tasks/${encodeURIComponent(taskId)}`, {
           method: "DELETE",
           credentials: "include",
         });
@@ -3455,7 +3405,7 @@ function Work({ p, b, showToast }: { p: Project; b: Boq[]; showToast?: (msg: str
         payload.stageId = effectiveStageId;
       }
 
-      const res = await fetch("/api/v1/activities/tasks", {
+      const res = await apiFetch("/api/v1/activities/tasks", {
         method: "POST",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
@@ -3933,7 +3883,7 @@ function Docs({
     e?.stopPropagation();
     setActiveMenuId(null);
     try {
-      const res = await fetch(`/api/v1/documents/${docItem.id}/download`, {
+      const res = await apiFetch(`/api/v1/documents/${docItem.id}/download`, {
         credentials: "include",
         cache: "no-store",
       });
@@ -3963,7 +3913,7 @@ function Docs({
     setActiveMenuId(null);
     try {
       const projectId = project?.id || "";
-      const res = await fetch(`/api/v1/document-folders/${folderId}/export/${format}?projectId=${encodeURIComponent(projectId)}`, {
+      const res = await apiFetch(`/api/v1/document-folders/${folderId}/export/${format}?projectId=${encodeURIComponent(projectId)}`, {
         credentials: "include",
       });
       if (!res.ok) {
@@ -4098,7 +4048,7 @@ function Docs({
     setIsSavingFolderEdit(true);
     setFolderEditError("");
     try {
-      const res = await fetch(`/api/v1/document-folders/${folderToEdit.id}`, {
+      const res = await apiFetch(`/api/v1/document-folders/${folderToEdit.id}`, {
         method: "PATCH",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
@@ -4133,7 +4083,7 @@ function Docs({
     setIsDeletingFolder(true);
     setDeleteFolderError("");
     try {
-      const res = await fetch(`/api/v1/document-folders/${targetFolder.id}`, {
+      const res = await apiFetch(`/api/v1/document-folders/${targetFolder.id}`, {
         method: "DELETE",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
@@ -4189,7 +4139,7 @@ function Docs({
     setIsDeletingFile(true);
     setDeleteFileError("");
     try {
-      const res = await fetch(`/api/v1/documents/${targetDoc.id}`, {
+      const res = await apiFetch(`/api/v1/documents/${targetDoc.id}`, {
         method: "DELETE",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
@@ -5072,7 +5022,7 @@ function Payments({
   const handleDownloadPdf = async (inv: Invoice) => {
     setActiveMenuId(null);
     try {
-      const res = await fetch(`/api/v1/invoices/${inv.id}/pdf`, { credentials: "include" });
+      const res = await apiFetch(`/api/v1/invoices/${inv.id}/pdf`, { credentials: "include" });
       if (!res.ok) throw new Error("Invoice PDF not generated yet");
       const blob = await res.blob();
       const url = URL.createObjectURL(blob);
@@ -5675,7 +5625,7 @@ function RecordPaymentModal({
     const formData = new FormData();
     formData.append("file", file);
     try {
-      const res = await fetch("/api/v1/projects/upload-image", {
+      const res = await apiFetch("/api/v1/projects/upload-image", {
         method: "POST",
         credentials: "include",
         body: formData,
@@ -5979,7 +5929,7 @@ function RequestClientPaymentModal({
   const [paymentLink, setPaymentLink] = useState("");
 
   useEffect(() => {
-    fetch(`/api/v1/projects/${encodeURIComponent(project.id)}/payment-links/availability`, { credentials: "include", cache: "no-store" })
+    apiFetch(`/api/v1/projects/${encodeURIComponent(project.id)}/payment-links/availability`, { credentials: "include", cache: "no-store" })
       .then((res) => res.json().then((payload) => ({ res, payload })))
       .then(({ res, payload }) => setAvailability(res.ok && payload.data?.available ? "available" : "unavailable"))
       .catch(() => setAvailability("unavailable"));
@@ -6002,7 +5952,7 @@ function RequestClientPaymentModal({
     setIsSubmitting(true);
     setError("");
     try {
-      const res = await fetch(`/api/v1/projects/${encodeURIComponent(project.id)}/payment-links`, {
+      const res = await apiFetch(`/api/v1/projects/${encodeURIComponent(project.id)}/payment-links`, {
         method: "POST",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
@@ -6174,7 +6124,7 @@ function Activity({ pId }: { pId: string }) {
   const [filter, setFilter] = useState("all");
 
   useEffect(() => {
-    fetch(`/api/v1/projects/${encodeURIComponent(pId)}/activities`, { credentials: "include" })
+    apiFetch(`/api/v1/projects/${encodeURIComponent(pId)}/activities`, { credentials: "include" })
       .then((r) => r.json())
       .then((d) => {
         setActs(d.data?.items || []);
@@ -6307,7 +6257,7 @@ function ClientInviteModal({
     setError("");
 
     try {
-      const res = await fetch(`/api/v1/projects/${project.id}/client-invite`, {
+      const res = await apiFetch(`/api/v1/projects/${project.id}/client-invite`, {
         method: "POST",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
@@ -6349,7 +6299,7 @@ function ClientInviteModal({
     setError("");
 
     try {
-      const res = await fetch(`/api/v1/projects/${project.id}/client-invite`, {
+      const res = await apiFetch(`/api/v1/projects/${project.id}/client-invite`, {
         method: "POST",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
@@ -6363,7 +6313,7 @@ function ClientInviteModal({
       const payload = await res.json();
       if (!res.ok) {
         if (res.status === 409) {
-          const resendRes = await fetch(`/api/v1/projects/${project.id}/client-invite/resend`, {
+          const resendRes = await apiFetch(`/api/v1/projects/${project.id}/client-invite/resend`, {
             method: "POST",
             credentials: "include",
           });
@@ -6396,7 +6346,7 @@ function ClientInviteModal({
     setLoading(true);
     setError("");
     try {
-      const res = await fetch(`/api/v1/projects/${project.id}/client-invite`, {
+      const res = await apiFetch(`/api/v1/projects/${project.id}/client-invite`, {
         method: "DELETE",
         credentials: "include",
       });
@@ -6606,8 +6556,8 @@ function ReviewPendingModal({
 
   useEffect(() => {
     Promise.all([
-      fetch(`/api/v1/activities/approvals?pageSize=50&projectId=${projectId}`).then((r) => r.json()).catch(() => null),
-      fetch(`/api/v1/activities/tasks?pageSize=50&projectId=${projectId}&status=open`).then((r) => r.json()).catch(() => null),
+      apiFetch(`/api/v1/activities/approvals?pageSize=50&projectId=${projectId}`).then((r) => r.json()).catch(() => null),
+      apiFetch(`/api/v1/activities/tasks?pageSize=50&projectId=${projectId}&status=open`).then((r) => r.json()).catch(() => null),
     ])
       .then(([aRes, tRes]) => {
         const allApprovals = aRes?.data?.items || [];
@@ -6848,7 +6798,7 @@ function EditProjectModal({
     };
 
     try {
-      const res = await fetch(`/api/v1/projects/${project.id}`, {
+      const res = await apiFetch(`/api/v1/projects/${project.id}`, {
         method: "PATCH",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
@@ -7201,7 +7151,7 @@ function ProjectMoreMenu({
   const handleDuplicate = async () => {
     onClose();
     try {
-      const res = await fetch(`/api/v1/projects/${project.id}/duplicate`, {
+      const res = await apiFetch(`/api/v1/projects/${project.id}/duplicate`, {
         method: "POST",
         credentials: "include",
       });
@@ -7223,7 +7173,7 @@ function ProjectMoreMenu({
     onClose();
     const nextStatus = project.status === "on_hold" ? "active" : "on_hold";
     try {
-      const res = await fetch(`/api/v1/projects/${project.id}/status`, {
+      const res = await apiFetch(`/api/v1/projects/${project.id}/status`, {
         method: "POST",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
@@ -7241,7 +7191,7 @@ function ProjectMoreMenu({
   const handleMarkCompleted = async () => {
     onClose();
     try {
-      const res = await fetch(`/api/v1/projects/${project.id}/status`, {
+      const res = await apiFetch(`/api/v1/projects/${project.id}/status`, {
         method: "POST",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
@@ -7260,7 +7210,7 @@ function ProjectMoreMenu({
     if (!confirm(`Are you sure you want to archive "${project.name}"?`)) return;
     onClose();
     try {
-      const res = await fetch(`/api/v1/projects/${project.id}/archive`, {
+      const res = await apiFetch(`/api/v1/projects/${project.id}/archive`, {
         method: "POST",
         credentials: "include",
       });
@@ -7277,7 +7227,7 @@ function ProjectMoreMenu({
     if (!confirm(`Are you sure you want to delete "${project.name}"? This action cannot be undone.`)) return;
     onClose();
     try {
-      const res = await fetch(`/api/v1/projects/${project.id}`, {
+      const res = await apiFetch(`/api/v1/projects/${project.id}`, {
         method: "DELETE",
         credentials: "include",
       });

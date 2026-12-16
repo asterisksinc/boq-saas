@@ -1,3 +1,4 @@
+import { apiRequest, isApiError } from "../api/client";
 import {
   MoodBoard,
   CreateMoodBoardInput,
@@ -14,24 +15,24 @@ import {
 } from "./storage";
 
 async function moodApi<T>(path: string, options: RequestInit = {}): Promise<T> {
-  const response = await fetch(`/api/v1/mood-boards${path}`, {
-    credentials: "include",
-    cache: "no-store",
-    ...options,
-    headers: {
-      "Content-Type": "application/json",
-      ...(options.headers || {}),
-    },
-  });
-  const payload = await response.json().catch(() => ({}));
-  if (!response.ok) {
-    const err = new Error(payload?.error?.message || "Mood board request failed.") as Error & {
-      status?: number;
-    };
-    err.status = response.status;
-    throw err;
-  }
-  return payload.data as T;
+  return apiRequest<T>(`/api/v1/mood-boards${path}`, options);
+}
+
+function stripServerOwnedMoodBoardFields(raw: Record<string, unknown>): Record<string, unknown> {
+  const {
+    id: _id,
+    createdBy: _createdBy,
+    createdAt: _createdAt,
+    updatedAt: _updatedAt,
+    workspaceId: _workspaceId,
+    userId: _userId,
+    role: _role,
+    permissions: _permissions,
+    version: _version,
+    useCount: _useCount,
+    ...rest
+  } = raw;
+  return rest;
 }
 
 export class ApiMoodBoardRepository implements MoodBoardRepository {
@@ -54,14 +55,14 @@ export class ApiMoodBoardRepository implements MoodBoardRepository {
   async create(input: CreateMoodBoardInput): Promise<MoodBoard> {
     return moodApi<MoodBoard>("", {
       method: "POST",
-      body: JSON.stringify(input),
+      body: JSON.stringify(stripServerOwnedMoodBoardFields(input as unknown as Record<string, unknown>)),
     });
   }
 
   async update(id: string, input: UpdateMoodBoardInput): Promise<MoodBoard> {
     return moodApi<MoodBoard>(`/${encodeURIComponent(id)}`, {
       method: "PATCH",
-      body: JSON.stringify(input),
+      body: JSON.stringify(stripServerOwnedMoodBoardFields(input as unknown as Record<string, unknown>)),
     });
   }
 

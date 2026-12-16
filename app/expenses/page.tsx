@@ -11,6 +11,7 @@ import {
     EXPENSE_CATEGORIES, PAYMENT_METHODS, deleteExpense, exportExpenses, formatINR, label, listExpenses,
     type Expense, type ExpenseFilters,
 } from "@/lib/expenses/store";
+import { apiRequest } from "@/lib/api/client";
 import "../leads/leads.css";
 import "./expenses.css";
 
@@ -38,10 +39,9 @@ function ExpensesPageInner() {
 
     useEffect(() => {
         if (params.get("create") === "true") setDrawer({ open: true, expense: null });
-        fetch("/api/v1/projects?pageSize=100", { credentials: "include" })
-            .then((r) => (r.ok ? r.json() : null))
+        apiRequest<{ items?: Array<{ id: string; name: string; projectType?: string | null; projectCode?: string | null }> }>("/api/v1/projects?pageSize=100")
             .then((b) => {
-                const items = (b?.data?.items ?? []) as Array<{ id: string; name: string; projectType?: string | null; projectCode?: string | null }>;
+                const items = b?.items ?? [];
                 setProjects(items.map((p) => ({ value: p.id, label: p.name, projectType: p.projectType ?? null })));
             })
             .catch(() => undefined);

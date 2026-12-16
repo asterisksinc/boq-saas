@@ -3,24 +3,13 @@
 import React, { useState } from "react";
 import { Loader2, Trash2, Upload, X } from "lucide-react";
 import { FolderItem, formatSize } from "./types";
-import { getApiErrorMessage, parseApiResponse } from "@/lib/api/auth";
+import { apiUploadFormData, getApiErrorMessage } from "@/lib/api/client";
 
 interface UploadModalProps {
     folders: FolderItem[];
     selectedFolder: FolderItem | null;
     onClose: () => void;
     onUploaded: (count: number) => void;
-}
-
-async function apiJson<T>(url: string, init?: RequestInit) {
-    const response = await fetch(url, {
-        ...init,
-        credentials: "include",
-        cache: "no-store",
-    });
-    const payload = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(getApiErrorMessage(payload));
-    return parseApiResponse<T>(payload);
 }
 
 export default function UploadModal({
@@ -89,10 +78,7 @@ export default function UploadModal({
                 form.append("folderId", folderId);
                 form.append("file", file);
 
-                await apiJson("/api/v1/documents/upload", {
-                    method: "POST",
-                    body: form,
-                });
+                await apiUploadFormData("/api/v1/documents/upload", form);
             }
 
             onUploaded(files.length);

@@ -61,6 +61,7 @@ import {
     createActivityApprovalComment,
 } from "@/lib/api/auth";
 import { resolveProjectCanonicalStage } from "@/lib/domain/project-stages";
+import { apiRequest, getApiErrorMessage } from "@/lib/api/client";
 import DashboardRail from "@/components/DashboardRail";
 import DashboardHeader from "@/components/DashboardHeader";
 import "./activities-redesign.css";
@@ -435,10 +436,9 @@ export default function ActivitiesPage() {
     const loadProjects = useCallback(async () => {
         setLoadingProjects(true);
         try {
-            const res = await fetch("/api/v1/projects?pageSize=100&sortBy=updatedAt&sortOrder=desc", { credentials: "include" });
-            const data = await res.json();
-            if (res.ok && data.data?.items && data.data.items.length > 0) {
-                const mapped: ProjectItem[] = data.data.items.map((p: any) => ({
+            const payload = await apiRequest<{ items?: any[] }>("/api/v1/projects?pageSize=100&sortBy=updatedAt&sortOrder=desc");
+            if (payload?.items && payload.items.length > 0) {
+                const mapped: ProjectItem[] = payload.items.map((p: any) => ({
                     id: p.id,
                     projectCode: p.projectCode || null,
                     name: p.name,
@@ -558,19 +558,20 @@ export default function ActivitiesPage() {
 
     const loadUserProfile = useCallback(async () => {
         try {
-            const res = await fetch("/api/v1/users/me", { credentials: "include" });
-            const json = await res.json();
-            if (res.ok && json.data) {
-                const name = json.data.displayName || json.data.email || "BO";
+            const me = await apiRequest<{ id?: string; displayName?: string; email?: string; avatarUrl?: string }>("/api/v1/users/me");
+            if (me) {
+                const name = me.displayName || me.email || "BO";
                 const parts = name.trim().split(/\s+/);
                 const initials = parts.length > 1 ? (parts[0][0] + parts[1][0]).toUpperCase() : name.slice(0, 2).toUpperCase();
                 setUserInitials(initials);
-                if (json.data.avatarUrl) setUserAvatar(json.data.avatarUrl);
-                if (json.data.id) {
+                if (me.avatarUrl) setUserAvatar(me.avatarUrl);
+                if (me.id) {
+                    const currentUserId = me.id;
+                    const displayLabel = `${me.displayName || me.email} (You)`;
                     setTeamMembers(prev => {
-                        const exists = prev.some(m => m.id === json.data.id);
+                        const exists = prev.some(m => m.id === currentUserId);
                         if (exists) return prev;
-                        return [{ id: json.data.id, name: `${json.data.displayName || json.data.email} (You)` }, ...prev];
+                        return [{ id: currentUserId, name: displayLabel }, ...prev];
                     });
                 }
             }
@@ -1174,22 +1175,14 @@ export default function ActivitiesPage() {
         }));
 
         try {
-            const wfRes = await fetch(`/api/v1/projects/${project.id}/workflow`, {
+            const updatedProject = await apiRequest<Partial<ProjectItem>>(`/api/v1/projects/${project.id}/workflow`, {
                 method: "PATCH",
-                credentials: "include",
-                headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
                     stageId: targetStage.id,
                 }),
             });
-
-            if (!wfRes.ok) {
-                throw new Error("Failed to persist stage change.");
-            }
-
-            const wfData = await wfRes.json();
-            if (wfData?.data) {
-                setProjects(prev => prev.map(p => (p.id === project.id ? { ...p, ...wfData.data } : p)));
+            if (updatedProject) {
+                setProjects(prev => prev.map(p => (p.id === project.id ? { ...p, ...updatedProject } : p)));
             }
 
             try {
@@ -1530,18 +1523,13 @@ export default function ActivitiesPage() {
         if (!confirm("Are you sure you want to delete this approval?")) return;
         try {
             if (!isUuid(id)) throw new Error("This approval is not persisted.");
-            const response = await fetch(`/api/v1/activities/approvals/${id}`, {
+            await apiRequest(`/api/v1/activities/approvals/${id}`, {
                 method: "DELETE",
-                credentials: "include",
             });
-            if (!response.ok) {
-                const payload = await response.json().catch(() => ({}));
-                throw new Error(payload.error?.message || payload.message || "Could not delete approval");
-            }
             setApprovals(prev => prev.filter(a => a.id !== id));
             setNotice("Approval deleted.");
         } catch (e) {
-            setNotice(e instanceof Error ? e.message : "Could not delete approval");
+            setNotice(getApiErrorMessage(e) || "Could not delete approval");
         }
     };
 

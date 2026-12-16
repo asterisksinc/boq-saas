@@ -28,7 +28,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     if (!saved) { const result = await db.from("integrations").upsert({ ...values, workspace_id: oauth.workspace_id }, { onConflict: "workspace_id,provider" }); saved = !result.error; }
     await db.from("integration_oauth_states").delete().eq("id", oauth.id);
     if (!saved) throw new Error("Could not save integration connection");
-    const returnUrl = `${process.env.APP_URL || request.nextUrl.origin}/settings/integrations?connected=${encodeURIComponent(provider)}`;
+    const returnUrl = `${process.env.APP_URL || request.nextUrl.origin}/integrations?connected=${encodeURIComponent(provider)}`;
     return NextResponse.redirect(returnUrl);
   } catch (e) { return NextResponse.json({ error: e instanceof Error ? e.message : "OAuth connection failed." }, { status: 502 }); }
 }

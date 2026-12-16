@@ -267,86 +267,70 @@ export default function TemplateUsage({
   // Calculations for KPI Cards
   const projectsCreatedVal = stats
     ? String(stats.projectsCreated).padStart(2, "0")
-    : "06";
+    : "00";
   const projectsCreatedTrend = stats
     ? stats.projectsCreatedTrend
-    : "↑ 18% vs Last 90 Days";
+    : "No usage yet";
   const activeProjectsVal = stats
     ? String(stats.activeProjects).padStart(2, "0")
-    : "31";
+    : "00";
   const activeProjectsSub = stats
     ? `${stats.activeProjectsPercent}% of Total Usage`
-    : "74% of Total Usage";
+    : "0% of Total Usage";
   const completedProjectsVal = stats
     ? String(stats.completedProjects).padStart(2, "0")
-    : "08";
+    : "00";
   const completedProjectsSub = stats
     ? `${stats.completedProjectsPercent}% of Total Usage`
-    : "19% of Total Usage";
+    : "0% of Total Usage";
   const versionsUsedVal = stats
     ? String(stats.versionsUsed).padStart(2, "0")
-    : "03";
+    : "00";
   const latestVersionSub = stats
     ? `Latest: ${stats.latestVersion}`
-    : "Latest: v3.2";
+    : "Latest: —";
 
   // Health and Reusability
-  const healthScore = stats ? stats.healthScore : 91;
-  const reusabilityScore = stats ? stats.reusabilityScore : 88;
-  const reusabilityEligible = stats ? stats.reusabilityEligibleCount : 33;
-  const reusabilityNoMajor = stats ? stats.reusabilityNoMajorCount : 29;
+  const healthScore = stats ? stats.healthScore : 0;
+  const reusabilityScore = stats ? stats.reusabilityScore : 0;
+  const reusabilityEligible = stats ? stats.reusabilityEligibleCount : 0;
+  const reusabilityNoMajor = stats ? stats.reusabilityNoMajorCount : 0;
 
   // Post creation modifications
   const asIsStat = stats
     ? `${stats.postCreationModifications.asIs.count} (${stats.postCreationModifications.asIs.percent}%)`
-    : "29 (69%)";
-  const asIsPct = stats ? stats.postCreationModifications.asIs.percent : 69;
+    : "0 (0%)";
+  const asIsPct = stats ? stats.postCreationModifications.asIs.percent : 0;
 
   const minorStat = stats
     ? `${stats.postCreationModifications.minor.count} (${stats.postCreationModifications.minor.percent}%)`
-    : "9 (21%)";
-  const minorPct = stats ? stats.postCreationModifications.minor.percent : 21;
+    : "0 (0%)";
+  const minorPct = stats ? stats.postCreationModifications.minor.percent : 0;
 
   const majorStat = stats
     ? `${stats.postCreationModifications.major.count} (${stats.postCreationModifications.major.percent}%)`
-    : "4 (10%)";
-  const majorPct = stats ? stats.postCreationModifications.major.percent : 10;
+    : "0 (0%)";
+  const majorPct = stats ? stats.postCreationModifications.major.percent : 0;
 
   // Versions adoption list
-  const versionAdoption = stats
-    ? stats.versionAdoption
-    : [
-        { version: "v3.2 (Latest)", rawVersion: "v3.2", count: 28, percent: 67 },
-        { version: "v3.1", rawVersion: "v3.1", count: 9, percent: 21 },
-        { version: "v3.0", rawVersion: "v3.0", count: 4, percent: 10 },
-        { version: "v2.5", rawVersion: "v2.5", count: 1, percent: 2 },
-      ];
+  const versionAdoption = stats ? stats.versionAdoption : [];
 
-  const olderVersionsCount = stats ? stats.olderVersionProjectsCount : 14;
+  const olderVersionsCount = stats ? stats.olderVersionProjectsCount : 0;
 
   // Status distribution list
   const statusDist = stats
     ? stats.statusDistribution
     : [
-        { status: "active", label: "Active", count: 31, percent: 74, color: "#16A34A" },
-        { status: "completed", label: "Completed", count: 8, percent: 21, color: "#2563EB" },
-        { status: "on_hold", label: "On-Hold", count: 2, percent: 5, color: "#FAB000" },
-        { status: "cancelled", label: "Cancelled", count: 1, percent: 2, color: "#DC2626" },
+        { status: "active", label: "Active", count: 0, percent: 0, color: "#16A34A" },
+        { status: "completed", label: "Completed", count: 0, percent: 0, color: "#2563EB" },
+        { status: "on_hold", label: "On-Hold", count: 0, percent: 0, color: "#FAB000" },
+        { status: "cancelled", label: "Cancelled", count: 0, percent: 0, color: "#DC2626" },
       ];
 
-  const totalStatusProjects = statusDist.reduce((acc, cur) => acc + cur.count, 0) || 42;
+  const totalStatusProjects = statusDist.reduce((acc, cur) => acc + cur.count, 0);
 
   // Monthly trends for bar chart
-  const monthlyTrends = stats
-    ? stats.monthlyTrends
-    : [
-        { month: "Jan", created: 6, active: 14, completed: 3 },
-        { month: "Feb", created: 8, active: 18, completed: 4 },
-        { month: "Mar", created: 10, active: 22, completed: 5 },
-        { month: "Apr", created: 14, active: 26, completed: 6 },
-        { month: "May", created: 12, active: 29, completed: 7 },
-        { month: "Jun", created: 16, active: 31, completed: 8 },
-      ];
+  const monthlyTrends = stats ? stats.monthlyTrends : [];
 
   // Pagination calculation
   const totalPages = Math.ceil(total / pageSize) || 1;

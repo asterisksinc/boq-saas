@@ -138,9 +138,9 @@ describe("User Dashboard → Activities → Stages: Dynamic Kanban Board with Ba
         });
 
         it("synchronizes workflow stage endpoint /api/v1/projects/:id/workflow", () => {
-            expect(pageContent).toContain("fetch(`/api/v1/projects/${project.id}/workflow`");
+            expect(pageContent).toContain("/api/v1/projects/${project.id}/workflow");
             expect(pageContent).toContain('stageId: targetStage.id');
-            expect(pageContent).toContain("if (!wfRes.ok)");
+            expect(pageContent).toContain("apiRequest");
             expect(pageContent).not.toContain('fetch(`/api/v1/projects/${project.id}`,');
         });
 

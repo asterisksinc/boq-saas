@@ -23,7 +23,8 @@ import {
 } from "lucide-react";
 import * as XLSX from "xlsx";
 import { useCallback, useEffect, useMemo, useState, useRef } from "react";
-import { getApiErrorMessage, parseApiResponse, getWorkspaceUsers, type WorkspaceUserItem } from "@/lib/api/auth";
+import { apiDownloadBlob, apiRequest, getApiErrorMessage } from "@/lib/api/client";
+import { getWorkspaceUsers, type WorkspaceUserItem } from "@/lib/api/auth";
 import {
     mapBoqListItem,
     type BoqListItem,
@@ -110,33 +111,27 @@ export default function BoqsPage() {
     useEffect(() => {
         const loadProj = async () => {
             try {
-                const res = await fetch("/api/v1/projects?pageSize=100", { credentials: "include" });
-                if (res.ok) {
-                    const d = await res.json();
-                    const items = (d.data?.items ?? []).map((p: any) => ({
-                        id: p.id,
-                        name: p.name,
-                        assignedDesignerId: p.assignedDesignerId ?? null,
-                        clientName: p.clientName ?? null,
-                    }));
-                    setProjects(items);
-                    const pIdFromUrl = typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("projectId") : null;
-                    if (pIdFromUrl && items.some((p: { id: string }) => p.id === pIdFromUrl)) {
-                        setSelectedProjId(pIdFromUrl);
-                    } else if (items.length > 0 && !selectedProjId) {
-                        setSelectedProjId(items[0].id);
-                    }
+                const d = await apiRequest<{ items?: any[] }>("/api/v1/projects?pageSize=100");
+                const items = (d?.items ?? []).map((p: any) => ({
+                    id: p.id,
+                    name: p.name,
+                    assignedDesignerId: p.assignedDesignerId ?? null,
+                    clientName: p.clientName ?? null,
+                }));
+                setProjects(items);
+                const pIdFromUrl = typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("projectId") : null;
+                if (pIdFromUrl && items.some((p: { id: string }) => p.id === pIdFromUrl)) {
+                    setSelectedProjId(pIdFromUrl);
+                } else if (items.length > 0 && !selectedProjId) {
+                    setSelectedProjId(items[0].id);
                 }
-            } catch (e) { }
+            } catch { }
         };
         const loadTemplates = async () => {
             try {
-                const res = await fetch("/api/v1/boq-templates?pageSize=50", { credentials: "include" });
-                if (res.ok) {
-                    const d = await res.json();
-                    setTemplates(d.data?.items ?? []);
-                }
-            } catch (e) { }
+                const d = await apiRequest<{ items?: any[] }>("/api/v1/boq-templates?pageSize=50");
+                setTemplates(d?.items ?? []);
+            } catch { }
         };
         const loadUsers = async () => {
             try {
@@ -162,14 +157,9 @@ export default function BoqsPage() {
             setLoading(true);
             setError("");
             const searchParam = query ? `&search=${encodeURIComponent(query)}` : "";
-            const response = await fetch(`/api/v1/boqs?page=${page}&pageSize=${pageSize}${searchParam}`, { credentials: "include" });
-            const payload = await response.json();
-            if (!response.ok) {
-                setError(getApiErrorMessage(payload));
-                return;
-            }
-
-            const result = parseApiResponse<BoqApiPage<Record<string, unknown>> & { pendingApprovals?: number }>(payload);
+            const result = await apiRequest<BoqApiPage<Record<string, unknown>> & { pendingApprovals?: number }>(
+                `/api/v1/boqs?page=${page}&pageSize=${pageSize}${searchParam}`
+            );
             const items = result.items ?? [];
             const mapped = items.map((item) => {
                 const projId = typeof item.projectId === "string" ? item.projectId : null;
@@ -232,6 +222,15 @@ export default function BoqsPage() {
 
     useEffect(() => {
         void loadBoqs();
+    }, [loadBoqs]);
+
+    useEffect(() => {
+        if (typeof window === "undefined") return;
+        const onInvalidate = () => {
+            void loadBoqs();
+        };
+        window.addEventListener("boqs:invalidate", onInvalidate);
+        return () => window.removeEventListener("boqs:invalidate", onInvalidate);
     }, [loadBoqs]);
 
     const activeBoq = useMemo(
@@ -428,17 +427,17 @@ export default function BoqsPage() {
                                                                 value={boq.status}
                                                                 onChange={async (status) => {
                                                                     const backendStatus = status.toLowerCase().replace(/\s/g, "_");
-                                                                    const res = await fetch(`/api/v1/boqs/${boq.id}/status`, {
-                                                                        method: "POST",
-                                                                        headers: { "Content-Type": "application/json" },
-                                                                        body: JSON.stringify({ status: backendStatus }),
-                                                                        credentials: "include",
-                                                                    });
-                                                                    if (res.ok) {
+                                                                    try {
+                                                                        await apiRequest(`/api/v1/boqs/${boq.id}/status`, {
+                                                                            method: "POST",
+                                                                            body: JSON.stringify({ status: backendStatus }),
+                                                                        });
                                                                         setBoqRows((prev) =>
                                                                             prev.map((b) => (b.id === boq.id ? { ...b, status } : b))
                                                                         );
                                                                         void loadBoqs();
+                                                                    } catch (err) {
+                                                                        setError(getApiErrorMessage(err));
                                                                     }
                                                                 }}
                                                             />
@@ -452,25 +451,43 @@ export default function BoqsPage() {
                                                                 onOpenEditor={() => openBoq(boq.id)}
                                                                 onDuplicate={async () => {
                                                                     try {
-                                                                        const res = await fetch(`/api/v1/boqs/${boq.id}/duplicate`, {
+                                                                        await apiRequest(`/api/v1/boqs/${boq.id}/duplicate`, {
                                                                             method: "POST",
-                                                                            credentials: "include",
                                                                         });
-                                                                        if (res.ok) {
-                                                                            void loadBoqs();
-                                                                        } else {
-                                                                            const p = await res.json().catch(() => ({}));
-                                                                            setError(getApiErrorMessage(p));
-                                                                        }
-                                                                    } catch {
-                                                                        setError("Failed to duplicate BOQ");
+                                                                        void loadBoqs();
+                                                                    } catch (err) {
+                                                                        setError(getApiErrorMessage(err) || "Failed to duplicate BOQ");
                                                                     }
                                                                 }}
-                                                                onExportPdf={() => {
-                                                                    window.open(`/api/v1/boqs/${boq.id}/pdf`, "_blank");
+                                                                onExportPdf={async () => {
+                                                                    try {
+                                                                        const blob = await apiDownloadBlob(`/api/v1/boqs/${boq.id}/pdf`);
+                                                                        const url = URL.createObjectURL(blob);
+                                                                        const a = document.createElement("a");
+                                                                        a.href = url;
+                                                                        a.download = `${boq.boqNumber || "boq"}.pdf`;
+                                                                        document.body.appendChild(a);
+                                                                        a.click();
+                                                                        a.remove();
+                                                                        URL.revokeObjectURL(url);
+                                                                    } catch (err) {
+                                                                        setError(getApiErrorMessage(err));
+                                                                    }
                                                                 }}
-                                                                onExportExcel={() => {
-                                                                    window.open(`/api/v1/boqs/${boq.id}/excel`, "_blank");
+                                                                onExportExcel={async () => {
+                                                                    try {
+                                                                        const blob = await apiDownloadBlob(`/api/v1/boqs/${boq.id}/excel`);
+                                                                        const url = URL.createObjectURL(blob);
+                                                                        const a = document.createElement("a");
+                                                                        a.href = url;
+                                                                        a.download = `${boq.boqNumber || "boq"}.xlsx`;
+                                                                        document.body.appendChild(a);
+                                                                        a.click();
+                                                                        a.remove();
+                                                                        URL.revokeObjectURL(url);
+                                                                    } catch (err) {
+                                                                        setError(getApiErrorMessage(err));
+                                                                    }
                                                                 }}
                                                             />
                                                         </div>

@@ -1,10 +1,13 @@
 "use client";
 
 import { useState, useEffect, useCallback, useRef } from "react";
-import { Download, RefreshCw, ChevronDown, Calendar, Loader2 } from "lucide-react";
+import { Download, RefreshCw, ChevronDown, Calendar, Loader2, ShieldAlert } from "lucide-react";
+import { useRouter } from "next/navigation";
 import DashboardRail from "@/components/DashboardRail";
 import DashboardHeader from "@/components/DashboardHeader";
+import { usePermissions } from "@/components/PermissionsProvider";
 import { getAnalytics, getAnalyticsPdf } from "@/lib/api/reports";
+import { getApiErrorMessage, isForbiddenError } from "@/lib/api/client";
 import type { AnalyticsResponse } from "@/lib/types";
 import RevenueMarginReport from "@/components/analytics/RevenueMarginReport";
 import ProjectPipelineReport from "@/components/analytics/ProjectPipelineReport";
@@ -25,6 +28,12 @@ const PERIOD_LABELS: Record<ReportPeriod, string> = {
 };
 
 export default function AnalyticsPage() {
+    const router = useRouter();
+    const { permissions, loading: permissionsLoading, can } = usePermissions();
+    const hasPermissionsLoaded = !permissionsLoading && Object.keys(permissions).length > 0;
+    const canViewReports = !hasPermissionsLoaded || can("canViewReports");
+    const canExportReports = !hasPermissionsLoaded || can("canExportReports");
+
     const [activeTab, setActiveTab] = useState<ReportTab>("revenue");
     const [period, setPeriod] = useState<ReportPeriod>("year");
     const [customFrom, setCustomFrom] = useState("");
@@ -34,6 +43,7 @@ export default function AnalyticsPage() {
 
     const [data, setData] = useState<AnalyticsResponse | null>(null);
     const [loading, setLoading] = useState(true);
+    const [forbidden, setForbidden] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [downloading, setDownloading] = useState(false);
 
@@ -52,8 +62,14 @@ export default function AnalyticsPage() {
 
     const loadData = useCallback(
         async (selectedPeriod: ReportPeriod, fromDate?: string, toDate?: string) => {
+            if (!canViewReports) {
+                setForbidden(true);
+                setLoading(false);
+                return;
+            }
             setLoading(true);
             setError(null);
+            setForbidden(false);
             try {
                 const report = await getAnalytics({
                     period: selectedPeriod,
@@ -63,12 +79,18 @@ export default function AnalyticsPage() {
                 });
                 setData(report);
             } catch (err) {
-                setError(err instanceof Error ? err.message : "Failed to load reports and analytics.");
+                if (isForbiddenError(err)) {
+                    setForbidden(true);
+                    setData(null);
+                    setError(null);
+                } else {
+                    setError(getApiErrorMessage(err));
+                }
             } finally {
                 setLoading(false);
             }
         },
-        [activeTab]
+        [activeTab, canViewReports]
     );
 
     useEffect(() => {
@@ -94,6 +116,7 @@ export default function AnalyticsPage() {
     };
 
     const handleExportPdf = async () => {
+        if (!canExportReports || forbidden) return;
         setDownloading(true);
         setError(null);
         try {
@@ -112,7 +135,11 @@ export default function AnalyticsPage() {
             document.body.removeChild(a);
             URL.revokeObjectURL(url);
         } catch (err) {
-            setError(err instanceof Error ? err.message : "PDF report export failed. Please try again.");
+            if (isForbiddenError(err)) {
+                setForbidden(true);
+            } else {
+                setError(getApiErrorMessage(err));
+            }
         } finally {
             setDownloading(false);
         }
@@ -197,25 +224,27 @@ export default function AnalyticsPage() {
                             )}
 
                             {/* Download PDF Action Button matching Figma Frame 2147225069 */}
-                            <button
-                                type="button"
-                                className="rep-download-btn"
-                                onClick={handleExportPdf}
-                                disabled={downloading || loading}
-                                title="Download complete report as PDF"
-                            >
-                                {downloading ? (
-                                    <>
-                                        <Loader2 size={16} className="animate-spin" />
-                                        <span>Generating...</span>
-                                    </>
-                                ) : (
-                                    <>
-                                        <Download size={16} />
-                                        <span>Download PDF</span>
-                                    </>
-                                )}
-                            </button>
+                            {canExportReports && !forbidden ? (
+                                <button
+                                    type="button"
+                                    className="rep-download-btn"
+                                    onClick={handleExportPdf}
+                                    disabled={downloading || loading}
+                                    title="Download complete report as PDF"
+                                >
+                                    {downloading ? (
+                                        <>
+                                            <Loader2 size={16} className="animate-spin" />
+                                            <span>Generating...</span>
+                                        </>
+                                    ) : (
+                                        <>
+                                            <Download size={16} />
+                                            <span>Download PDF</span>
+                                        </>
+                                    )}
+                                </button>
+                            ) : null}
                         </div>
                     </div>
 
@@ -257,7 +286,23 @@ export default function AnalyticsPage() {
                     )}
 
                     {/* Content Body */}
-                    {loading ? (
+                    {forbidden || !canViewReports ? (
+                        <div className="rep-empty-state" role="alert" style={{ padding: "48px 24px", border: "1px solid #E2E8F0", borderRadius: 14, background: "rgba(255,255,255,0.85)" }}>
+                            <ShieldAlert size={36} color="#DC2626" style={{ marginBottom: 12 }} />
+                            <span className="rep-empty-title">Access Denied</span>
+                            <span className="rep-empty-sub">
+                                Reports &amp; Analytics is restricted to workspace owners and administrators. Contact your workspace owner to request access.
+                            </span>
+                            <button
+                                type="button"
+                                className="rep-retry-btn"
+                                style={{ marginTop: 16 }}
+                                onClick={() => router.push("/dashboard")}
+                            >
+                                Back to Dashboard
+                            </button>
+                        </div>
+                    ) : loading ? (
                         <div style={{ display: "flex", flexDirection: "column", gap: "20px", width: "100%" }}>
                             {/* Skeletons for 4 KPIs */}
                             <div className="rep-kpi-grid">

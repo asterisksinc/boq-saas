@@ -55,6 +55,7 @@ import {
 
   // my changes
   projectCreateSchema,
+  projectImportRowSchema,
   projectPatchSchema,
   projectRoomCreateSchema,
   projectRoomPatchSchema,
@@ -1175,6 +1176,10 @@ async function onboarding(request: Request, supabase: SupabaseClient, id: string
   // PATCH
   const input = await parsed(request, onboardingPatchSchema, id); if (input.response) return input.response;
   const patch = input.data as Record<string, any>;
+  const memberRole = String(ctxData.membership?.role || user?.role || "");
+  if ((patch.company || patch.workspace || patch.workflow) && !["owner", "admin"].includes(memberRole)) {
+    return fail("FORBIDDEN", "Company setup is restricted to workspace owners and admins.", 403, id);
+  }
 
   const companyPatch: Record<string, any> = { ...(patch.company || {}) };
   if (patch.workspace?.name) {
@@ -4369,14 +4374,12 @@ async function createProject(request: Request, supabase: SupabaseClient, id: str
   const input = await parsed(request, projectCreateSchema, id); if (input.response) return input.response;
   await ensureTenantStages(supabase, scoped.access.workspaceId, scoped.access.userId);
 
-  // Auto-generate project code if missing
-  if (!input.data.projectCode) {
-    input.data.projectCode = await generateTenantProjectCodeHelper(
-      supabase,
-      scoped.access.workspaceId,
-      scoped.access.workspaceName
-    );
-  }
+  // Auto-generate server-owned project code & compute progress
+  const generatedProjectCode = await generateTenantProjectCodeHelper(
+    supabase,
+    scoped.access.workspaceId,
+    scoped.access.workspaceName
+  );
 
   // Auto-assign default stage if missing
   if (!input.data.currentStageId) {
@@ -4398,13 +4401,18 @@ async function createProject(request: Request, supabase: SupabaseClient, id: str
 
   // Calculate initial progress based on stage
   const stageName = String((input.data as any).stage || "REQUIREMENT STATED");
-  input.data.progress = calculateStageProgress(stageName, null);
+  const initialProgress = calculateStageProgress(stageName, null);
+  const projectRowValues = projectValues({
+    ...input.data,
+    projectCode: generatedProjectCode,
+    progress: initialProgress,
+  });
 
   let insertRes = await supabase.from("projects").insert({
-    workspace_id: scoped.access.workspaceId, created_by: scoped.access.userId, ...projectValues(input.data),
+    workspace_id: scoped.access.workspaceId, created_by: scoped.access.userId, ...projectRowValues,
   }).select(projectSelect).single();
   if (isMissingProjectColumnError(insertRes.error)) {
-    const safeVals = { ...projectValues(input.data) };
+    const safeVals = { ...projectRowValues };
     delete safeVals.metadata;
     delete safeVals.cover_image;
     delete safeVals.stage;
@@ -5837,7 +5845,7 @@ function importDate(value: unknown) {
   return text;
 }
 
-type ParsedProjectImport = { rowNumber: number; data: z.infer<typeof projectCreateSchema> | null; errors: Record<string, string[]> };
+type ParsedProjectImport = { rowNumber: number; data: z.infer<typeof projectImportRowSchema> | null; errors: Record<string, string[]> };
 
 async function parseProjectWorkbook(request: Request, id: string) {
   let form: FormData;
@@ -5866,7 +5874,7 @@ async function parseProjectWorkbook(request: Request, id: string) {
     for (const key of ["areaSqft","projectValue","approvedBudget"]) mapped[key] = importNumber(mapped[key]);
     for (const key of ["startDate","targetCompletionDate"]) mapped[key] = importDate(mapped[key]);
     if (mapped.tags != null) mapped.tags = String(mapped.tags).split(",").map((tag) => tag.trim()).filter(Boolean);
-    const result = projectCreateSchema.safeParse(mapped);
+    const result = projectImportRowSchema.safeParse(mapped);
     return result.success
       ? { rowNumber: index + 2, data: result.data, errors: {} }
       : { rowNumber: index + 2, data: null, errors: fieldErrors(result.error) };
@@ -5892,7 +5900,7 @@ async function importProjects(request: Request, supabase: SupabaseClient, id: st
     return fail("IMPORT_VALIDATION_FAILED", `The spreadsheet contains ${invalidRows.length} invalid row(s). Preview the file or use skipInvalid=true.`, 422, id,
       Object.fromEntries(invalidRows.slice(0, 100).map((row) => [`rows.${row.rowNumber}`, Object.entries(row.errors).flatMap(([field, messages]) => messages.map((message) => `${field}: ${message}`))])));
   }
-  const valid = parsedFile.rows.filter((row): row is ParsedProjectImport & { data: z.infer<typeof projectCreateSchema> } => row.data !== null);
+  const valid = parsedFile.rows.filter((row): row is ParsedProjectImport & { data: z.infer<typeof projectImportRowSchema> } => row.data !== null);
   if (!valid.length) return fail("IMPORT_VALIDATION_FAILED", "The spreadsheet contains no valid project rows.", 422, id);
   await ensureTenantStages(supabase, scoped.access.workspaceId, scoped.access.userId);
 
@@ -6083,7 +6091,11 @@ async function parseBoqWorkbook(request: Request, id: string) {
   const projectIdValue = form.get("projectId");
   const projectId = projectIdValue ? z.string().uuid().safeParse(String(projectIdValue)) : null;
   if (projectId && !projectId.success) return { response: fail("VALIDATION_ERROR", "projectId must be a UUID.", 400, id) };
-  return { file: upload, extension: extension as "csv" | "xls" | "xlsx", workbook, sheetName, columns, rows, projectId: projectId?.data };
+  const boqIdValue = form.get("boqId");
+  const boqIdParsed = boqIdValue ? z.string().uuid().safeParse(String(boqIdValue)) : null;
+  if (boqIdParsed && !boqIdParsed.success) return { response: fail("VALIDATION_ERROR", "boqId must be a UUID.", 400, id) };
+  const createBoq = String(form.get("createBoq") ?? "").toLowerCase() === "true";
+  return { file: upload, extension: extension as "csv" | "xls" | "xlsx", workbook, sheetName, columns, rows, projectId: projectId?.data, boqId: boqIdParsed?.data, createBoq };
 }
 
 async function previewBoqImport(request: Request, supabase: SupabaseClient, id: string) {
@@ -6096,17 +6108,156 @@ async function previewBoqImport(request: Request, supabase: SupabaseClient, id: 
 async function uploadBoqImport(request: Request, supabase: SupabaseClient, id: string) {
   const scoped = await workspaceAccess(supabase, id, true); if ("response" in scoped) return scoped.response;
   const parsedFile = await parseBoqWorkbook(request, id); if ("response" in parsedFile) return parsedFile.response;
+  let assignedDesignerId: string | null = null;
   if (parsedFile.projectId) {
-    const project = await supabase.from("projects").select("id").eq("workspace_id", scoped.access.workspaceId).eq("id", parsedFile.projectId).is("archived_at", null).maybeSingle();
+    const project = await supabase.from("projects").select("id,assigned_designer_id").eq("workspace_id", scoped.access.workspaceId).eq("id", parsedFile.projectId).is("archived_at", null).maybeSingle();
     if (!project.data) return fail("VALIDATION_ERROR", "projectId does not identify an active project in this workspace.", 400, id);
+    assignedDesignerId = project.data.assigned_designer_id ?? null;
   }
   const result = await supabase.from("boq_imports").insert({ workspace_id: scoped.access.workspaceId, project_id: parsedFile.projectId ?? null,
     file_name: parsedFile.file.name, file_type: parsedFile.extension, row_count: parsedFile.rows.length,
     columns: parsedFile.columns, rows: parsedFile.rows, created_by: scoped.access.userId })
     .select("id,project_id,file_name,file_type,row_count,columns,created_at").single();
   if (result.error) return fail("IMPORT_FAILED", "BOQ spreadsheet could not be saved.", 400, id);
+
+  let targetBoqId: string | null = parsedFile.boqId ?? null;
+  let createdBoqNumber: string | null = null;
+  let createdBoqVersion: string | null = null;
+  let importedCount = 0;
+  let skippedCount = 0;
+
+  if (parsedFile.createBoq && !targetBoqId) {
+    if (!parsedFile.projectId) return fail("VALIDATION_ERROR", "projectId is required when creating a BOQ from spreadsheet.", 400, id);
+    let defaultMarkup = 0;
+    let defaultTax = 18;
+    try {
+      const wsSettings = await supabase.from("workspace_settings").select("boq_costing").eq("workspace_id", scoped.access.workspaceId).maybeSingle();
+      const boqCosting = (wsSettings.data?.boq_costing ?? {}) as Record<string, unknown>;
+      if (boqCosting.defaultMarkupPercent !== undefined) defaultMarkup = Number(boqCosting.defaultMarkupPercent) || 0;
+      if (boqCosting.defaultTaxPercent !== undefined) defaultTax = Number(boqCosting.defaultTaxPercent) || 0;
+    } catch {}
+    let insertedBoq;
+    for (let attempt = 1; attempt <= 5; attempt++) {
+      const identity = await nextBoqIdentity(supabase, scoped.access.workspaceId, attempt, parsedFile.projectId);
+      insertedBoq = await supabase.from("boqs").insert({
+        workspace_id: scoped.access.workspaceId,
+        project_id: parsedFile.projectId,
+        boq_number: identity.boqNumber,
+        version: identity.version,
+        assigned_to: assignedDesignerId || scoped.access.userId,
+        source_method: "blank",
+        markup_percent: defaultMarkup,
+        tax_percent: defaultTax,
+        created_by: scoped.access.userId,
+        updated_by: scoped.access.userId,
+      }).select("id,boq_number,version").single();
+      if (!insertedBoq.error || insertedBoq.error.code !== "23505") break;
+    }
+    if (!insertedBoq || insertedBoq.error || !insertedBoq.data) {
+      return fail("INTERNAL_ERROR", "BOQ could not be created for import.", 500, id);
+    }
+    targetBoqId = String(insertedBoq.data.id);
+    createdBoqNumber = String(insertedBoq.data.boq_number);
+    createdBoqVersion = String(insertedBoq.data.version);
+  }
+
+  if (targetBoqId) {
+    const boqCheck = await supabase.from("boqs").select("id,boq_number,version").eq("workspace_id", scoped.access.workspaceId).eq("id", targetBoqId).is("archived_at", null).maybeSingle();
+    if (!boqCheck.data) return fail("NOT_FOUND", "Target BOQ was not found.", 404, id);
+    createdBoqNumber ??= String(boqCheck.data.boq_number);
+    createdBoqVersion ??= String(boqCheck.data.version);
+
+    const colNorms = parsedFile.columns.map(importKey);
+    const colIndex = (...aliases: string[]) => colNorms.findIndex((c) => aliases.includes(c));
+    const roomIdx = colIndex("room", "roomname", "area");
+    const catIdx = colIndex("category", "categoryname");
+    const subIdx = colIndex("subcategory", "subcategoryname");
+    const itemIdx = colIndex("item", "itemname", "name", "description", "particulars");
+    const specIdx = colIndex("spec", "specification", "specifications", "description", "details");
+    const unitIdx = colIndex("unit", "uom");
+    const qtyIdx = colIndex("quantity", "qty");
+    const rateIdx = colIndex("rate", "rateinr", "price", "unitrate");
+    const wasteIdx = colIndex("waste", "wastepercent", "wastage");
+    const taxIdx = colIndex("tax", "taxpercent", "gst", "gstpercent");
+
+    const existingRoomsRes = await supabase.from("boq_rooms").select("id,name").eq("workspace_id", scoped.access.workspaceId).eq("boq_id", targetBoqId);
+    const roomMap = new Map<string, string>((existingRoomsRes.data ?? []).map((r: any) => [String(r.name).trim().toLowerCase(), String(r.id)]));
+    const existingCatsRes = await supabase.from("boq_categories").select("id,room_id,name,description").eq("workspace_id", scoped.access.workspaceId).eq("boq_id", targetBoqId);
+    const catMap = new Map<string, { id: string; description: string | null }>((existingCatsRes.data ?? []).map((c: any) => [`${c.room_id}:${String(c.name).trim().toLowerCase()}`, { id: String(c.id), description: c.description ?? null }]));
+
+    for (const row of parsedFile.rows) {
+      const cell = (idx: number) => (idx >= 0 ? row[idx] : null);
+      const roomName = String(cell(roomIdx) || "General Area").trim().slice(0, 120) || "General Area";
+      const categoryName = String(cell(catIdx) || "Primary Fitout").trim().slice(0, 120) || "Primary Fitout";
+      const subcategoryName = String(cell(subIdx) || "").trim().slice(0, 120);
+      const itemName = String(cell(itemIdx) || "Fitting & Fixture").trim().slice(0, 200) || "Fitting & Fixture";
+      const spec = String(cell(specIdx) || "").trim().slice(0, 2000);
+      const unit = String(cell(unitIdx) || "Nos").trim().slice(0, 40) || "Nos";
+      const qtyRaw = Number(importNumber(cell(qtyIdx)));
+      const rateRaw = Number(importNumber(cell(rateIdx)));
+      const wasteRaw = Number(importNumber(cell(wasteIdx)));
+      const taxRaw = Number(importNumber(cell(taxIdx)));
+      const quantity = Number.isFinite(qtyRaw) && qtyRaw > 0 ? qtyRaw : 1;
+      const rate = Number.isFinite(rateRaw) && rateRaw >= 0 ? rateRaw : 0;
+      const wastePercent = Number.isFinite(wasteRaw) && wasteRaw >= 0 && wasteRaw <= 100 ? wasteRaw : 0;
+      const taxPercent = Number.isFinite(taxRaw) && taxRaw >= 0 && taxRaw <= 100 ? taxRaw : 18;
+
+      let roomId = roomMap.get(roomName.toLowerCase());
+      if (!roomId) {
+        const insRoom = await supabase.from("boq_rooms").insert({ workspace_id: scoped.access.workspaceId, boq_id: targetBoqId, name: roomName }).select("id").single();
+        if (insRoom.error || !insRoom.data) { skippedCount++; continue; }
+        roomId = String(insRoom.data.id);
+        roomMap.set(roomName.toLowerCase(), roomId);
+      }
+
+      const catKey = `${roomId}:${categoryName.toLowerCase()}`;
+      let catEntry = catMap.get(catKey);
+      if (!catEntry) {
+        const insCat = await supabase.from("boq_categories").insert({ workspace_id: scoped.access.workspaceId, boq_id: targetBoqId, room_id: roomId, name: categoryName }).select("id,description").single();
+        if (insCat.error || !insCat.data) { skippedCount++; continue; }
+        catEntry = { id: String(insCat.data.id), description: insCat.data.description ?? null };
+        catMap.set(catKey, catEntry);
+      }
+
+      let subcatId: string | null = null;
+      let resolvedSubName: string | null = null;
+      if (subcategoryName) {
+        const meta = parseCategoryMeta(catEntry.description);
+        const existingSub = (meta.subcategories || []).find((s: any) => String(s.name).toLowerCase() === subcategoryName.toLowerCase());
+        if (existingSub) {
+          subcatId = String(existingSub.id);
+          resolvedSubName = String(existingSub.name);
+        } else {
+          const newSub = { id: randomUUID(), category_id: catEntry.id, name: subcategoryName, description: null, sort_order: (meta.subcategories?.length ?? 0) + 1, items: [] };
+          const updatedSubcats = [...(meta.subcategories || []), newSub];
+          const updatedDesc = serializeCategoryMeta(meta.userDescription, updatedSubcats);
+          await supabase.from("boq_categories").update({ description: updatedDesc }).eq("id", catEntry.id).eq("workspace_id", scoped.access.workspaceId);
+          catEntry.description = updatedDesc;
+          subcatId = newSub.id;
+          resolvedSubName = subcategoryName;
+        }
+      }
+
+      const insItem = await supabase.from("boq_items").insert({
+        workspace_id: scoped.access.workspaceId,
+        boq_id: targetBoqId,
+        room_id: roomId,
+        category_id: catEntry.id,
+        name: itemName,
+        description: serializeItemMeta(spec || null, subcatId, resolvedSubName),
+        unit,
+        quantity,
+        rate,
+        waste_percent: wastePercent,
+        tax_percent: taxPercent,
+      });
+      if (insItem.error) skippedCount++;
+      else importedCount++;
+    }
+  }
+
   await audit(supabase, "boq.excel_imported", id);
-  return ok(result.data, 201, id);
+  return ok({ ...result.data, boqId: targetBoqId, boqNumber: createdBoqNumber, version: createdBoqVersion, importedCount, skippedCount }, 201, id);
 }
 
 async function dashboardList(request: NextRequest, supabase: SupabaseClient, id: string, name: string) {
@@ -10428,7 +10579,6 @@ async function updateBoqTemplate(request: NextRequest, supabase: SupabaseClient,
   if (input.data.category) metadata.category = input.data.category;
   if (input.data.projectType) metadata.projectType = input.data.projectType;
   if (input.data.status) metadata.status = input.data.status;
-  if (input.data.version) metadata.version = input.data.version;
   if (input.data.imageUrl !== undefined) metadata.imageUrl = input.data.imageUrl;
   if (input.data.metadata) Object.assign(metadata, input.data.metadata);
 
@@ -12801,13 +12951,18 @@ async function createInvoice(request: Request, supabase: SupabaseClient, id: str
     shipToAddress: input.data.shipToAddress ?? null,
     termsAndConditions: input.data.termsAndConditions ?? null,
     organizationSnapshot: input.data.organizationSnapshot ?? defaults.organizationSnapshot,
-    itemsMetadata: input.data.items?.map((it) => ({
-      hsnSacCode: it.hsnSacCode ?? null,
-      unit: it.unit ?? "NOS",
-      taxRate: it.taxRate,
-      taxAmount: it.taxAmount,
-      taxableAmount: it.taxableAmount,
-    })),
+    itemsMetadata: input.data.items?.map((it) => {
+      const taxableAmount = it.taxableAmount ?? Math.round(Number(it.quantity) * Number(it.rate) * 100) / 100;
+      const taxRate = it.taxRate ?? input.data.taxRate ?? 18;
+      const taxAmount = Math.round(taxableAmount * (Number(taxRate) / 100) * 100) / 100;
+      return {
+        hsnSacCode: it.hsnSacCode ?? null,
+        unit: it.unit ?? "NOS",
+        taxRate,
+        taxAmount,
+        taxableAmount,
+      };
+    }),
   };
   const mergedInput = {
     ...input.data,
@@ -12855,13 +13010,18 @@ async function updateInvoice(request: Request, supabase: SupabaseClient, id: str
     shipToAddress: patch.shipToAddress !== undefined ? patch.shipToAddress : current.shipToAddress,
     termsAndConditions: patch.termsAndConditions !== undefined ? patch.termsAndConditions : current.termsAndConditions,
     organizationSnapshot: patch.organizationSnapshot !== undefined ? patch.organizationSnapshot : current.organizationSnapshot,
-    itemsMetadata: (patch.items ?? current.items)?.map((it: any) => ({
-      hsnSacCode: it.hsnSacCode ?? null,
-      unit: it.unit ?? "NOS",
-      taxRate: it.taxRate,
-      taxAmount: it.taxAmount,
-      taxableAmount: it.taxableAmount,
-    })),
+    itemsMetadata: (patch.items ?? current.items)?.map((it: any) => {
+      const taxableAmount = it.taxableAmount ?? Math.round(Number(it.quantity || 0) * Number(it.rate || 0) * 100) / 100;
+      const taxRate = it.taxRate ?? patch.taxRate ?? current.taxRate ?? 18;
+      const taxAmount = Math.round(taxableAmount * (Number(taxRate) / 100) * 100) / 100;
+      return {
+        hsnSacCode: it.hsnSacCode ?? null,
+        unit: it.unit ?? "NOS",
+        taxRate,
+        taxAmount,
+        taxableAmount,
+      };
+    }),
   };
   const merged = {
     type: patch.type ?? current.type, clientId: patch.clientId !== undefined ? patch.clientId : current.clientId,
@@ -19408,4 +19568,5 @@ return methodNotAllowed(id);
 export async function GET(request: NextRequest, params: Params) { return dispatch(request, (await params.params).path); }
 export async function POST(request: NextRequest, params: Params) { return dispatch(request, (await params.params).path); }
 export async function PATCH(request: NextRequest, params: Params) { return dispatch(request, (await params.params).path); }
+export async function PUT(request: NextRequest, params: Params) { return dispatch(request, (await params.params).path); }
 export async function DELETE(request: NextRequest, params: Params) { return dispatch(request, (await params.params).path); }

@@ -500,12 +500,8 @@ export function HelpSupportView({
 
     // Categories with dynamic counts
     const categoriesWithCounts = useMemo(() => {
-        const categories = helpData?.categories && helpData.categories.length > 0
-            ? helpData.categories
-            : DEFAULT_CATEGORIES;
-        const articles = helpData?.articles && helpData.articles.length > 0
-            ? helpData.articles
-            : DEFAULT_POPULAR_ARTICLES;
+        const categories = helpData?.categories ?? [];
+        const articles = helpData?.articles ?? [];
 
         return categories.map((category) => {
             const realCount = articles.filter((a) => {
@@ -524,17 +520,12 @@ export function HelpSupportView({
 
     // Popular articles
     const popularArticles = useMemo(() => {
-        if (helpData?.articles && helpData.articles.length > 0) {
-            return helpData.articles;
-        }
-        return DEFAULT_POPULAR_ARTICLES;
+        return helpData?.articles ?? [];
     }, [helpData]);
 
     // Filtered articles for All Articles view
     const filteredArticles = useMemo(() => {
-        const list = helpData?.articles && helpData.articles.length > 0
-            ? helpData.articles
-            : DEFAULT_POPULAR_ARTICLES;
+        const list = helpData?.articles ?? [];
         if (selectedCategory) {
             return list.filter((a) => {
                 const cat = getArticleCategory(a);
@@ -547,11 +538,9 @@ export function HelpSupportView({
     // Search results
     const searchResults = useMemo(() => {
         if (!searchQuery.trim()) return [];
-        if (helpData?.articles && helpData.articles.length > 0) {
-            return helpData.articles;
-        }
+        const list = helpData?.articles ?? [];
         const q = searchQuery.toLowerCase().trim();
-        return DEFAULT_POPULAR_ARTICLES.filter((a) =>
+        return list.filter((a) =>
             a.title.toLowerCase().includes(q) ||
             (a.summary?.toLowerCase() || "").includes(q)
         );

@@ -55,6 +55,7 @@ import {
   type ArchivedTemplateRecord,
 } from "@/lib/api/templates";
 import ArchivedTemplatesView from "@/components/templates/archived/ArchivedTemplatesView";
+import { apiRequest, getApiErrorMessage } from "@/lib/api/client";
 import ArchivedFilterPopover, {
   type ArchivedFilterState,
 } from "@/components/templates/archived/ArchivedFilterPopover";
@@ -436,12 +437,8 @@ function TemplatesContent() {
 
   const loadDocTemplates = async () => {
     try {
-      const r = await fetch("/api/v1/proposals?status=all&sourceType=template", { credentials: "include" });
-      const b = await r.json().catch(() => ({}));
-      if (!r.ok) {
-        throw new Error(b?.error?.message || b?.message || "Failed to load document templates.");
-      }
-      const items = (b.data?.items || []).map((item: any) => ({
+      const data = await apiRequest<{ items?: any[] }>("/api/v1/proposals?status=all&sourceType=template");
+      const items = (data?.items || []).map((item: any) => ({
         id: item.id,
         name: item.name || item.projectName || "Unnamed document template",
         description: item.description || "",
@@ -454,7 +451,7 @@ function TemplatesContent() {
       setDocTemplates(items);
     } catch (err: unknown) {
       setDocTemplates([]);
-      setNotice(err instanceof Error ? err.message : "Failed to load document templates.");
+      setNotice(getApiErrorMessage(err) || "Failed to load document templates.");
     }
   };
 

@@ -30,6 +30,7 @@ import {
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ReactNode, useCallback, useEffect, useMemo, useState } from "react";
+import { apiRequest } from "@/lib/api/client";
 
 type BadgeTone = "green" | "blue" | "orange" | "red" | "gray" | "purple";
 type AdminTableColumn<T> = { key: string; label: string; width?: string; render: (row: T) => ReactNode };
@@ -51,20 +52,7 @@ const navItems = [
 ];
 
 async function adminApi<T>(resource: string, init: RequestInit = {}): Promise<T> {
-  const response = await fetch(`/api/v1/admin/${resource}`, {
-    credentials: "include",
-    cache: "no-store",
-    ...init,
-    headers: {
-      ...(init.body ? { "Content-Type": "application/json" } : {}),
-      ...(init.headers || {}),
-    },
-  });
-  const payload = await response.json().catch(() => ({}));
-  if (!response.ok) {
-    throw new Error(payload?.error?.message || `Admin request failed (${response.status}).`);
-  }
-  return payload.data as T;
+  return apiRequest<T>(`/api/v1/admin/${resource}`, init);
 }
 
 function useAdminResource<T>(resource: string, query = "") {

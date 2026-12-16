@@ -3,7 +3,8 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { AuthLayout } from "@/components/auth/AuthLayout";
-import { getApiErrorMessage, getCurrentUser, getOnboardingState, resendVerification, verifyEmail, verifyEmailCode } from "@/lib/api/auth";
+import { useOptionalAuth } from "@/components/AuthProvider";
+import { getApiErrorMessage, getCurrentUser, getOnboardingState, login, resendVerification, verifyEmail, verifyEmailCode } from "@/lib/api/auth";
 
 export default function VerifyEmailPage() {
     return (
@@ -15,6 +16,7 @@ export default function VerifyEmailPage() {
 
 function VerifyEmailContent() {
     const router = useRouter();
+    const auth = useOptionalAuth();
     const searchParams = useSearchParams();
     const code = useMemo(() => searchParams.get("code") ?? "", [searchParams]);
     const tokenHash = useMemo(() => searchParams.get("token_hash") ?? "", [searchParams]);
@@ -29,6 +31,12 @@ function VerifyEmailContent() {
     const [otp, setOtp] = useState<string[]>(Array(6).fill(""));
     const [resendTimer, setResendTimer] = useState(0);
     const [canResend, setCanResend] = useState(true);
+
+    useEffect(() => {
+        if (!email && auth?.user?.email) {
+            setEmail(auth.user.email);
+        }
+    }, [email, auth?.user?.email]);
 
     // Auto-verify if code or tokenHash is present (email link flow)
     useEffect(() => {
@@ -81,16 +89,28 @@ function VerifyEmailContent() {
 
     const onVerify = async () => {
         const otpCode = otp.join("");
+        const activeEmail = email.trim();
         if (otpCode.length !== 6) {
+            setStatus("error");
             setMessage("Enter the full 6-digit verification code.");
+            return;
+        }
+        if (!activeEmail) {
+            setStatus("error");
+            setMessage("Enter the email address tied to your account.");
             return;
         }
 
         setStatus("verifying");
         try {
-            await verifyEmailCode(otpCode, email);
+            if (flow === "login") {
+                await login({ email: activeEmail, otp: otpCode });
+            } else {
+                await verifyEmailCode(otpCode, activeEmail);
+            }
             setStatus("success");
             setMessage("Your email has been verified.");
+            await auth?.refreshAuth().catch(() => null);
 
             // Redirect based on flow
             setTimeout(async () => {
@@ -114,9 +134,11 @@ function VerifyEmailContent() {
                     }
                     router.push(requestedNext || "/dashboard");
                 } else {
-                    router.push("/login");
+                    const onboarding = await getOnboardingState().catch(() => null);
+                    const isComplete = onboarding?.isCompleted || onboarding?.status === "completed";
+                    router.push(isComplete ? "/dashboard" : "/onboarding");
                 }
-            }, 1500);
+            }, 800);
         } catch (requestError) {
             setStatus("error");
             setMessage(getApiErrorMessage(requestError));

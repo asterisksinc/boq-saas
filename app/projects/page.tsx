@@ -7,6 +7,7 @@ import { createPortal } from "react-dom";
 import DashboardRail from "@/components/DashboardRail";
 import { LeadFormDrawer } from "@/components/leads/LeadDrawers";
 import { listLeads } from "@/lib/api/leads";
+import { apiFetch, apiRequest, apiUploadFormData, getApiErrorMessage } from "@/lib/api/client";
 import ProjectLocationPicker, { type PickedAddress } from "@/components/projects/ProjectLocationPicker";
 import "../leads/leads.css";
 import DashboardHeader from "@/components/DashboardHeader";
@@ -428,7 +429,7 @@ export default function ProjectsPage() {
       const p = new URLSearchParams({ pageSize: "100" });
       if (query.trim()) p.set("search", query.trim());
       if (filter !== "all") p.set("status", filter);
-      const r = await fetch(`/api/v1/projects?${p}`, { credentials: "include" });
+      const r = await apiFetch(`/api/v1/projects?${p}`, { credentials: "include" });
       const b = await r.json();
       if (!r.ok) throw new Error(message(b, "Projects could not be loaded."));
       const nextProjects = (b.data?.items || []).map((project: Project) => {
@@ -450,9 +451,9 @@ export default function ProjectsPage() {
       }
       let nextStages = stages;
       try {
-        let stgRes = await fetch("/api/v1/activities/stages", { credentials: "include" });
+        let stgRes = await apiFetch("/api/v1/activities/stages", { credentials: "include" });
         if (!stgRes.ok) {
-          stgRes = await fetch("/api/v1/stages", { credentials: "include" });
+          stgRes = await apiFetch("/api/v1/stages", { credentials: "include" });
         }
         if (stgRes.ok) {
           const stgJson = await stgRes.json();
@@ -479,7 +480,7 @@ export default function ProjectsPage() {
 
   useEffect(() => {
     const handleStagesUpdated = () => {
-      fetch("/api/v1/activities/stages", { credentials: "include" })
+      apiFetch("/api/v1/activities/stages", { credentials: "include" })
         .then((r) => r.json())
         .then((b) => {
           if (b.data?.items && Array.isArray(b.data.items) && b.data.items.length > 0) {
@@ -579,7 +580,7 @@ export default function ProjectsPage() {
   };
 
   useEffect(() => {
-    fetch("/api/v1/users/me/preferences", { credentials: "include" })
+    apiFetch("/api/v1/users/me/preferences", { credentials: "include" })
       .then((r) => r.json())
       .then((b) => {
         const pv = b?.data?.projectView || b?.data?.project_view;
@@ -592,7 +593,7 @@ export default function ProjectsPage() {
 
   const changeView = (nextView: "list" | "grid" | "board") => {
     setView(nextView);
-    fetch("/api/v1/users/me/preferences", {
+    apiFetch("/api/v1/users/me/preferences", {
       method: "PATCH",
       credentials: "include",
       headers: { "Content-Type": "application/json" },
@@ -608,7 +609,7 @@ export default function ProjectsPage() {
 
   const status = async (project: Project, next: string) => {
     try {
-      const r = await fetch(`/api/v1/projects/${project.id}/status`, {
+      const r = await apiFetch(`/api/v1/projects/${project.id}/status`, {
         method: "POST",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
@@ -628,7 +629,7 @@ export default function ProjectsPage() {
 
   const archive = async (project: Project) => {
     try {
-      const r = await fetch(`/api/v1/projects/${project.id}/archive`, {
+      const r = await apiFetch(`/api/v1/projects/${project.id}/archive`, {
         method: "POST",
         credentials: "include",
       });
@@ -646,7 +647,7 @@ export default function ProjectsPage() {
 
   const duplicate = async (project: Project) => {
     try {
-      const r = await fetch(`/api/v1/projects/${project.id}/duplicate`, {
+      const r = await apiFetch(`/api/v1/projects/${project.id}/duplicate`, {
         method: "POST",
         credentials: "include",
       });
@@ -667,7 +668,7 @@ export default function ProjectsPage() {
     setDeleting(true);
     setDeleteError("");
     try {
-      const r = await fetch(`/api/v1/projects/${remove.id}`, {
+      const r = await apiFetch(`/api/v1/projects/${remove.id}`, {
         method: "DELETE",
         credentials: "include",
       });
@@ -692,7 +693,7 @@ export default function ProjectsPage() {
 
   const exportFile = async () => {
     try {
-      const r = await fetch("/api/v1/projects/export", { credentials: "include" });
+      const r = await apiFetch("/api/v1/projects/export", { credentials: "include" });
       if (!r.ok) return setNotice("Export is unavailable right now.");
       const b = await r.blob(),
         u = URL.createObjectURL(b),
@@ -708,7 +709,7 @@ export default function ProjectsPage() {
 
   const exportSingleProject = async (project: Project) => {
     try {
-      const r = await fetch(`/api/v1/projects/export?projectId=${encodeURIComponent(project.id)}`, {
+      const r = await apiFetch(`/api/v1/projects/export?projectId=${encodeURIComponent(project.id)}`, {
         credentials: "include",
       });
       if (!r.ok) return setNotice("Export is unavailable right now.");
@@ -730,20 +731,16 @@ export default function ProjectsPage() {
     const data = new FormData();
     data.append("file", selected);
     try {
-      const r = await fetch("/api/v1/projects/imports?skipInvalid=true", {
-        method: "POST",
-        credentials: "include",
-        body: data,
-      });
+      const imported = await apiUploadFormData<{ projects?: Project[]; importedRows?: number }>(
+        "/api/v1/projects/imports?skipInvalid=true",
+        data
+      );
       e.target.value = "";
-      const b = await r.json();
-      if (!r.ok) setNotice(message(b, "Spreadsheet could not be imported."));
-      else {
-        setNotice(`${b.data?.projects?.length || 0} project(s) imported.`);
-        load();
-      }
-    } catch {
-      setNotice("Failed to import projects.");
+      setNotice(`${imported?.projects?.length ?? imported?.importedRows ?? 0} project(s) imported.`);
+      load();
+    } catch (err) {
+      e.target.value = "";
+      setNotice(getApiErrorMessage(err) || "Failed to import projects.");
     }
   };
 
@@ -806,7 +803,7 @@ export default function ProjectsPage() {
     );
 
     try {
-      const res = await fetch(`/api/v1/projects/${projectId}/workflow`, {
+      const res = await apiFetch(`/api/v1/projects/${projectId}/workflow`, {
         method: "PATCH",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
@@ -2123,7 +2120,7 @@ function EditProjectModal({
   const [error, setError] = useState("");
 
   useEffect(() => {
-    fetch("/api/v1/projects/designers", { credentials: "include" })
+    apiFetch("/api/v1/projects/designers", { credentials: "include" })
       .then((r) => r.json())
       .then((b) => {
         if (b.data?.items) setDesigners(b.data.items);
@@ -2206,7 +2203,7 @@ function EditProjectModal({
     };
 
     try {
-      const res = await fetch(`/api/v1/projects/${project.id}`, {
+      const res = await apiFetch(`/api/v1/projects/${project.id}`, {
         method: "PATCH",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
@@ -2629,7 +2626,7 @@ function Create({
   const [addLeadOpen, setAddLeadOpen] = useState(false);
 
   useEffect(() => {
-    fetch("/api/v1/projects/designers", { credentials: "include" })
+    apiFetch("/api/v1/projects/designers", { credentials: "include" })
       .then((r) => r.json())
       .then((b) => {
         if (b.data?.items) setDesigners(b.data.items);
@@ -2751,6 +2748,21 @@ function Create({
 
   const [importFileObj, setImportFileObj] = useState<File | null>(null);
   const [importing, setImporting] = useState(false);
+  const [previewingImport, setPreviewingImport] = useState(false);
+  const [skipInvalid, setSkipInvalid] = useState(true);
+  const [selectedImportSheet, setSelectedImportSheet] = useState("");
+  const [importPreview, setImportPreview] = useState<{
+    fileName: string;
+    sheets: string[];
+    selectedSheet: string;
+    totalRows: number;
+    validRows: number;
+    invalidRows: number;
+    rows: Array<{ rowNumber: number; data: Record<string, unknown> | null; errors: Record<string, string[]> }>;
+  } | null>(null);
+  const [importHistory, setImportHistory] = useState<
+    Array<{ id: string; file_name: string; total_rows: number; imported_rows: number; skipped_rows: number; created_at: string }>
+  >([]);
   const [dragOver, setDragOver] = useState(false);
   const importModalInputRef = useRef<HTMLInputElement>(null);
 
@@ -2758,7 +2770,7 @@ function Create({
     setLoadingTemplates(true);
     setError("");
     try {
-      const res = await fetch("/api/v1/project-templates?status=active", {
+      const res = await apiFetch("/api/v1/project-templates?status=active", {
         credentials: "include",
       });
       const json = await res.json();
@@ -2782,7 +2794,7 @@ function Create({
     setLoadingExistingProjects(true);
     setError("");
     try {
-      const res = await fetch("/api/v1/projects", {
+      const res = await apiFetch("/api/v1/projects", {
         credentials: "include",
       });
       const json = await res.json();
@@ -2802,13 +2814,53 @@ function Create({
     }
   }, [selectedDuplicateProjectId]);
 
+  const loadImportHistory = useCallback(async () => {
+    try {
+      const res = await apiRequest<{
+        items?: Array<{ id: string; file_name: string; total_rows: number; imported_rows: number; skipped_rows: number; created_at: string }>;
+      }>("/api/v1/projects/imports?pageSize=5");
+      setImportHistory(res?.items || []);
+    } catch {
+      // History is supplementary in the modal
+    }
+  }, []);
+
+  const previewSelectedProjectFile = useCallback(async (f: File, requestedSheet?: string) => {
+    setImportFileObj(f);
+    setPreviewingImport(true);
+    setError("");
+    try {
+      const fd = new FormData();
+      fd.append("file", f);
+      if (requestedSheet) fd.append("sheet", requestedSheet);
+      const preview = await apiUploadFormData<{
+        fileName: string;
+        sheets: string[];
+        selectedSheet: string;
+        totalRows: number;
+        validRows: number;
+        invalidRows: number;
+        rows: Array<{ rowNumber: number; data: Record<string, unknown> | null; errors: Record<string, string[]> }>;
+      }>("/api/v1/projects/imports/preview", fd);
+      setImportPreview(preview);
+      setSelectedImportSheet(preview.selectedSheet || preview.sheets?.[0] || "");
+    } catch (err) {
+      setImportPreview(null);
+      setError(getApiErrorMessage(err) || "Could not preview spreadsheet.");
+    } finally {
+      setPreviewingImport(false);
+    }
+  }, []);
+
   useEffect(() => {
     if (screen === "template" && templates.length === 0) {
       loadTemplates();
     } else if (screen === "duplicate" && existingProjects.length === 0) {
       loadExistingProjects();
+    } else if (screen === "import") {
+      void loadImportHistory();
     }
-  }, [screen, loadTemplates, loadExistingProjects, templates.length, existingProjects.length]);
+  }, [screen, loadTemplates, loadExistingProjects, loadImportHistory, templates.length, existingProjects.length]);
 
   const handleUseTemplate = async (e: FormEvent) => {
     e.preventDefault();
@@ -2836,7 +2888,7 @@ function Create({
     setSaving(true);
     setError("");
     try {
-      const res = await fetch(`/api/v1/project-templates/${selectedTemplateId}/use`, {
+      const res = await apiFetch(`/api/v1/project-templates/${selectedTemplateId}/use`, {
         method: "POST",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
@@ -2867,7 +2919,7 @@ function Create({
     setSaving(true);
     setError("");
     try {
-      const res = await fetch(`/api/v1/projects/${selectedDuplicateProjectId}/duplicate`, {
+      const res = await apiFetch(`/api/v1/projects/${selectedDuplicateProjectId}/duplicate`, {
         method: "POST",
         credentials: "include",
       });
@@ -2893,19 +2945,15 @@ function Create({
     try {
       const fd = new FormData();
       fd.append("file", importFileObj);
-      const res = await fetch("/api/v1/projects/imports?skipInvalid=true", {
-        method: "POST",
-        credentials: "include",
-        body: fd,
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(message(data, "Spreadsheet could not be imported."));
-      }
-      const count = data.data?.projects?.length || 1;
+      if (selectedImportSheet) fd.append("sheet", selectedImportSheet);
+      const endpoint = skipInvalid
+        ? "/api/v1/projects/imports?skipInvalid=true"
+        : "/api/v1/projects/imports?skipInvalid=false";
+      const result = await apiUploadFormData<{ projects?: Project[]; importedRows?: number }>(endpoint, fd);
+      const count = result?.projects?.length ?? result?.importedRows ?? 1;
       onCreated(`${count} project(s) imported successfully.`);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to import project spreadsheet.");
+      setError(getApiErrorMessage(err) || "Failed to import project spreadsheet.");
       setImporting(false);
     }
   };
@@ -2936,7 +2984,7 @@ function Create({
     try {
       const fd = new FormData();
       fd.append("file", file);
-      const res = await fetch("/api/v1/projects/upload-image", {
+      const res = await apiFetch("/api/v1/projects/upload-image", {
         method: "POST",
         credentials: "include",
         body: fd,
@@ -2962,7 +3010,7 @@ function Create({
     try {
       const fd = new FormData();
       fd.append("file", file);
-      const res = await fetch("/api/v1/projects/upload-image", {
+      const res = await apiFetch("/api/v1/projects/upload-image", {
         method: "POST",
         credentials: "include",
         body: fd,
@@ -2994,7 +3042,7 @@ function Create({
         targetCompletionDate: initialProject.targetCompletionDate ? initialProject.targetCompletionDate.split("T")[0] : "",
         ...hydrateLocation(initialProject),
       });
-      fetch(`/api/v1/projects/${initialProject.id}/rooms`, { credentials: "include" })
+      apiFetch(`/api/v1/projects/${initialProject.id}/rooms`, { credentials: "include" })
         .then((r) => r.json())
         .then((b) => {
           if (b.data?.items?.length) {
@@ -3007,7 +3055,7 @@ function Create({
 
   const loadProjectRooms = useCallback(async (projId: string) => {
     try {
-      const r = await fetch(`/api/v1/projects/${projId}/rooms`, { credentials: "include" });
+      const r = await apiFetch(`/api/v1/projects/${projId}/rooms`, { credentials: "include" });
       const b = await r.json();
       if (r.ok && b.data?.items) {
         setRooms(b.data.items);
@@ -3023,7 +3071,7 @@ function Create({
 
   useEffect(() => {
     if (screen === "materials") {
-      fetch("/api/v1/costing/items?pageSize=50", { credentials: "include" })
+      apiFetch("/api/v1/costing/items?pageSize=50", { credentials: "include" })
         .then((r) => r.json())
         .then((b) => {
           if (b.data?.items) {
@@ -3168,7 +3216,7 @@ function Create({
     const rm = rooms[index];
     if (rm?.id && project?.id) {
       try {
-        await fetch(`/api/v1/projects/${project.id}/rooms/${rm.id}`, {
+        await apiFetch(`/api/v1/projects/${project.id}/rooms/${rm.id}`, {
           method: "DELETE",
           credentials: "include",
         });
@@ -3190,7 +3238,7 @@ function Create({
         for (const rm of toDelete) {
           if (rm.id) {
             try {
-              await fetch(`/api/v1/projects/${project.id}/rooms/${rm.id}`, {
+              await apiFetch(`/api/v1/projects/${project.id}/rooms/${rm.id}`, {
                 method: "DELETE",
                 credentials: "include",
               });
@@ -3330,7 +3378,7 @@ function Create({
     try {
       let currentProj = project;
       if (currentProj?.id) {
-        const r = await fetch(`/api/v1/projects/${currentProj.id}`, {
+        const r = await apiFetch(`/api/v1/projects/${currentProj.id}`, {
           method: "PATCH",
           credentials: "include",
           headers: { "Content-Type": "application/json" },
@@ -3341,7 +3389,7 @@ function Create({
           currentProj = b.data;
           setProject(currentProj);
         } else if (r.status === 404) {
-          const createRes = await fetch("/api/v1/projects", {
+          const createRes = await apiFetch("/api/v1/projects", {
             method: "POST",
             credentials: "include",
             headers: { "Content-Type": "application/json" },
@@ -3355,7 +3403,7 @@ function Create({
           throw new Error(message(b, "Project could not be updated."));
         }
       } else {
-        const r = await fetch("/api/v1/projects", {
+        const r = await apiFetch("/api/v1/projects", {
           method: "POST",
           credentials: "include",
           headers: { "Content-Type": "application/json" },
@@ -3369,7 +3417,7 @@ function Create({
 
       if (currentProj?.id && form.leadId && UUID_RE.test(form.leadId) && selectedLead?.projectId !== currentProj.id) {
         // RVYO flow: Lead → Project. Point the lead at its project; a failure here doesn't block setup.
-        fetch(`/api/v1/leads/${form.leadId}`, {
+        apiFetch(`/api/v1/leads/${form.leadId}`, {
           method: "PATCH",
           credentials: "include",
           headers: { "Content-Type": "application/json" },
@@ -3381,7 +3429,7 @@ function Create({
         try {
           const d = new FormData();
           d.append("file", coverFile);
-          const ur = await fetch("/api/v1/projects/upload-image", {
+          const ur = await apiFetch("/api/v1/projects/upload-image", {
             method: "POST",
             credentials: "include",
             body: d,
@@ -3389,7 +3437,7 @@ function Create({
           const ub = await ur.json();
           const coverUrl = ub.data?.url || ub.url;
           if (ur.ok && coverUrl) {
-            await fetch(`/api/v1/projects/${currentProj.id}`, {
+            await apiFetch(`/api/v1/projects/${currentProj.id}`, {
               method: "PATCH",
               credentials: "include",
               headers: { "Content-Type": "application/json" },
@@ -3415,7 +3463,7 @@ function Create({
     let curProj = project;
     if (!curProj?.id) {
       const name = form.name.trim() || "New Residential Project";
-      const r = await fetch("/api/v1/projects", {
+      const r = await apiFetch("/api/v1/projects", {
         method: "POST",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
@@ -3441,7 +3489,7 @@ function Create({
       const rm = updated[i];
       if (!rm.name.trim()) continue;
       if (rm.id) {
-        const res = await fetch(`/api/v1/projects/${projId}/rooms/${rm.id}`, {
+        const res = await apiFetch(`/api/v1/projects/${projId}/rooms/${rm.id}`, {
           method: "PATCH",
           credentials: "include",
           headers: { "Content-Type": "application/json" },
@@ -3459,7 +3507,7 @@ function Create({
         const b = await res.json();
         if (!res.ok) throw new Error(message(b, `Room "${rm.name}" could not be saved.`));
       } else {
-        const res = await fetch(`/api/v1/projects/${projId}/rooms`, {
+        const res = await apiFetch(`/api/v1/projects/${projId}/rooms`, {
           method: "POST",
           credentials: "include",
           headers: { "Content-Type": "application/json" },
@@ -3505,7 +3553,7 @@ function Create({
       let curProj = project;
       if (!curProj?.id) {
         const name = form.name.trim() || "New Residential Project";
-        const r = await fetch("/api/v1/projects", {
+        const r = await apiFetch("/api/v1/projects", {
           method: "POST",
           credentials: "include",
           headers: { "Content-Type": "application/json" },
@@ -3530,7 +3578,7 @@ function Create({
       for (let i = 0; i < updatedRooms.length; i++) {
         const rm = updatedRooms[i];
         if (rm.id) {
-          const r = await fetch(`/api/v1/projects/${projId}/rooms/${rm.id}`, {
+          const r = await apiFetch(`/api/v1/projects/${projId}/rooms/${rm.id}`, {
             method: "PATCH",
             credentials: "include",
             headers: { "Content-Type": "application/json" },
@@ -3543,7 +3591,7 @@ function Create({
           const b = await r.json();
           if (!r.ok) throw new Error(message(b, `Room "${rm.name}" could not be updated.`));
         } else {
-          const r = await fetch(`/api/v1/projects/${projId}/rooms`, {
+          const r = await apiFetch(`/api/v1/projects/${projId}/rooms`, {
             method: "POST",
             credentials: "include",
             headers: { "Content-Type": "application/json" },
@@ -3637,7 +3685,7 @@ function Create({
     if (!curProj?.id) {
       try {
         const name = form.name.trim() || "New Residential Project";
-        const r = await fetch("/api/v1/projects", {
+        const r = await apiFetch("/api/v1/projects", {
           method: "POST",
           credentials: "include",
           headers: { "Content-Type": "application/json" },
@@ -3697,7 +3745,7 @@ function Create({
 
     try {
       if (targetRoom.id) {
-        const r = await fetch(`/api/v1/projects/${projId}/rooms/${targetRoom.id}`, {
+        const r = await apiFetch(`/api/v1/projects/${projId}/rooms/${targetRoom.id}`, {
           method: "PATCH",
           credentials: "include",
           headers: { "Content-Type": "application/json" },
@@ -3721,7 +3769,7 @@ function Create({
         setTimeout(() => setRoomNotice(null), 3000);
         return true;
       } else {
-        const r = await fetch(`/api/v1/projects/${projId}/rooms`, {
+        const r = await apiFetch(`/api/v1/projects/${projId}/rooms`, {
           method: "POST",
           credentials: "include",
           headers: { "Content-Type": "application/json" },
@@ -3774,7 +3822,7 @@ function Create({
     // Area summary: total floor area of the measured rooms, saved on the project.
     const totalSqft = totalRoomAreaSqft(rooms);
     if (project?.id && totalSqft > 0) {
-      await fetch(`/api/v1/projects/${project.id}`, {
+      await apiFetch(`/api/v1/projects/${project.id}`, {
         method: "PATCH",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
@@ -3815,7 +3863,7 @@ function Create({
 
     try {
       if (editingReqId) {
-        const r = await fetch(`/api/v1/projects/${project.id}/rooms/${activeRoom.id}/requirements/${editingReqId}`, {
+        const r = await apiFetch(`/api/v1/projects/${project.id}/rooms/${activeRoom.id}/requirements/${editingReqId}`, {
           method: "PATCH",
           credentials: "include",
           headers: { "Content-Type": "application/json" },
@@ -3831,7 +3879,7 @@ function Create({
           })
         );
       } else {
-        const r = await fetch(`/api/v1/projects/${project.id}/rooms/${activeRoom.id}/requirements`, {
+        const r = await apiFetch(`/api/v1/projects/${project.id}/rooms/${activeRoom.id}/requirements`, {
           method: "POST",
           credentials: "include",
           headers: { "Content-Type": "application/json" },
@@ -3859,7 +3907,7 @@ function Create({
   const deleteRequirement = async (reqId: string) => {
     if (!project?.id || !activeRoom?.id) return;
     try {
-      const r = await fetch(`/api/v1/projects/${project.id}/rooms/${activeRoom.id}/requirements/${reqId}`, {
+      const r = await apiFetch(`/api/v1/projects/${project.id}/rooms/${activeRoom.id}/requirements/${reqId}`, {
         method: "DELETE",
         credentials: "include",
       });
@@ -3879,7 +3927,7 @@ function Create({
   const duplicateRequirement = async (reqId: string) => {
     if (!project?.id || !activeRoom?.id) return;
     try {
-      const r = await fetch(`/api/v1/projects/${project.id}/rooms/${activeRoom.id}/requirements/${reqId}/duplicate`, {
+      const r = await apiFetch(`/api/v1/projects/${project.id}/rooms/${activeRoom.id}/requirements/${reqId}/duplicate`, {
         method: "POST",
         credentials: "include",
       });
@@ -3943,7 +3991,7 @@ function Create({
 
     if (project?.id && room.id && req.id) {
       try {
-        const r = await fetch(`/api/v1/projects/${project.id}/rooms/${room.id}/requirements/${req.id}/material`, {
+        const r = await apiFetch(`/api/v1/projects/${project.id}/rooms/${room.id}/requirements/${req.id}/material`, {
           method: "POST",
           credentials: "include",
           headers: { "Content-Type": "application/json" },
@@ -3974,7 +4022,7 @@ function Create({
     if (!project?.id) return;
     setSaving(true);
     try {
-      await fetch("/api/v1/boqs", {
+      await apiFetch("/api/v1/boqs", {
         method: "POST",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
@@ -4018,7 +4066,7 @@ function Create({
     const body = projectBody(true);
 
     try {
-      const r = await fetch("/api/v1/projects", {
+      const r = await apiFetch("/api/v1/projects", {
         method: "POST",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
@@ -4426,8 +4474,7 @@ function Create({
               const f = e.dataTransfer.files?.[0];
               if (f) {
                 if (/\.(xlsx|xls|csv)$/i.test(f.name)) {
-                  setImportFileObj(f);
-                  setError("");
+                  void previewSelectedProjectFile(f);
                 } else {
                   setError("Please drop a valid .xlsx, .xls, or .csv file.");
                 }
@@ -4443,8 +4490,7 @@ function Create({
               onChange={(e) => {
                 const f = e.target.files?.[0];
                 if (f) {
-                  setImportFileObj(f);
-                  setError("");
+                  void previewSelectedProjectFile(f);
                 }
               }}
             />
@@ -4462,6 +4508,8 @@ function Create({
                   onClick={(e) => {
                     e.stopPropagation();
                     setImportFileObj(null);
+                    setImportPreview(null);
+                    setSelectedImportSheet("");
                     if (importModalInputRef.current) importModalInputRef.current.value = "";
                   }}
                 >
@@ -4491,6 +4539,86 @@ function Create({
             )}
           </div>
 
+          {previewingImport && (
+            <div style={{ marginTop: 12, fontSize: 13, color: "#475569" }}>
+              Previewing spreadsheet rows...
+            </div>
+          )}
+
+          {importPreview && !previewingImport && (
+            <div
+              style={{
+                marginTop: 12,
+                padding: 12,
+                borderRadius: 8,
+                border: "1px solid #E2E8F0",
+                background: "#F8FAFC",
+                fontSize: 13,
+              }}
+            >
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12 }}>
+                <span>
+                  <strong>{importPreview.validRows}</strong> valid of{" "}
+                  <strong>{importPreview.totalRows}</strong> row(s)
+                  {importPreview.invalidRows > 0 && (
+                    <span style={{ color: "#DC2626", marginLeft: 8 }}>
+                      ({importPreview.invalidRows} invalid)
+                    </span>
+                  )}
+                </span>
+                {importPreview.sheets.length > 1 && importFileObj && (
+                  <select
+                    value={selectedImportSheet}
+                    onChange={(e) => {
+                      const nextSheet = e.target.value;
+                      setSelectedImportSheet(nextSheet);
+                      void previewSelectedProjectFile(importFileObj, nextSheet);
+                    }}
+                    style={{ border: "1px solid #CBD5E1", borderRadius: 6, padding: "4px 8px", fontSize: 12 }}
+                  >
+                    {importPreview.sheets.map((s) => (
+                      <option key={s} value={s}>{s}</option>
+                    ))}
+                  </select>
+                )}
+              </div>
+
+              {importPreview.invalidRows > 0 && (
+                <div style={{ marginTop: 8, color: "#B91C1C", fontSize: 12 }}>
+                  {importPreview.rows
+                    .filter((r) => !r.data)
+                    .slice(0, 3)
+                    .map((r) => (
+                      <div key={r.rowNumber}>
+                        Row {r.rowNumber}: {Object.entries(r.errors || {}).map(([k, v]) => `${k}: ${v.join(", ")}`).join("; ") || "Invalid data"}
+                      </div>
+                    ))}
+                </div>
+              )}
+
+              <label style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 10, fontSize: 12, color: "#334155", cursor: "pointer" }}>
+                <input
+                  type="checkbox"
+                  checked={skipInvalid}
+                  onChange={(e) => setSkipInvalid(e.target.checked)}
+                />
+                Skip invalid rows and import valid projects only
+              </label>
+            </div>
+          )}
+
+          {importHistory.length > 0 && (
+            <div style={{ marginTop: 12, fontSize: 12, color: "#64748B" }}>
+              <div style={{ fontWeight: 600, color: "#475569", marginBottom: 4 }}>Recent Project Imports</div>
+              {importHistory.slice(0, 3).map((item) => (
+                <div key={item.id} style={{ display: "flex", justifyContent: "space-between", padding: "2px 0" }}>
+                  <span>{item.file_name}</span>
+                  <span>{item.imported_rows}/{item.total_rows} imported</span>
+                </div>
+              ))}
+            </div>
+          )}
+
           <div className="project-create-template-hint">
             <span>Need sample format? </span>
             <a href="/api/v1/projects/import-template" download="project-import-template.csv">
@@ -4517,7 +4645,7 @@ function Create({
             <button
               type="button"
               className="project-create-continue-btn primary"
-              disabled={!importFileObj || importing}
+              disabled={!importFileObj || importing || previewingImport}
               onClick={() => handleImportSubmit()}
             >
               {importing ? "Importing…" : "Import Project"}
@@ -6923,7 +7051,7 @@ function Create({
                       if (nextName) {
                         updateActiveRoomField("name", nextName.trim());
                         if (project?.id && activeRoom?.id) {
-                          fetch(`/api/v1/projects/${project.id}/rooms/${activeRoom.id}`, {
+                          apiFetch(`/api/v1/projects/${project.id}/rooms/${activeRoom.id}`, {
                             method: "PATCH",
                             headers: { "Content-Type": "application/json" },
                             credentials: "include",
@@ -6953,7 +7081,7 @@ function Create({
                     if (nextName) {
                       updateActiveRoomField("name", nextName.trim());
                       if (project?.id && activeRoom?.id) {
-                        fetch(`/api/v1/projects/${project.id}/rooms/${activeRoom.id}`, {
+                        apiFetch(`/api/v1/projects/${project.id}/rooms/${activeRoom.id}`, {
                           method: "PATCH",
                           headers: { "Content-Type": "application/json" },
                           credentials: "include",

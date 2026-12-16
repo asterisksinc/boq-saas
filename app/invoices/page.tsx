@@ -27,7 +27,8 @@ import DashboardRail from "@/components/DashboardRail";
 import DashboardHeader from "@/components/DashboardHeader";
 import InvoiceExcelImportModal from "@/components/invoices/InvoiceExcelImportModal";
 import ContextualAddAction from "@/components/shared/ContextualAddAction";
-import { getApiErrorMessage, getDashboardOverview, getSettingsOverview, parseApiResponse } from "@/lib/api/auth";
+import { apiDownloadBlob, apiRequest, getApiErrorMessage } from "@/lib/api/client";
+import { getDashboardOverview, getSettingsOverview } from "@/lib/api/auth";
 import { archiveInvoice, changeInvoiceStatus, getInvoicePdf } from "@/lib/api/invoices";
 import { amountInWords } from "@/lib/invoices/amount-words";
 import { buildUpiUri, encodeQr } from "@/lib/invoices/qr-generator";
@@ -237,27 +238,17 @@ export default function InvoicesPage() {
         setLoading(true);
         setError("");
         try {
-            const [listResponse, summaryResponse, overviewData, settingsOverview] = await Promise.all([
-                fetch(
-                    `/api/v1/invoices?page=${nextPage}&pageSize=${size}${query ? `&search=${encodeURIComponent(query)}` : ""}`,
-                    { credentials: "include", cache: "no-store" }
+            const [listData, summaryData, overviewData, settingsOverview] = await Promise.all([
+                apiRequest<Page>(
+                    `/api/v1/invoices?page=${nextPage}&pageSize=${size}${query ? `&search=${encodeURIComponent(query)}` : ""}`
                 ),
-                fetch("/api/v1/invoices/summary", {
-                    credentials: "include",
-                    cache: "no-store",
-                }),
+                apiRequest<Summary>("/api/v1/invoices/summary"),
                 getDashboardOverview().catch(() => null),
                 getSettingsOverview().catch(() => null),
             ]);
 
-            const listPayload = await listResponse.json();
-            const summaryPayload = await summaryResponse.json();
-
-            if (!listResponse.ok) throw new Error(getApiErrorMessage(listPayload));
-            if (!summaryResponse.ok) throw new Error(getApiErrorMessage(summaryPayload));
-
-            setPage(parseApiResponse<Page>(listPayload));
-            setSummary(parseApiResponse<Summary>(summaryPayload));
+            setPage(listData);
+            setSummary(summaryData);
             if (overviewData?.organization?.name) {
                 setOrgName(overviewData.organization.name);
             }
@@ -1280,14 +1271,8 @@ function InvoicePreview({
 
     const fetchDetail = useCallback(async () => {
         try {
-            const res = await fetch(`/api/v1/invoices/${invoice.id}`, {
-                credentials: "include",
-                cache: "no-store",
-            });
-            const payload = await res.json();
-            if (res.ok) {
-                setDetail(parseApiResponse<Invoice>(payload));
-            }
+            const fetched = await apiRequest<Invoice>(`/api/v1/invoices/${invoice.id}`);
+            setDetail(fetched);
         } catch {
             // Fall back to prop
         }
@@ -1302,14 +1287,7 @@ function InvoicePreview({
         setPdfLoading(true);
         setToast(null);
         try {
-            const response = await fetch(`/api/v1/invoices/${detail.id}/pdf`, {
-                credentials: "include",
-            });
-            if (!response.ok) {
-                const payload = await response.json().catch(() => ({}));
-                throw new Error(getApiErrorMessage(payload) || "Could not generate PDF.");
-            }
-            const blob = await response.blob();
+            const blob = await apiDownloadBlob(`/api/v1/invoices/${detail.id}/pdf`);
             const url = URL.createObjectURL(blob);
             const link = document.createElement("a");
             link.href = url;
@@ -1331,15 +1309,10 @@ function InvoicePreview({
         setStatusLoading(true);
         setToast(null);
         try {
-            const response = await fetch(`/api/v1/invoices/${detail.id}/status`, {
+            const updated = await apiRequest<Invoice>(`/api/v1/invoices/${detail.id}/status`, {
                 method: "POST",
-                credentials: "include",
-                headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ status: "sent" }),
             });
-            const payload = await response.json();
-            if (!response.ok) throw new Error(getApiErrorMessage(payload));
-            const updated = parseApiResponse<Invoice>(payload);
             setDetail((prev) => ({ ...prev, ...updated, status: "sent" }));
             setToast({ type: "success", text: `Invoice ${detail.invoiceNumber} marked as sent to client.` });
             onUpdated();
@@ -1518,10 +1491,8 @@ function RecordPaymentModal({
                 throw new Error(`Amount exceeds outstanding balance (${formatCompact(outstanding, currency)}).`);
             }
 
-            const res = await fetch(`/api/v1/invoices/${invoice.id}/payments`, {
+            await apiRequest(`/api/v1/invoices/${invoice.id}/payments`, {
                 method: "POST",
-                credentials: "include",
-                headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
                     amount: numAmount,
                     paidAt: new Date(paidAt).toISOString(),
@@ -1530,8 +1501,6 @@ function RecordPaymentModal({
                     notes: notes.trim() || undefined,
                 }),
             });
-            const payload = await res.json().catch(() => ({}));
-            if (!res.ok) throw new Error(getApiErrorMessage(payload));
             onSuccess();
         } catch (err) {
             setError(getApiErrorMessage(err));
@@ -1679,11 +1648,9 @@ function EditInvoiceModal({
     // Load full invoice details if items or bank details were not eagerly loaded
     useEffect(() => {
         let active = true;
-        fetch(`/api/v1/invoices/${invoice.id}`, { credentials: "include" })
-            .then((res) => res.json())
-            .then((payload) => {
+        apiRequest<Invoice>(`/api/v1/invoices/${invoice.id}`)
+            .then((full) => {
                 if (!active) return;
-                const full = parseApiResponse<Invoice>(payload);
                 if (full?.items && full.items.length > 0) {
                     setItems(
                         full.items.map((it) => ({
@@ -1751,10 +1718,8 @@ function EditInvoiceModal({
                 throw new Error("Please ensure all line items have valid descriptions, positive quantities, and rates.");
             }
 
-            const res = await fetch(`/api/v1/invoices/${invoice.id}`, {
+            await apiRequest(`/api/v1/invoices/${invoice.id}`, {
                 method: "PATCH",
-                credentials: "include",
-                headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
                     clientName,
                     projectName,
@@ -1791,8 +1756,6 @@ function EditInvoiceModal({
                     },
                 }),
             });
-            const payload = await res.json().catch(() => ({}));
-            if (!res.ok) throw new Error(getApiErrorMessage(payload));
             onSuccess();
         } catch (err) {
             setError(getApiErrorMessage(err));
@@ -2251,29 +2214,21 @@ function CreateInvoiceView({
         async function loadBoqs() {
             setBoqLoading(true);
             try {
-                const [boqRes, projRes] = await Promise.all([
-                    fetch("/api/v1/boqs?pageSize=100", { credentials: "include" }),
-                    fetch("/api/v1/projects?pageSize=100", { credentials: "include" }),
+                const [boqData, projData] = await Promise.all([
+                    apiRequest<{ items?: BoqOption[] }>("/api/v1/boqs?pageSize=100").catch(() => null),
+                    apiRequest<{ items?: Array<{ id: string; name?: string; clientName?: string }> }>("/api/v1/projects?pageSize=100").catch(() => null),
                 ]);
 
                 if (!active) return;
 
                 const pMap = new Map<string, string>();
-                if (projRes.ok) {
-                    const projPayload = await projRes.json();
-                    const projData = parseApiResponse<{ items?: Array<{ id: string; name?: string; clientName?: string }> }>(projPayload);
-                    projData?.items?.forEach((p) => {
-                        if (p.id && p.clientName) pMap.set(p.id, p.clientName);
-                    });
-                    setProjectsMap(pMap);
-                }
+                projData?.items?.forEach((p) => {
+                    if (p.id && p.clientName) pMap.set(p.id, p.clientName);
+                });
+                setProjectsMap(pMap);
 
-                if (boqRes.ok) {
-                    const boqPayload = await boqRes.json();
-                    const boqData = parseApiResponse<{ items?: BoqOption[] }>(boqPayload);
-                    if (boqData?.items && boqData.items.length > 0) {
-                        setBoqs(boqData.items.filter((boq) => boq.status?.trim().toLowerCase() === "approved"));
-                    }
+                if (boqData?.items && boqData.items.length > 0) {
+                    setBoqs(boqData.items.filter((boq) => boq.status?.trim().toLowerCase() === "approved"));
                 }
             } catch {
                 // Silent catch
@@ -2300,24 +2255,23 @@ function CreateInvoiceView({
 
         // Fetch BOQ line items
         try {
-            const detailRes = await fetch(`/api/v1/boqs/${boq.id}`, { credentials: "include" });
-            if (detailRes.ok) {
-                const detailPayload = await detailRes.json();
-                const detail = parseApiResponse<{
-                    rooms?: Array<{
-                        name?: string;
-                        categories?: Array<{
-                            items?: Array<{
-                                name?: string;
-                                description?: string;
-                                quantity?: number;
-                                rate?: number;
-                                unit?: string;
-                                hsnCode?: string;
-                            }>;
+            const detail = await apiRequest<{
+                rooms?: Array<{
+                    name?: string;
+                    categories?: Array<{
+                        items?: Array<{
+                            name?: string;
+                            description?: string;
+                            quantity?: number;
+                            rate?: number;
+                            unit?: string;
+                            hsnCode?: string;
                         }>;
                     }>;
-                }>(detailPayload);
+                }>;
+            }>(`/api/v1/boqs/${boq.id}`);
+
+            if (detail) {
 
                 const extracted: CreateLineItem[] = [];
                 detail?.rooms?.forEach((r) => {
@@ -2425,7 +2379,6 @@ function CreateInvoiceView({
                     const rate = Math.max(0, Number(it.rate) || 0);
                     const tRate = Number(it.taxRate ?? 18);
                     const taxable = Math.round(qty * rate * 100) / 100;
-                    const tax = Math.round((taxable * tRate) / 100 * 100) / 100;
                     return {
                         description: it.description.trim() || `Execution Item ${idx + 1}`,
                         hsnSacCode: it.hsnSacCode.trim() || undefined,
@@ -2434,7 +2387,6 @@ function CreateInvoiceView({
                         rate,
                         taxRate: tRate,
                         taxableAmount: taxable,
-                        taxAmount: tax,
                     };
                 })
                 .filter((it) => it.description.length > 0);
@@ -2448,7 +2400,6 @@ function CreateInvoiceView({
                     rate: 0,
                     taxRate: 18,
                     taxableAmount: 0,
-                    taxAmount: 0,
                 });
             }
 
@@ -2481,10 +2432,8 @@ function CreateInvoiceView({
                     }
                     : undefined;
 
-            const response = await fetch("/api/v1/invoices", {
+            await apiRequest("/api/v1/invoices", {
                 method: "POST",
-                credentials: "include",
-                headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
                     type: "invoice",
                     clientName: finalClient,
@@ -2519,11 +2468,6 @@ function CreateInvoiceView({
                     status,
                 }),
             });
-
-            const payload = await response.json().catch(() => ({}));
-            if (!response.ok) {
-                throw new Error(getApiErrorMessage(payload) || "Invoice creation failed.");
-            }
 
             onCreated();
         } catch (submitErr) {

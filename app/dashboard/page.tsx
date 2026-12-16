@@ -6,14 +6,19 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import DashboardRail from "@/components/DashboardRail";
 import DashboardHeader from "@/components/DashboardHeader";
 import { DashboardOverview, getApiErrorMessage, getDashboardOverview, getOnboardingState } from "@/lib/api/auth";
+import { apiRequest } from "@/lib/api/client";
 
 type DashboardPeriod = "week" | "month" | "quarter";
 type DashboardItem = { name: string; subtitle?: string; value?: number; status?: string };
 
 function formatNumber(value: number) { return new Intl.NumberFormat("en-IN").format(value); }
 
+function getLocaleForCurrency(currency = "INR"): string {
+    return currency === "INR" ? "en-IN" : "en-US";
+}
+
 function formatCompact(value: number, currency = "INR"): string {
-    return new Intl.NumberFormat("en-IN", {
+    return new Intl.NumberFormat(getLocaleForCurrency(currency), {
         style: "currency",
         currency,
         notation: "compact",
@@ -61,8 +66,8 @@ export default function DashboardPage() {
         try {
             const [overviewData, projRes, boqRes, onboardingState] = await Promise.all([
                 getDashboardOverview(),
-                fetch("/api/v1/dashboard/recent-projects?pageSize=5", { credentials: "include" }).then(r => r.ok ? r.json() : null).catch(() => null),
-                fetch("/api/v1/dashboard/recent-boqs?pageSize=5", { credentials: "include" }).then(r => r.ok ? r.json() : null).catch(() => null),
+                apiRequest<{ items?: unknown[] }>("/api/v1/dashboard/recent-projects?pageSize=5").catch(() => null),
+                apiRequest<{ items?: unknown[] }>("/api/v1/dashboard/recent-boqs?pageSize=5").catch(() => null),
                 getOnboardingState().catch(() => null),
             ]);
             if (onboardingState && !onboardingState.isCompleted && onboardingState.status !== "completed") {
@@ -73,8 +78,8 @@ export default function DashboardPage() {
                 }
             }
             setOverview(overviewData);
-            setRecentProjects(toDashboardItems(projRes?.data?.items ?? overviewData.recentProjects, "project"));
-            setRecentBoqs(toDashboardItems(boqRes?.data?.items ?? overviewData.recentBoqs, "boq"));
+            setRecentProjects(toDashboardItems(projRes?.items ?? overviewData.recentProjects, "project"));
+            setRecentBoqs(toDashboardItems(boqRes?.items ?? overviewData.recentBoqs, "boq"));
         }
         catch (requestError) {
             const message = getApiErrorMessage(requestError);
@@ -109,7 +114,16 @@ export default function DashboardPage() {
         (overview.kpis.totalEstimatedValue !== null && overview.kpis.totalEstimatedValue > 0) ||
         (overview.kpis.actualCost !== null && overview.kpis.actualCost > 0)
     ) : false;
-    const money = useMemo(() => overview ? new Intl.NumberFormat("en-IN", { style: "currency", currency: overview.scope.currency || "INR", notation: "compact", maximumFractionDigits: 1 }) : null, [overview]);
+    const money = useMemo(() => {
+        if (!overview) return null;
+        const curr = overview.scope.currency || "INR";
+        return new Intl.NumberFormat(getLocaleForCurrency(curr), {
+            style: "currency",
+            currency: curr,
+            notation: "compact",
+            maximumFractionDigits: 1,
+        });
+    }, [overview]);
 
     return <main className="fig-dashboard">
         <div className="fig-dashboard-glow" />
@@ -121,7 +135,7 @@ export default function DashboardPage() {
                     <Analytics overview={overview} hasContent={hasAnalytics} money={money} activePeriod={activePeriod} onPeriodChange={handlePeriodChange} />
                     <div className="fig-dashboard-bottom">
                         <ProjectsCard overview={overview} recentProjects={recentProjects} hasContent={hasProjects} money={money} />
-                        <div className="fig-dashboard-stack"><BoqCard items={recentBoqs} hasContent={hasBoqs} money={money} boqIndex={boqIndex} onBoqIndexChange={setBoqIndex} /><QuickActions /></div>
+                        <div className="fig-dashboard-stack"><BoqCard items={recentBoqs} hasContent={hasBoqs} canViewFinancials={overview.permissions.canViewFinancials === true} money={money} boqIndex={boqIndex} onBoqIndexChange={setBoqIndex} /><QuickActions /></div>
                     </div>
                 </div>
                 <aside className="fig-dashboard-art" aria-hidden="true"><span /><i /><b /><em /></aside>
@@ -188,18 +202,29 @@ function AnalyticsEmptyIllustration() {
 }
 
 function Analytics({ overview, hasContent, money, activePeriod, onPeriodChange }: { overview: DashboardOverview; hasContent: boolean; money: Intl.NumberFormat | null; activePeriod: DashboardPeriod; onPeriodChange: (p: DashboardPeriod) => void }) {
+    const canViewFin = overview.permissions.canViewFinancials === true;
     const estimated = overview.kpis.totalEstimatedValue;
-    const canSeeMoney = overview.permissions.canViewFinancials && estimated !== null;
     const trends = overview.trends ?? computeTrends(overview.kpis);
     const backendSeries = overview.costOverview?.series;
-    const chartData = (Array.isArray(backendSeries) && backendSeries.length > 0) ? backendSeries : null;
+    const chartData = (canViewFin && Array.isArray(backendSeries) && backendSeries.length > 0) ? backendSeries : null;
+    const formattedUpdatedAt = useMemo(() => {
+        try {
+            return new Intl.DateTimeFormat(getLocaleForCurrency(overview.scope.currency), {
+                dateStyle: "medium",
+                timeStyle: "short",
+                timeZone: overview.scope.timezone || undefined,
+            }).format(new Date(overview.scope.generatedAt));
+        } catch {
+            return new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" }).format(new Date(overview.scope.generatedAt));
+        }
+    }, [overview.scope.currency, overview.scope.timezone, overview.scope.generatedAt]);
 
     return (
         <section className={`fig-analytics ${hasContent ? "has-content" : ""}`}>
             <div className="fig-card-heading">
                 <div>
                     <h2>Analytics</h2>
-                    <p>{hasContent ? `Updated ${new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" }).format(new Date(overview.scope.generatedAt))}` : "No data to display yet"}</p>
+                    <p>{hasContent ? `Updated ${formattedUpdatedAt}` : "No data to display yet"}</p>
                 </div>
             </div>
 
@@ -218,18 +243,22 @@ function Analytics({ overview, hasContent, money, activePeriod, onPeriodChange }
                             trend={trends.activeProjects.direction}
                             trendValue={trends.activeProjects.value ? `${trends.activeProjects.value}%` : null}
                         />
-                        <Metric
-                            value={canSeeMoney ? money?.format(estimated) ?? "—" : "Private"}
-                            label="Total Est. Value"
-                            trend={trends.estimatedValue.direction}
-                            trendValue={trends.estimatedValue.value ? `${trends.estimatedValue.value}%` : null}
-                        />
-                        <Metric
-                            value={overview.kpis.grossMargin === null ? "—" : `${overview.kpis.grossMargin}%`}
-                            label="Gross Margin"
-                            trend={trends.grossMargin.direction}
-                            trendValue={trends.grossMargin.value ? `${trends.grossMargin.value}%` : null}
-                        />
+                        {canViewFin ? (
+                            <>
+                                <Metric
+                                    value={estimated !== null ? (money?.format(estimated) ?? "—") : "—"}
+                                    label="Total Est. Value"
+                                    trend={trends.estimatedValue.direction}
+                                    trendValue={trends.estimatedValue.value ? `${trends.estimatedValue.value}%` : null}
+                                />
+                                <Metric
+                                    value={overview.kpis.grossMargin === null ? "—" : `${overview.kpis.grossMargin}%`}
+                                    label="Gross Margin"
+                                    trend={trends.grossMargin.direction}
+                                    trendValue={trends.grossMargin.value ? `${trends.grossMargin.value}%` : null}
+                                />
+                            </>
+                        ) : null}
                     </div>
                     <div className="fig-chart-control">
                         <div className="fig-time-tabs" role="tablist" aria-label="Analytics period">
@@ -451,7 +480,7 @@ function ProjectsCard({ overview, recentProjects, hasContent, money }: { overvie
     const planning = overview.projectStatusBreakdown?.planning ?? 0;
     const onHold = overview.projectStatusBreakdown?.onHold ?? 0;
     const completed = overview.projectStatusBreakdown?.completed ?? Math.max(0, total - active - planning - onHold);
-    const totalBoqValue = overview.projectStatusBreakdown?.totalBoqValue ?? overview.kpis.totalEstimatedValue ?? 0;
+    const totalBoqValue = overview.projectStatusBreakdown?.totalBoqValue ?? overview.kpis.totalEstimatedValue ?? null;
     const completionRate = total > 0 ? Math.round((completed / total) * 100) : 0;
 
     return (
@@ -500,12 +529,14 @@ function ProjectsCard({ overview, recentProjects, hasContent, money }: { overvie
                             </div>
                         </div>
 
-                        <div className="fig-total-boq-value">
-                            <span className="fig-total-boq-label">Total BOQ Value</span>
-                            <strong className="fig-total-boq-num">
-                                {overview.permissions.canViewFinancials ? (money?.format(totalBoqValue) ?? "—") : "Private"}
-                            </strong>
-                        </div>
+                        {overview.permissions.canViewFinancials ? (
+                            <div className="fig-total-boq-value">
+                                <span className="fig-total-boq-label">Total BOQ Value</span>
+                                <strong className="fig-total-boq-num">
+                                    {totalBoqValue !== null ? (money?.format(totalBoqValue) ?? "—") : "—"}
+                                </strong>
+                            </div>
+                        ) : null}
                     </div>
 
                     {/* Frame 2147225007: Progress Visualization with Pin Marker */}
@@ -550,7 +581,7 @@ function ProjectsCard({ overview, recentProjects, hasContent, money }: { overvie
     );
 }
 
-function BoqCard({ items, hasContent, money, boqIndex, onBoqIndexChange }: { items: DashboardItem[]; hasContent: boolean; money: Intl.NumberFormat | null; boqIndex: number; onBoqIndexChange: (i: number) => void }) {
+function BoqCard({ items, hasContent, canViewFinancials, money, boqIndex, onBoqIndexChange }: { items: DashboardItem[]; hasContent: boolean; canViewFinancials: boolean; money: Intl.NumberFormat | null; boqIndex: number; onBoqIndexChange: (i: number) => void }) {
     const total = items.length;
     const safeIndex = total > 0 ? Math.min(boqIndex, total - 1) : 0;
     const item = total > 0 ? items[safeIndex] : null;
@@ -581,7 +612,7 @@ function BoqCard({ items, hasContent, money, boqIndex, onBoqIndexChange }: { ite
                     <em>{statusBadge}</em>
                     <strong>{item.name}</strong>
                     <span>{item.subtitle ?? "Project BOQ"}</span>
-                    <b>{item.value !== undefined ? money?.format(item.value) : "—"}</b>
+                    {canViewFinancials ? <b>{item.value !== undefined ? money?.format(item.value) : "—"}</b> : null}
                 </a>
             ) : (
                 <EmptyCard icon="dashboard-boqs" title="No BOQ available" detail="You haven't created any BOQs yet." compact />

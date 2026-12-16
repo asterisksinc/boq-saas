@@ -1,5 +1,5 @@
 import * as XLSX from "xlsx";
-import { getApiErrorMessage, parseApiResponse } from "../api/auth";
+import { apiRequest } from "../api/client";
 import { getInvoicePdf } from "../api/invoices";
 import {
     PAYMENT_METHODS,
@@ -28,15 +28,7 @@ export const RECEIPT_ACCEPT_TYPES = [
 ];
 
 async function paymentsApi<T>(path: string, init?: RequestInit): Promise<T> {
-    const res = await fetch(`/api/v1${path}`, {
-        credentials: "include",
-        ...init,
-    });
-    const raw = await res.json().catch(() => ({}));
-    if (!res.ok || (raw && typeof raw === "object" && "error" in raw && raw.error)) {
-        throw new Error(getApiErrorMessage(raw));
-    }
-    return parseApiResponse<T>(raw);
+    return apiRequest<T>(`/api/v1${path}`, init);
 }
 
 export const EMPTY_PAYMENT_FILTERS: PaymentFilterState = {

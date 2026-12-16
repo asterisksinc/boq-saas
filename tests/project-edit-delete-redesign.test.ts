@@ -100,7 +100,7 @@ describe("User Dashboard → Edit Project & Delete Project Modals Redesign (Figm
     });
 
     it("preserves API PATCH endpoint, validation, loading states, and notification triggers", () => {
-      expect(pageSource).toContain("fetch(`/api/v1/projects/${project.id}`");
+      expect(pageSource).toContain("`/api/v1/projects/${project.id}`");
       expect(pageSource).toContain('method: "PATCH"');
       expect(pageSource).toContain("Project details updated successfully.");
       expect(pageSource).toContain("Saving…");
@@ -176,7 +176,7 @@ describe("User Dashboard → Edit Project & Delete Project Modals Redesign (Figm
     });
 
     it("preserves DELETE API integration, loading states, error retention, and dismissal", () => {
-      expect(pageSource).toContain("fetch(`/api/v1/projects/${remove.id}`");
+      expect(pageSource).toContain("`/api/v1/projects/${remove.id}`");
       expect(pageSource).toContain('method: "DELETE"');
       expect(pageSource).toContain("Project deleted.");
       expect(pageSource).toContain("Deleting…");

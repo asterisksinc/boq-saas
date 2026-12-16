@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { Eye, EyeOff, KeyRound, Loader2, Save } from "lucide-react";
+import { integrationsApi } from "@/lib/api/integrations";
+import { getApiErrorMessage } from "@/lib/api/client";
 
 type CredentialKey = "googleClientId" | "googleClientSecret" | "googleAdsDeveloperToken" | "googleAdsLoginCustomerId" | "metaAppId" | "metaAppSecret" | "metaWebhookVerifyToken" | "whatsappGraphVersion";
 type CredentialState = Record<CredentialKey, string>;
@@ -27,22 +29,21 @@ export default function IntegrationCredentials({ showNotice }: { showNotice?: (m
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
-    fetch("/api/v1/integration-credentials", { credentials: "include" })
-      .then(async (res) => { if (!res.ok) throw new Error("Unable to load credentials."); return res.json(); })
-      .then((payload) => { const data = payload.data || payload; setValues({ ...empty, ...(data.values || {}) }); setConfigured(data.configured || {}); })
-      .catch((error) => showNotice?.(error instanceof Error ? error.message : "Unable to load credentials.", "error"))
+    integrationsApi
+      .credentials()
+      .then((data) => { setValues({ ...empty, ...(data.values || {}) }); setConfigured(data.configured || {}); })
+      .catch((error) => showNotice?.(getApiErrorMessage(error), "error"))
       .finally(() => setLoading(false));
   }, [showNotice]);
 
   const save = async (event: React.FormEvent) => {
     event.preventDefault(); setSaving(true);
     try {
-      const response = await fetch("/api/v1/integration-credentials", { method: "PATCH", credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify(values) });
-      const payload = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(payload.error?.message || payload.message || "Unable to save credentials.");
-      const data = payload.data || payload; setValues({ ...empty, ...(data.values || {}) }); setConfigured(data.configured || {});
+      const data = await integrationsApi.saveCredentials(values);
+      setValues({ ...empty, ...(data.values || {}) });
+      setConfigured(data.configured || {});
       showNotice?.("Your integration credentials were saved securely.", "success");
-    } catch (error) { showNotice?.(error instanceof Error ? error.message : "Unable to save credentials.", "error"); }
+    } catch (error) { showNotice?.(getApiErrorMessage(error), "error"); }
     finally { setSaving(false); }
   };
 

@@ -248,7 +248,7 @@ export default function BoqTemplateUsage({
         projectId: u.projectId ? String(u.projectId) : undefined,
       }));
     }
-    return FIGMA_DEFAULT_USAGES;
+    return [];
   }, [template]);
 
   // Date Filtering calculation

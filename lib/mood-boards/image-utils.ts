@@ -1,5 +1,6 @@
 import { formatFilenameToTitle, generateId } from "./helpers";
 import type { MoodBoardImage } from "./types";
+import { apiRequest } from "@/lib/api/client";
 
 const ALLOWED_IMAGE_MIMES = new Set([
   "image/jpeg",
@@ -242,10 +243,8 @@ export async function processUploadedImage(
 
 export async function deleteUploadedMoodBoardImage(storagePath?: string): Promise<void> {
   if (!storagePath || !USE_API_UPLOAD) return;
-  await fetch("/api/v1/mood-boards/delete-image", {
+  await apiRequest("/api/v1/mood-boards/delete-image", {
     method: "POST",
-    credentials: "include",
-    headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ storagePath }),
   }).catch(() => null);
 }

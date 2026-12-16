@@ -223,7 +223,6 @@ export default function MoodBoardImportDialog({
         clientSubtitle: matchedClient?.subtitle || matchedProject?.projectType || "",
         description: r.description || undefined,
         status: r.status,
-        createdBy: r.createdBy || defaultCreatedBy,
       };
     });
 

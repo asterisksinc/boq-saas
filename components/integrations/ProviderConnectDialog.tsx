@@ -1,9 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Copy, Loader2, X } from "lucide-react";
+import { Check, Copy, ExternalLink, Loader2, X } from "lucide-react";
 import { IntegrationProvider } from "@/lib/integrations/types";
 import { getDefinition } from "@/lib/integrations/definitions";
+import { integrationsApi } from "@/lib/api/integrations";
+import { getApiErrorMessage } from "@/lib/api/client";
 
 interface Props {
     provider: IntegrationProvider;
@@ -34,8 +36,10 @@ export default function ProviderConnectDialog({
 
     // WhatsApp
     const [phoneNumber, setPhoneNumber] = useState("");
+    const [phoneNumberId, setPhoneNumberId] = useState("");
     const [wabaId, setWabaId] = useState("");
     const [apiToken, setApiToken] = useState("");
+    const [oauthLoading, setOauthLoading] = useState(false);
 
     // Email
     const [senderName, setSenderName] = useState("");
@@ -49,8 +53,26 @@ export default function ProviderConnectDialog({
     const [currency, setCurrency] = useState("INR");
 
     const webhookEndpoint = typeof window !== "undefined"
-        ? `${window.location.origin}/api/v1/integrations/webhook/${provider}`
-        : `/api/v1/integrations/webhook/${provider}`;
+        ? `${window.location.origin}/api/v1/webhooks/${provider}`
+        : `/api/v1/webhooks/${provider}`;
+
+    const supportsOAuth = provider === "email" || provider === "meta_lead_ads" || provider === "google_ads";
+
+    const handleStartOAuth = async () => {
+        if (!supportsOAuth) return;
+        setOauthLoading(true);
+        setError(null);
+        try {
+            const res = await integrationsApi.oauthStart(provider, provider);
+            if (res?.authorizationUrl && typeof window !== "undefined") {
+                window.location.assign(res.authorizationUrl);
+            }
+        } catch (err) {
+            setError(getApiErrorMessage(err) || "Failed to start OAuth flow. Check your Integration Credentials in Settings.");
+        } finally {
+            setOauthLoading(false);
+        }
+    };
 
     const handleCopyWebhook = () => {
         navigator.clipboard.writeText(webhookEndpoint);
@@ -81,7 +103,13 @@ export default function ProviderConnectDialog({
                 setError("Please enter your WhatsApp Business phone number.");
                 return;
             }
-            config = { phoneNumber: phoneNumber.trim(), wabaId: wabaId.trim(), apiToken: apiToken.trim() };
+            config = {
+                phoneNumber: phoneNumber.trim(),
+                phoneNumberId: phoneNumberId.trim() || undefined,
+                businessAccountId: wabaId.trim() || undefined,
+                wabaId: wabaId.trim() || undefined,
+                accessToken: apiToken.trim() || undefined,
+            };
         } else if (provider === "email") {
             if (!senderEmail.trim()) {
                 setError("Please enter a valid sender email address.");
@@ -132,6 +160,24 @@ export default function ProviderConnectDialog({
                 </div>
 
                 {error && <div className="intg-form-error" role="alert">{error}</div>}
+
+                {supportsOAuth && (
+                    <div style={{ marginBottom: 14, padding: 12, borderRadius: 8, background: "#F8FAFC", border: "1px solid #E2E8F0", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
+                        <span style={{ fontSize: 12, color: "#475569" }}>
+                            Recommended: authorize directly via {provider === "meta_lead_ads" ? "Meta OAuth" : "Google OAuth"}.
+                        </span>
+                        <button
+                            type="button"
+                            className="intg-btn intg-btn-primary"
+                            style={{ padding: "6px 12px", fontSize: 12, whiteSpace: "nowrap" }}
+                            disabled={oauthLoading || loading}
+                            onClick={handleStartOAuth}
+                        >
+                            {oauthLoading ? <Loader2 size={14} className="animate-spin" /> : <ExternalLink size={14} />}
+                            <span>{oauthLoading ? "Redirecting..." : "Connect with OAuth"}</span>
+                        </button>
+                    </div>
+                )}
 
                 <form onSubmit={handleSubmit} className="intg-connect-form">
                     {/* Meta Lead Ads */}
@@ -236,6 +282,17 @@ export default function ProviderConnectDialog({
                                     value={phoneNumber}
                                     onChange={(e) => setPhoneNumber(e.target.value)}
                                     required
+                                />
+                            </div>
+                            <div className="intg-form-group">
+                                <label className="intg-form-label" htmlFor="wa-phone-id">Phone Number ID (for Meta Cloud API)</label>
+                                <input
+                                    id="wa-phone-id"
+                                    type="text"
+                                    className="intg-form-input"
+                                    placeholder="e.g. 104928172635"
+                                    value={phoneNumberId}
+                                    onChange={(e) => setPhoneNumberId(e.target.value)}
                                 />
                             </div>
                             <div className="intg-form-group">

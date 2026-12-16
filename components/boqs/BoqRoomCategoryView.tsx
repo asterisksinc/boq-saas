@@ -18,7 +18,7 @@ import {
     AlertCircle,
 } from "lucide-react";
 import { type BoqListItem, formatFullIndianCurrency } from "@/lib/domain/boq-data";
-import { getApiErrorMessage } from "@/lib/api/auth";
+import { apiRequest, getApiErrorMessage } from "@/lib/api/client";
 import type { BoqItem, BoqSubcategory, BoqCategory } from "@/lib/types";
 
 interface BoqRoom {
@@ -217,19 +217,13 @@ export default function BoqRoomCategoryView({
         setLoadingAction(true);
         setFeedbackError("");
         try {
-            const res = await fetch(`/api/v1/boqs/${activeBoq.id}/rooms/${room.id}/categories`, {
+            const data = await apiRequest<{ id?: string }>(`/api/v1/boqs/${activeBoq.id}/rooms/${room.id}/categories`, {
                 method: "POST",
-                headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
                     name: trimmed,
                     description: newCategoryDesc.trim() || undefined,
                 }),
-                credentials: "include",
             });
-            const data = await res.json().catch(() => ({}));
-            if (!res.ok) {
-                throw new Error(getApiErrorMessage(data) || "Failed to create category.");
-            }
 
             setNewCategoryName("");
             setNewCategoryDesc("");
@@ -238,11 +232,11 @@ export default function BoqRoomCategoryView({
             setTimeout(() => setFeedbackSuccess(""), 4000);
 
             await onRefreshBoq();
-            if (data.data?.id) {
-                setSelectedCategoryId(data.data.id);
+            if (data?.id) {
+                setSelectedCategoryId(data.id);
             }
         } catch (err) {
-            setFeedbackError(err instanceof Error ? err.message : "Failed to create category.");
+            setFeedbackError(getApiErrorMessage(err) || "Failed to create category.");
         } finally {
             setLoadingAction(false);
         }
@@ -260,23 +254,17 @@ export default function BoqRoomCategoryView({
         setLoadingAction(true);
         setFeedbackError("");
         try {
-            const res = await fetch(`/api/v1/boqs/${activeBoq.id}/categories/${activeCategory.id}`, {
+            await apiRequest(`/api/v1/boqs/${activeBoq.id}/categories/${activeCategory.id}`, {
                 method: "PATCH",
-                headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ name: trimmed }),
-                credentials: "include",
             });
-            const data = await res.json().catch(() => ({}));
-            if (!res.ok) {
-                throw new Error(getApiErrorMessage(data) || "Failed to update category.");
-            }
 
             setShowEditCategoryModal(false);
             setFeedbackSuccess("Category updated successfully.");
             setTimeout(() => setFeedbackSuccess(""), 4000);
             await onRefreshBoq();
         } catch (err) {
-            setFeedbackError(err instanceof Error ? err.message : "Failed to update category.");
+            setFeedbackError(getApiErrorMessage(err) || "Failed to update category.");
         } finally {
             setLoadingAction(false);
         }
@@ -298,21 +286,16 @@ export default function BoqRoomCategoryView({
         setLoadingAction(true);
         setFeedbackError("");
         try {
-            const res = await fetch(`/api/v1/boqs/${activeBoq.id}/categories/${deleteTarget.id}`, {
+            await apiRequest(`/api/v1/boqs/${activeBoq.id}/categories/${deleteTarget.id}`, {
                 method: "DELETE",
-                credentials: "include",
             });
-            if (!res.ok) {
-                const data = await res.json().catch(() => ({}));
-                throw new Error(getApiErrorMessage(data) || "Failed to delete category.");
-            }
 
             setDeleteTarget(null);
             setFeedbackSuccess("Category deleted successfully.");
             setTimeout(() => setFeedbackSuccess(""), 4000);
             await onRefreshBoq();
         } catch (err) {
-            setFeedbackError(err instanceof Error ? err.message : "Failed to delete category.");
+            setFeedbackError(getApiErrorMessage(err) || "Failed to delete category.");
         } finally {
             setLoadingAction(false);
         }
@@ -337,19 +320,13 @@ export default function BoqRoomCategoryView({
         setLoadingAction(true);
         setFeedbackError("");
         try {
-            const res = await fetch(`/api/v1/boqs/${activeBoq.id}/categories/${activeCategory.id}/subcategories`, {
+            await apiRequest(`/api/v1/boqs/${activeBoq.id}/categories/${activeCategory.id}/subcategories`, {
                 method: "POST",
-                headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
                     name: trimmed,
                     description: newSubcategoryDesc.trim() || undefined,
                 }),
-                credentials: "include",
             });
-            const data = await res.json().catch(() => ({}));
-            if (!res.ok) {
-                throw new Error(getApiErrorMessage(data) || "Failed to create subcategory.");
-            }
 
             setNewSubcategoryName("");
             setNewSubcategoryDesc("");
@@ -359,7 +336,7 @@ export default function BoqRoomCategoryView({
 
             await onRefreshBoq();
         } catch (err) {
-            setFeedbackError(err instanceof Error ? err.message : "Failed to create subcategory.");
+            setFeedbackError(getApiErrorMessage(err) || "Failed to create subcategory.");
         } finally {
             setLoadingAction(false);
         }
@@ -377,19 +354,13 @@ export default function BoqRoomCategoryView({
         setLoadingAction(true);
         setFeedbackError("");
         try {
-            const res = await fetch(
+            await apiRequest(
                 `/api/v1/boqs/${activeBoq.id}/categories/${activeCategory.id}/subcategories/${editingSubcategory.id}`,
                 {
                     method: "PATCH",
-                    headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({ name: trimmed }),
-                    credentials: "include",
                 }
             );
-            const data = await res.json().catch(() => ({}));
-            if (!res.ok) {
-                throw new Error(getApiErrorMessage(data) || "Failed to update subcategory.");
-            }
 
             setShowEditSubcategoryModal(false);
             setEditingSubcategory(null);
@@ -397,7 +368,7 @@ export default function BoqRoomCategoryView({
             setTimeout(() => setFeedbackSuccess(""), 4000);
             await onRefreshBoq();
         } catch (err) {
-            setFeedbackError(err instanceof Error ? err.message : "Failed to update subcategory.");
+            setFeedbackError(getApiErrorMessage(err) || "Failed to update subcategory.");
         } finally {
             setLoadingAction(false);
         }
@@ -418,24 +389,19 @@ export default function BoqRoomCategoryView({
         setLoadingAction(true);
         setFeedbackError("");
         try {
-            const res = await fetch(
+            await apiRequest(
                 `/api/v1/boqs/${activeBoq.id}/categories/${activeCategory.id}/subcategories/${deleteTarget.id}`,
                 {
                     method: "DELETE",
-                    credentials: "include",
                 }
             );
-            if (!res.ok) {
-                const data = await res.json().catch(() => ({}));
-                throw new Error(getApiErrorMessage(data) || "Failed to delete subcategory.");
-            }
 
             setDeleteTarget(null);
             setFeedbackSuccess("Subcategory removed.");
             setTimeout(() => setFeedbackSuccess(""), 4000);
             await onRefreshBoq();
         } catch (err) {
-            setFeedbackError(err instanceof Error ? err.message : "Failed to delete subcategory.");
+            setFeedbackError(getApiErrorMessage(err) || "Failed to delete subcategory.");
         } finally {
             setLoadingAction(false);
         }
@@ -509,23 +475,17 @@ export default function BoqRoomCategoryView({
                 subcategoryName: selectedSub?.name || undefined,
             };
 
-            const res = await fetch(`/api/v1/boqs/${activeBoq.id}/categories/${activeCategory.id}/items`, {
+            await apiRequest(`/api/v1/boqs/${activeBoq.id}/categories/${activeCategory.id}/items`, {
                 method: "POST",
-                headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(payload),
-                credentials: "include",
             });
-            const data = await res.json().catch(() => ({}));
-            if (!res.ok) {
-                throw new Error(getApiErrorMessage(data) || "Failed to add item.");
-            }
 
             setShowAddItemModal(false);
             setFeedbackSuccess("Item added successfully.");
             setTimeout(() => setFeedbackSuccess(""), 4000);
             await onRefreshBoq();
         } catch (err) {
-            setFeedbackError(err instanceof Error ? err.message : "Failed to add item.");
+            setFeedbackError(getApiErrorMessage(err) || "Failed to add item.");
         } finally {
             setLoadingAction(false);
         }
@@ -560,16 +520,10 @@ export default function BoqRoomCategoryView({
                 subcategoryName: selectedSub?.name || undefined,
             };
 
-            const res = await fetch(`/api/v1/boqs/${activeBoq.id}/items/${editingItem.id}`, {
+            await apiRequest(`/api/v1/boqs/${activeBoq.id}/items/${editingItem.id}`, {
                 method: "PATCH",
-                headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(payload),
-                credentials: "include",
             });
-            const data = await res.json().catch(() => ({}));
-            if (!res.ok) {
-                throw new Error(getApiErrorMessage(data) || "Failed to update item.");
-            }
 
             setShowEditItemModal(false);
             setEditingItem(null);
@@ -577,7 +531,7 @@ export default function BoqRoomCategoryView({
             setTimeout(() => setFeedbackSuccess(""), 4000);
             await onRefreshBoq();
         } catch (err) {
-            setFeedbackError(err instanceof Error ? err.message : "Failed to update item.");
+            setFeedbackError(getApiErrorMessage(err) || "Failed to update item.");
         } finally {
             setLoadingAction(false);
         }
@@ -597,21 +551,16 @@ export default function BoqRoomCategoryView({
         setLoadingAction(true);
         setFeedbackError("");
         try {
-            const res = await fetch(`/api/v1/boqs/${activeBoq.id}/items/${deleteTarget.id}`, {
+            await apiRequest(`/api/v1/boqs/${activeBoq.id}/items/${deleteTarget.id}`, {
                 method: "DELETE",
-                credentials: "include",
             });
-            if (!res.ok) {
-                const data = await res.json().catch(() => ({}));
-                throw new Error(getApiErrorMessage(data) || "Failed to delete item.");
-            }
 
             setDeleteTarget(null);
             setFeedbackSuccess("Item removed.");
             setTimeout(() => setFeedbackSuccess(""), 4000);
             await onRefreshBoq();
         } catch (err) {
-            setFeedbackError(err instanceof Error ? err.message : "Failed to delete item.");
+            setFeedbackError(getApiErrorMessage(err) || "Failed to delete item.");
         } finally {
             setLoadingAction(false);
         }

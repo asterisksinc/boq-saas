@@ -1,3 +1,4 @@
+import { apiRequest } from "../api/client";
 import type { Vendor, VendorContact } from "./data";
 import { contactUsage, FREE_CONTACT_PLAN, type ContactPlan, type ContactUsage } from "./credits";
 import type { SearchHit, SearchResult } from "./search";
@@ -161,25 +162,7 @@ export function setContactPlan(plan: ContactPlan) {
 }
 
 async function vendorApi<T>(path: string, init: RequestInit = {}): Promise<T> {
-    const res = await fetch(`/api/v1${path}`, {
-        credentials: "include",
-        cache: "no-store",
-        ...init,
-        headers: {
-            ...(init.body ? { "Content-Type": "application/json" } : {}),
-            ...(init.headers || {}),
-        },
-    });
-    const payload = await res.json().catch(() => ({}));
-    if (!res.ok) {
-        const msg = payload?.error?.message || "Vendor marketplace request failed.";
-        const code = String(payload?.error?.code || "");
-        const err = new Error(msg) as Error & { status?: number; code?: string };
-        err.status = res.status;
-        err.code = code;
-        throw err;
-    }
-    return payload.data as T;
+    return apiRequest<T>(`/api/v1${path}`, init);
 }
 
 export async function hydrateVendorStore(force = false): Promise<void> {

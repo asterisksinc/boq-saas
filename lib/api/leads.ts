@@ -1,4 +1,4 @@
-import { getApiErrorMessage, parseApiResponse } from "./auth";
+import { apiDownloadBlob, apiRequest } from "./client";
 
 export const LEADS_BACKEND_ENABLED = true;
 
@@ -145,15 +145,7 @@ export interface LeadFilters {
 }
 
 async function fetchApi<T>(path: string, options: RequestInit = {}): Promise<T> {
-    const isForm = options.body instanceof FormData;
-    const response = await fetch(path, {
-        credentials: "include",
-        ...options,
-        headers: isForm ? options.headers : { "Content-Type": "application/json", ...(options.headers ?? {}) },
-    });
-    const payload = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(getApiErrorMessage(payload));
-    return parseApiResponse<T>(payload);
+    return apiRequest<T>(path, options);
 }
 
 function query(params: Record<string, string | number | undefined>) {
@@ -188,12 +180,7 @@ export function deleteLead(leadId: string) {
 }
 
 export async function exportLeads(filters: LeadFilters) {
-    const response = await fetch(`/api/v1/leads/export${query({ ...filters })}`, { credentials: "include" });
-    if (!response.ok) {
-        const payload = await response.json().catch(() => ({}));
-        throw new Error(getApiErrorMessage(payload));
-    }
-    return response.blob();
+    return apiDownloadBlob(`/api/v1/leads/export${query({ ...filters })}`);
 }
 
 export async function importLeads(file: File) {

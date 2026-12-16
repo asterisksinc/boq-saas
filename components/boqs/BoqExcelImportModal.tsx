@@ -2,8 +2,8 @@
 
 import React, { useState, useRef, ChangeEvent } from "react";
 import { X, FileSpreadsheet, Loader2, CheckCircle2, AlertCircle, UploadCloud } from "lucide-react";
-import * as XLSX from "xlsx";
-import { getApiErrorMessage } from "@/lib/api/auth";
+import { apiRequest, getApiErrorMessage } from "@/lib/api/client";
+import { createBoq, previewBoqImport, uploadBoqImport } from "@/lib/api/boqs";
 import ContextualAddAction from "@/components/shared/ContextualAddAction";
 
 interface ProjectOption {
@@ -25,12 +25,11 @@ export default function BoqExcelImportModal({
     onSuccess,
 }: BoqExcelImportModalProps) {
     const [selectedProjectId, setSelectedProjectId] = useState<string>(projects[0]?.id || "");
-    const [version, setVersion] = useState("v1");
     const [file, setFile] = useState<File | null>(null);
     const [fileName, setFileName] = useState("");
     const [sheetNames, setSheetNames] = useState<string[]>([]);
     const [selectedSheet, setSelectedSheet] = useState("");
-    const [previewRows, setPreviewRows] = useState<Record<string, unknown>[]>([]);
+    const [previewRows, setPreviewRows] = useState<unknown[][]>([]);
     const [rowCount, setRowCount] = useState(0);
 
     const [isProcessing, setIsProcessing] = useState(false);
@@ -64,7 +63,7 @@ export default function BoqExcelImportModal({
         onClose();
     };
 
-    const handleFileSelected = async (selectedFile: File) => {
+    const handleFileSelected = async (selectedFile: File, sheetOverride?: string) => {
         setErrorMessage("");
         setStatusMessage("");
         const ext = selectedFile.name.split(".").pop()?.toLowerCase();
@@ -73,35 +72,28 @@ export default function BoqExcelImportModal({
             return;
         }
 
-        if (selectedFile.size > 10 * 1024 * 1024) {
-            setErrorMessage("Spreadsheet file size cannot exceed 10 MB.");
+        if (selectedFile.size > 25 * 1024 * 1024) {
+            setErrorMessage("Spreadsheet file size cannot exceed 25 MB.");
             return;
         }
 
+        setIsProcessing(true);
+        setStatusMessage("Validating spreadsheet on server...");
         try {
-            const buffer = await selectedFile.arrayBuffer();
-            const workbook = XLSX.read(buffer, { type: "array" });
-            if (!workbook.SheetNames.length) {
-                throw new Error("No worksheets found in spreadsheet.");
-            }
-
-            const defaultSheet = workbook.SheetNames[0];
-            const worksheet = workbook.Sheets[defaultSheet];
-            const jsonRows: Record<string, unknown>[] = XLSX.utils.sheet_to_json(worksheet);
-
-            if (jsonRows.length === 0) {
-                throw new Error("The worksheet does not contain any data rows.");
-            }
-
+            const preview = await previewBoqImport(selectedFile, selectedProjectId || undefined, sheetOverride);
             setFile(selectedFile);
-            setFileName(selectedFile.name);
-            setSheetNames(workbook.SheetNames);
-            setSelectedSheet(defaultSheet);
-            setPreviewRows(jsonRows.slice(0, 5));
-            setRowCount(jsonRows.length);
+            setFileName(preview.fileName || selectedFile.name);
+            setSheetNames(preview.sheets || []);
+            setSelectedSheet(preview.selectedSheet || "");
+            setPreviewRows((preview.rows || []).slice(0, 5));
+            setRowCount(Number(preview.rowCount || 0));
+            setStatusMessage("");
         } catch (err) {
-            setErrorMessage(err instanceof Error ? err.message : "Failed to parse spreadsheet.");
+            setErrorMessage(getApiErrorMessage(err));
             setFile(null);
+            setStatusMessage("");
+        } finally {
+            setIsProcessing(false);
         }
     };
 
@@ -133,167 +125,21 @@ export default function BoqExcelImportModal({
         }
 
         setIsProcessing(true);
-        setStatusMessage("Creating BOQ and importing items...");
+        setStatusMessage("Uploading spreadsheet and creating BOQ...");
 
         try {
-            // 1. Create a blank BOQ for the project
-            const createRes = await fetch("/api/v1/boqs", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    projectId: projId,
-                    version: version.trim() || "v1",
-                    method: "blank",
-                }),
-                credentials: "include",
+            await uploadBoqImport(file, projId, {
+                createBoq: true,
+                sheet: selectedSheet || undefined,
             });
-
-            if (!createRes.ok) {
-                const errPayload = await createRes.json().catch(() => ({}));
-                throw new Error(getApiErrorMessage(errPayload) || "Failed to create BOQ.");
-            }
-
-            const createdData = await createRes.json();
-            const newBoq = createdData.data;
-            const boqId = newBoq?.id;
-
-            // 2. Upload file to backend BOQ import endpoint for record preservation
-            try {
-                const formData = new FormData();
-                formData.append("file", file);
-                formData.append("projectId", projId);
-                if (selectedSheet) formData.append("sheet", selectedSheet);
-
-                await fetch("/api/v1/boq-imports/upload", {
-                    method: "POST",
-                    body: formData,
-                    credentials: "include",
-                });
-            } catch {
-                // Secondary record tracking, continue with item insertion
-            }
-
-            // 3. Parse spreadsheet and insert rooms and items into the created BOQ
-            const buffer = await file.arrayBuffer();
-            const workbook = XLSX.read(buffer, { type: "array" });
-            const sheet = workbook.Sheets[selectedSheet || workbook.SheetNames[0]];
-            const rows: any[] = XLSX.utils.sheet_to_json(sheet);
-
-            if (boqId && rows.length > 0) {
-                const roomMap = new Map<string, string>();
-                const categoryMap = new Map<string, string>();
-                const subcategoryMap = new Map<string, { id: string; name: string }>();
-
-                for (const row of rows) {
-                    const roomName = String(
-                        row["Room"] || row["ROOM"] || row["room"] || row["Room Name"] || "General Area"
-                    ).trim();
-                    const categoryName = String(
-                        row["Category"] || row["CATEGORY"] || row["category"] || row["Category Name"] || "Primary Fitout"
-                    ).trim();
-                    const subcategoryName = String(
-                        row["Subcategory"] || row["SUBCATEGORY"] || row["subcategory"] || row["Sub Category"] || row["Sub-Category"] || row["Subcategory Name"] || ""
-                    ).trim();
-                    const itemName = String(
-                        row["Item"] || row["ITEM"] || row["Item Name"] || row["Description"] || "Fitting & Fixture"
-                    ).trim();
-                    const spec = String(row["Spec"] || row["SPEC"] || row["Specification"] || row["Description"] || "").trim();
-                    const unit = String(row["Unit"] || row["UNIT"] || "Nos").trim();
-                    const qty = Number(row["Quantity"] || row["QUANTITY"] || row["Qty"] || 1) || 1;
-                    const rate = Number(row["Rate"] || row["RATE"] || row["Rate (INR)"] || 1000) || 1000;
-                    const waste = Number(row["Waste"] || row["WASTE"] || row["Waste (%)"] || row["wastePercent"] || 0) || 0;
-                    const tax = Number(row["Tax"] || row["TAX"] || row["Tax (%)"] || row["taxPercent"] || 18) || 18;
-
-                    let roomId = roomMap.get(roomName.toLowerCase());
-                    if (!roomId) {
-                        const rRes = await fetch(`/api/v1/boqs/${boqId}/rooms`, {
-                            method: "POST",
-                            credentials: "include",
-                            headers: { "Content-Type": "application/json" },
-                            body: JSON.stringify({ name: roomName }),
-                        });
-                        if (rRes.ok) {
-                            const rData = await rRes.json();
-                            roomId = rData.data?.id;
-                            if (roomId) roomMap.set(roomName.toLowerCase(), roomId);
-                        }
-                    }
-
-                    if (roomId) {
-                        const catKey = `${roomId}:${categoryName.toLowerCase()}`;
-                        let catId = categoryMap.get(catKey);
-                        if (!catId) {
-                            const cRes = await fetch(`/api/v1/boqs/${boqId}/rooms/${roomId}/categories`, {
-                                method: "POST",
-                                credentials: "include",
-                                headers: { "Content-Type": "application/json" },
-                                body: JSON.stringify({ name: categoryName }),
-                            });
-                            if (cRes.ok) {
-                                const cData = await cRes.json();
-                                catId = cData.data?.id;
-                                if (catId) categoryMap.set(catKey, catId);
-                            }
-                        }
-
-                        if (catId) {
-                            let subcatId: string | undefined = undefined;
-                            let subcatName: string | undefined = undefined;
-
-                            if (subcategoryName) {
-                                const subKey = `${catId}:${subcategoryName.toLowerCase()}`;
-                                const existingSub = subcategoryMap.get(subKey);
-                                if (existingSub) {
-                                    subcatId = existingSub.id;
-                                    subcatName = existingSub.name;
-                                } else {
-                                    const sRes = await fetch(`/api/v1/boqs/${boqId}/categories/${catId}/subcategories`, {
-                                        method: "POST",
-                                        credentials: "include",
-                                        headers: { "Content-Type": "application/json" },
-                                        body: JSON.stringify({ name: subcategoryName }),
-                                    });
-                                    if (sRes.ok) {
-                                        const sData = await sRes.json();
-                                        if (sData.data?.id) {
-                                            const createdId = String(sData.data.id);
-                                            const createdName = String(sData.data.name || subcategoryName);
-                                            subcatId = createdId;
-                                            subcatName = createdName;
-                                            subcategoryMap.set(subKey, { id: createdId, name: createdName });
-                                        }
-                                    }
-                                }
-                            }
-
-                            await fetch(`/api/v1/boqs/${boqId}/categories/${catId}/items`, {
-                                method: "POST",
-                                credentials: "include",
-                                headers: { "Content-Type": "application/json" },
-                                body: JSON.stringify({
-                                    name: itemName,
-                                    description: spec,
-                                    unit,
-                                    quantity: qty,
-                                    rate,
-                                    wastePercent: waste,
-                                    taxPercent: tax,
-                                    subcategoryId: subcatId,
-                                    subcategoryName: subcatName,
-                                }),
-                            });
-                        }
-                    }
-                }
-            }
 
             setStatusMessage("BOQ successfully imported!");
             setTimeout(() => {
                 handleClose();
                 onSuccess();
-            }, 500);
+            }, 400);
         } catch (err) {
-            setErrorMessage(err instanceof Error ? err.message : "Failed to import Excel spreadsheet.");
+            setErrorMessage(getApiErrorMessage(err));
         } finally {
             setIsProcessing(false);
         }
@@ -312,24 +158,11 @@ export default function BoqExcelImportModal({
         setErrorMessage("");
 
         try {
-            const createRes = await fetch("/api/v1/boqs", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    projectId: projId,
-                    version: "v1",
-                    method: "blank",
-                }),
-                credentials: "include",
+            const newBoq = await createBoq({
+                projectId: projId,
+                method: "blank",
             });
-
-            if (!createRes.ok) {
-                const errPayload = await createRes.json().catch(() => ({}));
-                throw new Error(getApiErrorMessage(errPayload) || "Failed to create BOQ.");
-            }
-
-            const createdData = await createRes.json();
-            const boqId = createdData.data?.id;
+            const boqId = newBoq?.id;
 
             if (boqId) {
                 const sampleData = [
@@ -362,34 +195,32 @@ export default function BoqExcelImportModal({
                 for (const sample of sampleData) {
                     let roomId = roomMap.get(sample.room.toLowerCase());
                     if (!roomId) {
-                        const rRes = await fetch(`/api/v1/boqs/${boqId}/rooms`, {
-                            method: "POST",
-                            credentials: "include",
-                            headers: { "Content-Type": "application/json" },
-                            body: JSON.stringify({ name: sample.room }),
-                        });
-                        if (rRes.ok) {
-                            const rData = await rRes.json();
-                            roomId = rData.data?.id;
-                            if (roomId) roomMap.set(sample.room.toLowerCase(), roomId);
-                        }
+                        try {
+                            const rData = await apiRequest<{ id?: string }>(`/api/v1/boqs/${boqId}/rooms`, {
+                                method: "POST",
+                                body: JSON.stringify({ name: sample.room }),
+                            });
+                            if (rData?.id) {
+                                roomId = rData.id;
+                                roomMap.set(sample.room.toLowerCase(), roomId);
+                            }
+                        } catch { }
                     }
 
                     if (roomId) {
                         const catKey = `${roomId}:${sample.category.toLowerCase()}`;
                         let catId = categoryMap.get(catKey);
                         if (!catId) {
-                            const cRes = await fetch(`/api/v1/boqs/${boqId}/rooms/${roomId}/categories`, {
-                                method: "POST",
-                                credentials: "include",
-                                headers: { "Content-Type": "application/json" },
-                                body: JSON.stringify({ name: sample.category }),
-                            });
-                            if (cRes.ok) {
-                                const cData = await cRes.json();
-                                catId = cData.data?.id;
-                                if (catId) categoryMap.set(catKey, catId);
-                            }
+                            try {
+                                const cData = await apiRequest<{ id?: string }>(`/api/v1/boqs/${boqId}/rooms/${roomId}/categories`, {
+                                    method: "POST",
+                                    body: JSON.stringify({ name: sample.category }),
+                                });
+                                if (cData?.id) {
+                                    catId = cData.id;
+                                    categoryMap.set(catKey, catId);
+                                }
+                            } catch { }
                         }
 
                         if (catId) {
@@ -403,29 +234,24 @@ export default function BoqExcelImportModal({
                                     subcatId = existingSub.id;
                                     subcatName = existingSub.name;
                                 } else {
-                                    const sRes = await fetch(`/api/v1/boqs/${boqId}/categories/${catId}/subcategories`, {
-                                        method: "POST",
-                                        credentials: "include",
-                                        headers: { "Content-Type": "application/json" },
-                                        body: JSON.stringify({ name: sample.subcategory }),
-                                    });
-                                    if (sRes.ok) {
-                                        const sData = await sRes.json();
-                                        if (sData.data?.id) {
-                                            const createdId = String(sData.data.id);
-                                            const createdName = String(sData.data.name || sample.subcategory);
+                                    try {
+                                        const sData = await apiRequest<{ id?: string; name?: string }>(`/api/v1/boqs/${boqId}/categories/${catId}/subcategories`, {
+                                            method: "POST",
+                                            body: JSON.stringify({ name: sample.subcategory }),
+                                        });
+                                        if (sData?.id) {
+                                            const createdId = String(sData.id);
+                                            const createdName = String(sData.name || sample.subcategory);
                                             subcatId = createdId;
                                             subcatName = createdName;
                                             subcategoryMap.set(subKey, { id: createdId, name: createdName });
                                         }
-                                    }
+                                    } catch { }
                                 }
                             }
 
-                            await fetch(`/api/v1/boqs/${boqId}/categories/${catId}/items`, {
+                            await apiRequest(`/api/v1/boqs/${boqId}/categories/${catId}/items`, {
                                 method: "POST",
-                                credentials: "include",
-                                headers: { "Content-Type": "application/json" },
                                 body: JSON.stringify({
                                     name: sample.name,
                                     description: sample.spec,
@@ -554,13 +380,16 @@ export default function BoqExcelImportModal({
                         </div>
                         <div>
                             <label style={{ display: "block", fontSize: "13px", fontWeight: 600, color: "#0F172A", marginBottom: "6px" }}>
-                                Version
+                                Worksheet
                             </label>
-                            <input
-                                type="text"
-                                value={version}
-                                onChange={(e) => setVersion(e.target.value)}
-                                placeholder="v1"
+                            <select
+                                value={selectedSheet}
+                                disabled={!file || sheetNames.length === 0 || isProcessing}
+                                onChange={(e) => {
+                                    const nextSheet = e.target.value;
+                                    setSelectedSheet(nextSheet);
+                                    if (file) void handleFileSelected(file, nextSheet);
+                                }}
                                 style={{
                                     width: "100%",
                                     height: "42px",
@@ -570,10 +399,19 @@ export default function BoqExcelImportModal({
                                     fontFamily: "'Urbanist', sans-serif",
                                     fontSize: "14px",
                                     color: "#0F172A",
+                                    background: "#FFFFFF",
                                     outline: "none",
                                     boxSizing: "border-box",
                                 }}
-                            />
+                            >
+                                {sheetNames.length === 0 ? (
+                                    <option value="">Auto-generated BOQ ID &amp; version</option>
+                                ) : (
+                                    sheetNames.map((name) => (
+                                        <option key={name} value={name}>{name}</option>
+                                    ))
+                                )}
+                            </select>
                         </div>
                     </div>
 

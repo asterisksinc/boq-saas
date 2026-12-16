@@ -59,6 +59,7 @@ import BoqTemplateUsage from "@/components/templates/boq/BoqTemplateUsage";
 import BoqTemplateVersions from "@/components/templates/boq/BoqTemplateVersions";
 import BoqTemplateActivity from "@/components/templates/boq/BoqTemplateActivity";
 import { duplicateBoqTemplate } from "@/lib/api/boqs";
+import { apiRequest, getApiErrorMessage } from "@/lib/api/client";
 
 type BoqItem = {
   id?: string;
@@ -228,14 +229,10 @@ export default function BoqTemplateDetailPage() {
 
   const fetchTemplate = async () => {
     try {
-      const r = await fetch(`/api/v1/boq-templates/${id}`, { credentials: "include" });
-      const b = await r.json();
-      if (!r.ok) {
-        throw new Error(b.message || "Failed to load BOQ template details.");
-      }
-      setTemplate(b.data);
+      const data = await apiRequest<any>(`/api/v1/boq-templates/${id}`);
+      setTemplate(data);
     } catch (e) {
-      setNotice(e instanceof Error ? e.message : "Error loading template details.");
+      setNotice(getApiErrorMessage(e) || "Error loading template details.");
     } finally {
       setLoading(false);
     }

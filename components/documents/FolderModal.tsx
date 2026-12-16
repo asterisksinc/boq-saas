@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { Loader2, X } from "lucide-react";
-import { getApiErrorMessage, parseApiResponse } from "@/lib/api/auth";
+import { apiRequest, getApiErrorMessage } from "@/lib/api/client";
 
 interface FolderModalProps {
     onClose: () => void;
@@ -10,15 +10,8 @@ interface FolderModalProps {
     parentId: string | null;
 }
 
-async function apiJson<T>(url: string, init?: RequestInit) {
-    const response = await fetch(url, {
-        ...init,
-        credentials: "include",
-        cache: "no-store",
-    });
-    const payload = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(getApiErrorMessage(payload));
-    return parseApiResponse<T>(payload);
+function apiJson<T>(url: string, init?: RequestInit) {
+    return apiRequest<T>(url, init);
 }
 
 export default function FolderModal({
