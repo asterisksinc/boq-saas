@@ -122,7 +122,7 @@ export default function DashboardRail({ current }: DashboardRailProps) {
     return (
         <>
             {/* Collapsed icon rail (default) — Figma "Side menu" 2760:865 */}
-            <aside className="fig-side-rail" aria-label="Dashboard navigation">
+            <aside className="fig-side-rail" aria-label="Dashboard navigation" onMouseEnter={() => setSidebarExpanded(true)}>
                 <div className="fig-side-rail-top">
                     <button type="button" className="fig-side-menu-logo" onClick={goHome} aria-label="Go to Dashboard">
                         <img src="/assets/boq-logo-small.svg" alt="BOQ" />
@@ -151,10 +151,10 @@ export default function DashboardRail({ current }: DashboardRailProps) {
             </aside>
 
             {/* Expanded grouped side menu */}
-            <aside className="fig-side-menu" aria-label="Dashboard navigation">
+            <aside className="fig-side-menu" aria-label="Dashboard navigation" onMouseLeave={() => setSidebarExpanded(false)}>
                 <div className="fig-side-menu-top">
                     <button type="button" className="fig-side-menu-logo" onClick={goHome} aria-label="Go to Dashboard">
-                        <img src="/assets/boq-logo-small.svg" alt="BOQ" />
+                        <img src="/assets/boq-logo-large.svg" alt="BOQ" />
                     </button>
                     <button
                         type="button"

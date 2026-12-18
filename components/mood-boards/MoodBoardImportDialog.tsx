@@ -4,7 +4,6 @@ import React, { useState, useRef, useEffect } from "react";
 import { X, UploadCloud, FileSpreadsheet, CheckCircle2, AlertCircle, Download, Loader2 } from "lucide-react";
 import * as XLSX from "xlsx";
 import { CreateMoodBoardInput, MoodBoardStatus } from "@/lib/mood-boards/types";
-import { MOCK_PROJECTS, MOCK_CLIENTS } from "@/lib/mood-boards/mock-data";
 
 interface ParsedRow {
   rowNumber: number;
@@ -20,12 +19,18 @@ interface ParsedRow {
 
 interface MoodBoardImportDialogProps {
   isOpen: boolean;
+  projects?: Array<{ id: string; name: string; clientName?: string | null; projectType?: string | null }>;
+  clients?: Array<{ id: string; name: string; subtitle?: string }>;
+  defaultCreatedBy?: string;
   onClose: () => void;
   onImportSuccess: (importedCount: number, items: CreateMoodBoardInput[]) => void;
 }
 
 export default function MoodBoardImportDialog({
   isOpen,
+  projects = [],
+  clients = [],
+  defaultCreatedBy = "",
   onClose,
   onImportSuccess,
 }: MoodBoardImportDialogProps) {
@@ -119,7 +124,7 @@ export default function MoodBoardImportDialog({
         const clientName = String(r[clientKey] || "").trim();
         const description = descKey ? String(r[descKey] || "").trim() : "";
         const rawStatus = statusKey ? r[statusKey] : "DRAFT";
-        const createdBy = createdByKey ? String(r[createdByKey] || "").trim() : "Jenny Wilson";
+        const createdBy = createdByKey ? String(r[createdByKey] || "").trim() : defaultCreatedBy;
 
         const errors: string[] = [];
         if (!name) errors.push("Missing Mood Board Name");
@@ -133,7 +138,7 @@ export default function MoodBoardImportDialog({
           clientName,
           description,
           status: normalizeStatus(rawStatus),
-          createdBy: createdBy || "Jenny Wilson",
+          createdBy: createdBy || defaultCreatedBy,
           isValid: errors.length === 0,
           errors,
         };
@@ -180,35 +185,19 @@ export default function MoodBoardImportDialog({
   const handleDownloadSample = () => {
     const sampleData = [
       {
-        "Mood Board Name": "Contemporary Penthouse Suite",
-        Project: "Skyline Penthouse",
-        Client: "Sharma Developers",
-        Description: "Fluted wood panels, brushed bronze hardware, and soft grey leather.",
-        Status: "In Progress",
-        "Created By": "Alex Morgan",
-      },
-      {
-        "Mood Board Name": "Minimalist Scandinavian Cafe",
-        Project: "The Glasshouse Bistro",
-        Client: "Gourmet Ventures",
-        Description: "Blonde oak counters, terrazzo floors, and ceramic pendant lamps.",
-        Status: "Completed",
-        "Created By": "Jenny Wilson",
-      },
-      {
-        "Mood Board Name": "Modern Executive Boardroom",
-        Project: "Prestige Tech Park Hub",
-        Client: "Apex Corp",
-        Description: "Smart glass acoustic partitions and acoustic felt ceiling baffles.",
+        "Mood Board Name": "Example Living Concept",
+        Project: projects[0]?.name || "Your Project Name",
+        Client: projects[0]?.clientName || clients[0]?.name || "Client Name",
+        Description: "Material palette, finishes, and lighting concept notes.",
         Status: "Draft",
-        "Created By": "David Chen",
+        "Created By": defaultCreatedBy || "Designer Name",
       },
     ];
 
     const worksheet = XLSX.utils.json_to_sheet(sampleData);
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, worksheet, "MoodBoards");
-    XLSX.writeFile(wb, "mood-boards-sample-template.xlsx");
+    XLSX.writeFile(wb, "mood-boards-import-template.xlsx");
   };
 
   const validRows = parsedRows.filter((r) => r.isValid);
@@ -218,24 +207,22 @@ export default function MoodBoardImportDialog({
     if (validRows.length === 0) return;
 
     const items: CreateMoodBoardInput[] = validRows.map((r) => {
-      // Find matching mock project if available
-      const matchedProject = MOCK_PROJECTS.find(
+      const matchedProject = projects.find(
         (p) => p.name.toLowerCase() === r.projectName.toLowerCase()
       );
-      const matchedClient = MOCK_CLIENTS.find(
+      const matchedClient = clients.find(
         (c) => c.name.toLowerCase() === r.clientName.toLowerCase()
       );
 
       return {
         name: r.name,
-        projectId: matchedProject?.id || `proj-custom-${Date.now()}`,
-        projectName: r.projectName,
-        clientId: matchedClient?.id || `client-custom-${Date.now()}`,
-        clientName: r.clientName,
-        clientSubtitle: matchedClient?.subtitle || "Imported Client",
+        projectId: matchedProject?.id || "",
+        projectName: matchedProject?.name || r.projectName,
+        clientId: matchedClient?.id || r.clientName,
+        clientName: matchedClient?.name || r.clientName,
+        clientSubtitle: matchedClient?.subtitle || matchedProject?.projectType || "",
         description: r.description || undefined,
         status: r.status,
-        createdBy: r.createdBy || "Jenny Wilson",
       };
     });
 

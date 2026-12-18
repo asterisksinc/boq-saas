@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef, ChangeEvent, KeyboardEvent, DragEvent } from "react";
 import { X, Image as ImageIcon, ArrowRight, Loader2, ChevronDown } from "lucide-react";
 import { uploadTemplateImage } from "@/lib/api/templates";
+import { apiRequest, getApiErrorMessage } from "@/lib/api/client";
 
 export interface NewTemplateModalProps {
   isOpen: boolean;
@@ -56,14 +57,13 @@ export default function NewTemplateModal({ isOpen, onClose, onSuccess }: NewTemp
     let mounted = true;
     async function loadWorkspaceSettings() {
       try {
-        const [locRes, roleRes] = await Promise.all([
-          fetch("/api/v1/settings/organization/locations", { credentials: "include" }),
-          fetch("/api/v1/settings/security/roles", { credentials: "include" }),
+        const [locData, roleData] = await Promise.all([
+          apiRequest<any>("/api/v1/settings/organization/locations").catch(() => null),
+          apiRequest<any>("/api/v1/settings/security/roles").catch(() => null),
         ]);
 
-        if (locRes.ok) {
-          const body = await locRes.json();
-          const items = body.data?.items || body.data;
+        if (locData) {
+          const items = locData?.items || locData;
           if (Array.isArray(items) && items.length > 0) {
             const locNames: string[] = items
               .map((l: { name?: string; city?: string; country?: string }) => l.name || l.city || l.country)
@@ -74,9 +74,8 @@ export default function NewTemplateModal({ isOpen, onClose, onSuccess }: NewTemp
           }
         }
 
-        if (roleRes.ok) {
-          const body = await roleRes.json();
-          const items = body.data?.roles || body.data?.items;
+        if (roleData) {
+          const items = roleData?.roles || roleData?.items;
           if (Array.isArray(items) && items.length > 0) {
             const roleNames: string[] = items
               .map((r: { name?: string }) => r.name)
@@ -252,17 +251,11 @@ export default function NewTemplateModal({ isOpen, onClose, onSuccess }: NewTemp
           imageUrl: uploadedImageUrl || undefined,
         };
 
-        const res = await fetch("/api/v1/boq-templates", {
+        const created = await apiRequest<Record<string, unknown>>("/api/v1/boq-templates", {
           method: "POST",
-          credentials: "include",
-          headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload),
         });
-        const body = await res.json();
-        if (!res.ok) {
-          throw new Error(body?.error?.message || body?.message || "Failed to create BOQ template.");
-        }
-        onSuccess(body.data);
+        onSuccess(created);
       } else {
         const payload = {
           name: form.name.trim(),
@@ -280,21 +273,14 @@ export default function NewTemplateModal({ isOpen, onClose, onSuccess }: NewTemp
           documents: [],
         };
 
-        const res = await fetch("/api/v1/project-templates", {
+        const created = await apiRequest<Record<string, unknown>>("/api/v1/project-templates", {
           method: "POST",
-          credentials: "include",
-          headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload),
         });
-        const body = await res.json();
-        if (!res.ok) {
-          throw new Error(body?.error?.message || body?.message || "Failed to create template.");
-        }
-        onSuccess(body.data);
+        onSuccess(created);
       }
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "Failed to create template. Please try again.";
-      setApiError(msg);
+      setApiError(getApiErrorMessage(err) || "Failed to create template. Please try again.");
     } finally {
       setSaving(false);
     }

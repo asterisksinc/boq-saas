@@ -131,11 +131,27 @@ describe("Documents Workspace Redesign — Mandatory Business Rules Enforcement"
   const projectPagePath = join(process.cwd(), "app", "projects", "[id]", "page.tsx");
   const routePath = join(process.cwd(), "app", "api", "v1", "[...path]", "route.ts");
 
-  it("Rule A: ensures folder open fetch passes approvedOnly=true and projectId", () => {
+  it("Rule A: ensures folder open fetch passes folderId and projectId without approvedOnly filter so newly uploaded files are visible", () => {
     const content = readFileSync(projectPagePath, "utf-8");
-    expect(content).toContain("approvedOnly=true");
     expect(content).toContain("/api/v1/documents?folderId=");
     expect(content).toContain("projectId=");
+    expect(content).not.toContain("approvedOnly=true");
+  });
+
+  it("verifies project-scoped folder loading and Figma Grid View styling in project-documents.css", () => {
+    const content = readFileSync(projectPagePath, "utf-8");
+    const docCssPath = join(process.cwd(), "app", "projects", "[id]", "project-documents.css");
+    const docCss = readFileSync(docCssPath, "utf-8");
+
+    expect(content).toContain("/api/v1/document-folders?projectId=");
+    expect(content).toContain("workspace-doc-grid-row-1");
+    expect(content).toContain("workspace-doc-grid-row-2");
+    expect(content).toContain("workspace-doc-skeleton-card");
+
+    expect(docCss).toContain("grid-template-columns: repeat(4, minmax(0, 1fr))");
+    expect(docCss).toContain("gap: 8px");
+    expect(docCss).toContain("min-height: 138px");
+    expect(docCss).toContain("background: rgba(255, 255, 255, 0.6)");
   });
 
   it("Rule A: ensures backend listDocuments checks approvedOnly parameter and resolves authoritative approvals", () => {
@@ -379,7 +395,7 @@ describe("Documents Workspace Redesign — Figma Frame 2147225027 (Delete Confir
   it("verifies Delete Folder Modal parity with matching danger badge and folder summary card", () => {
     expect(content).toContain('folderToDelete &&');
     expect(content).toContain('Delete Folder?');
-    expect(content).toContain('This folder and its contents will be permanently deleted');
+    expect(content).toContain('This will permanently delete');
     expect(content).toContain('confirmDeleteFolder');
   });
 });

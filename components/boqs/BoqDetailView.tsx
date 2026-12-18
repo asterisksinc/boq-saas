@@ -20,12 +20,12 @@ import {
     Eye,
     History,
 } from "lucide-react";
-import * as XLSX from "xlsx";
 import {
     type BoqListItem,
     formatFullIndianCurrency,
 } from "@/lib/domain/boq-data";
-import { getApiErrorMessage } from "@/lib/api/auth";
+import { apiDownloadBlob, apiRequest, getApiErrorMessage } from "@/lib/api/client";
+import { uploadBoqImport } from "@/lib/api/boqs";
 import BoqRoomCategoryView from "@/components/boqs/BoqRoomCategoryView";
 import BoqGenerateProposalModal from "@/components/boqs/BoqGenerateProposalModal";
 import BoqVersionHistoryModal from "@/components/boqs/BoqVersionHistoryModal";
@@ -34,6 +34,7 @@ import BoqTemplatesDrawer from "@/components/boqs/BoqTemplatesDrawer";
 interface BoqDetailViewProps {
     activeBoq: BoqListItem;
     onBack: () => void;
+    onMutated?: () => void;
 }
 
 // Helper to extract display presentation for each room in the table
@@ -77,7 +78,7 @@ function getRoomPresentation(room: any) {
     };
 }
 
-export default function BoqDetailView({ activeBoq, onBack }: BoqDetailViewProps) {
+export default function BoqDetailView({ activeBoq, onBack, onMutated }: BoqDetailViewProps) {
     const [loading, setLoading] = useState(true);
     const [rooms, setRooms] = useState<any[]>([]);
     const [boqData, setBoqData] = useState<any>(null);
@@ -125,12 +126,9 @@ export default function BoqDetailView({ activeBoq, onBack }: BoqDetailViewProps)
     useEffect(() => {
         const fetchTemplates = async () => {
             try {
-                const res = await fetch("/api/v1/boq-templates?includeSnapshot=true", { credentials: "include" });
-                if (res.ok) {
-                    const data = await res.json();
-                    if (data?.data?.items) {
-                        setTemplatesList(data.data.items);
-                    }
+                const data = await apiRequest<{ items?: any[] }>("/api/v1/boq-templates?includeSnapshot=true");
+                if (data?.items) {
+                    setTemplatesList(data.items);
                 }
             } catch {
                 // Ignore background fetch failure
@@ -232,10 +230,7 @@ export default function BoqDetailView({ activeBoq, onBack }: BoqDetailViewProps)
         setLoading(true);
         setActionError("");
         try {
-            const res = await fetch(`/api/v1/boqs/${activeBoq.id}`, { credentials: "include" });
-            if (!res.ok) throw new Error("Failed to load BOQ details");
-            const data = await res.json();
-            const boq = data.data;
+            const boq = await apiRequest<any>(`/api/v1/boqs/${activeBoq.id}`);
             setBoqData(boq);
             const loadedRooms = boq?.rooms && Array.isArray(boq.rooms) ? boq.rooms : [];
             const uniqueRooms = Array.from(new Map(loadedRooms.map((r: any) => [r.id, r])).values());
@@ -245,7 +240,7 @@ export default function BoqDetailView({ activeBoq, onBack }: BoqDetailViewProps)
                 if (refreshed) setSelectedRoomForItems(refreshed);
             }
         } catch (err) {
-            setActionError(err instanceof Error ? err.message : "Failed to load BOQ details");
+            setActionError(getApiErrorMessage(err) || "Failed to load BOQ details");
         } finally {
             setLoading(false);
         }
@@ -257,55 +252,39 @@ export default function BoqDetailView({ activeBoq, onBack }: BoqDetailViewProps)
 
     const handleDuplicateRoom = async (roomId: string) => {
         try {
-            const res = await fetch(`/api/v1/boqs/${activeBoq.id}/rooms/${roomId}/duplicate`, {
+            await apiRequest(`/api/v1/boqs/${activeBoq.id}/rooms/${roomId}/duplicate`, {
                 method: "POST",
-                credentials: "include",
             });
-            if (!res.ok) {
-                const p = await res.json().catch(() => ({}));
-                throw new Error(getApiErrorMessage(p));
-            }
             setSuccessMsg("Room duplicated successfully");
             setTimeout(() => setSuccessMsg(""), 3500);
             void loadDetail();
         } catch (err) {
-            setActionError(err instanceof Error ? err.message : "Failed to duplicate room");
+            setActionError(getApiErrorMessage(err) || "Failed to duplicate room");
         }
     };
 
     const handleDuplicate = async () => {
         try {
-            const res = await fetch(`/api/v1/boqs/${activeBoq.id}/duplicate`, {
+            await apiRequest(`/api/v1/boqs/${activeBoq.id}/duplicate`, {
                 method: "POST",
-                credentials: "include",
             });
-            if (!res.ok) {
-                const p = await res.json().catch(() => ({}));
-                throw new Error(getApiErrorMessage(p));
-            }
             onBack();
         } catch (err) {
-            setActionError(err instanceof Error ? err.message : "Failed to duplicate");
+            setActionError(getApiErrorMessage(err) || "Failed to duplicate");
         }
     };
 
     const handleStatusChange = async (status: string) => {
         try {
-            const res = await fetch(`/api/v1/boqs/${activeBoq.id}/status`, {
+            await apiRequest(`/api/v1/boqs/${activeBoq.id}/status`, {
                 method: "POST",
-                credentials: "include",
-                headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ status }),
             });
-            if (!res.ok) {
-                const p = await res.json().catch(() => ({}));
-                throw new Error(getApiErrorMessage(p));
-            }
             setSuccessMsg(`BOQ status updated to ${status.replace(/_/g, " ").toUpperCase()}`);
             setTimeout(() => setSuccessMsg(""), 3500);
             void loadDetail();
         } catch (err) {
-            setActionError(err instanceof Error ? err.message : "Failed to change status");
+            setActionError(getApiErrorMessage(err) || "Failed to change status");
         }
     };
 
@@ -313,66 +292,49 @@ export default function BoqDetailView({ activeBoq, onBack }: BoqDetailViewProps)
         const nameToUse = customName || newRoomName;
         if (!nameToUse.trim()) return;
         try {
-            const res = await fetch(`/api/v1/boqs/${activeBoq.id}/rooms`, {
+            await apiRequest(`/api/v1/boqs/${activeBoq.id}/rooms`, {
                 method: "POST",
-                credentials: "include",
-                headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ name: nameToUse.trim() }),
             });
-            if (!res.ok) {
-                const p = await res.json().catch(() => ({}));
-                throw new Error(getApiErrorMessage(p));
-            }
             setNewRoomName("");
             setAddingRoom(false);
             setSuccessMsg(`Room "${nameToUse.trim()}" added successfully`);
             setTimeout(() => setSuccessMsg(""), 3500);
             void loadDetail();
         } catch (err) {
-            setActionError(err instanceof Error ? err.message : "Failed to add room");
+            setActionError(getApiErrorMessage(err) || "Failed to add room");
         }
     };
 
     const handleEditRoom = async (roomId: string) => {
         if (!editRoomName.trim()) return;
         try {
-            const res = await fetch(`/api/v1/boqs/${activeBoq.id}/rooms/${roomId}`, {
+            await apiRequest(`/api/v1/boqs/${activeBoq.id}/rooms/${roomId}`, {
                 method: "PATCH",
-                credentials: "include",
-                headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ name: editRoomName.trim() }),
             });
-            if (!res.ok) {
-                const p = await res.json().catch(() => ({}));
-                throw new Error(getApiErrorMessage(p));
-            }
             setEditingRoomId(null);
             setEditRoomName("");
             setSuccessMsg("Room updated successfully");
             setTimeout(() => setSuccessMsg(""), 3500);
             void loadDetail();
         } catch (err) {
-            setActionError(err instanceof Error ? err.message : "Failed to edit room");
+            setActionError(getApiErrorMessage(err) || "Failed to edit room");
         }
     };
 
     const handleDeleteRoom = async (roomId: string) => {
         if (!confirm("Are you sure you want to delete this room?")) return;
         try {
-            const res = await fetch(`/api/v1/boqs/${activeBoq.id}/rooms/${roomId}`, {
+            await apiRequest(`/api/v1/boqs/${activeBoq.id}/rooms/${roomId}`, {
                 method: "DELETE",
-                credentials: "include",
             });
-            if (!res.ok) {
-                const p = await res.json().catch(() => ({}));
-                throw new Error(getApiErrorMessage(p));
-            }
             if (selectedRoomForItems?.id === roomId) setSelectedRoomForItems(null);
             setSuccessMsg("Room deleted successfully");
             setTimeout(() => setSuccessMsg(""), 3500);
             void loadDetail();
         } catch (err) {
-            setActionError(err instanceof Error ? err.message : "Failed to delete room");
+            setActionError(getApiErrorMessage(err) || "Failed to delete room");
         }
     };
 
@@ -383,24 +345,15 @@ export default function BoqDetailView({ activeBoq, onBack }: BoqDetailViewProps)
             let categoryId = currentRoom?.categories?.[0]?.id;
 
             if (!categoryId) {
-                const catRes = await fetch(`/api/v1/boqs/${activeBoq.id}/rooms/${roomId}/categories`, {
+                const catData = await apiRequest<{ id?: string }>(`/api/v1/boqs/${activeBoq.id}/rooms/${roomId}/categories`, {
                     method: "POST",
-                    credentials: "include",
-                    headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({ name: "General" }),
                 });
-                if (!catRes.ok) {
-                    const p = await catRes.json().catch(() => ({}));
-                    throw new Error(getApiErrorMessage(p));
-                }
-                const catData = await catRes.json();
-                categoryId = catData.data?.id;
+                categoryId = catData?.id;
             }
 
-            const itemRes = await fetch(`/api/v1/boqs/${activeBoq.id}/categories/${categoryId}/items`, {
+            await apiRequest(`/api/v1/boqs/${activeBoq.id}/categories/${categoryId}/items`, {
                 method: "POST",
-                credentials: "include",
-                headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
                     name: itemName.trim(),
                     description: itemSpec.trim() || undefined,
@@ -409,10 +362,6 @@ export default function BoqDetailView({ activeBoq, onBack }: BoqDetailViewProps)
                     rate: Number(itemRate),
                 }),
             });
-            if (!itemRes.ok) {
-                const p = await itemRes.json().catch(() => ({}));
-                throw new Error(getApiErrorMessage(p));
-            }
 
             setItemName("");
             setItemSpec("");
@@ -426,17 +375,12 @@ export default function BoqDetailView({ activeBoq, onBack }: BoqDetailViewProps)
 
     const handleDeleteItem = async (itemId: string) => {
         try {
-            const res = await fetch(`/api/v1/boqs/${activeBoq.id}/items/${itemId}`, {
+            await apiRequest(`/api/v1/boqs/${activeBoq.id}/items/${itemId}`, {
                 method: "DELETE",
-                credentials: "include",
             });
-            if (!res.ok) {
-                const p = await res.json().catch(() => ({}));
-                throw new Error(getApiErrorMessage(p));
-            }
             void loadDetail();
         } catch (err) {
-            setActionError(err instanceof Error ? err.message : "Failed to delete item");
+            setActionError(getApiErrorMessage(err) || "Failed to delete item");
         }
     };
 
@@ -459,33 +403,24 @@ export default function BoqDetailView({ activeBoq, onBack }: BoqDetailViewProps)
             for (const sample of sampleData) {
                 let targetRoom = rooms.find((r) => r.name.toLowerCase() === sample.room.toLowerCase());
                 if (!targetRoom) {
-                    const rRes = await fetch(`/api/v1/boqs/${activeBoq.id}/rooms`, {
-                        method: "POST",
-                        credentials: "include",
-                        headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify({ name: sample.room }),
-                    });
-                    if (rRes.ok) {
-                        const rData = await rRes.json();
-                        targetRoom = rData.data;
-                    }
+                    try {
+                        targetRoom = await apiRequest<any>(`/api/v1/boqs/${activeBoq.id}/rooms`, {
+                            method: "POST",
+                            body: JSON.stringify({ name: sample.room }),
+                        });
+                    } catch { }
                 }
 
                 if (targetRoom) {
-                    const cRes = await fetch(`/api/v1/boqs/${activeBoq.id}/rooms/${targetRoom.id}/categories`, {
+                    const cData = await apiRequest<{ id?: string }>(`/api/v1/boqs/${activeBoq.id}/rooms/${targetRoom.id}/categories`, {
                         method: "POST",
-                        credentials: "include",
-                        headers: { "Content-Type": "application/json" },
                         body: JSON.stringify({ name: "Primary Fitout" }),
                     });
-                    const cData = await cRes.json();
-                    const catId = cData.data?.id;
+                    const catId = cData?.id;
 
                     if (catId) {
-                        await fetch(`/api/v1/boqs/${activeBoq.id}/categories/${catId}/items`, {
+                        await apiRequest(`/api/v1/boqs/${activeBoq.id}/categories/${catId}/items`, {
                             method: "POST",
-                            credentials: "include",
-                            headers: { "Content-Type": "application/json" },
                             body: JSON.stringify({
                                 name: sample.name,
                                 description: sample.spec,
@@ -517,11 +452,9 @@ export default function BoqDetailView({ activeBoq, onBack }: BoqDetailViewProps)
         try {
             let template = templatesList.find((t) => t.id === templateId);
             if (!template?.rooms || template.rooms.length === 0) {
-                const res = await fetch(`/api/v1/boq-templates/${templateId}`, { credentials: "include" });
-                if (res.ok) {
-                    const d = await res.json();
-                    template = d.data || d;
-                }
+                try {
+                    template = await apiRequest<any>(`/api/v1/boq-templates/${templateId}`);
+                } catch { }
             }
 
             const sourceRooms = template?.rooms || template?.snapshot?.rooms || [];
@@ -530,35 +463,26 @@ export default function BoqDetailView({ activeBoq, onBack }: BoqDetailViewProps)
                 for (const sRoom of sourceRooms) {
                     let targetRoom = rooms.find((r) => r.name.toLowerCase() === (sRoom.name || "").toLowerCase());
                     if (!targetRoom) {
-                        const rRes = await fetch(`/api/v1/boqs/${activeBoq.id}/rooms`, {
-                            method: "POST",
-                            credentials: "include",
-                            headers: { "Content-Type": "application/json" },
-                            body: JSON.stringify({ name: sRoom.name, description: sRoom.description }),
-                        });
-                        if (rRes.ok) {
-                            const rData = await rRes.json();
-                            targetRoom = rData.data;
-                        }
+                        try {
+                            targetRoom = await apiRequest<any>(`/api/v1/boqs/${activeBoq.id}/rooms`, {
+                                method: "POST",
+                                body: JSON.stringify({ name: sRoom.name, description: sRoom.description }),
+                            });
+                        } catch { }
                     }
 
                     if (targetRoom && Array.isArray(sRoom.categories)) {
                         for (const sCat of sRoom.categories) {
-                            const cRes = await fetch(`/api/v1/boqs/${activeBoq.id}/rooms/${targetRoom.id}/categories`, {
-                                method: "POST",
-                                credentials: "include",
-                                headers: { "Content-Type": "application/json" },
-                                body: JSON.stringify({ name: sCat.name || "General", description: sCat.description }),
-                            });
-                            if (cRes.ok) {
-                                const cData = await cRes.json();
-                                const catId = cData.data?.id;
+                            try {
+                                const cData = await apiRequest<{ id?: string }>(`/api/v1/boqs/${activeBoq.id}/rooms/${targetRoom.id}/categories`, {
+                                    method: "POST",
+                                    body: JSON.stringify({ name: sCat.name || "General", description: sCat.description }),
+                                });
+                                const catId = cData?.id;
                                 if (catId && Array.isArray(sCat.items)) {
                                     for (const sItem of sCat.items) {
-                                        await fetch(`/api/v1/boqs/${activeBoq.id}/categories/${catId}/items`, {
+                                        await apiRequest(`/api/v1/boqs/${activeBoq.id}/categories/${catId}/items`, {
                                             method: "POST",
-                                            credentials: "include",
-                                            headers: { "Content-Type": "application/json" },
                                             body: JSON.stringify({
                                                 name: sItem.name,
                                                 description: sItem.description,
@@ -569,7 +493,7 @@ export default function BoqDetailView({ activeBoq, onBack }: BoqDetailViewProps)
                                         });
                                     }
                                 }
-                            }
+                            } catch { }
                         }
                     }
                 }
@@ -589,7 +513,7 @@ export default function BoqDetailView({ activeBoq, onBack }: BoqDetailViewProps)
         }
     };
 
-    // Handle Excel file upload
+    // Handle Excel file upload (server-side multipart parsing)
     const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
         if (!file) return;
@@ -597,71 +521,20 @@ export default function BoqDetailView({ activeBoq, onBack }: BoqDetailViewProps)
         setActionError("");
 
         try {
-            const buffer = await file.arrayBuffer();
-            const workbook = XLSX.read(buffer, { type: "array" });
-            const sheetName = workbook.SheetNames[0];
-            const worksheet = workbook.Sheets[sheetName];
-            const rows: any[] = XLSX.utils.sheet_to_json(worksheet);
-
-            if (rows.length === 0) {
-                throw new Error("No rows found in uploaded spreadsheet.");
-            }
-
-            for (const row of rows) {
-                const roomName = String(row["Room"] || row["ROOM"] || row["room"] || "General Room").trim();
-                const itemNameVal = String(row["Item"] || row["ITEM"] || row["Item Name"] || row["Description"] || "Item").trim();
-                const specVal = String(row["Spec"] || row["SPEC"] || row["Specification"] || "").trim();
-                const unitVal = String(row["Unit"] || row["UNIT"] || "No").trim();
-                const qtyVal = Number(row["Quantity"] || row["QUANTITY"] || row["Qty"] || 1);
-                const rateVal = Number(row["Rate"] || row["RATE"] || row["Rate (INR)"] || 1000);
-
-                let roomObj = rooms.find((r) => r.name.toLowerCase() === roomName.toLowerCase());
-                if (!roomObj) {
-                    const rRes = await fetch(`/api/v1/boqs/${activeBoq.id}/rooms`, {
-                        method: "POST",
-                        credentials: "include",
-                        headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify({ name: roomName }),
-                    });
-                    if (rRes.ok) {
-                        const rData = await rRes.json();
-                        roomObj = rData.data;
-                    }
-                }
-
-                if (roomObj) {
-                    const cRes = await fetch(`/api/v1/boqs/${activeBoq.id}/rooms/${roomObj.id}/categories`, {
-                        method: "POST",
-                        credentials: "include",
-                        headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify({ name: "Spreadsheet Import" }),
-                    });
-                    const cData = await cRes.json();
-                    const catId = cData.data?.id;
-
-                    if (catId) {
-                        await fetch(`/api/v1/boqs/${activeBoq.id}/categories/${catId}/items`, {
-                            method: "POST",
-                            credentials: "include",
-                            headers: { "Content-Type": "application/json" },
-                            body: JSON.stringify({
-                                name: itemNameVal,
-                                description: specVal || undefined,
-                                unit: unitVal,
-                                quantity: qtyVal > 0 ? qtyVal : 1,
-                                rate: rateVal >= 0 ? rateVal : 1000,
-                            }),
-                        });
-                    }
-                }
-            }
-
-            setSuccessMsg(`Successfully imported ${rows.length} items from ${file.name}`);
+            const uploaded = await uploadBoqImport(file, activeBoq.projectId || undefined, {
+                boqId: activeBoq.id,
+            });
+            const count = Number(uploaded.importedCount ?? uploaded.row_count ?? 0);
+            setSuccessMsg(`Successfully imported ${count} items from ${file.name}`);
             setTimeout(() => setSuccessMsg(""), 3500);
             setShowImportModal(false);
-            void loadDetail();
+            await loadDetail();
+            onMutated?.();
+            if (typeof window !== "undefined") {
+                window.dispatchEvent(new Event("boqs:invalidate"));
+            }
         } catch (err) {
-            setActionError(err instanceof Error ? err.message : "Failed to import Excel file");
+            setActionError(getApiErrorMessage(err));
         } finally {
             setImportingExcel(false);
         }
@@ -797,20 +670,14 @@ export default function BoqDetailView({ activeBoq, onBack }: BoqDetailViewProps)
                         className="boq-detail-btn-action-ghost"
                         onClick={async () => {
                             try {
-                                const r = await fetch(`/api/v1/boqs/${activeBoq.id}/revisions`, {
+                                const data = await apiRequest<{ version?: string }>(`/api/v1/boqs/${activeBoq.id}/revisions`, {
                                     method: "POST",
-                                    credentials: "include",
                                 });
-                                if (!r.ok) {
-                                    const p = await r.json().catch(() => ({}));
-                                    throw new Error(getApiErrorMessage(p));
-                                }
-                                const data = await r.json();
-                                setSuccessMsg(`Revision ${data.data?.version || "created"} saved!`);
+                                setSuccessMsg(`Revision ${data?.version || "created"} saved!`);
                                 setTimeout(() => setSuccessMsg(""), 3500);
                                 void loadDetail();
                             } catch (err) {
-                                setActionError(err instanceof Error ? err.message : "Failed to create revision");
+                                setActionError(getApiErrorMessage(err) || "Failed to create revision");
                             }
                         }}
                         title="Create a new minor revision (e.g. v1.1) from this BOQ without mutating current version"
@@ -827,7 +694,21 @@ export default function BoqDetailView({ activeBoq, onBack }: BoqDetailViewProps)
                     <button
                         type="button"
                         className="boq-detail-btn-action-ghost"
-                        onClick={() => window.open(`/api/v1/boqs/${activeBoq.id}/pdf`, "_blank")}
+                        onClick={async () => {
+                            try {
+                                const blob = await apiDownloadBlob(`/api/v1/boqs/${activeBoq.id}/pdf`);
+                                const url = URL.createObjectURL(blob);
+                                const a = document.createElement("a");
+                                a.href = url;
+                                a.download = `${activeBoq.boqNumber || "boq"}.pdf`;
+                                document.body.appendChild(a);
+                                a.click();
+                                a.remove();
+                                URL.revokeObjectURL(url);
+                            } catch (err) {
+                                setActionError(getApiErrorMessage(err));
+                            }
+                        }}
                     >
                         Export PDF
                     </button>

@@ -11,6 +11,7 @@ import {
     EXPENSE_CATEGORIES, PAYMENT_METHODS, deleteExpense, exportExpenses, formatINR, label, listExpenses,
     type Expense, type ExpenseFilters,
 } from "@/lib/expenses/store";
+import { apiRequest } from "@/lib/api/client";
 import "../leads/leads.css";
 import "./expenses.css";
 
@@ -27,8 +28,9 @@ function ExpensesPageInner() {
     const [filterOpen, setFilterOpen] = useState(false);
     const [page, setPage] = useState(1);
     const [pageSize, setPageSize] = useState(10);
-    const [result, setResult] = useState<ReturnType<typeof listExpenses>>({ items: [], total: 0, totals: { amount: 0, tax: 0 } });
+    const [result, setResult] = useState<{ items: Expense[]; total: number; totals: { amount: number | null; tax: number | null } }>({ items: [], total: 0, totals: { amount: 0, tax: 0 } });
     const [ready, setReady] = useState(false);
+    const [error, setError] = useState<string | null>(null);
     const [projects, setProjects] = useState<ProjectOption[]>([]);
     const [drawer, setDrawer] = useState<{ open: boolean; expense: Expense | null }>({ open: false, expense: null });
     const [toast, setToast] = useState<{ message: string; tone: "success" | "error" } | null>(null);
@@ -37,10 +39,9 @@ function ExpensesPageInner() {
 
     useEffect(() => {
         if (params.get("create") === "true") setDrawer({ open: true, expense: null });
-        fetch("/api/v1/projects?pageSize=100", { credentials: "include" })
-            .then((r) => (r.ok ? r.json() : null))
+        apiRequest<{ items?: Array<{ id: string; name: string; projectType?: string | null; projectCode?: string | null }> }>("/api/v1/projects?pageSize=100")
             .then((b) => {
-                const items = (b?.data?.items ?? []) as Array<{ id: string; name: string; projectType?: string | null; projectCode?: string | null }>;
+                const items = b?.items ?? [];
                 setProjects(items.map((p) => ({ value: p.id, label: p.name, projectType: p.projectType ?? null })));
             })
             .catch(() => undefined);
@@ -63,24 +64,35 @@ function ExpensesPageInner() {
 
     const query: ExpenseFilters = useMemo(() => ({ search: debounced, ...filters }), [debounced, filters]);
 
-    const load = useCallback(() => {
-        const next = listExpenses({ ...query, page, pageSize });
-        if (!next.items.length && page > 1 && next.total) { setPage(1); return; }
-        setResult(next);
-        setReady(true);
+    const load = useCallback(async () => {
+        setReady(false);
+        setError(null);
+        try {
+            const next = await listExpenses({ ...query, page, pageSize });
+            if (!next.items.length && page > 1 && next.total) { setPage(1); return; }
+            setResult(next);
+        } catch (err) {
+            setError(err instanceof Error ? err.message : "Failed to load expenses.");
+        } finally {
+            setReady(true);
+        }
     }, [query, page, pageSize]);
 
-    useEffect(() => { load(); }, [load]);
+    useEffect(() => { void load(); }, [load]);
 
     const notify = (message: string, tone: "success" | "error" = "success") => setToast({ message, tone });
     const activeFilters = Object.values(filters).filter(Boolean).length;
     const setFilter = (key: keyof Filters, value: string) => { setFilters((f) => ({ ...f, [key]: value })); setPage(1); };
 
-    const remove = (e: Expense) => {
+    const remove = async (e: Expense) => {
         if (!window.confirm(`Delete ${e.code} (${formatINR(e.totalAmount)})? This can't be undone.`)) return;
-        deleteExpense(e.id);
-        notify(`${e.code} deleted.`);
-        load();
+        try {
+            await deleteExpense(e.id);
+            notify(`${e.code} deleted.`);
+            await load();
+        } catch (err) {
+            notify(err instanceof Error ? err.message : "Could not delete expense.", "error");
+        }
     };
 
     const doExport = async () => {
@@ -184,12 +196,22 @@ function ExpensesPageInner() {
                                                     label={`Actions for ${e.code}`}
                                                     actions={[
                                                         { label: "View Expense", onSelect: () => setDrawer({ open: true, expense: e }) },
-                                                        { label: "Delete Expense", onSelect: () => remove(e), danger: true },
+                                                        { label: "Delete Expense", onSelect: () => void remove(e), danger: true },
                                                     ]}
                                                 />
                                             </td>
                                         </tr>
                                     ))
+                                ) : error ? (
+                                    <tr>
+                                        <td colSpan={7}>
+                                            <EmptyState
+                                                title="Expenses could not be loaded"
+                                                text={error}
+                                                action={<button type="button" className="tes-btn" onClick={() => void load()}>Retry</button>}
+                                            />
+                                        </td>
+                                    </tr>
                                 ) : (
                                     <tr>
                                         <td colSpan={7}>

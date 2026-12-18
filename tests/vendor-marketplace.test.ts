@@ -1,14 +1,13 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { CATEGORIES, VENDORS, getPlace, isCertified } from "../lib/vendors/data";
+import { CATEGORIES, getPlace, isCertified, type Vendor, type VendorContact } from "../lib/vendors/data";
 import { EMPTY_ADVANCED, distanceKm, matchVendor, searchVendors, type SearchInput } from "../lib/vendors/search";
 import {
-    ContactAccessError, OTP_RULES, PROTOTYPE_OTP, __resetVendorStore, expireContactOtp, getSnapshot, getUnlockedContact,
-    getContactUsage, requestContactOtp, resendContactOtp, setContactPlan, toggleSaved, verifyContactOtp,
+    ContactAccessError, OTP_RULES, __resetVendorStore, getSnapshot, getUnlockedContact,
+    getContactUsage, hydrateVendorStore, requestContactOtp, resendContactOtp, setContactPlan, toggleSaved, verifyContactOtp,
 } from "../lib/vendors/store";
 import { FREE_CONTACT_UNLOCKS, contactPlanFromBilling, contactUsage, usageLabel } from "../lib/vendors/credits";
-import { lookupVendorContact } from "../lib/vendors/contacts";
 
 const read = (...parts: string[]) => readFileSync(join(process.cwd(), ...parts), "utf8");
 const NOW = new Date("2026-11-26T12:00:00+05:30");
@@ -17,9 +16,117 @@ const base = (over: Partial<SearchInput> = {}): SearchInput => ({
     query: "", place: getPlace("hyd"), radius: 25, quick: [], advanced: EMPTY_ADVANCED, sort: "relevance", now: NOW, ...over,
 });
 
+const makeVendor = (overrides: Partial<Vendor> & Pick<Vendor, "id" | "name">): Vendor => ({
+    initials: overrides.name.slice(0, 2).toUpperCase(),
+    description: "Test supplier listing",
+    categories: ["flooring"],
+    materials: ["Italian Marble"],
+    brands: [],
+    businessTypes: ["dealer"],
+    years: 8,
+    rating: 4.6,
+    reviewCount: 12,
+    area: "Banjara Hills",
+    city: "Hyderabad",
+    state: "Telangana",
+    pincode: "500034",
+    lat: 17.4156,
+    lng: 78.4347,
+    status: "verified",
+    verifiedOn: "2026-01-10",
+    certification: null,
+    hours: { open: "09:30", close: "19:30", days: "Mon-Sat" },
+    hasCatalogue: true,
+    hasPortfolio: true,
+    delivery: { local: true, outstation: false },
+    installation: false,
+    serviceAreas: ["Hyderabad"],
+    installationAreas: [],
+    minOrder: null,
+    languages: ["English", "Hindi"],
+    portfolio: [],
+    reviews: [],
+    updatedAt: "2026-11-01T00:00:00.000Z",
+    ...overrides,
+});
+
+const TEST_CATALOGUE: Vendor[] = [
+    makeVendor({
+        id: "studio-surface",
+        name: "Studio Surface",
+        categories: ["flooring"],
+        materials: ["Italian Marble", "Quartz", "Onyx"],
+        businessTypes: ["manufacturer", "dealer"],
+        status: "certified",
+        certification: { approvedOn: "2026-06-01", reviewDue: "2027-06-01" },
+        installation: true,
+        lat: 17.4239,
+        lng: 78.4398,
+    }),
+    makeVendor({
+        id: "charminar-tiles",
+        name: "Charminar Tiles & Stone",
+        categories: ["flooring"],
+        materials: ["Italian Marble", "Granite", "Vitrified Tiles"],
+        businessTypes: ["wholesaler"],
+        lat: 17.3912,
+        lng: 78.481,
+    }),
+    makeVendor({
+        id: "lumina-lighting",
+        name: "Lumina Lighting",
+        categories: ["lighting"],
+        materials: ["Chandeliers", "Track Lights"],
+        businessTypes: ["retailer"],
+    }),
+    makeVendor({
+        id: "deccan-timber",
+        name: "Deccan Timber",
+        categories: ["wood"],
+        materials: ["Teak Plywood", "Veneer"],
+    }),
+    makeVendor({
+        id: "adyar-bath",
+        name: "Adyar Bath Studio",
+        categories: ["bathroom"],
+        materials: ["Sanitaryware", "Faucets"],
+        city: "Chennai",
+        state: "Tamil Nadu",
+        lat: 13.0068,
+        lng: 80.2574,
+        status: "certified",
+        certification: { approvedOn: "2025-01-01", reviewDue: "2026-01-01" },
+    }),
+    makeVendor({
+        id: "marblecraft-blr",
+        name: "Marblecraft Bengaluru",
+        categories: ["flooring"],
+        materials: ["Italian Marble"],
+        city: "Bengaluru",
+        state: "Karnataka",
+        lat: 12.9716,
+        lng: 77.5946,
+    }),
+    makeVendor({
+        id: "unlisted-wallcraft",
+        name: "Unlisted Wallcraft",
+        categories: ["wall"],
+        materials: ["Wallpaper"],
+        lat: null,
+        lng: null,
+    }),
+    makeVendor({
+        id: "kondapur-stone",
+        name: "Kondapur Stone Depot",
+        categories: ["flooring"],
+        materials: ["Italian Marble"],
+        status: "suspended",
+    }),
+];
+
 describe("Vendor Marketplace — search, filters and ranking (PRD §04, §05, §14)", () => {
     it("finds Italian marble vendors near Hyderabad like the Figma prototype, and never surfaces suspended listings", () => {
-        const r = searchVendors(base({ query: "Italian Marble" }));
+        const r = searchVendors(base({ query: "Italian Marble" }), TEST_CATALOGUE);
         const names = r.exact.map((h) => h.vendor.name);
         expect(names).toEqual(expect.arrayContaining(["Studio Surface", "Charminar Tiles & Stone"]));
         expect(names).not.toContain("Kondapur Stone Depot");
@@ -28,54 +135,54 @@ describe("Vendor Marketplace — search, filters and ranking (PRD §04, §05, §
     });
 
     it("separates exact material matches from related-category vendors", () => {
-        expect(matchVendor(VENDORS.find((v) => v.id === "studio-surface")!, "quartz")).toBe("exact");
-        expect(matchVendor(VENDORS.find((v) => v.id === "charminar-tiles")!, "quartz")).toBe("related");
-        expect(matchVendor(VENDORS.find((v) => v.id === "lumina-lighting")!, "quartz")).toBe("none");
-        const r = searchVendors(base({ query: "Quartz" }));
+        expect(matchVendor(TEST_CATALOGUE.find((v) => v.id === "studio-surface")!, "quartz")).toBe("exact");
+        expect(matchVendor(TEST_CATALOGUE.find((v) => v.id === "charminar-tiles")!, "quartz")).toBe("related");
+        expect(matchVendor(TEST_CATALOGUE.find((v) => v.id === "lumina-lighting")!, "quartz")).toBe("none");
+        const r = searchVendors(base({ query: "Quartz" }), TEST_CATALOGUE);
         expect(r.exact.map((h) => h.vendor.id)).toEqual(["studio-surface"]);
         expect(r.related.map((h) => h.vendor.id)).toContain("charminar-tiles");
     });
 
     it("measures radius from the vendor's real coordinates and supports entire city / state", () => {
         const hyd = getPlace("hyd")!;
-        const studio = VENDORS.find((v) => v.id === "studio-surface")!;
+        const studio = TEST_CATALOGUE.find((v) => v.id === "studio-surface")!;
         expect(distanceKm(hyd, { lat: studio.lat!, lng: studio.lng! })).toBeLessThan(10);
-        const near = searchVendors(base({ radius: 5 })).exact.length;
-        const city = searchVendors(base({ radius: "city" })).exact.length;
+        const near = searchVendors(base({ radius: 5 }), TEST_CATALOGUE).exact.length;
+        const city = searchVendors(base({ radius: "city" }), TEST_CATALOGUE).exact.length;
         expect(city).toBeGreaterThan(near);
-        expect(searchVendors(base({ radius: "city" })).exact.every((h) => h.vendor.city === "Hyderabad")).toBe(true);
+        expect(searchVendors(base({ radius: "city" }), TEST_CATALOGUE).exact.every((h) => h.vendor.city === "Hyderabad")).toBe(true);
     });
 
     it("keeps vendors without a confirmed location out of radius results instead of guessing a pin", () => {
-        const r = searchVendors(base({ query: "Wallpaper", radius: 100 }));
+        const r = searchVendors(base({ query: "Wallpaper", radius: 100 }), TEST_CATALOGUE);
         expect(r.exact.find((h) => h.vendor.id === "unlisted-wallcraft")).toBeUndefined();
-        expect(searchVendors(base({ query: "Wallpaper", radius: "city" })).exact[0]?.distanceKm).toBeNull();
+        expect(searchVendors(base({ query: "Wallpaper", radius: "city" }), TEST_CATALOGUE).exact[0]?.distanceKm).toBeNull();
     });
 
     it("applies quick and advanced filters together", () => {
-        const certified = searchVendors(base({ radius: "city", quick: ["certified"] }));
+        const certified = searchVendors(base({ radius: "city", quick: ["certified"] }), TEST_CATALOGUE);
         expect(certified.exact.length).toBeGreaterThan(0);
         expect(certified.exact.every((h) => h.certified)).toBe(true);
         expect(certified.certifiedOnly).toBe(true);
-        const installers = searchVendors(base({ radius: "city", advanced: { ...EMPTY_ADVANCED, installation: true, businessTypes: ["manufacturer"] } }));
+        const installers = searchVendors(base({ radius: "city", advanced: { ...EMPTY_ADVANCED, installation: true, businessTypes: ["manufacturer"] } }), TEST_CATALOGUE);
         expect(installers.exact.every((h) => h.vendor.installation && h.vendor.businessTypes.includes("manufacturer"))).toBe(true);
     });
 
     it("ranks certified exact matches first by relevance and lets users sort", () => {
-        const r = searchVendors(base({ query: "Italian Marble" }));
+        const r = searchVendors(base({ query: "Italian Marble" }), TEST_CATALOGUE);
         expect(r.exact[0].certified).toBe(true);
-        const byDistance = searchVendors(base({ query: "Italian Marble", sort: "distance" })).exact.map((h) => h.distanceKm ?? Infinity);
+        const byDistance = searchVendors(base({ query: "Italian Marble", sort: "distance" }), TEST_CATALOGUE).exact.map((h) => h.distanceKm ?? Infinity);
         expect([...byDistance].sort((a, b) => a - b)).toEqual(byDistance);
     });
 
     it("drops the certified badge once certification lapses (PRD §17)", () => {
-        const adyar = VENDORS.find((v) => v.id === "adyar-bath")!;
+        const adyar = TEST_CATALOGUE.find((v) => v.id === "adyar-bath")!;
         expect(adyar.status).toBe("certified");
         expect(isCertified(adyar, NOW)).toBe(false);
     });
 
     it("suggests nearby cities when a city has no matching vendors", () => {
-        const r = searchVendors(base({ query: "Italian Marble", place: getPlace("pune"), radius: "city" }));
+        const r = searchVendors(base({ query: "Italian Marble", place: getPlace("pune"), radius: "city" }), TEST_CATALOGUE);
         expect(r.exact.length + r.related.length).toBe(0);
         expect(r.nearbyCities).toContain("Hyderabad");
     });
@@ -90,62 +197,125 @@ describe("Vendor Marketplace — search, filters and ranking (PRD §04, §05, §
 
 describe("Vendor Marketplace — OTP-protected contact disclosure (PRD §09)", () => {
     beforeEach(() => __resetVendorStore());
+    afterEach(() => vi.unstubAllGlobals());
 
     it("follows the PRD OTP rules", () => {
         expect(OTP_RULES).toMatchObject({ length: 6, expiryMs: 300_000, maxAttempts: 5 });
         expect(OTP_RULES.resendCooldownMs).toBeGreaterThanOrEqual(30_000);
     });
 
-    it("reveals contact only after a valid code, logs it, and unlocks the vendor for the company", () => {
+    it("reveals contact only after backend OTP verification and caches unlocked vendor in store", async () => {
         expect(getUnlockedContact("studio-surface")).toBeNull();
-        const c = requestContactOtp("studio-surface", "email");
-        const contact = verifyContactOtp(c.id, PROTOTYPE_OTP);
-        expect(contact.phone).toMatch(/^\+91/);
-        const s = getSnapshot();
-        expect(s.unlocked).toContain("studio-surface");
-        expect(s.disclosures[0]).toMatchObject({ vendorId: "studio-surface", method: "email", status: "success" });
-        expect(getUnlockedContact("studio-surface")?.email).toBe(contact.email);
-    });
+        const revealed: VendorContact = { phone: "+91 98490 12345", email: "sales@studiosurface.example", address: "Banjara Hills, Hyderabad" };
+        vi.stubGlobal("window", {});
+        vi.stubGlobal(
+            "fetch",
+            vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
+                const u = String(url);
+                if (u.endsWith("/vendors/studio-surface/contact-disclosures") && init?.method === "POST") {
+                    return new Response(
+                        JSON.stringify({
+                            data: {
+                                unlocked: false,
+                                challengeId: "chl-1",
+                                method: "email",
+                                destination: "de•••••@example.com",
+                                expiresAt: new Date(Date.now() + 300_000).toISOString(),
+                                resendAt: new Date(Date.now() + 30_000).toISOString(),
+                                attemptsLeft: 5,
+                            },
+                        }),
+                        { status: 200 }
+                    );
+                }
+                if (u.endsWith("/contact-disclosures/chl-1/verify") && init?.method === "POST") {
+                    return new Response(JSON.stringify({ data: { contact: revealed } }), { status: 200 });
+                }
+                if (u.endsWith("/vendors/state")) {
+                    return new Response(
+                        JSON.stringify({
+                            data: {
+                                vendors: TEST_CATALOGUE,
+                                saved: [],
+                                notes: {},
+                                lists: [],
+                                unlocked: ["studio-surface"],
+                                unlockedContacts: { "studio-surface": revealed },
+                                disclosures: [
+                                    {
+                                        id: "chl-1",
+                                        vendorId: "studio-surface",
+                                        requestedBy: "Designer",
+                                        method: "email",
+                                        maskedTo: "de•••••@example.com",
+                                        status: "success",
+                                        createdAt: "2026-11-26T10:00:00.000Z",
+                                        verifiedAt: "2026-11-26T10:01:00.000Z",
+                                    },
+                                ],
+                                plan: { tier: "free", limit: 5, period: "lifetime" },
+                            },
+                        }),
+                        { status: 200 }
+                    );
+                }
+                return new Response(JSON.stringify({ error: { message: "Unexpected" } }), { status: 400 });
+            })
+        );
 
-    it("counts down attempts, locks after five failures and never reuses a challenge", () => {
-        const c = requestContactOtp("charminar-tiles", "sms");
-        for (let left = 4; left >= 1; left--) {
-            expect(() => verifyContactOtp(c.id, "000000")).toThrow(`${left} attempt`);
+        const challengeRes = await requestContactOtp("studio-surface", "email");
+        expect(challengeRes.unlocked).toBe(false);
+        if (!challengeRes.unlocked) {
+            const contact = await verifyContactOtp(challengeRes.challenge.id, "481920", "studio-surface");
+            expect(contact.phone).toMatch(/^\+91/);
+            await hydrateVendorStore(true);
+            const s = getSnapshot();
+            expect(s.unlocked).toContain("studio-surface");
+            expect(s.disclosures[0]).toMatchObject({ vendorId: "studio-surface", method: "email", status: "success" });
+            expect(getUnlockedContact("studio-surface")?.email).toBe(revealed.email);
         }
-        expect(() => verifyContactOtp(c.id, "000000")).toThrow(ContactAccessError);
-        expect(() => verifyContactOtp(c.id, PROTOTYPE_OTP)).toThrow(/Too many/);
-        expect(getSnapshot().disclosures[0]).toMatchObject({ vendorId: "charminar-tiles", status: "failed" });
-
-        const ok = requestContactOtp("charminar-tiles", "sms");
-        verifyContactOtp(ok.id, PROTOTYPE_OTP);
-        expect(() => verifyContactOtp(ok.id, PROTOTYPE_OTP)).toThrow(/already been used/);
     });
 
-    it("rejects expired codes and enforces the resend cooldown", () => {
-        const c = requestContactOtp("deccan-timber", "email", 1_000);
-        expect(() => resendContactOtp(c.id, 2_000)).toThrow(/wait/);
-        expect(() => verifyContactOtp(c.id, PROTOTYPE_OTP, 1_000 + OTP_RULES.expiryMs + 1)).toThrow(/expired/);
-        const d = requestContactOtp("deccan-timber", "email");
-        expect(() => resendContactOtp(d.id)).toThrow(/wait/);
-        expireContactOtp(d.id);
-        expect(() => verifyContactOtp(d.id, PROTOTYPE_OTP)).toThrow(/expired/);
+    it("surfaces backend OTP errors (attempts, expiry, cooldown, quota, suspended) using typed ContactAccessError", async () => {
+        vi.stubGlobal(
+            "fetch",
+            vi.fn(async (url: string | URL | Request) => {
+                const u = String(url);
+                if (u.includes("kondapur-stone")) {
+                    return new Response(JSON.stringify({ error: { code: "NOT_FOUND", message: "Listing is no longer available" } }), { status: 404 });
+                }
+                if (u.includes("/resend")) {
+                    return new Response(JSON.stringify({ error: { code: "RATE_LIMITED", message: "Please wait before resending." } }), { status: 429 });
+                }
+                return new Response(JSON.stringify({ error: { code: "QUOTA_EXCEEDED", message: "You have used all 5 free contacts." } }), { status: 403 });
+            })
+        );
+        await expect(requestContactOtp("kondapur-stone", "email")).rejects.toThrow(/no longer available/);
+        await expect(resendContactOtp("chl-2")).rejects.toMatchObject({ code: "cooldown" });
+        await expect(requestContactOtp("deccan-timber", "email")).rejects.toBeInstanceOf(ContactAccessError);
     });
 
-    it("refuses contact access for suspended vendors", () => {
-        expect(() => requestContactOtp("kondapur-stone", "email")).toThrow(/no longer available/);
+    it("keeps contact details and hardcoded sample arrays out of public frontend vendor modules", () => {
+        const dataSrc = read("lib", "vendors", "data.ts");
+        const storeSrc = read("lib", "vendors", "store.ts");
+        expect(dataSrc).not.toMatch(/\+91 9\d{4} \d{5}/);
+        expect(dataSrc).not.toContain("export const VENDORS");
+        expect(storeSrc).not.toContain("PROTOTYPE_OTP");
+        expect(read("lib", "vendors", "search.ts")).not.toContain("contacts");
     });
 
-    it("keeps contact details out of public vendor data", () => {
-        expect(read("lib", "vendors", "data.ts")).not.toMatch(/\+91 9\d{4} \d{5}/);
-        expect(JSON.stringify(VENDORS)).not.toMatch(/@\w+\.in/);
-        const search = read("lib", "vendors", "search.ts");
-        expect(search).not.toContain("contacts");
-    });
-
-    it("toggles saved vendors", () => {
-        expect(toggleSaved("lumina-lighting")).toBe(true);
+    it("toggles saved vendors via /api/v1/saved-vendors", async () => {
+        const lumina = TEST_CATALOGUE.find((v) => v.id === "lumina-lighting")!;
+        vi.stubGlobal(
+            "fetch",
+            vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
+                expect(String(url)).toContain("/saved-vendors/lumina-lighting");
+                return new Response(JSON.stringify({ data: { saved: init?.method === "PUT" } }), { status: 200 });
+            })
+        );
+        expect(await toggleSaved("lumina-lighting", lumina)).toBe(true);
         expect(getSnapshot().saved[0].vendorId).toBe("lumina-lighting");
-        expect(toggleSaved("lumina-lighting")).toBe(false);
+        expect(await toggleSaved("lumina-lighting")).toBe(false);
     });
 });
 
@@ -172,8 +342,8 @@ describe("Vendor Marketplace — pages and navigation", () => {
         expect(ui).toContain("createPortal(<div className=\"vm-layer\">");
         const dialogs = read("components", "vendors", "VendorDialogs.tsx");
         expect(dialogs).toMatch(/<Layer lockScroll>\s*<div className="vm-overlay vm-overlay--drawer"/);
-        expect(dialogs).toContain("Show ${preview} vendor");
-        expect(read("app", "vendors", "page.tsx")).toContain("previewCount={previewCount}");
+        expect(dialogs).toContain("Apply filters");
+        expect(read("app", "vendors", "page.tsx")).toContain("<FilterDrawer");
         const css = read("app", "vendors", "vendors.css");
         expect(css).toMatch(/\.vm-drawer \{[^}]*max-height: 100dvh/);
         expect(css).toMatch(/\.vm-drawer-body \{[^}]*min-height: 0;[^}]*overflow-y: auto/);
@@ -214,8 +384,7 @@ describe("Vendor Marketplace — map radius ring", () => {
 
 describe("Vendor Marketplace — contact credits (5 free, then a monthly allowance on paid plans)", () => {
     beforeEach(() => __resetVendorStore());
-    const unlockable = VENDORS.filter((v) => (v.status === "verified" || v.status === "certified") && lookupVendorContact(v.id)).map((v) => v.id);
-    const unlock = (id: string) => verifyContactOtp(requestContactOtp(id, "email").id, PROTOTYPE_OTP);
+    afterEach(() => vi.unstubAllGlobals());
 
     it("starts every company with no unlocked vendors and five free contacts", () => {
         expect(getSnapshot().unlocked).toEqual([]);
@@ -224,22 +393,24 @@ describe("Vendor Marketplace — contact credits (5 free, then a monthly allowan
         expect(FREE_CONTACT_UNLOCKS).toBe(5);
     });
 
-    it("charges one credit per vendor, never re-charges an unlocked vendor, and blocks the sixth", () => {
-        expect(unlockable.length).toBeGreaterThan(6);
-        unlockable.slice(0, 5).forEach(unlock);
-        expect(getContactUsage()).toMatchObject({ used: 5, remaining: 0 });
-        expect(getUnlockedContact(unlockable[0])).not.toBeNull();
-        expect(() => requestContactOtp(unlockable[5], "email")).toThrow(/used all 5 free contacts/);
-        try { requestContactOtp(unlockable[5], "email"); } catch (e) { expect((e as InstanceType<typeof ContactAccessError>).code).toBe("quota"); }
-        // Failed OTP attempts don't use credits.
-        expect(getSnapshot().disclosures.filter((d) => d.status === "success")).toHaveLength(5);
+    it("counts unique disclosed vendors accurately against free lifetime credits without double-counting", () => {
+        const plan = contactPlanFromBilling(null);
+        expect(plan).toMatchObject({ tier: "free", limit: 5, period: "lifetime" });
+        const events = [
+            { vendorId: "v1", at: "2026-11-01T00:00:00Z" },
+            { vendorId: "v1", at: "2026-11-02T00:00:00Z" },
+            { vendorId: "v2", at: "2026-11-03T00:00:00Z" },
+            { vendorId: "v3", at: "2026-11-04T00:00:00Z" },
+            { vendorId: "v4", at: "2026-11-05T00:00:00Z" },
+            { vendorId: "v5", at: "2026-11-06T00:00:00Z" },
+        ];
+        expect(contactUsage(events, plan)).toMatchObject({ used: 5, limit: 5, remaining: 0, tier: "free", period: "lifetime" });
     });
 
     it("gives paid plans the monthly allowance admin sets on the plan, resetting each month", () => {
         const billing = { subscription: { status: "active", subscriptionPlans: { name: "Professional", limits: { vendorContactsPerMonth: 30 } } } };
         const plan = contactPlanFromBilling(billing);
         expect(plan).toMatchObject({ tier: "paid", limit: 30, period: "month" });
-        // Payments aren't live yet: a plan without the limit, or a trial, stays on the free five.
         expect(contactPlanFromBilling({ subscription: { status: "active", subscriptionPlans: { limits: { users: 20 } } } }).tier).toBe("free");
         expect(contactPlanFromBilling({ subscription: { status: "trial", subscriptionPlans: { limits: { vendorContactsPerMonth: 30 } } } }).tier).toBe("free");
         expect(contactPlanFromBilling(null).tier).toBe("free");

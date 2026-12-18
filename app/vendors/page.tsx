@@ -13,14 +13,16 @@ import VendorMap, { type MapPin as Pin } from "@/components/vendors/VendorMap";
 import { AddToListModal, BoqModal, CompareModal, ContactDetails, FilterDrawer, NewListModal } from "@/components/vendors/VendorDialogs";
 import { Modal, Toast, VendorCard, VendorLogo, TrustBadges, timeAgo, useVendorStore } from "@/components/vendors/VendorUi";
 import {
-    CATEGORIES, CATEGORY_LABEL, PLACES, POPULAR_CITIES, RADIUS_OPTIONS, SAMPLE_PROJECTS, getPlace, getVendor, isCertified, isDiscoverable,
+    CATEGORIES, CATEGORY_LABEL, PLACES, POPULAR_CITIES, RADIUS_OPTIONS, getPlace, isCertified, isDiscoverable,
     type Place, type RadiusOption, type Vendor,
 } from "@/lib/vendors/data";
 import {
-    EMPTY_ADVANCED, QUICK_FILTERS, SORT_OPTIONS, countAdvanced, distanceKm, searchVendors, suggestMaterials, suggestPlaces,
-    type AdvancedFilters, type QuickFilter, type SearchHit, type SortKey,
+    EMPTY_ADVANCED, QUICK_FILTERS, SORT_OPTIONS, countAdvanced, distanceKm, suggestMaterials, suggestPlaces,
+    type AdvancedFilters, type QuickFilter, type SearchHit, type SearchResult, type SortKey,
 } from "@/lib/vendors/search";
-import { deleteList, getUnlockedContact, removeFromList, setListNotes, setListShared, toggleSaved, toggleShortlist } from "@/lib/vendors/store";
+import {
+    deleteList, getUnlockedContact, hydrateVendorStore, removeFromList, searchMarketplaceVendors, setListNotes, setListShared, toggleSaved, toggleShortlist,
+} from "@/lib/vendors/store";
 import "./vendors.css";
 
 export type MarketTab = "discover" | "saved" | "recent" | "requests" | "lists";
@@ -66,6 +68,8 @@ function VendorMarketplaceInner() {
     const [advanced, setAdvanced] = useState<AdvancedFilters>(EMPTY_ADVANCED);
     const [sort, setSort] = useState<SortKey>("relevance");
     const [submitted, setSubmitted] = useState<Submitted | null>(null);
+    const [result, setResult] = useState<SearchResult | null>(null);
+    const [searchError, setSearchError] = useState<string | null>(null);
     const [loading, setLoading] = useState(false);
     const [formError, setFormError] = useState<string | null>(null);
     const [filtersOpen, setFiltersOpen] = useState(false);
@@ -75,18 +79,45 @@ function VendorMarketplaceInner() {
     const [outage, setOutage] = useState(() => params.get("map") === "down"); // ?map=down previews the map-failure state
     const [mobileView, setMobileView] = useState<"list" | "map">("list");
     const restored = useRef(false);
+    const searchSeq = useRef(0);
 
     const setTab = (next: MarketTab, extra?: Record<string, string>) => {
         const sp = new URLSearchParams({ tab: next, ...extra });
         router.push(`/vendors?${sp.toString()}`);
     };
 
-    const run = useCallback((s: Submitted) => {
+    const run = useCallback(async (
+        s: Submitted,
+        opts?: { quick?: QuickFilter[]; advanced?: AdvancedFilters; sort?: SortKey },
+    ) => {
+        const seq = ++searchSeq.current;
         setSubmitted(s);
         setSelectedId(null);
         setLoading(true);
-        window.setTimeout(() => setLoading(false), 380);
-    }, []);
+        setSearchError(null);
+        try {
+            const res = await searchMarketplaceVendors({
+                query: s.query,
+                placeId: s.place?.id ?? null,
+                center: s.center,
+                radius: s.radius,
+                quick: opts?.quick ?? quick,
+                advanced: opts?.advanced ?? advanced,
+                sort: opts?.sort ?? sort,
+            });
+            if (seq === searchSeq.current) {
+                setResult(res);
+            }
+        } catch (err) {
+            if (seq === searchSeq.current) {
+                setSearchError(err instanceof Error ? err.message : "Failed to load vendors.");
+            }
+        } finally {
+            if (seq === searchSeq.current) {
+                setLoading(false);
+            }
+        }
+    }, [quick, advanced, sort]);
 
     // Deep links (?q=&loc=&radius=) from BOQs and other modules, else restore the last search for this session.
     useEffect(() => {
@@ -103,7 +134,7 @@ function VendorMarketplaceInner() {
             setPlace(p);
             setLocText(p?.label ?? "");
             setRadius(rad);
-            run({ query: q ?? "", place: p, center: p ? { lat: p.lat, lng: p.lng } : null, radius: rad, areaSearch: false });
+            void run({ query: q ?? "", place: p, center: p ? { lat: p.lat, lng: p.lng } : null, radius: rad, areaSearch: false });
             return;
         }
         try {
@@ -117,7 +148,13 @@ function VendorMarketplaceInner() {
             setQuick(s.quick ?? []);
             setAdvanced({ ...EMPTY_ADVANCED, ...s.advanced });
             setSort(s.sort ?? "relevance");
-            setSubmitted({ query: s.query, place: s.place, center: s.center, radius: s.radius, areaSearch: s.areaSearch });
+            const restoredSubmitted = { query: s.query, place: s.place, center: s.center, radius: s.radius, areaSearch: s.areaSearch };
+            setSubmitted(restoredSubmitted);
+            void run(restoredSubmitted, {
+                quick: s.quick ?? [],
+                advanced: { ...EMPTY_ADVANCED, ...s.advanced },
+                sort: s.sort ?? "relevance",
+            });
         } catch {
             // ignore malformed session state
         }
@@ -133,11 +170,7 @@ function VendorMarketplaceInner() {
         }
     }, [submitted, quick, advanced, sort]);
 
-    const result = useMemo(() => (submitted ? searchVendors({ ...submitted, quick, advanced, sort }) : null), [submitted, quick, advanced, sort]);
     const closeFilters = useCallback(() => setFiltersOpen(false), []);
-    const previewCount = useMemo(() => (submitted
-        ? (f: AdvancedFilters, q: QuickFilter[]) => { const r = searchVendors({ ...submitted, quick: q, advanced: f, sort }); return r.exact.length + r.related.length; }
-        : undefined), [submitted, sort]);
     const hits = useMemo(() => (result ? [...result.exact, ...result.related] : []), [result]);
 
     const submit = (override?: Partial<Submitted>) => {
@@ -162,14 +195,25 @@ function VendorMarketplaceInner() {
         const center = override?.center ?? (p ? { lat: p.lat, lng: p.lng } : null);
         const rad = (!p || !p.city) && (r === "city" || r === "state") ? 25 : r;
         if (rad !== r) setRadius(rad);
-        run({ query: q, place: p, center, radius: rad, areaSearch: false });
+        void run({ query: q, place: p, center, radius: rad, areaSearch: false });
         notify(`Searching “${q || "all vendors"}”${p ? ` near ${p.city || p.label}` : " in all cities"}`);
     };
 
-    const clearAll = () => { setQuick([]); setAdvanced(EMPTY_ADVANCED); };
+    const clearAll = () => {
+        setQuick([]);
+        setAdvanced(EMPTY_ADVANCED);
+        if (submitted) void run(submitted, { quick: [], advanced: EMPTY_ADVANCED });
+    };
     const filterCount = quick.length + countAdvanced(advanced);
 
-    const save = (v: Vendor) => notify(toggleSaved(v.id) ? `${v.name} saved.` : `${v.name} removed from saved vendors.`);
+    const save = async (v: Vendor) => {
+        try {
+            const nowSaved = await toggleSaved(v.id, v);
+            notify(nowSaved ? `${v.name} saved.` : `${v.name} removed from saved vendors.`);
+        } catch (err) {
+            notify(err instanceof Error ? err.message : "Could not update saved vendors.");
+        }
+    };
     const openVendor = (id: string) => router.push(`/vendors/${id}`);
     const addToListFor = (v: Vendor, projectId?: string | null) => { setListFor(v); setListProject(projectId ?? null); };
 
@@ -178,15 +222,15 @@ function VendorMarketplaceInner() {
     const radiusKm = submitted && typeof submitted.radius === "number" ? submitted.radius : null;
 
     const findFromBoq = (q: string, placeId: string, projectId: string) => {
-        const p = getPlace(placeId);
+        const p = placeId ? getPlace(placeId) : null;
         setBoqOpen(false);
         setQuery(q);
         setPlace(p);
         setLocText(p?.label ?? "");
         setListProject(projectId);
         if (tab !== "discover") router.push("/vendors?tab=discover");
-        run({ query: q, place: p, center: p ? { lat: p.lat, lng: p.lng } : null, radius, areaSearch: false });
-        notify(`Showing vendors for ${q} near ${p?.city}.`);
+        void run({ query: q, place: p, center: p ? { lat: p.lat, lng: p.lng } : null, radius, areaSearch: false });
+        notify(`Showing vendors for ${q}${p?.city ? ` near ${p.city}` : ""}.`);
     };
 
     return (
@@ -219,10 +263,11 @@ function VendorMarketplaceInner() {
                         <SearchPanel
                             query={query} setQuery={setQuery} locText={locText} setLocText={(t) => { setLocText(t); setPlace(null); }}
                             place={place} onPickPlace={(p) => { setPlace(p); setLocText(p.label); setFormError(null); }}
-                            radius={radius} setRadius={(r) => { setRadius(r); if (submitted) run({ ...submitted, radius: r }); }}
+                            radius={radius} setRadius={(r) => { setRadius(r); if (submitted) void run({ ...submitted, radius: r }); }}
                             filterCount={filterCount}
                             onSubmit={() => submit()} onOpenFilters={() => setFiltersOpen(true)} error={formError} onNotify={notify}
                             onCurrentLocation={(p) => { setPlace(p); setLocText(p.label); }}
+                            catalogue={Object.values(store.vendorsById)}
                         />
 
                         <div className="vm-mobile-toggle" role="group" aria-label="Results view">
@@ -241,17 +286,26 @@ function VendorMarketplaceInner() {
                                     />
                                 ) : loading ? (
                                     <ResultsSkeleton />
-                                ) : (
+                                ) : searchError ? (
+                                    <div className="vm-noresults" role="alert">
+                                        <AlertCircle size={22} aria-hidden="true" />
+                                        <strong>Could not load vendors</strong>
+                                        <p>{searchError}</p>
+                                        <button type="button" className="vm-btn vm-btn--primary" onClick={() => void run(submitted)}>Retry</button>
+                                    </div>
+                                ) : result ? (
                                     <Results
-                                        submitted={submitted} result={result!} sort={sort} setSort={setSort} savedIds={savedIds}
+                                        submitted={submitted} result={result} sort={sort}
+                                        setSort={(nextSort) => { setSort(nextSort); if (submitted) void run(submitted, { sort: nextSort }); }}
+                                        savedIds={savedIds}
                                         selectedId={selectedId} hoveredId={hoveredId}
-                                        onHover={setHoveredId} onOpen={openVendor} onSave={save} onAddToList={(v) => addToListFor(v, listProject)}
+                                        onHover={setHoveredId} onOpen={openVendor} onSave={(v) => void save(v)} onAddToList={(v) => addToListFor(v, listProject)}
                                         onLocate={(v) => { setSelectedId(v.id); setFocus({ id: v.id, n: Date.now() }); setMobileView("map"); }}
-                                        onExpand={(r) => { setRadius(r); run({ ...submitted, radius: r }); }}
-                                        onCity={(city) => { const p = PLACES.find((x) => x.kind === "city" && x.city === city); if (p) { setPlace(p); setLocText(p.label); run({ ...submitted, place: p, center: { lat: p.lat, lng: p.lng }, areaSearch: false }); } }}
+                                        onExpand={(r) => { setRadius(r); void run({ ...submitted, radius: r }); }}
+                                        onCity={(city) => { const p = PLACES.find((x) => x.kind === "city" && x.city === city); if (p) { setPlace(p); setLocText(p.label); void run({ ...submitted, place: p, center: { lat: p.lat, lng: p.lng }, areaSearch: false }); } }}
                                         onClearFilters={filterCount ? clearAll : undefined}
                                     />
-                                )}
+                                ) : null}
                             </div>
                             <div className="vm-map-card">
                             <VendorMap
@@ -271,7 +325,7 @@ function VendorMarketplaceInner() {
                                     const r = typeof radius === "number" ? radius : 25;
                                     setRadius(r);
                                     setLocText("Map area");
-                                    run({ query: submitted?.query ?? query.trim(), place: submitted?.place ?? place, center, radius: r, areaSearch: true });
+                                    void run({ query: submitted?.query ?? query.trim(), place: submitted?.place ?? place, center, radius: r, areaSearch: true });
                                 }}
                             />
                             </div>
@@ -296,15 +350,20 @@ function VendorMarketplaceInner() {
                             setQuery(q);
                             setPlace(p);
                             setLocText(p?.label ?? "");
-                            run({ query: q, place: p, center: p ? { lat: p.lat, lng: p.lng } : null, radius, areaSearch: false });
+                            void run({ query: q, place: p, center: p ? { lat: p.lat, lng: p.lng } : null, radius, areaSearch: false });
                         }}
                     />
                 )}
             </div>
 
             <FilterDrawer
-                open={filtersOpen} value={advanced} quick={quick} onClose={closeFilters} previewCount={previewCount}
-                onApply={(f, q) => { setAdvanced(f); setQuick(q); setFiltersOpen(false); }}
+                open={filtersOpen} value={advanced} quick={quick} onClose={closeFilters}
+                onApply={(f, q) => {
+                    setAdvanced(f);
+                    setQuick(q);
+                    setFiltersOpen(false);
+                    if (submitted) void run(submitted, { advanced: f, quick: q });
+                }}
             />
             <BoqModal open={boqOpen} onClose={() => setBoqOpen(false)} onFind={findFromBoq} />
             <AddToListModal
@@ -326,12 +385,13 @@ function SearchPanel(props: {
     onPickPlace: (p: Place) => void; radius: RadiusOption; setRadius: (r: RadiusOption) => void;
     filterCount: number;
     onSubmit: () => void; onOpenFilters: () => void; error: string | null; onNotify: (m: string) => void; onCurrentLocation: (p: Place) => void;
+    catalogue?: Vendor[];
 }) {
-    const { query, setQuery, locText, setLocText, place, onPickPlace, radius, setRadius, filterCount, onSubmit, onOpenFilters, error } = props;
+    const { query, setQuery, locText, setLocText, place, onPickPlace, radius, setRadius, filterCount, onSubmit, onOpenFilters, error, catalogue = [] } = props;
     const [openBox, setOpenBox] = useState<"what" | "where" | "radius" | null>(null);
     const [cursor, setCursor] = useState(0);
     const panel = useRef<HTMLFormElement>(null);
-    const materialSuggestions = useMemo(() => suggestMaterials(query), [query]);
+    const materialSuggestions = useMemo(() => suggestMaterials(query, catalogue), [query, catalogue]);
     const placeSuggestions = useMemo(() => suggestPlaces(place ? "" : locText, PLACES), [locText, place]);
 
     useEffect(() => {
@@ -525,7 +585,7 @@ function ResultsSkeleton() {
 function Results({
     submitted, result, sort, setSort, savedIds, selectedId, hoveredId, onHover, onOpen, onSave, onAddToList, onLocate, onExpand, onCity, onClearFilters,
 }: {
-    submitted: Submitted; result: ReturnType<typeof searchVendors>; sort: SortKey; setSort: (s: SortKey) => void; savedIds: Set<string>;
+    submitted: Submitted; result: SearchResult; sort: SortKey; setSort: (s: SortKey) => void; savedIds: Set<string>;
     selectedId: string | null; hoveredId: string | null; onHover: (id: string | null) => void; onOpen: (id: string) => void;
     onSave: (v: Vendor) => void; onAddToList: (v: Vendor) => void; onLocate: (v: Vendor) => void;
     onExpand: (r: RadiusOption) => void; onCity: (city: string) => void; onClearFilters?: () => void;
@@ -610,10 +670,15 @@ function SavedTab({ onOpen, onSave, onAddToList, onNotify }: { onOpen: (id: stri
     const [comparing, setComparing] = useState(false);
     const home = getPlace("hyd")!;
 
-    const rows = store.saved.map((s) => ({ ...s, vendor: getVendor(s.vendorId) }));
+    if (store.loading && !store.hydrated) return <ResultsSkeleton />;
+    if (store.error && !store.hydrated) {
+        return <EmptyBlock title="Unable to load saved vendors" text={store.error} action={<button type="button" className="vm-btn vm-btn--primary" onClick={() => void hydrateVendorStore(true)}>Retry</button>} />;
+    }
+
+    const rows = store.saved.map((s) => ({ ...s, vendor: store.vendorsById[s.vendorId] ?? null }));
     const cities = [...new Set(rows.map((r) => r.vendor?.city).filter(Boolean))] as string[];
     const visible = rows.filter((r) => !r.vendor || ((!category || r.vendor.categories.includes(category)) && (!city || r.vendor.city === city)));
-    const pickedVendors = picked.map(getVendor).filter(Boolean) as Vendor[];
+    const pickedVendors = picked.map((vid) => store.vendorsById[vid]).filter(Boolean) as Vendor[];
 
     if (!rows.length) {
         return <EmptyBlock icon={<Bookmark size={22} />} title="No Saved Vendors found" text="Save vendors while you search to compare them and add them to sourcing lists." />;
@@ -645,11 +710,11 @@ function SavedTab({ onOpen, onSave, onAddToList, onNotify }: { onOpen: (id: stri
                                 <div className="vm-card-top">
                                     <span className="vm-logo vm-logo--gone" aria-hidden="true"><AlertCircle size={18} /></span>
                                     <div className="vm-card-id">
-                                        <h3>{v?.name ?? "Unknown vendor"}</h3>
+                                        <h3>{v?.name ?? r.vendorId}</h3>
                                         <p className="vm-muted">This vendor is no longer available in discovery.</p>
                                     </div>
                                 </div>
-                                <div><button type="button" className="vm-btn vm-btn--sm" onClick={() => { toggleSaved(r.vendorId); onNotify("Removed from saved vendors."); }}><Trash2 size={14} /> Remove</button></div>
+                                <div><button type="button" className="vm-btn vm-btn--sm" onClick={() => { void toggleSaved(r.vendorId).then(() => onNotify("Removed from saved vendors.")).catch((e) => onNotify(e instanceof Error ? e.message : "Failed to remove.")); }}><Trash2 size={14} /> Remove</button></div>
                             </article>
                         );
                     }
@@ -681,8 +746,12 @@ function SavedTab({ onOpen, onSave, onAddToList, onNotify }: { onOpen: (id: stri
 
 function RecentTab({ onOpen, onSave, onAddToList, onDiscover }: { onOpen: (id: string) => void; onSave: (v: Vendor) => void; onAddToList: (v: Vendor) => void; onDiscover: () => void }) {
     const store = useVendorStore();
+    if (store.loading && !store.hydrated) return <ResultsSkeleton />;
+    if (store.error && !store.hydrated) {
+        return <EmptyBlock title="Unable to load recent vendors" text={store.error} action={<button type="button" className="vm-btn vm-btn--primary" onClick={() => void hydrateVendorStore(true)}>Retry</button>} />;
+    }
     const savedIds = new Set(store.saved.map((s) => s.vendorId));
-    const rows = store.recent.map((r) => ({ ...r, vendor: getVendor(r.vendorId) })).filter((r) => r.vendor && isDiscoverable(r.vendor));
+    const rows = store.recent.map((r) => ({ ...r, vendor: store.vendorsById[r.vendorId] ?? null })).filter((r) => r.vendor && isDiscoverable(r.vendor));
     if (!rows.length) {
         return <EmptyBlock icon={<History size={22} />} title="Nothing viewed yet" text="Vendor profiles you open appear here." action={<button type="button" className="vm-btn vm-btn--primary" onClick={onDiscover}>Discover vendors</button>} />;
     }
@@ -714,6 +783,10 @@ function RequestsTab({ onOpen, onNotify, onDiscover }: { onOpen: (id: string) =>
     const store = useVendorStore();
     const [viewing, setViewing] = useState<Vendor | null>(null);
     const router = useRouter();
+    if (store.loading && !store.hydrated) return <ResultsSkeleton />;
+    if (store.error && !store.hydrated) {
+        return <EmptyBlock title="Unable to load contact requests" text={store.error} action={<button type="button" className="vm-btn vm-btn--primary" onClick={() => void hydrateVendorStore(true)}>Retry</button>} />;
+    }
     const contact = viewing ? getUnlockedContact(viewing.id) : null;
 
     if (!store.disclosures.length) {
@@ -729,7 +802,7 @@ function RequestsTab({ onOpen, onNotify, onDiscover }: { onOpen: (id: string) =>
                     </thead>
                     <tbody>
                         {store.disclosures.map((d) => {
-                            const v = getVendor(d.vendorId);
+                            const v = store.vendorsById[d.vendorId] ?? null;
                             const available = !!v && isDiscoverable(v);
                             return (
                                 <tr key={d.id}>
@@ -780,9 +853,15 @@ function ListsTab({ listId, onOpenList, onOpen, onNotify, onFindVendors }: {
     const store = useVendorStore();
     const [creating, setCreating] = useState(false);
     const [confirmDelete, setConfirmDelete] = useState(false);
+    const [busy, setBusy] = useState(false);
     const list = listId ? store.lists.find((l) => l.id === listId) ?? null : null;
     const [notes, setNotes] = useState(list?.notes ?? "");
     useEffect(() => setNotes(list?.notes ?? ""), [list?.id, list?.notes]);
+
+    if (store.loading && !store.hydrated) return <ResultsSkeleton />;
+    if (store.error && !store.hydrated) {
+        return <EmptyBlock title="Unable to load sourcing lists" text={store.error} action={<button type="button" className="vm-btn vm-btn--primary" onClick={() => void hydrateVendorStore(true)}>Retry</button>} />;
+    }
 
     if (listId && !list) {
         return <EmptyBlock title="Sourcing list not found" text="It may have been deleted by a teammate." action={<button type="button" className="vm-btn" onClick={() => onOpenList(null)}>All sourcing lists</button>} />;
@@ -798,7 +877,15 @@ function ListsTab({ listId, onOpenList, onOpen, onNotify, onFindVendors }: {
                         <div className="vm-panel-head">
                             <h3>{list.name}</h3>
                             <span className="vm-panel-actions">
-                                <button type="button" className={`vm-btn vm-btn--sm${list.shared ? " is-active" : ""}`} onClick={() => { setListShared(list.id, !list.shared); onNotify(list.shared ? "List is now private to you." : "List shared with your company."); }}>
+                                <button
+                                    type="button"
+                                    className={`vm-btn vm-btn--sm${list.shared ? " is-active" : ""}`}
+                                    onClick={() => {
+                                        void setListShared(list.id, !list.shared)
+                                            .then(() => onNotify(list.shared ? "List is now private to you." : "List shared with your company."))
+                                            .catch((e) => onNotify(e instanceof Error ? e.message : "Failed to update list."));
+                                    }}
+                                >
                                     <Share2 size={14} /> {list.shared ? "Shared" : "Share"}
                                 </button>
                                 <button type="button" className="vm-btn vm-btn--sm vm-btn--primary" onClick={() => onFindVendors(list.location, list.categories[0] ?? null)}><Search size={14} /> Find vendors</button>
@@ -808,7 +895,7 @@ function ListsTab({ listId, onOpenList, onOpen, onNotify, onFindVendors }: {
                             <div key={g} className="vm-list-group">
                                 <p className="vm-section-label">{CATEGORY_LABEL[g] ?? g}</p>
                                 {list.items.filter((i) => i.category === g).map((item) => {
-                                    const v = getVendor(item.vendorId);
+                                    const v = store.vendorsById[item.vendorId] ?? null;
                                     const available = !!v && isDiscoverable(v);
                                     return (
                                         <div key={item.vendorId} className={`vm-list-row${available ? "" : " is-gone"}`}>
@@ -821,10 +908,30 @@ function ListsTab({ listId, onOpenList, onOpen, onNotify, onFindVendors }: {
                                             </button>
                                             {available && isCertified(v!) ? <TrustBadges certified verified={false} small /> : null}
                                             {store.unlocked.includes(item.vendorId) ? <span className="vm-status vm-status--success">Contacted</span> : null}
-                                            <button type="button" className={`vm-btn vm-btn--sm${item.shortlisted ? " is-active" : ""}`} disabled={!available} aria-pressed={item.shortlisted} onClick={() => toggleShortlist(list.id, item.vendorId)}>
+                                            <button
+                                                type="button"
+                                                className={`vm-btn vm-btn--sm${item.shortlisted ? " is-active" : ""}`}
+                                                disabled={!available}
+                                                aria-pressed={item.shortlisted}
+                                                onClick={() => {
+                                                    void toggleShortlist(list.id, item.vendorId, !item.shortlisted)
+                                                        .catch((e) => onNotify(e instanceof Error ? e.message : "Could not update shortlist."));
+                                                }}
+                                            >
                                                 {item.shortlisted ? "✓ Shortlisted" : "Shortlist"}
                                             </button>
-                                            <button type="button" className="vm-icon-btn" aria-label={`Remove ${v?.name ?? "vendor"} from list`} onClick={() => { removeFromList(list.id, item.vendorId); onNotify("Removed from the list."); }}><Trash2 size={15} /></button>
+                                            <button
+                                                type="button"
+                                                className="vm-icon-btn"
+                                                aria-label={`Remove ${v?.name ?? "vendor"} from list`}
+                                                onClick={() => {
+                                                    void removeFromList(list.id, item.vendorId)
+                                                        .then(() => onNotify("Removed from the list."))
+                                                        .catch((e) => onNotify(e instanceof Error ? e.message : "Could not remove vendor."));
+                                                }}
+                                            >
+                                                <Trash2 size={15} />
+                                            </button>
                                         </div>
                                     );
                                 })}
@@ -839,7 +946,7 @@ function ListsTab({ listId, onOpenList, onOpen, onNotify, onFindVendors }: {
                             <h3>List details</h3>
                             <dl className="vm-dl">
                                 <div><dt>Linked project</dt><dd>{list.projectName ?? "None"}</dd></div>
-                                <div><dt>Location</dt><dd>{list.location}</dd></div>
+                                <div><dt>Location</dt><dd>{list.location || "—"}</dd></div>
                                 <div><dt>Categories</dt><dd>{list.categories.map((c) => CATEGORY_LABEL[c] ?? c).join(", ") || "—"}</dd></div>
                                 <div><dt>Vendors</dt><dd>{list.items.length} · {list.items.filter((i) => i.shortlisted).length} shortlisted</dd></div>
                                 <div><dt>Created by</dt><dd>{list.createdBy}</dd></div>
@@ -852,7 +959,13 @@ function ListsTab({ listId, onOpenList, onOpen, onNotify, onFindVendors }: {
                                 className="vm-textarea"
                                 value={notes}
                                 onChange={(e) => setNotes(e.target.value)}
-                                onBlur={() => { if (notes !== list.notes) { setListNotes(list.id, notes); onNotify("Notes saved."); } }}
+                                onBlur={() => {
+                                    if (notes !== list.notes) {
+                                        void setListNotes(list.id, notes)
+                                            .then(() => onNotify("Notes saved."))
+                                            .catch((e) => onNotify(e instanceof Error ? e.message : "Could not save notes."));
+                                    }
+                                }}
                                 placeholder="Internal sourcing observations — visible only to your company."
                                 maxLength={2000}
                                 rows={5}
@@ -865,8 +978,27 @@ function ListsTab({ listId, onOpenList, onOpen, onNotify, onFindVendors }: {
                     <h2 id="vm-del-title" className="vm-modal-title">Delete “{list.name}”?</h2>
                     <p className="vm-muted">The list and its notes are removed for everyone in your company. Saved vendors and contact history are kept.</p>
                     <div className="vm-modal-actions">
-                        <button type="button" className="vm-btn" onClick={() => setConfirmDelete(false)}>Cancel</button>
-                        <button type="button" className="vm-btn vm-btn--danger-solid" onClick={() => { deleteList(list.id); setConfirmDelete(false); onOpenList(null); onNotify("Sourcing list deleted."); }}>Delete list</button>
+                        <button type="button" className="vm-btn" disabled={busy} onClick={() => setConfirmDelete(false)}>Cancel</button>
+                        <button
+                            type="button"
+                            className="vm-btn vm-btn--danger-solid"
+                            disabled={busy}
+                            onClick={async () => {
+                                setBusy(true);
+                                try {
+                                    await deleteList(list.id);
+                                    setConfirmDelete(false);
+                                    onOpenList(null);
+                                    onNotify("Sourcing list deleted.");
+                                } catch (e) {
+                                    onNotify(e instanceof Error ? e.message : "Could not delete list.");
+                                } finally {
+                                    setBusy(false);
+                                }
+                            }}
+                        >
+                            {busy ? "Deleting…" : "Delete list"}
+                        </button>
                     </div>
                 </Modal>
             </section>
@@ -896,7 +1028,7 @@ function ListsTab({ listId, onOpenList, onOpen, onNotify, onFindVendors }: {
                     ))}
                 </div>
             ) : (
-                <EmptyBlock icon={<ListIcon size={22} />} title="No Sourcing Lists found" text={`Create lists such as “${SAMPLE_PROJECTS[1].name} — Kitchen suppliers” to organise vendors by project and material.`}
+                <EmptyBlock icon={<ListIcon size={22} />} title="No Sourcing Lists found" text="Create sourcing lists (e.g. Kitchen hardware or Flooring suppliers) to organise vendors by project and material."
                     action={<button type="button" className="vm-btn vm-btn--primary" onClick={() => setCreating(true)}><Plus size={16} /> New sourcing list</button>} />
             )}
             <NewListModal open={creating} onClose={() => setCreating(false)} onCreated={(id, name) => { setCreating(false); onNotify(`${name} created.`); onOpenList(id); }} />

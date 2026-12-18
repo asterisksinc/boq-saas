@@ -2,7 +2,7 @@
  * Marketplace search, filtering and ranking (PRD §04, §05, §14). Pure functions so they are unit-testable and can move
  * to the search service unchanged.
  */
-import { CATEGORIES, CATEGORY_LABEL, NEARBY_CITIES, VENDORS, isCertified, isDiscoverable, type BusinessType, type Place, type RadiusOption, type Vendor } from "./data";
+import { CATEGORIES, CATEGORY_LABEL, NEARBY_CITIES, isCertified, isDiscoverable, type BusinessType, type Place, type RadiusOption, type Vendor } from "./data";
 
 export type SortKey = "relevance" | "distance" | "rating" | "reviews" | "certified" | "recent";
 
@@ -182,7 +182,7 @@ export function sortHits(hits: SearchHit[], sort: SortKey) {
     return [...hits].sort((a, b) => by[sort](a, b) || a.vendor.name.localeCompare(b.vendor.name));
 }
 
-export function searchVendors(input: SearchInput, catalogue: Vendor[] = VENDORS): SearchResult {
+export function searchVendors(input: SearchInput, catalogue: Vendor[] = []): SearchResult {
     const now = input.now ?? new Date();
     const center = input.center ?? (input.place ? { lat: input.place.lat, lng: input.place.lng } : null);
     const radiusKm = radiusKmOf(input.radius);
@@ -223,7 +223,7 @@ export function searchVendors(input: SearchInput, catalogue: Vendor[] = VENDORS)
 }
 
 /** Category counts for the filter drawer, from discoverable vendors in the current area. */
-export function categoryCounts(catalogue: Vendor[] = VENDORS) {
+export function categoryCounts(catalogue: Vendor[] = []) {
     const counts: Record<string, number> = {};
     for (const v of catalogue) if (isDiscoverable(v)) for (const c of v.categories) counts[c] = (counts[c] ?? 0) + 1;
     return counts;
@@ -237,12 +237,12 @@ export function suggestPlaces(text: string, places: Place[]) {
 }
 
 /** Material / vendor suggestions for "What are you sourcing?". */
-export function suggestMaterials(text: string) {
+export function suggestMaterials(text: string, catalogue: Vendor[] = []) {
     const q = norm(text);
     if (q.length < 2) return [];
     const subs = CATEGORIES.flatMap((c) => c.subcategories.map((s) => ({ label: s, hint: c.label, kind: "material" as const })));
     const parents = CATEGORIES.map((c) => ({ label: c.label, hint: "Category", kind: "category" as const }));
-    const vendors = VENDORS.filter(isDiscoverable).map((v) => ({ label: v.name, hint: `Vendor · ${v.city}`, kind: "vendor" as const }));
+    const vendors = catalogue.filter(isDiscoverable).map((v) => ({ label: v.name, hint: `Vendor · ${v.city}`, kind: "vendor" as const }));
     const seen = new Set<string>();
     return [...subs, ...parents, ...vendors]
         .filter((s) => norm(s.label).includes(q) && !seen.has(s.label) && seen.add(s.label))

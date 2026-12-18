@@ -55,6 +55,7 @@ export default function MoodBoardDetail({ id, rail }: MoodBoardDetailProps) {
   const searchParams = useSearchParams();
   const [moodBoard, setMoodBoard] = useState<MoodBoard | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   // Studio Edit vs View & Tab state
   const [isStudioEditMode, setIsStudioEditMode] = useState(
@@ -87,13 +88,16 @@ export default function MoodBoardDetail({ id, rail }: MoodBoardDetailProps) {
   }, []);
 
   const loadData = useCallback(async () => {
+    setLoadError(null);
     try {
       setLoading(true);
       const data = await moodBoardRepository.getById(id);
       setMoodBoard(data);
     } catch (err) {
       console.error(err);
-      showToast("Failed to load mood board.", "error");
+      const msg = err instanceof Error ? err.message : "Failed to load mood board.";
+      setLoadError(msg);
+      showToast(msg, "error");
     } finally {
       setLoading(false);
     }
@@ -302,6 +306,33 @@ export default function MoodBoardDetail({ id, rail }: MoodBoardDetailProps) {
           <DashboardHeader title="Mood Board" />
           <div style={{ padding: 60, textAlign: "center", color: "#64748B" }}>
             Loading mood board workspace...
+          </div>
+        </div>
+      </main>
+    );
+  }
+
+  if (loadError) {
+    return (
+      <main className="fig-dashboard mood-boards-page">
+        <div className="fig-dashboard-glow mood-boards-bg-glow" />
+        {rail}
+        <div className="fig-dashboard-main">
+          <DashboardHeader title="Mood Board" />
+          <div style={{ padding: 60, textAlign: "center" }} role="alert">
+            <h2 style={{ fontSize: 20, color: "#B91C1C", marginBottom: 8 }}>
+              Unable to Load Mood Board
+            </h2>
+            <p style={{ color: "#64748B", marginBottom: 20 }}>{loadError}</p>
+            <div style={{ display: "flex", gap: 12, justifyContent: "center" }}>
+              <button type="button" className="mb-btn mb-btn-primary" onClick={() => void loadData()}>
+                Retry
+              </button>
+              <Link href="/mood-boards" className="mb-btn mb-btn-secondary">
+                <ArrowLeft size={16} />
+                <span>Back to Mood Boards</span>
+              </Link>
+            </div>
           </div>
         </div>
       </main>

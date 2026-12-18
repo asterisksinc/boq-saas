@@ -221,7 +221,7 @@ describe("Step 5: Material Assignment Redesign & Integration Tests", () => {
 
     it("creates BOQ and finalizes project via createBoqAndFinish", () => {
       expect(page).toContain("createBoqAndFinish");
-      expect(page).toContain('fetch("/api/v1/boqs"');
+      expect(page).toContain('"/api/v1/boqs"');
       expect(page).toContain('method: "scratch"');
       expect(page).toContain('setScreen("success")');
     });

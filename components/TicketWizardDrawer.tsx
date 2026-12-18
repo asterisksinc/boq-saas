@@ -19,6 +19,7 @@ import {
     HelpCircle,
 } from "lucide-react";
 import ContextualAddAction from "@/components/shared/ContextualAddAction";
+import { apiRequest } from "@/lib/api/client";
 import { ChangeEvent, DragEvent, useEffect, useMemo, useRef, useState } from "react";
 import {
     createSupportTicket,
@@ -142,12 +143,10 @@ export default function TicketWizardDrawer({
         if (!isOpen) return;
         let active = true;
         setLoadingProjects(true);
-        fetch("/api/v1/projects?pageSize=100", { credentials: "include" })
-            .then((r) => (r.ok ? r.json() : null))
+        apiRequest<{ items?: Array<{ id: string; name: string }> }>("/api/v1/projects?pageSize=100")
             .then((data) => {
                 if (!active || !data) return;
-                const items = data.data?.items || [];
-                setProjects(items);
+                setProjects(data.items || []);
             })
             .catch(() => {})
             .finally(() => {

@@ -25,11 +25,6 @@ import type {
   MoodBoardTemplateLayout,
   MoodBoardThemeMode,
 } from "@/lib/mood-boards/types";
-import {
-  MOCK_PROJECTS,
-  MOCK_CLIENTS,
-  MOCK_LEADS,
-} from "@/lib/mood-boards/mock-data";
 import { moodBoardRepository } from "@/lib/mood-boards/repository";
 import {
   saveDraftMoodBoard,
@@ -139,19 +134,19 @@ export default function CreateMoodBoardEditor({
     normalizedExisting?.name || (initialTemplate ? `${initialTemplate.name} Concept` : "")
   );
   const [projectId, setProjectId] = useState(
-    normalizedExisting?.projectId || MOCK_PROJECTS[0]?.id || ""
+    normalizedExisting?.projectId || ""
   );
   const [customProjectName, setCustomProjectName] = useState(
     normalizedExisting?.projectName || ""
   );
   const [clientId, setClientId] = useState(
-    normalizedExisting?.clientId || MOCK_PROJECTS[0]?.defaultClientId || MOCK_CLIENTS[0]?.id || ""
+    normalizedExisting?.clientId || ""
   );
   const [customClientName, setCustomClientName] = useState(
     normalizedExisting?.clientName || ""
   );
   const [leadId, setLeadId] = useState(
-    normalizedExisting?.leadId || MOCK_LEADS[0]?.id || ""
+    normalizedExisting?.leadId || ""
   );
   const [description, setDescription] = useState(
     normalizedExisting?.description || initialTemplate?.description || ""
@@ -229,53 +224,65 @@ export default function CreateMoodBoardEditor({
   // Hydrate workspace/company defaults & real projects from backend
   useEffect(() => {
     let active = true;
-    moodBoardRepository.getDefaults?.().then((defs) => {
-      if (!active || !defs) return;
-      setDefaults(defs);
+    moodBoardRepository
+      .getDefaults?.()
+      .then((defs) => {
+        if (!active || !defs) return;
+        setDefaults(defs);
 
-      if (!isEditMode) {
-        if (defs.projects?.length > 0 && (!projectId || !defs.projects.some((p) => p.id === projectId))) {
-          const first = defs.projects[0];
-          setProjectId(first.id);
-          setCustomProjectName(first.name);
-          setCustomClientName(first.clientName || "General Client");
+        if (!isEditMode) {
+          if (defs.projects?.length > 0 && (!projectId || !defs.projects.some((p) => p.id === projectId))) {
+            const first = defs.projects[0];
+            setProjectId(first.id);
+            setCustomProjectName(first.name);
+            if (first.clientName) {
+              setClientId(first.clientName);
+              setCustomClientName(first.clientName);
+            }
+            setPresentation((prev) => ({
+              ...prev,
+              general: {
+                ...prev.general,
+                projectLocation: prev.general.projectLocation || first.location || "",
+                projectType: prev.general.projectType || first.projectType || "",
+                referenceNumber: prev.general.referenceNumber || first.projectCode || "",
+              },
+            }));
+          }
+
           setPresentation((prev) => ({
             ...prev,
             general: {
               ...prev.general,
-              projectLocation: prev.general.projectLocation || first.location || "",
-              projectType: prev.general.projectType || first.projectType || "",
-              referenceNumber: prev.general.referenceNumber || first.projectCode || "",
+              companyName: prev.general.companyName || defs.companyName || "",
+              companyLogo: prev.general.companyLogo ?? defs.companyLogo ?? null,
+              preparedBy: prev.general.preparedBy || defs.preparedBy || "",
             },
+            contact: prev.contact.overrideCompanyProfile
+              ? prev.contact
+              : {
+                  ...prev.contact,
+                  phone: prev.contact.phone || defs.phone || "",
+                  website: prev.contact.website || defs.website || "",
+                  email: prev.contact.email || defs.email || "",
+                  address: prev.contact.address || defs.address || "",
+                  companyName: prev.contact.companyName || defs.companyName || "",
+                  tagline: prev.contact.tagline || defs.tagline || "Thoughtful design. Meaningful spaces.",
+                },
           }));
         }
-
-        setPresentation((prev) => ({
-          ...prev,
-          general: {
-            ...prev.general,
-            companyName: prev.general.companyName || defs.companyName || "",
-            companyLogo: prev.general.companyLogo ?? defs.companyLogo ?? null,
-            preparedBy: prev.general.preparedBy || defs.preparedBy || "",
-          },
-          contact: prev.contact.overrideCompanyProfile
-            ? prev.contact
-            : {
-                ...prev.contact,
-                phone: prev.contact.phone || defs.phone || "",
-                website: prev.contact.website || defs.website || "",
-                email: prev.contact.email || defs.email || "",
-                address: prev.contact.address || defs.address || "",
-                companyName: prev.contact.companyName || defs.companyName || "",
-                tagline: prev.contact.tagline || defs.tagline || "Thoughtful design. Meaningful spaces.",
-              },
-        }));
-      }
-    });
+      })
+      .catch((err) => {
+        if (!active) return;
+        showToast(
+          err instanceof Error ? err.message : "Unable to load workspace defaults.",
+          "error"
+        );
+      });
     return () => {
       active = false;
     };
-  }, [isEditMode, projectId]);
+  }, [isEditMode, projectId, showToast]);
 
   // Restore draft in blank new mode
   useEffect(() => {
@@ -300,12 +307,12 @@ export default function CreateMoodBoardEditor({
   }, [initialTemplate, isEditMode]);
 
   const currentProject = useMemo(() => {
-    if (projectId === "custom-project") {
+    if (projectId === "custom-project" || !projectId) {
       return {
-        id: "custom-project",
-        name: customProjectName || "Custom Project",
+        id: projectId || "custom-project",
+        name: customProjectName || "Untitled Project",
         defaultClientId: clientId,
-        defaultClientName: customClientName || "Client",
+        defaultClientName: customClientName || "",
         boqReference: presentation.general.referenceNumber,
       };
     }
@@ -314,28 +321,38 @@ export default function CreateMoodBoardEditor({
       return {
         id: liveMatch.id,
         name: liveMatch.name,
-        defaultClientId: clientId,
-        defaultClientName: liveMatch.clientName || customClientName || "General Client",
+        defaultClientId: liveMatch.clientName || clientId,
+        defaultClientName: liveMatch.clientName || customClientName || "",
         boqReference: liveMatch.projectCode || undefined,
       };
     }
-    return MOCK_PROJECTS.find((p) => p.id === projectId) || MOCK_PROJECTS[0];
-  }, [projectId, customProjectName, customClientName, clientId, defaults?.projects, presentation.general.referenceNumber]);
+    return {
+      id: projectId,
+      name: customProjectName || existingMoodBoard?.projectName || "Untitled Project",
+      defaultClientId: clientId,
+      defaultClientName: customClientName || existingMoodBoard?.clientName || "",
+      boqReference: presentation.general.referenceNumber || existingMoodBoard?.boqReference,
+    };
+  }, [projectId, customProjectName, customClientName, clientId, defaults?.projects, presentation.general.referenceNumber, existingMoodBoard]);
 
   const currentClient = useMemo(() => {
     if (customClientName.trim()) {
-      return { id: clientId || "custom", name: customClientName.trim(), subtitle: presentation.general.projectType || "" };
+      return {
+        id: clientId || customClientName.trim(),
+        name: customClientName.trim(),
+        subtitle: presentation.general.projectType || "",
+      };
     }
-    return (
-      MOCK_CLIENTS.find((c) => c.id === clientId) ||
-      MOCK_CLIENTS.find((c) => c.id === (currentProject as any)?.defaultClientId) ||
-      MOCK_CLIENTS[0]
-    );
-  }, [clientId, customClientName, currentProject, presentation.general.projectType]);
+    const liveClient = defaults?.clients?.find((c) => c.id === clientId || c.name === clientId);
+    if (liveClient) return liveClient;
+    return existingMoodBoard?.clientName
+      ? { id: existingMoodBoard.clientId || existingMoodBoard.clientName, name: existingMoodBoard.clientName, subtitle: existingMoodBoard.clientSubtitle || "" }
+      : null;
+  }, [clientId, customClientName, defaults?.clients, existingMoodBoard, presentation.general.projectType]);
 
   const currentLead = useMemo(() => {
-    return MOCK_LEADS.find((l) => l.id === leadId) || MOCK_LEADS[0];
-  }, [leadId]);
+    return defaults?.leads?.find((l) => l.id === leadId) || null;
+  }, [leadId, defaults?.leads]);
 
   const activeCategory = useMemo(() => {
     return (
@@ -455,7 +472,11 @@ export default function CreateMoodBoardEditor({
     const live = defaults?.projects?.find((p) => p.id === val);
     if (live) {
       setCustomProjectName(live.name);
-      if (live.clientName) setCustomClientName(live.clientName);
+      if (live.clientName) {
+        setClientId(live.clientName);
+        setCustomClientName(live.clientName);
+      }
+      if (errors.client) setErrors((prev) => ({ ...prev, client: undefined }));
       setPresentation((prev) => ({
         ...prev,
         general: {
@@ -465,21 +486,12 @@ export default function CreateMoodBoardEditor({
           referenceNumber: live.projectCode || prev.general.referenceNumber,
         },
       }));
-      return;
-    }
-
-    const matched = MOCK_PROJECTS.find((p) => p.id === val);
-    if (matched) {
-      setCustomProjectName(matched.name);
-      if (matched.defaultClientId) setClientId(matched.defaultClientId);
-      if (matched.defaultClientName) setCustomClientName(matched.defaultClientName);
-      if (errors.client) setErrors((prev) => ({ ...prev, client: undefined }));
     }
   };
 
   const handleClientChange = (val: string) => {
     setClientId(val);
-    const matched = MOCK_CLIENTS.find((c) => c.id === val);
+    const matched = defaults?.clients?.find((c) => c.id === val || c.name === val);
     if (matched) setCustomClientName(matched.name);
     setIsDirty(true);
     if (errors.client) setErrors((prev) => ({ ...prev, client: undefined }));

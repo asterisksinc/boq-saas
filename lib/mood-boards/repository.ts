@@ -1,3 +1,4 @@
+import { apiRequest, isApiError } from "../api/client";
 import {
   MoodBoard,
   CreateMoodBoardInput,
@@ -6,148 +7,88 @@ import {
   MoodBoardTemplate,
   MoodBoardDefaults,
 } from "./types";
-import { MOCK_MOOD_BOARD_TEMPLATES } from "./mock-data";
+import { MOOD_BOARD_TEMPLATES } from "./templates";
 import {
-  loadMoodBoards,
-  getMoodBoardById,
-  addMoodBoard,
-  updateMoodBoard,
-  deleteMoodBoard,
-  duplicateMoodBoard,
-  archiveMoodBoard,
   saveDraftMoodBoard,
   loadDraftMoodBoard,
   clearDraftMoodBoard,
 } from "./storage";
 
-const USE_MOOD_BOARD_API =
-  typeof window !== "undefined" &&
-  process.env.NODE_ENV !== "test" &&
-  !process.env.VITEST &&
-  process.env.NEXT_PUBLIC_MOOD_BOARDS_BACKEND !== "local";
-
 async function moodApi<T>(path: string, options: RequestInit = {}): Promise<T> {
-  const response = await fetch(`/api/v1/mood-boards${path}`, {
-    credentials: "include",
-    ...options,
-    headers: {
-      "Content-Type": "application/json",
-      ...(options.headers || {}),
-    },
-  });
-  const payload = await response.json().catch(() => ({}));
-  if (!response.ok) {
-    throw new Error(payload?.error?.message || "Mood board request failed.");
-  }
-  return payload.data as T;
+  return apiRequest<T>(`/api/v1/mood-boards${path}`, options);
 }
 
-export class LocalMoodBoardRepository implements MoodBoardRepository {
+function stripServerOwnedMoodBoardFields(raw: Record<string, unknown>): Record<string, unknown> {
+  const {
+    id: _id,
+    createdBy: _createdBy,
+    createdAt: _createdAt,
+    updatedAt: _updatedAt,
+    workspaceId: _workspaceId,
+    userId: _userId,
+    role: _role,
+    permissions: _permissions,
+    version: _version,
+    useCount: _useCount,
+    ...rest
+  } = raw;
+  return rest;
+}
+
+export class ApiMoodBoardRepository implements MoodBoardRepository {
   async getAll(): Promise<MoodBoard[]> {
-    if (USE_MOOD_BOARD_API) {
-      const result = await moodApi<{ items: MoodBoard[]; total: number }>("");
-      return result.items || [];
-    }
-    return loadMoodBoards();
+    const result = await moodApi<{ items: MoodBoard[]; total: number }>("");
+    return result.items || [];
   }
 
   async getById(id: string): Promise<MoodBoard | null> {
-    if (USE_MOOD_BOARD_API) {
-      try {
-        return await moodApi<MoodBoard>(`/${encodeURIComponent(id)}`);
-      } catch {
+    try {
+      return await moodApi<MoodBoard>(`/${encodeURIComponent(id)}`);
+    } catch (err) {
+      if ((err as { status?: number })?.status === 404) {
         return null;
       }
+      throw err;
     }
-    return getMoodBoardById(id);
   }
 
   async create(input: CreateMoodBoardInput): Promise<MoodBoard> {
-    if (USE_MOOD_BOARD_API) {
-      return moodApi<MoodBoard>("", {
-        method: "POST",
-        body: JSON.stringify(input),
-      });
-    }
-    return addMoodBoard(input);
+    return moodApi<MoodBoard>("", {
+      method: "POST",
+      body: JSON.stringify(stripServerOwnedMoodBoardFields(input as unknown as Record<string, unknown>)),
+    });
   }
 
   async update(id: string, input: UpdateMoodBoardInput): Promise<MoodBoard> {
-    if (USE_MOOD_BOARD_API) {
-      return moodApi<MoodBoard>(`/${encodeURIComponent(id)}`, {
-        method: "PATCH",
-        body: JSON.stringify(input),
-      });
-    }
-    const updated = updateMoodBoard(id, input);
-    if (!updated) {
-      throw new Error(`Mood board with id ${id} not found.`);
-    }
-    return updated;
+    return moodApi<MoodBoard>(`/${encodeURIComponent(id)}`, {
+      method: "PATCH",
+      body: JSON.stringify(stripServerOwnedMoodBoardFields(input as unknown as Record<string, unknown>)),
+    });
   }
 
   async delete(id: string): Promise<void> {
-    if (USE_MOOD_BOARD_API) {
-      await moodApi(`/${encodeURIComponent(id)}`, { method: "DELETE" });
-      return;
-    }
-    const success = deleteMoodBoard(id);
-    if (!success) {
-      throw new Error(`Mood board with id ${id} not found.`);
-    }
+    await moodApi(`/${encodeURIComponent(id)}`, { method: "DELETE" });
   }
 
   async duplicate(id: string): Promise<MoodBoard> {
-    if (USE_MOOD_BOARD_API) {
-      return moodApi<MoodBoard>(`/${encodeURIComponent(id)}/duplicate`, {
-        method: "POST",
-      });
-    }
-    const duplicated = duplicateMoodBoard(id);
-    if (!duplicated) {
-      throw new Error(`Mood board with id ${id} not found.`);
-    }
-    return duplicated;
+    return moodApi<MoodBoard>(`/${encodeURIComponent(id)}/duplicate`, {
+      method: "POST",
+    });
   }
 
   async archive(id: string): Promise<MoodBoard> {
-    if (USE_MOOD_BOARD_API) {
-      return this.update(id, { status: "ARCHIVED" });
-    }
-    const archived = archiveMoodBoard(id);
-    if (!archived) {
-      throw new Error(`Mood board with id ${id} not found.`);
-    }
-    return archived;
+    return this.update(id, { status: "ARCHIVED" });
   }
 
   async getTemplates(): Promise<MoodBoardTemplate[]> {
-    return MOCK_MOOD_BOARD_TEMPLATES;
+    return MOOD_BOARD_TEMPLATES;
   }
 
   async getDefaults(): Promise<MoodBoardDefaults> {
-    if (USE_MOOD_BOARD_API) {
-      try {
-        return await moodApi<MoodBoardDefaults>("/defaults");
-      } catch {
-        // fallback below
-      }
-    }
-    return {
-      companyName: "",
-      companyLogo: null,
-      phone: "",
-      website: "",
-      email: "",
-      address: "",
-      tagline: "Thoughtful design. Meaningful spaces.",
-      preparedBy: "",
-      projects: [],
-      leads: [],
-    };
+    return moodApi<MoodBoardDefaults>("/defaults");
   }
 
-  saveDraft(data: any): void {
+  saveDraft(data: unknown): void {
     saveDraftMoodBoard(data);
   }
 
@@ -160,4 +101,5 @@ export class LocalMoodBoardRepository implements MoodBoardRepository {
   }
 }
 
-export const moodBoardRepository = new LocalMoodBoardRepository();
+export const LocalMoodBoardRepository = ApiMoodBoardRepository;
+export const moodBoardRepository = new ApiMoodBoardRepository();

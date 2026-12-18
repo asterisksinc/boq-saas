@@ -204,8 +204,8 @@ describe("New Project Template Figma Redesign Specs", () => {
     expect(modalTsx).toContain("Region is required");
 
     // Real API integration
-    expect(modalTsx).toContain('fetch("/api/v1/project-templates"');
-    expect(modalTsx).toContain('fetch("/api/v1/boq-templates"');
+    expect(modalTsx).toContain('"/api/v1/project-templates"');
+    expect(modalTsx).toContain('"/api/v1/boq-templates"');
     expect(modalTsx).toContain("uploadTemplateImage");
 
     // Workflow progression in page.tsx

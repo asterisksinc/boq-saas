@@ -2,12 +2,14 @@
 
 import { useEffect, useState, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, PauseCircle, PlayCircle, Plus } from 'lucide-react';
+import { ArrowLeft, ExternalLink, PauseCircle, PlayCircle, Plus, RefreshCw } from 'lucide-react';
 import { IntegrationDetailData } from '@/lib/integrations/types';
 import { integrationsApi } from '@/lib/api/integrations';
+import { getApiErrorMessage } from '@/lib/api/client';
 import { getDefinition } from '@/lib/integrations/definitions';
 import LeadDashboard from './LeadDashboard';
 import PaymentDashboard from './PaymentDashboard';
+import CreditsAutomationsPanel from './CreditsAutomationsPanel';
 import IntegrationModal from './IntegrationModal';
 import DisconnectModal from './DisconnectModal';
 
@@ -72,8 +74,41 @@ export default function IntegrationDetail({ id }: { id: string }) {
             setShowDisconnectModal(false);
             await loadData();
         } catch (err) {
-            setToast({ message: err instanceof Error ? err.message : 'Disconnect failed', type: 'error' });
+            setToast({ message: getApiErrorMessage(err) || 'Disconnect failed', type: 'error' });
         } finally {
+            setActionLoading(false);
+        }
+    };
+
+    const handleSyncLeads = async () => {
+        if (!data) return;
+        setActionLoading(true);
+        try {
+            const res = await integrationsApi.sync(id);
+            setToast({
+                message: `Synced ${res.imported} new lead(s) (${res.scanned} scanned)`,
+                type: 'success',
+            });
+            await loadData();
+        } catch (err) {
+            setToast({ message: getApiErrorMessage(err) || 'Lead sync failed', type: 'error' });
+        } finally {
+            setActionLoading(false);
+        }
+    };
+
+    const handleReauthorizeOAuth = async () => {
+        if (!data) return;
+        const p = data.integration.provider;
+        if (p !== 'email' && p !== 'meta_lead_ads' && p !== 'google_ads') return;
+        setActionLoading(true);
+        try {
+            const res = await integrationsApi.oauthStart(id, p);
+            if (res?.authorizationUrl && typeof window !== 'undefined') {
+                window.location.assign(res.authorizationUrl);
+            }
+        } catch (err) {
+            setToast({ message: getApiErrorMessage(err) || 'Unable to start OAuth', type: 'error' });
             setActionLoading(false);
         }
     };
@@ -105,9 +140,12 @@ export default function IntegrationDetail({ id }: { id: string }) {
     const { integration } = data;
     const def = getDefinition(integration.provider);
     const isGoogleAds = integration.provider === 'google_ads';
+    const isMetaAds = integration.provider === 'meta_lead_ads';
     const isCustomWebsite = integration.provider === 'custom_website';
     const isRazorpay = integration.provider === 'razorpay';
-    const isLeadSource = isGoogleAds || isCustomWebsite || integration.provider === 'meta_lead_ads';
+    const isMessagingAutomation = integration.provider === 'whatsapp' || integration.provider === 'email';
+    const supportsOAuth = isGoogleAds || isMetaAds || integration.provider === 'email';
+    const isLeadSource = isGoogleAds || isCustomWebsite || isMetaAds;
 
     const getDisplayName = () => {
         if (isGoogleAds) return 'Google Ads Lead Forms';
@@ -185,6 +223,30 @@ export default function IntegrationDetail({ id }: { id: string }) {
 
                     {(integration.status as string) !== 'disconnected' && (
                         <div className="intg-detail-action-buttons">
+                            {(isGoogleAds || isMetaAds) && (
+                                <button
+                                    type="button"
+                                    className="intg-detail-btn-pause"
+                                    onClick={handleSyncLeads}
+                                    disabled={actionLoading || integration.status !== 'connected'}
+                                >
+                                    <RefreshCw size={16} />
+                                    <span>Sync Leads</span>
+                                </button>
+                            )}
+
+                            {supportsOAuth && (
+                                <button
+                                    type="button"
+                                    className="intg-detail-btn-pause"
+                                    onClick={handleReauthorizeOAuth}
+                                    disabled={actionLoading}
+                                >
+                                    <ExternalLink size={16} />
+                                    <span>Reconnect OAuth</span>
+                                </button>
+                            )}
+
                             <button
                                 type="button"
                                 className="intg-detail-btn-pause"
@@ -231,7 +293,12 @@ export default function IntegrationDetail({ id }: { id: string }) {
             {/* Integration Specific Dashboard Content */}
             {isLeadSource && <LeadDashboard integrationId={id} data={data} />}
             {isRazorpay && <PaymentDashboard integrationId={id} />}
-            {!isLeadSource && !isRazorpay && (
+            {isMessagingAutomation && (
+                <CreditsAutomationsPanel
+                    defaultChannel={integration.provider === 'whatsapp' ? 'whatsapp' : 'email'}
+                />
+            )}
+            {!isLeadSource && !isRazorpay && !isMessagingAutomation && (
                 <div className="intg-empty-state">Integration dashboard not configured for this provider.</div>
             )}
 

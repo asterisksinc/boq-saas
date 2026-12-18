@@ -265,8 +265,8 @@ export default function InvoiceExcelImportModal({
             },
             {
                 "Invoice Number": "INV-0102",
-                "Client Name": "Oberoi Residence",
-                "Project Name": "Nikhil Oberoi Villa",
+                "Client Name": "Example Client",
+                "Project Name": "Example Residence Project",
                 "Type": "invoice",
                 "Milestone": "Advance — 30%",
                 "Amount": 425000,

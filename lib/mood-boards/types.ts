@@ -233,11 +233,18 @@ export interface MoodBoardDefaults {
     clientName?: string | null;
     location?: string | null;
     projectType?: string | null;
+    boqReference?: string | null;
+  }>;
+  clients?: Array<{
+    id: string;
+    name: string;
+    subtitle?: string;
   }>;
   leads: Array<{
     id: string;
     name: string;
   }>;
+  creators?: string[];
 }
 
 export interface MoodBoardLeadOption {

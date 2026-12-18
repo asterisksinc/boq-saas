@@ -6,7 +6,7 @@ import { Drawer, Field, SelectInput } from "@/components/leads/LeadUi";
 import { getSettingsOverview } from "@/lib/api/auth";
 import {
     EXPENSE_CATEGORIES, EXPENSE_TYPES, PAYMENT_METHODS, RECEIPT_MAX_BYTES, RECEIPT_TYPES, TAX_RATES,
-    computeAmounts, createExpense, formatINR, label, updateExpense, validateExpense,
+    computeAmounts, createExpense, formatINR, label, updateExpense, uploadExpenseReceipt, validateExpense,
     type Expense, type ExpenseCategory, type ExpenseInput, type ExpenseReceipt, type ExpenseType, type PaymentMethod,
 } from "@/lib/expenses/store";
 
@@ -57,13 +57,6 @@ const currentUserName = () =>
         .then((o) => o?.profile?.displayName?.trim() || o?.profile?.email?.split("@")[0] || null)
         .catch(() => null));
 
-const readFile = (file: File) => new Promise<string>((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(String(reader.result));
-    reader.onerror = () => reject(new Error("The file couldn't be read."));
-    reader.readAsDataURL(file);
-});
-
 /**
  * Figma "Expenses - New Expense" / "Expenses - View Expense". Opening an existing expense shows it read-only with
  * "Edit Expense"; editing turns the same form on and saves with "Save Changes".
@@ -78,6 +71,8 @@ export function ExpenseDrawer({
 }) {
     const [form, setForm] = useState<FormState>(blank);
     const [editing, setEditing] = useState(true);
+    const [saving, setSaving] = useState(false);
+    const [uploadingReceipt, setUploadingReceipt] = useState(false);
     const [errors, setErrors] = useState<Record<string, string>>({});
     const [formError, setFormError] = useState<string | null>(null);
     const [over, setOver] = useState(false);
@@ -87,6 +82,8 @@ export function ExpenseDrawer({
         if (!open) return;
         setForm(expense ? fromExpense(expense) : { ...blank(), projectId: fixedProject?.value ?? "" });
         setEditing(!expense);
+        setSaving(false);
+        setUploadingReceipt(false);
         setErrors({});
         setFormError(null);
         if (!expense) void currentUserName();
@@ -102,10 +99,14 @@ export function ExpenseDrawer({
         if (!file) return;
         if (!RECEIPT_TYPES.includes(file.type)) return setErrors((e) => ({ ...e, receipt: "Upload a PNG, JPG, WebP or PDF." }));
         if (file.size > RECEIPT_MAX_BYTES) return setErrors((e) => ({ ...e, receipt: "Receipts must be 2 MB or smaller." }));
+        setUploadingReceipt(true);
         try {
-            set("receipt", { name: file.name, type: file.type, size: file.size, url: await readFile(file) });
+            const uploaded = await uploadExpenseReceipt(file);
+            set("receipt", uploaded);
         } catch (err) {
             setErrors((e) => ({ ...e, receipt: err instanceof Error ? err.message : "Upload failed." }));
+        } finally {
+            setUploadingReceipt(false);
         }
     };
 
@@ -131,19 +132,23 @@ export function ExpenseDrawer({
 
     const submit = async () => {
         if (!editing) { setEditing(true); return; }
-        const input = { ...toInput(), createdBy: expense ? undefined : await currentUserName() };
+        const input = toInput();
         const next = validateExpense({ ...input, baseAmount: form.baseAmount.trim() === "" ? NaN : input.baseAmount });
         setErrors(next);
         if (Object.values(next).some(Boolean)) return;
+        setSaving(true);
+        setFormError(null);
         try {
-            const saved = expense ? updateExpense(expense.id, input) : createExpense(input);
+            const saved = expense ? await updateExpense(expense.id, input) : await createExpense(input);
             onSaved(saved, !expense);
         } catch (err) {
             setFormError(err instanceof Error ? err.message : "The expense couldn't be saved.");
+        } finally {
+            setSaving(false);
         }
     };
 
-    const ro = !editing;
+    const ro = !editing || saving;
     const drop = (e: DragEvent) => {
         e.preventDefault();
         setOver(false);
@@ -162,9 +167,9 @@ export function ExpenseDrawer({
             onClose={onClose}
             footer={
                 <>
-                    <button type="button" className="ld-btn" onClick={onClose}>Cancel</button>
-                    <button type="button" className="ld-btn ld-btn--primary" onClick={() => void submit()}>
-                        {expense ? "Save Changes" : "Add Expense"}
+                    <button type="button" className="ld-btn" onClick={onClose} disabled={saving}>Cancel</button>
+                    <button type="button" className="ld-btn ld-btn--primary" onClick={() => void submit()} disabled={saving || uploadingReceipt}>
+                        {saving ? "Saving…" : uploadingReceipt ? "Uploading receipt…" : expense ? "Save Changes" : "Add Expense"}
                     </button>
                 </>
             }

@@ -8,7 +8,7 @@ const uuid = "11111111-1111-4111-8111-111111111111";
 describe("BOQ contracts", () => {
   it("supports blank and template creation with server-owned identity", () => {
     expect(boqCreateSchema.parse({ projectId: uuid }).method).toBe("blank");
-    expect(boqCreateSchema.parse({ boqNumber: "LEGACY-INPUT", version: "v99", projectId: uuid }).projectId).toBe(uuid);
+    expect(() => boqCreateSchema.parse({ boqNumber: "LEGACY-INPUT", version: "v99", projectId: uuid })).toThrow();
     expect(() => boqCreateSchema.parse({ projectId: uuid, method: "template" })).toThrow();
     expect(() => boqCreateSchema.parse({ projectId: uuid, workspaceId: uuid })).toThrow();
   });

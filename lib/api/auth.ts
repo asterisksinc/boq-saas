@@ -1,13 +1,15 @@
-export type ApiEnvelope<T> = {
-    data?: T;
-    error?: {
-        code?: string;
-        message?: string;
-        fields?: Record<string, string[]>;
-        requestId?: string;
-    };
-    requestId?: string;
-};
+import {
+    ApiError,
+    type ApiEnvelope,
+    apiDownloadBlobResponse,
+    apiRequest,
+    apiUploadFormData,
+    getApiErrorMessage,
+    parseApiResponse,
+} from "./client";
+
+export { ApiError, getApiErrorMessage, parseApiResponse };
+export type { ApiEnvelope };
 
 export type AuthUser = {
     id: string;
@@ -77,46 +79,11 @@ export type DashboardOverview = {
     unavailableSections: Array<{ section: string; reason: "DOMAIN_DEFERRED" }>;
 };
 
-export function parseApiResponse<T>(payload: unknown): T & { requestId?: string } {
-    const response = payload as ApiEnvelope<T>;
-    if (response && typeof response === "object" && "data" in response) {
-        return { ...(response.data ?? {} as T), requestId: response.requestId ?? response.error?.requestId } as T & { requestId?: string };
-    }
-    return payload as T & { requestId?: string };
-}
-
-export function getApiErrorMessage(payload: unknown): string {
-    if (payload instanceof Error && payload.message) {
-        return payload.message;
-    }
-
-    if (payload && typeof payload === "object") {
-        const response = payload as ApiEnvelope<unknown> & { message?: string };
-        if (response.error?.message) return response.error.message;
-        if (response.message) return response.message;
-    }
-    return "Something went wrong. Please try again.";
-}
-
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
-    const response = await fetch(path, {
-        credentials: "include",
-        headers: {
-            "Content-Type": "application/json",
-            ...(options.headers ?? {}),
-        },
-        ...options,
-    });
-
-    const payload = await response.json().catch(() => ({}));
-    if (!response.ok) {
-        throw new Error(getApiErrorMessage(payload));
-    }
-
-    return parseApiResponse<T>(payload);
+    return apiRequest<T>(path, options);
 }
 
-export async function login(input: { email: string; password: string }) {
+export async function login(input: { email: string; password?: string; otp?: string }) {
     const payload = await request<LoginResult>("/api/v1/auth/login", {
         method: "POST",
         body: JSON.stringify(input),
@@ -187,7 +154,7 @@ export async function createProject(input: { name: string; clientName: string; p
     return request<{ id: string }>("/api/v1/projects", { method: "POST", body: JSON.stringify(input) });
 }
 
-export async function createBoq(input: { projectId: string; version?: string; method?: "scratch" | "template" | "blank"; templateId?: string; markupPercent?: number; taxPercent?: number }) {
+export async function createBoq(input: { projectId: string; method?: "scratch" | "template" | "blank"; templateId?: string; markupPercent?: number; taxPercent?: number }) {
     return request<{ id: string; boqNumber?: string }>("/api/v1/boqs", { method: "POST", body: JSON.stringify(input) });
 }
 
@@ -224,21 +191,7 @@ export async function verifyEmailCode(code: string, email?: string) {
         });
     }
 
-    const url = new URL("/api/v1/auth/verify-email", window.location.origin);
-    url.searchParams.set("code", code);
-
-    const response = await fetch(url.toString(), {
-        method: "GET",
-        credentials: "include",
-        headers: { Accept: "application/json" },
-    });
-
-    const payload = await response.json().catch(() => ({}));
-    if (!response.ok) {
-        throw new Error(getApiErrorMessage(payload));
-    }
-
-    return parseApiResponse<{ verified: boolean }>(payload);
+    return request<{ verified: boolean }>(`/api/v1/auth/verify-email?code=${encodeURIComponent(code)}`);
 }
 
 export async function resendVerification(input: { email: string }) {
@@ -1089,15 +1042,10 @@ export async function updateUserPassword(input: {
 export async function uploadUserAvatar(file: File) {
     const formData = new FormData();
     formData.append("file", file);
-    const response = await fetch("/api/v1/users/me/avatar", {
-        method: "POST",
-        body: formData,
-    });
-    const payload = await response.json().catch(() => ({}));
-    if (!response.ok) {
-        throw new Error(getApiErrorMessage(payload));
-    }
-    return parseApiResponse<{ avatarUrl: string | null; profile: Record<string, unknown> }>(payload);
+    return apiUploadFormData<{ avatarUrl: string | null; profile: Record<string, unknown> }>(
+        "/api/v1/users/me/avatar",
+        formData
+    );
 }
 
 export async function deleteUserAvatar() {
@@ -1139,39 +1087,21 @@ export async function uploadBrandingAsset(file: File, assetType: import("@/lib/s
     formData.append("file", file);
     formData.append("assetType", assetType);
 
-    const response = await fetch("/api/v1/settings/branding/assets", {
-        method: "POST",
-        credentials: "include",
-        body: formData,
-    });
-
-    const payload = await response.json().catch(() => ({}));
-    if (!response.ok) {
-        throw new Error(getApiErrorMessage(payload));
-    }
-    return parseApiResponse<{
+    return apiUploadFormData<{
         assetType: import("@/lib/settings/types").BrandAssetType;
         url: string;
         branding: import("@/lib/settings/types").BrandingSettings;
-    }>(payload);
+    }>("/api/v1/settings/branding/assets", formData);
 }
 
 export async function deleteBrandingAsset(assetType: import("@/lib/settings/types").BrandAssetType) {
-    const response = await fetch("/api/v1/settings/branding/assets", {
-        method: "DELETE",
-        credentials: "include",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ assetType }),
-    });
-
-    const payload = await response.json().catch(() => ({}));
-    if (!response.ok) {
-        throw new Error(getApiErrorMessage(payload));
-    }
-    return parseApiResponse<{
+    return apiRequest<{
         assetType: import("@/lib/settings/types").BrandAssetType;
         branding: import("@/lib/settings/types").BrandingSettings;
-    }>(payload);
+    }>("/api/v1/settings/branding/assets", {
+        method: "DELETE",
+        body: JSON.stringify({ assetType }),
+    });
 }
 
 export async function getBrandingPreviewData() {
@@ -1485,24 +1415,11 @@ export async function updateRetentionSettings(input: Partial<RetentionSettings>)
 }
 
 export async function exportAdditionalData(categories: string[]): Promise<{ success: boolean; filename: string }> {
-    const response = await fetch("/api/v1/settings/additional/export", {
+    const { blob, filename: headerFilename } = await apiDownloadBlobResponse("/api/v1/settings/additional/export", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ categories }),
     });
-
-    if (!response.ok) {
-        const payload = await response.json().catch(() => ({}));
-        throw new Error(getApiErrorMessage(payload) || "Failed to export data archive.");
-    }
-
-    const blob = await response.blob();
-    const contentDisposition = response.headers.get("content-disposition");
-    let filename = `boq-saas-export-${Date.now()}.zip`;
-    if (contentDisposition) {
-        const match = contentDisposition.match(/filename="?([^"]+)"?/i);
-        if (match?.[1]) filename = match[1];
-    }
+    const filename = headerFilename || `boq-saas-export-${Date.now()}.zip`;
 
     if (typeof window !== "undefined") {
         const url = window.URL.createObjectURL(blob);

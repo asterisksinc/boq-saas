@@ -16,8 +16,8 @@ import {
     getLead, listLeadCallLogs, listLeadFormOptions, listLeadNotes, listLeadRelated, updateLead,
     type LeadCallLog, type LeadPerson, type LeadDetail, type LeadNote, type LeadRelatedTab,
 } from "@/lib/api/leads";
-import { loadMoodBoards, type MoodBoard } from "@/lib/mood-boards";
-import { projectExpenseTotal } from "@/lib/expenses/store";
+import { moodBoardRepository } from "@/lib/mood-boards/repository";
+import type { MoodBoard } from "@/lib/mood-boards/types";
 import TableEmptyState from "@/components/shared/TableEmptyState";
 import "../leads.css";
 
@@ -78,15 +78,29 @@ export default function LeadDetailPage() {
 
     useEffect(() => { void loadLead(); }, [loadLead]);
 
-    // Mood boards live in browser storage; match them by lead or by any of the lead's projects.
+    // Load mood boards from backend repository matching this lead or any of the lead's projects.
     useEffect(() => {
         if (!lead) return;
-        try {
-            const projectIds = new Set(lead.projectIds);
-            setMoodBoards(loadMoodBoards().filter((b) => String(b.status).toLowerCase() !== "archived" && (b.leadId === lead.id || projectIds.has(b.projectId))));
-        } catch {
-            setMoodBoards([]);
-        }
+        let active = true;
+        const projectIds = new Set(lead.projectIds);
+        moodBoardRepository
+            .getAll()
+            .then((boards) => {
+                if (!active) return;
+                setMoodBoards(
+                    boards.filter(
+                        (b) =>
+                            String(b.status).toLowerCase() !== "archived" &&
+                            (b.leadId === lead.id || projectIds.has(b.projectId))
+                    )
+                );
+            })
+            .catch(() => {
+                if (active) setMoodBoards([]);
+            });
+        return () => {
+            active = false;
+        };
     }, [lead]);
 
     // Each load gets a token; responses from a tab the user has already left are ignored.
@@ -298,10 +312,10 @@ export default function LeadDetailPage() {
             <section className="ld-kpis" aria-label="Lead summary">
                 {[
                     { label: "Projects", value: lead ? String(lead.stats.projects) : "—" },
-                    { label: "BOQ Value", value: lead ? formatMoney(lead.stats.boqValue, currency) : "—" },
-                    { label: "Invoices", value: lead ? `${lead.stats.invoicesPaid} Paid of ${lead.stats.invoicesTotal}` : "—" },
-                    { label: "Expenses", value: lead ? formatMoney(lead.projectIds.reduce((sum, pid) => sum + projectExpenseTotal(pid), 0), currency) : "—" },
-                    { label: "Outstanding Amount", value: lead ? formatMoney(lead.stats.outstandingAmount, currency) : "—" },
+                    { label: "BOQ Value", value: lead ? (lead.stats.boqValue == null ? "—" : formatMoney(lead.stats.boqValue, currency)) : "—" },
+                    { label: "Invoices", value: lead ? (lead.stats.invoicesPaid == null ? "—" : `${formatMoney(lead.stats.invoicesPaid, currency)} Paid of ${formatMoney(lead.stats.invoicesTotal ?? 0, currency)}`) : "—" },
+                    { label: "Expenses", value: lead ? (lead.stats.expensesTotal == null ? "—" : formatMoney(lead.stats.expensesTotal, currency)) : "—" },
+                    { label: "Outstanding Amount", value: lead ? (lead.stats.outstandingAmount == null ? "—" : formatMoney(lead.stats.outstandingAmount, currency)) : "—" },
                 ].map((k) => (
                     <div key={k.label} className="ld-kpi">
                         <span>{k.label}</span>

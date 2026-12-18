@@ -2,15 +2,14 @@
 
 import React, { useMemo, useRef, useState } from "react";
 import { ChevronDown, UploadCloud, X } from "lucide-react";
-import { MOCK_PROJECTS, MOCK_CLIENTS, MOCK_LEADS } from "@/lib/mood-boards/mock-data";
-import { processUploadedImage } from "@/lib/mood-boards/image-utils";
 import type {
-  ImageCropSettings,
   MoodBoardDefaults,
   MoodBoardGeneralInfo,
   MoodBoardImage,
   MoodBoardThemeMode,
+  ImageCropSettings,
 } from "@/lib/mood-boards/types";
+import { processUploadedImage } from "@/lib/mood-boards/image-utils";
 import ImageSlotPicker from "./sections/ImageSlotPicker";
 
 export interface MoodBoardBasicDetailsProps {
@@ -77,18 +76,15 @@ export default function MoodBoardBasicDetails({
 
   const projectOptions = useMemo(() => {
     const liveProjects = defaults?.projects || [];
-    if (liveProjects.length > 0) {
-      return liveProjects.map((p) => ({
-        id: p.id,
-        name: p.name,
-        defaultClientId: clientId || "custom-client",
-        defaultClientName: p.clientName || "General Client",
-        boqReference: p.projectCode || undefined,
-        location: p.location || undefined,
-        projectType: p.projectType || undefined,
-      }));
-    }
-    return MOCK_PROJECTS;
+    return liveProjects.map((p) => ({
+      id: p.id,
+      name: p.name,
+      defaultClientId: clientId || p.clientName || "custom-client",
+      defaultClientName: p.clientName || "",
+      boqReference: p.projectCode || undefined,
+      location: p.location || undefined,
+      projectType: p.projectType || undefined,
+    }));
   }, [defaults?.projects, clientId]);
 
   const selectedProject = useMemo(() => {
@@ -96,8 +92,12 @@ export default function MoodBoardBasicDetails({
   }, [projectOptions, projectId]);
 
   const clientOptions = useMemo(() => {
-    return MOCK_CLIENTS;
-  }, []);
+    return defaults?.clients || [];
+  }, [defaults?.clients]);
+
+  const leadOptions = useMemo(() => {
+    return defaults?.leads || [];
+  }, [defaults?.leads]);
 
   const updateGen = <K extends keyof MoodBoardGeneralInfo>(
     key: K,
@@ -253,11 +253,11 @@ export default function MoodBoardBasicDetails({
           </div>
 
           <div className="mb-editor-field flex-1">
-            <label htmlFor="mb-client-select" className="mb-editor-label">
+            <label htmlFor="mb-client-name-input" className="mb-editor-label">
               <span>Client</span>
               <span className="mb-required-star">*</span>
             </label>
-            {onClientNameChange && defaults?.projects?.length ? (
+            {onClientNameChange ? (
               <input
                 id="mb-client-name-input"
                 type="text"
@@ -303,7 +303,7 @@ export default function MoodBoardBasicDetails({
                 className="mb-editor-select"
               >
                 <option value="">Select Lead</option>
-                {MOCK_LEADS.map((lead) => (
+                {leadOptions.map((lead) => (
                   <option key={lead.id} value={lead.id}>
                     {lead.name}
                   </option>

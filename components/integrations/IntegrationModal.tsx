@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { IntegrationProvider, IntegrationFlowStep, CustomFormField } from '@/lib/integrations/types';
 import { integrationsApi } from '@/lib/api/integrations';
+import { getApiErrorMessage } from '@/lib/api/client';
 import WebhookSetupStep from './WebhookSetupStep';
 import FormDetailsStep from './FormDetailsStep';
 import IntegrationSuccessStep from './IntegrationSuccessStep';
@@ -55,7 +56,11 @@ export default function IntegrationModal({ provider, onClose }: Props) {
 
     const [step, setStep] = useState<IntegrationFlowStep>('webhook_setup');
     const [integrationId, setIntegrationId] = useState<string | null>(null);
-    const [webhookUrl, setWebhookUrl] = useState('https://app.boqsaas.com/webhooks/custom-website/abc123');
+    const [webhookUrl, setWebhookUrl] = useState(() =>
+        typeof window !== 'undefined'
+            ? `${window.location.origin}/api/v1/webhooks/pending`
+            : '/api/v1/webhooks/pending'
+    );
     
     // Success step data
     const [formUrl, setFormUrl] = useState('');
@@ -74,7 +79,8 @@ export default function IntegrationModal({ provider, onClose }: Props) {
             try {
                 const intg = await integrationsApi.connect({ provider });
                 setIntegrationId(intg.id);
-                setWebhookUrl(`https://app.boqsaas.com/webhooks/custom-website/${intg.id}`);
+                const origin = typeof window !== 'undefined' ? window.location.origin : '';
+                setWebhookUrl(`${origin}/api/v1/webhooks/${intg.id}`);
             } catch (err) {
                 setError(err instanceof Error ? err.message : 'Failed to connect integration');
             }
@@ -93,10 +99,21 @@ export default function IntegrationModal({ provider, onClose }: Props) {
         setSaving(true);
         setError('');
         try {
-            await integrationsApi.connect({ provider, config });
+            if (provider === 'whatsapp' && config.accessToken && config.phoneNumberId && config.businessAccountId) {
+                const { accessToken, phoneNumberId, businessAccountId, ...publicConfig } = config;
+                const connected = await integrationsApi.connect({ provider, config: publicConfig });
+                await integrationsApi.completeWhatsApp(connected.id, {
+                    accessToken: String(accessToken),
+                    phoneNumberId: String(phoneNumberId),
+                    businessAccountId: String(businessAccountId),
+                    displayPhoneNumber: publicConfig.phoneNumber ? String(publicConfig.phoneNumber) : undefined,
+                });
+            } else {
+                await integrationsApi.connect({ provider, config });
+            }
             onClose(true);
         } catch (err: unknown) {
-            const msg = err instanceof Error ? err.message : 'Failed to connect integration';
+            const msg = getApiErrorMessage(err) || 'Failed to connect integration';
             setError(msg);
             throw err;
         } finally {

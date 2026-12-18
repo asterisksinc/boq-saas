@@ -7,6 +7,7 @@ import Link from "next/link";
 import { AlertCircle, Loader2 } from "lucide-react";
 import { ClientAuthLayout } from "@/components/client/ClientAuthLayout";
 import {
+    apiRequest,
     inspectClientInvite,
     acceptClientInvite,
     type ClientInvitationDetails,
@@ -42,15 +43,14 @@ export default function ClientInvitationPage() {
 
             // 1. Check if user is currently signed in
             try {
-                const meRes = await fetch("/api/v1/auth/me", { credentials: "include" });
-                if (meRes.ok) {
-                    const meData = await meRes.json();
-                    if (meData.data?.user) {
-                        setCurrentUser({
-                            email: meData.data.user.email,
-                            id: meData.data.user.id,
-                        });
-                    }
+                const meData = await apiRequest<{ user?: { id?: string; email?: string } }>("/api/v1/auth/me", {
+                    skipAuthRefresh: true,
+                });
+                if (meData?.user?.id && meData?.user?.email) {
+                    setCurrentUser({
+                        email: meData.user.email,
+                        id: meData.user.id,
+                    });
                 }
             } catch {
                 // Ignore auth error if unauthenticated
@@ -130,8 +130,8 @@ export default function ClientInvitationPage() {
         router.push(`/client/create-account?token=${encodeURIComponent(token)}`);
     }
 
-    // Dynamic description text matching Figma reference:
-    // "Alex Morgan from Meridian Build Co. has invited you to collaborate on this project."
+    // Dynamic description text matching the invitation metadata:
+    // "<Inviter> from <Company> has invited you to collaborate on this project."
     const descriptionText = (() => {
         if (!invite) return "";
         if (invite.inviterName && invite.companyName) {

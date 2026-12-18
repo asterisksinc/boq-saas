@@ -4,7 +4,7 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { Check, ChevronRight, Grid2X2, List, Search } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import DashboardHeader from "@/components/DashboardHeader";
-import { getApiErrorMessage, parseApiResponse } from "@/lib/api/auth";
+import { apiRequest, getApiErrorMessage } from "@/lib/api/client";
 import {
     DocumentItem,
     FolderItem,
@@ -25,15 +25,8 @@ export interface DocumentsViewProps {
     isClient?: boolean;
 }
 
-async function apiJson<T>(url: string, init?: RequestInit) {
-    const response = await fetch(url, {
-        ...init,
-        credentials: "include",
-        cache: "no-store",
-    });
-    const payload = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(getApiErrorMessage(payload));
-    return parseApiResponse<T>(payload);
+function apiJson<T>(url: string, init?: RequestInit) {
+    return apiRequest<T>(url, init);
 }
 
 export default function DocumentsView({ rail, isClient = false }: DocumentsViewProps) {

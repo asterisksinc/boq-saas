@@ -808,11 +808,12 @@ describe("User Onboarding Redesign & Step 2 Workflow Integration", () => {
             expect(page).toContain("opacity: 0, pointerEvents: \"none\"");
         });
 
-        it("associates imported BOQ with a created Project and workspace without duplicate records", () => {
+        it("associates imported BOQ with a created Project and workspace via multipart upload without client XLSX parsing", () => {
             const page = readFileSync(pagePath, "utf8");
             expect(page).toContain("createProject");
-            expect(page).toContain("createBoq");
-            expect(page).toContain("createBoqImport");
+            expect(page).toContain("previewBoqImport");
+            expect(page).toContain("uploadBoqImport");
+            expect(page).not.toContain("XLSX.read");
             expect(page).toContain("saveOnboardingState");
             expect(page).toContain("completeOnboarding");
         });

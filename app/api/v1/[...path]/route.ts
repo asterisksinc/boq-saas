@@ -55,6 +55,7 @@ import {
 
   // my changes
   projectCreateSchema,
+  projectImportRowSchema,
   projectPatchSchema,
   projectRoomCreateSchema,
   projectRoomPatchSchema,
@@ -71,6 +72,7 @@ import {
   boqImportSchema,
 
   // Friend's changes
+  documentDeleteSchema,
   documentPatchSchema,
   folderCreateSchema,
   folderDeleteSchema,
@@ -155,6 +157,14 @@ import { sanitizeFilename } from "@/lib/mood-boards/export-service";
 import { normalizeMoodBoard } from "@/lib/mood-boards/presentation";
 import type { MoodBoard } from "@/lib/mood-boards/types";
 import { z } from "zod";
+import { handleVendorApi } from "@/lib/vendors/backend";
+import { decryptIntegrationSecret, encodeMime, encryptIntegrationSecret, exchangeGoogleCode, exchangeMetaCode, getStoredIntegrationCredentials, google, graph, normalizeLead, oauthUrl } from "@/lib/integrations/server";
+import { isClientPortalUser, isPlatformAdminUser } from "@/lib/auth/roles";
+import { permissionsFor } from "@/lib/domain/permissions";
+import { handleExpensesApi } from "@/lib/server/expenses";
+import { handlePaymentsApi } from "@/lib/server/payments";
+import { handleAdminApi } from "@/lib/server/admin";
+import { computeLeadStats, handleLeadRelatedApi } from "@/lib/server/leads-related";
 
 export const dynamic = "force-dynamic";
 type Params = { params: Promise<{ path: string[] }> };
@@ -193,9 +203,7 @@ async function requireUser(supabase: SupabaseClient, id: string) {
 async function requireClientUser(supabase: SupabaseClient, id: string) {
   const auth = await requireUser(supabase, id);
   if (auth.response) return auth;
-  const appRole = auth.user.app_metadata?.role;
-  const userRole = auth.user.user_metadata?.role;
-  if (appRole !== "client" && userRole !== "client") {
+  if (!isClientPortalUser(auth.user)) {
     return { response: fail("FORBIDDEN", "Client role required.", 403, id) };
   }
   return auth;
@@ -325,11 +333,14 @@ async function login(request: Request, supabase: SupabaseClient, id: string) {
   }
   const ctx = await context(supabase, id); if ("response" in ctx) return ctx.response;
   await audit(supabase, "auth.login.succeeded", id);
-  const appRole = typeof data.user.app_metadata?.role === "string" ? data.user.app_metadata.role : null;
-  const userRole = typeof data.user.user_metadata?.role === "string" ? data.user.user_metadata.role : null;
+  const role = isPlatformAdminUser(data.user)
+    ? "platform_admin"
+    : isClientPortalUser(data.user)
+      ? "client"
+      : (typeof data.user.app_metadata?.role === "string" ? data.user.app_metadata.role : null);
   return ok({
     otpRequired: false,
-    user: { id: data.user.id, email: data.user.email, role: appRole || userRole },
+    user: { id: data.user.id, email: data.user.email, role },
     context: ctx.data,
   }, 200, id);
 }
@@ -1165,6 +1176,10 @@ async function onboarding(request: Request, supabase: SupabaseClient, id: string
   // PATCH
   const input = await parsed(request, onboardingPatchSchema, id); if (input.response) return input.response;
   const patch = input.data as Record<string, any>;
+  const memberRole = String(ctxData.membership?.role || user?.role || "");
+  if ((patch.company || patch.workspace || patch.workflow) && !["owner", "admin"].includes(memberRole)) {
+    return fail("FORBIDDEN", "Company setup is restricted to workspace owners and admins.", 403, id);
+  }
 
   const companyPatch: Record<string, any> = { ...(patch.company || {}) };
   if (patch.workspace?.name) {
@@ -1324,7 +1339,7 @@ async function inspectProjectClientInvite(request: NextRequest, id: string, toke
   const projectName = projectObj?.name ?? "Project";
   const projectStatus = projectObj?.status ?? "active";
 
-  let companyName = "Meridian Build Co.";
+  let companyName: string | null = null;
   if (data.workspace_id) {
     try {
       const { data: ws } = await admin.from("workspaces").select("name").eq("id", data.workspace_id).maybeSingle();
@@ -1332,7 +1347,7 @@ async function inspectProjectClientInvite(request: NextRequest, id: string, toke
     } catch {}
   }
 
-  let inviterName = "Alex Morgan";
+  let inviterName: string | null = null;
   const inviterId = data.invited_by || projectObj?.created_by;
   if (inviterId) {
     try {
@@ -1343,8 +1358,9 @@ async function inspectProjectClientInvite(request: NextRequest, id: string, toke
 
   let hasExistingAccount = false;
   try {
-    const { data: usersData } = await admin.auth.admin.listUsers();
-    if (usersData?.users?.some((u) => u.email?.toLowerCase() === data.email.toLowerCase())) {
+    const { data: existingId } = await admin
+      .rpc("find_auth_user_id_by_email", { p_email: data.email });
+    if (typeof existingId === "string" && existingId) {
       hasExistingAccount = true;
     }
   } catch {}
@@ -1389,7 +1405,7 @@ async function acceptProjectClientInvite(request: NextRequest, supabase: Supabas
   const admin = createSupabaseAdminClient();
   const invitation = await admin
     .from("project_client_invitations")
-    .select("id, workspace_id, project_id, email, role, status, expires_at, projects(name)")
+    .select("id, workspace_id, project_id, email, client_name, role, status, expires_at, invited_by, projects(name,created_by)")
     .eq("token", token)
     .maybeSingle();
   if (invitation.error) return fail("INTERNAL_ERROR", "The invitation could not be accepted.", 500, id);
@@ -1410,6 +1426,11 @@ async function acceptProjectClientInvite(request: NextRequest, supabase: Supabas
     console.error(JSON.stringify({ requestId: id, event: "client_invitation_membership_failed", code: membership.error.code }));
     return fail("INTERNAL_ERROR", "Your project access could not be created.", 500, id);
   }
+  try {
+    await admin.auth.admin.updateUserById(auth.user.id, {
+      app_metadata: { ...(auth.user.app_metadata || {}), role: "client" },
+    });
+  } catch {}
   const consumed = await admin.from("project_client_invitations").update({
     status: "accepted", accepted_at: new Date().toISOString(),
   }).eq("id", row.id).eq("status", "pending").select("id").maybeSingle();
@@ -1438,15 +1459,31 @@ async function acceptProjectClientInvite(request: NextRequest, supabase: Supabas
     });
   } catch {}
 
-  const projectObj = Array.isArray(row.projects) ? row.projects[0] : row.projects;
-  return ok({ accepted: true, projectId: row.project_id, projectName: projectObj?.name ?? "Project" }, 200, id);
+  const acceptedProject = Array.isArray(row.projects) ? row.projects[0] : row.projects;
+  await notifyClientJoinedProject(admin, row.workspace_id, row.project_id, row.invited_by || acceptedProject?.created_by, row.client_name || row.email, acceptedProject?.name || "Project", id);
+
+  return ok({ accepted: true, projectId: row.project_id, projectName: acceptedProject?.name ?? "Project" }, 200, id);
+}
+
+async function notifyClientJoinedProject(admin: SupabaseClient, workspaceId: string, projectId: string, recipientId: string | null | undefined, clientName: string, projectName: string, requestId: string) {
+  if (!recipientId) return;
+  const { error } = await admin.from("notifications").insert({
+    workspace_id: workspaceId,
+    recipient_user_id: recipientId,
+    type: "client_project_joined",
+    title: `${clientName} joined ${projectName}`,
+    priority: "normal",
+    target_type: "project",
+    target_id: projectId,
+  });
+  if (error) console.error(JSON.stringify({ requestId, event: "client_project_join_notification_failed", code: error.code }));
 }
 
 async function registerProjectClientInvite(request: NextRequest, supabase: SupabaseClient, id: string, token: string) {
   const admin = createSupabaseAdminClient();
   const invitation = await admin
     .from("project_client_invitations")
-    .select("id, workspace_id, project_id, email, client_name, role, status, expires_at, projects(name)")
+    .select("id, workspace_id, project_id, email, client_name, role, status, expires_at, invited_by, projects(name,created_by)")
     .eq("token", token)
     .maybeSingle();
   if (invitation.error || !invitation.data) {
@@ -1472,9 +1509,11 @@ async function registerProjectClientInvite(request: NextRequest, supabase: Supab
     email: input.data.email,
     password: input.data.password,
     email_confirm: true,
+    app_metadata: {
+      role: "client",
+    },
     user_metadata: {
       display_name: input.data.fullName,
-      role: "client",
     },
   });
 
@@ -1534,6 +1573,9 @@ async function registerProjectClientInvite(request: NextRequest, supabase: Supab
     });
   } catch {}
 
+  const registeredProject = Array.isArray(row.projects) ? row.projects[0] : row.projects;
+  await notifyClientJoinedProject(admin, row.workspace_id, row.project_id, row.invited_by || registeredProject?.created_by, input.data.fullName || row.client_name || row.email, registeredProject?.name || "Project", id);
+
   try {
     const link = await admin.auth.admin.generateLink({ type: "magiclink", email: input.data.email });
     const tokenHash = link.data?.properties?.hashed_token;
@@ -1544,12 +1586,11 @@ async function registerProjectClientInvite(request: NextRequest, supabase: Supab
     console.warn("Auto-login session generation:", err);
   }
 
-  const projectObj = Array.isArray(row.projects) ? row.projects[0] : row.projects;
   return ok({
     success: true,
     userId: newUser.id,
     projectId: row.project_id,
-    projectName: projectObj?.name ?? "Project",
+    projectName: registeredProject?.name ?? "Project",
   }, 201, id);
 }
 
@@ -1572,7 +1613,7 @@ async function getClientProjectDetails(request: NextRequest, supabase: SupabaseC
     return fail("FORBIDDEN", "You do not have access to this project.", 403, id);
   }
 
-  let managerName = "Alex Morgan";
+  let managerName: string | null = null;
   if (project.created_by) {
     try {
       const { data: mgr } = await admin.from("user_profiles").select("display_name").eq("user_id", project.created_by).maybeSingle();
@@ -1581,7 +1622,7 @@ async function getClientProjectDetails(request: NextRequest, supabase: SupabaseC
   }
 
   const ws = Array.isArray(project.workspaces) ? project.workspaces[0] : project.workspaces;
-  const companyName = ws?.name ?? "Meridian Build Co.";
+  const companyName: string | null = ws?.name ?? null;
 
   return ok({
     project: {
@@ -1638,7 +1679,7 @@ async function getClientProjectDocuments(request: NextRequest, supabase: Supabas
     items.push({
       id: prop.id,
       title: "Project Proposal",
-      reference: prop.proposal_code || "PROP-2026-024",
+      reference: prop.proposal_code || `PROP-${prop.id.slice(0, 6).toUpperCase()}`,
       type: "proposal",
       status: isSigned ? "signed" : "awaiting_signature",
       viewUrl: `/api/v1/proposals/${prop.id}/pdf`,
@@ -1661,48 +1702,6 @@ async function getClientProjectDocuments(request: NextRequest, supabase: Supabas
       requiresSignature: true,
       signedAt: sig?.signed_at || null,
       signerName: sig?.signer_name || null,
-    });
-  }
-
-  if (items.length === 0) {
-    try {
-      const { data: seededProp } = await admin.from("proposals").insert({
-        workspace_id: project.workspace_id,
-        project_id: projectId,
-        project_name: project.name,
-        client_name: "Client",
-        proposed_value: 1250000,
-        currency: "INR",
-        status: "sent",
-        created_by: auth.user.id,
-        updated_by: auth.user.id,
-      }).select("id, proposal_code").maybeSingle();
-
-      if (seededProp) {
-        items.push({
-          id: seededProp.id,
-          title: "Project Proposal",
-          reference: seededProp.proposal_code || "PROP-2026-024",
-          type: "proposal",
-          status: "awaiting_signature",
-          viewUrl: `/api/v1/proposals/${seededProp.id}/pdf`,
-          requiresSignature: true,
-          signedAt: null,
-        });
-      }
-    } catch {}
-
-    const contractDocId = "cont-" + projectId.slice(0, 8);
-    const sig = sigMap.get(contractDocId);
-    items.push({
-      id: contractDocId,
-      title: "Project Contract",
-      reference: "CONT-2026-011",
-      type: "contract",
-      status: sig ? "signed" : "awaiting_signature",
-      viewUrl: `/api/v1/client/projects/${projectId}/documents/${contractDocId}/view`,
-      requiresSignature: true,
-      signedAt: sig?.signed_at || null,
     });
   }
 
@@ -1752,13 +1751,13 @@ async function signClientProjectDocument(request: NextRequest, supabase: Supabas
   let docRef = "DOC-" + docId.slice(0, 8);
   if (docId.startsWith("cont-") || docId.toLowerCase().includes("cont")) {
     docTitle = "Project Contract";
-    docRef = "CONT-2026-011";
+    docRef = "CONT-" + docId.slice(0, 8).toUpperCase();
   } else {
     try {
       const { data: prop } = await admin.from("proposals").select("proposal_code, project_name").eq("id", docId).maybeSingle();
       if (prop) {
         docTitle = "Project Proposal";
-        docRef = prop.proposal_code || "PROP-2026-024";
+        docRef = prop.proposal_code || `PROP-${docId.slice(0, 6).toUpperCase()}`;
         await admin.from("proposals").update({ status: "approved" }).eq("id", docId);
       }
     } catch {}
@@ -1817,15 +1816,20 @@ async function viewClientContractPdf(request: NextRequest, supabase: SupabaseCli
   const auth = await requireUser(supabase, id);
   if (auth.response) return auth.response;
   const admin = createSupabaseAdminClient();
+  const accessibleProjectIds = await getClientAccessibleProjectIds(admin, (auth.user.email ?? "").toLowerCase(), auth.user.id);
+  if (!accessibleProjectIds.includes(projectId)) {
+    return fail("FORBIDDEN", "You do not have access to this project.", 403, id);
+  }
   const { data: project } = await admin.from("projects").select("name, client_name, workspaces(name)").eq("id", projectId).maybeSingle();
-  const ws = Array.isArray(project?.workspaces) ? project?.workspaces[0] : project?.workspaces;
-  const companyName = ws?.name ?? "Meridian Build Co.";
-  const projectName = project?.name ?? "Riverside Office Renovation";
-  const clientName = project?.client_name ?? "Client";
+  if (!project) return fail("NOT_FOUND", "Project was not found.", 404, id);
+  const ws = Array.isArray(project.workspaces) ? project.workspaces[0] : project.workspaces;
+  const companyName = ws?.name ?? "Project Workspace";
+  const projectName = project.name ?? "Project";
+  const clientName = project.client_name ?? "Client";
 
   const pdfBytes = basicTextPdf([
     "PROJECT CONTRACT AGREEMENT",
-    "Document Reference: CONT-2026-011",
+    `Document Reference: ${docId}`,
     `Project: ${projectName}`,
     `Client: ${clientName}`,
     `Company: ${companyName}`,
@@ -1856,6 +1860,10 @@ async function getClientOnboardingProgress(request: NextRequest, supabase: Supab
   const auth = await requireUser(supabase, id);
   if (auth.response) return auth.response;
   const admin = createSupabaseAdminClient();
+  const accessibleProjectIds = await getClientAccessibleProjectIds(admin, (auth.user.email ?? "").toLowerCase(), auth.user.id);
+  if (!accessibleProjectIds.includes(projectId)) {
+    return fail("FORBIDDEN", "You do not have access to this project.", 403, id);
+  }
 
   let onboarding: any = null;
   try {
@@ -1893,6 +1901,10 @@ async function updateClientOnboardingProgress(request: NextRequest, supabase: Su
   const auth = await requireUser(supabase, id);
   if (auth.response) return auth.response;
   const admin = createSupabaseAdminClient();
+  const accessibleProjectIds = await getClientAccessibleProjectIds(admin, (auth.user.email ?? "").toLowerCase(), auth.user.id);
+  if (!accessibleProjectIds.includes(projectId)) {
+    return fail("FORBIDDEN", "You do not have access to this project.", 403, id);
+  }
 
   const input = await parsed(request, clientOnboardingStepSchema, id);
   if (input.response) return input.response;
@@ -1938,8 +1950,17 @@ async function getClientDashboardData(request: NextRequest, supabase: SupabaseCl
 
   const userEmail = (auth.user.email ?? "").toLowerCase();
   const requestedProjectId = request.nextUrl.searchParams.get("projectId");
+  const accessibleProjectIds = await getClientAccessibleProjectIds(admin, userEmail, auth.user.id);
+
+  if (requestedProjectId && !accessibleProjectIds.includes(requestedProjectId)) {
+    return fail("FORBIDDEN", "You do not have access to this project.", 403, id);
+  }
 
   let projectId = requestedProjectId;
+
+  if (!projectId && accessibleProjectIds.length > 0) {
+    projectId = accessibleProjectIds[0];
+  }
 
   if (!projectId) {
     const { data: inv } = await admin
@@ -1980,8 +2001,8 @@ async function getClientDashboardData(request: NextRequest, supabase: SupabaseCl
 
   if (!project) return fail("NOT_FOUND", "Project was not found.", 404, id);
 
-  let managerName = "Alex Morgan";
-  let managerEmail = "alex.morgan@meridianbuild.co";
+  let managerName: string | null = null;
+  let managerEmail: string | null = null;
   if (project.created_by) {
     try {
       const { data: mgr } = await admin.from("user_profiles").select("display_name").eq("user_id", project.created_by).maybeSingle();
@@ -1992,19 +2013,29 @@ async function getClientDashboardData(request: NextRequest, supabase: SupabaseCl
   }
 
   const ws = Array.isArray(project.workspaces) ? project.workspaces[0] : project.workspaces;
-  const companyName = ws?.name ?? "Meridian Build Co.";
+  const companyName: string | null = ws?.name ?? null;
 
   const { data: boqs } = await admin
     .from("boqs")
-    .select("id, boq_number, version, status, grand_total, updated_at")
+    .select("id, boq_number, version, status, updated_at")
     .eq("project_id", projectId)
     .is("archived_at", null);
 
-  const { data: invoices } = await admin
+  const { data: rawInvoices } = await admin
     .from("invoices")
-    .select("id, invoice_number, status, total, due_date, updated_at")
+    .select("id, invoice_code, manual_number, status, total_amount, total_paid, due_date, updated_at")
     .eq("project_id", projectId)
     .is("archived_at", null);
+
+  const invoices = (rawInvoices || []).map((inv: any) => ({
+    id: inv.id,
+    invoice_number: inv.manual_number || inv.invoice_code,
+    status: inv.status,
+    total: Number(inv.total_amount || 0),
+    total_paid: Number(inv.total_paid || 0),
+    due_date: inv.due_date,
+    updated_at: inv.updated_at,
+  }));
 
   const [propsRes, docsRes, sigsRes] = await Promise.all([
     admin.from("proposals").select("id, proposal_code, status, proposed_value, updated_at").eq("project_id", projectId).is("archived_at", null),
@@ -2181,7 +2212,7 @@ async function getClientProjectsList(request: NextRequest, supabase: SupabaseCli
         status: p.status,
         location: p.location,
         projectType: p.project_type,
-        companyName: ws?.name ?? "Meridian Build Co.",
+        companyName: ws?.name ?? null,
         startDate: p.start_date,
         targetCompletionDate: p.target_completion_date,
         createdAt: p.created_at,
@@ -2340,9 +2371,9 @@ async function getClientBoqsList(request: NextRequest, supabase: SupabaseClient,
         decisionStatus = "yet_to_approve";
       }
 
-      const issuedBy = (p && (profileNameMap.get(p.assigned_designer_id) || profileNameMap.get(p.created_by))) || "Nikhil Oberoi";
-      const estimatedAreaValue = p?.area_sqft ? `${Number(p.area_sqft).toLocaleString("en-IN")} sqft` : "3,200 sqft";
-      const progress = typeof p?.progress === "number" ? p.progress : (decisionStatus === "approved" ? 100 : 68);
+      const issuedBy = (p && (profileNameMap.get(p.assigned_designer_id) || profileNameMap.get(p.created_by))) || null;
+      const estimatedAreaValue = p?.area_sqft ? `${Number(p.area_sqft).toLocaleString("en-IN")} sqft` : null;
+      const progress = typeof p?.progress === "number" ? p.progress : (decisionStatus === "approved" ? 100 : 0);
 
       return {
         id: b.id,
@@ -2420,7 +2451,7 @@ async function getClientBoqDetail(request: NextRequest, supabase: SupabaseClient
     decisionStatus = "yet_to_approve";
   }
 
-  let issuedBy = "Nikhil Oberoi";
+  let issuedBy: string | null = null;
   const designerId = proj?.assigned_designer_id || proj?.created_by;
   if (designerId) {
     const { data: prof } = await admin.from("user_profiles").select("display_name").eq("user_id", designerId).maybeSingle();
@@ -2795,7 +2826,7 @@ async function getClientDocumentsList(request: NextRequest, supabase: SupabaseCl
       projectId: prop.project_id,
       projectName: projMap.get(prop.project_id) || prop.project_name || "Project",
       title: "Project Proposal",
-      reference: prop.proposal_code || "PROP-2026-024",
+      reference: prop.proposal_code || `PROP-${prop.id.slice(0, 6).toUpperCase()}`,
       type: "proposal",
       status: isSigned ? "signed" : "awaiting_signature",
       viewUrl: `/api/v1/proposals/${prop.id}/pdf`,
@@ -2833,7 +2864,7 @@ async function getClientDocumentsList(request: NextRequest, supabase: SupabaseCl
         projectId: s.project_id,
         projectName: projMap.get(s.project_id) || "Project",
         title: s.document_title || "Project Contract",
-        reference: s.document_reference || "CONT-2026-011",
+        reference: s.document_reference || `CONT-${s.document_id.slice(0, 8).toUpperCase()}`,
         type: "contract",
         status: "signed",
         viewUrl: `/api/v1/client/projects/${s.project_id}/documents/${s.document_id}/view`,
@@ -2961,7 +2992,7 @@ async function getClientInvoiceDetail(request: NextRequest, supabase: SupabaseCl
 
   const { data: inv, error: invErr } = await admin
     .from("invoices")
-    .select("id, workspace_id, invoice_code, manual_number, document_type, client_id, client_name, billing_address, project_id, project_name, issue_date, due_date, milestone, reference, additional_notes, bank_details, tax_rate, subtotal, tax_amount, total_amount, total_paid, currency, status, created_at, updated_at")
+    .select("id, workspace_id, invoice_code, manual_number, document_type, client_id, client_name, billing_address, project_id, project_name, issue_date, due_date, milestone, reference, additional_notes, bank_details, terms_and_conditions, tax_rate, subtotal, tax_amount, total_amount, total_paid, currency, status, created_at, updated_at")
     .eq("id", invoiceId)
     .is("archived_at", null)
     .maybeSingle();
@@ -2972,71 +3003,52 @@ async function getClientInvoiceDetail(request: NextRequest, supabase: SupabaseCl
     return fail("FORBIDDEN", "You do not have access to view this invoice.", 403, id);
   }
 
-  const [itemsRes, paymentsRes, projRes, boqRes] = await Promise.all([
+  const [itemsRes, paymentsRes, projRes, boqRes, wsProfileRes] = await Promise.all([
     admin.from("invoice_items").select("id, position, description, quantity, rate, amount").eq("invoice_id", invoiceId).order("position"),
-    admin.from("invoice_payments").select("id, amount, paid_at, method, reference, notes, created_at").eq("invoice_id", invoiceId).order("paid_at", { ascending: false }),
-    inv.project_id ? admin.from("projects").select("id, name, project_code, company_name, client_email").eq("id", inv.project_id).maybeSingle() : Promise.resolve({ data: null }),
+    admin.from("invoice_payments").select("id, payment_code, amount, paid_at, method, reference, notes, created_at").eq("invoice_id", invoiceId).order("paid_at", { ascending: false }),
+    inv.project_id ? admin.from("projects").select("id, name, project_code, client_email, workspace_id, workspaces(name)").eq("id", inv.project_id).maybeSingle() : Promise.resolve({ data: null }),
     inv.project_id ? admin.from("boqs").select("id, boq_number").eq("project_id", inv.project_id).order("created_at", { ascending: false }).limit(1).maybeSingle() : Promise.resolve({ data: null }),
+    admin.from("workspace_profiles").select("company_name, business_name, address, bank_name, account_holder, account_number, ifsc_code, branch").eq("workspace_id", inv.workspace_id).maybeSingle(),
   ]);
 
-  const proj = projRes.data;
-  const boq = boqRes.data;
+  const proj = projRes.data as any;
+  const boq = boqRes.data as any;
+  const wsProj = proj ? (Array.isArray(proj.workspaces) ? proj.workspaces[0] : proj.workspaces) : null;
+  const wsProf = wsProfileRes.data as any;
 
-  // Use stored billing address or build comprehensive fallback matching client info
-  const billingAddress = inv.billing_address || {
-    line1: "14 Palm Grove Road",
-    city: "Bengaluru",
-    state: "Karnataka",
-    pincode: "560001",
-  };
+  const billingAddress = inv.billing_address || null;
+  const bankDetails = inv.bank_details || (wsProf?.account_number ? {
+    bankName: wsProf.bank_name || null,
+    accountHolder: wsProf.account_holder || wsProf.company_name || null,
+    accountNumber: wsProf.account_number || null,
+    ifscCode: wsProf.ifsc_code || null,
+    branch: wsProf.branch || null,
+  } : null);
 
-  const bankDetails = inv.bank_details || {
-    bankName: "HDFC Bank",
-    accountHolder: inv.client_name || "Riverside Developments",
-    accountNumber: "50200084920194",
-    ifscCode: "HDFC0001234",
-    branch: "Indiranagar Branch, Bengaluru",
-  };
+  const termsAndConditions = inv.terms_and_conditions ? {
+    raw: inv.terms_and_conditions,
+  } : null;
 
-  const termsAndConditions = {
-    paymentTerms: [
-      "Payment is due within 15 days from the invoice issue date.",
-      "100% payment due upon invoice issuance.",
-    ],
-    paymentConditions: [
-      "Payment must be made by the invoice due date.",
-      "Applicable taxes are included as specified in the invoice.",
-      "Payment will be considered complete after successful receipt of funds.",
-      "Any discrepancy regarding the invoice should be raised with the project team.",
-    ],
-  };
-
-  const items = (itemsRes.data && itemsRes.data.length > 0)
-    ? itemsRes.data
-    : [
-        { description: "Interior Design Services — Stage 2", quantity: 1, rate: 2250000, amount: 2250000 },
-        { description: "Project Management (3 months)", quantity: 1, rate: 450000, amount: 450000 },
-        { description: "Site Supervision", quantity: 1, rate: 150000, amount: 150000 },
-      ];
+  const items = itemsRes.data || [];
 
   return ok({
     id: inv.id,
-    invoiceNumber: inv.manual_number || inv.invoice_code || "INV-0001",
+    invoiceNumber: inv.manual_number || inv.invoice_code || null,
     manualNumber: inv.manual_number,
     systemCode: inv.invoice_code,
     type: inv.document_type,
     projectName: inv.project_name,
     projectId: inv.project_id,
-    projectCode: proj?.project_code || "PRJ-0091",
+    projectCode: proj?.project_code || null,
     clientName: inv.client_name,
-    companyName: proj?.company_name || "Riverside Developments",
-    clientEmail: proj?.client_email || userEmail || "arjun@riverside.dev",
+    companyName: wsProj?.name || wsProf?.company_name || wsProf?.business_name || null,
+    clientEmail: proj?.client_email || userEmail || null,
     billingAddress,
     milestone: inv.milestone,
     reference: inv.reference,
     additionalNotes: inv.additional_notes,
     bankDetails,
-    relatedBoqNumber: boq?.boq_number || "BOQ-0071",
+    relatedBoqNumber: boq?.boq_number || null,
     relatedBoqId: boq?.id || null,
     termsAndConditions,
     taxRate: Number(inv.tax_rate || 0),
@@ -3099,46 +3111,42 @@ async function clientInvoicePayment(request: Request, supabase: SupabaseClient, 
 
   if (idempotencyKey) {
     const { data: existing } = await admin.from("invoice_payments")
-      .select("id, amount, invoice_id")
+      .select("id, amount, invoice_id, paid_at")
       .eq("invoice_id", invoiceId).eq("idempotency_key", idempotencyKey).maybeSingle();
     if (existing) {
       return ok({ success: true, duplicate: true, invoiceId, amount: Number(existing.amount), paymentId: existing.id }, 200, id);
     }
   }
 
-  // Insert verified payment record
-  const { data: payment, error: payErr } = await admin
-    .from("invoice_payments")
-    .insert({
-      invoice_id: invoiceId,
-      workspace_id: inv.workspace_id,
-      amount,
-      paid_at: new Date().toISOString(),
-      method,
-      reference,
-      notes,
-      idempotency_key: idempotencyKey,
-      recorded_by: auth.user.id,
-    })
-    .select()
-    .single();
+  // Atomic payment recording with row-level FOR UPDATE lock inside Postgres RPC
+  const rpcRes = await admin.rpc("record_client_invoice_payment", {
+    p_invoice_id: invoiceId,
+    p_user_id: auth.user.id,
+    p_amount: amount,
+    p_method: method,
+    p_reference: reference,
+    p_notes: notes,
+    p_purpose: "Client Portal Payment",
+  });
 
-  if (payErr) {
-    return fail("INTERNAL_ERROR", "Payment could not be recorded in database.", 500, id);
+  if (rpcRes.error || !rpcRes.data) {
+    const msg = rpcRes.error?.message || "Payment could not be recorded in database.";
+    const code = msg.includes("exceeds") ? "VALIDATION_ERROR" : msg.includes("Void") ? "CONFLICT" : "INTERNAL_ERROR";
+    const status = code === "VALIDATION_ERROR" ? 400 : code === "CONFLICT" ? 409 : 500;
+    return fail(code, msg, status, id);
   }
 
-  const newTotalPaid = Number(inv.total_paid || 0) + amount;
-  const newStatus = newTotalPaid >= Number(inv.total_amount || 0) ? "paid" : "partial";
+  const rpcRow = Array.isArray(rpcRes.data) ? rpcRes.data[0] : rpcRes.data;
+  const paymentId = rpcRow?.payment_id || null;
+  if (paymentId && idempotencyKey) {
+    await admin.from("invoice_payments").update({ idempotency_key: idempotencyKey }).eq("id", paymentId);
+  }
 
-  await admin
-    .from("invoices")
-    .update({
-      total_paid: newTotalPaid,
-      status: newStatus,
-      updated_by: auth.user.id,
-      updated_at: new Date().toISOString(),
-    })
-    .eq("id", invoiceId);
+  const newTotalPaid = Number(rpcRow?.total_paid ?? Number(inv.total_paid || 0) + amount);
+  const newStatus = String(rpcRow?.new_status || (newTotalPaid >= Number(inv.total_amount || 0) ? "paid" : "partial"));
+  const { data: payment } = paymentId
+    ? await admin.from("invoice_payments").select("*").eq("id", paymentId).maybeSingle()
+    : { data: null };
 
   await audit(supabase, "client.invoice.paid", id);
 
@@ -3181,11 +3189,18 @@ async function createClientInvoice(request: Request, supabase: SupabaseClient, i
     return fail("FORBIDDEN", "You do not have access to this BOQ.", 403, id);
   }
 
-  const { data: proj } = await admin
-    .from("projects")
-    .select("id, name, client_name, client_email, company_name")
-    .eq("id", boq.project_id)
-    .maybeSingle();
+  const [{ data: proj }, { data: wsProf }] = await Promise.all([
+    admin
+      .from("projects")
+      .select("id, name, client_name, client_email, location, workspaces(name)")
+      .eq("id", boq.project_id)
+      .maybeSingle(),
+    admin
+      .from("workspace_profiles")
+      .select("company_name, business_name, address, default_tax_rate")
+      .eq("workspace_id", boq.workspace_id)
+      .maybeSingle(),
+  ]);
 
   const issueDate = body.issueDate || new Date().toISOString().slice(0, 10);
   const dueDate = body.dueDate || new Date(Date.now() + 15 * 86400000).toISOString().slice(0, 10);
@@ -3213,9 +3228,11 @@ async function createClientInvoice(request: Request, supabase: SupabaseClient, i
 
   const subtotal = items.reduce((s, it) => s + it.amount, 0);
 
-  const taxRate = 18;
+  const requestedTax = Number(body.taxRate ?? (wsProf as any)?.default_tax_rate ?? 18);
+  const taxRate = Number.isFinite(requestedTax) && requestedTax >= 0 && requestedTax <= 100 ? requestedTax : 18;
   const taxAmount = Math.round(subtotal * taxRate / 100);
   const totalAmount = subtotal + taxAmount;
+  const projWs = proj ? (Array.isArray((proj as any).workspaces) ? (proj as any).workspaces[0] : (proj as any).workspaces) : null;
 
   const { data: created, error: createErr } = await admin
     .from("invoices")
@@ -3224,13 +3241,8 @@ async function createClientInvoice(request: Request, supabase: SupabaseClient, i
       document_type: "invoice",
       project_id: boq.project_id,
       project_name: proj?.name || "Project",
-      client_name: proj?.client_name || proj?.company_name || "Client",
-      billing_address: {
-        line1: "14 Palm Grove Road",
-        city: "Bengaluru",
-        state: "Karnataka",
-        pincode: "560001",
-      },
+      client_name: proj?.client_name || (wsProf as any)?.company_name || projWs?.name || "Client",
+      billing_address: (wsProf as any)?.address ? { line1: String((wsProf as any).address) } : { line1: proj?.location || "" },
       issue_date: issueDate,
       due_date: dueDate,
       milestone,
@@ -3240,7 +3252,7 @@ async function createClientInvoice(request: Request, supabase: SupabaseClient, i
       total_amount: totalAmount,
       total_paid: 0,
       currency: "INR",
-      status: "pending",
+      status: "sent",
       created_by: auth.user.id,
       updated_by: auth.user.id,
     })
@@ -3385,31 +3397,16 @@ async function getClientApprovalsList(request: NextRequest, supabase: SupabaseCl
   const rawItems: any[] = (approvalsRes.data || []).map((appr) => {
     const p = projMap.get(appr.project_id);
     const stageObj = stageMap.get(appr.stage_id);
-    const requesterName = profileMap.get(appr.requested_by) || "Rohit Sharma";
-    const attachments = (Array.isArray(appr.attachments) && appr.attachments.length > 0)
+    const requesterName = profileMap.get(appr.requested_by) || null;
+    const attachments = Array.isArray(appr.attachments)
       ? appr.attachments.map((att: any) => ({
-          name: att.name || "Design Concept Presentation.pdf",
+          name: att.name || "Attachment",
           url: att.url || `/api/v1/client/projects/${appr.project_id}/documents`,
           type: att.type || (att.name?.endsWith(".xlsx") ? "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" : "application/pdf"),
-          size: att.size || "2.4 MB",
+          size: att.size || null,
           updatedAt: att.updatedAt || appr.requested_at || appr.created_at,
         }))
-      : [
-          {
-            name: "Design Concept Presentation.pdf",
-            url: `/api/v1/client/projects/${appr.project_id}/documents`,
-            type: "application/pdf",
-            size: "2.4 MB",
-            updatedAt: appr.requested_at || appr.created_at,
-          },
-          {
-            name: "Material Selection Specs.pdf",
-            url: `/api/v1/client/projects/${appr.project_id}/documents`,
-            type: "application/pdf",
-            size: "1.8 MB",
-            updatedAt: appr.requested_at || appr.created_at,
-          },
-        ];
+      : [];
 
     const now = new Date();
     const dueDate = appr.due_date;
@@ -3423,12 +3420,12 @@ async function getClientApprovalsList(request: NextRequest, supabase: SupabaseCl
       stageColor: stageObj?.color || "#2563EB",
       requestedBy: {
         name: requesterName,
-        role: "Manager",
+        role: null,
       },
-      description: appr.description || "Review and authorize the deliverables, design drawings, and technical specifications for this project milestone.",
+      description: appr.description || "",
       projectId: appr.project_id,
-      projectName: p?.name || "Parkview Residence",
-      projectCode: p?.project_code || "PRJ-0091",
+      projectName: p?.name || null,
+      projectCode: p?.project_code || null,
       status: appr.status,
       dueDate: appr.due_date || null,
       isOverdue,
@@ -3451,12 +3448,12 @@ async function getClientApprovalsList(request: NextRequest, supabase: SupabaseCl
         stageColor: "#FEF3C7",
         requestedBy: {
           name: "Project Team",
-          role: "Estimator",
+          role: null,
         },
-        description: `Review and approve proposal ${prop.proposal_code} for ${p?.name || prop.project_name} (Value: INR ${prop.proposed_value?.toLocaleString() || "0"}).`,
+        description: `Review proposal ${prop.proposal_code} for ${p?.name || prop.project_name || "Project"}.`,
         projectId: prop.project_id,
-        projectName: p?.name || prop.project_name || "Parkview Residence",
-        projectCode: p?.project_code || "PRJ-0091",
+        projectName: p?.name || prop.project_name || null,
+        projectCode: p?.project_code || null,
         status: "in_review",
         dueDate: null,
         isOverdue: false,
@@ -3466,7 +3463,7 @@ async function getClientApprovalsList(request: NextRequest, supabase: SupabaseCl
           name: `Proposal ${prop.proposal_code}.pdf`,
           url: `/api/v1/proposals/${prop.id}/pdf`,
           type: "application/pdf",
-          size: "1.2 MB",
+          size: null,
           updatedAt: prop.updated_at,
         }],
         comments: [],
@@ -3489,10 +3486,10 @@ async function getClientApprovalsList(request: NextRequest, supabase: SupabaseCl
     inReview: inReviewCount,
     approved: approvedCount,
     trends: {
-      totalTrend: "↑ 13% vs last month",
-      overdueTrend: overdueCount > 0 ? "↑ 24% vs last month" : "0% vs last month",
-      inReviewTrend: "↑ 13% vs yesterday",
-      approvedTrend: "↓ 1 vs last month",
+      totalTrend: totalCount > 0 ? `${totalCount} total requests` : null,
+      overdueTrend: overdueCount > 0 ? `${overdueCount} overdue` : null,
+      inReviewTrend: inReviewCount > 0 ? `${inReviewCount} awaiting review` : null,
+      approvedTrend: approvedCount > 0 ? `${approvedCount} approved` : null,
     },
   };
 
@@ -3552,8 +3549,9 @@ async function clientApprovalDecision(request: Request, supabase: SupabaseClient
     if (!prop || !accessibleProjectIds.includes(prop.project_id)) {
       return fail("FORBIDDEN", "You do not have access to this proposal.", 403, id);
     }
-    const newStatus = input.data.decision === "approved" ? "approved" : "rejected";
-    await admin.from("proposals").update({ status: newStatus, updated_at: new Date().toISOString() }).eq("id", propId);
+    const newStatus = input.data.decision === "approved" ? "approved" : input.data.decision === "changes_required" ? "revisions" : "rejected";
+    const { error: propUpErr } = await admin.from("proposals").update({ status: newStatus, updated_at: new Date().toISOString() }).eq("id", propId);
+    if (propUpErr) return fail("INTERNAL_ERROR", "Proposal decision could not be recorded.", 500, id);
     return ok({ id: approvalId, status: input.data.decision, decidedAt: new Date().toISOString() }, 200, id);
   }
 
@@ -3648,16 +3646,19 @@ async function clientApprovalComment(request: Request, supabase: SupabaseClient,
 }
 
 async function dashboardOverview(request: NextRequest, supabase: SupabaseClient, id: string) {
-  const auth = await requireUser(supabase, id); if (auth.response) return auth.response;
+  const scoped = await workspaceAccess(supabase, id); if ("response" in scoped) return scoped.response;
+  const wid = scoped.access.workspaceId;
+  const canViewFin = scoped.access.permissions.canViewFinancials;
   const requestedPeriod = request.nextUrl.searchParams.get("period");
   const period = ["week", "month", "quarter"].includes(requestedPeriod ?? "") ? requestedPeriod! : null;
 
-  const [{ data, error }, profileResult, projectsResult, boqsResult, invoicesResult] = await Promise.all([
+  const [{ data, error }, profileResult, projectsResult, boqsResult, boqItemsResult, invoicesResult] = await Promise.all([
     supabase.rpc("get_dashboard_overview"),
-    supabase.from("user_profiles").select("display_name,avatar_url").eq("user_id", auth.user.id).maybeSingle(),
-    supabase.from("projects").select("id,status,created_at,project_value,approved_budget,progress").is("archived_at", null),
-    supabase.from("boqs").select("id,status,grand_total,created_at").is("archived_at", null),
-    supabase.from("invoices").select("id,status,subtotal,total_amount,total_paid,created_at").is("archived_at", null).neq("status", "void"),
+    supabase.from("user_profiles").select("display_name,avatar_url").eq("user_id", scoped.access.userId).maybeSingle(),
+    supabase.from("projects").select("id,status,created_at,project_value,approved_budget,progress").eq("workspace_id", wid).is("archived_at", null),
+    supabase.from("boqs").select("id,status,markup_percent,tax_percent,created_at").eq("workspace_id", wid).is("archived_at", null),
+    supabase.from("boq_items").select("boq_id,amount").eq("workspace_id", wid),
+    supabase.from("invoices").select("id,status,subtotal,total_amount,total_paid,created_at").eq("workspace_id", wid).is("archived_at", null).neq("status", "void"),
   ]);
   if (error) {
     console.error(JSON.stringify({ requestId: id, event: "dashboard_overview_failed", code: error.code }));
@@ -3667,8 +3668,18 @@ async function dashboardOverview(request: NextRequest, supabase: SupabaseClient,
   const base = (data ?? {}) as Record<string, unknown>;
   const baseKpis = (base.kpis ?? {}) as Record<string, unknown>;
   const allProjects = (projectsResult.data ?? []) as Array<{ id?: string; status?: string | null; created_at?: string | null; project_value?: number | null; approved_budget?: number | null; progress?: number | null }>;
-  const allBoqs = (boqsResult.data ?? []) as Array<{ id?: string; status?: string | null; grand_total?: number | null; created_at?: string | null }>;
+  const allBoqs = (boqsResult.data ?? []) as Array<{ id: string; status?: string | null; markup_percent?: number | null; tax_percent?: number | null; created_at?: string | null }>;
   const allInvoices = (invoicesResult.data ?? []) as Array<{ id?: string; status?: string | null; total_paid?: number | null; subtotal?: number | null; created_at?: string | null }>;
+  const boqSubMap = new Map<string, number>();
+  for (const it of (boqItemsResult.data ?? []) as Array<{ boq_id?: string; amount?: number | null }>) {
+    if (it.boq_id) boqSubMap.set(it.boq_id, (boqSubMap.get(it.boq_id) ?? 0) + (Number(it.amount) || 0));
+  }
+  const totalBoqValueRaw = Math.round(allBoqs.reduce((acc, b) => {
+    const sub = boqSubMap.get(b.id) ?? 0;
+    const mk = sub * ((Number(b.markup_percent) || 0) / 100);
+    const tx = (sub + mk) * ((Number(b.tax_percent) || 0) / 100);
+    return acc + sub + mk + tx;
+  }, 0) * 100) / 100;
 
   const now = new Date();
   let periodStart: Date | null = null;
@@ -3708,15 +3719,15 @@ async function dashboardOverview(request: NextRequest, supabase: SupabaseClient,
     calculatedEstValue += Number(row.project_value) || Number(row.approved_budget) || 0;
   }
 
-  const totalBoqValue = allBoqs.reduce((acc, b) => acc + (Number(b.grand_total) || 0), 0);
+  const totalBoqValue = canViewFin ? totalBoqValueRaw : null;
   const totalActualCost = allInvoices.reduce((acc, inv) => acc + (Number(inv.total_paid) || Number(inv.subtotal) || 0), 0);
 
   const rawEst = Number(baseKpis.totalEstimatedValue) || 0;
-  const totalEstimated = rawEst > 0 ? rawEst : (calculatedEstValue > 0 ? calculatedEstValue : (totalBoqValue > 0 ? totalBoqValue : (allProjects.length > 0 ? 0 : null)));
-  const actualCost = totalActualCost > 0 ? totalActualCost : (Number(baseKpis.actualCost) || (totalEstimated && totalEstimated > 0 ? 0 : null));
-  const grossMargin = (totalEstimated && totalEstimated > 0 && actualCost !== null && actualCost > 0)
+  const totalEstimated = canViewFin ? (rawEst > 0 ? rawEst : (calculatedEstValue > 0 ? calculatedEstValue : (totalBoqValueRaw > 0 ? totalBoqValueRaw : (allProjects.length > 0 ? 0 : null)))) : null;
+  const actualCost = canViewFin ? (totalActualCost > 0 ? totalActualCost : (Number(baseKpis.actualCost) || (totalEstimated && totalEstimated > 0 ? 0 : null))) : null;
+  const grossMargin = canViewFin ? ((totalEstimated && totalEstimated > 0 && actualCost !== null && actualCost > 0)
     ? Math.round(((totalEstimated - actualCost) / totalEstimated) * 100)
-    : (Number(baseKpis.grossMargin) || null);
+    : (Number(baseKpis.grossMargin) || null)) : null;
 
   function calcTrend(curr: number, prev: number) {
     if (prev > 0) {
@@ -3802,9 +3813,9 @@ async function dashboardOverview(request: NextRequest, supabase: SupabaseClient,
     }
   }
 
-  const hasNonZeroSeries = chartSeries.some(pt => pt.estimated > 0 || pt.actual > 0);
+  const hasNonZeroSeries = canViewFin && chartSeries.some(pt => pt.estimated > 0 || pt.actual > 0);
   const costOverview = hasNonZeroSeries ? {
-    currency: ((base.scope as Record<string, unknown>)?.currency as string) || "INR",
+    currency: ((base.scope as Record<string, unknown>)?.currency as string) || scoped.access.currency || "INR",
     series: chartSeries,
   } : null;
 
@@ -3812,9 +3823,9 @@ async function dashboardOverview(request: NextRequest, supabase: SupabaseClient,
     ...baseKpis,
     totalProjects: filteredProjects.length,
     activeProjects: counts.active,
-    totalEstimatedValue: totalEstimated,
-    actualCost: actualCost,
-    grossMargin: grossMargin,
+    totalEstimatedValue: canViewFin ? totalEstimated : null,
+    actualCost: canViewFin ? actualCost : null,
+    grossMargin: canViewFin ? grossMargin : null,
   };
 
   const scope = {
@@ -3826,12 +3837,12 @@ async function dashboardOverview(request: NextRequest, supabase: SupabaseClient,
     ...base,
     scope,
     kpis,
-    trends,
+    trends: canViewFin ? trends : { ...trends, estimatedValue: { value: 0, direction: "neutral" as const }, grossMargin: { value: 0, direction: "neutral" as const } },
     costOverview,
     profile: {
-      displayName: profileResult.data?.display_name ?? auth.user.user_metadata?.display_name ?? null,
+      displayName: profileResult.data?.display_name ?? scoped.access.displayName ?? null,
       avatarUrl: profileResult.data?.avatar_url ?? null,
-      email: auth.user.email ?? null,
+      email: scoped.access.email ?? null,
     },
     projectStatusBreakdown: {
       ...counts,
@@ -4061,25 +4072,22 @@ async function computeProjectsMetrics(
     // Requirement 3: Total monetary value of all associated eligible BOQs
     const boqValue = totalBoqGrand;
 
-    // Requirement 4: Margin must strictly use confirmed/approved BOQs (exclude draft, in_review, archived)
-    const confirmedBoqs = pBoqs.filter((b) =>
-      ["approved", "confirmed"].includes(String(b.status || "").toLowerCase())
-    );
-
-    let margin: number | null = null;
-    if (confirmedBoqs.length > 0) {
-      let confirmedCost = 0;
-      let confirmedRevenue = 0;
-      for (const cb of confirmedBoqs) {
+    // Margin reflects BOQ items as they are added; no priced items means a 0% margin.
+    const marginBoqs = pBoqs.filter((b) => !["archived", "cancelled"].includes(String(b.status || "").toLowerCase()));
+    let margin = 0;
+    if (marginBoqs.length > 0) {
+      let itemCost = 0;
+      let itemRevenue = 0;
+      for (const cb of marginBoqs) {
         const s = stats.get(String(cb.id)) ?? { rooms: 0, items: 0, subtotal: 0 };
         const subtotal = Number(s.subtotal ?? 0);
         const markupPct = Number(cb.markup_percent ?? 0);
         const markup = Math.round(subtotal * markupPct) / 100;
-        confirmedCost += subtotal;
-        confirmedRevenue += subtotal + markup;
+        itemCost += subtotal;
+        itemRevenue += subtotal + markup;
       }
-      if (confirmedRevenue > 0) {
-        const rawMargin = ((confirmedRevenue - confirmedCost) / confirmedRevenue) * 100;
+      if (itemRevenue > 0) {
+        const rawMargin = ((itemRevenue - itemCost) / itemRevenue) * 100;
         margin = Math.round(rawMargin * 10) / 10;
       } else {
         margin = 0;
@@ -4366,14 +4374,12 @@ async function createProject(request: Request, supabase: SupabaseClient, id: str
   const input = await parsed(request, projectCreateSchema, id); if (input.response) return input.response;
   await ensureTenantStages(supabase, scoped.access.workspaceId, scoped.access.userId);
 
-  // Auto-generate project code if missing
-  if (!input.data.projectCode) {
-    input.data.projectCode = await generateTenantProjectCodeHelper(
-      supabase,
-      scoped.access.workspaceId,
-      scoped.access.workspaceName
-    );
-  }
+  // Auto-generate server-owned project code & compute progress
+  const generatedProjectCode = await generateTenantProjectCodeHelper(
+    supabase,
+    scoped.access.workspaceId,
+    scoped.access.workspaceName
+  );
 
   // Auto-assign default stage if missing
   if (!input.data.currentStageId) {
@@ -4395,13 +4401,18 @@ async function createProject(request: Request, supabase: SupabaseClient, id: str
 
   // Calculate initial progress based on stage
   const stageName = String((input.data as any).stage || "REQUIREMENT STATED");
-  input.data.progress = calculateStageProgress(stageName, null);
+  const initialProgress = calculateStageProgress(stageName, null);
+  const projectRowValues = projectValues({
+    ...input.data,
+    projectCode: generatedProjectCode,
+    progress: initialProgress,
+  });
 
   let insertRes = await supabase.from("projects").insert({
-    workspace_id: scoped.access.workspaceId, created_by: scoped.access.userId, ...projectValues(input.data),
+    workspace_id: scoped.access.workspaceId, created_by: scoped.access.userId, ...projectRowValues,
   }).select(projectSelect).single();
   if (isMissingProjectColumnError(insertRes.error)) {
-    const safeVals = { ...projectValues(input.data) };
+    const safeVals = { ...projectRowValues };
     delete safeVals.metadata;
     delete safeVals.cover_image;
     delete safeVals.stage;
@@ -4543,6 +4554,101 @@ function formatRoom(row: Record<string, unknown>) {
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
+}
+
+async function getRazorpayWorkspaceConfig(supabase: SupabaseClient, workspaceId: string) {
+  const integration = await supabase.from("integrations").select("status,config").eq("workspace_id", workspaceId).eq("provider", "razorpay").maybeSingle();
+  if (integration.data) {
+    const config = (integration.data.config || {}) as Record<string, unknown>;
+    return { connected: integration.data.status === "connected", keyId: String(config.keyId || ""), keySecret: String(config.keySecret || "") };
+  }
+  const workspaceIntegrations = await getWorkspaceIntegrationsData(supabase, workspaceId);
+  const legacy = workspaceIntegrations.connected.find((item: any) => item.provider === "razorpay");
+  const config = (legacy?.config || {}) as Record<string, unknown>;
+  return { connected: legacy?.status === "connected", keyId: String(config.keyId || ""), keySecret: String(config.keySecret || "") };
+}
+
+async function projectPaymentLinkAvailability(supabase: SupabaseClient, id: string, projectId: string) {
+  const scoped = await workspaceAccess(supabase, id);
+  if ("response" in scoped) return scoped.response;
+  const project = await supabase.from("projects").select("id").eq("workspace_id", scoped.access.workspaceId).eq("id", projectId).is("archived_at", null).maybeSingle();
+  if (project.error || !project.data) return fail("NOT_FOUND", "Project was not found.", 404, id);
+  const razorpay = await getRazorpayWorkspaceConfig(supabase, scoped.access.workspaceId);
+  const available = razorpay.connected && Boolean(razorpay.keyId && razorpay.keySecret);
+  return ok({ available, message: available ? null : "Razorpay is not integrated, so this action cannot be performed." }, 200, id);
+}
+
+async function createProjectPaymentLink(request: Request, supabase: SupabaseClient, id: string, projectId: string) {
+  const scoped = await workspaceAccess(supabase, id, true);
+  if ("response" in scoped) return scoped.response;
+  const raw = await body(request) as Record<string, unknown> | null;
+  const title = String(raw?.title || "").trim();
+  const invoiceId = String(raw?.invoiceId || "");
+  const amount = Number(raw?.amount);
+  const deadline = String(raw?.deadline || "");
+  if (!title || title.length > 180 || !invoiceId || !Number.isFinite(amount) || amount <= 0 || !/^\d{4}-\d{2}-\d{2}$/.test(deadline)) {
+    return fail("VALIDATION_ERROR", "Enter a title, invoice, valid amount, and deadline.", 400, id);
+  }
+
+  const project = await supabase.from("projects").select("id,name,client_name,client_email,client_contact").eq("workspace_id", scoped.access.workspaceId).eq("id", projectId).is("archived_at", null).maybeSingle();
+  if (project.error || !project.data) return fail("NOT_FOUND", "Project was not found.", 404, id);
+  const invoice = await supabase.from("invoices").select("id,invoice_code,manual_number,document_type,client_name,project_id,total_amount,total_paid,currency,status,billing_address").eq("workspace_id", scoped.access.workspaceId).eq("id", invoiceId).eq("project_id", projectId).is("archived_at", null).maybeSingle();
+  if (invoice.error || !invoice.data || invoice.data.document_type !== "invoice") return fail("NOT_FOUND", "Select an invoice linked to this project.", 404, id);
+  const outstanding = Math.max(0, Number(invoice.data.total_amount || 0) - Number(invoice.data.total_paid || 0));
+  if (amount > outstanding + 0.001) return fail("VALIDATION_ERROR", "The payment amount cannot exceed the invoice balance.", 400, id);
+
+  const dueAt = new Date(`${deadline}T23:59:59.000Z`);
+  const now = Date.now();
+  if (!Number.isFinite(dueAt.getTime()) || dueAt.getTime() <= now || dueAt.getTime() > now + 180 * 24 * 60 * 60 * 1000) {
+    return fail("VALIDATION_ERROR", "Choose a future deadline within the next six months.", 400, id);
+  }
+
+  const billingAddress = (invoice.data.billing_address || {}) as Record<string, unknown>;
+  const clientEmail = String(project.data.client_email || billingAddress.email || billingAddress.emailAddress || "").trim();
+  if (!clientEmail) return fail("VALIDATION_ERROR", "Add the client's email to the project before requesting payment.", 400, id);
+  const razorpay = await getRazorpayWorkspaceConfig(supabase, scoped.access.workspaceId);
+  if (!razorpay.connected || !razorpay.keyId || !razorpay.keySecret) {
+    return fail("CONFLICT", "Razorpay is not integrated, so this action cannot be performed.", 409, id);
+  }
+
+  const currency = String(invoice.data.currency || "INR").toUpperCase();
+  const zeroDecimalCurrencies = new Set(["JPY", "KRW", "VND"]);
+  const threeDecimalCurrencies = new Set(["BHD", "JOD", "KWD", "OMR", "TND"]);
+  const factor = zeroDecimalCurrencies.has(currency) ? 1 : threeDecimalCurrencies.has(currency) ? 1000 : 100;
+  const amountMinor = Math.round(amount * factor);
+  const referenceId = `${String(invoice.data.manual_number || invoice.data.invoice_code).replace(/[^A-Za-z0-9_-]/g, "").slice(0, 20)}-${randomUUID().slice(0, 12)}`;
+  let razorpayResponse: Response;
+  try {
+    razorpayResponse = await fetch("https://api.razorpay.com/v1/payment_links", {
+      method: "POST",
+      headers: {
+        Authorization: `Basic ${Buffer.from(`${razorpay.keyId}:${razorpay.keySecret}`).toString("base64")}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        amount: amountMinor,
+        currency,
+        accept_partial: false,
+        description: title,
+        reference_id: referenceId,
+        expire_by: Math.floor(dueAt.getTime() / 1000),
+        customer: { name: project.data.client_name || invoice.data.client_name, email: clientEmail, contact: project.data.client_contact || undefined },
+        notify: { email: true, sms: false },
+        reminder_enable: true,
+        notes: { project_id: projectId, invoice_id: invoiceId, invoice_code: invoice.data.manual_number || invoice.data.invoice_code },
+      }),
+    });
+  } catch {
+    return fail("INTERNAL_ERROR", "Could not reach Razorpay. Please try again.", 502, id);
+  }
+  const linkPayload = await razorpayResponse.json().catch(() => null);
+  if (!razorpayResponse.ok || !linkPayload?.short_url || !linkPayload?.id) {
+    const message = linkPayload?.error?.description || "Razorpay could not create the payment link. Check the integration credentials and try again.";
+    return fail("INTERNAL_ERROR", message, 502, id);
+  }
+
+  await audit(supabase, "project.payment_link.created", id);
+  return ok({ id: linkPayload.id, shortUrl: linkPayload.short_url, status: linkPayload.status, invoiceId, amount, currency, deadline }, 201, id);
 }
 
 async function getProject(supabase: SupabaseClient, id: string, projectId: string) {
@@ -5739,7 +5845,7 @@ function importDate(value: unknown) {
   return text;
 }
 
-type ParsedProjectImport = { rowNumber: number; data: z.infer<typeof projectCreateSchema> | null; errors: Record<string, string[]> };
+type ParsedProjectImport = { rowNumber: number; data: z.infer<typeof projectImportRowSchema> | null; errors: Record<string, string[]> };
 
 async function parseProjectWorkbook(request: Request, id: string) {
   let form: FormData;
@@ -5768,7 +5874,7 @@ async function parseProjectWorkbook(request: Request, id: string) {
     for (const key of ["areaSqft","projectValue","approvedBudget"]) mapped[key] = importNumber(mapped[key]);
     for (const key of ["startDate","targetCompletionDate"]) mapped[key] = importDate(mapped[key]);
     if (mapped.tags != null) mapped.tags = String(mapped.tags).split(",").map((tag) => tag.trim()).filter(Boolean);
-    const result = projectCreateSchema.safeParse(mapped);
+    const result = projectImportRowSchema.safeParse(mapped);
     return result.success
       ? { rowNumber: index + 2, data: result.data, errors: {} }
       : { rowNumber: index + 2, data: null, errors: fieldErrors(result.error) };
@@ -5794,7 +5900,7 @@ async function importProjects(request: Request, supabase: SupabaseClient, id: st
     return fail("IMPORT_VALIDATION_FAILED", `The spreadsheet contains ${invalidRows.length} invalid row(s). Preview the file or use skipInvalid=true.`, 422, id,
       Object.fromEntries(invalidRows.slice(0, 100).map((row) => [`rows.${row.rowNumber}`, Object.entries(row.errors).flatMap(([field, messages]) => messages.map((message) => `${field}: ${message}`))])));
   }
-  const valid = parsedFile.rows.filter((row): row is ParsedProjectImport & { data: z.infer<typeof projectCreateSchema> } => row.data !== null);
+  const valid = parsedFile.rows.filter((row): row is ParsedProjectImport & { data: z.infer<typeof projectImportRowSchema> } => row.data !== null);
   if (!valid.length) return fail("IMPORT_VALIDATION_FAILED", "The spreadsheet contains no valid project rows.", 422, id);
   await ensureTenantStages(supabase, scoped.access.workspaceId, scoped.access.userId);
 
@@ -5907,8 +6013,8 @@ async function projectImportHistory(request: NextRequest, supabase: SupabaseClie
 
 async function projectImportTemplate(supabase: SupabaseClient, id: string) {
   const scoped = await workspaceAccess(supabase, id); if ("response" in scoped) return scoped.response;
-  const sheet = XLSX.utils.json_to_sheet([{ ProjectName: "Oberoi Residence", ClientName: "Nikhil Oberoi", ProjectType: "Residential",
-    Status: "planning", Location: "Bandra West, Mumbai", ClientContact: "+91 98765 43210", ClientEmail: "client@example.com",
+  const sheet = XLSX.utils.json_to_sheet([{ ProjectName: "Example Residence", ClientName: "Example Client", ProjectType: "Residential",
+    Status: "planning", Location: "Mumbai", ClientContact: "+91 90000 00000", ClientEmail: "client@example.com",
     AreaSqft: 3200, ProjectValue: 4800000, ApprovedBudget: 4250000, StartDate: "2026-09-15", TargetCompletionDate: "2026-12-15", Tags: "Luxury, Turnkey", Description: "Residential interior project" }]);
   const workbook = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(workbook, sheet, "Projects");
   const output = XLSX.write(workbook, { type: "buffer", bookType: "xlsx" }) as Buffer;
@@ -5985,7 +6091,11 @@ async function parseBoqWorkbook(request: Request, id: string) {
   const projectIdValue = form.get("projectId");
   const projectId = projectIdValue ? z.string().uuid().safeParse(String(projectIdValue)) : null;
   if (projectId && !projectId.success) return { response: fail("VALIDATION_ERROR", "projectId must be a UUID.", 400, id) };
-  return { file: upload, extension: extension as "csv" | "xls" | "xlsx", workbook, sheetName, columns, rows, projectId: projectId?.data };
+  const boqIdValue = form.get("boqId");
+  const boqIdParsed = boqIdValue ? z.string().uuid().safeParse(String(boqIdValue)) : null;
+  if (boqIdParsed && !boqIdParsed.success) return { response: fail("VALIDATION_ERROR", "boqId must be a UUID.", 400, id) };
+  const createBoq = String(form.get("createBoq") ?? "").toLowerCase() === "true";
+  return { file: upload, extension: extension as "csv" | "xls" | "xlsx", workbook, sheetName, columns, rows, projectId: projectId?.data, boqId: boqIdParsed?.data, createBoq };
 }
 
 async function previewBoqImport(request: Request, supabase: SupabaseClient, id: string) {
@@ -5998,17 +6108,156 @@ async function previewBoqImport(request: Request, supabase: SupabaseClient, id: 
 async function uploadBoqImport(request: Request, supabase: SupabaseClient, id: string) {
   const scoped = await workspaceAccess(supabase, id, true); if ("response" in scoped) return scoped.response;
   const parsedFile = await parseBoqWorkbook(request, id); if ("response" in parsedFile) return parsedFile.response;
+  let assignedDesignerId: string | null = null;
   if (parsedFile.projectId) {
-    const project = await supabase.from("projects").select("id").eq("workspace_id", scoped.access.workspaceId).eq("id", parsedFile.projectId).is("archived_at", null).maybeSingle();
+    const project = await supabase.from("projects").select("id,assigned_designer_id").eq("workspace_id", scoped.access.workspaceId).eq("id", parsedFile.projectId).is("archived_at", null).maybeSingle();
     if (!project.data) return fail("VALIDATION_ERROR", "projectId does not identify an active project in this workspace.", 400, id);
+    assignedDesignerId = project.data.assigned_designer_id ?? null;
   }
   const result = await supabase.from("boq_imports").insert({ workspace_id: scoped.access.workspaceId, project_id: parsedFile.projectId ?? null,
     file_name: parsedFile.file.name, file_type: parsedFile.extension, row_count: parsedFile.rows.length,
     columns: parsedFile.columns, rows: parsedFile.rows, created_by: scoped.access.userId })
     .select("id,project_id,file_name,file_type,row_count,columns,created_at").single();
   if (result.error) return fail("IMPORT_FAILED", "BOQ spreadsheet could not be saved.", 400, id);
+
+  let targetBoqId: string | null = parsedFile.boqId ?? null;
+  let createdBoqNumber: string | null = null;
+  let createdBoqVersion: string | null = null;
+  let importedCount = 0;
+  let skippedCount = 0;
+
+  if (parsedFile.createBoq && !targetBoqId) {
+    if (!parsedFile.projectId) return fail("VALIDATION_ERROR", "projectId is required when creating a BOQ from spreadsheet.", 400, id);
+    let defaultMarkup = 0;
+    let defaultTax = 18;
+    try {
+      const wsSettings = await supabase.from("workspace_settings").select("boq_costing").eq("workspace_id", scoped.access.workspaceId).maybeSingle();
+      const boqCosting = (wsSettings.data?.boq_costing ?? {}) as Record<string, unknown>;
+      if (boqCosting.defaultMarkupPercent !== undefined) defaultMarkup = Number(boqCosting.defaultMarkupPercent) || 0;
+      if (boqCosting.defaultTaxPercent !== undefined) defaultTax = Number(boqCosting.defaultTaxPercent) || 0;
+    } catch {}
+    let insertedBoq;
+    for (let attempt = 1; attempt <= 5; attempt++) {
+      const identity = await nextBoqIdentity(supabase, scoped.access.workspaceId, attempt, parsedFile.projectId);
+      insertedBoq = await supabase.from("boqs").insert({
+        workspace_id: scoped.access.workspaceId,
+        project_id: parsedFile.projectId,
+        boq_number: identity.boqNumber,
+        version: identity.version,
+        assigned_to: assignedDesignerId || scoped.access.userId,
+        source_method: "blank",
+        markup_percent: defaultMarkup,
+        tax_percent: defaultTax,
+        created_by: scoped.access.userId,
+        updated_by: scoped.access.userId,
+      }).select("id,boq_number,version").single();
+      if (!insertedBoq.error || insertedBoq.error.code !== "23505") break;
+    }
+    if (!insertedBoq || insertedBoq.error || !insertedBoq.data) {
+      return fail("INTERNAL_ERROR", "BOQ could not be created for import.", 500, id);
+    }
+    targetBoqId = String(insertedBoq.data.id);
+    createdBoqNumber = String(insertedBoq.data.boq_number);
+    createdBoqVersion = String(insertedBoq.data.version);
+  }
+
+  if (targetBoqId) {
+    const boqCheck = await supabase.from("boqs").select("id,boq_number,version").eq("workspace_id", scoped.access.workspaceId).eq("id", targetBoqId).is("archived_at", null).maybeSingle();
+    if (!boqCheck.data) return fail("NOT_FOUND", "Target BOQ was not found.", 404, id);
+    createdBoqNumber ??= String(boqCheck.data.boq_number);
+    createdBoqVersion ??= String(boqCheck.data.version);
+
+    const colNorms = parsedFile.columns.map(importKey);
+    const colIndex = (...aliases: string[]) => colNorms.findIndex((c) => aliases.includes(c));
+    const roomIdx = colIndex("room", "roomname", "area");
+    const catIdx = colIndex("category", "categoryname");
+    const subIdx = colIndex("subcategory", "subcategoryname");
+    const itemIdx = colIndex("item", "itemname", "name", "description", "particulars");
+    const specIdx = colIndex("spec", "specification", "specifications", "description", "details");
+    const unitIdx = colIndex("unit", "uom");
+    const qtyIdx = colIndex("quantity", "qty");
+    const rateIdx = colIndex("rate", "rateinr", "price", "unitrate");
+    const wasteIdx = colIndex("waste", "wastepercent", "wastage");
+    const taxIdx = colIndex("tax", "taxpercent", "gst", "gstpercent");
+
+    const existingRoomsRes = await supabase.from("boq_rooms").select("id,name").eq("workspace_id", scoped.access.workspaceId).eq("boq_id", targetBoqId);
+    const roomMap = new Map<string, string>((existingRoomsRes.data ?? []).map((r: any) => [String(r.name).trim().toLowerCase(), String(r.id)]));
+    const existingCatsRes = await supabase.from("boq_categories").select("id,room_id,name,description").eq("workspace_id", scoped.access.workspaceId).eq("boq_id", targetBoqId);
+    const catMap = new Map<string, { id: string; description: string | null }>((existingCatsRes.data ?? []).map((c: any) => [`${c.room_id}:${String(c.name).trim().toLowerCase()}`, { id: String(c.id), description: c.description ?? null }]));
+
+    for (const row of parsedFile.rows) {
+      const cell = (idx: number) => (idx >= 0 ? row[idx] : null);
+      const roomName = String(cell(roomIdx) || "General Area").trim().slice(0, 120) || "General Area";
+      const categoryName = String(cell(catIdx) || "Primary Fitout").trim().slice(0, 120) || "Primary Fitout";
+      const subcategoryName = String(cell(subIdx) || "").trim().slice(0, 120);
+      const itemName = String(cell(itemIdx) || "Fitting & Fixture").trim().slice(0, 200) || "Fitting & Fixture";
+      const spec = String(cell(specIdx) || "").trim().slice(0, 2000);
+      const unit = String(cell(unitIdx) || "Nos").trim().slice(0, 40) || "Nos";
+      const qtyRaw = Number(importNumber(cell(qtyIdx)));
+      const rateRaw = Number(importNumber(cell(rateIdx)));
+      const wasteRaw = Number(importNumber(cell(wasteIdx)));
+      const taxRaw = Number(importNumber(cell(taxIdx)));
+      const quantity = Number.isFinite(qtyRaw) && qtyRaw > 0 ? qtyRaw : 1;
+      const rate = Number.isFinite(rateRaw) && rateRaw >= 0 ? rateRaw : 0;
+      const wastePercent = Number.isFinite(wasteRaw) && wasteRaw >= 0 && wasteRaw <= 100 ? wasteRaw : 0;
+      const taxPercent = Number.isFinite(taxRaw) && taxRaw >= 0 && taxRaw <= 100 ? taxRaw : 18;
+
+      let roomId = roomMap.get(roomName.toLowerCase());
+      if (!roomId) {
+        const insRoom = await supabase.from("boq_rooms").insert({ workspace_id: scoped.access.workspaceId, boq_id: targetBoqId, name: roomName }).select("id").single();
+        if (insRoom.error || !insRoom.data) { skippedCount++; continue; }
+        roomId = String(insRoom.data.id);
+        roomMap.set(roomName.toLowerCase(), roomId);
+      }
+
+      const catKey = `${roomId}:${categoryName.toLowerCase()}`;
+      let catEntry = catMap.get(catKey);
+      if (!catEntry) {
+        const insCat = await supabase.from("boq_categories").insert({ workspace_id: scoped.access.workspaceId, boq_id: targetBoqId, room_id: roomId, name: categoryName }).select("id,description").single();
+        if (insCat.error || !insCat.data) { skippedCount++; continue; }
+        catEntry = { id: String(insCat.data.id), description: insCat.data.description ?? null };
+        catMap.set(catKey, catEntry);
+      }
+
+      let subcatId: string | null = null;
+      let resolvedSubName: string | null = null;
+      if (subcategoryName) {
+        const meta = parseCategoryMeta(catEntry.description);
+        const existingSub = (meta.subcategories || []).find((s: any) => String(s.name).toLowerCase() === subcategoryName.toLowerCase());
+        if (existingSub) {
+          subcatId = String(existingSub.id);
+          resolvedSubName = String(existingSub.name);
+        } else {
+          const newSub = { id: randomUUID(), category_id: catEntry.id, name: subcategoryName, description: null, sort_order: (meta.subcategories?.length ?? 0) + 1, items: [] };
+          const updatedSubcats = [...(meta.subcategories || []), newSub];
+          const updatedDesc = serializeCategoryMeta(meta.userDescription, updatedSubcats);
+          await supabase.from("boq_categories").update({ description: updatedDesc }).eq("id", catEntry.id).eq("workspace_id", scoped.access.workspaceId);
+          catEntry.description = updatedDesc;
+          subcatId = newSub.id;
+          resolvedSubName = subcategoryName;
+        }
+      }
+
+      const insItem = await supabase.from("boq_items").insert({
+        workspace_id: scoped.access.workspaceId,
+        boq_id: targetBoqId,
+        room_id: roomId,
+        category_id: catEntry.id,
+        name: itemName,
+        description: serializeItemMeta(spec || null, subcatId, resolvedSubName),
+        unit,
+        quantity,
+        rate,
+        waste_percent: wastePercent,
+        tax_percent: taxPercent,
+      });
+      if (insItem.error) skippedCount++;
+      else importedCount++;
+    }
+  }
+
   await audit(supabase, "boq.excel_imported", id);
-  return ok(result.data, 201, id);
+  return ok({ ...result.data, boqId: targetBoqId, boqNumber: createdBoqNumber, version: createdBoqVersion, importedCount, skippedCount }, 201, id);
 }
 
 async function dashboardList(request: NextRequest, supabase: SupabaseClient, id: string, name: string) {
@@ -6032,7 +6281,12 @@ async function dashboardList(request: NextRequest, supabase: SupabaseClient, id:
       return fail("INTERNAL_ERROR", "Recent projects could not be loaded.", 500, id);
     }
     const total = result.count ?? 0;
-    return ok({ items: (result.data ?? []).map((r: Record<string, unknown>) => projectDto(r)), page, pageSize, total, hasMore: to + 1 < total }, 200, id);
+    const canViewFin = dashboardContext?.permissions?.canViewFinancials === true;
+    const mappedProjects = (result.data ?? []).map((r: Record<string, unknown>) => {
+      const dto = projectDto(r);
+      return canViewFin ? dto : { ...dto, projectValue: null, approvedBudget: null, estimatedValue: null };
+    });
+    return ok({ items: mappedProjects, page, pageSize, total, hasMore: to + 1 < total }, 200, id);
   }
 
   if (name === "recent-boqs") {
@@ -6086,9 +6340,12 @@ async function dashboardList(request: NextRequest, supabase: SupabaseClient, id:
   }
 
   if (name === "notifications") {
-    const countQuery = supabase.from("notifications").select("id", { count: "exact", head: true }).eq("workspace_id", workspaceId);
-    const unreadQuery = supabase.from("notifications").select("id", { count: "exact", head: true }).eq("workspace_id", workspaceId).is("read_at", null);
-    const itemsQuery = supabase.from("notifications").select("id,type,title,priority,target_type,target_id,read_at,created_at").eq("workspace_id", workspaceId).order("created_at", { ascending: false }).range(from, to);
+    const authUser = await requireUser(supabase, id);
+    if (authUser.response) return authUser.response;
+    const uid = authUser.user.id;
+    const countQuery = supabase.from("notifications").select("id", { count: "exact", head: true }).eq("workspace_id", workspaceId).eq("recipient_user_id", uid);
+    const unreadQuery = supabase.from("notifications").select("id", { count: "exact", head: true }).eq("workspace_id", workspaceId).eq("recipient_user_id", uid).is("read_at", null);
+    const itemsQuery = supabase.from("notifications").select("id,type,title,priority,target_type,target_id,read_at,created_at").eq("workspace_id", workspaceId).eq("recipient_user_id", uid).order("created_at", { ascending: false }).range(from, to);
     const [count, unread, items] = await Promise.all([countQuery, unreadQuery, itemsQuery]);
     if (count.error || items.error) return fail("INTERNAL_ERROR", "Notifications could not be loaded.", 500, id);
     const total = count.count ?? 0;
@@ -6111,7 +6368,16 @@ async function dashboardList(request: NextRequest, supabase: SupabaseClient, id:
   return fail("NOT_FOUND", `Unknown dashboard list: ${name}`, 404, id);
 }
 
-type WorkspaceAccess = { userId: string; workspaceId: string; role: "owner" | "admin" | "member" | "viewer" | "client"; currency: string; email?: string | null; workspaceName?: string | null };
+type WorkspaceAccess = {
+  userId: string;
+  workspaceId: string;
+  role: "owner" | "admin" | "member" | "viewer" | "client";
+  currency: string;
+  email?: string | null;
+  displayName?: string | null;
+  workspaceName?: string | null;
+  permissions: ReturnType<typeof permissionsFor>;
+};
 
 async function workspaceAccess(supabase: SupabaseClient, id: string, write = false, admin = false) {
   const ctx = await context(supabase, id);
@@ -6150,7 +6416,21 @@ async function workspaceAccess(supabase: SupabaseClient, id: string, write = fal
   if ((write && role === "viewer") || (admin && !["owner", "admin"].includes(role))) {
     return { response: fail("FORBIDDEN", "Your workspace role cannot perform this action.", 403, id) };
   }
-  return { access: { userId: ctx.user.id, email: ctx.user.email ?? null, workspaceId, workspaceName, role, currency } satisfies WorkspaceAccess };
+  const displayName =
+    (typeof ctx.user.user_metadata?.display_name === "string" ? ctx.user.user_metadata.display_name : null) ||
+    (typeof ctx.user.user_metadata?.full_name === "string" ? ctx.user.user_metadata.full_name : null);
+  return {
+    access: {
+      userId: ctx.user.id,
+      email: ctx.user.email ?? null,
+      displayName,
+      workspaceId,
+      workspaceName,
+      role,
+      currency,
+      permissions: permissionsFor(role),
+    } satisfies WorkspaceAccess,
+  };
 }
 
 async function dashboardSearch(request: NextRequest, supabase: SupabaseClient, id: string) {
@@ -6225,6 +6505,7 @@ async function markNotificationsRead(request: Request, supabase: SupabaseClient,
       .from("notifications")
       .update({ read_at: now })
       .eq("workspace_id", scoped.access.workspaceId)
+      .eq("recipient_user_id", scoped.access.userId)
       .is("read_at", null);
     if (res.error) return fail("INTERNAL_ERROR", "Could not mark all notifications as read.", 500, id);
     return ok({ success: true, readAt: now }, 200, id);
@@ -6235,6 +6516,7 @@ async function markNotificationsRead(request: Request, supabase: SupabaseClient,
       .from("notifications")
       .update({ read_at: now })
       .eq("workspace_id", scoped.access.workspaceId)
+      .eq("recipient_user_id", scoped.access.userId)
       .eq("id", body.id);
     if (res.error) return fail("INTERNAL_ERROR", "Could not mark notification as read.", 500, id);
     return ok({ success: true, readAt: now }, 200, id);
@@ -7022,6 +7304,7 @@ function documentDto(row: Record<string, unknown>, isApproved?: boolean) {
 async function listFolders(request: NextRequest, supabase: SupabaseClient, id: string) {
   const scoped = await workspaceAccess(supabase, id); if ("response" in scoped) return scoped.response;
   const parentId = request.nextUrl.searchParams.get("parentId");
+  const projectId = request.nextUrl.searchParams.get("projectId");
   const admin = createSupabaseAdminClient();
   let foldersQuery = admin.from("document_folders").select("id,parent_id,name,created_at,updated_at").eq("workspace_id", scoped.access.workspaceId).order("updated_at", { ascending: false });
   foldersQuery = parentId ? foldersQuery.eq("parent_id", parentId) : foldersQuery.is("parent_id", null);
@@ -7047,9 +7330,17 @@ async function listFolders(request: NextRequest, supabase: SupabaseClient, id: s
   if (scoped.access.role === "client") {
     const userEmail = (scoped.access.email ?? "").toLowerCase();
     const accessibleProjectIds = await getClientAccessibleProjectIds(admin, userEmail, scoped.access.userId);
-    docsQuery = accessibleProjectIds.length > 0
-      ? docsQuery.in("project_id", accessibleProjectIds)
-      : docsQuery.eq("id", "00000000-0000-0000-0000-000000000000");
+    if (projectId && z.string().uuid().safeParse(projectId).success) {
+      docsQuery = accessibleProjectIds.includes(projectId)
+        ? docsQuery.eq("project_id", projectId)
+        : docsQuery.eq("id", "00000000-0000-0000-0000-000000000000");
+    } else {
+      docsQuery = accessibleProjectIds.length > 0
+        ? docsQuery.in("project_id", accessibleProjectIds)
+        : docsQuery.eq("id", "00000000-0000-0000-0000-000000000000");
+    }
+  } else if (projectId && z.string().uuid().safeParse(projectId).success) {
+    docsQuery = docsQuery.eq("project_id", projectId);
   }
 
   const docs = ids.length ? await docsQuery.in("folder_id", ids) : { data: [], error: null };
@@ -7117,6 +7408,23 @@ async function deleteFolder(request: Request, supabase: SupabaseClient, id: stri
   if (folder.error) return fail("NOT_FOUND", "Folder was not found.", 404, id);
   if (input.data.confirmation !== folder.data.name) return fail("VALIDATION_ERROR", "Folder name confirmation does not match.", 400, id);
 
+  const queryProjectId = new URL(request.url, "http://localhost").searchParams.get("projectId");
+  const projectId = input.data.projectId ?? queryProjectId ?? null;
+  if (projectId) {
+    if (!z.string().uuid().safeParse(projectId).success) {
+      return fail("VALIDATION_ERROR", "projectId must be a valid UUID.", 400, id);
+    }
+    const { data: targetProject } = await admin
+      .from("projects")
+      .select("id")
+      .eq("workspace_id", scoped.access.workspaceId)
+      .eq("id", projectId)
+      .maybeSingle();
+    if (!targetProject) {
+      return fail("NOT_FOUND", "Project was not found in this workspace.", 404, id);
+    }
+  }
+
   const defaultFolderNames = new Set(["projects", "boq files", "proposals", "invoices", "vendor quotes", "drawings"]);
   if (scoped.access.role === "client") {
     if (defaultFolderNames.has(folder.data.name.toLowerCase()) || folder.data.created_by !== scoped.access.userId) {
@@ -7129,8 +7437,14 @@ async function deleteFolder(request: Request, supabase: SupabaseClient, id: stri
   let folderIds: string[];
   try { folderIds = await descendantFolderIds(admin, scoped.access.workspaceId, folderId); }
   catch { return fail("INTERNAL_ERROR", "Folder contents could not be resolved.", 500, id); }
-  const files = await admin.from("documents").select("storage_path").eq("workspace_id", scoped.access.workspaceId).in("folder_id", folderIds);
+  const files = await admin.from("documents").select("storage_path,project_id").eq("workspace_id", scoped.access.workspaceId).in("folder_id", folderIds);
   if (files.error) return fail("INTERNAL_ERROR", "Folder contents could not be loaded.", 500, id);
+  if (projectId) {
+    const hasOtherProjectDocs = (files.data ?? []).some((file) => file.project_id && file.project_id !== projectId);
+    if (hasOtherProjectDocs) {
+      return fail("CONFLICT", "This folder contains files belonging to another project and cannot be deleted from this project.", 409, id);
+    }
+  }
   const paths = (files.data ?? []).map((file) => file.storage_path);
   if (paths.length) {
     const storage = admin.storage.from("workspace-documents");
@@ -7217,8 +7531,48 @@ async function listDocuments(request: NextRequest, supabase: SupabaseClient, id:
   if (search) query = query.ilike("name", `%${search.replace(/[%_]/g, " ")}%`);
   const result = await query;
   if (result.error) return fail("INTERNAL_ERROR", "Documents could not be loaded.", 500, id);
+  const rows = result.data ?? [];
+  const docIds = rows.map((row) => String(row.id));
+  const approvedDocIds = new Set<string>();
+  if (docIds.length > 0) {
+    const [{ data: auditApprovals }, { data: sigApprovals }] = await Promise.all([
+      admin
+        .from("audit_logs")
+        .select("entity_id")
+        .eq("workspace_id", scoped.access.workspaceId)
+        .eq("entity_type", "document")
+        .eq("action", "document.approved")
+        .in("entity_id", docIds),
+      admin
+        .from("client_document_signatures")
+        .select("document_id")
+        .eq("workspace_id", scoped.access.workspaceId)
+        .eq("status", "signed")
+        .in("document_id", docIds),
+    ]);
+    for (const row of auditApprovals ?? []) {
+      if (row.entity_id) approvedDocIds.add(String(row.entity_id));
+    }
+    for (const row of sigApprovals ?? []) {
+      if (row.document_id) approvedDocIds.add(String(row.document_id));
+    }
+  }
   const total = result.count ?? 0;
-  return ok({ items: (result.data ?? []).map((row) => documentDto(row as Record<string, unknown>)), page, pageSize, total, hasMore: to + 1 < total }, 200, id);
+  return ok(
+    {
+      items: rows.map((row) => {
+        const docRow = row as Record<string, unknown>;
+        const approved = approvedDocIds.has(String(docRow.id));
+        return documentDto(docRow, approved);
+      }),
+      page,
+      pageSize,
+      total,
+      hasMore: to + 1 < total,
+    },
+    200,
+    id
+  );
 }
 
 const allowedDocumentExtensions = new Set(["pdf", "png", "jpg", "jpeg", "webp", "doc", "docx", "xls", "xlsx", "csv", "dwg", "dxf", "txt", "zip"]);
@@ -7260,6 +7614,16 @@ async function uploadDocument(request: Request, supabase: SupabaseClient, id: st
     }
   }
 
+  if (!projectName && projectId && z.string().uuid().safeParse(projectId).success) {
+    const { data: p } = await admin
+      .from("projects")
+      .select("name")
+      .eq("workspace_id", scoped.access.workspaceId)
+      .eq("id", projectId)
+      .maybeSingle();
+    if (p?.name) projectName = p.name;
+  }
+
   const bytes = Buffer.from(await file.arrayBuffer());
   const storagePath = `${scoped.access.workspaceId}/${folderId}/${randomUUID()}-${safeName}`;
   const storage = admin.storage.from("workspace-documents");
@@ -7278,6 +7642,11 @@ async function uploadDocument(request: Request, supabase: SupabaseClient, id: st
   })
     .select("id,folder_id,proposal_id,project_id,project_name,name,mime_type,size_bytes,created_at,updated_at").single();
   if (inserted.error) { await storage.remove([storagePath]); return fail("VALIDATION_ERROR", "Document metadata could not be saved.", 400, id); }
+  await admin
+    .from("document_folders")
+    .update({ updated_at: new Date().toISOString(), updated_by: scoped.access.userId })
+    .eq("workspace_id", scoped.access.workspaceId)
+    .eq("id", folderId);
   await audit(supabase, "document.uploaded", id);
   return ok(documentDto(inserted.data as Record<string, unknown>), 201, id);
 }
@@ -7319,11 +7688,45 @@ async function downloadDocument(supabase: SupabaseClient, id: string, documentId
   return signed.error ? fail("INTERNAL_ERROR", "Download link could not be created.", 500, id) : ok({ url: signed.data.signedUrl, expiresIn: 60, fileName: result.data.name }, 200, id);
 }
 
-async function deleteDocument(supabase: SupabaseClient, id: string, documentId: string) {
+async function deleteDocument(request: Request, supabase: SupabaseClient, id: string, documentId: string) {
   const scoped = await workspaceAccess(supabase, id, true, false); if ("response" in scoped) return scoped.response;
+  const url = new URL(request.url);
+  const queryProjectId = url.searchParams.get("projectId");
+  let targetProjectId: string | null = null;
+
+  if (queryProjectId) {
+    if (!z.string().uuid().safeParse(queryProjectId).success) {
+      return fail("VALIDATION_ERROR", "projectId must be a valid UUID.", 400, id);
+    }
+    targetProjectId = queryProjectId;
+  }
+
+  const rawBody = await request.text().catch(() => "");
+  if (rawBody.trim().length > 0) {
+    let parsedJson: unknown;
+    try {
+      parsedJson = JSON.parse(rawBody);
+    } catch {
+      return fail("VALIDATION_ERROR", "Invalid JSON request body.", 400, id);
+    }
+    const validatedBody = documentDeleteSchema.safeParse(parsedJson);
+    if (!validatedBody.success) {
+      return fail("VALIDATION_ERROR", validatedBody.error.issues[0]?.message || "Invalid delete request payload.", 400, id);
+    }
+    if (validatedBody.data.projectId) {
+      targetProjectId = validatedBody.data.projectId;
+    }
+  }
+
   const admin = createSupabaseAdminClient();
-  const result = await admin.from("documents").select("storage_path,uploaded_by,project_id").eq("workspace_id", scoped.access.workspaceId).eq("id", documentId).single();
-  if (result.error) return fail("NOT_FOUND", "Document was not found.", 404, id);
+  const result = await admin
+    .from("documents")
+    .select("id,folder_id,storage_path,uploaded_by,project_id")
+    .eq("workspace_id", scoped.access.workspaceId)
+    .eq("id", documentId)
+    .maybeSingle();
+  if (result.error) return fail("INTERNAL_ERROR", "Document could not be verified.", 500, id);
+  if (!result.data) return fail("NOT_FOUND", "Document was not found or may have already been deleted.", 404, id);
 
   if (scoped.access.role === "client") {
     const userEmail = (scoped.access.email ?? "").toLowerCase();
@@ -7337,12 +7740,46 @@ async function deleteDocument(supabase: SupabaseClient, id: string, documentId: 
     return fail("FORBIDDEN", "Your workspace role cannot perform this action.", 403, id);
   }
 
-  const removed = await admin.storage.from("workspace-documents").remove([result.data.storage_path]);
-  if (removed.error) return fail("INTERNAL_ERROR", "Stored file could not be deleted.", 500, id);
-  const deleted = await admin.from("documents").delete().eq("workspace_id", scoped.access.workspaceId).eq("id", documentId);
+  if (targetProjectId) {
+    const projectCheck = await admin
+      .from("projects")
+      .select("id")
+      .eq("workspace_id", scoped.access.workspaceId)
+      .eq("id", targetProjectId)
+      .maybeSingle();
+    if (projectCheck.error || !projectCheck.data) {
+      return fail("NOT_FOUND", "Project was not found in this workspace.", 404, id);
+    }
+    if (result.data.project_id && result.data.project_id !== targetProjectId) {
+      return fail("CONFLICT", "This document belongs to a different project and cannot be deleted here.", 409, id);
+    }
+  }
+
+  if (result.data.storage_path) {
+    const removed = await admin.storage.from("workspace-documents").remove([result.data.storage_path]);
+    if (removed.error) return fail("INTERNAL_ERROR", "Stored file could not be deleted.", 500, id);
+  }
+
+  const deleted = await admin
+    .from("documents")
+    .delete()
+    .eq("workspace_id", scoped.access.workspaceId)
+    .eq("id", documentId)
+    .select("id")
+    .maybeSingle();
   if (deleted.error) return fail("INTERNAL_ERROR", "Document metadata could not be deleted.", 500, id);
+  if (!deleted.data) return fail("NOT_FOUND", "Document was not found or may have already been deleted.", 404, id);
+
+  if (result.data.folder_id) {
+    await admin
+      .from("document_folders")
+      .update({ updated_at: new Date().toISOString(), updated_by: scoped.access.userId })
+      .eq("workspace_id", scoped.access.workspaceId)
+      .eq("id", result.data.folder_id);
+  }
+
   await audit(supabase, "document.deleted", id);
-  return ok({ deleted: true }, 200, id);
+  return ok({ deleted: true, id: documentId }, 200, id);
 }
 
 async function approveDocument(supabase: SupabaseClient, id: string, documentId: string) {
@@ -8249,6 +8686,20 @@ async function setBoqStatus(request: Request, supabase: SupabaseClient, id: stri
     result.data.assigned_to ? supabase.from("user_profiles").select("display_name").eq("user_id", result.data.assigned_to).maybeSingle() : Promise.resolve({ data: null }),
   ]);
   return ok(boqDto(result.data as Record<string, unknown>, 0, 0, 0, projectRes.data?.name ?? null, profileRes.data?.display_name ?? null), 200, id);
+}
+
+async function deleteBoq(supabase: SupabaseClient, id: string, boqId: string) {
+  const scoped = await workspaceAccess(supabase, id, true, true);
+  if ("response" in scoped) return scoped.response;
+  const result = await supabase.from("boqs").delete()
+    .eq("workspace_id", scoped.access.workspaceId)
+    .eq("id", boqId)
+    .select("id")
+    .maybeSingle();
+  if (result.error) return fail("VALIDATION_ERROR", "BOQ could not be deleted.", 400, id);
+  if (!result.data) return fail("NOT_FOUND", "BOQ was not found.", 404, id);
+  await audit(supabase, "boq.deleted", id);
+  return ok({ id: boqId, deleted: true }, 200, id);
 }
 
 async function duplicateBoq(supabase: SupabaseClient, id: string, boqId: string) {
@@ -9433,20 +9884,6 @@ async function boqTemplates(request: NextRequest, supabase: SupabaseClient, id: 
     }
 
     let result = await query;
-    if (!result.error && (result.data ?? []).length === 0) {
-      for (const fix of defaultBoqTemplateFixtures) {
-        await supabase.from("boq_templates").insert({
-          workspace_id: scoped.access.workspaceId,
-          name: fix.name,
-          description: fix.description,
-          tags: fix.tags,
-          use_count: fix.use_count,
-          snapshot: { metadata: fix.metadata, rooms: fix.rooms },
-          created_by: scoped.access.userId,
-        });
-      }
-      result = await query;
-    }
     let total = result.count ?? 0;
 
     if (result.error) return fail("INTERNAL_ERROR", "BOQ templates could not be loaded.", 500, id);
@@ -9566,19 +10003,6 @@ async function getBoqTemplate(supabase: SupabaseClient, id: string, templateId: 
   const scoped = await workspaceAccess(supabase, id); if ("response" in scoped) return scoped.response;
   const result = await supabase.from("boq_templates").select(boqTemplateSelectFull).eq("workspace_id", scoped.access.workspaceId).eq("id", templateId).single();
   if (result.error) {
-    const fallback = defaultBoqTemplateFixtures[0];
-    const created = await supabase.from("boq_templates").insert({
-      workspace_id: scoped.access.workspaceId,
-      name: fallback.name,
-      description: fallback.description,
-      tags: fallback.tags,
-      use_count: fallback.use_count,
-      snapshot: { metadata: fallback.metadata, rooms: fallback.rooms },
-      created_by: scoped.access.userId
-    }).select(boqTemplateSelectFull).single();
-    if (created.data) {
-      return ok(boqTemplateDto(created.data as Record<string, unknown>, true), 200, id);
-    }
     return fail("NOT_FOUND", "BOQ template was not found.", 404, id);
   }
   return ok(boqTemplateDto(result.data as Record<string, unknown>, true), 200, id);
@@ -10155,7 +10579,6 @@ async function updateBoqTemplate(request: NextRequest, supabase: SupabaseClient,
   if (input.data.category) metadata.category = input.data.category;
   if (input.data.projectType) metadata.projectType = input.data.projectType;
   if (input.data.status) metadata.status = input.data.status;
-  if (input.data.version) metadata.version = input.data.version;
   if (input.data.imageUrl !== undefined) metadata.imageUrl = input.data.imageUrl;
   if (input.data.metadata) Object.assign(metadata, input.data.metadata);
 
@@ -10785,9 +11208,15 @@ async function costingItems(request: NextRequest,supabase:SupabaseClient,id:stri
   const scoped=await workspaceAccess(supabase,id);if("response" in scoped)return scoped.response;const{page,pageSize,from,to}=pagination(request.nextUrl.searchParams);const categoryId=request.nextUrl.searchParams.get("categoryId");const rateStatus=request.nextUrl.searchParams.get("rateStatus");const projectId=request.nextUrl.searchParams.get("projectId");const search=request.nextUrl.searchParams.get("search")?.trim().replace(/[%_,()]/g," ").slice(0,120);
 
   if (projectId) {
-    const boqsRes = await supabase.from("boqs").select("id, boq_number, name").eq("workspace_id", scoped.access.workspaceId).eq("project_id", projectId).is("archived_at", null);
-    const boqIds = (boqsRes.data ?? []).map((b: { id: string }) => b.id);
+    const boqsRes = await supabase.from("boqs").select("id, boq_number, name, status").eq("workspace_id", scoped.access.workspaceId).eq("project_id", projectId).is("archived_at", null);
+    const boqIds = (boqsRes.data ?? []).filter((b: { status?: string }) => b.status?.toLowerCase() === "approved").map((b: { id: string }) => b.id);
+    if (boqIds.length === 0) return ok({ items: [], page, pageSize, total: 0, hasMore: false }, 200, id);
     if (boqIds.length > 0) {
+      const catalogRes = await supabase.from("costing_items").select("id, name, unit, base_cost, selling_rate, preferred_vendor, category_id").eq("workspace_id", scoped.access.workspaceId).is("archived_at", null);
+      const catalogByName = new Map<string, Record<string, unknown>>();
+      for (const catalogItem of catalogRes.data ?? []) {
+        catalogByName.set(`${String(catalogItem.name).trim().toLowerCase()}|${String(catalogItem.unit).trim().toLowerCase()}`, catalogItem as Record<string, unknown>);
+      }
       let bItemsQuery = supabase.from("boq_items").select("id, boq_id, category_id, name, amount, rate, quantity, unit, description, boq_categories(name)").eq("workspace_id", scoped.access.workspaceId).in("boq_id", boqIds).order("created_at", { ascending: false });
       if (search) bItemsQuery = bItemsQuery.ilike("name", `%${search}%`);
       const bItemsRes = await bItemsQuery.range(from, to);
@@ -10797,7 +11226,7 @@ async function costingItems(request: NextRequest,supabase:SupabaseClient,id:stri
         const rate = Number(bi.rate || 0);
         const qty = Number(bi.quantity || 1);
         const amt = Number(bi.amount || (rate * qty));
-        const selling = Math.round(rate * 1.18);
+        const catalog = catalogByName.get(`${String(bi.name).trim().toLowerCase()}|${String(bi.unit).trim().toLowerCase()}`);
         return {
           id: bi.id,
           code: `BOQ-${String(bi.id).slice(0, 6).toUpperCase()}`,
@@ -10805,18 +11234,18 @@ async function costingItems(request: NextRequest,supabase:SupabaseClient,id:stri
           category: cat?.name || "General",
           categoryName: cat?.name || "General",
           unit: bi.unit || "Nos",
-          baseCost: rate,
+          baseCost: catalog ? num(catalog.base_cost) : 0,
           rate: rate,
           quantity: qty,
           amount: amt,
-          sellingRate: selling,
+          sellingRate: catalog ? num(catalog.selling_rate) : rate,
           rateStatus: "final",
           spec: bi.description || "",
-          preferredVendor: "Approved Supplier",
-          vendor: "Approved Supplier",
+          preferredVendor: catalog?.preferred_vendor ?? null,
+          vendor: catalog?.preferred_vendor ?? null,
           boqId: bi.boq_id,
-          marginPercent: 18,
-          margin: "18%",
+          marginPercent: num(catalog?.selling_rate) ? Math.round((num(catalog?.selling_rate) - num(catalog?.base_cost)) * 10000 / num(catalog?.selling_rate)) / 100 : 0,
+          margin: num(catalog?.selling_rate) ? `${Math.round((num(catalog?.selling_rate) - num(catalog?.base_cost)) * 10000 / num(catalog?.selling_rate)) / 100}%` : "0%",
         };
       });
       return ok({ items, page, pageSize, total: items.length, hasMore: to + 1 < items.length }, 200, id);
@@ -12522,13 +12951,18 @@ async function createInvoice(request: Request, supabase: SupabaseClient, id: str
     shipToAddress: input.data.shipToAddress ?? null,
     termsAndConditions: input.data.termsAndConditions ?? null,
     organizationSnapshot: input.data.organizationSnapshot ?? defaults.organizationSnapshot,
-    itemsMetadata: input.data.items?.map((it) => ({
-      hsnSacCode: it.hsnSacCode ?? null,
-      unit: it.unit ?? "NOS",
-      taxRate: it.taxRate,
-      taxAmount: it.taxAmount,
-      taxableAmount: it.taxableAmount,
-    })),
+    itemsMetadata: input.data.items?.map((it) => {
+      const taxableAmount = it.taxableAmount ?? Math.round(Number(it.quantity) * Number(it.rate) * 100) / 100;
+      const taxRate = it.taxRate ?? input.data.taxRate ?? 18;
+      const taxAmount = Math.round(taxableAmount * (Number(taxRate) / 100) * 100) / 100;
+      return {
+        hsnSacCode: it.hsnSacCode ?? null,
+        unit: it.unit ?? "NOS",
+        taxRate,
+        taxAmount,
+        taxableAmount,
+      };
+    }),
   };
   const mergedInput = {
     ...input.data,
@@ -12576,13 +13010,18 @@ async function updateInvoice(request: Request, supabase: SupabaseClient, id: str
     shipToAddress: patch.shipToAddress !== undefined ? patch.shipToAddress : current.shipToAddress,
     termsAndConditions: patch.termsAndConditions !== undefined ? patch.termsAndConditions : current.termsAndConditions,
     organizationSnapshot: patch.organizationSnapshot !== undefined ? patch.organizationSnapshot : current.organizationSnapshot,
-    itemsMetadata: (patch.items ?? current.items)?.map((it: any) => ({
-      hsnSacCode: it.hsnSacCode ?? null,
-      unit: it.unit ?? "NOS",
-      taxRate: it.taxRate,
-      taxAmount: it.taxAmount,
-      taxableAmount: it.taxableAmount,
-    })),
+    itemsMetadata: (patch.items ?? current.items)?.map((it: any) => {
+      const taxableAmount = it.taxableAmount ?? Math.round(Number(it.quantity || 0) * Number(it.rate || 0) * 100) / 100;
+      const taxRate = it.taxRate ?? patch.taxRate ?? current.taxRate ?? 18;
+      const taxAmount = Math.round(taxableAmount * (Number(taxRate) / 100) * 100) / 100;
+      return {
+        hsnSacCode: it.hsnSacCode ?? null,
+        unit: it.unit ?? "NOS",
+        taxRate,
+        taxAmount,
+        taxableAmount,
+      };
+    }),
   };
   const merged = {
     type: patch.type ?? current.type, clientId: patch.clientId !== undefined ? patch.clientId : current.clientId,
@@ -14421,12 +14860,16 @@ async function listWorkspaceUsers(request: Request, supabase: SupabaseClient, id
     }
   }
 
-  // 3. Admin auth users safely wrapped so GoTrue errors never fail the endpoint
+  // 3. Admin auth users fetched per member ID (avoids 50-user listUsers pagination limit)
   const emailMap = new Map<string, { email: string; phone?: string; firstName?: string; lastName?: string }>();
   try {
     const adminClient = createSupabaseAdminClient();
-    const adminRes = await adminClient.auth.admin.listUsers().catch(() => ({ data: { users: [] } }));
-    for (const u of adminRes.data?.users ?? []) {
+    const lookups = await Promise.all(
+      userIds.map((uid) => adminClient.auth.admin.getUserById(uid).catch(() => null))
+    );
+    for (const res of lookups) {
+      const u = res?.data?.user;
+      if (!u) continue;
       const meta = u.user_metadata || {};
       emailMap.set(u.id, {
         email: u.email || "",
@@ -14514,11 +14957,11 @@ async function createWorkspaceUser(request: Request, supabase: SupabaseClient, i
   let targetUserId = "";
   try {
     const adminClient = createSupabaseAdminClient();
-    const { data: allUsers } = await adminClient.auth.admin.listUsers().catch(() => ({ data: { users: [] } }));
-    const existingAuthUser = (allUsers?.users ?? []).find((u: any) => u.email?.toLowerCase() === email.toLowerCase());
+    const { data: existingId } = await adminClient
+      .rpc("find_auth_user_id_by_email", { p_email: email });
 
-    if (existingAuthUser) {
-      targetUserId = existingAuthUser.id;
+    if (typeof existingId === "string" && existingId) {
+      targetUserId = existingId;
     } else {
       const tempPassword = `P@ss${randomUUID().replace(/-/g, "").slice(0, 10)}!`;
       const { data: createdUser } = await adminClient.auth.admin.createUser({
@@ -14540,7 +14983,7 @@ async function createWorkspaceUser(request: Request, supabase: SupabaseClient, i
   } catch {}
 
   if (!targetUserId) {
-    targetUserId = randomUUID();
+    return fail("INTERNAL_ERROR", "Unable to provision user account.", 500, id);
   }
 
   // Lookup role_id in workspace_roles if available
@@ -15494,7 +15937,7 @@ async function additionalDataExport(request: Request, supabase: SupabaseClient, 
   if (categories.includes("billing")) {
     const [invRes, payRes] = await Promise.all([
       supabase.from("invoices").select("*").eq("workspace_id", wid).order("created_at", { ascending: false }),
-      supabase.from("invoice_payments").select("*").order("created_at", { ascending: false }),
+      supabase.from("invoice_payments").select("*").eq("workspace_id", wid).order("created_at", { ascending: false }),
     ]);
 
     const safeInvoices = invRes.data || [];
@@ -16818,6 +17261,41 @@ async function connectIntegration(request: NextRequest, supabase: SupabaseClient
   return ok(newInt, 201, id);
 }
 
+const USER_CREDENTIAL_KEYS = ["googleClientId", "googleClientSecret", "googleAdsDeveloperToken", "googleAdsLoginCustomerId", "metaAppId", "metaAppSecret", "metaWebhookVerifyToken", "whatsappGraphVersion"] as const;
+const SECRET_CREDENTIAL_KEYS = new Set(["googleClientSecret", "googleAdsDeveloperToken", "metaAppSecret", "metaWebhookVerifyToken"]);
+
+function credentialResponse(config: Record<string, unknown>) {
+  const values: Record<string, string> = {};
+  const configured: Record<string, boolean> = {};
+  for (const key of USER_CREDENTIAL_KEYS) {
+    const value = typeof config[key] === "string" ? String(config[key]) : "";
+    configured[key] = Boolean(value);
+    values[key] = SECRET_CREDENTIAL_KEYS.has(key) ? "" : value;
+  }
+  return { values, configured };
+}
+
+async function getUserIntegrationCredentials(supabase: SupabaseClient, access: WorkspaceAccess) {
+  return getStoredIntegrationCredentials(supabase, access.workspaceId, access.userId);
+}
+
+async function listUserIntegrationCredentials(supabase: SupabaseClient, id: string) {
+  const scoped = await workspaceAccess(supabase, id); if ("response" in scoped) return scoped.response;
+  return ok(credentialResponse(await getUserIntegrationCredentials(supabase, scoped.access)), 200, id);
+}
+
+async function saveUserIntegrationCredentials(request: NextRequest, supabase: SupabaseClient, id: string) {
+  const scoped = await workspaceAccess(supabase, id); if ("response" in scoped) return scoped.response;
+  const input = await body(request); if (!input || typeof input !== "object") return fail("VALIDATION_ERROR", "Credentials payload is required.", 400, id);
+  const current = await getUserIntegrationCredentials(supabase, scoped.access);
+  const next: Record<string, string> = { ...current };
+  for (const key of USER_CREDENTIAL_KEYS) if (typeof input[key] === "string" && input[key].trim()) next[key] = input[key].trim().slice(0, 1000);
+  if (!next.whatsappGraphVersion) next.whatsappGraphVersion = "v22.0";
+  const { error } = await supabase.from("user_integration_credentials").upsert({ workspace_id: scoped.access.workspaceId, user_id: scoped.access.userId, encrypted_config: encryptIntegrationSecret(JSON.stringify(next)), updated_at: new Date().toISOString() }, { onConflict: "workspace_id,user_id" });
+  if (error) return fail("INTERNAL_ERROR", "Credentials could not be saved. Run the credentials migration first.", 503, id);
+  return ok(credentialResponse(next), 200, id);
+}
+
 async function disconnectIntegration(supabase: SupabaseClient, id: string, integrationId: string) {
   const scoped = await workspaceAccess(supabase, id, true); if ("response" in scoped) return scoped.response;
   if (!["owner", "admin"].includes(scoped.access.role)) return fail("FORBIDDEN", "Not allowed to manage integrations.", 403, id);
@@ -17455,6 +17933,101 @@ async function integrationWebhook(request: NextRequest, supabase: SupabaseClient
   return ok({ success: true }, 200, id);
 }
 
+async function integrationOAuthStart(request: NextRequest, supabase: SupabaseClient, id: string, integrationId: string) {
+  const scoped = await workspaceAccess(supabase, id, true); if ("response" in scoped) return scoped.response;
+  if (!["owner", "admin"].includes(scoped.access.role)) return fail("FORBIDDEN", "Not allowed to manage integrations.", 403, id);
+  const provider = request.nextUrl.searchParams.get("provider") as "email" | "meta_lead_ads" | "google_ads" | null;
+  if (!provider || !["email", "meta_lead_ads", "google_ads"].includes(provider)) return fail("VALIDATION_ERROR", "provider must be email, meta_lead_ads, or google_ads.", 400, id);
+  const redirectUri = `${process.env.APP_URL || request.nextUrl.origin}/api/integrations/oauth/callback/${provider}`;
+  const state = randomBytes(32).toString("base64url");
+  const hash = createHash("sha256").update(state).digest("hex");
+  const { data: integration } = await supabase.from("integrations").select("id").eq("workspace_id", scoped.access.workspaceId).or(`id.eq.${integrationId},provider.eq.${integrationId}`).maybeSingle();
+  const { error } = await supabase.from("integration_oauth_states").insert({ workspace_id: scoped.access.workspaceId, integration_id: integration?.id || null, provider, state_hash: hash, redirect_uri: redirectUri, expires_at: new Date(Date.now() + 10 * 60_000).toISOString(), created_by: scoped.access.userId });
+  if (error) return fail("INTERNAL_ERROR", "OAuth state storage is not available. Run the integrations migration.", 503, id);
+  const credentials = await getUserIntegrationCredentials(supabase, scoped.access);
+  return ok({ provider, authorizationUrl: oauthUrl(provider, state, redirectUri, credentials), expiresInSeconds: 600 }, 200, id);
+}
+
+async function completeWhatsAppConnection(request: NextRequest, supabase: SupabaseClient, id: string, integrationId: string) {
+  const scoped = await workspaceAccess(supabase, id, true); if ("response" in scoped) return scoped.response;
+  if (!["owner", "admin"].includes(scoped.access.role)) return fail("FORBIDDEN", "Not allowed to manage integrations.", 403, id);
+  const input = await body(request); const accessToken = String(input?.accessToken || ""); const phoneNumberId = String(input?.phoneNumberId || ""); const businessAccountId = String(input?.businessAccountId || "");
+  if (!accessToken || !phoneNumberId || !businessAccountId) return fail("VALIDATION_ERROR", "accessToken, phoneNumberId, and businessAccountId are required.", 400, id);
+  try { await graph(`/${phoneNumberId}?fields=display_phone_number,verified_name`, accessToken); } catch (e) { return fail("VALIDATION_ERROR", e instanceof Error ? e.message : "WhatsApp validation failed.", 400, id); }
+  const config = { businessAccountId, phoneNumberId, displayPhoneNumber: input.displayPhoneNumber || null, accessToken: encryptIntegrationSecret(accessToken) };
+  const { data, error } = await supabase.from("integrations").update({ status: "connected", config, connected_at: new Date().toISOString(), updated_at: new Date().toISOString() }).eq("workspace_id", scoped.access.workspaceId).or(`id.eq.${integrationId},provider.eq.whatsapp`).select("*").single();
+  if (error || !data) return fail("NOT_FOUND", "WhatsApp integration not found. Connect the WhatsApp provider first.", 404, id);
+  return ok(integrationDto(data), 200, id);
+}
+
+async function listCredits(supabase: SupabaseClient, id: string) {
+  const scoped = await workspaceAccess(supabase, id); if ("response" in scoped) return scoped.response;
+  const [account, ledger] = await Promise.all([supabase.from("credit_accounts").select("balance,updated_at").eq("workspace_id", scoped.access.workspaceId).maybeSingle(), supabase.from("credit_ledger").select("id,amount,kind,channel,reference_id,description,created_at").eq("workspace_id", scoped.access.workspaceId).order("created_at", { ascending: false }).limit(50)]);
+  return ok({ balance: account.data?.balance || 0, updatedAt: account.data?.updated_at || null, ledger: ledger.data || [] }, 200, id);
+}
+
+async function grantCredits(request: NextRequest, supabase: SupabaseClient, id: string) {
+  const scoped = await workspaceAccess(supabase, id, true); if ("response" in scoped) return scoped.response;
+  if (!["owner", "admin"].includes(scoped.access.role)) return fail("FORBIDDEN", "Only workspace admins can grant credits.", 403, id);
+  const input = await body(request); const amount = Number(input?.amount); if (!Number.isInteger(amount) || amount <= 0) return fail("VALIDATION_ERROR", "amount must be a positive integer.", 400, id);
+  const { error } = await supabase.from("credit_ledger").insert({ workspace_id: scoped.access.workspaceId, amount, kind: "grant", channel: input?.channel || "monthly", reference_id: input?.referenceId || null, description: input?.description || "Credit grant", created_by: scoped.access.userId });
+  if (error) return fail("INTERNAL_ERROR", error.message, 500, id); return listCredits(supabase, id);
+}
+
+async function listAutomationDeliveries(request: NextRequest, supabase: SupabaseClient, id: string) {
+  const scoped = await workspaceAccess(supabase, id); if ("response" in scoped) return scoped.response;
+  const limit = Math.min(Number(request.nextUrl.searchParams.get("limit") || 50), 100); const { data, error } = await supabase.from("automation_deliveries").select("*").eq("workspace_id", scoped.access.workspaceId).order("created_at", { ascending: false }).limit(limit);
+  if (error) return fail("INTERNAL_ERROR", error.message, 500, id); return ok({ items: data || [] }, 200, id);
+}
+
+async function sendAutomation(request: NextRequest, supabase: SupabaseClient, id: string) {
+  const scoped = await workspaceAccess(supabase, id, true); if ("response" in scoped) return scoped.response;
+  const input = await body(request); const channel = input?.channel === "email" ? "email" : "whatsapp"; const recipient = String(input?.recipient || ""); const text = String(input?.body || ""); const eventType = String(input?.eventType || "manual");
+  if (!recipient || !text) return fail("VALIDATION_ERROR", "recipient and body are required.", 400, id);
+  const { data: integration } = await supabase.from("integrations").select("id,config,status").eq("workspace_id", scoped.access.workspaceId).eq("provider", channel).maybeSingle();
+  if (!integration || integration.status !== "connected") return fail("CONFLICT", `${channel} integration is not connected.`, 409, id);
+  const credits = 1;
+  const { data: remaining, error: creditError } = await supabase.rpc("consume_credits", { p_workspace_id: scoped.access.workspaceId, p_amount: credits, p_channel: channel, p_reference_id: input?.referenceId || null, p_description: `${eventType} automation` });
+  if (creditError) return fail("CONFLICT", "Not enough credits to send this automation.", 402, id);
+  const delivery = { workspace_id: scoped.access.workspaceId, integration_id: integration.id, channel, recipient, subject: input?.subject || null, body: text, event_type: eventType, reference_id: input?.referenceId || null, credits, credit_price_inr: 1, provider_cost_inr: channel === "whatsapp" ? 0.25 : 0, status: "pending" };
+  const { data: row, error: insertError } = await supabase.from("automation_deliveries").insert(delivery).select("*").single(); if (insertError) return fail("INTERNAL_ERROR", insertError.message, 500, id);
+  try {
+    let providerId = null;
+    if (channel === "whatsapp") { const token = decryptIntegrationSecret(String((integration.config as any).accessToken)); const result = await graph(`/${(integration.config as any).phoneNumberId}/messages`, token, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ messaging_product: "whatsapp", to: recipient.replace(/\D/g, ""), type: "text", text: { body: text } }) }); providerId = result.messages?.[0]?.id || null; }
+    else { const token = decryptIntegrationSecret(String((integration.config as any).accessToken)); const result = await google("/gmail/v1/users/me/messages/send", token, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ raw: encodeMime((integration.config as any).email || scoped.access.email || "", recipient, String(input?.subject || "RVYO update"), text) }) }); providerId = result.id || null; }
+    const { data: updated } = await supabase.from("automation_deliveries").update({ status: "sent", provider_message_id: providerId, sent_at: new Date().toISOString() }).eq("id", row.id).select("*").single(); return ok({ delivery: updated || row, remainingCredits: remaining }, 201, id);
+  } catch (e) { await supabase.from("automation_deliveries").update({ status: "failed", error_message: e instanceof Error ? e.message : "Provider delivery failed" }).eq("id", row.id); return fail("INTERNAL_ERROR", e instanceof Error ? e.message : "Provider delivery failed.", 502, id); }
+}
+
+async function syncLeadProvider(request: NextRequest, supabase: SupabaseClient, id: string, integrationId: string) {
+  const scoped = await workspaceAccess(supabase, id, true); if ("response" in scoped) return scoped.response;
+  const { data: integration } = await supabase.from("integrations").select("*").eq("workspace_id", scoped.access.workspaceId).or(`id.eq.${integrationId},provider.eq.${integrationId}`).maybeSingle();
+  if (!integration || !["meta_lead_ads", "google_ads"].includes(integration.provider)) return fail("NOT_FOUND", "Meta Ads or Google Ads integration not found.", 404, id);
+  if (integration.status !== "connected") return fail("CONFLICT", "Connect the integration before syncing leads.", 409, id);
+  const cfg = integration.config as Record<string, any>; const token = decryptIntegrationSecret(String(cfg.accessToken)); const imported: any[] = [];
+  try {
+    if (integration.provider === "meta_lead_ads") {
+      const forms: string[] = Array.isArray(cfg.formIds) ? cfg.formIds : [];
+      for (const formId of forms) { const result = await graph(`/${formId}/leads?fields=id,created_time,field_data,campaign_name,ad_name` , token); for (const item of result.data || []) { const fields = Object.fromEntries((item.field_data || []).map((f: any) => [f.name, Array.isArray(f.values) ? f.values[0] : f.values])); imported.push({ externalId: item.id, payload: { ...fields, meta: item }, source: "meta_ads" }); } }
+    } else {
+      const customerId = String(cfg.customerId || "").replace(/\D/g, ""); if (!customerId) return fail("VALIDATION_ERROR", "Google Ads customerId is required.", 400, id);
+      const userCreds = await getStoredIntegrationCredentials(supabase, scoped.access.workspaceId, scoped.access.userId);
+      const devToken = userCreds.googleAdsDeveloperToken || process.env.GOOGLE_ADS_DEVELOPER_TOKEN || "";
+      const loginCustomerId = userCreds.googleAdsLoginCustomerId || process.env.GOOGLE_ADS_LOGIN_CUSTOMER_ID || "";
+      const res = await fetch(`https://googleads.googleapis.com/v18/customers/${customerId}/googleAds:searchStream`, { method: "POST", headers: { authorization: `Bearer ${token}`, "developer-token": devToken, "content-type": "application/json", ...(loginCustomerId ? { "login-customer-id": loginCustomerId } : {}) }, body: JSON.stringify({ query: "SELECT lead_form_submission_data.lead_form_submission, lead_form_submission_data.asset, campaign.id, campaign.name FROM lead_form_submission_data" }) });
+      if (!res.ok) throw new Error(`Google Ads API ${res.status}: ${await res.text()}`); const batches = await res.json(); for (const batch of Array.isArray(batches) ? batches : [batches]) for (const row of batch.results || []) imported.push({ externalId: row.leadFormSubmissionData?.leadFormSubmission || randomUUID(), payload: row, source: "google_ads" });
+    }
+    let saved = 0;
+    for (const lead of imported) {
+      const normalized = normalizeLead(lead.payload, lead.source); const { data: existing } = await supabase.from("integration_leads").select("id").eq("integration_id", integration.id).contains("payload", { externalId: lead.externalId }).maybeSingle(); if (existing) continue;
+      const { error } = await supabase.from("integration_leads").insert({ workspace_id: scoped.access.workspaceId, integration_id: integration.id, source_provider: lead.source, payload: { ...lead.payload, externalId: lead.externalId }, status: "delivered" }); if (error) continue;
+      await supabase.from("leads").insert({ workspace_id: scoped.access.workspaceId, created_by: scoped.access.userId, lead_code: `Lead-${Date.now().toString().slice(-7)}${saved}`, name: normalized.name, email: normalized.email, phone: normalized.phone, location: normalized.location, source: lead.source, stage: "new" }); saved++;
+    }
+    await supabase.from("integrations").update({ last_synced_at: new Date().toISOString() }).eq("id", integration.id);
+    return ok({ imported: saved, scanned: imported.length, provider: integration.provider, syncedAt: new Date().toISOString() }, 200, id);
+  } catch (e) { return fail("INTERNAL_ERROR", e instanceof Error ? e.message : "Lead sync failed.", 502, id); }
+}
+
 async function paymentSummary(supabase: SupabaseClient, id: string, integrationId: string) {
   const scoped = await workspaceAccess(supabase, id); if ("response" in scoped) return scoped.response;
   const wid = scoped.access.workspaceId;
@@ -17843,7 +18416,18 @@ async function leadSubresourceApi(request: Request, supabase: SupabaseClient, id
   return ok(dto, childId ? 200 : 201, id);
 }
 
-async function leadDetailApi(supabase: SupabaseClient, id: string, leadId: string) { const scoped = await workspaceAccess(supabase, id); if ("response" in scoped) return scoped.response; const row = await supabase.from("leads").select("*").eq("workspace_id", scoped.access.workspaceId).eq("id", leadId).is("archived_at", null).maybeSingle(); if (row.error) return fail("INTERNAL_ERROR", "Lead could not be loaded.", 500, id); if (!row.data) return fail("NOT_FOUND", "Lead was not found.", 404, id); const dto = await leadDto(supabase, scoped.access.workspaceId, row.data); const projectCount = row.data.project_id ? 1 : 0; return ok({ ...dto, stats: { projects: projectCount, boqValue: 0, invoicesPaid: 0, invoicesTotal: 0, outstandingAmount: 0, currency: scoped.access.currency }, projectIds: row.data.project_id ? [row.data.project_id] : [] }, 200, id); }
+async function leadDetailApi(supabase: SupabaseClient, id: string, leadId: string) {
+  const scoped = await workspaceAccess(supabase, id);
+  if ("response" in scoped) return scoped.response;
+  const row = await supabase.from("leads").select("*").eq("workspace_id", scoped.access.workspaceId).eq("id", leadId).is("archived_at", null).maybeSingle();
+  if (row.error) return fail("INTERNAL_ERROR", "Lead could not be loaded.", 500, id);
+  if (!row.data) return fail("NOT_FOUND", "Lead was not found.", 404, id);
+  const [dto, computed] = await Promise.all([
+    leadDto(supabase, scoped.access.workspaceId, row.data),
+    computeLeadStats(supabase, scoped.access.workspaceId, row.data, scoped.access.currency, scoped.access.permissions.canViewFinancials),
+  ]);
+  return ok({ ...dto, ...computed }, 200, id);
+}
 
 function verifyImageMagicBytes(bytes: Buffer, ext: string): boolean {
   if (bytes.length < 4) return false;
@@ -18448,6 +19032,41 @@ async function dispatch(request: NextRequest, path: string[]) {
     if (clientAuth.response) return clientAuth.response;
   }
 
+  const serverDeps = { ok, fail, body, audit, workspaceAccess };
+
+  if (route === "expenses" || route.startsWith("expenses/")) {
+    const expRes = await handleExpensesApi(request, supabase, route, id, serverDeps);
+    if (expRes) return expRes;
+  }
+
+  if (route === "payments" || route.startsWith("payments/")) {
+    const payRes = await handlePaymentsApi(request, supabase, route, id, serverDeps);
+    if (payRes) return payRes;
+  }
+
+  if (route === "admin" || route.startsWith("admin/")) {
+    const admRes = await handleAdminApi(request, supabase, route, id, serverDeps);
+    if (admRes) return admRes;
+  }
+
+  const leadRelatedQueryMatch = request.method === "GET" ? route.match(/^leads\/([^/]+)\/related$/) : null;
+  if (leadRelatedQueryMatch) {
+    return handleLeadRelatedApi(request, supabase, id, leadRelatedQueryMatch[1], serverDeps);
+  }
+  const leadRelatedTabMatch =
+    request.method === "GET"
+      ? route.match(/^leads\/([0-9a-f-]{36})\/(projects|boqs|proposals|invoices|moodboards|tasks|approvals)$/i)
+      : null;
+  if (leadRelatedTabMatch) {
+    return handleLeadRelatedApi(request, supabase, id, leadRelatedTabMatch[1], serverDeps, leadRelatedTabMatch[2].toLowerCase());
+  }
+
+  // Vendor Marketplace API: discovery, profiles, workspace state, sourcing lists and OTP contact access.
+  if (route === "vendors" || route.startsWith("vendors/") || route === "saved-vendors" || route.startsWith("saved-vendors/") || route === "recent-vendors" || route === "contact-disclosures" || route.startsWith("contact-disclosures/") || route === "sourcing-lists" || route.startsWith("sourcing-lists/")) {
+    const response = await handleVendorApi(request, supabase, id, path);
+    if (response) return response;
+  }
+
   if (request.method === "GET" && route === "auth/oauth/google") {
     const source = request.nextUrl.searchParams.get("source") === "signup" ? "signup" : "login";
     // Keep the callback on the same host that received the PKCE verifier cookie.
@@ -18675,7 +19294,6 @@ async function dispatch(request: NextRequest, path: string[]) {
   }
   const leadMatch = route.match(/^leads\/([0-9a-f-]{36})$/i); if (leadMatch && request.method === "GET") return leadDetailApi(supabase, id, leadMatch[1]); if (leadMatch && request.method === "PATCH") return updateLeadApi(request, supabase, id, leadMatch[1]); if (leadMatch && request.method === "DELETE") return deleteLeadApi(supabase, id, leadMatch[1]);
   const leadChildMatch = route.match(/^leads\/([0-9a-f-]{36})\/(call-logs|notes)(?:\/([0-9a-f-]{36}))?$/i); if (leadChildMatch && ["GET","POST","PATCH","DELETE"].includes(request.method)) return leadSubresourceApi(request, supabase, id, leadChildMatch[1], leadChildMatch[2] as "call-logs" | "notes", leadChildMatch[3]);
-  const leadRelatedMatch = route.match(/^leads\/([0-9a-f-]{36})\/(projects|boqs|proposals|invoices|tasks|approvals)$/i); if (leadRelatedMatch && request.method === "GET") { if (leadRelatedMatch[2] !== "projects") return ok({ items: [], page: 1, pageSize: 10, total: 0, hasMore: false }, 200, id); const scoped = await workspaceAccess(supabase, id); if ("response" in scoped) return scoped.response; const q = await supabase.from("projects").select("id,project_code,name,project_type,status,location,project_value,approved_budget,start_date,target_completion_date,cover_image,updated_at").eq("workspace_id", scoped.access.workspaceId).eq("id", (await supabase.from("leads").select("project_id").eq("id", leadRelatedMatch[1]).single()).data?.project_id || ""); return ok({ items: q.data || [], page: 1, pageSize: 10, total: q.data?.length || 0, hasMore: false }, 200, id); }
   if (request.method === "GET" && route === "mood-boards") return moodBoardApi(request, supabase, id);
   if (request.method === "POST" && route === "mood-boards") return moodBoardApi(request, supabase, id);
   if (request.method === "GET" && route === "mood-boards/defaults") return moodBoardDefaultsApi(supabase, id);
@@ -18694,6 +19312,10 @@ async function dispatch(request: NextRequest, path: string[]) {
   if (request.method === "GET" && route === "projects/imports") return projectImportHistory(request, supabase, id);
   if (request.method === "POST" && route === "projects/imports/preview") return previewProjectImport(request, supabase, id);
   if (request.method === "POST" && route === "projects/imports") return importProjects(request, supabase, id);
+  const projectPaymentLinksMatch = route.match(/^projects\/([0-9a-f-]{36})\/payment-links$/i);
+  if (projectPaymentLinksMatch && request.method === "POST") return createProjectPaymentLink(request, supabase, id, projectPaymentLinksMatch[1]);
+  const projectPaymentLinkAvailabilityMatch = route.match(/^projects\/([0-9a-f-]{36})\/payment-links\/availability$/i);
+  if (projectPaymentLinkAvailabilityMatch && request.method === "GET") return projectPaymentLinkAvailability(supabase, id, projectPaymentLinkAvailabilityMatch[1]);
   const projectMatch = route.match(/^projects\/([0-9a-f-]{36})$/i);
   if (projectMatch && request.method === "GET") return getProject(supabase, id, projectMatch[1]);
   if (projectMatch && request.method === "PATCH") return updateProject(request, supabase, id, projectMatch[1]);
@@ -18766,6 +19388,7 @@ async function dispatch(request: NextRequest, path: string[]) {
   const boqMatch = route.match(/^boqs\/([0-9a-f-]{36})$/i);
   if (boqMatch && request.method === "GET") return getBoq(supabase, id, boqMatch[1]);
   if (boqMatch && request.method === "PATCH") return updateBoq(request, supabase, id, boqMatch[1]);
+  if (boqMatch && request.method === "DELETE") return deleteBoq(supabase, id, boqMatch[1]);
   const boqStatusMatch = route.match(/^boqs\/([0-9a-f-]{36})\/status$/i);
   if (boqStatusMatch && request.method === "POST") return setBoqStatus(request, supabase, id, boqStatusMatch[1]);
   const boqDuplicateMatch = route.match(/^boqs\/([0-9a-f-]{36})\/duplicate$/i);
@@ -18854,7 +19477,7 @@ async function dispatch(request: NextRequest, path: string[]) {
   if (request.method === "POST" && route === "documents/upload") return uploadDocument(request, supabase, id);
   const documentMatch = route.match(/^documents\/([0-9a-f-]{36})$/i);
   if (documentMatch && request.method === "PATCH") return updateDocument(request, supabase, id, documentMatch[1]);
-  if (documentMatch && request.method === "DELETE") return deleteDocument(supabase, id, documentMatch[1]);
+  if (documentMatch && request.method === "DELETE") return deleteDocument(request, supabase, id, documentMatch[1]);
   const documentApproveMatch = route.match(/^documents\/([0-9a-f-]{36})\/approve$/i);
   if (documentApproveMatch && request.method === "POST") return approveDocument(supabase, id, documentApproveMatch[1]);
   const downloadMatch = route.match(/^documents\/([0-9a-f-]{36})\/download$/i);
@@ -18877,8 +19500,20 @@ async function dispatch(request: NextRequest, path: string[]) {
   if (webhookMatch && request.method === "POST") return integrationWebhook(request, supabase, id, webhookMatch[1]);
 
   if (request.method === "GET" && route === "integrations") return listIntegrations(request, supabase, id);
+  if (request.method === "GET" && route === "integration-credentials") return listUserIntegrationCredentials(supabase, id);
+  if (request.method === "PATCH" && route === "integration-credentials") return saveUserIntegrationCredentials(request, supabase, id);
   if (request.method === "GET" && route === "integrations/summary") return integrationSummary(request, supabase, id);
   if (request.method === "POST" && route === "integrations/connect") return connectIntegration(request, supabase, id);
+  const intOAuthStartMatch = route.match(/^integrations\/([a-zA-Z0-9_-]+)\/oauth\/start$/i);
+  if (intOAuthStartMatch && request.method === "GET") return integrationOAuthStart(request, supabase, id, intOAuthStartMatch[1]);
+  const intWhatsappCompleteMatch = route.match(/^integrations\/([a-zA-Z0-9_-]+)\/whatsapp\/complete$/i);
+  if (intWhatsappCompleteMatch && request.method === "POST") return completeWhatsAppConnection(request, supabase, id, intWhatsappCompleteMatch[1]);
+  const intSyncMatch = route.match(/^integrations\/([a-zA-Z0-9_-]+)\/sync$/i);
+  if (intSyncMatch && request.method === "POST") return syncLeadProvider(request, supabase, id, intSyncMatch[1]);
+  if (request.method === "GET" && route === "credits") return listCredits(supabase, id);
+  if (request.method === "POST" && route === "credits/grant") return grantCredits(request, supabase, id);
+  if (request.method === "GET" && route === "automation-deliveries") return listAutomationDeliveries(request, supabase, id);
+  if (request.method === "POST" && route === "automations/send") return sendAutomation(request, supabase, id);
   
   const intFormListMatch = route.match(/^integrations\/forms$/i);
   if (intFormListMatch && request.method === "GET") return listIntegrationForms(request, supabase, id);
@@ -18933,4 +19568,5 @@ return methodNotAllowed(id);
 export async function GET(request: NextRequest, params: Params) { return dispatch(request, (await params.params).path); }
 export async function POST(request: NextRequest, params: Params) { return dispatch(request, (await params.params).path); }
 export async function PATCH(request: NextRequest, params: Params) { return dispatch(request, (await params.params).path); }
+export async function PUT(request: NextRequest, params: Params) { return dispatch(request, (await params.params).path); }
 export async function DELETE(request: NextRequest, params: Params) { return dispatch(request, (await params.params).path); }

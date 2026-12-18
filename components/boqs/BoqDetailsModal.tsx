@@ -2,7 +2,8 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import { X, ChevronDown, Loader2, Plus, Search, Check, AlertCircle } from "lucide-react";
-import { type WorkspaceUserItem, createWorkspaceUser, getApiErrorMessage } from "@/lib/api/auth";
+import { type WorkspaceUserItem, createWorkspaceUser } from "@/lib/api/auth";
+import { apiRequest, getApiErrorMessage } from "@/lib/api/client";
 import BoqTemplatesDrawer from "./BoqTemplatesDrawer";
 
 export interface ProjectOption {
@@ -132,16 +133,12 @@ export default function BoqDetailsModal({
             try {
                 const params = new URLSearchParams();
                 if (projectId) params.set("projectId", projectId);
-                const res = await fetch(`/api/v1/boqs/identity${params.size ? `?${params}` : ""}`, {
-                    credentials: "include",
-                });
-                const data = await res.json().catch(() => ({}));
+                const identity = await apiRequest<{ boqNumber?: string; version?: string }>(
+                    `/api/v1/boqs/identity${params.size ? `?${params}` : ""}`
+                );
                 if (cancelled) return;
-                if (res.ok) {
-                    const identity = data.data || data;
-                    setBoqNumber(identity.boqNumber || "BOQ-{NUMBER}");
-                    setVersion(identity.version || "v1");
-                }
+                setBoqNumber(identity.boqNumber || "BOQ-{NUMBER}");
+                setVersion(identity.version || "v1");
             } catch {
                 if (!cancelled) {
                     setBoqNumber("BOQ-{NUMBER}");
@@ -229,10 +226,8 @@ export default function BoqDetailsModal({
 
         try {
             setSavingProject(true);
-            const res = await fetch("/api/v1/projects", {
+            const created = await apiRequest<any>("/api/v1/projects", {
                 method: "POST",
-                headers: { "Content-Type": "application/json" },
-                credentials: "include",
                 body: JSON.stringify({
                     name: newProjName.trim(),
                     clientName: newProjClient.trim(),
@@ -243,12 +238,6 @@ export default function BoqDetailsModal({
                 }),
             });
 
-            const data = await res.json().catch(() => ({}));
-            if (!res.ok) {
-                throw new Error(getApiErrorMessage(data) || "Could not create project.");
-            }
-
-            const created = data.data || data;
             const newOption: ProjectOption = {
                 id: created.id,
                 name: created.name,
@@ -356,22 +345,14 @@ export default function BoqDetailsModal({
                 payload.templateId = templateId;
             }
 
-            const res = await fetch("/api/v1/boqs", {
+            const createdBoq = await apiRequest<any>("/api/v1/boqs", {
                 method: "POST",
-                headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(payload),
-                credentials: "include",
             });
 
-            const data = await res.json().catch(() => ({}));
-
-            if (!res.ok) {
-                throw new Error(getApiErrorMessage(data) || "Failed to create BOQ.");
-            }
-
-            onSuccess(data.data || data);
+            onSuccess(createdBoq);
         } catch (err) {
-            setErrorMessage(err instanceof Error ? err.message : "Failed to create BOQ.");
+            setErrorMessage(getApiErrorMessage(err) || "Failed to create BOQ.");
         } finally {
             setIsSubmitting(false);
         }

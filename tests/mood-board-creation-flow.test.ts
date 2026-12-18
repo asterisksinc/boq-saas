@@ -1,11 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
-import {
-  MOCK_MOOD_BOARD_TEMPLATES,
-  MOCK_PROJECTS,
-  MOCK_CLIENTS,
-} from "../lib/mood-boards/mock-data";
+import { MOOD_BOARD_TEMPLATES } from "../lib/mood-boards/templates";
 import { moodBoardRepository } from "../lib/mood-boards/repository";
 
 describe("Mood Board Creation Flow & Figma Specification Verification", () => {
@@ -118,11 +114,11 @@ describe("Mood Board Creation Flow & Figma Specification Verification", () => {
     });
   });
 
-  describe("4. Mock Templates Data & Repository Verification", () => {
-    it("has 6 realistic templates across categories", () => {
-      expect(MOCK_MOOD_BOARD_TEMPLATES.length).toBeGreaterThanOrEqual(6);
+  describe("4. Mood Board Starter Templates & Repository Verification", () => {
+    it("has 6 realistic starter templates across categories", () => {
+      expect(MOOD_BOARD_TEMPLATES.length).toBeGreaterThanOrEqual(6);
 
-      const categories = MOCK_MOOD_BOARD_TEMPLATES.map((t) => t.category);
+      const categories = MOOD_BOARD_TEMPLATES.map((t) => t.category);
       expect(categories).toContain("Residential");
       expect(categories).toContain("Luxury");
       expect(categories).toContain("Commercial");
@@ -130,7 +126,7 @@ describe("Mood Board Creation Flow & Figma Specification Verification", () => {
     });
 
     it("each template has name, description, tags, coverImage, and images collection", () => {
-      MOCK_MOOD_BOARD_TEMPLATES.forEach((tpl) => {
+      MOOD_BOARD_TEMPLATES.forEach((tpl) => {
         expect(tpl.id).toBeDefined();
         expect(tpl.name.length).toBeGreaterThan(0);
         expect(tpl.description.length).toBeGreaterThan(10);
@@ -140,10 +136,10 @@ describe("Mood Board Creation Flow & Figma Specification Verification", () => {
       });
     });
 
-    it("moodBoardRepository.getTemplates() returns mock templates", async () => {
+    it("moodBoardRepository.getTemplates() returns starter templates", async () => {
       const templates = await moodBoardRepository.getTemplates?.();
       expect(templates).toBeDefined();
-      expect(templates?.length).toBe(MOCK_MOOD_BOARD_TEMPLATES.length);
+      expect(templates?.length).toBe(MOOD_BOARD_TEMPLATES.length);
     });
   });
 

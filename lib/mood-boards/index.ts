@@ -1,5 +1,5 @@
 export * from "./types";
-export * from "./mock-data";
+export * from "./templates";
 export * from "./helpers";
 export * from "./storage";
 export * from "./repository";

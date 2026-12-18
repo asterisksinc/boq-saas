@@ -294,12 +294,12 @@ export default function BoqTemplateVersions({
   // Selected Version & Drawer State
   const initialList = (template.versionsData && template.versionsData.length > 0)
     ? template.versionsData
-    : FIGMA_DEFAULT_VERSIONS;
+    : [];
 
   const [versionsList, setVersionsList] = useState<BoqVersionRecord[]>(initialList);
-  const [selectedVersion, setSelectedVersion] = useState<BoqVersionRecord>(() => {
+  const [selectedVersion, setSelectedVersion] = useState<BoqVersionRecord | null>(() => {
     const pub = initialList.find((v) => v.status === "PUBLISHED");
-    return pub || initialList[0];
+    return pub || initialList[0] || null;
   });
 
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -335,14 +335,15 @@ export default function BoqTemplateVersions({
 
   // Sync if template changes
   useEffect(() => {
-    if (template.versionsData && template.versionsData.length > 0) {
-      setVersionsList(template.versionsData);
-      const pub = template.versionsData.find((v) => v.status === "PUBLISHED");
+    const nextList = template.versionsData ?? [];
+    setVersionsList(nextList);
+    if (nextList.length > 0) {
+      const pub = nextList.find((v) => v.status === "PUBLISHED");
       if (pub && !selectedVersion) {
         setSelectedVersion(pub);
       }
     }
-  }, [template.versionsData]);
+  }, [template.versionsData, selectedVersion]);
 
   // Helper to extract dynamic snapshot metrics for any version
   const getVersionSnapshot = (v?: BoqVersionRecord | null) => {
@@ -1285,8 +1286,8 @@ export default function BoqTemplateVersions({
                   <div className="boq-versions-card">
                     <h4 className="boq-versions-card-title">Usage</h4>
                     <p className="boq-versions-usage-text">
-                      {selectedVersion?.projects !== "-"
-                        ? `04 Aug ${selectedVersion.projects} projects created from this version.`
+                      {selectedVersion && selectedVersion.projects !== "-"
+                        ? `${selectedVersion.projects} projects created from this version.`
                         : "No active projects created from this revision."}
                     </p>
                     <button
@@ -1465,8 +1466,8 @@ export default function BoqTemplateVersions({
                   <div className="boq-versions-card" style={{ width: "100%" }}>
                     <h4 className="boq-versions-card-title">Usage</h4>
                     <p className="boq-versions-usage-text">
-                      {selectedVersion?.projects !== "-"
-                        ? `04 Aug ${selectedVersion.projects} projects created from this version.`
+                      {selectedVersion && selectedVersion.projects !== "-"
+                        ? `${selectedVersion.projects} projects created from this version.`
                         : "No active projects created from this revision."}
                     </p>
                     <button

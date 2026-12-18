@@ -179,7 +179,7 @@ describe("BOQ Creation Workflow, Blank BOQ, and Versioning Redesign", () => {
         it("integrates embedded Add Project dialog without clearing BOQ form inputs", () => {
             expect(detailsContent).toContain("showAddProjectDialog");
             expect(detailsContent).toContain("handleCreateProjectSubmit");
-            expect(detailsContent).toContain('fetch("/api/v1/projects"');
+            expect(detailsContent).toContain('apiRequest<any>("/api/v1/projects"');
             expect(detailsContent).toContain("setLocalProjects((prev) => [newOption, ...prev])");
             expect(detailsContent).toContain("setProjectId(newOption.id)");
             expect(detailsContent).toContain("onProjectCreated(newOption)");

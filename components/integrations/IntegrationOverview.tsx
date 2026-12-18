@@ -11,6 +11,7 @@ import IntegrationSection from './IntegrationSection';
 import IntegrationCard from './IntegrationCard';
 import IntegrationModal from './IntegrationModal';
 import DisconnectModal from './DisconnectModal';
+import CreditsAutomationsPanel from './CreditsAutomationsPanel';
 
 interface Props {
     searchQuery?: string;
@@ -59,6 +60,19 @@ export default function IntegrationOverview({ searchQuery = "" }: Props) {
     useEffect(() => {
         loadData();
     }, [loadData]);
+
+    useEffect(() => {
+        if (typeof window === 'undefined') return;
+        const params = new URLSearchParams(window.location.search);
+        const connectedProvider = params.get('connected');
+        if (connectedProvider) {
+            showToast(`${connectedProvider.replace(/_/g, ' ')} connected via OAuth successfully!`, 'success');
+            params.delete('connected');
+            const nextSearch = params.toString();
+            const nextUrl = `${window.location.pathname}${nextSearch ? `?${nextSearch}` : ''}`;
+            window.history.replaceState({}, '', nextUrl);
+        }
+    }, [showToast]);
 
     const handleConnect = (provider: IntegrationProvider) => {
         setSelectedProvider(provider);
@@ -200,6 +214,9 @@ export default function IntegrationOverview({ searchQuery = "" }: Props) {
                     })}
                 </div>
             )}
+
+            {/* Credits & Automation Deliveries */}
+            <CreditsAutomationsPanel />
 
             {/* Connect Modal */}
             {selectedProvider && (

@@ -7,10 +7,9 @@ import DashboardRail from "@/components/DashboardRail";
 import DashboardHeader from "@/components/DashboardHeader";
 import { AddToListModal, ContactAccessModal, ContactDetails } from "@/components/vendors/VendorDialogs";
 import { Modal, Toast, VendorLogo, businessTypes, useContactUsage, useVendorStore } from "@/components/vendors/VendorUi";
-import { BUSINESS_TYPE_LABEL, CATEGORY_LABEL, getVendor, isCertified, isDiscoverable, type Vendor } from "@/lib/vendors/data";
+import { BUSINESS_TYPE_LABEL, CATEGORY_LABEL, isCertified, isDiscoverable, type Vendor, type VendorContact } from "@/lib/vendors/data";
 import { isOpenNow } from "@/lib/vendors/search";
-import { getUnlockedContact, isSaved, recordView, saveNote, toggleSaved } from "@/lib/vendors/store";
-import type { VendorContact } from "@/lib/vendors/contacts";
+import { fetchVendorProfile, getUnlockedContact, isSaved, reportVendor, saveNote, toggleSaved } from "@/lib/vendors/store";
 import { usageLabel } from "@/lib/vendors/credits";
 import "../vendors.css";
 
@@ -26,7 +25,9 @@ function VendorProfileInner() {
     const params = useSearchParams();
     const store = useVendorStore();
     const usage = useContactUsage();
-    const vendor = getVendor(id);
+    const [vendor, setVendor] = useState<Vendor | null>(null);
+    const [loading, setLoading] = useState(true);
+    const [loadError, setLoadError] = useState<string | null>(null);
     const [tab, setTab] = useState<ProfileTab>("overview");
     const [contactOpen, setContactOpen] = useState(false);
     const [listOpen, setListOpen] = useState(false);
@@ -36,21 +37,38 @@ function VendorProfileInner() {
     const notify = useCallback((m: string) => setToast(m), []);
     const [note, setNote] = useState("");
     const [allPortfolio, setAllPortfolio] = useState(false);
+    const [savingFavorite, setSavingFavorite] = useState(false);
+
+    const loadProfile = useCallback(async () => {
+        if (!id) return;
+        setLoading(true);
+        setLoadError(null);
+        try {
+            const loaded = await fetchVendorProfile(id);
+            setVendor(loaded);
+            if (loaded && params.get("contact") === "1") {
+                setContactOpen(true);
+            }
+        } catch (err) {
+            setLoadError(err instanceof Error ? err.message : "Could not load vendor profile.");
+        } finally {
+            setLoading(false);
+        }
+    }, [id, params]);
+
+    useEffect(() => {
+        void loadProfile();
+    }, [loadProfile]);
 
     const available = !!vendor && isDiscoverable(vendor);
 
-    useEffect(() => {
-        if (!vendor || !available) return;
-        recordView(vendor.id);
-        if (params.get("contact") === "1") setContactOpen(true);
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [vendor?.id]);
-
     useEffect(() => setNote(store.notes[id] ?? ""), [id, store.notes]);
 
-    // Persistent company-level access: re-fetch the current approved contact (never cached client-side between visits).
+    // Persistent company-level access: populated exclusively by server OTP disclosures.
     const unlocked = !!vendor && store.unlocked.includes(vendor.id);
-    useEffect(() => { setRevealed(unlocked && vendor ? getUnlockedContact(vendor.id) : null); }, [unlocked, vendor]);
+    useEffect(() => {
+        setRevealed(unlocked && vendor ? getUnlockedContact(vendor.id) : null);
+    }, [unlocked, vendor, store.unlockedContacts]);
 
     const shell = (children: ReactNode) => (
         <main className="fig-dashboard vm-page">
@@ -73,6 +91,28 @@ function VendorProfileInner() {
             <Toast message={toast} onDone={() => setToast(null)} />
         </main>
     );
+
+    if (loading) {
+        return shell(
+            <div className="vm-emptyblock vm-emptyblock--page">
+                <strong>Loading vendor profile…</strong>
+                <p>Fetching verified business details.</p>
+            </div>,
+        );
+    }
+
+    if (loadError) {
+        return shell(
+            <div className="vm-emptyblock vm-emptyblock--page" role="alert">
+                <strong>Unable to load vendor profile</strong>
+                <p>{loadError}</p>
+                <div style={{ display: "flex", gap: 10, justifyContent: "center" }}>
+                    <button type="button" className="vm-btn vm-btn--primary" onClick={() => void loadProfile()}>Retry</button>
+                    <button type="button" className="vm-btn" onClick={() => router.push("/vendors")}>Back to Vendor Marketplace</button>
+                </div>
+            </div>,
+        );
+    }
 
     if (!vendor || !available) {
         return shell(
@@ -116,7 +156,23 @@ function VendorProfileInner() {
                     </div>
                 </div>
                 <div className="vm-profile-actions">
-                    <button type="button" className={`vm-btn${saved ? " is-active" : ""}`} aria-pressed={saved} onClick={() => notify(toggleSaved(vendor.id) ? `${vendor.name} saved.` : "Removed from saved vendors.")}>
+                    <button
+                        type="button"
+                        className={`vm-btn${saved ? " is-active" : ""}`}
+                        aria-pressed={saved}
+                        disabled={savingFavorite}
+                        onClick={async () => {
+                            setSavingFavorite(true);
+                            try {
+                                const nowSaved = await toggleSaved(vendor.id, vendor);
+                                notify(nowSaved ? `${vendor.name} saved.` : "Removed from saved vendors.");
+                            } catch (err) {
+                                notify(err instanceof Error ? err.message : "Could not update saved vendors.");
+                            } finally {
+                                setSavingFavorite(false);
+                            }
+                        }}
+                    >
                         {saved ? <BookmarkCheck size={18} /> : <Bookmark size={18} />} {saved ? "Saved" : "Save Vendor"}
                     </button>
                     <button type="button" className="vm-btn" onClick={() => setReportOpen(true)}><Flag size={18} /> Report</button>
@@ -228,7 +284,13 @@ function VendorProfileInner() {
                                 maxLength={1000}
                                 value={note}
                                 onChange={(e) => setNote(e.target.value)}
-                                onBlur={() => { if (note !== (store.notes[vendor.id] ?? "")) { saveNote(vendor.id, note); notify("Note saved."); } }}
+                                onBlur={() => {
+                                    if (note !== (store.notes[vendor.id] ?? "")) {
+                                        void saveNote(vendor.id, note)
+                                            .then(() => notify("Note saved."))
+                                            .catch((err) => notify(err instanceof Error ? err.message : "Failed to save note."));
+                                    }
+                                }}
                                 placeholder="e.g. Visited showroom, need to confirm bulk pricing"
                             />
                         </label>
@@ -319,17 +381,27 @@ function ReportModal({ open, vendor, onClose, onDone }: { open: boolean; vendor:
     const [reason, setReason] = useState("");
     const [details, setDetails] = useState("");
     const [error, setError] = useState<string | null>(null);
-    useEffect(() => { if (open) { setReason(""); setDetails(""); setError(null); } }, [open]);
-    const submit = () => {
+    const [busy, setBusy] = useState(false);
+    useEffect(() => { if (open) { setReason(""); setDetails(""); setError(null); setBusy(false); } }, [open]);
+    const submit = async () => {
         if (!reason) return setError("Choose a reason for the report.");
         if (reason === "Other" && details.trim().length < 10) return setError("Describe the problem in at least 10 characters.");
-        onDone();
+        setBusy(true);
+        setError(null);
+        try {
+            await reportVendor(vendor.id, reason, details.trim());
+            onDone();
+        } catch (err) {
+            setError(err instanceof Error ? err.message : "Could not submit report.");
+        } finally {
+            setBusy(false);
+        }
     };
     return (
         <Modal open={open} onClose={onClose} labelledBy="vm-report-title">
             <h2 id="vm-report-title" className="vm-modal-title">Report listing</h2>
             <p className="vm-muted">Tell RVYO what&apos;s wrong with {vendor.name}&apos;s listing. The vendor won&apos;t see who reported it.</p>
-            <form className="vm-form" onSubmit={(e) => { e.preventDefault(); submit(); }} noValidate>
+            <form className="vm-form" onSubmit={(e) => { e.preventDefault(); void submit(); }} noValidate>
                 <fieldset className="vm-field">
                     <span>Reason <em aria-hidden="true">*</em></span>
                     {REPORT_REASONS.map((r) => (
@@ -342,8 +414,8 @@ function ReportModal({ open, vendor, onClose, onDone }: { open: boolean; vendor:
                 </label>
                 {error ? <p className="vm-error" role="alert">{error}</p> : null}
                 <div className="vm-modal-actions">
-                    <button type="button" className="vm-btn" onClick={onClose}>Cancel</button>
-                    <button type="submit" className="vm-btn vm-btn--primary">Submit report</button>
+                    <button type="button" className="vm-btn" disabled={busy} onClick={onClose}>Cancel</button>
+                    <button type="submit" className="vm-btn vm-btn--primary" disabled={busy}>{busy ? "Submitting…" : "Submit report"}</button>
                 </div>
             </form>
         </Modal>

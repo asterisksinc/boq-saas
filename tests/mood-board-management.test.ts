@@ -1,28 +1,86 @@
-import { describe, expect, it, beforeEach } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
-import {
-  INITIAL_MOOD_BOARDS,
-  MOCK_PROJECTS,
-  MOCK_CLIENTS,
-} from "../lib/mood-boards/mock-data";
+import { MOOD_BOARD_TEMPLATES } from "../lib/mood-boards/templates";
 import {
   formatRelativeDate,
   filterMoodBoards,
   generateId,
 } from "../lib/mood-boards/helpers";
 import {
-  loadMoodBoards,
-  saveMoodBoards,
-  addMoodBoard,
-  updateMoodBoard,
-  deleteMoodBoard,
-  duplicateMoodBoard,
-  archiveMoodBoard,
-  STORAGE_KEY,
+  saveDraftMoodBoard,
+  loadDraftMoodBoard,
+  clearDraftMoodBoard,
 } from "../lib/mood-boards/storage";
-import { LocalMoodBoardRepository } from "../lib/mood-boards/repository";
-import { MoodBoardFilterState } from "../lib/mood-boards/types";
+import { ApiMoodBoardRepository, LocalMoodBoardRepository } from "../lib/mood-boards/repository";
+import { MoodBoard, MoodBoardFilterState } from "../lib/mood-boards/types";
+
+const SAMPLE_BOARDS: MoodBoard[] = [
+  {
+    id: "mb-1",
+    name: "Modern Minimalist Living",
+    description: "Warm oak finishes and linen seating",
+    projectId: "proj-1",
+    projectName: "Nikhil Oberoi",
+    clientId: "client-1",
+    clientName: "Mehta Residence",
+    status: "COMPLETED",
+    mode: "blank",
+    createdBy: "Jenny Wilson",
+    createdAt: "2026-11-20T00:00:00.000Z",
+    updatedAt: "2026-11-20T00:00:00.000Z",
+    images: [],
+    categories: [],
+  },
+  {
+    id: "mb-2",
+    name: "Scandinavian Kitchen Concept",
+    description: "Birch ply and terrazzo counter",
+    projectId: "proj-2",
+    projectName: "Skyline Penthouse",
+    clientId: "client-2",
+    clientName: "Sharma Developers",
+    status: "IN_PROGRESS",
+    mode: "template",
+    createdBy: "Arjun Rao",
+    createdAt: "2026-11-22T00:00:00.000Z",
+    updatedAt: "2026-11-22T00:00:00.000Z",
+    images: [],
+    categories: [],
+  },
+  {
+    id: "mb-3",
+    name: "Executive Office Lounge",
+    description: "Acoustic walnut wall paneling",
+    projectId: "proj-3",
+    projectName: "Apex Tower",
+    clientId: "client-3",
+    clientName: "Apex Holdings",
+    status: "DRAFT",
+    mode: "blank",
+    createdBy: "Jenny Wilson",
+    createdAt: "2026-11-23T00:00:00.000Z",
+    updatedAt: "2026-11-23T00:00:00.000Z",
+    images: [],
+    categories: [],
+  },
+  {
+    id: "mb-4",
+    name: "Heritage Courtyard Retreat",
+    description: "Athangudi tiles and cane furniture",
+    projectId: "proj-4",
+    projectName: "Verma Villa",
+    clientId: "client-4",
+    clientName: "Verma Family",
+    status: "ARCHIVED",
+    mode: "blank",
+    createdBy: "Priya",
+    createdAt: "2026-11-24T00:00:00.000Z",
+    updatedAt: "2026-11-24T00:00:00.000Z",
+    images: [],
+    categories: [],
+  },
+];
 
 describe("Mood Board Management — Architecture, Navigation & Figma Design Verification", () => {
   const root = process.cwd();
@@ -109,30 +167,21 @@ describe("Mood Board Management — Architecture, Navigation & Figma Design Veri
     });
   });
 
-  describe("4. Mock Data Layer & Helpers", () => {
-    it("verifies realistic mock projects and clients are populated", () => {
-      expect(MOCK_PROJECTS.length).toBeGreaterThanOrEqual(10);
-      expect(MOCK_CLIENTS.length).toBeGreaterThanOrEqual(10);
-
-      const nikhil = MOCK_PROJECTS.find((p) => p.name === "Nikhil Oberoi");
-      expect(nikhil).toBeDefined();
-      expect(nikhil?.defaultClientName).toBe("Mehta Residence");
-      expect(nikhil?.defaultClientSubtitle).toBe("Commercial");
+  describe("4. Template Catalogue, Draft Storage & Helpers (Zero Mock Data)", () => {
+    it("exports starter design templates without hardcoded project or client arrays in the main barrel", () => {
+      expect(MOOD_BOARD_TEMPLATES.length).toBeGreaterThanOrEqual(4);
+      const indexFile = readFileSync(join(root, "lib", "mood-boards", "index.ts"), "utf8");
+      expect(indexFile).not.toContain("./mock-data");
+      expect(indexFile).toContain("./templates");
     });
 
-    it("verifies initial mood boards include all 4 statuses and realistic image counts", () => {
-      expect(INITIAL_MOOD_BOARDS.length).toBeGreaterThanOrEqual(10);
-
-      const statuses = new Set(INITIAL_MOOD_BOARDS.map((b) => b.status));
-      expect(statuses.has("COMPLETED")).toBe(true);
-      expect(statuses.has("IN_PROGRESS")).toBe(true);
-      expect(statuses.has("DRAFT")).toBe(true);
-      expect(statuses.has("ARCHIVED")).toBe(true);
-
-      const modernMinimalist = INITIAL_MOOD_BOARDS.find((b) => b.name === "Modern Minimalist Living");
-      expect(modernMinimalist).toBeDefined();
-      expect(modernMinimalist?.images.length).toBe(12);
-      expect(modernMinimalist?.createdBy).toBe("Jenny Wilson");
+    it("supports editor draft recovery without persisting saved boards in browser storage", () => {
+      const storageFile = readFileSync(join(root, "lib", "mood-boards", "storage.ts"), "utf8");
+      expect(storageFile).not.toContain("INITIAL_MOOD_BOARDS");
+      saveDraftMoodBoard({ name: "Draft Board" });
+      expect(loadDraftMoodBoard<{ name: string }>()?.name).toBe("Draft Board");
+      clearDraftMoodBoard();
+      expect(loadDraftMoodBoard()).toBeNull();
     });
 
     it("verifies relative date formatting function", () => {
@@ -159,7 +208,7 @@ describe("Mood Board Management — Architecture, Navigation & Figma Design Veri
         createdBy: "ALL",
         search: "scandinavian",
       };
-      const results = filterMoodBoards(INITIAL_MOOD_BOARDS, filters);
+      const results = filterMoodBoards(SAMPLE_BOARDS, filters);
       expect(results.length).toBe(1);
       expect(results[0].name).toBe("Scandinavian Kitchen Concept");
     });
@@ -172,7 +221,7 @@ describe("Mood Board Management — Architecture, Navigation & Figma Design Veri
         createdBy: "ALL",
         search: "nikhil oberoi",
       };
-      const results = filterMoodBoards(INITIAL_MOOD_BOARDS, filters);
+      const results = filterMoodBoards(SAMPLE_BOARDS, filters);
       expect(results.length).toBe(1);
       expect(results[0].projectName).toBe("Nikhil Oberoi");
     });
@@ -185,7 +234,7 @@ describe("Mood Board Management — Architecture, Navigation & Figma Design Veri
         createdBy: "ALL",
         search: "sharma developers",
       };
-      const results = filterMoodBoards(INITIAL_MOOD_BOARDS, filters);
+      const results = filterMoodBoards(SAMPLE_BOARDS, filters);
       expect(results.length).toBe(1);
       expect(results[0].clientName).toBe("Sharma Developers");
     });
@@ -198,7 +247,7 @@ describe("Mood Board Management — Architecture, Navigation & Figma Design Veri
         createdBy: "ALL",
         search: "living",
       };
-      const results = filterMoodBoards(INITIAL_MOOD_BOARDS, filters);
+      const results = filterMoodBoards(SAMPLE_BOARDS, filters);
       expect(results.length).toBe(1);
       expect(results[0].status).toBe("COMPLETED");
       expect(results[0].name).toContain("Living");
@@ -212,7 +261,7 @@ describe("Mood Board Management — Architecture, Navigation & Figma Design Veri
         createdBy: "Jenny Wilson",
         search: "",
       };
-      const results = filterMoodBoards(INITIAL_MOOD_BOARDS, filters);
+      const results = filterMoodBoards(SAMPLE_BOARDS, filters);
       results.forEach((r) => {
         expect(r.status).toBe("COMPLETED");
         expect(r.createdBy).toBe("Jenny Wilson");
@@ -221,69 +270,95 @@ describe("Mood Board Management — Architecture, Navigation & Figma Design Veri
     });
   });
 
-  describe("6. Repository and Storage CRUD operations (Section 18)", () => {
-    const repo = new LocalMoodBoardRepository();
+  describe("6. API Repository CRUD & Error Handling (Section 18)", () => {
+    const repo = new ApiMoodBoardRepository();
+    expect(LocalMoodBoardRepository).toBe(ApiMoodBoardRepository);
+    expect(typeof generateId).toBe("function");
 
-    it("getAll returns initial boards in SSR or default storage", async () => {
-      const all = await repo.getAll();
-      expect(all.length).toBeGreaterThanOrEqual(10);
-    });
-
-    it("creates a new mood board and prepends to the collection", async () => {
-      const created = await repo.create({
-        name: "Test Penthouse Concept",
-        projectId: "proj-2",
-        clientId: "client-2",
-        description: "Testing repository create",
-        status: "DRAFT",
+    it("routes list, getById, create, update, duplicate, archive, and delete to /api/v1/mood-boards", async () => {
+      const store = [...SAMPLE_BOARDS];
+      const fetchMock = vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
+        const u = String(url);
+        const method = init?.method || "GET";
+        if (u === "/api/v1/mood-boards" && method === "GET") {
+          return new Response(JSON.stringify({ data: { items: store, total: store.length } }), { status: 200 });
+        }
+        if (u === "/api/v1/mood-boards" && method === "POST") {
+          const body = JSON.parse(String(init?.body));
+          const created: MoodBoard = {
+            ...SAMPLE_BOARDS[0],
+            id: "mb-created",
+            name: body.name,
+            projectId: body.projectId,
+            projectName: body.projectId === "proj-2" ? "Skyline Penthouse" : "Nikhil Oberoi",
+            clientId: body.clientId,
+            clientName: body.clientId === "client-2" ? "Sharma Developers" : "Mehta Residence",
+            status: body.status || "DRAFT",
+          };
+          store.unshift(created);
+          return new Response(JSON.stringify({ data: created }), { status: 201 });
+        }
+        if (u.endsWith("/duplicate") && method === "POST") {
+          const copy = { ...store[0], id: "mb-copy", name: `${store[0].name} (Copy)`, status: "DRAFT" as const };
+          return new Response(JSON.stringify({ data: copy }), { status: 201 });
+        }
+        if (u.startsWith("/api/v1/mood-boards/") && method === "PATCH") {
+          const id = u.split("/").pop()!;
+          const patch = JSON.parse(String(init?.body));
+          const idx = store.findIndex((b) => b.id === id);
+          if (idx === -1) return new Response(JSON.stringify({ error: { message: "Not found" } }), { status: 404 });
+          store[idx] = { ...store[idx], ...patch };
+          return new Response(JSON.stringify({ data: store[idx] }), { status: 200 });
+        }
+        if (u.startsWith("/api/v1/mood-boards/") && method === "DELETE") {
+          const id = u.split("/").pop()!;
+          const idx = store.findIndex((b) => b.id === id);
+          if (idx !== -1) store.splice(idx, 1);
+          return new Response(JSON.stringify({ data: { deleted: true } }), { status: 200 });
+        }
+        if (u.startsWith("/api/v1/mood-boards/") && method === "GET") {
+          const id = u.split("/").pop()!;
+          const found = store.find((b) => b.id === id);
+          if (!found) return new Response(JSON.stringify({ error: { message: "Not found" } }), { status: 404 });
+          return new Response(JSON.stringify({ data: found }), { status: 200 });
+        }
+        return new Response(JSON.stringify({ error: { message: "Server failure" } }), { status: 500 });
       });
+      vi.stubGlobal("fetch", fetchMock);
 
-      expect(created.id).toBeDefined();
-      expect(created.name).toBe("Test Penthouse Concept");
-      expect(created.projectName).toBe("Skyline Penthouse");
-      expect(created.clientName).toBe("Sharma Developers");
+      try {
+        const all = await repo.getAll();
+        expect(all.length).toBe(4);
 
-      const fetched = await repo.getById(created.id);
-      expect(fetched).not.toBeNull();
-      expect(fetched?.name).toBe("Test Penthouse Concept");
-    });
+        const created = await repo.create({
+          name: "Test Penthouse Concept",
+          projectId: "proj-2",
+          clientId: "client-2",
+          description: "Testing repository create",
+          status: "DRAFT",
+        });
+        expect(created.id).toBe("mb-created");
+        expect(created.projectName).toBe("Skyline Penthouse");
 
-    it("updates an existing mood board", async () => {
-      const all = await repo.getAll();
-      const first = all[0];
+        const fetched = await repo.getById(created.id);
+        expect(fetched?.name).toBe("Test Penthouse Concept");
 
-      const updated = await repo.update(first.id, {
-        name: "Updated Concept Name",
-        status: "COMPLETED",
-      });
+        const updated = await repo.update(created.id, { name: "Updated Concept Name", status: "COMPLETED" });
+        expect(updated.name).toBe("Updated Concept Name");
+        expect(updated.status).toBe("COMPLETED");
 
-      expect(updated.name).toBe("Updated Concept Name");
-      expect(updated.status).toBe("COMPLETED");
-    });
+        const duplicated = await repo.duplicate(created.id);
+        expect(duplicated.name).toContain("(Copy)");
+        expect(duplicated.status).toBe("DRAFT");
 
-    it("duplicates a mood board", async () => {
-      const all = await repo.getAll();
-      const first = all[0];
+        const archived = await repo.archive(created.id);
+        expect(archived.status).toBe("ARCHIVED");
 
-      const duplicated = await repo.duplicate(first.id);
-      expect(duplicated.name).toContain("(Copy)");
-      expect(duplicated.id).not.toBe(first.id);
-      expect(duplicated.status).toBe("DRAFT");
-    });
-
-    it("archives and deletes a mood board", async () => {
-      const created = await repo.create({
-        name: "To Be Deleted",
-        projectId: "proj-1",
-        clientId: "client-1",
-      });
-
-      const archived = await repo.archive(created.id);
-      expect(archived.status).toBe("ARCHIVED");
-
-      await repo.delete(created.id);
-      const afterDelete = await repo.getById(created.id);
-      expect(afterDelete).toBeNull();
+        await repo.delete(created.id);
+        expect(await repo.getById(created.id)).toBeNull();
+      } finally {
+        vi.unstubAllGlobals();
+      }
     });
   });
 

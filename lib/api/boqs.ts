@@ -1,27 +1,9 @@
-import { getApiErrorMessage, parseApiResponse } from "./auth";
+import { apiRequest } from "./client";
 import type { Boq, BoqDetail, BoqTemplate, PaginatedResponse } from "../types";
 import type { TemplateActivityFilterParams, TemplateActivityResponse } from "./templates";
 
 async function fetchApi<T>(path: string, options: RequestInit = {}): Promise<T> {
-    const response = await fetch(path, {
-        credentials: "include",
-        headers: {
-            ...(options.body instanceof FormData ? {} : { "Content-Type": "application/json" }),
-            ...(options.headers ?? {}),
-        },
-        ...options,
-    });
-    if (options.method === "GET" || !options.method) {
-        // For blob responses (PDF)
-        const ct = response.headers.get("content-type") || "";
-        if (ct.includes("application/pdf")) {
-            if (!response.ok) throw new Error("PDF could not be generated.");
-            return response.blob() as unknown as T;
-        }
-    }
-    const payload = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(getApiErrorMessage(payload));
-    return parseApiResponse<T>(payload);
+    return apiRequest<T>(path, options);
 }
 
 export async function listBoqs(params?: {
@@ -38,7 +20,7 @@ export async function listBoqs(params?: {
 }
 
 export async function createBoq(input: {
-    projectId: string; boqNumber?: string; version?: string; assignedTo?: string;
+    projectId: string; assignedTo?: string;
     method?: string; templateId?: string; markupPercent?: number; taxPercent?: number;
 }): Promise<Boq> {
     return fetchApi<Boq>("/api/v1/boqs", { method: "POST", body: JSON.stringify(input) });
@@ -287,16 +269,40 @@ export async function addBoqTemplateItem(id: string, item: {
 }
 
 // Import
-export async function previewBoqImport(file: File, projectId?: string): Promise<Record<string, unknown>> {
+export async function previewBoqImport(file: File, projectId?: string, sheet?: string): Promise<{
+    fileName: string;
+    fileType: "csv" | "xls" | "xlsx";
+    sheets: string[];
+    selectedSheet: string;
+    columns: string[];
+    rowCount: number;
+    rows: Array<Array<string | number | boolean | null>>;
+}> {
     const form = new FormData();
     form.append("file", file);
     if (projectId) form.append("projectId", projectId);
+    if (sheet) form.append("sheet", sheet);
     return fetchApi("/api/v1/boq-imports/preview", { method: "POST", body: form });
 }
 
-export async function uploadBoqImport(file: File, projectId?: string): Promise<Record<string, unknown>> {
+export async function uploadBoqImport(
+    file: File,
+    projectId?: string,
+    options?: { boqId?: string; createBoq?: boolean; sheet?: string }
+): Promise<Record<string, unknown> & {
+    id: string;
+    boqId?: string | null;
+    boqNumber?: string | null;
+    version?: string | null;
+    importedCount?: number;
+    skippedCount?: number;
+    row_count?: number;
+}> {
     const form = new FormData();
     form.append("file", file);
     if (projectId) form.append("projectId", projectId);
+    if (options?.sheet) form.append("sheet", options.sheet);
+    if (options?.boqId) form.append("boqId", options.boqId);
+    if (options?.createBoq) form.append("createBoq", "true");
     return fetchApi("/api/v1/boq-imports/upload", { method: "POST", body: form });
 }

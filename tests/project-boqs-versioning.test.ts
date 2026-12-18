@@ -120,13 +120,12 @@ describe("Version History Viewer & Excel Import Workflows", () => {
     expect(pageContent).toContain("Open Snapshot");
   });
 
-  it("verifies ProjectBoqExcelImportModal parses spreadsheets and generates new project BOQ", () => {
+  it("verifies ProjectBoqExcelImportModal uses multipart previewBoqImport and uploadBoqImport without client XLSX parsing", () => {
     expect(pageContent).toContain("function ProjectBoqExcelImportModal");
     expect(pageContent).toContain("Import Excel Spreadsheet");
-    expect(pageContent).toContain("XLSX.read");
-    expect(pageContent).toContain("/api/v1/boqs");
-    expect(pageContent).toContain("/api/v1/boqs/${newBoq.id}/rooms");
-    expect(pageContent).toContain("/api/v1/boqs/${newBoq.id}/categories/${catId}/items");
+    expect(pageContent).not.toContain("XLSX.read");
+    expect(pageContent).toContain("previewBoqImport");
+    expect(pageContent).toContain("uploadBoqImport");
   });
 
   it("verifies ProjectNewBoqModal allows creating blank or template-based BOQs", () => {

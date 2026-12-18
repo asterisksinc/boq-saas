@@ -167,7 +167,7 @@ describe("BOQ Details Page Redesign & In-Context Proposal Generation", () => {
         });
 
         it("submits the proposal to /api/v1/proposals and shows in-context success state with PDF download", () => {
-            expect(proposalContent).toContain('fetch("/api/v1/proposals"');
+            expect(proposalContent).toContain('apiRequest<any>("/api/v1/proposals"');
             expect(proposalContent).toContain("Proposal Generated Successfully!");
             expect(proposalContent).toContain("Download Proposal PDF");
             expect(proposalContent).toContain("Done");

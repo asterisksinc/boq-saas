@@ -37,6 +37,10 @@ Run the collection folders in numeric order:
 16. Billing & Settings (User)
 17. Activities (User)
 18. Help & Support (User)
+19. Integrations, Credits & Automations
+20. Expenses & Payments
+21. Mood Boards & Leads
+22. Platform Admin Portal
 
 The `00 — BOQ Core Flow (All-in-one)` folder is the shortest integration smoke test. Run Authentication and Onboarding first, then run its five requests in order. It stores `leadId`, `projectId`, `boqId`, `proposalId`, and `invoiceId` as collection variables. It only calls workspace/admin APIs and does not call client-portal or user-security APIs.
 
@@ -74,7 +78,9 @@ Billing and organization-setting mutations require an owner/admin session and
 will correctly return `403` for the demo member. Billing uses internal provider
 mode and never accepts raw card numbers.
 
-Integration administration is owner/admin-only for writes. The public custom website capture URL is `POST /api/v1/webhooks/{publicToken}` and accepts external JSON without an authenticated cookie.
+Integration administration is owner/admin-only for workspace integration writes. The per-user credential requests in folder 19 are available to every authenticated workspace role and store credentials encrypted for the current user/workspace only. The public custom website capture URL is `POST /api/v1/webhooks/{publicToken}` and accepts external JSON without an authenticated cookie.
+
+Before starting OAuth in folder 19, run `Get my integration credentials` and then `Save my integration credentials` with the current user's Google/Meta/WhatsApp values. The GET response masks secret fields and exposes `configured` flags; never put provider secrets in the Postman environment or collection variables.
 
 ## Common failures
 

@@ -1,17 +1,7 @@
-import { getApiErrorMessage, parseApiResponse } from './auth';
+import { apiRequest } from './client';
 
 async function fetchApi<T>(path: string, options: RequestInit = {}): Promise<T> {
-  const response = await fetch(path, {
-    credentials: 'include',
-    headers: {
-      ...(options.body instanceof FormData ? {} : { 'Content-Type': 'application/json' }),
-      ...(options.headers ?? {}),
-    },
-    ...options,
-  });
-  const payload = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(getApiErrorMessage(payload));
-  return parseApiResponse<T>(payload);
+  return apiRequest<T>(path, options);
 }
 
 export async function getTemplate(id: string) {

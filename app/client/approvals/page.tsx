@@ -440,8 +440,8 @@ export default function ClientApprovalsPage() {
                                             const stageStyle = getStageBadgeStyle(appr.stage);
                                             const statusBadge = getStatusBadgeStyle(appr.status);
                                             const dueDateInfo = getDueDateDisplay(appr.dueDate);
-                                            const requesterName = appr.requestedBy?.name || "Rohit Sharma";
-                                            const requesterRole = appr.requestedBy?.role || "Manager";
+                                            const requesterName = appr.requestedBy?.name || "Project Team";
+                                            const requesterRole = appr.requestedBy?.role || "Team";
                                             const isPending = ["draft", "sent", "in_review", "pending", "yet_to_approve"].includes(
                                                 appr.status.toLowerCase()
                                             );

@@ -18,7 +18,7 @@ import {
     X,
 } from "lucide-react";
 import type { BoqListItem } from "@/lib/domain/boq-data";
-import { getApiErrorMessage, parseApiResponse } from "@/lib/api/auth";
+import { apiRequest, getApiErrorMessage } from "@/lib/api/client";
 import { getProposalDefaults, getProposalPdf } from "@/lib/api/proposals";
 import ProposalPreviewModal from "@/components/proposals/ProposalPreviewModal";
 import {
@@ -160,27 +160,18 @@ export default function BoqGenerateProposalModal({
                 const [defaultsRes, projectRes, boqsRes] = await Promise.all([
                     getProposalDefaults().catch(() => null),
                     boq.projectId
-                        ? fetch(`/api/v1/projects/${boq.projectId}`, { credentials: "include" })
-                              .then((r) => (r.ok ? r.json() : null))
-                              .catch(() => null)
+                        ? apiRequest<any>(`/api/v1/projects/${boq.projectId}`).catch(() => null)
                         : Promise.resolve(null),
                     boq.projectId
-                        ? fetch(`/api/v1/boqs?projectId=${boq.projectId}&pageSize=50`, {
-                              credentials: "include",
-                          })
-                              .then((r) => (r.ok ? r.json() : null))
-                              .catch(() => null)
+                        ? apiRequest<{ items?: any[] }>(`/api/v1/boqs?projectId=${boq.projectId}&pageSize=50`).catch(() => null)
                         : Promise.resolve(null),
                 ]);
 
                 if (!active) return;
 
-                const projDetail =
-                    (projectRes ? parseApiResponse<any>(projectRes) : null) ||
-                    boqData?.projectDetails ||
-                    null;
+                const projDetail = projectRes || boqData?.projectDetails || null;
 
-                const boqList = boqsRes ? parseApiResponse<{ items?: any[] }>(boqsRes).items || [] : [];
+                const boqList = boqsRes?.items || [];
                 setSiblingBoqs(
                     boqList.map((b: any) => ({
                         id: b.id,
@@ -305,9 +296,7 @@ export default function BoqGenerateProposalModal({
         }
         setLoadingExtraBoqId(targetBoqId);
         try {
-            const res = await fetch(`/api/v1/boqs/${targetBoqId}`, { credentials: "include" });
-            if (!res.ok) throw new Error("Could not load selected BOQ");
-            const payload = parseApiResponse<{ boq?: any; rooms?: any[] }>(await res.json());
+            const payload = await apiRequest<{ boq?: any; rooms?: any[] }>(`/api/v1/boqs/${targetBoqId}`);
             const label = payload.boq?.boqNumber || payload.boq?.name || targetBoqId;
             const mapped = mapBoqRoomsToQuotationSummary(
                 normalizeRoomsForMapping(payload.rooms || []),
@@ -392,10 +381,8 @@ export default function BoqGenerateProposalModal({
 
         setSubmitting(true);
         try {
-            const response = await fetch("/api/v1/proposals", {
+            const saved = await apiRequest<any>("/api/v1/proposals", {
                 method: "POST",
-                credentials: "include",
-                headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
                     sourceType: "boq",
                     sourceId: boq.id,
@@ -419,20 +406,12 @@ export default function BoqGenerateProposalModal({
                     propertyName: finalQuotation.client.propertyName || null,
                     configuration: finalQuotation.client.configuration || null,
                     siteLocation: finalQuotation.client.siteLocation || null,
-                    subtotal: financials.totalQuoteValue,
                     discountAmount: financials.totalDiscount,
                     taxPercent: financials.gstPercent,
-                    taxAmount: financials.gstAmount,
                     boqIds: finalQuotation.selectedBoqIds || [boq.id],
                     quotationData: finalQuotation,
                 }),
             });
-
-            const payload = await response.json().catch(() => ({}));
-            if (!response.ok) {
-                throw new Error(getApiErrorMessage(payload));
-            }
-            const saved = parseApiResponse<any>(payload);
             const resultObj = {
                 id: saved.id,
                 proposalCode: saved.quotationNumber || saved.proposalCode,

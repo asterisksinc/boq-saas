@@ -10,6 +10,8 @@
  *   GET    /api/v1/expenses/export          xlsx
  */
 
+import { apiDownloadBlob, apiRequest as coreApiRequest } from "../api/client";
+
 export const EXPENSE_TYPES = [
     { value: "project", label: "Project Expense" },
     { value: "office", label: "Office / Overhead Expense" },
@@ -129,146 +131,107 @@ export function validateExpense(input: Partial<ExpenseInput>, today = new Date()
     return errors;
 }
 
-let cache: Expense[] | null = null;
-
-function read(): Expense[] {
-    if (cache) return cache;
-    if (typeof window === "undefined") return (cache = []);
-    try {
-        const raw = window.localStorage.getItem(STORAGE_KEY);
-        cache = raw ? (JSON.parse(raw) as Expense[]) : [];
-    } catch {
-        cache = [];
-    }
-    return cache;
+async function apiRequest<T>(url: string, init?: RequestInit): Promise<T> {
+    return coreApiRequest<T>(url, init);
 }
 
-function write(list: Expense[]) {
-    cache = list;
-    if (typeof window === "undefined") return;
-    try {
-        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
-    } catch {
-        throw new Error("The expense couldn't be saved. The receipt may be too large for this browser; try a smaller file.");
-    }
-}
-
-function nextCode(list: Expense[]) {
-    const max = list.reduce((m, e) => Math.max(m, Number(e.code.replace(/\D/g, "")) || 0), 0);
-    return `EXP-${String(max + 1).padStart(4, "0")}`;
-}
-
-function uid() {
-    return typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `exp_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
-}
-
-function matches(e: Expense, f: ExpenseFilters) {
-    if (f.category && e.category !== f.category) return false;
-    if (f.paymentMethod && e.paymentMethod !== f.paymentMethod) return false;
-    if (f.projectId && e.projectId !== f.projectId) return false;
-    if (f.receipt === "attached" && !e.receipt) return false;
-    if (f.receipt === "missing" && e.receipt) return false;
-    const q = f.search?.trim().toLowerCase();
-    if (q) {
-        const hay = [
-            e.code, e.projectName, label(EXPENSE_CATEGORIES, e.category), label(PAYMENT_METHODS, e.paymentMethod), e.reference,
-            String(e.totalAmount), String(e.baseAmount), e.totalAmount.toLocaleString("en-IN"),
-        ].filter(Boolean).join(" ").toLowerCase();
-        if (!hay.includes(q.replace(/[₹,\s]/g, "")) && !hay.includes(q)) return false;
-    }
-    return true;
-}
-
-const sorted = (list: Expense[]) => [...list].sort((a, b) => (b.date === a.date ? b.createdAt.localeCompare(a.createdAt) : b.date.localeCompare(a.date)));
-
-export function listExpenses(filters: ExpenseFilters & { page?: number; pageSize?: number } = {}) {
-    const all = sorted(read().filter((e) => matches(e, filters)));
-    const pageSize = Math.min(100, Math.max(1, filters.pageSize ?? 10));
-    const page = Math.max(1, filters.page ?? 1);
+export async function uploadExpenseReceipt(file: File): Promise<ExpenseReceipt & { path?: string }> {
+    const form = new FormData();
+    form.append("file", file);
+    const data = await apiRequest<{ path: string; name: string; type: string; size: number; url: string | null }>(
+        "/api/v1/expenses/receipts/upload",
+        { method: "POST", body: form }
+    );
     return {
-        items: all.slice((page - 1) * pageSize, page * pageSize),
-        total: all.length,
-        totals: all.reduce((t, e) => ({ amount: round2(t.amount + e.totalAmount), tax: round2(t.tax + e.taxAmount) }), { amount: 0, tax: 0 }),
+        name: data.name,
+        type: data.type,
+        size: data.size,
+        url: data.url || "",
+        ...(data.path ? { path: data.path } : {}),
     };
 }
 
-export function getExpense(id: string) {
-    return read().find((e) => e.id === id) ?? null;
+export async function listExpenses(
+    filters: ExpenseFilters & { page?: number; pageSize?: number } = {}
+): Promise<{ items: Expense[]; total: number; totals: { amount: number | null; tax: number | null } }> {
+    const sp = new URLSearchParams();
+    if (filters.search) sp.set("search", filters.search);
+    if (filters.category) sp.set("category", filters.category);
+    if (filters.paymentMethod) sp.set("method", filters.paymentMethod);
+    if (filters.projectId) sp.set("projectId", filters.projectId);
+    if (filters.receipt) sp.set("receipt", filters.receipt);
+    if (filters.page) sp.set("page", String(filters.page));
+    if (filters.pageSize) sp.set("pageSize", String(filters.pageSize));
+    const qs = sp.toString();
+    return apiRequest(`/api/v1/expenses${qs ? `?${qs}` : ""}`);
 }
 
-function build(input: ExpenseInput, base?: Expense): Expense {
-    const errors = validateExpense(input);
-    const first = Object.values(errors)[0];
-    if (first) throw new Error(first);
-    const now = new Date().toISOString();
-    const amounts = computeAmounts(input.baseAmount, input.taxApplicable, input.taxApplicable ? input.taxRate : null);
-    const project = input.type === "project";
+function serializeExpensePayload(input: ExpenseInput) {
+    const receiptWithPath = input.receipt as (ExpenseReceipt & { path?: string }) | null;
     return {
-        id: base?.id ?? uid(),
-        code: base?.code ?? nextCode(read()),
         type: input.type,
         date: input.date,
-        ...amounts,
+        baseAmount: input.baseAmount,
         taxApplicable: input.taxApplicable,
         taxRate: input.taxApplicable ? input.taxRate : null,
         category: input.category,
-        projectId: project ? input.projectId : null,
-        projectName: project ? input.projectName : null,
-        projectType: project ? input.projectType : null,
+        projectId: input.type === "project" ? input.projectId : null,
         paymentMethod: input.paymentMethod,
         reference: input.reference?.trim() || null,
-        receipt: input.receipt,
-        createdBy: base ? base.createdBy ?? null : input.createdBy ?? null,
-        createdAt: base?.createdAt ?? now,
-        updatedAt: now,
+        ...(receiptWithPath
+            ? {
+                  receiptPath: receiptWithPath.path ?? null,
+                  receiptName: receiptWithPath.name,
+                  receiptMime: receiptWithPath.type,
+                  receiptSize: receiptWithPath.size,
+              }
+            : { clearReceipt: true }),
     };
 }
 
-export function createExpense(input: ExpenseInput): Expense {
-    const expense = build(input);
-    write([expense, ...read()]);
-    return expense;
+export async function createExpense(input: ExpenseInput): Promise<Expense> {
+    const errors = validateExpense(input);
+    const first = Object.values(errors)[0];
+    if (first) throw new Error(first);
+    const payload: Record<string, unknown> = serializeExpensePayload(input);
+    const { clearReceipt: _, ...createBody } = payload;
+    return apiRequest<Expense>("/api/v1/expenses", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(createBody),
+    });
 }
 
-export function updateExpense(id: string, input: ExpenseInput): Expense {
-    const list = read();
-    const current = list.find((e) => e.id === id);
-    if (!current) throw new Error("This expense no longer exists.");
-    const next = build(input, current);
-    write(list.map((e) => (e.id === id ? next : e)));
-    return next;
+export async function updateExpense(id: string, input: ExpenseInput): Promise<Expense> {
+    const errors = validateExpense(input);
+    const first = Object.values(errors)[0];
+    if (first) throw new Error(first);
+    return apiRequest<Expense>(`/api/v1/expenses/${encodeURIComponent(id)}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(serializeExpensePayload(input)),
+    });
 }
 
-export function deleteExpense(id: string) {
-    write(read().filter((e) => e.id !== id));
+export async function deleteExpense(id: string): Promise<void> {
+    await apiRequest(`/api/v1/expenses/${encodeURIComponent(id)}`, {
+        method: "DELETE",
+    });
 }
 
 export async function exportExpenses(filters: ExpenseFilters): Promise<Blob> {
-    const XLSX = await import("xlsx");
-    const rows = sorted(read().filter((e) => matches(e, filters))).map((e) => ({
-        ID: e.code,
-        Date: e.date,
-        Type: label(EXPENSE_TYPES, e.type),
-        Project: e.projectName ?? "",
-        Category: label(EXPENSE_CATEGORIES, e.category),
-        "Base Amount (INR)": e.baseAmount,
-        "GST %": e.taxRate ?? "",
-        "Tax (INR)": e.taxAmount,
-        "Total (INR)": e.totalAmount,
-        "Payment Method": label(PAYMENT_METHODS, e.paymentMethod),
-        Reference: e.reference ?? "",
-        Receipt: e.receipt ? "Attached" : "Missing",
-    }));
-    const sheet = XLSX.utils.json_to_sheet(rows.length ? rows : [{ ID: "", Date: "", Type: "", Project: "", Category: "" }]);
-    const book = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(book, sheet, "Expenses");
-    const data = XLSX.write(book, { type: "array", bookType: "xlsx" }) as ArrayBuffer;
-    return new Blob([data], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+    const sp = new URLSearchParams();
+    if (filters.projectId) sp.set("projectId", filters.projectId);
+    const qs = sp.toString();
+    return apiDownloadBlob(`/api/v1/expenses/export${qs ? `?${qs}` : ""}`);
 }
 
-/** Sum of every expense linked to a project (base + tax). */
-export function projectExpenseTotal(projectId: string) {
-    return round2(read().filter((e) => e.projectId === projectId).reduce((t, e) => t + e.totalAmount, 0));
+/** Sum of every expense linked to a project (base + tax) from the backend database. */
+export async function projectExpenseTotal(projectId: string): Promise<number> {
+    const data = await apiRequest<{ totalAmount: number | null }>(
+        `/api/v1/expenses/summary?projectId=${encodeURIComponent(projectId)}`
+    );
+    return Number(data.totalAmount || 0);
 }
 
 /**
@@ -284,17 +247,7 @@ export function projectExpenseKpis(input: { received: number; outstanding: numbe
     return { received, expenses, balance: round2(received - expenses), outstanding: round2(input.outstanding || 0) };
 }
 
-export function formatINR(n: number) {
+export function formatINR(n: number | null | undefined) {
+    if (n == null || !Number.isFinite(n)) return "—";
     return `₹${n.toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
-}
-
-/** Test hook. */
-export function __resetExpenses() {
-    cache = null;
-    if (typeof window === "undefined") return;
-    try {
-        window.localStorage.removeItem(STORAGE_KEY);
-    } catch {
-        // ignore
-    }
 }

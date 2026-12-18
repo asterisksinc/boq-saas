@@ -206,7 +206,7 @@ function ClientDashboardContent() {
                                         </span>
                                     </div>
                                     <p className="client-page-subtitle" style={{ fontSize: "14px" }}>
-                                        Project Code: <strong style={{ color: "#0F172A" }}>{project.projectCode || "PRJ-001"}</strong>
+                                        Project Code: <strong style={{ color: "#0F172A" }}>{project.projectCode || "—"}</strong>
                                         {project.location ? ` · ${project.location}` : ""}
                                         {project.projectType ? ` · ${project.projectType}` : ""}
                                     </p>
@@ -215,10 +215,10 @@ function ClientDashboardContent() {
                                 <div className="client-header-actions">
                                     <div style={{ textAlign: "right", marginRight: "8px" }}>
                                         <div style={{ fontSize: "13px", fontWeight: 600, color: "#0F172A" }}>
-                                            {project.projectManager || "Alex Morgan"}
+                                            {project.projectManager || "—"}
                                         </div>
                                         <div style={{ fontSize: "12px", color: "#64748B" }}>
-                                            {project.companyName || "Meridian Build Co."}
+                                            {project.companyName || "—"}
                                         </div>
                                     </div>
                                     <button
@@ -535,15 +535,15 @@ function ClientDashboardContent() {
                                             </div>
                                             <div style={{ display: "flex", justifyContent: "space-between" }}>
                                                 <span style={{ color: "#64748B" }}>Organization</span>
-                                                <span style={{ fontWeight: 600, color: "#0F172A" }}>{project.companyName || "Meridian Build Co."}</span>
+                                                <span style={{ fontWeight: 600, color: "#0F172A" }}>{project.companyName || "—"}</span>
                                             </div>
                                             <div style={{ display: "flex", justifyContent: "space-between" }}>
                                                 <span style={{ color: "#64748B" }}>Project Location</span>
-                                                <span style={{ fontWeight: 600, color: "#0F172A" }}>{project.location || "Bengaluru, India"}</span>
+                                                <span style={{ fontWeight: 600, color: "#0F172A" }}>{project.location || "—"}</span>
                                             </div>
                                             <div style={{ display: "flex", justifyContent: "space-between" }}>
                                                 <span style={{ color: "#64748B" }}>Project Type</span>
-                                                <span style={{ fontWeight: 600, color: "#0F172A" }}>{project.projectType || "Commercial Interior"}</span>
+                                                <span style={{ fontWeight: 600, color: "#0F172A" }}>{project.projectType || "—"}</span>
                                             </div>
                                             <div style={{ display: "flex", justifyContent: "space-between" }}>
                                                 <span style={{ color: "#64748B" }}>Start Date</span>

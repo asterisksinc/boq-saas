@@ -105,6 +105,14 @@
       "value": ""
     },
     {
+      "key": "integrationId",
+      "value": ""
+    },
+    {
+      "key": "publicFormToken",
+      "value": ""
+    },
+    {
       "key": "projectTemplateId",
       "value": ""
     },
@@ -2780,6 +2788,176 @@
             "url": "{{baseUrl}}/api/v1/support/tickets/{{supportTicketId}}"
           }
         }
+      ]
+    },
+    {
+      "name": "19 — Integrations, Credits & Automations",
+      "description": "Run after authentication. Save per-user provider credentials first; secrets are encrypted server-side and masked on reads. OAuth requests return a browser authorization URL.",
+      "item": [
+        {
+          "name": "Get my integration credentials",
+          "request": {
+            "method": "GET",
+            "description": "Returns non-secret credential values plus configured flags for the authenticated user and active workspace.",
+            "url": "{{baseUrl}}/api/v1/integration-credentials"
+          }
+        },
+        {
+          "name": "Save my integration credentials",
+          "request": {
+            "method": "PATCH",
+            "description": "Available to every authenticated workspace role. Blank fields preserve previously saved secrets.",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"googleClientId\": \"replace-google-client-id\",\n  \"googleClientSecret\": \"replace-google-client-secret\",\n  \"googleAdsDeveloperToken\": \"replace-google-ads-developer-token\",\n  \"googleAdsLoginCustomerId\": \"123-456-7890\",\n  \"metaAppId\": \"replace-meta-app-id\",\n  \"metaAppSecret\": \"replace-meta-app-secret\",\n  \"metaWebhookVerifyToken\": \"replace-meta-webhook-token\",\n  \"whatsappGraphVersion\": \"v22.0\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/integration-credentials"
+          }
+        },
+        {
+          "name": "Get credit balance and ledger",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/credits" }
+        },
+        {
+          "name": "Grant monthly credits",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"amount\": 100,\n  \"channel\": \"monthly\",\n  \"description\": \"Monthly plan credits\"\n}" },
+            "url": "{{baseUrl}}/api/v1/credits/grant"
+          }
+        },
+        {
+          "name": "Start Gmail OAuth",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/integrations/{{integrationId}}/oauth/start?provider=email" }
+        },
+        {
+          "name": "Start Meta Ads OAuth",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/integrations/{{integrationId}}/oauth/start?provider=meta_lead_ads" }
+        },
+        {
+          "name": "Start Google Ads OAuth",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/integrations/{{integrationId}}/oauth/start?provider=google_ads" }
+        },
+        {
+          "name": "Complete WhatsApp connection",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"accessToken\": \"replace-cloud-api-token\",\n  \"phoneNumberId\": \"replace-phone-number-id\",\n  \"businessAccountId\": \"replace-waba-id\"\n}" },
+            "url": "{{baseUrl}}/api/v1/integrations/{{integrationId}}/whatsapp/complete"
+          }
+        },
+        {
+          "name": "Sync Meta or Google leads",
+          "request": { "method": "POST", "url": "{{baseUrl}}/api/v1/integrations/{{integrationId}}/sync" }
+        },
+        {
+          "name": "Send WhatsApp or email automation",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"channel\": \"whatsapp\",\n  \"recipient\": \"919876543210\",\n  \"eventType\": \"stage_update\",\n  \"referenceId\": \"project-id\",\n  \"body\": \"Your project moved to Execution.\"\n}" },
+            "url": "{{baseUrl}}/api/v1/automations/send"
+          }
+        },
+        {
+          "name": "List automation deliveries",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/automation-deliveries?limit=50" }
+        },
+        {
+          "name": "Custom website form webhook",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Website visitor\",\n  \"email\": \"visitor@example.com\",\n  \"phone\": \"+919876543210\"\n}" },
+            "url": "{{baseUrl}}/api/v1/integrations/webhook/{{publicFormToken}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "20 — Expenses & Payments",
+      "item": [
+        {
+          "name": "List workspace expenses",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/expenses?page=1&pageSize=50" }
+        },
+        {
+          "name": "Expense summary by project",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/expenses/summary?projectId={{projectId}}" }
+        },
+        {
+          "name": "Create project expense",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"type\": \"project\",\n  \"date\": \"2026-12-10\",\n  \"baseAmount\": 25000,\n  \"taxApplicable\": true,\n  \"taxRate\": 18,\n  \"category\": \"materials\",\n  \"projectId\": \"{{projectId}}\",\n  \"paymentMethod\": \"bank_transfer\",\n  \"reference\": \"UTR-EXP-001\"\n}" },
+            "url": "{{baseUrl}}/api/v1/expenses"
+          }
+        },
+        {
+          "name": "Export expenses Excel",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/expenses/export" }
+        },
+        {
+          "name": "Load payments workspace ledger",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/payments" }
+        },
+        {
+          "name": "Record workspace payment against invoice",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"invoiceId\": \"{{invoiceId}}\",\n  \"amount\": 10000,\n  \"paidAt\": \"2026-12-10\",\n  \"method\": \"upi\",\n  \"purpose\": \"Advance Milestone\",\n  \"reference\": \"UPI-REF-1001\"\n}" },
+            "url": "{{baseUrl}}/api/v1/payments"
+          }
+        }
+      ]
+    },
+    {
+      "name": "21 — Mood Boards & Leads",
+      "item": [
+        {
+          "name": "List mood boards",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/mood-boards" }
+        },
+        {
+          "name": "Mood board live defaults",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/mood-boards/defaults" }
+        },
+        {
+          "name": "Create mood board",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Studio Concept Board\",\n  \"projectId\": \"{{projectId}}\",\n  \"mode\": \"blank\",\n  \"status\": \"DRAFT\",\n  \"categories\": []\n}" },
+            "url": "{{baseUrl}}/api/v1/mood-boards"
+          }
+        },
+        {
+          "name": "Lead related records (projects/boqs/moodboards/expenses)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/leads/{{leadId}}/related" }
+        },
+        {
+          "name": "Lead related moodboards tab",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/leads/{{leadId}}/moodboards" }
+        }
+      ]
+    },
+    {
+      "name": "22 — Platform Admin Portal",
+      "item": [
+        { "name": "Admin overview", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/admin/overview" } },
+        { "name": "Admin organizations", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/admin/organizations" } },
+        { "name": "Admin users", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/admin/users" } },
+        { "name": "Admin plans", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/admin/plans" } },
+        { "name": "Admin analytics", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/admin/analytics" } },
+        { "name": "Admin contact submissions", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/admin/contacts" } },
+        { "name": "Admin CMS pages", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/admin/cms" } },
+        { "name": "Admin blog posts", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/admin/blogs" } },
+        { "name": "Admin promotional offers", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/admin/offers" } }
       ]
     }
   ]

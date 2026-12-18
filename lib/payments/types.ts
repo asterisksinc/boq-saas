@@ -22,6 +22,7 @@ export interface PaymentReceipt {
     type: string;
     size: number;
     url: string;
+    path?: string;
 }
 
 export interface PaymentRecord {

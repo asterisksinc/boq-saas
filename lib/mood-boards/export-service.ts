@@ -5,6 +5,7 @@ import {
   normalizeMoodBoard,
 } from "./presentation";
 import type { MoodBoard } from "./types";
+import { apiDownloadBlobResponse } from "@/lib/api/client";
 
 export interface PdfExportResult {
   filename: string;
@@ -330,22 +331,17 @@ export async function downloadMoodBoardPdf(moodBoard: MoodBoard): Promise<{
 
   try {
     const isPersistedUuid = UUID_REGEX.test(String(moodBoard.id || ""));
-    const res = isPersistedUuid
-      ? await fetch(`/api/v1/mood-boards/${encodeURIComponent(moodBoard.id)}/pdf`, {
-          credentials: "include",
-          cache: "no-store",
-        })
-      : await fetch("/api/v1/mood-boards/preview-pdf", {
+    const { blob: serverBlob, headers } = isPersistedUuid
+      ? await apiDownloadBlobResponse(`/api/v1/mood-boards/${encodeURIComponent(moodBoard.id)}/pdf`)
+      : await apiDownloadBlobResponse("/api/v1/mood-boards/preview-pdf", {
           method: "POST",
-          credentials: "include",
-          headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ moodBoard }),
         });
 
-    if (res.ok && (res.headers.get("content-type") || "").includes("application/pdf")) {
-      blob = await res.blob();
-      size = blob.size;
-      const headerCount = Number(res.headers.get("X-Moodboard-Pages"));
+    if ((headers.get("content-type") || "").includes("application/pdf")) {
+      blob = serverBlob;
+      size = serverBlob.size;
+      const headerCount = Number(headers.get("X-Moodboard-Pages"));
       if (Number.isFinite(headerCount) && headerCount > 0) {
         pageCount = headerCount;
       }
@@ -383,21 +379,12 @@ export async function downloadMoodBoardPdf(moodBoard: MoodBoard): Promise<{
 
 export async function fetchMoodBoardPdfBlob(moodBoard: MoodBoard): Promise<Blob> {
   const isPersistedUuid = UUID_REGEX.test(String(moodBoard.id || ""));
-  const res = isPersistedUuid
-    ? await fetch(`/api/v1/mood-boards/${encodeURIComponent(moodBoard.id)}/pdf`, {
-        credentials: "include",
-        cache: "no-store",
-      })
-    : await fetch("/api/v1/mood-boards/preview-pdf", {
+  const { blob } = isPersistedUuid
+    ? await apiDownloadBlobResponse(`/api/v1/mood-boards/${encodeURIComponent(moodBoard.id)}/pdf`)
+    : await apiDownloadBlobResponse("/api/v1/mood-boards/preview-pdf", {
         method: "POST",
-        credentials: "include",
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ moodBoard }),
       });
 
-  if (!res.ok) {
-    const errPayload = await res.json().catch(() => ({}));
-    throw new Error(errPayload?.error?.message || "Moodboard PDF could not be generated.");
-  }
-  return res.blob();
+  return blob;
 }

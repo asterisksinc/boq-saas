@@ -2,11 +2,11 @@
 
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Columns3, Folder, List, Mail, Phone, Plus, Search, SlidersHorizontal, X } from "lucide-react";
+import { Columns3, LayoutList, Mail, Phone, Plus, Search, SlidersHorizontal, X } from "lucide-react";
 import DashboardRail from "@/components/DashboardRail";
 import DashboardHeader from "@/components/DashboardHeader";
 import { LeadFormDrawer } from "@/components/leads/LeadDrawers";
-import { EmptyState, Pagination, PersonCell, Pill, RowMenu, SelectInput, Toast, Avatar, downloadBlob } from "@/components/leads/LeadUi";
+import { EmptyState, Pagination, PersonCell, Pill, RowMenu, SelectInput, Toast, Avatar, downloadBlob, stageTone } from "@/components/leads/LeadUi";
 import {
     LEAD_SOURCES, LEAD_STAGES, deleteLead, exportLeads, importLeads, listLeadBoard, listLeadFormOptions, listLeads, updateLead,
     type Lead, type LeadFilters, type LeadStage,
@@ -154,6 +154,19 @@ function LeadsPageInner() {
         }
     };
 
+    const changeLeadStage = async (lead: Lead, stage: LeadStage) => {
+        if (lead.stage === stage) return;
+        const label = LEAD_STAGES.find((item) => item.value === stage)?.label ?? stage;
+        setItems((current) => current.map((item) => item.id === lead.id ? { ...item, stage, stageLabel: label } : item));
+        try {
+            await updateLead(lead.id, { stage });
+            notify(`${lead.name} moved to ${label}.`);
+        } catch (err) {
+            notify(err instanceof Error ? err.message : "Lead stage could not be updated.", "error");
+            void load();
+        }
+    };
+
     const activeFilters = Object.values(filters).filter(Boolean).length;
     const openLead = (lead: Lead) => router.push(`/leads/${lead.id}`);
     const menuFor = (lead: Lead) => [
@@ -234,7 +247,7 @@ function LeadsPageInner() {
                     </div>
                     <div className="ld-view-toggle" role="group" aria-label="View">
                         <button type="button" className={view === "list" ? "is-current" : ""} aria-pressed={view === "list"} aria-label="List view" onClick={() => switchView("list")}>
-                            <List size={20} />
+                            <LayoutList size={20} />
                         </button>
                         <button type="button" className={view === "board" ? "is-current" : ""} aria-pressed={view === "board"} aria-label="Board view" onClick={() => switchView("board")}>
                             <Columns3 size={20} />
@@ -260,6 +273,7 @@ function LeadsPageInner() {
                         onOpen={openLead}
                         menuFor={menuFor}
                         onCreate={() => setDrawer({ open: true, lead: null })}
+                        onStageChange={changeLeadStage}
                     />
                 ) : (
                     <LeadBoard items={items} loading={loading} onOpen={openLead} menuFor={menuFor} onMove={moveLead} />
@@ -281,12 +295,23 @@ function LeadsPageInner() {
     );
 }
 
+function sourceTone(source: string): "blue" | "green" | "amber" | "red" | "gray" | "purple" {
+    const value = source.toLowerCase().replace(/[\s_-]+/g, "");
+    if (value.includes("referral") || value.includes("partner")) return "green";
+    if (value.includes("website") || value.includes("web")) return "blue";
+    if (value.includes("meta") || value.includes("social") || value.includes("instagram") || value.includes("facebook")) return "purple";
+    if (value.includes("walkin") || value.includes("event") || value.includes("campaign")) return "amber";
+    if (value.includes("google") || value.includes("cold") || value.includes("outbound")) return "red";
+    return "gray";
+}
+
 function LeadTable({
-    items, loading, total, page, pageSize, filtered, onPage, onPageSize, onOpen, menuFor, onCreate,
+    items, loading, total, page, pageSize, filtered, onPage, onPageSize, onOpen, menuFor, onCreate, onStageChange,
 }: {
     items: Lead[]; loading: boolean; total: number; page: number; pageSize: number; filtered: boolean;
     onPage: (n: number) => void; onPageSize: (n: number) => void; onOpen: (lead: Lead) => void;
     menuFor: (lead: Lead) => Array<{ label: string; onSelect: () => void; danger?: boolean }>; onCreate: () => void;
+    onStageChange: (lead: Lead, stage: LeadStage) => void;
 }) {
     const [selected, setSelected] = useState<Set<string>>(new Set());
     useEffect(() => setSelected(new Set()), [items]);
@@ -339,8 +364,8 @@ function LeadTable({
                                             <span>{lead.project?.projectCode ?? ""}</span>
                                         </span>
                                     </td>
-                                    <td><Pill tone="blue">{lead.stageLabel}</Pill></td>
-                                    <td><Pill tone="blue">{lead.sourceLabel}</Pill></td>
+                                    <td onClick={(event) => event.stopPropagation()}><select className={`ld-stage-select ld-stage-select--${stageTone(lead.stage)}`} aria-label={`Change ${lead.name} stage`} value={lead.stage} onChange={(event) => onStageChange(lead, event.target.value as LeadStage)}>{LEAD_STAGES.map((stage) => <option key={stage.value} value={stage.value}>{stage.label}</option>)}</select></td>
+                                    <td><Pill tone={sourceTone(lead.source)}>{lead.sourceLabel}</Pill></td>
                                     <td className="ld-strong">{lead.email || "—"}</td>
                                     <td><PersonCell name={lead.assignee?.name} role={lead.assignee?.role} src={lead.assignee?.avatarUrl} /></td>
                                     <td className="ld-muted">{lead.phone || "—"}</td>
@@ -374,7 +399,7 @@ function LeadBoard({
     onMove: (leadId: string, stage: LeadStage, beforeId: string | null) => void;
 }) {
     const [dragId, setDragId] = useState<string | null>(null);
-    const [over, setOver] = useState<{ stage: string; beforeId: string | null } | null>(null);
+    const [over, setOver] = useState<{ stage: string; beforeId: string | null; afterId: string | null } | null>(null);
     const columns = useMemo(() => LEAD_STAGES.map((stage) => ({
         ...stage,
         leads: items.filter((l) => l.stage === stage.value).sort((a, b) => a.sortOrder - b.sortOrder),
@@ -395,7 +420,11 @@ function LeadBoard({
                     onDragOver={(e) => {
                         if (!dragId) return;
                         e.preventDefault();
-                        if (over?.stage !== column.value) setOver({ stage: column.value, beforeId: null });
+                        if (!(e.target as HTMLElement).closest(".ld-lead-card") && (over?.stage !== column.value || over.beforeId !== null)) {
+                            setOver({ stage: column.value, beforeId: null, afterId: null });
+                        } else if (over?.stage !== column.value) {
+                            setOver({ stage: column.value, beforeId: null, afterId: null });
+                        }
                     }}
                     onDrop={(e) => { e.preventDefault(); drop(column.value); }}
                 >
@@ -407,7 +436,7 @@ function LeadBoard({
                         {column.leads.map((lead) => (
                             <article
                                 key={lead.id}
-                                className={`ld-lead-card${dragId === lead.id ? " is-dragging" : ""}${over?.beforeId === lead.id ? " is-drop-before" : ""}`}
+                                className={`ld-lead-card${column.value === "lost" ? " is-lost" : column.value === "won" ? " is-won" : ""}${dragId === lead.id ? " is-dragging" : ""}${over?.beforeId === lead.id ? " is-drop-before" : ""}${over?.afterId === lead.id ? " is-drop-after" : ""}`}
                                 draggable
                                 tabIndex={0}
                                 aria-label={`${lead.name}, ${column.label}`}
@@ -417,13 +446,19 @@ function LeadBoard({
                                     if (!dragId || dragId === lead.id) return;
                                     e.preventDefault();
                                     e.stopPropagation();
-                                    if (over?.beforeId !== lead.id) setOver({ stage: column.value, beforeId: lead.id });
+                                    const bounds = e.currentTarget.getBoundingClientRect();
+                                    const isBelowMidpoint = e.clientY >= bounds.top + bounds.height / 2;
+                                    const leadIndex = column.leads.findIndex((item) => item.id === lead.id);
+                                    const nextLead = column.leads[leadIndex + 1];
+                                    const beforeId = isBelowMidpoint ? nextLead?.id ?? null : lead.id;
+                                    const afterId = isBelowMidpoint ? lead.id : null;
+                                    if (over?.beforeId !== beforeId || over?.afterId !== afterId) setOver({ stage: column.value, beforeId, afterId });
                                 }}
                                 onClick={() => onOpen(lead)}
                                 onKeyDown={(e) => e.key === "Enter" && onOpen(lead)}
                             >
                                 <div className="ld-lead-card-project">
-                                    <span className="ld-lead-card-icon"><Folder size={16} /></span>
+                                    <span className="ld-lead-card-icon" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 30 30" fill="none" xmlns="http://www.w3.org/2000/svg"><rect width="30" height="30" rx="15" fill="#EFF6FF"/><path d="M10.3333 10.9167V19.0833H19.6666V12.0833H14.7583L13.5917 10.9167H10.3333ZM15.2416 10.9167H20.25C20.5721 10.9167 20.8333 11.1778 20.8333 11.5V19.6667C20.8333 19.9888 20.5721 20.25 20.25 20.25H9.74996C9.4278 20.25 9.16663 19.9888 9.16663 19.6667V10.3333C9.16663 10.0112 9.4278 9.75 9.74996 9.75H14.0749L15.2416 10.9167Z" fill="#64748B"/></svg></span>
                                     <span className="ld-two-line ld-two-line--small">
                                         <strong>{lead.project?.name ?? "No project"}</strong>
                                         <span>{lead.project?.projectCode ?? ""}</span>
@@ -437,7 +472,7 @@ function LeadBoard({
                                     </span>
                                     <span className="ld-lead-card-source">
                                         <span>Source</span>
-                                        <Pill tone="blue">{lead.sourceLabel}</Pill>
+                                        <Pill tone={sourceTone(lead.source)}>{lead.sourceLabel}</Pill>
                                     </span>
                                 </div>
                                 <div className="ld-lead-card-contact">

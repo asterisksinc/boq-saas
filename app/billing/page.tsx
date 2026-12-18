@@ -29,6 +29,7 @@ import {
     getDashboardOverview,
     updateBillingContact,
     updatePaymentMethod,
+    cancelSubscription,
     retryPayment,
     reactivateSubscription,
     BillingOverview,
@@ -36,6 +37,8 @@ import {
     SubscriptionInvoice,
     PaymentMethod,
 } from "@/lib/api/auth";
+import { usePermissions } from "@/components/PermissionsProvider";
+import { getApiErrorMessage } from "@/lib/api/client";
 import DashboardRail from "@/components/DashboardRail";
 import DashboardHeader from "@/components/DashboardHeader";
 import BillingScenarioBanner from "@/components/BillingScenarioBanner";
@@ -83,6 +86,7 @@ const fmtDateShort = (x?: string | null) =>
 
 export default function BillingPage() {
     const router = useRouter();
+    const { permissions, can } = usePermissions();
 
     // Data state
     const [overview, setOverview] = useState<BillingOverview | null>(null);
@@ -243,6 +247,21 @@ export default function BillingPage() {
         }
     };
 
+    const handleCancelSubscription = async () => {
+        if (!canManageBilling) return;
+        if (!window.confirm("Cancel subscription at the end of the current billing period?")) return;
+        setActionLoading(true);
+        try {
+            await cancelSubscription();
+            showNotice("Subscription scheduled for cancellation at period end");
+            await loadOverview();
+        } catch (e: unknown) {
+            showNotice(getApiErrorMessage(e), "error");
+        } finally {
+            setActionLoading(false);
+        }
+    };
+
     const handleReactivate = async () => {
         setActionLoading(true);
         try {
@@ -312,6 +331,11 @@ export default function BillingPage() {
     const taxRate = 0.18; // 18% GST standard in India (e.g. ₹9,999 * 1.18 = ₹11,798 in Figma)
     const nextChargeAmount = Math.round(planPrice * (1 + taxRate));
 
+    const canManageBilling = overview
+        ? overview.canManageBilling ?? (Object.keys(permissions).length > 0 ? can("canManageBilling") : true)
+        : Object.keys(permissions).length > 0
+        ? can("canManageBilling")
+        : true;
     const latestInvoice = overview?.invoices && overview.invoices.length > 0 ? overview.invoices[0] : null;
 
     return (
@@ -337,24 +361,26 @@ export default function BillingPage() {
                                 Manage your plan, usage, billing details, and subscription lifecycle.
                             </p>
                         </div>
-                        <div className="billing-title-actions">
-                            <button
-                                type="button"
-                                className="billing-btn-outline"
-                                onClick={() => setShowPaymentEdit(true)}
-                            >
-                                <CreditCard size={18} />
-                                <span>Update Payment Method</span>
-                            </button>
-                            <button
-                                type="button"
-                                className="billing-btn-primary"
-                                onClick={() => router.push("/billing/manage-plan")}
-                            >
-                                <ArrowUpRight size={18} />
-                                <span>Manage Plan</span>
-                            </button>
-                        </div>
+                        {canManageBilling ? (
+                            <div className="billing-title-actions">
+                                <button
+                                    type="button"
+                                    className="billing-btn-outline"
+                                    onClick={() => setShowPaymentEdit(true)}
+                                >
+                                    <CreditCard size={18} />
+                                    <span>Update Payment Method</span>
+                                </button>
+                                <button
+                                    type="button"
+                                    className="billing-btn-primary"
+                                    onClick={() => router.push("/billing/manage-plan")}
+                                >
+                                    <ArrowUpRight size={18} />
+                                    <span>Manage Plan</span>
+                                </button>
+                            </div>
+                        ) : null}
                     </div>
 
                     {/* Error Banner if any */}
@@ -384,24 +410,35 @@ export default function BillingPage() {
                         </div>
                     )}
 
+                    {!canManageBilling && (
+                        <div className="billing-error-banner" role="status" style={{ background: "#F8FAFC", borderColor: "#CBD5E1", color: "#475569" }}>
+                            <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                                <Info size={16} />
+                                <span>View-only billing access. Only workspace owners and administrators can modify plans, payment methods, or billing contacts.</span>
+                            </div>
+                        </div>
+                    )}
+
                     {/* ── Dynamic Scenario-Specific Notification Banner (trial / past due / etc.) ── */}
-                    <BillingScenarioBanner
-                        sub={sub ?? null}
-                        planName={
-                            plan?.name ||
-                            (currentPlanCode === "business"
-                                ? "Business Plan"
-                                : currentPlanCode === "starter"
-                                ? "Starter Plan"
-                                : "Professional Plan")
-                        }
-                        onChoosePlan={() => router.push("/billing/manage-plan")}
-                        onUpdatePayment={() => setShowPaymentEdit(true)}
-                        onRetryPayment={handleRetryPayment}
-                        onReactivate={handleReactivate}
-                        onResolveIssue={() => setShowPaymentEdit(true)}
-                        loadingAction={actionLoading}
-                    />
+                    {canManageBilling && (
+                        <BillingScenarioBanner
+                            sub={sub ?? null}
+                            planName={
+                                plan?.name ||
+                                (currentPlanCode === "business"
+                                    ? "Business Plan"
+                                    : currentPlanCode === "starter"
+                                    ? "Starter Plan"
+                                    : "Professional Plan")
+                            }
+                            onChoosePlan={() => router.push("/billing/manage-plan")}
+                            onUpdatePayment={() => setShowPaymentEdit(true)}
+                            onRetryPayment={handleRetryPayment}
+                            onReactivate={handleReactivate}
+                            onResolveIssue={() => setShowPaymentEdit(true)}
+                            loadingAction={actionLoading}
+                        />
+                    )}
 
                     {/* ── 1. BILLING DETAIL Section (Frame 2147225073) ── */}
                     <section className="billing-section-wrapper" aria-label="Billing Detail">
@@ -418,14 +455,20 @@ export default function BillingPage() {
                                 </div>
                                 <div className="billing-detail-col">
                                     <span className="billing-detail-col-label">Billing Contact</span>
-                                    <button
-                                        type="button"
-                                        className="billing-detail-col-email-btn"
-                                        onClick={() => setShowContactEdit(true)}
-                                        title="Click to edit billing contact"
-                                    >
-                                        {billingContact || "accounts@company.com"}
-                                    </button>
+                                    {canManageBilling ? (
+                                        <button
+                                            type="button"
+                                            className="billing-detail-col-email-btn"
+                                            onClick={() => setShowContactEdit(true)}
+                                            title="Click to edit billing contact"
+                                        >
+                                            {billingContact || "accounts@company.com"}
+                                        </button>
+                                    ) : (
+                                        <span className="billing-detail-col-value">
+                                            {billingContact || "accounts@company.com"}
+                                        </span>
+                                    )}
                                 </div>
                             </div>
                         </div>
@@ -510,24 +553,36 @@ export default function BillingPage() {
                                     </div>
                                 </div>
 
-                                <div className="bcp-actions-row">
-                                    <button
-                                        type="button"
-                                        className="billing-btn-primary"
-                                        onClick={() => router.push("/billing/manage-plan")}
-                                    >
-                                        <ArrowUpRight size={18} />
-                                        <span>Manage Plan</span>
-                                    </button>
-                                    <button
-                                        type="button"
-                                        className="billing-btn-outline"
-                                        onClick={() => setShowPaymentEdit(true)}
-                                    >
-                                        <CreditCard size={18} />
-                                        <span>Update Payment Method</span>
-                                    </button>
-                                </div>
+                                {canManageBilling ? (
+                                    <div className="bcp-actions-row">
+                                        <button
+                                            type="button"
+                                            className="billing-btn-primary"
+                                            onClick={() => router.push("/billing/manage-plan")}
+                                        >
+                                            <ArrowUpRight size={18} />
+                                            <span>Manage Plan</span>
+                                        </button>
+                                        <button
+                                            type="button"
+                                            className="billing-btn-outline"
+                                            onClick={() => setShowPaymentEdit(true)}
+                                        >
+                                            <CreditCard size={18} />
+                                            <span>Update Payment Method</span>
+                                        </button>
+                                        {status === "active" && !sub?.cancelAtPeriodEnd ? (
+                                            <button
+                                                type="button"
+                                                className="billing-btn-outline"
+                                                disabled={actionLoading}
+                                                onClick={() => void handleCancelSubscription()}
+                                            >
+                                                <span>Cancel Subscription</span>
+                                            </button>
+                                        ) : null}
+                                    </div>
+                                ) : null}
                             </div>
                         </div>
 
@@ -738,14 +793,16 @@ export default function BillingPage() {
                                     <span className="bbc-default-badge">DEFAULT</span>
                                 </div>
 
-                                <button
-                                    type="button"
-                                    className="billing-btn-outline"
-                                    onClick={() => setShowPaymentEdit(true)}
-                                >
-                                    <CreditCard size={16} />
-                                    <span>Update Payment Method</span>
-                                </button>
+                                {canManageBilling ? (
+                                    <button
+                                        type="button"
+                                        className="billing-btn-outline"
+                                        onClick={() => setShowPaymentEdit(true)}
+                                    >
+                                        <CreditCard size={16} />
+                                        <span>Update Payment Method</span>
+                                    </button>
+                                ) : null}
                             </div>
 
                             {/* Billing Contact Card (Frame 2147225465) */}
@@ -762,14 +819,16 @@ export default function BillingPage() {
 
                                 <p className="bbc-email-val">{billingContact || "accounts@company.com"}</p>
 
-                                <button
-                                    type="button"
-                                    className="billing-btn-outline"
-                                    onClick={() => setShowContactEdit(true)}
-                                >
-                                    <ArrowUpRight size={16} />
-                                    <span>Edit Contact</span>
-                                </button>
+                                {canManageBilling ? (
+                                    <button
+                                        type="button"
+                                        className="billing-btn-outline"
+                                        onClick={() => setShowContactEdit(true)}
+                                    >
+                                        <ArrowUpRight size={16} />
+                                        <span>Edit Contact</span>
+                                    </button>
+                                ) : null}
                             </div>
                         </div>
 

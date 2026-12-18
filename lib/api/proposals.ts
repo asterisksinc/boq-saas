@@ -1,21 +1,9 @@
-import { getApiErrorMessage, parseApiResponse } from "./auth";
+import { apiDownloadBlob, apiRequest } from "./client";
 import type { Proposal, ProposalSummary, PaginatedResponse } from "../types";
 import type { QuotationData, QuotationDefaults } from "../proposals/types";
 
 async function fetchApi<T>(path: string, options: RequestInit = {}): Promise<T> {
-    const response = await fetch(path, {
-        credentials: "include",
-        headers: { "Content-Type": "application/json", ...(options.headers ?? {}) },
-        ...options,
-    });
-    const ct = response.headers.get("content-type") || "";
-    if (ct.includes("application/pdf")) {
-        if (!response.ok) throw new Error("PDF could not be generated.");
-        return response.blob() as unknown as T;
-    }
-    const payload = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(getApiErrorMessage(payload));
-    return parseApiResponse<T>(payload);
+    return apiRequest<T>(path, options);
 }
 
 export interface ProposalListResponse extends PaginatedResponse<Proposal> {
@@ -100,10 +88,8 @@ export async function createProposal(input: {
     propertyName?: string | null;
     configuration?: string | null;
     siteLocation?: string | null;
-    subtotal?: number | null;
     discountAmount?: number | null;
     taxPercent?: number | null;
-    taxAmount?: number | null;
     boqIds?: string[];
     quotationData?: QuotationData | null;
 }): Promise<Proposal> {
@@ -131,26 +117,14 @@ export async function createProposalRevision(proposalId: string): Promise<Propos
 }
 
 export async function getProposalPdf(proposalId: string): Promise<Blob> {
-    const response = await fetch(`/api/v1/proposals/${proposalId}/pdf`, { credentials: "include", cache: "no-store" });
-    if (!response.ok) {
-        const payload = await response.json().catch(() => ({}));
-        throw new Error(getApiErrorMessage(payload));
-    }
-    return response.blob();
+    return apiDownloadBlob(`/api/v1/proposals/${proposalId}/pdf`);
 }
 
 export async function previewProposalPdf(quotationData: QuotationData): Promise<Blob> {
-    const response = await fetch("/api/v1/proposals/preview-pdf", {
+    return apiDownloadBlob("/api/v1/proposals/preview-pdf", {
         method: "POST",
-        credentials: "include",
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ quotationData }),
     });
-    if (!response.ok) {
-        const payload = await response.json().catch(() => ({}));
-        throw new Error(getApiErrorMessage(payload));
-    }
-    return response.blob();
 }
 
 export async function recordProposalView(proposalId: string): Promise<{ viewCount: number }> {

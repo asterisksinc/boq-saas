@@ -26,7 +26,7 @@ import {
     X,
 } from "lucide-react";
 import ContextualAddAction from "@/components/shared/ContextualAddAction";
-import { getApiErrorMessage, parseApiResponse } from "@/lib/api/auth";
+import { apiRequest, getApiErrorMessage } from "@/lib/api/client";
 import {
     createProposal,
     getProposal,
@@ -181,25 +181,24 @@ export default function ProposalEditorModal({
             setInitializing(true);
             setError("");
             try {
-                const [defaultsRes, projectsRes, boqsRes, templatesRes, listPropRes] = await Promise.all([
+                const [defaultsRes, projItems, boqItems, tmplItems, propItems] = await Promise.all([
                     getProposalDefaults().catch(() => null),
-                    fetch("/api/v1/projects?pageSize=100", { credentials: "include" })
-                        .then((r) => (r.ok ? r.json() : null))
-                        .catch(() => null),
-                    fetch("/api/v1/boqs?pageSize=100", { credentials: "include" })
-                        .then((r) => (r.ok ? r.json() : null))
-                        .catch(() => null),
-                    fetch("/api/v1/project-templates", { credentials: "include" })
-                        .then((r) => (r.ok ? r.json() : null))
-                        .catch(() => null),
-                    fetch("/api/v1/proposals?pageSize=100", { credentials: "include" })
-                        .then((r) => (r.ok ? r.json() : null))
-                        .catch(() => null),
+                    apiRequest<{ items?: any[] }>("/api/v1/projects?pageSize=100")
+                        .then((r) => r?.items || [])
+                        .catch(() => []),
+                    apiRequest<{ items?: any[] }>("/api/v1/boqs?pageSize=100")
+                        .then((r) => r?.items || [])
+                        .catch(() => []),
+                    apiRequest<{ items?: any[] }>("/api/v1/project-templates")
+                        .then((r) => r?.items || [])
+                        .catch(() => []),
+                    apiRequest<{ items?: any[] }>("/api/v1/proposals?pageSize=100")
+                        .then((r) => r?.items || [])
+                        .catch(() => []),
                 ]);
 
                 if (!active) return;
 
-                const projItems = projectsRes ? parseApiResponse<{ items?: any[] }>(projectsRes).items || [] : [];
                 const mappedProjects = projItems.map((p: any) => ({
                     id: p.id,
                     name: p.name,
@@ -212,7 +211,6 @@ export default function ProposalEditorModal({
                 }));
                 setProjects(mappedProjects);
 
-                const boqItems = boqsRes ? parseApiResponse<{ items?: any[] }>(boqsRes).items || [] : [];
                 setBoqs(
                     boqItems.map((b: any) => ({
                         id: b.id,
@@ -229,10 +227,8 @@ export default function ProposalEditorModal({
                     }))
                 );
 
-                const tmplItems = templatesRes ? parseApiResponse<{ items?: any[] }>(templatesRes).items || [] : [];
                 setTemplates(tmplItems.map((t: any) => ({ id: t.id, name: t.name, description: t.description })));
 
-                const propItems = listPropRes ? parseApiResponse<{ items?: any[] }>(listPropRes).items || [] : [];
                 setDuplicateProposals(
                     propItems.map((p: any) => ({
                         id: p.id,
@@ -324,11 +320,7 @@ export default function ProposalEditorModal({
         setError("");
         try {
             const fetchedDetails = await Promise.all(
-                cleanIds.map(async (bId) => {
-                    const res = await fetch(`/api/v1/boqs/${bId}`, { credentials: "include" });
-                    if (!res.ok) throw new Error("Failed to load BOQ details.");
-                    return parseApiResponse<any>(await res.json());
-                })
+                cleanIds.map((bId) => apiRequest<any>(`/api/v1/boqs/${bId}`))
             );
 
             const combinedRooms: QuotationRoomSummaryRow[] = [];
@@ -675,10 +667,8 @@ export default function ProposalEditorModal({
                 propertyName: finalQuotation.client.propertyName || null,
                 configuration: finalQuotation.client.configuration || null,
                 siteLocation: finalQuotation.client.siteLocation || null,
-                subtotal: financials.totalQuoteValue,
                 discountAmount: financials.totalDiscount,
                 taxPercent: financials.gstPercent,
-                taxAmount: financials.gstAmount,
                 boqIds: finalQuotation.selectedBoqIds || [],
                 quotationData: finalQuotation,
             };

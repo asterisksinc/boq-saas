@@ -31,6 +31,7 @@ import {
 } from "@/lib/api/auth";
 import DashboardRail from "@/components/DashboardRail";
 import DashboardHeader from "@/components/DashboardHeader";
+import { usePermissions } from "@/components/PermissionsProvider";
 import "../billing-redesign.css";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
@@ -257,6 +258,7 @@ function resolvePlanValue(plan: SubscriptionPlan, key: string, source: string): 
 
 export default function ManagePlanPage() {
     const router = useRouter();
+    const { permissions, can } = usePermissions();
 
     // Data
     const [overview, setOverview] = useState<BillingOverview | null>(null);
@@ -322,7 +324,14 @@ export default function ManagePlanPage() {
 
     // ── Plan Selection (Opens Confirmation Modal) ─────────────────────────────
 
+    const canManageBilling = overview
+        ? overview.canManageBilling ?? (Object.keys(permissions).length > 0 ? can("canManageBilling") : true)
+        : Object.keys(permissions).length > 0
+        ? can("canManageBilling")
+        : true;
+
     const handleSelectPlan = async (planCode: string) => {
+        if (!canManageBilling) return;
         if (planCode === "enterprise") {
             window.location.href = "mailto:sales@boqapp.com?subject=Enterprise%20Plan%20Inquiry";
             return;
@@ -502,6 +511,14 @@ export default function ManagePlanPage() {
                     )}
 
                     {/* ── Section 1: YOUR CURRENT PLAN (Frame 2147225073) ── */}
+                    {!canManageBilling && (
+                        <div className="billing-error-banner" role="status" style={{ background: "#F8FAFC", borderColor: "#CBD5E1", color: "#475569", marginBottom: 16 }}>
+                            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                                <AlertCircle size={16} />
+                                <span>Only workspace owners and administrators can change subscription plans or payment methods.</span>
+                            </div>
+                        </div>
+                    )}
                     <section className="mp-section-wrapper">
                         <p className="mp-section-label">YOUR CURRENT PLAN</p>
                         <div className="mp-inner-card">
@@ -639,7 +656,13 @@ export default function ManagePlanPage() {
                                         </div>
 
                                         {/* Action Button */}
-                                        {isCurrent ? (
+                                        {!canManageBilling ? (
+                                            isCurrent ? (
+                                                <button type="button" className="mp-plan-btn mp-plan-btn-current" disabled>
+                                                    Current Plan
+                                                </button>
+                                            ) : null
+                                        ) : isCurrent ? (
                                             <button type="button" className="mp-plan-btn mp-plan-btn-current" disabled>
                                                 Current Plan
                                             </button>

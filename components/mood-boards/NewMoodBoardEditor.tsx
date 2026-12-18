@@ -17,15 +17,13 @@ import {
 } from "lucide-react";
 import {
   CreateMoodBoardInput,
+  MoodBoardDefaults,
   MoodBoardImage,
   MoodBoardStatus,
   MoodBoardTemplate,
 } from "@/lib/mood-boards/types";
-import {
-  MOCK_PROJECTS,
-  MOCK_CLIENTS,
-  createSampleImageSvg,
-} from "@/lib/mood-boards/mock-data";
+import { moodBoardRepository } from "@/lib/mood-boards/repository";
+import { templateSwatchSvg } from "@/lib/mood-boards/templates";
 import { generateId } from "@/lib/mood-boards/helpers";
 import { processUploadedImage } from "@/lib/mood-boards/image-utils";
 import MoodBoardStatusBadge from "./MoodBoardStatusBadge";
@@ -44,10 +42,11 @@ export default function NewMoodBoardEditor({
   const router = useRouter();
 
   // Form State
+  const [defaults, setDefaults] = useState<MoodBoardDefaults | null>(null);
   const [name, setName] = useState(initialTemplate ? `${initialTemplate.name} Concept` : "");
-  const [projectId, setProjectId] = useState(MOCK_PROJECTS[0]?.id || "");
-  const [clientId, setClientId] = useState(MOCK_PROJECTS[0]?.defaultClientId || MOCK_CLIENTS[0]?.id || "");
-  const [clientSubtitle, setClientSubtitle] = useState(MOCK_PROJECTS[0]?.defaultClientSubtitle || "");
+  const [projectId, setProjectId] = useState("");
+  const [clientId, setClientId] = useState("");
+  const [clientSubtitle, setClientSubtitle] = useState("");
   const [description, setDescription] = useState(initialTemplate?.description || "");
   const [status, setStatus] = useState<MoodBoardStatus>("DRAFT");
   const [images, setImages] = useState<MoodBoardImage[]>(initialTemplate?.images || []);
@@ -66,16 +65,39 @@ export default function NewMoodBoardEditor({
   const fileInputRef = useRef<HTMLInputElement>(null);
   const objectUrlsRef = useRef<string[]>([]);
 
+  useEffect(() => {
+    let active = true;
+    moodBoardRepository
+      .getDefaults()
+      .then((defs) => {
+        if (!active || !defs) return;
+        setDefaults(defs);
+        if (!projectId && defs.projects?.length > 0) {
+          const first = defs.projects[0];
+          setProjectId(first.id);
+          if (first.clientName) setClientId(first.clientName);
+          if (first.projectType) setClientSubtitle(first.projectType);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [projectId]);
+
+  const projectOptions = defaults?.projects || [];
+  const clientOptions = defaults?.clients || [];
+
   // Update client when project changes
   const handleProjectChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const pId = e.target.value;
     setProjectId(pId);
     setTouched((prev) => ({ ...prev, project: true }));
 
-    const selectedProj = MOCK_PROJECTS.find((p) => p.id === pId);
+    const selectedProj = projectOptions.find((p) => p.id === pId);
     if (selectedProj) {
-      setClientId(selectedProj.defaultClientId);
-      setClientSubtitle(selectedProj.defaultClientSubtitle || "");
+      if (selectedProj.clientName) setClientId(selectedProj.clientName);
+      setClientSubtitle(selectedProj.projectType || "");
     }
   };
 
@@ -84,7 +106,7 @@ export default function NewMoodBoardEditor({
     setClientId(cId);
     setTouched((prev) => ({ ...prev, client: true }));
 
-    const selectedCli = MOCK_CLIENTS.find((c) => c.id === cId);
+    const selectedCli = clientOptions.find((c) => c.id === cId || c.name === cId);
     if (selectedCli) {
       setClientSubtitle(selectedCli.subtitle || "");
     }
@@ -129,19 +151,19 @@ export default function NewMoodBoardEditor({
     }
   };
 
-  // Add sample placeholder swatch images
+  // Add visual color/material swatches
   const handleAddSampleImages = () => {
-    const sample1 = createSampleImageSvg(
+    const sample1 = templateSwatchSvg(
       `${name || "Concept"} - Palette`,
       ["#1e293b", "#3b82f6", "#93c5fd"],
       "Spec Swatch"
     );
-    const sample2 = createSampleImageSvg(
+    const sample2 = templateSwatchSvg(
       `${name || "Concept"} - Materials`,
       ["#78350f", "#d97706", "#fef3c7"],
       "Wood & Brass"
     );
-    const sample3 = createSampleImageSvg(
+    const sample3 = templateSwatchSvg(
       `${name || "Concept"} - Textiles`,
       ["#064e3b", "#059669", "#a7f3d0"],
       "Textiles & Upholstery"
@@ -211,29 +233,29 @@ export default function NewMoodBoardEditor({
 
     setIsSubmitting(true);
     try {
-      const proj = MOCK_PROJECTS.find((p) => p.id === projectId);
-      const cli = MOCK_CLIENTS.find((c) => c.id === clientId);
+      const proj = projectOptions.find((p) => p.id === projectId);
+      const cli = clientOptions.find((c) => c.id === clientId || c.name === clientId);
 
       await onSubmit({
         name: name.trim(),
         projectId,
         projectName: proj?.name || "Project",
         clientId,
-        clientName: cli?.name || "Client",
-        clientSubtitle: clientSubtitle.trim() || cli?.subtitle,
+        clientName: cli?.name || proj?.clientName || clientId.trim() || "Client",
+        clientSubtitle: clientSubtitle.trim() || cli?.subtitle || proj?.projectType || "",
         description: description.trim(),
         status: targetStatus || status,
         coverImage: coverImage || images[0]?.previewUrl || "",
         images,
-        createdBy: "Jenny Wilson",
+        createdBy: defaults?.preparedBy || "",
       });
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  const currentProject = MOCK_PROJECTS.find((p) => p.id === projectId);
-  const currentClient = MOCK_CLIENTS.find((c) => c.id === clientId);
+  const currentProject = projectOptions.find((p) => p.id === projectId);
+  const currentClient = clientOptions.find((c) => c.id === clientId || c.name === clientId) || (clientId ? { id: clientId, name: clientId } : undefined);
 
   return (
     <div className="mb-new-editor">
@@ -333,7 +355,7 @@ export default function NewMoodBoardEditor({
                   className={`mb-select ${projectError ? "error" : ""}`}
                 >
                   <option value="">Select Project</option>
-                  {MOCK_PROJECTS.map((proj) => (
+                  {projectOptions.map((proj) => (
                     <option key={proj.id} value={proj.id}>
                       {proj.name}
                     </option>
@@ -346,19 +368,30 @@ export default function NewMoodBoardEditor({
                 <label htmlFor="mb-client-select" className="mb-label required">
                   Client
                 </label>
-                <select
-                  id="mb-client-select"
-                  value={clientId}
-                  onChange={handleClientChange}
-                  className={`mb-select ${clientError ? "error" : ""}`}
-                >
-                  <option value="">Select Client</option>
-                  {MOCK_CLIENTS.map((cli) => (
-                    <option key={cli.id} value={cli.id}>
-                      {cli.name} {cli.subtitle ? `(${cli.subtitle})` : ""}
-                    </option>
-                  ))}
-                </select>
+                {clientOptions.length > 0 ? (
+                  <select
+                    id="mb-client-select"
+                    value={clientId}
+                    onChange={handleClientChange}
+                    className={`mb-select ${clientError ? "error" : ""}`}
+                  >
+                    <option value="">Select Client</option>
+                    {clientOptions.map((cli) => (
+                      <option key={cli.id} value={cli.name}>
+                        {cli.name} {cli.subtitle ? `(${cli.subtitle})` : ""}
+                      </option>
+                    ))}
+                  </select>
+                ) : (
+                  <input
+                    id="mb-client-select"
+                    type="text"
+                    value={clientId}
+                    onChange={(e) => setClientId(e.target.value)}
+                    placeholder="Enter Client Name"
+                    className={`mb-input ${clientError ? "error" : ""}`}
+                  />
+                )}
                 {clientError && <p className="mb-field-error">{clientError}</p>}
               </div>
             </div>

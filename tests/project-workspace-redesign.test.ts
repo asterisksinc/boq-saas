@@ -161,7 +161,7 @@ describe("Project Workspace Tab Redesign (Figma CSS Accurate)", () => {
     });
 
     it("persists task creation to /api/v1/activities/tasks with project association", () => {
-      expect(workSlice).toContain('fetch("/api/v1/activities/tasks"');
+      expect(workSlice).toContain('"/api/v1/activities/tasks"');
       expect(workSlice).toContain("projectId: p.id");
       expect(workSlice).toContain("newTaskTitle.trim()");
       expect(workSlice).toContain("newTaskStage");

@@ -2,12 +2,13 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import { X, UploadCloud } from "lucide-react";
-import { MoodBoard, UpdateMoodBoardInput, MoodBoardStatus } from "@/lib/mood-boards/types";
-import { MOCK_PROJECTS, MOCK_CLIENTS } from "@/lib/mood-boards/mock-data";
+import { MoodBoard, MoodBoardDefaults, UpdateMoodBoardInput, MoodBoardStatus } from "@/lib/mood-boards/types";
+import { moodBoardRepository } from "@/lib/mood-boards/repository";
 
 interface EditMoodBoardModalProps {
   isOpen: boolean;
   moodBoard: MoodBoard | null;
+  defaults?: MoodBoardDefaults | null;
   onClose: () => void;
   onSubmit: (id: string, input: UpdateMoodBoardInput) => void;
 }
@@ -15,6 +16,7 @@ interface EditMoodBoardModalProps {
 export default function EditMoodBoardModal({
   isOpen,
   moodBoard,
+  defaults: propDefaults,
   onClose,
   onSubmit,
 }: EditMoodBoardModalProps) {
@@ -25,6 +27,7 @@ export default function EditMoodBoardModal({
   const [description, setDescription] = useState("");
   const [status, setStatus] = useState<MoodBoardStatus>("DRAFT");
   const [coverPreview, setCoverPreview] = useState<string | null>(null);
+  const [liveDefaults, setLiveDefaults] = useState<MoodBoardDefaults | null>(propDefaults ?? null);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -43,23 +46,43 @@ export default function EditMoodBoardModal({
   useEffect(() => {
     if (moodBoard) {
       setName(moodBoard.name);
-      setProjectId(moodBoard.projectId);
-      setClientId(moodBoard.clientId);
+      setProjectId(moodBoard.projectId || "");
+      setClientId(moodBoard.clientName || moodBoard.clientId || "");
       setClientSubtitle(moodBoard.clientSubtitle || "");
       setDescription(moodBoard.description || "");
       setStatus(moodBoard.status);
       setCoverPreview(moodBoard.coverImage || null);
     }
-  }, [moodBoard]);
+    if (isOpen) {
+      if (propDefaults) {
+        setLiveDefaults(propDefaults);
+      } else {
+        moodBoardRepository.getDefaults().then(setLiveDefaults).catch(() => {});
+      }
+    }
+  }, [moodBoard, isOpen, propDefaults]);
 
   if (!isOpen || !moodBoard) return null;
 
+  const baseProjects = liveDefaults?.projects || [];
+  const projectOptions =
+    moodBoard.projectId && !baseProjects.some((p) => p.id === moodBoard.projectId)
+      ? [{ id: moodBoard.projectId, name: moodBoard.projectName, clientName: moodBoard.clientName, projectType: moodBoard.clientSubtitle }, ...baseProjects]
+      : baseProjects;
+
+  const baseClients = liveDefaults?.clients || [];
+  const currentClientLabel = moodBoard.clientName || "";
+  const clientOptions =
+    currentClientLabel && !baseClients.some((c) => c.name === currentClientLabel)
+      ? [{ id: currentClientLabel, name: currentClientLabel, subtitle: moodBoard.clientSubtitle }, ...baseClients]
+      : baseClients;
+
   const handleProjectChange = (selectedProjectId: string) => {
     setProjectId(selectedProjectId);
-    const project = MOCK_PROJECTS.find((p) => p.id === selectedProjectId);
+    const project = projectOptions.find((p) => p.id === selectedProjectId);
     if (project) {
-      setClientId(project.defaultClientId);
-      setClientSubtitle(project.defaultClientSubtitle || "");
+      if (project.clientName) setClientId(project.clientName);
+      setClientSubtitle(project.projectType || "");
     }
   };
 
@@ -74,21 +97,21 @@ export default function EditMoodBoardModal({
     reader.readAsDataURL(file);
   };
 
-  const isFormValid = Boolean(name.trim() && projectId && clientId);
+  const isFormValid = Boolean(name.trim() && (projectId || moodBoard.projectName) && clientId.trim());
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!isFormValid) return;
 
-    const matchedProject = MOCK_PROJECTS.find((p) => p.id === projectId);
-    const matchedClient = MOCK_CLIENTS.find((c) => c.id === clientId);
+    const matchedProject = projectOptions.find((p) => p.id === projectId);
+    const matchedClient = clientOptions.find((c) => c.id === clientId || c.name === clientId);
 
     const input: UpdateMoodBoardInput = {
       name: name.trim(),
-      projectId,
+      projectId: matchedProject?.id || projectId,
       projectName: matchedProject?.name || moodBoard.projectName,
-      clientId,
-      clientName: matchedClient?.name || moodBoard.clientName,
+      clientId: matchedClient?.id || clientId.trim(),
+      clientName: matchedClient?.name || clientId.trim() || moodBoard.clientName,
       clientSubtitle: clientSubtitle || matchedClient?.subtitle || "",
       description: description.trim() || undefined,
       status,
@@ -151,9 +174,9 @@ export default function EditMoodBoardModal({
                 className="mb-form-select"
                 value={projectId}
                 onChange={(e) => handleProjectChange(e.target.value)}
-                required
               >
-                {MOCK_PROJECTS.map((proj) => (
+                <option value="">{moodBoard.projectName || "Select a project..."}</option>
+                {projectOptions.map((proj) => (
                   <option key={proj.id} value={proj.id}>
                     {proj.name}
                   </option>
@@ -166,19 +189,30 @@ export default function EditMoodBoardModal({
               <label htmlFor="edit-mb-client" className="mb-form-label">
                 Client <span className="mb-form-req">*</span>
               </label>
-              <select
-                id="edit-mb-client"
-                className="mb-form-select"
-                value={clientId}
-                onChange={(e) => setClientId(e.target.value)}
-                required
-              >
-                {MOCK_CLIENTS.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name} {c.subtitle ? `(${c.subtitle})` : ""}
-                  </option>
-                ))}
-              </select>
+              {clientOptions.length > 0 ? (
+                <select
+                  id="edit-mb-client"
+                  className="mb-form-select"
+                  value={clientId}
+                  onChange={(e) => setClientId(e.target.value)}
+                  required
+                >
+                  {clientOptions.map((c) => (
+                    <option key={c.id} value={c.name}>
+                      {c.name} {c.subtitle ? `(${c.subtitle})` : ""}
+                    </option>
+                  ))}
+                </select>
+              ) : (
+                <input
+                  id="edit-mb-client"
+                  type="text"
+                  className="mb-form-input"
+                  value={clientId}
+                  onChange={(e) => setClientId(e.target.value)}
+                  required
+                />
+              )}
             </div>
 
             {/* Status */}
