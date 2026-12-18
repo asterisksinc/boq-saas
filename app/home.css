@@ -233,12 +233,17 @@
   height: 14px;
 }
 
+/* Three columns, so the menu sits in the true centre whatever the widths of the logo and the buttons. */
 .rv-nav-inner {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  justify-content: space-between;
   height: 63px;
   padding: 0 16px;
+}
+
+.rv-nav-inner > .rv-logo {
+  justify-self: start;
 }
 
 .rv-logo {
@@ -260,6 +265,7 @@
 
 .rv-nav-right {
   display: flex;
+  justify-self: end;
   align-items: center;
   gap: 24px;
 }
@@ -267,25 +273,282 @@
 .rv-nav-links {
   display: flex;
   align-items: center;
-  gap: 24px;
+  gap: 4px;
 }
 
-.rv-nav-links a {
+.rv-nav-item {
+  position: relative;
+}
+
+.rv-nav-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
   color: #333333;
+  font: inherit;
   font-size: 14px;
   line-height: 17px;
   letter-spacing: -0.03em;
-  transition: color 0.15s ease;
+  cursor: pointer;
+  transition: color 0.15s ease, background-color 0.15s ease;
 }
 
-.rv-nav-links a:hover {
+.rv-nav-trigger svg {
+  width: 14px;
+  height: 14px;
+  opacity: 0.6;
+  transition: transform 0.2s ease;
+}
+
+.rv-nav-trigger:hover,
+.rv-nav-item.is-open > .rv-nav-trigger {
   color: var(--rv-brand);
 }
 
-.rv-nav-divider {
-  width: 1px;
-  height: 16px;
-  background: #cfcfcf;
+.rv-nav-item.is-open > .rv-nav-trigger svg {
+  transform: rotate(180deg);
+}
+
+.rv-nav-trigger:focus-visible {
+  outline: 2px solid var(--rv-brand);
+  outline-offset: 2px;
+}
+
+/* ---------- Mega menu (hover or click a trigger; Esc or click outside closes) ---------- */
+
+.rv-mega {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  z-index: 60;
+  /* The gap is part of the panel so the pointer never crosses dead space on its way down. */
+  padding-top: 14px;
+  transform: translateX(calc(-50% + var(--rv-mega-shift, 0px)));
+  animation: rv-mega-in 0.18s ease-out;
+}
+
+.rv-mega[hidden] {
+  display: none;
+}
+
+.rv-mega::before {
+  content: "";
+  position: absolute;
+  top: 9px;
+  left: 50%;
+  width: 12px;
+  height: 12px;
+  border-top: 1px solid var(--rv-line);
+  border-left: 1px solid var(--rv-line);
+  background: #ffffff;
+  transform: translateX(calc(-50% - var(--rv-mega-shift, 0px))) rotate(45deg);
+}
+
+@keyframes rv-mega-in {
+  from {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--rv-mega-shift, 0px)), -6px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(calc(-50% + var(--rv-mega-shift, 0px)), 0);
+  }
+}
+
+.rv-mega-card {
+  padding: 24px;
+  border: 1px solid var(--rv-line);
+  border-radius: 10px;
+  background: #ffffff;
+  box-shadow: 0 30px 60px -12px rgba(6, 27, 49, 0.25), 0 18px 36px -18px rgba(0, 0, 0, 0.3);
+}
+
+.rv-mega--product .rv-mega-card {
+  width: 640px;
+}
+
+.rv-mega--features .rv-mega-card {
+  width: min(920px, calc(100vw - 32px));
+  padding-bottom: 0;
+}
+
+.rv-mega--solutions .rv-mega-card {
+  width: 560px;
+}
+
+.rv-mega--company .rv-mega-card {
+  width: 520px;
+}
+
+.rv-mega-grid {
+  display: grid;
+  gap: 4px 16px;
+}
+
+.rv-mega-grid--product {
+  grid-template-columns: 1fr 230px;
+  gap: 24px;
+}
+
+.rv-mega-grid--features {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.rv-mega-grid--solutions,
+.rv-mega-grid--company {
+  grid-template-columns: 1fr 1fr;
+}
+
+.rv-mega-col {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.rv-mega-heading {
+  margin: 0 0 10px;
+  padding: 0 8px;
+  color: var(--rv-muted);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 14px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.rv-nav .rv-mega-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+  border-radius: 6px;
+  color: var(--rv-ink);
+  transition: background-color 0.15s ease;
+}
+
+.rv-mega-item.has-text {
+  align-items: flex-start;
+}
+
+.rv-mega-item:hover,
+.rv-mega-item:focus-visible {
+  background: #f3f6fc;
+  outline: none;
+}
+
+.rv-mega-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  background: #eef2fb;
+  color: var(--rv-brand);
+}
+
+.rv-mega-icon svg {
+  width: 15px;
+  height: 15px;
+}
+
+.rv-mega-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.rv-mega-label {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 18px;
+  letter-spacing: -0.02em;
+}
+
+.rv-mega-item:hover .rv-mega-label {
+  color: var(--rv-brand);
+}
+
+.rv-mega-text {
+  color: var(--rv-muted);
+  font-size: 12.5px;
+  line-height: 17px;
+}
+
+.rv-nav .rv-mega-feature {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 20px;
+  border-radius: 8px;
+  background: linear-gradient(160deg, #0b4fd6 0%, #043ebf 55%, #022a85 100%);
+  color: #ffffff;
+}
+
+.rv-mega-feature .rv-mega-heading {
+  margin: 0;
+  padding: 0;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.rv-mega-feature strong {
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 23px;
+  letter-spacing: -0.03em;
+}
+
+.rv-mega-feature > span:not([class]) {
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.rv-mega-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: auto;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.rv-mega-more svg,
+.rv-mega-footer svg {
+  width: 14px;
+  height: 14px;
+  transition: transform 0.15s ease;
+}
+
+.rv-mega-feature:hover .rv-mega-more svg,
+.rv-mega-footer:hover svg {
+  transform: translateX(3px);
+}
+
+.rv-nav .rv-mega-footer {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 16px -24px 0;
+  padding: 14px 32px;
+  border-top: 1px solid var(--rv-line);
+  border-radius: 0 0 10px 10px;
+  background: var(--rv-soft);
+  color: var(--rv-brand);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rv-mega {
+    animation: none;
+  }
 }
 
 .rv-nav-cta {
@@ -1457,8 +1720,7 @@
 /* ---------- Responsive ---------- */
 
 @media (max-width: 1100px) {
-  .rv-nav-links,
-  .rv-nav-divider {
+  .rv-nav-links {
     display: none;
   }
 
