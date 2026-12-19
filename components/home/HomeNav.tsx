@@ -203,17 +203,22 @@ export default function HomeNav() {
 
   useEffect(() => cancelClose, []);
 
-  // Panels sit centred under their trigger; nudge one back inside the viewport when it would spill over an edge
-  // (the caret keeps pointing at the trigger).
+  // Panels sit centred under the whole menu (like Stripe's). Nudge one back inside the viewport if it would spill
+  // over an edge, and point the caret at the trigger that opened it.
   useLayoutEffect(() => {
     if (!menu) return;
     const panel = document.getElementById(`rv-mega-${menu}`);
-    if (!panel) return;
+    const trigger = panel?.previousElementSibling;
+    const card = panel?.querySelector(".rv-mega-card");
+    if (!panel || !trigger || !card) return;
     panel.style.setProperty("--rv-mega-shift", "0px");
-    const { left, right } = panel.getBoundingClientRect();
+    const { left, right } = card.getBoundingClientRect();
     const gutter = 16;
     const shift = left < gutter ? gutter - left : right > window.innerWidth - gutter ? window.innerWidth - gutter - right : 0;
+    const t = trigger.getBoundingClientRect();
+    const caret = t.left + t.width / 2 - ((left + right) / 2 + shift);
     panel.style.setProperty("--rv-mega-shift", `${Math.round(shift)}px`);
+    panel.style.setProperty("--rv-caret", `${Math.round(caret)}px`);
   }, [menu]);
 
   return (
