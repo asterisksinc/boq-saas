@@ -1,3 +1,5 @@
+import { isPublicPage } from "@/lib/public-routes";
+
 export type ApiEnvelope<T> = {
     data?: T;
     error?: {
@@ -183,11 +185,9 @@ function clearAuthAndRedirectToLogin() {
             pathname.startsWith("/auth/") ||
             pathname.startsWith("/client/login") ||
             pathname.startsWith("/client/invitation") ||
-            pathname.startsWith("/features") ||
-            pathname.startsWith("/solutions") ||
-            pathname.startsWith("/pricing") ||
-            pathname.startsWith("/product") ||
-            pathname.startsWith("/legal");
+            pathname.startsWith("/legal") ||
+            // Client-portal screens still send an expired session to /client/login.
+            (isPublicPage(pathname) && pathname !== "/client" && !pathname.startsWith("/client/"));
 
         if (!isPublic) {
             const loginPath = pathname.startsWith("/client") ? "/client/login" : "/login";

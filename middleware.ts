@@ -25,6 +25,15 @@ const publicPaths = new Set([
     "/book-a-demo",
     "/contact",
     "/terms-of-service",
+    "/resources",
+    "/blog",
+    "/guides",
+    "/boq-templates",
+    "/costing-templates",
+    "/case-studies",
+    "/product-updates",
+    "/help-center",
+    "/faqs",
 ]);
 
 function isPublicPath(pathname: string) {
@@ -34,6 +43,8 @@ function isPublicPath(pathname: string) {
         pathname.startsWith("/connect/") ||
         pathname.startsWith("/features/") ||
         pathname.startsWith("/solutions/") ||
+        pathname.startsWith("/blog/") ||
+        pathname.startsWith("/guides/") ||
         pathname.startsWith("/invite/") ||
         pathname.startsWith("/client/invitation") ||
         pathname.startsWith("/client/create-account")

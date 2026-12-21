@@ -265,6 +265,18 @@ const integrationLinks: Record<string, string> = {
   Razorpay: "razorpay",
 };
 
+const resourceLinks: Record<string, string> = {
+  "Resource Center": "/resources",
+  Blog: "/blog",
+  "BOQ Templates": "/boq-templates",
+  "Costing Templates": "/costing-templates",
+  Guides: "/guides",
+  "Case Studies": "/case-studies",
+  "Product Updates": "/product-updates",
+  "Help Center": "/help-center",
+  FAQs: "/faqs",
+};
+
 type FooterGroup = [string, string[]];
 
 const footerColumns: FooterGroup[][] = [
@@ -305,6 +317,7 @@ const footerColumns: FooterGroup[][] = [
 /** `home` is "" on the home page (in-page anchors) and "/" elsewhere, so anchors point back to the home sections. */
 function footerHref(group: string, item: string, home: string) {
   if (group === "Legal") return legalLinks[item];
+  if (group === "Resources") return resourceLinks[item];
   if (group === "Solutions") {
     const solution = marketingSolutions.find((entry) => entry.title === item.replace("-", " "));
     return solution ? `/solutions/${solution.slug}` : `${home}#solutions`;

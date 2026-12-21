@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { AuthContext, AuthUser, getCurrentUser } from "@/lib/api/auth";
 import { registerAuthFailureHandler } from "@/lib/api/client";
 import { permissionsFor } from "@/lib/domain/permissions";
+import { isPublicPage } from "@/lib/public-routes";
 
 export type AuthState = {
     user: (AuthUser & { emailVerified?: boolean; status?: string }) | null;
@@ -20,35 +21,12 @@ export type AuthState = {
 
 const AuthReactContext = createContext<AuthState | null>(null);
 
-const PUBLIC_PREFIXES = [
-    "/about",
-    "/acceptable-use-policy",
-    "/auth/",
-    "/book-a-demo",
-    "/client",
-    "/client-portal",
-    "/connect",
-    "/contact",
-    "/cookie-policy",
-    "/data-processing",
-    "/features",
-    "/forgot-password",
-    "/invite/",
-    "/pricing",
-    "/privacy-policy",
-    "/product",
-    "/refund-policy",
-    "/reset-password",
-    "/security",
-    "/solutions",
-];
 
 const AUTH_ENTRY_PATHS = ["/login", "/register"];
 
 function isPublicOrSpecialRoute(pathname: string): boolean {
-    if (pathname === "/") return true;
     if (pathname === "/admin" || pathname.startsWith("/admin/")) return true;
-    return PUBLIC_PREFIXES.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`) || (prefix.endsWith("/") && pathname.startsWith(prefix)));
+    return isPublicPage(pathname);
 }
 
 function isOnboardingComplete(ctx: AuthContext | null): boolean {
