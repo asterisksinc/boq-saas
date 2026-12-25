@@ -48,6 +48,7 @@ import { useParams } from "next/navigation";
 import DashboardRail from "@/components/DashboardRail";
 import DashboardHeader from "@/components/DashboardHeader";
 import { ProjectExpenses } from "@/components/expenses/ProjectExpenses";
+import ProjectMoodBoards from "@/components/mood-boards/ProjectMoodBoards";
 import TableEmptyState from "@/components/shared/TableEmptyState";
 import "../../leads/leads.css";
 import "../../expenses/expenses.css";
@@ -181,7 +182,7 @@ export type ClientInvitation = {
   updatedAt?: string;
 };
 
-const tabs = ["Overview", "Project Details", "BOQs", "Costing", "Expenses", "Project Workspace", "Documents", "Payments", "Activity Log"];
+const tabs = ["Overview", "Project Details", "BOQs", "Costing", "Expenses", "Project Workspace", "Moodboards", "Documents", "Payments", "Activity Log"];
 
 const money = (x?: number) =>
   new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(x || 0);
@@ -731,6 +732,7 @@ export default function ProjectPage() {
             />
           )}
           {tab === "Project Workspace" && <Work p={p} b={boqs} showToast={showToast} />}
+          {tab === "Moodboards" && <ProjectMoodBoards projectId={p.id} />}
           {tab === "Documents" && (
             <Docs
               folders={folders}

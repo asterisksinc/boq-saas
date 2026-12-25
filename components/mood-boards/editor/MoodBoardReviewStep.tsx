@@ -16,7 +16,7 @@ import type {
   MoodBoardPresentationData,
   MoodBoardTemplateLayout,
 } from "@/lib/mood-boards/types";
-import { LAYOUT_TEMPLATES } from "@/lib/mood-boards/templates-data";
+import { countPdfImages } from "@/lib/mood-boards/flow";
 import { buildPresentationPages, normalizeMoodBoard } from "@/lib/mood-boards/presentation";
 import MoodBoardPresentationSheet from "./MoodBoardPresentationSheet";
 
@@ -97,7 +97,7 @@ export default function MoodBoardReviewStep({
   );
   const totalMaterials = presentation?.materials?.items?.length || 0;
 
-  const templateInfo = LAYOUT_TEMPLATES.find((t) => t.id === selectedTemplate);
+  const pdfImages = countPdfImages(categories, presentation);
 
   const untitledImagesCount = categories.reduce((sum, c) => {
     const untitledInCat = (c.images || []).filter(
@@ -117,7 +117,7 @@ export default function MoodBoardReviewStep({
             <span className="mb-review-step-tag">Step 2: Review</span>
             <span className="mb-review-template-pill">
               <LayoutTemplate size={13} />
-              <span>{templateInfo?.name || "Architectural Presentation"}</span>
+              <span>A4 landscape PDF</span>
             </span>
           </div>
 
@@ -149,13 +149,13 @@ export default function MoodBoardReviewStep({
         </div>
 
         <div className="mb-review-status-card">
-          {untitledImagesCount === 0 && (totalImages > 0 || totalMaterials > 0) ? (
+          {untitledImagesCount === 0 && pdfImages > 0 ? (
             <div className="mb-validation-good">
               <CheckCircle2 size={20} className="text-emerald-500" />
               <div>
-                <p className="validation-title">Ready for Final Export</p>
+                <p className="validation-title">Ready to share</p>
                 <p className="validation-sub">
-                  {presentationPages.length} A4 landscape pages prepared with embedded assets.
+                  {presentationPages.length} A4 landscape pages.
                 </p>
               </div>
             </div>
@@ -164,12 +164,12 @@ export default function MoodBoardReviewStep({
               <AlertCircle size={20} className="text-amber-500" />
               <div>
                 <p className="validation-title">
-                  {totalImages === 0 && totalMaterials === 0
-                    ? "No images uploaded yet"
+                  {pdfImages === 0
+                    ? "No images in the PDF yet"
                     : `${untitledImagesCount} image(s) missing titles`}
                 </p>
                 <p className="validation-sub">
-                  You can go back to upload photographs or continue to save.
+                  Go back and fix this before you finish. You can still save it as a draft.
                 </p>
               </div>
             </div>
@@ -253,9 +253,9 @@ export default function MoodBoardReviewStep({
         <div className="mb-review-canvas-header">
           <div>
             <h3 className="mb-review-active-cat-title">{activeCategory?.name}</h3>
-            <p className="mb-review-active-cat-sub">
-              Layout: <strong>{activeCategory?.layoutType || templateInfo?.name}</strong>
-            </p>
+            {activeCategory?.includeInPdf === false && (
+              <p className="mb-review-active-cat-sub">This room is left out of the PDF.</p>
+            )}
           </div>
           <button
             type="button"
@@ -318,7 +318,7 @@ export default function MoodBoardReviewStep({
             type="button"
             className="mb-review-btn-create"
             onClick={onCreate}
-            disabled={isSaving}
+            disabled={isSaving || pdfImages === 0 || untitledImagesCount > 0}
           >
             {isSaving ? "Saving..." : isEditMode ? "Save & Complete" : "Create Moodboard"}
           </button>

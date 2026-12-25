@@ -235,9 +235,16 @@ export default function LeadDetailPage() {
     const phoneDigits = lead?.phone?.replace(/\D/g, "") ?? "";
     const whatsappNumber = phoneDigits.length === 10 ? `91${phoneDigits}` : phoneDigits;
 
+    const newMoodBoardHref = `/mood-boards/new?${new URLSearchParams({
+        mode: "blank",
+        leadId: id,
+        ...(lead?.projectIds.length === 1 ? { projectId: lead.projectIds[0] } : {}),
+    })}`;
+
     const runTabAction = () => {
         if (tab === "call-logs") setCallLog({ open: true, log: null });
         else if (tab === "notes") setNote({ open: true, note: null });
+        else if (tab === "moodboards") router.push(newMoodBoardHref);
         else if (tabMeta.href) router.push(tabMeta.href);
     };
 
@@ -425,7 +432,7 @@ export default function LeadDetailPage() {
                             <button type="button" className="ld-btn" onClick={() => void loadTab()}>Retry</button>
                         </div>
                     ) : tab === "moodboards" ? (
-                        <MoodBoardList boards={visibleBoards} onOpen={(boardId) => router.push(`/mood-boards/${boardId}`)} />
+                        <MoodBoardList boards={visibleBoards} onOpen={(boardId) => router.push(`/mood-boards/${boardId}`)} onCreate={() => router.push(newMoodBoardHref)} />
                     ) : tab === "notes" ? (
                         <NotesGrid
                             notes={visibleRows as LeadNote[]}
@@ -731,8 +738,8 @@ function NotesGrid({
     );
 }
 
-function MoodBoardList({ boards, onOpen }: { boards: MoodBoard[]; onOpen: (id: string) => void }) {
-    if (!boards.length) return <TableEmptyState compact title="No Moodboards found" text="Moodboards for this lead or its projects will show up here." actionLabel="Create Moodboard" onAction={() => window.location.assign("/mood-boards")} />;
+function MoodBoardList({ boards, onOpen, onCreate }: { boards: MoodBoard[]; onOpen: (id: string) => void; onCreate: () => void }) {
+    if (!boards.length) return <TableEmptyState compact title="No Moodboards found" text="Moodboards for this lead or its projects will show up here." actionLabel="Create Moodboard" onAction={onCreate} />;
     return (
         <div className="ld-table-scroll">
             <table className="ld-table ld-table--compact">

@@ -8506,3 +8506,84 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Create flow: notices, room status, inline titles and a logo that stays in its box */
+.mood-boards-page .mb-logo-preview-pill img {
+  display: block;
+  max-width: 120px;
+  height: 28px;
+  object-fit: contain;
+}
+
+.mood-boards-page .mb-two-col-row > .mb-editor-field {
+  min-width: 0;
+}
+
+.mood-boards-page .mb-studio-nav-list + .mb-studio-nav-title {
+  margin-top: 14px;
+}
+
+.mood-boards-page .mb-flow-notice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding: 10px 14px;
+  border: 1px solid #BFDBFE;
+  border-radius: 10px;
+  background: #EFF6FF;
+  color: #1E3A8A;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.mood-boards-page .mb-flow-notice button,
+.mood-boards-page .mb-rooms-status button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #2563EB;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.mood-boards-page .mb-flow-notice > button {
+  margin-left: auto;
+}
+
+.mood-boards-page .mb-rooms-status {
+  margin: 6px 0 0;
+  color: #475569;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.mood-boards-page summary.mb-optional-meta-title {
+  margin: 0;
+  cursor: pointer;
+}
+
+.mood-boards-page .mb-image-title-input {
+  width: 100%;
+  min-width: 0;
+  padding: 4px 6px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+}
+
+.mood-boards-page .mb-image-title-input:hover {
+  border-color: #CBD5E1;
+}
+
+.mood-boards-page .mb-image-title-input:focus {
+  border-color: #2563EB;
+  outline: 2px solid rgba(37, 99, 235, 0.25);
+}
+
+.mood-boards-page .mb-image-title-input.needs-title {
+  border-color: #FCA5A5;
+  background: #FEF2F2;
+}

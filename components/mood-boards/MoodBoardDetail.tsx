@@ -28,6 +28,7 @@ import {
 import DashboardHeader from "@/components/DashboardHeader";
 import { MoodBoard, MoodBoardImage, MoodBoardTemplateLayout, UpdateMoodBoardInput } from "@/lib/mood-boards/types";
 import { moodBoardRepository } from "@/lib/mood-boards/repository";
+import { addImagesToRoom, removeImageFromBoard, unplacedImages } from "@/lib/mood-boards/flow";
 import { downloadMoodBoardPdf } from "@/lib/mood-boards/export-service";
 import {
   buildPresentationPages,
@@ -116,6 +117,14 @@ export default function MoodBoardDetail({ id, rail }: MoodBoardDetailProps) {
     [moodBoard]
   );
 
+  const workspaceImages = useMemo(
+    () =>
+      moodBoard
+        ? [...(moodBoard.categories || []).flatMap((c) => c.images || []), ...unplacedImages(moodBoard)]
+        : [],
+    [moodBoard]
+  );
+
   const presentationPages = useMemo(
     () => (normalizedBoard ? buildPresentationPages(normalizedBoard, { mode: "preview" }) : []),
     [normalizedBoard]
@@ -131,8 +140,8 @@ export default function MoodBoardDetail({ id, rail }: MoodBoardDetailProps) {
     try {
       await downloadMoodBoardPdf(normalizedBoard || moodBoard);
       showToast(`Downloaded "${moodBoard.name}" PDF.`);
-    } catch {
-      showToast("Failed to download mood board PDF.", "error");
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : "Failed to download mood board PDF.", "error");
     } finally {
       setIsDownloadingPdf(false);
     }
@@ -236,19 +245,20 @@ export default function MoodBoardDetail({ id, rail }: MoodBoardDetailProps) {
     }
   };
 
-  // Handle Adding Images
-  const handleAddImages = async (newImages: MoodBoardImage[]) => {
+  // Handle Adding Images: they go into a room, so they reach the PDF too
+  const handleAddImages = async (newImages: MoodBoardImage[], roomId: string) => {
     if (!moodBoard) return;
     try {
-      const combined = [...(moodBoard.images || []), ...newImages];
-      // If no cover is set, use the first image as cover
-      const cover = moodBoard.coverImage || (combined.length > 0 ? combined[0].previewUrl : undefined);
+      const next = addImagesToRoom(moodBoard, roomId, newImages);
       const updated = await moodBoardRepository.update(moodBoard.id, {
-        images: combined,
-        coverImage: cover,
+        ...next,
+        coverImage: moodBoard.coverImage || next.images[0]?.previewUrl,
       });
       setMoodBoard(updated);
-      showToast(`Added ${newImages.length} ${newImages.length === 1 ? "image" : "images"} to mood board.`);
+      const room = next.categories.find((c) => c.images?.some((i) => i.id === newImages[0]?.id));
+      showToast(
+        `Added ${newImages.length} ${newImages.length === 1 ? "image" : "images"} to ${room?.name || "the moodboard"}.`
+      );
     } catch (err) {
       console.error(err);
       showToast("Failed to add images.", "error");
@@ -279,15 +289,12 @@ export default function MoodBoardDetail({ id, rail }: MoodBoardDetailProps) {
   const handleRemoveImage = async (imageId: string) => {
     if (!moodBoard) return;
     try {
-      const filtered = (moodBoard.images || []).filter((img) => img.id !== imageId);
-      const wasCover = moodBoard.coverImage === moodBoard.images?.find((i) => i.id === imageId)?.previewUrl;
-      const nextCover = wasCover
-        ? (filtered.length > 0 ? filtered[0].previewUrl : undefined)
-        : moodBoard.coverImage;
-
+      const removed = workspaceImages.find((i) => i.id === imageId);
+      const next = removeImageFromBoard(moodBoard, imageId);
+      const wasCover = Boolean(removed && moodBoard.coverImage === removed.previewUrl);
       const updated = await moodBoardRepository.update(moodBoard.id, {
-        images: filtered,
-        coverImage: nextCover,
+        ...next,
+        coverImage: wasCover ? next.images[0]?.previewUrl || "" : moodBoard.coverImage,
       });
       setMoodBoard(updated);
       showToast("Image removed from mood board.");
@@ -577,7 +584,7 @@ export default function MoodBoardDetail({ id, rail }: MoodBoardDetailProps) {
                   onClick={() => setDetailTab("images")}
                 >
                   <ImageIcon size={14} />
-                  <span>Workspace Images ({moodBoard.images ? moodBoard.images.length : 0})</span>
+                  <span>Workspace Images ({workspaceImages.length})</span>
                 </button>
               </div>
 
@@ -668,7 +675,7 @@ export default function MoodBoardDetail({ id, rail }: MoodBoardDetailProps) {
                         borderRadius: 9999,
                       }}
                     >
-                      {moodBoard.images ? moodBoard.images.length : 0}
+                      {workspaceImages.length}
                     </span>
                   </div>
 
@@ -684,7 +691,7 @@ export default function MoodBoardDetail({ id, rail }: MoodBoardDetailProps) {
                 </div>
 
                 <MoodBoardImageGrid
-                  images={moodBoard.images || []}
+                  images={workspaceImages}
                   coverImage={moodBoard.coverImage}
                   onSetCover={handleSetCover}
                   onRemoveImage={handleRemoveImage}
@@ -734,6 +741,7 @@ export default function MoodBoardDetail({ id, rail }: MoodBoardDetailProps) {
       <MoodBoardImageUploader
         isOpen={isUploadOpen}
         moodBoardId={moodBoard.id}
+        rooms={moodBoard.categories || []}
         onClose={() => setIsUploadOpen(false)}
         onAddImages={handleAddImages}
       />

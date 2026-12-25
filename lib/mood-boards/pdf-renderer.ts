@@ -2,7 +2,6 @@ import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { buildMoodBoardPresentationHtml } from "./presentation-html";
-import { exportMoodBoardToPdf } from "./export-service";
 import type { MoodBoard } from "./types";
 
 let cachedEmbeddedFontsCss: string | null = null;
@@ -97,28 +96,41 @@ function findBrowserExecutable(): string | undefined {
   return undefined;
 }
 
+/** The server could not produce the designed PDF. Never swapped for a plainer file. */
+export class MoodBoardPdfError extends Error {
+  constructor(cause: unknown) {
+    super("The moodboard PDF could not be created.", { cause });
+    this.name = "MoodBoardPdfError";
+  }
+}
+
+const LOCAL_BROWSER_ARGS = [
+  "--no-sandbox",
+  "--disable-setuid-sandbox",
+  "--disable-dev-shm-usage",
+  "--disable-gpu",
+];
+
+/** Uses an installed Chrome when there is one, else the Chromium bundled for serverless. */
+async function resolveBrowser(): Promise<{ executablePath: string; args: string[] }> {
+  const installed = findBrowserExecutable();
+  if (installed) return { executablePath: installed, args: LOCAL_BROWSER_ARGS };
+  const { default: bundled } = await import("@sparticuz/chromium");
+  return { executablePath: await bundled.executablePath(), args: bundled.args };
+}
+
 export async function renderMoodBoardPdfWithBrowser(
   board: MoodBoard
-): Promise<{ pdfBytes: Uint8Array; pageCount: number; renderer: "chromium" | "fallback" }> {
+): Promise<{ pdfBytes: Uint8Array; pageCount: number; renderer: "chromium" }> {
   const embeddedFontsCss = await getEmbeddedFontsCss();
   const { html, pageCount } = buildMoodBoardPresentationHtml(board, {
     embeddedFontsCss,
     mode: "pdf",
   });
 
-  const executablePath = findBrowserExecutable();
   try {
     const { chromium } = await import("playwright-core");
-    const browser = await chromium.launch({
-      ...(executablePath ? { executablePath } : {}),
-      headless: true,
-      args: [
-        "--no-sandbox",
-        "--disable-setuid-sandbox",
-        "--disable-dev-shm-usage",
-        "--disable-gpu",
-      ],
-    });
+    const browser = await chromium.launch({ ...(await resolveBrowser()), headless: true });
 
     try {
       const page = await browser.newPage({
@@ -126,6 +138,8 @@ export async function renderMoodBoardPdfWithBrowser(
         deviceScaleFactor: 2,
       });
 
+      // Every image and font is already embedded, so the page never needs the network.
+      await page.route("**/*", (route) => route.abort());
       await page.setContent(html, { waitUntil: "load", timeout: 30000 });
       await page.evaluate(async () => {
         if (document.fonts && document.fonts.ready) {
@@ -166,12 +180,7 @@ export async function renderMoodBoardPdfWithBrowser(
       await browser.close().catch(() => null);
     }
   } catch (err) {
-    console.warn("Chromium moodboard PDF renderer failed, using vector PDF fallback:", err);
-    const fallback = exportMoodBoardToPdf(board);
-    return {
-      pdfBytes: fallback.pdfBytes,
-      pageCount: fallback.pageCount,
-      renderer: "fallback",
-    };
+    console.error("Moodboard PDF rendering failed:", err);
+    throw new MoodBoardPdfError(err);
   }
 }

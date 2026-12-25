@@ -140,7 +140,11 @@ import {
 } from "@/lib/api/validation";
 import {
   buildMoodBoardDtoFromRow,
-  deleteMoodBoardStorageFolder,
+  collectMoodBoardFilePaths,
+  copyMoodBoardFiles,
+  deleteMoodBoardFiles,
+  loadMoodBoardSnapshots,
+  remapMoodBoardFilePaths,
   inlineMoodBoardImagesForPdf,
   isMissingMoodBoardColumnError,
   isUuid,
@@ -167,6 +171,8 @@ import { handleAdminApi } from "@/lib/server/admin";
 import { computeLeadStats, handleLeadRelatedApi } from "@/lib/server/leads-related";
 
 export const dynamic = "force-dynamic";
+// Starting a browser for a PDF with many pictures takes longer than a normal request.
+export const maxDuration = 60;
 type Params = { params: Promise<{ path: string[] }> };
 
 async function body(request: Request) {
@@ -18642,21 +18648,35 @@ async function moodBoardApi(
       created_by: scoped.access.userId,
     };
 
+    // The copy gets its own image files, so deleting either board never empties the other.
+    const newId = randomUUID();
+    const oldSnapshot = await loadMoodBoardSnapshot(wid, boardId);
+    let moved: Map<string, string>;
+    try {
+      moved = await copyMoodBoardFiles(
+        collectMoodBoardFilePaths([sourceValues, oldSnapshot], wid),
+        wid,
+        newId
+      );
+    } catch (err) {
+      console.error(JSON.stringify({ requestId: id, event: "mood_board_copy_failed", error: String(err) }));
+      return fail("INTERNAL_ERROR", "The images could not be copied, so the moodboard was not duplicated. Please try again.", 500, id);
+    }
+
     const inserted = await supabase
       .from("mood_boards")
-      .insert(copyPayload)
+      .insert({ ...remapMoodBoardFilePaths(copyPayload, moved), id: newId })
       .select("*")
       .single();
     if (inserted.error || !inserted.data) {
+      await deleteMoodBoardFiles(supabase, wid, newId, new Set(moved.values()));
       return fail("VALIDATION_ERROR", "Mood board could not be duplicated.", 400, id);
     }
 
-    const oldSnapshot = await loadMoodBoardSnapshot(wid, boardId);
-    if (oldSnapshot) {
-      await saveMoodBoardSnapshot(wid, String(inserted.data.id), oldSnapshot);
-    }
+    const newSnapshot = oldSnapshot ? remapMoodBoardFilePaths(oldSnapshot, moved) : null;
+    if (newSnapshot) await saveMoodBoardSnapshot(wid, newId, newSnapshot);
     const defaults = await resolveMoodBoardDefaults(supabase, wid, scoped.access.userId);
-    let dto = buildMoodBoardDtoFromRow(inserted.data, { snapshot: oldSnapshot, defaults });
+    let dto = buildMoodBoardDtoFromRow(inserted.data, { snapshot: newSnapshot, defaults });
     dto = await refreshSignedStorageUrls(dto, wid);
     return ok(dto, 201, id);
   }
@@ -18709,7 +18729,9 @@ async function moodBoardApi(
       boardId
         ? resolveMoodBoardDefaults(supabase, wid, scoped.access.userId)
         : Promise.resolve(null),
-      Promise.all(rows.map((r: any) => loadMoodBoardSnapshot(wid, String(r.id)))),
+      boardId
+        ? Promise.all(rows.map((r: any) => loadMoodBoardSnapshot(wid, String(r.id))))
+        : loadMoodBoardSnapshots(wid, rows),
     ]);
 
     const pm = new Map((projects.data || []).map((p: any) => [String(p.id), p]));
@@ -18734,16 +18756,17 @@ async function moodBoardApi(
   }
 
   if (request.method === "DELETE" && boardId) {
+    const snapshot = await loadMoodBoardSnapshot(wid, boardId);
     const del = await supabase
       .from("mood_boards")
       .delete()
       .eq("workspace_id", wid)
       .eq("id", boardId)
-      .select("id")
+      .select("*")
       .maybeSingle();
     if (del.error) return fail("VALIDATION_ERROR", "Mood board could not be deleted.", 400, id);
     if (!del.data) return fail("NOT_FOUND", "Mood board was not found.", 404, id);
-    await deleteMoodBoardStorageFolder(wid, boardId);
+    await deleteMoodBoardFiles(supabase, wid, boardId, collectMoodBoardFilePaths([del.data, snapshot], wid));
     return ok({ deleted: true }, 200, id);
   }
 
@@ -18895,6 +18918,43 @@ async function moodBoardApi(
   return ok(dto, boardId ? 200 : 201, id);
 }
 
+async function moodBoardPdfResponse(
+  board: MoodBoard,
+  workspaceId: string,
+  disposition: "inline" | "attachment",
+  id: string
+) {
+  const hydrated = await inlineMoodBoardImagesForPdf(board, workspaceId);
+  let rendered: Awaited<ReturnType<typeof renderMoodBoardPdfWithBrowser>>;
+  try {
+    rendered = await renderMoodBoardPdfWithBrowser(hydrated);
+  } catch {
+    return fail("INTERNAL_ERROR", "The PDF could not be created. Your moodboard is safe. Please try again.", 503, id);
+  }
+
+  // Sent in pieces because the host refuses single responses over 4.5 MB.
+  const { pdfBytes, pageCount } = rendered;
+  const chunkSize = 256 * 1024;
+  let offset = 0;
+  const stream = new ReadableStream<Uint8Array>({
+    pull(controller) {
+      if (offset >= pdfBytes.length) return controller.close();
+      controller.enqueue(pdfBytes.subarray(offset, offset + chunkSize));
+      offset += chunkSize;
+    },
+  });
+  return new Response(stream, {
+    status: 200,
+    headers: {
+      "Content-Type": "application/pdf",
+      "Content-Disposition": `${disposition}; filename="${sanitizeFilename(board.name || "Moodboard")}"`,
+      "Cache-Control": "private, no-store",
+      "X-Moodboard-Pages": String(pageCount),
+      "X-Request-Id": id,
+    },
+  });
+}
+
 async function moodBoardPdfApi(
   supabase: SupabaseClient,
   id: string,
@@ -18955,20 +19015,7 @@ async function moodBoardPdfApi(
     defaults,
   });
 
-  const hydrated = await inlineMoodBoardImagesForPdf(dto, wid);
-  const { pdfBytes, pageCount } = await renderMoodBoardPdfWithBrowser(hydrated);
-  const filename = sanitizeFilename(dto.name || "Moodboard");
-
-  return new Response(Buffer.from(pdfBytes), {
-    status: 200,
-    headers: {
-      "Content-Type": "application/pdf",
-      "Content-Disposition": `attachment; filename="${filename}"`,
-      "Cache-Control": "private, no-store",
-      "X-Moodboard-Pages": String(pageCount),
-      "X-Request-Id": id,
-    },
-  });
+  return moodBoardPdfResponse(dto, wid, "attachment", id);
 }
 
 async function moodBoardPreviewPdfApi(
@@ -18990,9 +19037,9 @@ async function moodBoardPreviewPdfApi(
       ...rawBoard,
       id: rawBoard.id || "preview",
       projectId: rawBoard.projectId || "",
-      projectName: rawBoard.projectName || "Project",
+      projectName: rawBoard.projectName || "Untitled Project",
       clientId: rawBoard.clientId || "",
-      clientName: rawBoard.clientName || "Client",
+      clientName: rawBoard.clientName || "",
       images: rawBoard.images || [],
       status: rawBoard.status || "DRAFT",
       createdBy: rawBoard.createdBy || defaults.preparedBy || "Team member",
@@ -19002,20 +19049,7 @@ async function moodBoardPreviewPdfApi(
     defaults
   );
 
-  const hydrated = await inlineMoodBoardImagesForPdf(normalized, wid);
-  const { pdfBytes, pageCount } = await renderMoodBoardPdfWithBrowser(hydrated);
-  const filename = sanitizeFilename(normalized.name || "Moodboard");
-
-  return new Response(Buffer.from(pdfBytes), {
-    status: 200,
-    headers: {
-      "Content-Type": "application/pdf",
-      "Content-Disposition": `inline; filename="${filename}"`,
-      "Cache-Control": "private, no-store",
-      "X-Moodboard-Pages": String(pageCount),
-      "X-Request-Id": id,
-    },
-  });
+  return moodBoardPdfResponse(normalized, wid, "inline", id);
 }
 
 // ======================================================

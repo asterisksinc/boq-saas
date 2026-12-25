@@ -3,6 +3,7 @@
 import React, { useState, useRef, useEffect } from "react";
 import { UploadCloud, X, AlertCircle, Loader2 } from "lucide-react";
 import { MoodBoardImage } from "@/lib/mood-boards/types";
+import { settleWithLimit } from "@/lib/mood-boards/flow";
 import {
   processUploadedImage,
   validateMoodBoardImageFile,
@@ -21,12 +22,15 @@ interface MoodBoardImageUploaderProps {
   isOpen: boolean;
   moodBoardId?: string;
   onClose: () => void;
-  onAddImages: (newImages: MoodBoardImage[]) => void;
+  /** Rooms the images can go into. */
+  rooms?: Array<{ id: string; name: string }>;
+  onAddImages: (newImages: MoodBoardImage[], roomId: string) => void | Promise<void>;
 }
 
 export default function MoodBoardImageUploader({
   isOpen,
   moodBoardId,
+  rooms = [],
   onClose,
   onAddImages,
 }: MoodBoardImageUploaderProps) {
@@ -35,6 +39,8 @@ export default function MoodBoardImageUploader({
   const [isDragging, setIsDragging] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [chosenRoomId, setChosenRoomId] = useState("");
+  const roomId = rooms.some((r) => r.id === chosenRoomId) ? chosenRoomId : rooms[0]?.id || "";
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -104,41 +110,33 @@ export default function MoodBoardImageUploader({
     setIsUploading(true);
     setError(null);
 
-    const uploadedImages: MoodBoardImage[] = [];
-    for (let i = 0; i < pendingFiles.length; i++) {
-      const item = pendingFiles[i];
-      setPendingFiles((prev) =>
-        prev.map((p) => (p.id === item.id ? { ...p, status: "uploading", progress: 10 } : p))
-      );
+    const updateItem = (id: string, patch: Partial<PendingUploadItem>) =>
+      setPendingFiles((prev) => prev.map((p) => (p.id === id ? { ...p, ...patch } : p)));
 
-      try {
-        const img = await processUploadedImage(item.file, i, {
-          moodBoardId,
-          sectionRole: "general",
-          onProgress: (pct) => {
-            setPendingFiles((prev) =>
-              prev.map((p) => (p.id === item.id ? { ...p, progress: pct } : p))
-            );
-          },
-        });
-        uploadedImages.push(img);
-        setPendingFiles((prev) =>
-          prev.map((p) => (p.id === item.id ? { ...p, status: "done", progress: 100 } : p))
-        );
-      } catch (err: any) {
-        const msg = err?.message || `Failed to upload "${item.name}".`;
-        setError(msg);
-        setPendingFiles((prev) =>
-          prev.map((p) => (p.id === item.id ? { ...p, status: "error", error: msg } : p))
-        );
-      }
-    }
+    const results = await settleWithLimit(pendingFiles, 3, async (item, i) => {
+      updateItem(item.id, { status: "uploading", progress: 10 });
+      return processUploadedImage(item.file, i, {
+        moodBoardId,
+        sectionRole: "room",
+        onProgress: (progress) => updateItem(item.id, { progress }),
+      });
+    });
 
+    const uploaded = results.flatMap((r) => (r.status === "fulfilled" ? [r.value] : []));
+    const failed = pendingFiles.flatMap((item, i) => {
+      const result = results[i];
+      if (result.status === "fulfilled") return [];
+      const message = result.reason?.message || `Failed to upload "${item.name}".`;
+      return [{ ...item, status: "error" as const, progress: 0, error: message }];
+    });
+
+    if (uploaded.length > 0) await onAddImages(uploaded, roomId);
     setIsUploading(false);
-    if (uploadedImages.length > 0) {
-      onAddImages(uploadedImages);
-      setPendingFiles([]);
-      setPreviews({});
+    // Images that failed stay listed so they can be tried again.
+    setPendingFiles(failed);
+    if (failed.length > 0) {
+      setError(`${failed.length} of ${results.length} images did not upload. ${failed[0].error}`);
+    } else {
       onClose();
     }
   };
@@ -159,10 +157,10 @@ export default function MoodBoardImageUploader({
         <div className="mb-modal-header">
           <div>
             <h2 id="upload-images-title" className="mb-modal-title">
-              Add Concept Images
+              Add images
             </h2>
             <p className="mb-modal-subtitle">
-              Upload photographs, rendering perspectives, texture swatches, and design finishes.
+              They go into the room you choose and appear in the PDF.
             </p>
           </div>
           <button
@@ -177,6 +175,26 @@ export default function MoodBoardImageUploader({
         </div>
 
         <div className="mb-modal-body">
+          {rooms.length > 0 && (
+            <div className="mb-editor-field">
+              <label htmlFor="mb-upload-room" className="mb-editor-label">
+                <span>Add to room</span>
+              </label>
+              <select
+                id="mb-upload-room"
+                className="mb-editor-select"
+                value={roomId}
+                disabled={isUploading}
+                onChange={(e) => setChosenRoomId(e.target.value)}
+              >
+                {rooms.map((room) => (
+                  <option key={room.id} value={room.id}>
+                    {room.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
           <div
             className={`mb-dropzone ${isDragging ? "is-dragging" : ""}`}
             onClick={() => !isUploading && fileInputRef.current?.click()}

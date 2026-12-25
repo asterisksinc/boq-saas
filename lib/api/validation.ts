@@ -1655,7 +1655,19 @@ export const moodBoardCreateSchema = z
   })
   .strict();
 
-export const moodBoardPatchSchema = moodBoardCreateSchema.partial().strict();
+/**
+ * An update carries only what the caller sent. `.partial()` alone would still fill in the
+ * create defaults, so archiving or renaming a board would empty its rooms and images.
+ */
+export const moodBoardPatchSchema = moodBoardCreateSchema
+  .extend({
+    mode: moodBoardCreateSchema.shape.mode.unwrap(),
+    categories: moodBoardCreateSchema.shape.categories.unwrap(),
+    images: moodBoardCreateSchema.shape.images.unwrap(),
+    status: moodBoardCreateSchema.shape.status.unwrap(),
+  })
+  .partial()
+  .strict();
 
 export const moodBoardPreviewPdfSchema = z
   .object({

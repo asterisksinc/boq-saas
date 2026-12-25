@@ -9,7 +9,6 @@ import {
   FileText,
   Download,
   BookOpen,
-  LayoutGrid,
 } from "lucide-react";
 import type {
   MoodBoard,
@@ -62,6 +61,8 @@ export default function MoodBoardPreview({
   onDownloadPdf,
   isDownloadingPdf = false,
 }: MoodBoardPreviewProps) {
+  // The six grid layouts below never reached the PDF, so they stay out of the way until
+  // the new PDF layouts replace them. What is shown here is what the client receives.
   const [previewTab, setPreviewTab] = useState<"presentation" | "room-grid">("presentation");
   const [isFullscreenOpen, setIsFullscreenOpen] = useState(false);
   const [pageIdx, setPageIdx] = useState(0);
@@ -73,9 +74,9 @@ export default function MoodBoardPreview({
         name: name || "Untitled Moodboard",
         description,
         projectId: "",
-        projectName: projectName || "Project",
+        projectName: projectName || "Untitled Project",
         clientId: "",
-        clientName: clientName || "Client",
+        clientName: clientName || "",
         leadName,
         selectedTemplate,
         categories,
@@ -318,16 +319,6 @@ export default function MoodBoardPreview({
           >
             <BookOpen size={14} />
             <span>Presentation Pages ({presentationPages.length})</span>
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={previewTab === "room-grid"}
-            className={`mb-pres-mode-tab ${previewTab === "room-grid" ? "is-active" : ""}`}
-            onClick={() => setPreviewTab("room-grid")}
-          >
-            <LayoutGrid size={14} />
-            <span>Room Grid Layouts</span>
           </button>
         </div>
 
