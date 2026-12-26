@@ -37,6 +37,9 @@ export interface MoodBoardBasicDetailsProps {
   defaults?: MoodBoardDefaults | null;
   availableImages?: MoodBoardImage[];
   moodBoardId?: string;
+  roomsState?: { status: "idle" | "loading" | "ready" | "error"; count: number };
+  onRetryRooms?: () => void;
+  onOpenRooms?: () => void;
   errors?: {
     name?: string;
     project?: string;
@@ -69,6 +72,9 @@ export default function MoodBoardBasicDetails({
   defaults,
   availableImages = [],
   moodBoardId,
+  roomsState,
+  onRetryRooms,
+  onOpenRooms,
   errors,
 }: MoodBoardBasicDetailsProps) {
   const logoInputRef = useRef<HTMLInputElement>(null);
@@ -134,7 +140,7 @@ export default function MoodBoardBasicDetails({
     <section className="basic-details-section mb-section-card" aria-labelledby="mb-basic-details-title">
       <div className="mb-section-header">
         <h2 id="mb-basic-details-title" className="mb-section-heading">
-          Basic Details &amp; General Information
+          Moodboard details
         </h2>
       </div>
 
@@ -159,62 +165,6 @@ export default function MoodBoardBasicDetails({
           {errors?.name && <p className="mb-editor-error-msg">{errors.name}</p>}
         </div>
 
-        {/* Company Name & Logo */}
-        {generalInfo && onGeneralInfoChange && (
-          <div className="mb-two-col-row">
-            <div className="mb-editor-field flex-1">
-              <label htmlFor="mb-company-name" className="mb-editor-label">
-                <span>Company Name</span>
-              </label>
-              <input
-                id="mb-company-name"
-                type="text"
-                className="mb-editor-input"
-                value={generalInfo.companyName}
-                onChange={(e) => updateGen("companyName", e.target.value)}
-                placeholder="Studio / Company Name"
-              />
-            </div>
-
-            <div className="mb-editor-field flex-1">
-              <label className="mb-editor-label">
-                <span>Company Logo</span>
-              </label>
-              <input
-                ref={logoInputRef}
-                type="file"
-                accept="image/png,image/jpeg,image/webp,image/svg+xml"
-                style={{ display: "none" }}
-                onChange={(e) => handleLogoUpload(e.target.files)}
-              />
-              <div className="mb-logo-inline-row">
-                {generalInfo.companyLogo ? (
-                  <div className="mb-logo-preview-pill">
-                    <img src={generalInfo.companyLogo} alt="Company Logo" />
-                    <button
-                      type="button"
-                      onClick={() => updateGen("companyLogo", null)}
-                      aria-label="Clear company logo"
-                    >
-                      <X size={13} />
-                    </button>
-                  </div>
-                ) : null}
-                <button
-                  type="button"
-                  className="mb-btn mb-btn-secondary"
-                  style={{ height: 38, padding: "0 12px", fontSize: 12 }}
-                  onClick={() => logoInputRef.current?.click()}
-                  disabled={logoUploading}
-                >
-                  <UploadCloud size={14} />
-                  <span>{logoUploading ? "Uploading..." : generalInfo.companyLogo ? "Replace Logo" : "Upload Logo"}</span>
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
-
         {/* Field 2 Row: Project * & Client * */}
         <div className="two-column-row mb-two-col-row mb-editor-row">
           <div className="mb-editor-field flex-1">
@@ -229,7 +179,7 @@ export default function MoodBoardBasicDetails({
                 onChange={(e) => onProjectChange(e.target.value)}
                 className={`mb-editor-select ${errors?.project ? "error" : ""}`}
               >
-                <option value="">Select Project</option>
+                <option value="">{defaults ? "Select Project" : "Loading projects..."}</option>
                 {projectOptions.map((proj) => (
                   <option key={proj.id} value={proj.id}>
                     {proj.name}
@@ -250,12 +200,35 @@ export default function MoodBoardBasicDetails({
               />
             )}
             {errors?.project && <p className="mb-editor-error-msg">{errors.project}</p>}
+            {roomsState && roomsState.status !== "idle" && (
+              <p className="mb-rooms-status" role="status">
+                {roomsState.status === "loading" && "Getting this project's rooms..."}
+                {roomsState.status === "ready" && roomsState.count > 0 && (
+                  <>
+                    {roomsState.count} {roomsState.count === 1 ? "room" : "rooms"} added from this project.{" "}
+                    <button type="button" onClick={onOpenRooms}>Add images</button>
+                  </>
+                )}
+                {roomsState.status === "ready" && roomsState.count === 0 && (
+                  <>
+                    This project has no rooms yet.{" "}
+                    <button type="button" onClick={onOpenRooms}>Add rooms here</button>
+                  </>
+                )}
+                {roomsState.status === "error" && (
+                  <>
+                    The project&apos;s rooms could not be loaded.{" "}
+                    <button type="button" onClick={onRetryRooms}>Try again</button>
+                  </>
+                )}
+              </p>
+            )}
           </div>
 
           <div className="mb-editor-field flex-1">
             <label htmlFor="mb-client-name-input" className="mb-editor-label">
               <span>Client</span>
-              <span className="mb-required-star">*</span>
+              <span className="mb-optional-badge">(From the project)</span>
             </label>
             {onClientNameChange ? (
               <input
@@ -288,111 +261,6 @@ export default function MoodBoardBasicDetails({
           </div>
         </div>
 
-        {/* Hidden legacy lead selector kept for backward compatibility */}
-        {onLeadChange && (
-          <div className="mb-editor-field" style={{ display: "none" }}>
-            <label htmlFor="mb-lead-select" className="mb-editor-label">
-              <span>Lead</span>
-              <span className="mb-required-star">*</span>
-            </label>
-            <div className="mb-select-wrapper">
-              <select
-                id="mb-lead-select"
-                value={leadId || ""}
-                onChange={(e) => onLeadChange(e.target.value)}
-                className="mb-editor-select"
-              >
-                <option value="">Select Lead</option>
-                {leadOptions.map((lead) => (
-                  <option key={lead.id} value={lead.id}>
-                    {lead.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-        )}
-
-        {/* Subtitle / Tagline & Theme */}
-        {generalInfo && onGeneralInfoChange && (
-          <>
-            <div className="mb-two-col-row">
-              <div className="mb-editor-field flex-1">
-                <label htmlFor="mb-subtitle-tagline" className="mb-editor-label">
-                  <span>Cover Statement / Tagline</span>
-                </label>
-                <input
-                  id="mb-subtitle-tagline"
-                  type="text"
-                  className="mb-editor-input"
-                  value={generalInfo.subtitle}
-                  onChange={(e) => updateGen("subtitle", e.target.value)}
-                  placeholder="DESIGNING SPACES WITH PURPOSE."
-                />
-              </div>
-
-              {onThemeChange && (
-                <div className="mb-editor-field flex-1">
-                  <label htmlFor="mb-theme-select" className="mb-editor-label">
-                    <span>Presentation Theme</span>
-                  </label>
-                  <select
-                    id="mb-theme-select"
-                    className="mb-editor-select"
-                    value={theme}
-                    onChange={(e) => onThemeChange(e.target.value as MoodBoardThemeMode)}
-                  >
-                    <option value="editorial">Editorial (Reference Template)</option>
-                    <option value="light">Light Architectural</option>
-                    <option value="dark">Dark Charcoal</option>
-                  </select>
-                </div>
-              )}
-            </div>
-
-            <div className="mb-three-col-row">
-              <div className="mb-editor-field">
-                <label htmlFor="mb-proj-location" className="mb-editor-label">
-                  <span>Project Location</span>
-                </label>
-                <input
-                  id="mb-proj-location"
-                  type="text"
-                  className="mb-editor-input"
-                  value={generalInfo.projectLocation || ""}
-                  onChange={(e) => updateGen("projectLocation", e.target.value)}
-                  placeholder="City / Site Location"
-                />
-              </div>
-              <div className="mb-editor-field">
-                <label htmlFor="mb-proj-type" className="mb-editor-label">
-                  <span>Project Type</span>
-                </label>
-                <input
-                  id="mb-proj-type"
-                  type="text"
-                  className="mb-editor-input"
-                  value={generalInfo.projectType || ""}
-                  onChange={(e) => updateGen("projectType", e.target.value)}
-                  placeholder="Residential / Commercial / Hospitality"
-                />
-              </div>
-              <div className="mb-editor-field">
-                <label htmlFor="mb-creation-date" className="mb-editor-label">
-                  <span>Creation Date</span>
-                </label>
-                <input
-                  id="mb-creation-date"
-                  type="date"
-                  className="mb-editor-input"
-                  value={generalInfo.creationDate || ""}
-                  onChange={(e) => updateGen("creationDate", e.target.value)}
-                />
-              </div>
-            </div>
-          </>
-        )}
-
         {/* Field 3: Project Description */}
         <div className="mb-editor-field moodboard-description-field">
           <label htmlFor="mb-desc-input" className="mb-editor-label">
@@ -415,8 +283,8 @@ export default function MoodBoardBasicDetails({
         {/* Cover Image Picker & Positioning */}
         {onCoverImageChange && (
           <ImageSlotPicker
-            label="Moodboard Cover Image (Page 1 Full-Bleed)"
-            hint="Upload a dramatic architectural photograph or pick one from your room uploads."
+            label="Cover image"
+            hint="Optional. If you leave this empty, the first room image is used."
             image={coverSlotImage}
             availableImages={availableImages}
             moodBoardId={moodBoardId}
@@ -432,65 +300,220 @@ export default function MoodBoardBasicDetails({
           />
         )}
 
-        {/* Optional Metadata Fields */}
+        {/* Everything the client document can carry but the user doesn't have to fill in */}
         {generalInfo && onGeneralInfoChange && (
-          <div className="mb-optional-meta-box">
-            <p className="mb-optional-meta-title">Optional Document Metadata</p>
-            <div className="mb-three-col-row">
-              <div className="mb-editor-field">
-                <label htmlFor="mb-ref-no" className="mb-editor-label">
-                  <span>Project Reference No.</span>
-                </label>
-                <input
-                  id="mb-ref-no"
-                  type="text"
-                  className="mb-editor-input"
-                  value={generalInfo.referenceNumber || ""}
-                  onChange={(e) => updateGen("referenceNumber", e.target.value)}
-                  placeholder="e.g. PRJ-2026-01"
-                />
+          <details className="mb-optional-meta-box">
+            <summary className="mb-optional-meta-title">More cover details (optional)</summary>
+            <div style={{ display: "flex", flexDirection: "column", gap: 16, marginTop: 14 }}>
+              {/* Company Name & Logo */}
+              <div className="mb-two-col-row">
+                <div className="mb-editor-field flex-1">
+                  <label htmlFor="mb-company-name" className="mb-editor-label">
+                    <span>Company Name</span>
+                  </label>
+                  <input
+                    id="mb-company-name"
+                    type="text"
+                    className="mb-editor-input"
+                    value={generalInfo.companyName}
+                    onChange={(e) => updateGen("companyName", e.target.value)}
+                    placeholder="Studio / Company Name"
+                  />
+                </div>
+
+                <div className="mb-editor-field flex-1">
+                  <label className="mb-editor-label">
+                    <span>Company Logo</span>
+                  </label>
+                  <input
+                    ref={logoInputRef}
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp,image/svg+xml"
+                    style={{ display: "none" }}
+                    onChange={(e) => handleLogoUpload(e.target.files)}
+                  />
+                  <div className="mb-logo-inline-row">
+                    {generalInfo.companyLogo ? (
+                      <div className="mb-logo-preview-pill">
+                        <img src={generalInfo.companyLogo} alt="Company Logo" />
+                        <button
+                          type="button"
+                          onClick={() => updateGen("companyLogo", null)}
+                          aria-label="Clear company logo"
+                        >
+                          <X size={13} />
+                        </button>
+                      </div>
+                    ) : null}
+                    <button
+                      type="button"
+                      className="mb-btn mb-btn-secondary"
+                      style={{ height: 38, padding: "0 12px", fontSize: 12 }}
+                      onClick={() => logoInputRef.current?.click()}
+                      disabled={logoUploading}
+                    >
+                      <UploadCloud size={14} />
+                      <span>{logoUploading ? "Uploading..." : generalInfo.companyLogo ? "Replace Logo" : "Upload Logo"}</span>
+                    </button>
+                  </div>
+                </div>
               </div>
-              <div className="mb-editor-field">
-                <label htmlFor="mb-prepared-by" className="mb-editor-label">
-                  <span>Prepared By</span>
-                </label>
-                <input
-                  id="mb-prepared-by"
-                  type="text"
-                  className="mb-editor-input"
-                  value={generalInfo.preparedBy || ""}
-                  onChange={(e) => updateGen("preparedBy", e.target.value)}
-                  placeholder="Lead Architect / Designer"
-                />
+
+              {/* Subtitle / Tagline & Theme */}
+              <div className="mb-two-col-row">
+                <div className="mb-editor-field flex-1">
+                  <label htmlFor="mb-subtitle-tagline" className="mb-editor-label">
+                    <span>Cover Statement / Tagline</span>
+                  </label>
+                  <input
+                    id="mb-subtitle-tagline"
+                    type="text"
+                    className="mb-editor-input"
+                    value={generalInfo.subtitle}
+                    onChange={(e) => updateGen("subtitle", e.target.value)}
+                    placeholder="DESIGNING SPACES WITH PURPOSE."
+                  />
+                </div>
+
+                {onThemeChange && (
+                  <div className="mb-editor-field flex-1">
+                    <label htmlFor="mb-theme-select" className="mb-editor-label">
+                      <span>Presentation Theme</span>
+                    </label>
+                    <select
+                      id="mb-theme-select"
+                      className="mb-editor-select"
+                      value={theme}
+                      onChange={(e) => onThemeChange(e.target.value as MoodBoardThemeMode)}
+                    >
+                      <option value="editorial">Editorial (Reference Template)</option>
+                      <option value="light">Light Architectural</option>
+                      <option value="dark">Dark Charcoal</option>
+                    </select>
+                  </div>
+                )}
               </div>
-              <div className="mb-editor-field">
-                <label htmlFor="mb-version-no" className="mb-editor-label">
-                  <span>Version Number</span>
-                </label>
-                <input
-                  id="mb-version-no"
-                  type="text"
-                  className="mb-editor-input"
-                  value={generalInfo.versionNumber || ""}
-                  onChange={(e) => updateGen("versionNumber", e.target.value)}
-                  placeholder="v1.0"
-                />
+
+              <div className="mb-three-col-row">
+                <div className="mb-editor-field">
+                  <label htmlFor="mb-proj-location" className="mb-editor-label">
+                    <span>Project Location</span>
+                  </label>
+                  <input
+                    id="mb-proj-location"
+                    type="text"
+                    className="mb-editor-input"
+                    value={generalInfo.projectLocation || ""}
+                    onChange={(e) => updateGen("projectLocation", e.target.value)}
+                    placeholder="City / Site Location"
+                  />
+                </div>
+                <div className="mb-editor-field">
+                  <label htmlFor="mb-proj-type" className="mb-editor-label">
+                    <span>Project Type</span>
+                  </label>
+                  <input
+                    id="mb-proj-type"
+                    type="text"
+                    className="mb-editor-input"
+                    value={generalInfo.projectType || ""}
+                    onChange={(e) => updateGen("projectType", e.target.value)}
+                    placeholder="Residential / Commercial / Hospitality"
+                  />
+                </div>
+                <div className="mb-editor-field">
+                  <label htmlFor="mb-creation-date" className="mb-editor-label">
+                    <span>Creation Date</span>
+                  </label>
+                  <input
+                    id="mb-creation-date"
+                    type="date"
+                    className="mb-editor-input"
+                    value={generalInfo.creationDate || ""}
+                    onChange={(e) => updateGen("creationDate", e.target.value)}
+                  />
+                </div>
+              </div>
+
+              {/* Document details */}
+              <div>
+                {onLeadChange && (
+                  <div className="mb-editor-field">
+                    <label htmlFor="mb-lead-select" className="mb-editor-label">
+                      <span>Lead</span>
+                    </label>
+                    <select
+                      id="mb-lead-select"
+                      value={leadId || ""}
+                      onChange={(e) => onLeadChange(e.target.value)}
+                      className="mb-editor-select"
+                    >
+                      <option value="">No lead</option>
+                      {leadOptions.map((lead) => (
+                        <option key={lead.id} value={lead.id}>
+                          {lead.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+                <div className="mb-three-col-row" style={{ marginTop: 10 }}>
+                  <div className="mb-editor-field">
+                    <label htmlFor="mb-ref-no" className="mb-editor-label">
+                      <span>Project Reference No.</span>
+                    </label>
+                    <input
+                      id="mb-ref-no"
+                      type="text"
+                      className="mb-editor-input"
+                      value={generalInfo.referenceNumber || ""}
+                      onChange={(e) => updateGen("referenceNumber", e.target.value)}
+                      placeholder="e.g. PRJ-2026-01"
+                    />
+                  </div>
+                  <div className="mb-editor-field">
+                    <label htmlFor="mb-prepared-by" className="mb-editor-label">
+                      <span>Prepared By</span>
+                    </label>
+                    <input
+                      id="mb-prepared-by"
+                      type="text"
+                      className="mb-editor-input"
+                      value={generalInfo.preparedBy || ""}
+                      onChange={(e) => updateGen("preparedBy", e.target.value)}
+                      placeholder="Lead Architect / Designer"
+                    />
+                  </div>
+                  <div className="mb-editor-field">
+                    <label htmlFor="mb-version-no" className="mb-editor-label">
+                      <span>Version Number</span>
+                    </label>
+                    <input
+                      id="mb-version-no"
+                      type="text"
+                      className="mb-editor-input"
+                      value={generalInfo.versionNumber || ""}
+                      onChange={(e) => updateGen("versionNumber", e.target.value)}
+                      placeholder="v1.0"
+                    />
+                  </div>
+                </div>
+                <div className="mb-editor-field" style={{ marginTop: 10 }}>
+                  <label htmlFor="mb-add-notes" className="mb-editor-label">
+                    <span>Internal notes</span>
+                  </label>
+                  <textarea
+                    id="mb-add-notes"
+                    rows={2}
+                    className="mb-editor-textarea"
+                    value={generalInfo.additionalNotes || ""}
+                    onChange={(e) => updateGen("additionalNotes", e.target.value)}
+                    placeholder="For your team. These notes are not printed in the PDF."
+                  />
+                </div>
               </div>
             </div>
-            <div className="mb-editor-field" style={{ marginTop: 10 }}>
-              <label htmlFor="mb-add-notes" className="mb-editor-label">
-                <span>Additional Notes</span>
-              </label>
-              <textarea
-                id="mb-add-notes"
-                rows={2}
-                className="mb-editor-textarea"
-                value={generalInfo.additionalNotes || ""}
-                onChange={(e) => updateGen("additionalNotes", e.target.value)}
-                placeholder="Internal or presentation notes..."
-              />
-            </div>
-          </div>
+          </details>
         )}
       </div>
     </section>

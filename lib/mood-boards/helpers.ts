@@ -115,6 +115,17 @@ export function filterMoodBoards(
   });
 }
 
+/** Names given by phones, cameras and chat apps say nothing about the picture. */
+export function isGenericImageName(filename: string): boolean {
+  const base = filename.replace(/\.[^/.]+$/, "").trim();
+  return (
+    /^(img|dsc|dscn|dcim|pxl|image|photo|picture|screenshot|screen shot|whatsapp image|untitled|download)[\s\d\-_.:()@a-z]*$/i.test(base) &&
+    !/[a-z]{3,}/i.test(
+      base.replace(/^(img|dscn?|dcim|pxl|image|photo|picture|screenshot|screen shot|whatsapp image|untitled|download)/i, "")
+    )
+  ) || /^[\d\s\-_.()]+$/.test(base) || /^[0-9a-f-]{24,}$/i.test(base);
+}
+
 export function formatFilenameToTitle(filename: string): string {
   if (!filename) return "Untitled Image";
   // Remove file extension

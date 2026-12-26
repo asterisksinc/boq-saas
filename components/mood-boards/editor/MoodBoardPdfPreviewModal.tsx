@@ -3,18 +3,21 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { AlertCircle, Download, ExternalLink, FileText, Loader2, X } from "lucide-react";
-import { fetchMoodBoardPdfBlob, sanitizeFilename } from "@/lib/mood-boards/export-service";
+import { fetchMoodBoardPdf, sanitizeFilename } from "@/lib/mood-boards/export-service";
 import type { MoodBoard } from "@/lib/mood-boards/types";
 
 interface MoodBoardPdfPreviewModalProps {
   isOpen: boolean;
   moodBoard: MoodBoard | null;
+  /** Print what is on screen instead of the last saved version. */
+  useCurrentEdits?: boolean;
   onClose: () => void;
 }
 
 export default function MoodBoardPdfPreviewModal({
   isOpen,
   moodBoard,
+  useCurrentEdits = false,
   onClose,
 }: MoodBoardPdfPreviewModalProps) {
   const [pdfUrl, setPdfUrl] = useState<string | null>(null);
@@ -36,7 +39,7 @@ export default function MoodBoardPdfPreviewModal({
     setError(null);
     revokeUrl();
     try {
-      const blob = await fetchMoodBoardPdfBlob(moodBoard);
+      const { blob } = await fetchMoodBoardPdf(moodBoard, { useCurrentEdits });
       const url = URL.createObjectURL(blob);
       activeUrlRef.current = url;
       setPdfBlob(blob);
@@ -46,7 +49,7 @@ export default function MoodBoardPdfPreviewModal({
     } finally {
       setLoading(false);
     }
-  }, [moodBoard]);
+  }, [moodBoard, useCurrentEdits]);
 
   useEffect(() => {
     if (isOpen && moodBoard) {

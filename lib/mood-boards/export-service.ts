@@ -302,18 +302,41 @@ const UUID_REGEX =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 /**
- * Triggers browser download of the pixel-accurate presentation PDF.
- * Prefers server-side Chromium PDF rendering (/api/v1/mood-boards/:id/pdf or /preview-pdf)
- * and gracefully falls back to local exportMoodBoardToPdf in offline/test environments.
+ * Fetches the designed PDF from the server. `useCurrentEdits` sends the board as it is on
+ * screen; otherwise a saved board is printed from its last saved version.
  */
-export async function downloadMoodBoardPdf(moodBoard: MoodBoard): Promise<{
+export async function fetchMoodBoardPdf(
+  moodBoard: MoodBoard,
+  options: { useCurrentEdits?: boolean } = {}
+): Promise<{ blob: Blob; pageCount: number | null }> {
+  const isSaved = UUID_REGEX.test(String(moodBoard.id || ""));
+  const { blob, headers } =
+    isSaved && !options.useCurrentEdits
+      ? await apiDownloadBlobResponse(`/api/v1/mood-boards/${encodeURIComponent(moodBoard.id)}/pdf`)
+      : await apiDownloadBlobResponse("/api/v1/mood-boards/preview-pdf", {
+          method: "POST",
+          body: JSON.stringify({ moodBoard }),
+        });
+  if (!(headers.get("content-type") || "").includes("application/pdf")) {
+    throw new Error("The PDF could not be created. Please try again.");
+  }
+  return { blob, pageCount: Number(headers.get("X-Moodboard-Pages")) || null };
+}
+
+/**
+ * Downloads the designed PDF. If the server can't make it this fails with a message
+ * rather than handing over a plainer file without pictures.
+ */
+export async function downloadMoodBoardPdf(
+  moodBoard: MoodBoard,
+  options: { useCurrentEdits?: boolean } = {}
+): Promise<{
   success: boolean;
   filename: string;
   size: number;
   pageCount: number;
 }> {
   const filename = sanitizeFilename(moodBoard.name || "Moodboard");
-  const pages = buildPresentationPages(moodBoard, { mode: "pdf" });
 
   if (typeof window === "undefined") {
     const result = exportMoodBoardToPdf(moodBoard);
@@ -325,45 +348,11 @@ export async function downloadMoodBoardPdf(moodBoard: MoodBoard): Promise<{
     };
   }
 
-  let blob: Blob | null = null;
-  let size = 0;
-  let pageCount = pages.length;
-
-  try {
-    const isPersistedUuid = UUID_REGEX.test(String(moodBoard.id || ""));
-    const { blob: serverBlob, headers } = isPersistedUuid
-      ? await apiDownloadBlobResponse(`/api/v1/mood-boards/${encodeURIComponent(moodBoard.id)}/pdf`)
-      : await apiDownloadBlobResponse("/api/v1/mood-boards/preview-pdf", {
-          method: "POST",
-          body: JSON.stringify({ moodBoard }),
-        });
-
-    if ((headers.get("content-type") || "").includes("application/pdf")) {
-      blob = serverBlob;
-      size = serverBlob.size;
-      const headerCount = Number(headers.get("X-Moodboard-Pages"));
-      if (Number.isFinite(headerCount) && headerCount > 0) {
-        pageCount = headerCount;
-      }
-    }
-  } catch {
-    // Fall back below if server endpoint unavailable
-  }
-
-  if (!blob) {
-    const fallback = exportMoodBoardToPdf(moodBoard);
-    blob = new Blob([fallback.pdfBytes as unknown as BlobPart], {
-      type: "application/pdf",
-    });
-    size = fallback.size;
-    pageCount = fallback.pageCount;
-  }
-
+  const { blob, pageCount } = await fetchMoodBoardPdf(moodBoard, options);
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
   link.download = filename;
-  link.setAttribute("target", "_blank");
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
@@ -372,19 +361,7 @@ export async function downloadMoodBoardPdf(moodBoard: MoodBoard): Promise<{
   return {
     success: true,
     filename,
-    size,
-    pageCount,
+    size: blob.size,
+    pageCount: pageCount ?? buildPresentationPages(moodBoard, { mode: "pdf" }).length,
   };
-}
-
-export async function fetchMoodBoardPdfBlob(moodBoard: MoodBoard): Promise<Blob> {
-  const isPersistedUuid = UUID_REGEX.test(String(moodBoard.id || ""));
-  const { blob } = isPersistedUuid
-    ? await apiDownloadBlobResponse(`/api/v1/mood-boards/${encodeURIComponent(moodBoard.id)}/pdf`)
-    : await apiDownloadBlobResponse("/api/v1/mood-boards/preview-pdf", {
-        method: "POST",
-        body: JSON.stringify({ moodBoard }),
-      });
-
-  return blob;
 }

@@ -26,9 +26,12 @@ import {
   processUploadedImage,
   validateMoodBoardImageFile,
 } from "@/lib/mood-boards/image-utils";
+import { settleWithLimit } from "@/lib/mood-boards/flow";
 import { ROOM_PRESETS, formatRomanLabel } from "@/lib/mood-boards/presentation";
 import AddCategoryModal from "./AddCategoryModal";
 import EditImageTitleModal, { type EditImageMetaPayload } from "./EditImageTitleModal";
+
+const UPLOADS_AT_ONCE = 3;
 
 export interface MoodBoardCategoriesProps {
   categories: MoodBoardCategory[];
@@ -178,7 +181,7 @@ export default function MoodBoardCategories({
     );
   };
 
-  const handleFilesSelected = async (categoryId: string, fileList: FileList | null) => {
+  const handleFilesSelected = async (categoryId: string, fileList: FileList | File[] | null) => {
     if (!fileList || fileList.length === 0) return;
     setUploadError(null);
 
@@ -200,20 +203,31 @@ export default function MoodBoardCategories({
       const cat = categories.find((c) => c.id === categoryId);
       const startPosition = cat?.images?.length || 0;
 
-      const processedImages: MoodBoardImage[] = [];
-      for (let i = 0; i < validFiles.length; i++) {
-        const img = await processUploadedImage(validFiles[i], startPosition + i, {
+      const progress = validFiles.map(() => 0);
+      const results = await settleWithLimit(validFiles, UPLOADS_AT_ONCE, (file, i) =>
+        processUploadedImage(file, startPosition + i, {
           moodBoardId,
           sectionRole: "room",
           onProgress: (pct) => {
-            const overall = Math.round(((i + pct / 100) / validFiles.length) * 100);
-            setUploadProgress(overall);
+            progress[i] = pct;
+            setUploadProgress(Math.round(progress.reduce((sum, p) => sum + p, 0) / progress.length));
           },
-        });
-        processedImages.push(img);
-      }
+        })
+      );
 
-      onAddImagesToCategory(categoryId, processedImages);
+      const uploaded = results.flatMap((r) => (r.status === "fulfilled" ? [r.value] : []));
+      if (uploaded.length > 0) onAddImagesToCategory(categoryId, uploaded);
+
+      const failed = validFiles.filter((_, i) => results[i].status === "rejected");
+      if (failed.length > 0) {
+        const first = results.find((r) => r.status === "rejected") as PromiseRejectedResult;
+        const reason = first.reason?.message || "Please try again.";
+        setUploadError(
+          `${failed.length} of ${validFiles.length} images did not upload (${failed
+            .map((f) => f.name)
+            .join(", ")}). ${reason}`
+        );
+      }
     } catch (err: any) {
       setUploadError(err?.message || "Failed to upload images.");
     } finally {
@@ -286,7 +300,7 @@ export default function MoodBoardCategories({
       </div>
 
       <p className="mb-categories-sub-hint">
-        Add rooms or spaces, select each page&apos;s collage layout, and drag images to reorder.
+        Open a room, add its images and give each one a title. Drag to reorder.
       </p>
 
       {/* Quick-add Room Presets */}
@@ -329,6 +343,12 @@ export default function MoodBoardCategories({
             <X size={14} />
           </button>
         </div>
+      )}
+
+      {categories.length === 0 && (
+        <p className="mb-rooms-status">
+          Choose a project in Details and its rooms appear here, or add a room above.
+        </p>
       )}
 
       {/* Categories Accordion List */}
@@ -503,10 +523,10 @@ export default function MoodBoardCategories({
                               })
                             }
                           >
-                            <option value="layout-a">Layout A — 4-Image Asymmetric Collage (Pages 3–4)</option>
-                            <option value="layout-b">Layout B — 2-Image Side-by-Side (Page 5)</option>
-                            <option value="grid-4x4">Grid 4×2 Editorial</option>
-                            <option value="split">3-Column Architectural</option>
+                            <option value="layout-a">Collage, 4 images a page</option>
+                            <option value="layout-b">Side by side, 2 images a page</option>
+                            <option value="grid-4x4">Grid, 8 images a page</option>
+                            <option value="split">Three columns, 6 images a page</option>
                           </select>
                         </div>
 
@@ -572,7 +592,11 @@ export default function MoodBoardCategories({
                         multiple
                         accept="image/jpeg,image/png,image/webp,image/jpg,image/gif"
                         style={{ display: "none" }}
-                        onChange={(e) => handleFilesSelected(category.id, e.target.files)}
+                        onChange={(e) => {
+                          const files = e.target.files ? Array.from(e.target.files) : null;
+                          e.target.value = ""; // lets the same file be chosen again
+                          void handleFilesSelected(category.id, files);
+                        }}
                       />
 
                       <div className="mb-empty-upload-icon-circle">
@@ -706,7 +730,7 @@ export default function MoodBoardCategories({
                                         isOpen: true,
                                         categoryId: category.id,
                                         imageId: img.id,
-                                        currentTitle: displayTitle,
+                                        currentTitle: img.title || "",
                                         currentCaption: img.caption || "",
                                         currentLabel: img.label || "",
                                         currentCrop: img.cropSettings || { x: 50, y: 50, zoom: 1 },
@@ -739,30 +763,26 @@ export default function MoodBoardCategories({
                                 </div>
                               </div>
 
-                              <div
-                                className="mb-image-card-footer"
-                                onClick={() => {
-                                  setTitleModalState({
-                                    isOpen: true,
-                                    categoryId: category.id,
-                                    imageId: img.id,
-                                    currentTitle: displayTitle,
-                                    currentCaption: img.caption || "",
-                                    currentLabel: img.label || "",
-                                    currentCrop: img.cropSettings || { x: 50, y: 50, zoom: 1 },
-                                    thumbnail: img.previewUrl,
-                                  });
-                                }}
-                                title="Click to edit title & crop"
-                              >
-                                <span
-                                  className={`mb-image-title-text ${
+                              <div className="mb-image-card-footer">
+                                <input
+                                  type="text"
+                                  className={`mb-image-title-text mb-image-title-input ${
                                     !hasTitle ? "needs-title" : ""
                                   }`}
-                                >
-                                  {displayTitle}
-                                </span>
-                                <Edit2 size={12} className="mb-title-edit-hint-icon" />
+                                  value={img.title ?? ""}
+                                  maxLength={300}
+                                  placeholder="Add a title"
+                                  aria-label={`Title for image ${imgIdx + 1} in ${category.name}`}
+                                  // Dragging the card must not start while text is being selected
+                                  draggable
+                                  onDragStart={(e) => {
+                                    e.preventDefault();
+                                    e.stopPropagation();
+                                  }}
+                                  onChange={(e) =>
+                                    onUpdateImageTitle(category.id, img.id, e.target.value)
+                                  }
+                                />
                               </div>
                             </div>
                           );
@@ -792,7 +812,11 @@ export default function MoodBoardCategories({
                         multiple
                         accept="image/jpeg,image/png,image/webp,image/jpg,image/gif"
                         style={{ display: "none" }}
-                        onChange={(e) => handleFilesSelected(category.id, e.target.files)}
+                        onChange={(e) => {
+                          const files = e.target.files ? Array.from(e.target.files) : null;
+                          e.target.value = ""; // lets the same file be chosen again
+                          void handleFilesSelected(category.id, files);
+                        }}
                       />
                     </div>
                   )}

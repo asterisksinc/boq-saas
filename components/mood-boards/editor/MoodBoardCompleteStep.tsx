@@ -2,9 +2,8 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { CheckCircle2, ArrowRight, LayoutTemplate, Plus, Download, Loader2 } from "lucide-react";
+import { CheckCircle2, ArrowRight, Plus, Download, Loader2 } from "lucide-react";
 import { MoodBoard } from "@/lib/mood-boards/types";
-import { LAYOUT_TEMPLATES } from "@/lib/mood-boards/templates-data";
 import { downloadMoodBoardPdf } from "@/lib/mood-boards/export-service";
 
 export interface MoodBoardCompleteStepProps {
@@ -17,10 +16,7 @@ export default function MoodBoardCompleteStep({
   onReset,
 }: MoodBoardCompleteStepProps) {
   const [downloading, setDownloading] = useState(false);
-
-  const templateInfo = LAYOUT_TEMPLATES.find(
-    (t) => t.id === createdMoodBoard?.selectedTemplate
-  );
+  const [downloadError, setDownloadError] = useState<string | null>(null);
 
   const totalCategories = createdMoodBoard?.categories?.length || 0;
   const totalImages =
@@ -34,6 +30,9 @@ export default function MoodBoardCompleteStep({
     setDownloading(true);
     try {
       await downloadMoodBoardPdf(createdMoodBoard);
+      setDownloadError(null);
+    } catch (err) {
+      setDownloadError(err instanceof Error ? err.message : "The PDF could not be created. Please try again.");
     } finally {
       setDownloading(false);
     }
@@ -51,7 +50,7 @@ export default function MoodBoardCompleteStep({
         <span className="mb-complete-step-badge">Step 3: Complete</span>
         <h2 className="mb-complete-title">Moodboard Created Successfully!</h2>
         <p className="mb-complete-subtitle">
-          Your architectural presentation has been saved and is ready to preview, download as PDF, or share with clients.
+          Download the PDF and share it with your client.
         </p>
 
         {createdMoodBoard && (
@@ -78,21 +77,15 @@ export default function MoodBoardCompleteStep({
             </div>
 
             <div className="mb-complete-detail-row">
-              <span className="detail-label">Template Layout</span>
-              <span className="detail-value flex items-center gap-1.5 text-blue-600 font-medium">
-                <LayoutTemplate size={14} />
-                <span>{templateInfo?.name || "Architectural Presentation"}</span>
-              </span>
-            </div>
-
-            <div className="mb-complete-detail-row">
               <span className="detail-label">Content</span>
               <span className="detail-value text-slate-700">
-                {totalCategories} Categories • {totalImages} Images
+                {totalCategories} Rooms • {totalImages} Images
               </span>
             </div>
           </div>
         )}
+
+        {downloadError && <p className="mb-editor-error-msg" role="alert">{downloadError}</p>}
 
         <div className="mb-complete-actions-group">
           {createdMoodBoard && (

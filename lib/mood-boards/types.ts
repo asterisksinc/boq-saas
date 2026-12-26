@@ -79,6 +79,8 @@ export interface MoodBoardCategory {
   layoutType?: MoodBoardRoomLayout;
   includeInPdf?: boolean;
   categoryType?: "room" | "materials" | "general";
+  /** The project room this section was filled from, when it came from a project. */
+  sourceRoomId?: string;
   itemGroups?: MoodBoardItemGroup[];
 }
 
@@ -218,6 +220,8 @@ export interface MoodBoardPresentationData {
 }
 
 export interface MoodBoardDefaults {
+  /** Identifies whose browser draft this is, so drafts never cross accounts. */
+  draftScope?: string;
   companyName: string;
   companyLogo: string | null;
   phone: string;
