@@ -6247,6 +6247,7 @@ textarea {
 
 .fig-dashboard-header {
     height: 66px;
+    flex-shrink: 0;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -22776,7 +22777,8 @@ input[type="number"]::-webkit-outer-spin-button {
     background: #dc2626;
 }
 
-.spin {
+.spin,
+.animate-spin {
     animation: spin 1s linear infinite;
 }
 
@@ -61734,6 +61736,8 @@ input[type="number"]::-webkit-outer-spin-button {
 
 .fig-side-menu {
     display: none;
+    z-index: 90;
+    box-shadow: 8px 0 24px rgba(15, 23, 42, 0.12);
     width: 240px;
     gap: 24px;
     padding: 15px 16px 16px;
@@ -61745,6 +61749,18 @@ html[data-sidebar="expanded"] .fig-side-rail {
 
 html[data-sidebar="expanded"] .fig-side-menu {
     display: flex;
+}
+
+/* While a modal or drawer is open inside the page, lift the page above the sidebar so its backdrop covers it.
+ *
+ * STOPGAP, KNOWN TO BE INCOMPLETE. It matches class names, so a modal with a new name silently
+ * opens under the sidebar. Two names it first missed: .workspace-modal-bg and .new-mb-overlay.
+ * Root cause: .fig-dashboard-main has z-index: 1 and traps the z-index of everything inside it.
+ * DELETE this rule when item 5 (row menus under tables, same cause) portals menus and modals
+ * to document.body.
+ */
+.fig-dashboard-main:has([class*="backdrop"], [class*="modal-overlay"], [class*="drawer-overlay"], .vm-overlay, .boq-verinfo-overlay, .workspace-modal-bg, .new-mb-overlay) {
+    z-index: 91;
 }
 
 .fig-side-menu-top {
@@ -61839,17 +61855,8 @@ html[data-sidebar="expanded"] .fig-side-menu {
         margin-left: 86px !important;
     }
 
-    html[data-sidebar="expanded"] body:has(.fig-side-menu) .fig-dashboard-main {
-        width: calc(100% - 272px) !important;
-        margin-left: 256px !important;
-    }
-
     body:has(.fig-side-rail) .plan-change-bar-wrapper {
         left: 86px;
-    }
-
-    html[data-sidebar="expanded"] body:has(.fig-side-menu) .plan-change-bar-wrapper {
-        left: 256px;
     }
 }
 
@@ -62131,3 +62138,17 @@ tbody tr:has(> td > .tes), tbody tr:has(> td > .tes):hover { background: transpa
 .intg-credentials-footer .intg-btn { display: inline-flex; align-items: center; gap: 7px; }
 .intg-credentials-loading { display: flex; align-items: center; gap: 8px; color: #6b7280; font-size: 13px; }
 @media (max-width: 720px) { .intg-credentials-grid { grid-template-columns: 1fr; } .intg-credentials-footer { align-items: stretch; flex-direction: column; } }
+
+/* Colour utilities used in the markup. There is no Tailwind, so each one has to be defined here. */
+.text-red-500 { color: #ef4444; }
+.text-red-600 { color: #dc2626; }
+.text-green-600 { color: #16a34a; }
+.text-emerald-500 { color: #10b981; }
+.text-amber-500 { color: #f59e0b; }
+.text-white { color: #ffffff; }
+.text-slate-400 { color: #94a3b8; }
+.text-slate-700 { color: #334155; }
+.text-slate-800 { color: #1e293b; }
+.text-slate-900 { color: #0f172a; }
+.hover\:text-blue-600:hover { color: #2563eb; }
+.hover\:bg-slate-50:hover { background-color: #f8fafc; }
