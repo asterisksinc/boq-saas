@@ -1,3 +1,4 @@
+import { FEATURE_ART } from "@/components/home/FeatureArt";
 import DarkWorkflowIndex from "@/components/home/DarkWorkflowIndex";
 import HomeNav from "@/components/home/HomeNav";
 import HomePricing from "@/components/home/HomePricing";
@@ -128,12 +129,14 @@ export default function Home() {
               <article className="rv-feature-card" key={title}>
                 <h3>{title}</h3>
                 <p className="rv-lead">{copy}</p>
+                {FEATURE_ART[title]}
               </article>
             ))}
           </div>
           <div className="rv-feature-row is-bottom">
             {bottomFeatures.map(([title, copy]) => (
               <article className="rv-feature-card" key={title}>
+                {FEATURE_ART[title]}
                 <h3>{title}</h3>
                 <p className="rv-lead">{copy}</p>
               </article>
