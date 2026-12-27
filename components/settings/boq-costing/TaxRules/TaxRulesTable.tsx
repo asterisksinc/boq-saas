@@ -6,6 +6,7 @@ import { BoqTaxRule } from "@/lib/settings/types";
 import TaxRuleModal from "./TaxRuleModal";
 import DeleteConfirmModal from "../DeleteConfirmModal";
 import TableEmptyState from "@/components/shared/TableEmptyState";
+import ActionMenu from "@/components/ui/ActionMenu";
 
 interface TaxRulesTableProps {
     taxRules: BoqTaxRule[];
@@ -225,32 +226,34 @@ export default function TaxRulesTable({
                                             </button>
 
                                             {isMenuOpen && (
-                                                <div className="boq-dropdown-menu" role="menu">
-                                                    <button
-                                                        type="button"
-                                                        role="menuitem"
-                                                        className="boq-dropdown-item"
-                                                        onClick={() => handleOpenEdit(rule)}
-                                                    >
-                                                        Edit
-                                                    </button>
-                                                    <button
-                                                        type="button"
-                                                        role="menuitem"
-                                                        className="boq-dropdown-item"
-                                                        onClick={() => handleToggle(rule)}
-                                                    >
-                                                        {rule.active ? "Disable" : "Enable"}
-                                                    </button>
-                                                    <button
-                                                        type="button"
-                                                        role="menuitem"
-                                                        className="boq-dropdown-item is-danger"
-                                                        onClick={() => handleOpenDelete(rule)}
-                                                    >
-                                                        Delete
-                                                    </button>
-                                                </div>
+                                                <ActionMenu>
+                                                  <div className="boq-dropdown-menu" role="menu">
+                                                      <button
+                                                          type="button"
+                                                          role="menuitem"
+                                                          className="boq-dropdown-item"
+                                                          onClick={() => handleOpenEdit(rule)}
+                                                      >
+                                                          Edit
+                                                      </button>
+                                                      <button
+                                                          type="button"
+                                                          role="menuitem"
+                                                          className="boq-dropdown-item"
+                                                          onClick={() => handleToggle(rule)}
+                                                      >
+                                                          {rule.active ? "Disable" : "Enable"}
+                                                      </button>
+                                                      <button
+                                                          type="button"
+                                                          role="menuitem"
+                                                          className="boq-dropdown-item is-danger"
+                                                          onClick={() => handleOpenDelete(rule)}
+                                                      >
+                                                          Delete
+                                                      </button>
+                                                  </div>
+                                                </ActionMenu>
                                             )}
                                         </td>
                                     </tr>

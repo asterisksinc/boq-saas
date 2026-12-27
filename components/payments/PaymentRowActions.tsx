@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Download, Edit3, Eye, FileText, MoreHorizontal, Trash2 } from "lucide-react";
 import type { PaymentRecord } from "@/lib/payments/types";
+import ActionMenu from "@/components/ui/ActionMenu";
 
 interface PaymentRowActionsProps {
     payment: PaymentRecord;
@@ -64,84 +65,86 @@ export default function PaymentRowActions({
             </button>
 
             {open ? (
-                <div className="pay-row-menu-list" role="menu">
-                    <button
-                        type="button"
-                        role="menuitem"
-                        onClick={() => {
-                            setOpen(false);
-                            onViewDetails(payment);
-                        }}
-                    >
-                        <Eye size={15} aria-hidden="true" />
-                        <span>View Details</span>
-                    </button>
+                <ActionMenu>
+                  <div className="pay-row-menu-list" role="menu">
+                      <button
+                          type="button"
+                          role="menuitem"
+                          onClick={() => {
+                              setOpen(false);
+                              onViewDetails(payment);
+                          }}
+                      >
+                          <Eye size={15} aria-hidden="true" />
+                          <span>View Details</span>
+                      </button>
 
-                    <button
-                        type="button"
-                        role="menuitem"
-                        disabled={!payment.receipt}
-                        title={payment.receipt ? "Open or download payment receipt" : "No receipt attached"}
-                        onClick={() => {
-                            setOpen(false);
-                            onViewReceipt(payment);
-                        }}
-                    >
-                        <FileText size={15} aria-hidden="true" />
-                        <span>{payment.receipt ? "View Receipt" : "No Receipt"}</span>
-                    </button>
+                      <button
+                          type="button"
+                          role="menuitem"
+                          disabled={!payment.receipt}
+                          title={payment.receipt ? "Open or download payment receipt" : "No receipt attached"}
+                          onClick={() => {
+                              setOpen(false);
+                              onViewReceipt(payment);
+                          }}
+                      >
+                          <FileText size={15} aria-hidden="true" />
+                          <span>{payment.receipt ? "View Receipt" : "No Receipt"}</span>
+                      </button>
 
-                    {!payment.isMock && onDownloadInvoicePdf ? (
-                        <button
-                            type="button"
-                            role="menuitem"
-                            onClick={() => {
-                                setOpen(false);
-                                onDownloadInvoicePdf(payment);
-                            }}
-                        >
-                            <Download size={15} aria-hidden="true" />
-                            <span>Invoice PDF</span>
-                        </button>
-                    ) : null}
+                      {!payment.isMock && onDownloadInvoicePdf ? (
+                          <button
+                              type="button"
+                              role="menuitem"
+                              onClick={() => {
+                                  setOpen(false);
+                                  onDownloadInvoicePdf(payment);
+                              }}
+                          >
+                              <Download size={15} aria-hidden="true" />
+                              <span>Invoice PDF</span>
+                          </button>
+                      ) : null}
 
-                    <button
-                        type="button"
-                        role="menuitem"
-                        disabled={!canEdit}
-                        title={
-                            canEdit
-                                ? "Edit payment details"
-                                : "Recorded invoice payments are locked in the backend"
-                        }
-                        onClick={() => {
-                            setOpen(false);
-                            onEdit(payment);
-                        }}
-                    >
-                        <Edit3 size={15} aria-hidden="true" />
-                        <span>Edit Payment</span>
-                    </button>
+                      <button
+                          type="button"
+                          role="menuitem"
+                          disabled={!canEdit}
+                          title={
+                              canEdit
+                                  ? "Edit payment details"
+                                  : "Recorded invoice payments are locked in the backend"
+                          }
+                          onClick={() => {
+                              setOpen(false);
+                              onEdit(payment);
+                          }}
+                      >
+                          <Edit3 size={15} aria-hidden="true" />
+                          <span>Edit Payment</span>
+                      </button>
 
-                    <button
-                        type="button"
-                        role="menuitem"
-                        className="is-danger"
-                        disabled={!canDelete}
-                        title={
-                            canDelete
-                                ? "Delete payment record"
-                                : "Recorded invoice payments cannot be deleted via API"
-                        }
-                        onClick={() => {
-                            setOpen(false);
-                            onDelete(payment);
-                        }}
-                    >
-                        <Trash2 size={15} aria-hidden="true" />
-                        <span>Delete Payment</span>
-                    </button>
-                </div>
+                      <button
+                          type="button"
+                          role="menuitem"
+                          className="is-danger"
+                          disabled={!canDelete}
+                          title={
+                              canDelete
+                                  ? "Delete payment record"
+                                  : "Recorded invoice payments cannot be deleted via API"
+                          }
+                          onClick={() => {
+                              setOpen(false);
+                              onDelete(payment);
+                          }}
+                      >
+                          <Trash2 size={15} aria-hidden="true" />
+                          <span>Delete Payment</span>
+                      </button>
+                  </div>
+                </ActionMenu>
             ) : null}
         </div>
     );

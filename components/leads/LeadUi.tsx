@@ -6,6 +6,7 @@ import { ChevronDown, MoreHorizontal, X } from "lucide-react";
 import { initials } from "@/lib/api/leads";
 import { toast } from "@/components/ui/Toast";
 import BasePagination from "@/components/ui/Pagination";
+import ActionMenu from "@/components/ui/ActionMenu";
 
 export type PillTone = "blue" | "green" | "amber" | "red" | "gray" | "purple";
 
@@ -86,22 +87,24 @@ export function RowMenu({ actions, label = "More actions" }: { actions: MenuActi
                 <MoreHorizontal size={18} />
             </button>
             {open ? (
-                <div className="ld-menu-list" role="menu">
-                    {actions.map((action) => (
-                        <button
-                            key={action.label}
-                            type="button"
-                            role="menuitem"
-                            className={action.danger ? "is-danger" : ""}
-                            onClick={() => {
-                                setOpen(false);
-                                action.onSelect();
-                            }}
-                        >
-                            {action.label}
-                        </button>
-                    ))}
-                </div>
+                <ActionMenu>
+                  <div className="ld-menu-list" role="menu">
+                      {actions.map((action) => (
+                          <button
+                              key={action.label}
+                              type="button"
+                              role="menuitem"
+                              className={action.danger ? "is-danger" : ""}
+                              onClick={() => {
+                                  setOpen(false);
+                                  action.onSelect();
+                              }}
+                          >
+                              {action.label}
+                          </button>
+                      ))}
+                  </div>
+                </ActionMenu>
             ) : null}
         </div>
     );

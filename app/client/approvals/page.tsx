@@ -28,6 +28,7 @@ import {
 } from "@/lib/api/client";
 import { toast } from "@/components/ui/Toast";
 import TableEmptyState from "@/components/shared/TableEmptyState";
+import ActionMenu from "@/components/ui/ActionMenu";
 
 function formatDate(dateStr?: string | null): string {
     if (!dateStr) return "—";
@@ -535,59 +536,61 @@ export default function ClientApprovalsPage() {
 
                                                         {/* Floating Action Menu Popover */}
                                                         {activeMenuId === appr.id && (
-                                                            <div
-                                                                ref={menuRef}
-                                                                className="client-menu-popover"
-                                                                style={{
-                                                                    right: "8px",
-                                                                    top: "calc(100% - 4px)",
-                                                                    minWidth: "160px",
-                                                                    zIndex: 40,
-                                                                }}
-                                                            >
-                                                                <button
-                                                                    type="button"
-                                                                    onClick={() => handleOpenDrawer(appr)}
-                                                                    className="client-menu-item"
-                                                                >
-                                                                    <Eye size={15} color="#64748b" />
-                                                                    View Approval
-                                                                </button>
+                                                            <ActionMenu>
+                                                              <div
+                                                                  ref={menuRef}
+                                                                  className="client-menu-popover"
+                                                                  style={{
+                                                                      right: "8px",
+                                                                      top: "calc(100% - 4px)",
+                                                                      minWidth: "160px",
+                                                                      zIndex: 40,
+                                                                  }}
+                                                              >
+                                                                  <button
+                                                                      type="button"
+                                                                      onClick={() => handleOpenDrawer(appr)}
+                                                                      className="client-menu-item"
+                                                                  >
+                                                                      <Eye size={15} color="#64748b" />
+                                                                      View Approval
+                                                                  </button>
 
-                                                                {isPending && (
-                                                                    <>
-                                                                        <button
-                                                                            type="button"
-                                                                            onClick={() => handleQuickAction(appr, "approved")}
-                                                                            className="client-menu-item"
-                                                                            style={{ color: "#16a34a" }}
-                                                                        >
-                                                                            <CheckCircle2 size={15} color="#16a34a" />
-                                                                            Approve
-                                                                        </button>
+                                                                  {isPending && (
+                                                                      <>
+                                                                          <button
+                                                                              type="button"
+                                                                              onClick={() => handleQuickAction(appr, "approved")}
+                                                                              className="client-menu-item"
+                                                                              style={{ color: "#16a34a" }}
+                                                                          >
+                                                                              <CheckCircle2 size={15} color="#16a34a" />
+                                                                              Approve
+                                                                          </button>
 
-                                                                        <button
-                                                                            type="button"
-                                                                            onClick={() => handleQuickAction(appr, "changes_required")}
-                                                                            className="client-menu-item"
-                                                                            style={{ color: "#b45309" }}
-                                                                        >
-                                                                            <AlertCircle size={15} color="#b45309" />
-                                                                            Request Changes
-                                                                        </button>
+                                                                          <button
+                                                                              type="button"
+                                                                              onClick={() => handleQuickAction(appr, "changes_required")}
+                                                                              className="client-menu-item"
+                                                                              style={{ color: "#b45309" }}
+                                                                          >
+                                                                              <AlertCircle size={15} color="#b45309" />
+                                                                              Request Changes
+                                                                          </button>
 
-                                                                        <button
-                                                                            type="button"
-                                                                            onClick={() => handleQuickAction(appr, "rejected")}
-                                                                            className="client-menu-item"
-                                                                            style={{ color: "#dc2626" }}
-                                                                        >
-                                                                            <XCircle size={15} color="#dc2626" />
-                                                                            Reject
-                                                                        </button>
-                                                                    </>
-                                                                )}
-                                                            </div>
+                                                                          <button
+                                                                              type="button"
+                                                                              onClick={() => handleQuickAction(appr, "rejected")}
+                                                                              className="client-menu-item"
+                                                                              style={{ color: "#dc2626" }}
+                                                                          >
+                                                                              <XCircle size={15} color="#dc2626" />
+                                                                              Reject
+                                                                          </button>
+                                                                      </>
+                                                                  )}
+                                                              </div>
+                                                            </ActionMenu>
                                                         )}
                                                     </td>
                                                 </tr>

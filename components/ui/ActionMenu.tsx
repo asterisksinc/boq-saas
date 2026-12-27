@@ -13,6 +13,13 @@ const FRAME = [
 
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])';
 
+/** True if an absolutely positioned child is laid out against this element. */
+function holdsAbsolute(element: HTMLElement) {
+    const style = getComputedStyle(element);
+    return style.position !== "static" || style.transform !== "none" || style.filter !== "none"
+        || style.perspective !== "none" || (style.backdropFilter || "none") !== "none" || /paint|layout|strict|content/.test(style.contain);
+}
+
 /**
  * Renders a row or card menu on document.body, so tables and neighbouring cards cannot clip or cover it.
  * Put it around the existing menu panel, inside the same wrapper as before:
@@ -34,7 +41,7 @@ export default function ActionMenu({ children }: { children: ReactNode }) {
         if (!parent) return;
 
         let box: HTMLElement = parent;
-        while (box.parentElement && box !== document.body && getComputedStyle(box).position === "static") box = box.parentElement;
+        while (box.parentElement && box !== document.body && !holdsAbsolute(box)) box = box.parentElement;
         if (box === document.body) box = parent;
 
         const layer = document.createElement("div");
@@ -58,6 +65,10 @@ export default function ActionMenu({ children }: { children: ReactNode }) {
             tip.appendChild(copy);
             tip = copy;
         }
+
+        // Inline styles on the wrappers are not copied, so carry over the text settings the panel inherited from them.
+        const inherited = getComputedStyle(parent);
+        for (const property of ["text-align", "white-space", "text-transform"]) tip.style.setProperty(property, inherited.getPropertyValue(property));
 
         const stop = (event: Event) => event.stopPropagation();
         layer.addEventListener("mousedown", stop);

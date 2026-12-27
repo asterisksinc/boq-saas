@@ -31,6 +31,7 @@ import {
 import "@/app/client/client-redesign.css";
 import { toast } from "@/components/ui/Toast";
 import TableEmptyState from "@/components/shared/TableEmptyState";
+import ActionMenu from "@/components/ui/ActionMenu";
 
 function formatCompactMoney(value: number, currency = "INR"): string {
     if (value === null || value === undefined || isNaN(value)) return "₹0";
@@ -360,43 +361,45 @@ export default function ClientInvoicesPage() {
 
                                                         {/* Floating Action Menu matching Reference 1 */}
                                                         {isMenuOpen && (
-                                                            <div ref={menuRef} className="client-menu-popover" style={{ width: "160px" }}>
-                                                                <button
-                                                                    type="button"
-                                                                    className="client-menu-item"
-                                                                    onClick={() => {
-                                                                        setActiveMenuId(null);
-                                                                        router.push(`/client/invoices/${inv.id}`);
-                                                                    }}
-                                                                >
-                                                                    <Eye size={14} color="#64748B" /> View Invoice
-                                                                </button>
+                                                            <ActionMenu>
+                                                              <div ref={menuRef} className="client-menu-popover" style={{ width: "160px" }}>
+                                                                  <button
+                                                                      type="button"
+                                                                      className="client-menu-item"
+                                                                      onClick={() => {
+                                                                          setActiveMenuId(null);
+                                                                          router.push(`/client/invoices/${inv.id}`);
+                                                                      }}
+                                                                  >
+                                                                      <Eye size={14} color="#64748B" /> View Invoice
+                                                                  </button>
 
-                                                                <button
-                                                                    type="button"
-                                                                    className="client-menu-item"
-                                                                    onClick={() => {
-                                                                        setActiveMenuId(null);
-                                                                        window.open(`/api/v1/client/invoices/${inv.id}/pdf`, "_blank");
-                                                                    }}
-                                                                >
-                                                                    <Download size={14} color="#64748B" /> Download PDF
-                                                                </button>
+                                                                  <button
+                                                                      type="button"
+                                                                      className="client-menu-item"
+                                                                      onClick={() => {
+                                                                          setActiveMenuId(null);
+                                                                          window.open(`/api/v1/client/invoices/${inv.id}/pdf`, "_blank");
+                                                                      }}
+                                                                  >
+                                                                      <Download size={14} color="#64748B" /> Download PDF
+                                                                  </button>
 
-                                                                {inv.status !== "paid" && (inv.outstanding > 0 || !inv.totalPaid) && (
-                                                                    <button
-                                                                        type="button"
-                                                                        className="client-menu-item"
-                                                                        style={{ color: "#2563EB", fontWeight: 600, borderTop: "1px solid #F1F5F9" }}
-                                                                        onClick={() => {
-                                                                            setActiveMenuId(null);
-                                                                            setPayingInvoice(inv);
-                                                                        }}
-                                                                    >
-                                                                        <CreditCard size={14} color="#2563EB" /> Pay Invoice
-                                                                    </button>
-                                                                )}
-                                                            </div>
+                                                                  {inv.status !== "paid" && (inv.outstanding > 0 || !inv.totalPaid) && (
+                                                                      <button
+                                                                          type="button"
+                                                                          className="client-menu-item"
+                                                                          style={{ color: "#2563EB", fontWeight: 600, borderTop: "1px solid #F1F5F9" }}
+                                                                          onClick={() => {
+                                                                              setActiveMenuId(null);
+                                                                              setPayingInvoice(inv);
+                                                                          }}
+                                                                      >
+                                                                          <CreditCard size={14} color="#2563EB" /> Pay Invoice
+                                                                      </button>
+                                                                  )}
+                                                              </div>
+                                                            </ActionMenu>
                                                         )}
                                                     </td>
                                                 </tr>

@@ -59,6 +59,7 @@ import { apiFetch, getApiErrorMessage } from "@/lib/api/client";
 import { projectExpenseTotal } from "@/lib/expenses/store";
 import { resolveDesignerDisplay, formatIndianCurrency, calculateStageProgress } from "@/lib/domain/project-stages";
 import { toast } from "@/components/ui/Toast";
+import ActionMenu from "@/components/ui/ActionMenu";
 
 export type Project = {
   id: string;
@@ -4306,18 +4307,20 @@ function Docs({
                 <MoreHorizontal size={18} />
               </button>
               {activeMenuId === `summary-${folder.id}` && (
-                <div className="workspace-doc-dropdown" onClick={(e) => e.stopPropagation()}>
-                  <button className="workspace-doc-dropdown-item" onClick={() => { setActiveMenuId(null); open(folder); }}>
-                    <FolderIcon size={15} /> Open Folder
-                  </button>
-                  <button className="workspace-doc-dropdown-item" onClick={(e) => handleEditFolder(folder, e)}>
-                    <Edit2 size={15} /> Edit Folder
-                  </button>
-                  <div className="workspace-doc-dropdown-sep" />
-                  <button className="workspace-doc-dropdown-item danger" onClick={(e) => handleDeleteFolder(folder, e)}>
-                    <Trash2 size={15} /> Delete Folder
-                  </button>
-                </div>
+                <ActionMenu>
+                  <div className="workspace-doc-dropdown" onClick={(e) => e.stopPropagation()}>
+                    <button className="workspace-doc-dropdown-item" onClick={() => { setActiveMenuId(null); open(folder); }}>
+                      <FolderIcon size={15} /> Open Folder
+                    </button>
+                    <button className="workspace-doc-dropdown-item" onClick={(e) => handleEditFolder(folder, e)}>
+                      <Edit2 size={15} /> Edit Folder
+                    </button>
+                    <div className="workspace-doc-dropdown-sep" />
+                    <button className="workspace-doc-dropdown-item danger" onClick={(e) => handleDeleteFolder(folder, e)}>
+                      <Trash2 size={15} /> Delete Folder
+                    </button>
+                  </div>
+                </ActionMenu>
               )}
             </div>
           </div>
@@ -4416,35 +4419,37 @@ function Docs({
                         <MoreHorizontal size={20} aria-hidden="true" />
                       </button>
                       {activeMenuId === f.id && (
-                        <div className="workspace-doc-dropdown" role="menu" onClick={(e) => e.stopPropagation()}>
-                          <button
-                            type="button"
-                            className="workspace-doc-dropdown-item"
-                            role="menuitem"
-                            onClick={() => {
-                              setActiveMenuId(null);
-                              open(f);
-                            }}
-                          >
-                            <FolderIcon size={18} aria-hidden="true" /> Open Folder
-                          </button>
-                          <button
-                            type="button"
-                            className="workspace-doc-dropdown-item"
-                            role="menuitem"
-                            onClick={(e) => handleEditFolder(f, e)}
-                          >
-                            <Edit2 size={18} aria-hidden="true" /> Edit Folder
-                          </button>
-                          <button
-                            type="button"
-                            className="workspace-doc-dropdown-item danger"
-                            role="menuitem"
-                            onClick={(e) => handleDeleteFolder(f, e)}
-                          >
-                            <Trash2 size={18} aria-hidden="true" /> Delete Folder
-                          </button>
-                        </div>
+                        <ActionMenu>
+                          <div className="workspace-doc-dropdown" role="menu" onClick={(e) => e.stopPropagation()}>
+                            <button
+                              type="button"
+                              className="workspace-doc-dropdown-item"
+                              role="menuitem"
+                              onClick={() => {
+                                setActiveMenuId(null);
+                                open(f);
+                              }}
+                            >
+                              <FolderIcon size={18} aria-hidden="true" /> Open Folder
+                            </button>
+                            <button
+                              type="button"
+                              className="workspace-doc-dropdown-item"
+                              role="menuitem"
+                              onClick={(e) => handleEditFolder(f, e)}
+                            >
+                              <Edit2 size={18} aria-hidden="true" /> Edit Folder
+                            </button>
+                            <button
+                              type="button"
+                              className="workspace-doc-dropdown-item danger"
+                              role="menuitem"
+                              onClick={(e) => handleDeleteFolder(f, e)}
+                            >
+                              <Trash2 size={18} aria-hidden="true" /> Delete Folder
+                            </button>
+                          </div>
+                        </ActionMenu>
                       )}
                     </div>
                   </div>
@@ -4490,35 +4495,37 @@ function Docs({
                       <MoreHorizontal size={22} aria-hidden="true" />
                     </button>
                     {activeMenuId === f.id && (
-                      <div className="workspace-doc-dropdown" role="menu" onClick={(e) => e.stopPropagation()}>
-                        <button
-                          type="button"
-                          className="workspace-doc-dropdown-item"
-                          role="menuitem"
-                          onClick={() => {
-                            setActiveMenuId(null);
-                            open(f);
-                          }}
-                        >
-                          <FolderIcon size={18} aria-hidden="true" /> Open Folder
-                        </button>
-                        <button
-                          type="button"
-                          className="workspace-doc-dropdown-item"
-                          role="menuitem"
-                          onClick={(e) => handleEditFolder(f, e)}
-                        >
-                          <Edit2 size={18} aria-hidden="true" /> Edit Folder
-                        </button>
-                        <button
-                          type="button"
-                          className="workspace-doc-dropdown-item danger"
-                          role="menuitem"
-                          onClick={(e) => handleDeleteFolder(f, e)}
-                        >
-                          <Trash2 size={18} aria-hidden="true" /> Delete Folder
-                        </button>
-                      </div>
+                      <ActionMenu>
+                        <div className="workspace-doc-dropdown" role="menu" onClick={(e) => e.stopPropagation()}>
+                          <button
+                            type="button"
+                            className="workspace-doc-dropdown-item"
+                            role="menuitem"
+                            onClick={() => {
+                              setActiveMenuId(null);
+                              open(f);
+                            }}
+                          >
+                            <FolderIcon size={18} aria-hidden="true" /> Open Folder
+                          </button>
+                          <button
+                            type="button"
+                            className="workspace-doc-dropdown-item"
+                            role="menuitem"
+                            onClick={(e) => handleEditFolder(f, e)}
+                          >
+                            <Edit2 size={18} aria-hidden="true" /> Edit Folder
+                          </button>
+                          <button
+                            type="button"
+                            className="workspace-doc-dropdown-item danger"
+                            role="menuitem"
+                            onClick={(e) => handleDeleteFolder(f, e)}
+                          >
+                            <Trash2 size={18} aria-hidden="true" /> Delete Folder
+                          </button>
+                        </div>
+                      </ActionMenu>
                     )}
                   </div>
                 </div>
@@ -4589,36 +4596,38 @@ function Docs({
                         <MoreHorizontal size={20} aria-hidden="true" />
                       </button>
                       {activeMenuId === x.id && (
-                        <div className="workspace-doc-dropdown" role="menu" onClick={(e) => e.stopPropagation()}>
-                          <a
-                            className="workspace-doc-dropdown-item"
-                            role="menuitem"
-                            href={`/api/v1/documents/${x.id}/download`}
-                            target="_blank"
-                            rel="noreferrer"
-                            onClick={(e) => void handleDocAction(x, "view", e)}
-                          >
-                            <Eye size={18} aria-hidden="true" /> View
-                          </a>
-                          <a
-                            className="workspace-doc-dropdown-item"
-                            role="menuitem"
-                            href={`/api/v1/documents/${x.id}/download`}
-                            download={x.name}
-                            onClick={(e) => void handleDocAction(x, "download", e)}
-                          >
-                            <Download size={18} aria-hidden="true" /> Download
-                          </a>
-                          <div className="workspace-doc-dropdown-sep" role="separator" />
-                          <button
-                            type="button"
-                            className="workspace-doc-dropdown-item danger"
-                            role="menuitem"
-                            onClick={(e) => handleDeleteDoc(x, e)}
-                          >
-                            <Trash2 size={18} aria-hidden="true" /> Delete
-                          </button>
-                        </div>
+                        <ActionMenu>
+                          <div className="workspace-doc-dropdown" role="menu" onClick={(e) => e.stopPropagation()}>
+                            <a
+                              className="workspace-doc-dropdown-item"
+                              role="menuitem"
+                              href={`/api/v1/documents/${x.id}/download`}
+                              target="_blank"
+                              rel="noreferrer"
+                              onClick={(e) => void handleDocAction(x, "view", e)}
+                            >
+                              <Eye size={18} aria-hidden="true" /> View
+                            </a>
+                            <a
+                              className="workspace-doc-dropdown-item"
+                              role="menuitem"
+                              href={`/api/v1/documents/${x.id}/download`}
+                              download={x.name}
+                              onClick={(e) => void handleDocAction(x, "download", e)}
+                            >
+                              <Download size={18} aria-hidden="true" /> Download
+                            </a>
+                            <div className="workspace-doc-dropdown-sep" role="separator" />
+                            <button
+                              type="button"
+                              className="workspace-doc-dropdown-item danger"
+                              role="menuitem"
+                              onClick={(e) => handleDeleteDoc(x, e)}
+                            >
+                              <Trash2 size={18} aria-hidden="true" /> Delete
+                            </button>
+                          </div>
+                        </ActionMenu>
                       )}
                     </div>
                   </div>
@@ -4664,36 +4673,38 @@ function Docs({
                       <MoreHorizontal size={22} aria-hidden="true" />
                     </button>
                     {activeMenuId === x.id && (
-                      <div className="workspace-doc-dropdown" role="menu" onClick={(e) => e.stopPropagation()}>
-                        <a
-                          className="workspace-doc-dropdown-item"
-                          role="menuitem"
-                          href={`/api/v1/documents/${x.id}/download`}
-                          target="_blank"
-                          rel="noreferrer"
-                          onClick={(e) => void handleDocAction(x, "view", e)}
-                        >
-                          <Eye size={18} aria-hidden="true" /> View
-                        </a>
-                        <a
-                          className="workspace-doc-dropdown-item"
-                          role="menuitem"
-                          href={`/api/v1/documents/${x.id}/download`}
-                          download={x.name}
-                          onClick={(e) => void handleDocAction(x, "download", e)}
-                        >
-                          <Download size={18} aria-hidden="true" /> Download
-                        </a>
-                        <div className="workspace-doc-dropdown-sep" role="separator" />
-                        <button
-                          type="button"
-                          className="workspace-doc-dropdown-item danger"
-                          role="menuitem"
-                          onClick={(e) => handleDeleteDoc(x, e)}
-                        >
-                          <Trash2 size={18} aria-hidden="true" /> Delete
-                        </button>
-                      </div>
+                      <ActionMenu>
+                        <div className="workspace-doc-dropdown" role="menu" onClick={(e) => e.stopPropagation()}>
+                          <a
+                            className="workspace-doc-dropdown-item"
+                            role="menuitem"
+                            href={`/api/v1/documents/${x.id}/download`}
+                            target="_blank"
+                            rel="noreferrer"
+                            onClick={(e) => void handleDocAction(x, "view", e)}
+                          >
+                            <Eye size={18} aria-hidden="true" /> View
+                          </a>
+                          <a
+                            className="workspace-doc-dropdown-item"
+                            role="menuitem"
+                            href={`/api/v1/documents/${x.id}/download`}
+                            download={x.name}
+                            onClick={(e) => void handleDocAction(x, "download", e)}
+                          >
+                            <Download size={18} aria-hidden="true" /> Download
+                          </a>
+                          <div className="workspace-doc-dropdown-sep" role="separator" />
+                          <button
+                            type="button"
+                            className="workspace-doc-dropdown-item danger"
+                            role="menuitem"
+                            onClick={(e) => handleDeleteDoc(x, e)}
+                          >
+                            <Trash2 size={18} aria-hidden="true" /> Delete
+                          </button>
+                        </div>
+                      </ActionMenu>
                     )}
                   </div>
                 </div>
@@ -5214,35 +5225,37 @@ function Payments({
                     </button>
 
                     {activeMenuId === x.id && (
-                      <div className="workspace-payment-menu-dropdown">
-                        <button
-                          type="button"
-                          className="workspace-payment-menu-item"
-                          onClick={() => {
-                            setActiveMenuId(null);
-                            setDrawerInvoice(x);
-                          }}
-                        >
-                          <Eye size={14} />
-                          View Transaction Details
-                        </button>
-                        <button
-                          type="button"
-                          className="workspace-payment-menu-item"
-                          onClick={() => handleOpenRecord(x)}
-                        >
-                          <Plus size={14} />
-                          Record Payment
-                        </button>
-                        <button
-                          type="button"
-                          className="workspace-payment-menu-item"
-                          onClick={() => handleDownloadPdf(x)}
-                        >
-                          <Download size={14} />
-                          Download Invoice PDF
-                        </button>
-                      </div>
+                      <ActionMenu>
+                        <div className="workspace-payment-menu-dropdown">
+                          <button
+                            type="button"
+                            className="workspace-payment-menu-item"
+                            onClick={() => {
+                              setActiveMenuId(null);
+                              setDrawerInvoice(x);
+                            }}
+                          >
+                            <Eye size={14} />
+                            View Transaction Details
+                          </button>
+                          <button
+                            type="button"
+                            className="workspace-payment-menu-item"
+                            onClick={() => handleOpenRecord(x)}
+                          >
+                            <Plus size={14} />
+                            Record Payment
+                          </button>
+                          <button
+                            type="button"
+                            className="workspace-payment-menu-item"
+                            onClick={() => handleDownloadPdf(x)}
+                          >
+                            <Download size={14} />
+                            Download Invoice PDF
+                          </button>
+                        </div>
+                      </ActionMenu>
                     )}
                   </div>
                 </div>

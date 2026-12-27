@@ -6,6 +6,7 @@ import { BoqUnit } from "@/lib/settings/types";
 import UnitModal from "./UnitModal";
 import DeleteConfirmModal from "../DeleteConfirmModal";
 import TableEmptyState from "@/components/shared/TableEmptyState";
+import ActionMenu from "@/components/ui/ActionMenu";
 
 interface UnitsTableProps {
     units: BoqUnit[];
@@ -225,32 +226,34 @@ export default function UnitsTable({
                                             </button>
 
                                             {isMenuOpen && (
-                                                <div className="boq-dropdown-menu" role="menu">
-                                                    <button
-                                                        type="button"
-                                                        role="menuitem"
-                                                        className="boq-dropdown-item"
-                                                        onClick={() => handleOpenEdit(unit)}
-                                                    >
-                                                        Edit
-                                                    </button>
-                                                    <button
-                                                        type="button"
-                                                        role="menuitem"
-                                                        className="boq-dropdown-item"
-                                                        onClick={() => handleToggle(unit)}
-                                                    >
-                                                        {unit.active ? "Disable" : "Enable"}
-                                                    </button>
-                                                    <button
-                                                        type="button"
-                                                        role="menuitem"
-                                                        className="boq-dropdown-item is-danger"
-                                                        onClick={() => handleOpenDelete(unit)}
-                                                    >
-                                                        Delete
-                                                    </button>
-                                                </div>
+                                                <ActionMenu>
+                                                  <div className="boq-dropdown-menu" role="menu">
+                                                      <button
+                                                          type="button"
+                                                          role="menuitem"
+                                                          className="boq-dropdown-item"
+                                                          onClick={() => handleOpenEdit(unit)}
+                                                      >
+                                                          Edit
+                                                      </button>
+                                                      <button
+                                                          type="button"
+                                                          role="menuitem"
+                                                          className="boq-dropdown-item"
+                                                          onClick={() => handleToggle(unit)}
+                                                      >
+                                                          {unit.active ? "Disable" : "Enable"}
+                                                      </button>
+                                                      <button
+                                                          type="button"
+                                                          role="menuitem"
+                                                          className="boq-dropdown-item is-danger"
+                                                          onClick={() => handleOpenDelete(unit)}
+                                                      >
+                                                          Delete
+                                                      </button>
+                                                  </div>
+                                                </ActionMenu>
                                             )}
                                         </td>
                                     </tr>

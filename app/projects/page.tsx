@@ -23,6 +23,7 @@ import {
   formatProjectCode,
 } from "@/lib/domain/project-stages";
 import { toast } from "@/components/ui/Toast";
+import ActionMenu from "@/components/ui/ActionMenu";
 
 export type Project = {
   id: string;
@@ -1169,47 +1170,51 @@ export default function ProjectsPage() {
 
         {menuState && (
           <>
-            <div
-              className="project-menu-backdrop"
-              style={{
-                position: "fixed",
-                inset: 0,
-                zIndex: 9998,
-                background: "transparent",
-              }}
-              onClick={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                setMenuState(null);
-              }}
-              onContextMenu={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                setMenuState(null);
-              }}
-            />
-            <div
-              className="project-menu"
-              style={{
-                position: "fixed",
-                top: `${menuTop}px`,
-                left: `${menuLeft}px`,
-                zIndex: 9999,
-                boxShadow: "0 14px 35px rgba(27, 46, 75, 0.22)",
-              }}
-              onClick={(e) => e.stopPropagation()}
-            >
-              <Menu
-                project={menuState.project}
-                status={status}
-                archive={archive}
-                duplicate={duplicate}
-                remove={setRemove}
-                exportProject={exportSingleProject}
-                openEdit={openEditDetails}
-                closeMenu={() => setMenuState(null)}
+            <ActionMenu>
+              <div
+                className="project-menu-backdrop"
+                style={{
+                  position: "fixed",
+                  inset: 0,
+                  zIndex: 9998,
+                  background: "transparent",
+                }}
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  setMenuState(null);
+                }}
+                onContextMenu={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  setMenuState(null);
+                }}
               />
-            </div>
+            </ActionMenu>
+            <ActionMenu>
+              <div
+                className="project-menu"
+                style={{
+                  position: "fixed",
+                  top: `${menuTop}px`,
+                  left: `${menuLeft}px`,
+                  zIndex: 9999,
+                  boxShadow: "0 14px 35px rgba(27, 46, 75, 0.22)",
+                }}
+                onClick={(e) => e.stopPropagation()}
+              >
+                <Menu
+                  project={menuState.project}
+                  status={status}
+                  archive={archive}
+                  duplicate={duplicate}
+                  remove={setRemove}
+                  exportProject={exportSingleProject}
+                  openEdit={openEditDetails}
+                  closeMenu={() => setMenuState(null)}
+                />
+              </div>
+            </ActionMenu>
           </>
         )}
 
@@ -6307,29 +6312,31 @@ function Create({
                                   <MoreHorizontal size={16} />
                                 </button>
                                 {activeReqMenu === rq.id && (
-                                  <div className="ric-menu-dropdown" onClick={(e) => e.stopPropagation()}>
-                                    <button
-                                      type="button"
-                                      className="ric-menu-item"
-                                      onClick={() => openEditRequirement(rq)}
-                                    >
-                                      <Edit2 size={13} /> Edit Requirement
-                                    </button>
-                                    <button
-                                      type="button"
-                                      className="ric-menu-item"
-                                      onClick={() => duplicateRequirement(rq.id)}
-                                    >
-                                      <Copy size={13} /> Duplicate Requirement
-                                    </button>
-                                    <button
-                                      type="button"
-                                      className="ric-menu-item danger"
-                                      onClick={() => deleteRequirement(rq.id)}
-                                    >
-                                      <Trash2 size={13} /> Delete Requirement
-                                    </button>
-                                  </div>
+                                  <ActionMenu>
+                                    <div className="ric-menu-dropdown" onClick={(e) => e.stopPropagation()}>
+                                      <button
+                                        type="button"
+                                        className="ric-menu-item"
+                                        onClick={() => openEditRequirement(rq)}
+                                      >
+                                        <Edit2 size={13} /> Edit Requirement
+                                      </button>
+                                      <button
+                                        type="button"
+                                        className="ric-menu-item"
+                                        onClick={() => duplicateRequirement(rq.id)}
+                                      >
+                                        <Copy size={13} /> Duplicate Requirement
+                                      </button>
+                                      <button
+                                        type="button"
+                                        className="ric-menu-item danger"
+                                        onClick={() => deleteRequirement(rq.id)}
+                                      >
+                                        <Trash2 size={13} /> Delete Requirement
+                                      </button>
+                                    </div>
+                                  </ActionMenu>
                                 )}
                               </div>
                             </div>

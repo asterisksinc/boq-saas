@@ -60,6 +60,7 @@ import ArchivedFilterPopover, {
   type ArchivedFilterState,
 } from "@/components/templates/archived/ArchivedFilterPopover";
 import { toast } from "@/components/ui/Toast";
+import ActionMenu from "@/components/ui/ActionMenu";
 
 // ── Types ──────────────────────────────────────────────────────────
 
@@ -1260,38 +1261,40 @@ function TemplatesContent() {
                               <MoreHorizontal size={18} />
                             </button>
                             {menuId === t.id && (
-                              <div className="template-card-menu-popover">
-                                <button onClick={() => {
-                                  setMenuId(null);
-                                  if (t.itemType === "PROJECT") setUseModalTemplate(t.raw);
-                                  else if (t.itemType === "BOQ") setActiveUseBoqModal(t.raw);
-                                  else router.push("/proposals");
-                                }}>
-                                  <Play size={14} /> Use Template
-                                </button>
-                                <button onClick={() => {
-                                  setMenuId(null);
-                                  if (t.itemType === "PROJECT") router.push(`/templates/${t.id}`);
-                                  else if (t.itemType === "BOQ") router.push(`/templates/boq/${t.id}`);
-                                  else router.push("/proposals");
-                                }}>
-                                  <Edit3 size={14} /> Edit Template
-                                </button>
-                                <button onClick={() => {
-                                  setMenuId(null);
-                                  if (t.itemType === "PROJECT") handleDuplicate(t.raw);
-                                  else if (t.itemType === "BOQ") handleBoqDuplicate(t.raw);
-                                }}>
-                                  <Copy size={14} /> Duplicate
-                                </button>
-                                <button className="danger" onClick={() => {
-                                  setMenuId(null);
-                                  if (t.itemType === "PROJECT") handleArchive(t.raw);
-                                  else if (t.itemType === "BOQ") handleBoqArchive(t.raw);
-                                }}>
-                                  <Trash2 size={14} /> Archive
-                                </button>
-                              </div>
+                              <ActionMenu>
+                                <div className="template-card-menu-popover">
+                                  <button onClick={() => {
+                                    setMenuId(null);
+                                    if (t.itemType === "PROJECT") setUseModalTemplate(t.raw);
+                                    else if (t.itemType === "BOQ") setActiveUseBoqModal(t.raw);
+                                    else router.push("/proposals");
+                                  }}>
+                                    <Play size={14} /> Use Template
+                                  </button>
+                                  <button onClick={() => {
+                                    setMenuId(null);
+                                    if (t.itemType === "PROJECT") router.push(`/templates/${t.id}`);
+                                    else if (t.itemType === "BOQ") router.push(`/templates/boq/${t.id}`);
+                                    else router.push("/proposals");
+                                  }}>
+                                    <Edit3 size={14} /> Edit Template
+                                  </button>
+                                  <button onClick={() => {
+                                    setMenuId(null);
+                                    if (t.itemType === "PROJECT") handleDuplicate(t.raw);
+                                    else if (t.itemType === "BOQ") handleBoqDuplicate(t.raw);
+                                  }}>
+                                    <Copy size={14} /> Duplicate
+                                  </button>
+                                  <button className="danger" onClick={() => {
+                                    setMenuId(null);
+                                    if (t.itemType === "PROJECT") handleArchive(t.raw);
+                                    else if (t.itemType === "BOQ") handleBoqArchive(t.raw);
+                                  }}>
+                                    <Trash2 size={14} /> Archive
+                                  </button>
+                                </div>
+                              </ActionMenu>
                             )}
                           </div>
                         </div>
@@ -1521,20 +1524,22 @@ function TemplatesContent() {
                               <MoreHorizontal size={18} />
                             </button>
                             {menuId === t.id && (
-                              <div className="template-card-menu-popover">
-                                <button onClick={() => { setMenuId(null); setUseModalTemplate(t); }}>
-                                  <Play size={14} /> Use Template
-                                </button>
-                                <button onClick={() => router.push(`/templates/${t.id}`)}>
-                                  <Edit3 size={14} /> Edit Template
-                                </button>
-                                <button onClick={() => handleDuplicate(t)}>
-                                  <Copy size={14} /> Duplicate
-                                </button>
-                                <button className="danger" onClick={() => handleArchive(t)}>
-                                  <Trash2 size={14} /> Archive
-                                </button>
-                              </div>
+                              <ActionMenu>
+                                <div className="template-card-menu-popover">
+                                  <button onClick={() => { setMenuId(null); setUseModalTemplate(t); }}>
+                                    <Play size={14} /> Use Template
+                                  </button>
+                                  <button onClick={() => router.push(`/templates/${t.id}`)}>
+                                    <Edit3 size={14} /> Edit Template
+                                  </button>
+                                  <button onClick={() => handleDuplicate(t)}>
+                                    <Copy size={14} /> Duplicate
+                                  </button>
+                                  <button className="danger" onClick={() => handleArchive(t)}>
+                                    <Trash2 size={14} /> Archive
+                                  </button>
+                                </div>
+                              </ActionMenu>
                             )}
                           </div>
                         </div>
@@ -1624,20 +1629,22 @@ function TemplatesContent() {
                                       <MoreHorizontal size={16} />
                                     </button>
                                     {menuId === t.id && (
-                                      <div className="template-card-menu-popover" style={{ top: "100%", bottom: "auto", right: 0 }}>
-                                        <button onClick={() => { setMenuId(null); setUseModalTemplate(t); }}>
-                                          <Play size={14} /> Use Template
-                                        </button>
-                                        <button onClick={() => router.push(`/templates/${t.id}`)}>
-                                          <Edit3 size={14} /> Edit Template
-                                        </button>
-                                        <button onClick={() => handleDuplicate(t)}>
-                                          <Copy size={14} /> Duplicate
-                                        </button>
-                                        <button className="danger" onClick={() => handleArchive(t)}>
-                                          <Trash2 size={14} /> Archive
-                                        </button>
-                                      </div>
+                                      <ActionMenu>
+                                        <div className="template-card-menu-popover" style={{ top: "100%", bottom: "auto", right: 0 }}>
+                                          <button onClick={() => { setMenuId(null); setUseModalTemplate(t); }}>
+                                            <Play size={14} /> Use Template
+                                          </button>
+                                          <button onClick={() => router.push(`/templates/${t.id}`)}>
+                                            <Edit3 size={14} /> Edit Template
+                                          </button>
+                                          <button onClick={() => handleDuplicate(t)}>
+                                            <Copy size={14} /> Duplicate
+                                          </button>
+                                          <button className="danger" onClick={() => handleArchive(t)}>
+                                            <Trash2 size={14} /> Archive
+                                          </button>
+                                        </div>
+                                      </ActionMenu>
                                     )}
                                   </div>
                                 </td>
