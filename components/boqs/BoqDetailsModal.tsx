@@ -56,7 +56,6 @@ export default function BoqDetailsModal({
 
     // Form inputs for BOQ Creation (preserved across nested flows)
     const [projectId, setProjectId] = useState(initialProjectId || "");
-    const [boqNumber, setBoqNumber] = useState("BOQ-{NUMBER}");
     const [version, setVersion] = useState("v1");
     const [assignedTo, setAssignedTo] = useState("");
     const [templateId, setTemplateId] = useState(initialTemplateId || "");
@@ -137,11 +136,9 @@ export default function BoqDetailsModal({
                     `/api/v1/boqs/identity${params.size ? `?${params}` : ""}`
                 );
                 if (cancelled) return;
-                setBoqNumber(identity.boqNumber || "BOQ-{NUMBER}");
                 setVersion(identity.version || "v1");
             } catch {
                 if (!cancelled) {
-                    setBoqNumber("BOQ-{NUMBER}");
                     setVersion("v1");
                 }
             }
@@ -397,22 +394,6 @@ export default function BoqDetailsModal({
                 <form onSubmit={handleBoqSubmit} style={{ width: "100%", display: "flex", flexDirection: "column", gap: "16px" }}>
                     {/* Inner Form Panel (Frame 2147225027) */}
                     <div className="boq-details-form-panel-redesign">
-                        {/* Field 1: BOQ Number (System-Generated, Read-only per requirements) */}
-                        <div className="boq-form-field-redesign">
-                            <label htmlFor="boq-number-field" className="boq-form-label-redesign">
-                                <span>BOQ Number</span>
-                                <span className="boq-required-star-redesign">*</span>
-                            </label>
-                            <input
-                                id="boq-number-field"
-                                type="text"
-                                className="boq-form-input-redesign boq-form-input-readonly"
-                                value={boqNumber}
-                                readOnly
-                                disabled
-                            />
-                        </div>
-
                         {/* Field 2: Project Dropdown with persistent "+ Add Project" action */}
                         <div className="boq-form-field-redesign" ref={projectSelectRef}>
                             <label className="boq-form-label-redesign">
