@@ -1908,3 +1908,6 @@
         grid-template-columns: 1fr;
     }
 }
+
+/* Figma #70: one 16px gap between the folder banner and the file list */
+.documents-content > .doc-folder-summary-card { margin-bottom: 0; }
