@@ -22,6 +22,7 @@ import {
     Filter,
     Grid2X2,
     LayoutList,
+    Columns3,
     Loader2,
     FolderKanban,
     Eye,
@@ -70,6 +71,7 @@ import { toast } from "@/components/ui/Toast";
 import TableEmptyState from "@/components/shared/TableEmptyState";
 import ActionMenu from "@/components/ui/ActionMenu";
 import { approvalTrends } from "@/lib/activities/approvalTrends";
+import StageList from "@/components/activities/StageList";
 import type { ClientApprover } from "@/lib/activities/approvers";
 
 type ActivityStage = {
@@ -1448,6 +1450,37 @@ export default function ActivitiesPage() {
         } finally {
             setIsSubmittingApproval(false);
         }
+    };
+
+    // Figma #47: move a stage one place; every stage whose position changes is saved
+    const [stageLayout, setStageLayout] = useState<"board" | "list">("board");
+    const [movingStage, setMovingStage] = useState(false);
+    const moveStage = async (stageId: string, step: -1 | 1) => {
+        const from = stages.findIndex(s => s.id === stageId);
+        const to = from + step;
+        if (from < 0 || to < 0 || to >= stages.length) return;
+        const next = [...stages];
+        next.splice(to, 0, ...next.splice(from, 1));
+        setStages(next);
+        setMovingStage(true);
+        try {
+            for (const [index, stage] of next.entries()) {
+                const saved = (stage as ActivityStage & { sort_order?: number }).sort_order;
+                if (saved !== index) await updateActivityStage(stage.id, { sortOrder: index });
+            }
+        } catch (e) {
+            toast.error(getApiErrorMessage(e) || "Could not reorder stages");
+        }
+        // Reload either way, so the list shows what was actually saved
+        await loadStages();
+        setMovingStage(false);
+    };
+
+    const openEditStage = (stage: ActivityStage) => {
+        setEditStage(stage);
+        setStageForm({ name: stage.name, color: stage.color || "#2563eb", terminalType: stage.terminalType || "" });
+        setStageError("");
+        setCreateStage(true);
     };
 
     const deleteStage = async (id: string) => {
@@ -3399,6 +3432,15 @@ export default function ActivitiesPage() {
                                         )}
                                     </div>
 
+                                    <div className="activities-stage-view-toggle" role="group" aria-label="Stage view">
+                                        <button type="button" className={stageLayout === "board" ? "active" : ""} aria-pressed={stageLayout === "board"} aria-label="Kanban view" onClick={() => setStageLayout("board")}>
+                                            <Columns3 size={18} />
+                                        </button>
+                                        <button type="button" className={stageLayout === "list" ? "active" : ""} aria-pressed={stageLayout === "list"} aria-label="List view" onClick={() => setStageLayout("list")}>
+                                            <LayoutList size={18} />
+                                        </button>
+                                    </div>
+
                                     <div style={{ position: "relative" }}>
                                         <button
                                             type="button"
@@ -3911,6 +3953,16 @@ export default function ActivitiesPage() {
                                         Clear search & filters
                                     </button>
                                 </div>
+                            ) : stageLayout === "list" ? (
+                                <StageList
+                                    stages={filteredStages}
+                                    projectCount={stage => getProjectsForStage(stage).length}
+                                    canReorder={filteredStages.length === stages.length}
+                                    busy={movingStage}
+                                    onMove={moveStage}
+                                    onEdit={openEditStage}
+                                    onDelete={id => void deleteStage(id)}
+                                />
                             ) : (
                                 <div className="activities-stages-outer-frame">
                                     <div className="activities-stages-board">
