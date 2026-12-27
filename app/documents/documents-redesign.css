@@ -1911,3 +1911,8 @@
 
 /* Figma #70: one 16px gap between the folder banner and the file list */
 .documents-content > .doc-folder-summary-card { margin-bottom: 0; }
+
+/* Figma #75, #77: the designed file card (frame 640:9416) has no border and a regular-weight project name */
+.doc-grid-card.file-grid-card { padding: 19px; }
+.doc-grid-card.file-grid-card:not(:hover) { border-color: transparent; }
+.file-grid-card .doc-grid-meta { font-weight: 400; }
