@@ -23,7 +23,6 @@ import {
   TemplateUsageRecord,
   TemplateUsageStats,
 } from "@/lib/api/templates";
-import { toast } from "@/components/ui/Toast";
 
 interface TemplateUsageProps {
   templateId: string;
@@ -184,7 +183,7 @@ export default function TemplateUsage({
   const handleExport = (format: "csv" | "excel") => {
     setIsExportMenuOpen(false);
     if (!items || items.length === 0) {
-      toast.error("No data available to export.");
+      alert("No data available to export.");
       return;
     }
 

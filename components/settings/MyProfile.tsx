@@ -12,7 +12,6 @@ import {
 } from "@/lib/api/auth";
 import SecuritySettings from "./SecuritySettings";
 import PreferencesSettings from "./PreferencesSettings";
-import { toast } from "@/components/ui/Toast";
 
 interface MyProfileProps {
     overview: SettingsOverview | null;
@@ -80,6 +79,8 @@ export default function MyProfile({ overview, onProfileUpdated }: MyProfileProps
     const [saving, setSaving] = useState(false);
     const [uploadingPhoto, setUploadingPhoto] = useState(false);
     const [removingPhoto, setRemovingPhoto] = useState(false);
+    const [errorMsg, setErrorMsg] = useState<string | null>(null);
+    const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
     const fileInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -126,7 +127,14 @@ export default function MyProfile({ overview, onProfileUpdated }: MyProfileProps
     }, [fullName, overview]);
 
     const triggerNotification = (msg: string, isError = false) => {
-        toast[isError ? "error" : "success"](msg);
+        if (isError) {
+            setErrorMsg(msg);
+            setSuccessMsg(null);
+        } else {
+            setSuccessMsg(msg);
+            setErrorMsg(null);
+            setTimeout(() => setSuccessMsg(null), 4000);
+        }
     };
 
     // ── Photo Upload & Removal ──
@@ -156,6 +164,7 @@ export default function MyProfile({ overview, onProfileUpdated }: MyProfileProps
         }
 
         setUploadingPhoto(true);
+        setErrorMsg(null);
         try {
             const res = await uploadUserAvatar(file);
             if (res.avatarUrl) {
@@ -178,6 +187,7 @@ export default function MyProfile({ overview, onProfileUpdated }: MyProfileProps
 
     const handleRemovePhoto = async () => {
         setRemovingPhoto(true);
+        setErrorMsg(null);
         try {
             await deleteUserAvatar();
             setAvatarUrl(null);
@@ -203,6 +213,7 @@ export default function MyProfile({ overview, onProfileUpdated }: MyProfileProps
         }
 
         setSaving(true);
+        setErrorMsg(null);
         try {
             // Save profile details
             await updateUserProfile({
@@ -246,6 +257,7 @@ export default function MyProfile({ overview, onProfileUpdated }: MyProfileProps
         }
 
         setSaving(true);
+        setErrorMsg(null);
         try {
             await updateUserPassword({
                 currentPassword,
@@ -266,6 +278,7 @@ export default function MyProfile({ overview, onProfileUpdated }: MyProfileProps
     const handleSavePreferencesOnly = async (e: FormEvent) => {
         e.preventDefault();
         setSaving(true);
+        setErrorMsg(null);
         try {
             await updateUserPreferences({
                 timezone,
@@ -284,6 +297,17 @@ export default function MyProfile({ overview, onProfileUpdated }: MyProfileProps
 
     return (
         <div className="profile-redesign-container">
+            {/* Feedback notifications */}
+            {successMsg && (
+                <div className="notice-banner success" role="status" style={{ marginBottom: 16 }}>
+                    <span>{successMsg}</span>
+                </div>
+            )}
+            {errorMsg && (
+                <div className="notice-banner error" role="alert" style={{ marginBottom: 16 }}>
+                    <span>{errorMsg}</span>
+                </div>
+            )}
 
             <div className="profile-layout-grid">
                 {/* ── LEFT COLUMN: SELECT MENU (SCREENSHOT 2) ── */}
@@ -295,6 +319,7 @@ export default function MyProfile({ overview, onProfileUpdated }: MyProfileProps
                             className={`profile-sidebar-item ${selectedMenu === "personal-info" ? "active" : ""}`}
                             onClick={() => {
                                 setSelectedMenu("personal-info");
+                                setErrorMsg(null);
                             }}
                         >
                             <span>Personal Info</span>
@@ -306,6 +331,7 @@ export default function MyProfile({ overview, onProfileUpdated }: MyProfileProps
                             className={`profile-sidebar-item ${selectedMenu === "security" ? "active" : ""}`}
                             onClick={() => {
                                 setSelectedMenu("security");
+                                setErrorMsg(null);
                             }}
                         >
                             <span>Security</span>
@@ -317,6 +343,7 @@ export default function MyProfile({ overview, onProfileUpdated }: MyProfileProps
                             className={`profile-sidebar-item ${selectedMenu === "preferences" ? "active" : ""}`}
                             onClick={() => {
                                 setSelectedMenu("preferences");
+                                setErrorMsg(null);
                             }}
                         >
                             <span>Preferences</span>

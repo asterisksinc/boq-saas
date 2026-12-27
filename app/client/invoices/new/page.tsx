@@ -26,7 +26,6 @@ import {
     type ClientBoqDetail,
     type ClientBoqListItem,
 } from "@/lib/api/client";
-import { toast } from "@/components/ui/Toast";
 
 function formatCompactMoney(value: number, currency = "INR"): string {
     if (value === null || value === undefined || isNaN(value)) return "₹0";
@@ -203,7 +202,7 @@ export default function ClientCreateInvoicePage() {
                 router.push(`/client/invoices/${createdInvoiceId}`);
             }, 1200);
         } catch (err: any) {
-            toast.error(err.message || "Payment execution failed.");
+            alert(err.message || "Payment execution failed.");
             setPaySubmitting(false);
         }
     };

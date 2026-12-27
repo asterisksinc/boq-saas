@@ -19,7 +19,6 @@ import TemplateVersions from "@/components/templates/detail/TemplateVersions";
 import TemplateActivity from "@/components/templates/detail/TemplateActivity";
 import UseTemplateModal from "@/components/templates/detail/UseTemplateModal";
 import { getTemplate, duplicateProjectTemplate, updateProjectTemplate } from "@/lib/api/templates";
-import { toast } from "@/components/ui/Toast";
 
 export default function TemplateDetailPage() {
   const params = useParams();
@@ -43,6 +42,7 @@ export default function TemplateDetailPage() {
     return "Overview";
   });
   const [isUseModalOpen, setIsUseModalOpen] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
 
   useEffect(() => {
     if (tabParam) {
@@ -81,11 +81,12 @@ export default function TemplateDetailPage() {
     if (!template?.id) return;
     try {
       await duplicateProjectTemplate(template.id);
-      toast.success(`Template "${template.name}" duplicated successfully.`);
+      setNotice(`Template "${template.name}" duplicated successfully.`);
+      setTimeout(() => setNotice(null), 4000);
       router.push("/templates");
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Failed to duplicate.";
-      toast.error(msg);
+      alert(msg);
     }
   };
 
@@ -135,6 +136,14 @@ export default function TemplateDetailPage() {
             <span>Project Templates</span>
           </button>
 
+          {notice && (
+            <div
+              className="td-inspector-alert success"
+              style={{ marginBottom: 16 }}
+            >
+              <span>{notice}</span>
+            </div>
+          )}
 
           {/* Loading Skeleton State */}
           {loading && (

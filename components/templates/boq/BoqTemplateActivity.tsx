@@ -31,7 +31,6 @@ import type {
   TemplateActivityResponse,
   TemplateActivityChangeItem,
 } from "@/lib/api/templates";
-import { toast } from "@/components/ui/Toast";
 
 export interface BoqTemplateActivityProps {
   template: Record<string, any>;
@@ -118,7 +117,7 @@ export default function BoqTemplateActivity({
       if (onNotice) onNotice("Exported activity log to CSV.");
     } catch (e) {
       console.error("Export failed:", e);
-      if (onNotice) toast.error("Failed to export activity log.");
+      if (onNotice) onNotice("Failed to export activity log.");
     } finally {
       setExporting(false);
     }

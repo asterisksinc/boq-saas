@@ -16,7 +16,6 @@ import SecuritySettings from "@/components/settings/SecuritySettings";
 import PreferencesSettings from "@/components/settings/PreferencesSettings";
 import SettingsSkeleton from "@/components/settings/SettingsSkeleton";
 import { SettingsErrorState } from "@/components/settings/SettingsEmptyState";
-import { toast } from "@/components/ui/Toast";
 
 type ClientSettingsTab = "profile" | "notifications" | "security" | "preferences";
 
@@ -32,6 +31,7 @@ export default function ClientSettingsPage() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const [activeTab, setActiveTab] = useState<ClientSettingsTab>("profile");
+    const [notice, setNotice] = useState<{ message: string; type: "success" | "error" } | null>(null);
 
     const loadOverview = useCallback(async () => {
         setLoading(true);
@@ -59,7 +59,8 @@ export default function ClientSettingsPage() {
     }, [loadOverview]);
 
     const showNotice = (message: string, type: "success" | "error" = "success") => {
-        toast[type](message);
+        setNotice({ message, type });
+        setTimeout(() => setNotice(null), 4000);
     };
 
     const handleSelectTab = (tab: ClientSettingsTab) => {
@@ -136,6 +137,7 @@ export default function ClientSettingsPage() {
         <SettingsLayout
             rail={<ClientDashboardRail current="/client/settings" />}
             header={<DashboardHeader title="Client Settings" hideNew={true} avatarUrl={overview?.profile?.avatarUrl} userInitials={userInitials} />}
+            notice={notice}
             navigation={
                 <SettingsNavigation
                     activeTab={activeTab}

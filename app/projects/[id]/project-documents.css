@@ -1472,7 +1472,7 @@
   margin: 0;
   font-family: 'Urbanist', Inter, sans-serif;
   font-style: normal;
-  font-weight: 500;
+  font-weight: 600;
   font-size: 18px;
   line-height: 120%;
   color: #0F172A;
@@ -1485,7 +1485,7 @@
   word-break: break-word;
   font-family: 'Urbanist', Inter, sans-serif;
   font-style: normal;
-  font-weight: 400;
+  font-weight: 500;
   font-size: 14px;
   line-height: 140%;
   color: #64748B;
@@ -1529,7 +1529,7 @@
 
 .workspace-doc-delete-folder-name {
   font-family: 'Urbanist', Inter, sans-serif;
-  font-weight: 500;
+  font-weight: 600;
   font-size: 16px;
   line-height: 120%;
   color: #0F172A;
@@ -1541,7 +1541,7 @@
 
 .workspace-doc-delete-folder-meta {
   font-family: 'Urbanist', Inter, sans-serif;
-  font-weight: 400;
+  font-weight: 500;
   font-size: 14px;
   line-height: 120%;
   color: #64748B;
@@ -1590,7 +1590,7 @@
   border-radius: 6px;
   color: #0F172A;
   font-family: 'Urbanist', Inter, sans-serif;
-  font-weight: 500;
+  font-weight: 600;
   font-size: 14px;
   line-height: 120%;
 }
@@ -1610,7 +1610,7 @@
   color: #FFFFFF;
   border-radius: 6px;
   font-family: 'Urbanist', Inter, sans-serif;
-  font-weight: 500;
+  font-weight: 600;
   font-size: 14px;
   line-height: 120%;
 }

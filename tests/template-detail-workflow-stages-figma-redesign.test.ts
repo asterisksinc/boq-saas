@@ -185,11 +185,13 @@ describe("Project Template Detail → Workflow → Stages Figma Redesign Verific
     expect(stagesViewCode).toContain("isAddStageModalOpen");
   });
 
-  it.skipIf(!process.env.LIVE_DB_TESTS)("8. Verifies Live Database Data Contract with Supabase Template Workflow", async () => {
+  it("8. Verifies Live Database Data Contract with Supabase Template Workflow", async () => {
     const env = parseEnv(path.resolve(__dirname, "../.env.local"));
     const supabaseUrl =
       env.NEXT_PUBLIC_SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;
     const supabaseKey =
+      env.SUPABASE_SECRET_KEY ||
+      env.SUPABASE_SERVICE_ROLE_KEY ||
       env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 
     expect(supabaseUrl).toBeDefined();

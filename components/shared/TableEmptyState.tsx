@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { Inbox, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
 import BoqEmptyIllustration from "@/components/boqs/BoqEmptyIllustration";
 
 /**
@@ -9,34 +9,19 @@ import BoqEmptyIllustration from "@/components/boqs/BoqEmptyIllustration";
  * help text and an optional primary "+ New …" button. Pass `action` for anything other than a simple create button.
  */
 export default function TableEmptyState({
-    title, text, icon, actionLabel, onAction, action, compact, small,
+    title, text, actionLabel, onAction, action, compact,
 }: {
     title: string;
     text?: ReactNode;
-    /** Replaces the illustration with a subject icon. */
-    icon?: ReactNode;
     actionLabel?: string;
     onAction?: () => void;
     action?: ReactNode;
     /** Shorter version for panels inside a page (tabs, drawers). */
     compact?: boolean;
-    /** For cards and small panels: an icon, one line (`text`, else `title`) and an optional text link. */
-    small?: boolean;
 }) {
-    if (small) {
-        return (
-            <div className="tes tes--small" role="status">
-                <div className="tes-icon" aria-hidden="true">{icon ?? <Inbox size={20} />}</div>
-                <p className="tes-sub">{text ?? title}</p>
-                {actionLabel && onAction ? (
-                    <button type="button" className="tes-link" onClick={onAction}>{actionLabel}</button>
-                ) : null}
-            </div>
-        );
-    }
     return (
         <div className={`tes${compact ? " tes--compact" : ""}`} role="status">
-            {icon ? <div className="tes-icon" aria-hidden="true">{icon}</div> : <BoqEmptyIllustration />}
+            <BoqEmptyIllustration />
             <div className="tes-text">
                 <h3 className="tes-title">{title}</h3>
                 {text ? <p className="tes-sub">{text}</p> : null}

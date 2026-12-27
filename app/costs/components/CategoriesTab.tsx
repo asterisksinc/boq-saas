@@ -16,9 +16,6 @@ import NewCategoryModal from "./NewCategoryModal";
 import CategoryDetail from "./CategoryDetail";
 import CostingMoreMenu from "@/components/costing/CostingMoreMenu";
 import CostingPagination from "@/components/costing/CostingPagination";
-import BulkActionBar from "@/components/ui/BulkActionBar";
-import { toast } from "@/components/ui/Toast";
-import TableEmptyState from "@/components/shared/TableEmptyState";
 
 interface CategoriesTabProps {
     searchQuery?: string;
@@ -422,8 +419,6 @@ export default function CategoriesTab({
 
                 {/* ── Right Panel: Categories Table Card (Frame 2147225072) ── */}
                 <div className="costing-categories-table-card">
-                    <BulkActionBar count={selectedRowIds.size} noun="category" plural="categories" onClear={() => setSelectedRowIds(new Set())} />
-
                     {/* Responsive Horizontal Scroll Container */}
                     <div className="costing-categories-table-scroll">
                         <table className="costing-categories-table">
@@ -467,12 +462,8 @@ export default function CategoriesTab({
                                     </tr>
                                 ) : paginatedCategories.length === 0 ? (
                                     <tr>
-                                        <td colSpan={11}>
-                                            <TableEmptyState
-                                                compact
-                                                title="No Categories found"
-                                                text="No categories match your criteria."
-                                            />
+                                        <td colSpan={11} style={{ padding: "40px", textAlign: "center", color: "#64748B" }}>
+                                            No categories match your criteria.
                                         </td>
                                     </tr>
                                 ) : (
@@ -565,7 +556,7 @@ export default function CategoriesTab({
                                                                 await duplicateCostingCategory(cat.id);
                                                                 await loadData();
                                                             } catch (err) {
-                                                                toast.error(err instanceof Error ? err.message : "Failed to duplicate category");
+                                                                alert(err instanceof Error ? err.message : "Failed to duplicate category");
                                                             }
                                                         }}
                                                         onDelete={async () => {
@@ -574,7 +565,7 @@ export default function CategoriesTab({
                                                                 await deleteCostingCategory(cat.id);
                                                                 setCategories((prev) => prev.filter((c) => c.id !== cat.id));
                                                             } catch (err) {
-                                                                toast.error(err instanceof Error ? err.message : "Failed to delete category");
+                                                                alert(err instanceof Error ? err.message : "Failed to delete category");
                                                             }
                                                         }}
                                                     />

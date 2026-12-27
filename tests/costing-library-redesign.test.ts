@@ -156,12 +156,11 @@ describe("Costing Library Redesign (Figma CSS Accurate)", () => {
     });
 
     it("renders Figma Frame 2147225166 pagination bar with Total Items and Show per Page", () => {
-      expect(paginationContent).toContain("@/components/ui/Pagination");
-      const shared = readFileSync(join(process.cwd(), "components/ui/Pagination.tsx"), "utf-8");
+      expect(paginationContent).toContain("costing-pagination-bar");
       expect(paginationContent).toContain("Total");
-      expect(shared).toContain("Show per Page:");
-      expect(shared).toContain("className={styles.page}");
-      expect(shared).toContain("className={styles.select}");
+      expect(paginationContent).toContain("Show per Page:");
+      expect(paginationContent).toContain("costing-page-btn");
+      expect(paginationContent).toContain("costing-page-size-select");
     });
   });
 });

@@ -552,29 +552,119 @@
 }
 
 /* Pagination Bar (Frame 2147225166) */
+.costing-pagination-bar {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 0px;
+  gap: 8px;
+  width: 100%;
+  min-height: 50px;
+  flex-wrap: wrap;
+}
 
+.costing-pagination-total {
+  font-family: 'Urbanist', sans-serif;
+  font-style: normal;
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 120%;
+  color: #0F172A;
+}
 
+.costing-pagination-pages {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
 
+.costing-page-btn {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid #EBEBEB;
+  border-radius: 6px;
+  background: #FFFFFF;
+  font-family: 'Urbanist', sans-serif;
+  font-style: normal;
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 120%;
+  color: #64748B;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
 
+.costing-page-btn:hover:not(:disabled) {
+  border-color: #CBD5E1;
+  color: #0F172A;
+}
 
+.costing-page-btn.is-active {
+  background: #E4ECFB;
+  border: 1px solid #2563EB;
+  color: #2563EB;
+}
 
+.costing-page-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
 
+.costing-page-size-wrap {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+}
 
+.costing-page-size-label {
+  font-family: 'Urbanist', sans-serif;
+  font-style: normal;
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 120%;
+  color: #0F172A;
+}
 
+.costing-page-size-select-box {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  position: relative;
+  width: 83px;
+  height: 34px;
+}
 
+.costing-page-size-select {
+  appearance: none;
+  width: 100%;
+  height: 100%;
+  padding: 0 24px 0 10px;
+  border: 1px solid #EBEBEB;
+  border-radius: 6px;
+  background: #FFFFFF;
+  font-family: 'Urbanist', sans-serif;
+  font-style: normal;
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 120%;
+  color: #64748B;
+  cursor: pointer;
+  outline: none;
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
+.costing-page-size-select:focus {
+  border-color: #2563EB;
+}
 
 /* Responsive adjustments */
 @media (max-width: 1024px) {
@@ -600,7 +690,11 @@
   .costing-import-excel-btn {
     width: 100%;
   }
-  
+  .costing-pagination-bar {
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
 }
 
 /* ==========================================================================

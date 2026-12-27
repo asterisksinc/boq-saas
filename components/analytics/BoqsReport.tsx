@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { Search, FileSpreadsheet, CheckCircle, Clock, FileEdit, Archive } from "lucide-react";
 import type { AnalyticsResponse } from "@/lib/types";
-import TableEmptyState from "@/components/shared/TableEmptyState";
 
 interface BoqsReportProps {
     data: AnalyticsResponse;
@@ -156,11 +155,12 @@ export default function BoqsReport({ data }: BoqsReportProps) {
 
                 <div className="rep-table-inner-wrap">
                     {filteredBoqs.length === 0 ? (
-                        <TableEmptyState
-                            compact
-                            title="No BOQs found"
-                            text={search ? "Try adjusting your search query." : "Bill of quantities created in projects will be listed here."}
-                        />
+                        <div className="rep-empty-state">
+                            <span className="rep-empty-title">No BOQs recorded</span>
+                            <span className="rep-empty-sub">
+                                {search ? "Try adjusting your search query." : "Bill of quantities created in projects will be listed here."}
+                            </span>
+                        </div>
                     ) : (
                         <table className="rep-table">
                             <thead>

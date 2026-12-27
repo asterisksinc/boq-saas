@@ -5,7 +5,6 @@ import { ChevronLeft, Plus, RefreshCw, Ticket, AlertCircle } from "lucide-react"
 import { SupportTicket } from "@/lib/api/auth";
 import { formatDate, priorityConfig, statusConfig } from "./help-helpers";
 import { HelpSkeleton } from "./HelpSkeletons";
-import TableEmptyState from "@/components/shared/TableEmptyState";
 
 export interface TicketsTableViewProps {
     tickets: SupportTicket[];
@@ -94,21 +93,24 @@ export function TicketsTableView({
                     )}
                 </div>
             ) : filteredTickets.length === 0 ? (
-                <TableEmptyState
-                    compact
-                    icon={<Ticket size={40} />}
-                    title="No Tickets found"
-                    text={ticketFilter === "all" ? "You haven't created any support tickets yet." : `No tickets with status "${statusConfig[ticketFilter]?.label || ticketFilter}".`}
-                    action={
-                        <button
+                <div className="empty-state" style={{ width: "100%", padding: "48px 20px" }}>
+                    <Ticket size={48} style={{ color: "#64748B", opacity: 0.6 }} />
+                    <h3 style={{ fontFamily: "Urbanist", fontWeight: 600, fontSize: "18px", color: "#0F172A", margin: "12px 0 6px" }}>
+                        No tickets found
+                    </h3>
+                    <p style={{ fontFamily: "Urbanist", fontSize: "14px", color: "#64748B", margin: "0 0 20px", maxWidth: "420px" }}>
+                        {ticketFilter === "all"
+                            ? "You haven't created any support tickets yet."
+                            : `No tickets with status "${statusConfig[ticketFilter]?.label || ticketFilter}".`}
+                    </p>
+                    <button
                         type="button"
                         className="btn-raise-ticket"
                         onClick={onOpenNewTicket}
                     >
                         <Plus size={16} /> Create Support Ticket
                     </button>
-                    }
-                />
+                </div>
             ) : (
                 <div className="tickets-table-wrap">
                     <table className="tickets-table">

@@ -12,10 +12,11 @@ import type { AnalyticsResponse } from "@/lib/types";
 import RevenueMarginReport from "@/components/analytics/RevenueMarginReport";
 import ProjectPipelineReport from "@/components/analytics/ProjectPipelineReport";
 import BoqsReport from "@/components/analytics/BoqsReport";
+import TeamPerformanceReport from "@/components/analytics/TeamPerformanceReport";
 import ClientAnalysisReport from "@/components/analytics/ClientAnalysisReport";
 import "./analytics-redesign.css";
 
-type ReportTab = "revenue" | "pipeline" | "boqs" | "clients";
+type ReportTab = "revenue" | "pipeline" | "boqs" | "team" | "clients";
 type ReportPeriod = "month" | "quarter" | "year" | "all" | "custom";
 
 const PERIOD_LABELS: Record<ReportPeriod, string> = {
@@ -253,6 +254,7 @@ export default function AnalyticsPage() {
                             { key: "revenue", label: "Revenue & Margin" },
                             { key: "pipeline", label: "Project Pipeline" },
                             { key: "boqs", label: "BOQs" },
+                            { key: "team", label: "Team Performance" },
                             { key: "clients", label: "Client Analysis" },
                         ].map((tab) => (
                             <button
@@ -330,6 +332,7 @@ export default function AnalyticsPage() {
                             {activeTab === "revenue" && <RevenueMarginReport data={data} />}
                             {activeTab === "pipeline" && <ProjectPipelineReport data={data} />}
                             {activeTab === "boqs" && <BoqsReport data={data} />}
+                            {activeTab === "team" && <TeamPerformanceReport data={data} />}
                             {activeTab === "clients" && <ClientAnalysisReport data={data} />}
                         </>
                     ) : (

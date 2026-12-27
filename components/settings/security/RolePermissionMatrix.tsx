@@ -9,7 +9,6 @@ import {
 } from "@/lib/api/auth";
 import PermissionCategoryRow from "./PermissionCategoryRow";
 import PermissionRow from "./PermissionRow";
-import TableEmptyState from "@/components/shared/TableEmptyState";
 
 interface RolePermissionMatrixProps {
     roles: WorkspaceRoleItem[];
@@ -190,12 +189,17 @@ export default function RolePermissionMatrix({
                     <tbody>
                         {filteredCategories.length === 0 ? (
                             <tr>
-                                <td colSpan={roles.length + 1}>
-                                    <TableEmptyState
-                                        compact
-                                        title="No Privileges found"
-                                        text={`No privileges found matching "${searchQuery}".`}
-                                    />
+                                <td
+                                    colSpan={roles.length + 1}
+                                    style={{
+                                        textAlign: "center",
+                                        padding: "32px 16px",
+                                        color: "#64748b",
+                                        fontSize: "14px",
+                                        fontFamily: "Urbanist, sans-serif",
+                                    }}
+                                >
+                                    No privileges found matching &quot;{searchQuery}&quot;.
                                 </td>
                             </tr>
                         ) : (

@@ -137,7 +137,7 @@ describe("Costing Categories Redesign (Figma CSS Accurate & Gap-Free)", () => {
     it("renders CostingPagination with label='Categories' matching Frame 2147225166", () => {
       expect(tabContent).toContain("<CostingPagination");
       expect(tabContent).toContain('label="Categories"');
-      expect(paginationContent).toContain("totalLabel={`Total ${label}`}");
+      expect(paginationContent).toContain("Total {label}:");
     });
 
     it("connects dynamic backend API methods for load, delete, duplicate, and update", () => {

@@ -10,7 +10,6 @@ import {
     UserProviderInfo,
 } from "@/lib/api/auth";
 import ChangePasswordModal from "./ChangePasswordModal";
-import { toast } from "@/components/ui/Toast";
 
 interface SecuritySettingsProps {
     onSecurityUpdated?: () => void;
@@ -22,6 +21,7 @@ export default function SecuritySettings({ onSecurityUpdated }: SecuritySettings
     const [revoking, setRevoking] = useState(false);
     const [modalOpen, setModalOpen] = useState(false);
     const [errorMsg, setErrorMsg] = useState<string | null>(null);
+    const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
     const loadSecurity = async () => {
         setLoading(true);
@@ -45,17 +45,19 @@ export default function SecuritySettings({ onSecurityUpdated }: SecuritySettings
         setErrorMsg(null);
         try {
             await revokeOtherSessions();
-            toast.success("Other active sessions revoked.");
+            setSuccessMsg("Other active sessions revoked.");
+            setTimeout(() => setSuccessMsg(null), 3000);
             loadSecurity();
         } catch (err: unknown) {
-            toast.error(err instanceof Error ? err.message : "Failed to revoke sessions.");
+            setErrorMsg(err instanceof Error ? err.message : "Failed to revoke sessions.");
         } finally {
             setRevoking(false);
         }
     };
 
     const handlePasswordSuccess = () => {
-        toast.success("Password changed successfully.");
+        setSuccessMsg("Password changed successfully.");
+        setTimeout(() => setSuccessMsg(null), 4000);
         loadSecurity();
         if (onSecurityUpdated) {
             onSecurityUpdated();
@@ -104,6 +106,11 @@ export default function SecuritySettings({ onSecurityUpdated }: SecuritySettings
             {errorMsg && (
                 <div className="notice-banner error" role="alert" style={{ marginBottom: 16 }}>
                     <span>{errorMsg}</span>
+                </div>
+            )}
+            {successMsg && (
+                <div className="notice-banner success" role="status" style={{ marginBottom: 16 }}>
+                    <span>{successMsg}</span>
                 </div>
             )}
 
@@ -238,7 +245,8 @@ export default function SecuritySettings({ onSecurityUpdated }: SecuritySettings
                                 className="btn-provider-action"
                                 onClick={() => {
                                     if (googleProvider.connected) {
-                                        toast.info("Google provider is active.");
+                                        setSuccessMsg("Google provider is active.");
+                                        setTimeout(() => setSuccessMsg(null), 2500);
                                     } else {
                                         window.location.href = "/api/v1/auth/google";
                                     }
@@ -261,7 +269,8 @@ export default function SecuritySettings({ onSecurityUpdated }: SecuritySettings
                                 className="btn-provider-action"
                                 onClick={() => {
                                     if (microsoftProvider.connected) {
-                                        toast.info("Microsoft provider is active.");
+                                        setSuccessMsg("Microsoft provider is active.");
+                                        setTimeout(() => setSuccessMsg(null), 2500);
                                     } else {
                                         window.location.href = "/api/v1/auth/microsoft";
                                     }

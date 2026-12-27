@@ -2,7 +2,6 @@
 
 import React, { useState, useMemo, useEffect, useRef } from "react";
 import {
-    FolderPlus,
     ChevronRight,
     ChevronLeft,
     ChevronDown,
@@ -21,7 +20,6 @@ import {
 import { type BoqListItem, formatFullIndianCurrency } from "@/lib/domain/boq-data";
 import { apiRequest, getApiErrorMessage } from "@/lib/api/client";
 import type { BoqItem, BoqSubcategory, BoqCategory } from "@/lib/types";
-import ActionMenu from "@/components/ui/ActionMenu";
 
 interface BoqRoom {
     id: string;
@@ -649,7 +647,7 @@ export default function BoqRoomCategoryView({
                 <aside className="boq-room-category-panel">
                     <h3 className="boq-room-category-panel-title">{room.name}</h3>
 
-                    {/* Prominent Add More Categories Button (46px, full width) */}
+                    {/* Prominent Add More Category Button (46px, full width) */}
                     <button
                         type="button"
                         className="boq-btn-add-more-category"
@@ -660,7 +658,7 @@ export default function BoqRoomCategoryView({
                             setShowAddCategoryModal(true);
                         }}
                     >
-                        <span>{categories.length === 0 ? "Add Categories" : "Add More Categories"}</span>
+                        <span>Add More Category</span>
                         <Plus size={18} />
                     </button>
 
@@ -673,7 +671,7 @@ export default function BoqRoomCategoryView({
                             <div style={{ color: "#64748B", fontSize: "14px", padding: "12px 0" }}>
                                 <p style={{ margin: "0 0 6px", fontWeight: 600 }}>No categories yet</p>
                                 <span style={{ fontSize: "13px" }}>
-                                    Click "Add Categories" to create one.
+                                    Click "Add More Category" to create one.
                                 </span>
                             </div>
                         ) : (
@@ -721,6 +719,9 @@ export default function BoqRoomCategoryView({
                                     <h2 className="boq-room-category-heading-title">
                                         {activeCategory.name}
                                     </h2>
+                                    <p className="boq-room-category-heading-sub">
+                                        {room.name} • BOQ Section
+                                    </p>
                                 </div>
 
                                 {/* Category Actions: Edit, Add Subcategory, More */}
@@ -773,89 +774,82 @@ export default function BoqRoomCategoryView({
                                         </button>
 
                                         {openCategoryMenu && (
-                                            <ActionMenu>
-                                              <div
-                                                  style={{
-                                                      position: "fixed",
-                                                      right: "auto",
-                                                      top: `${categoryMenuPosition.top}px`,
-                                                      left: `${categoryMenuPosition.left}px`,
-                                                      width: "160px",
-                                                      background: "#FFFFFF",
-                                                      border: "1px solid #E2E8F0",
-                                                      borderRadius: "8px",
-                                                      boxShadow: "0 10px 25px -5px rgba(0,0,0,0.1)",
-                                                      padding: "6px",
-                                                      zIndex: 100,
-                                                      display: "flex",
-                                                      flexDirection: "column",
-                                                      gap: "2px",
-                                                  }}
-                                              >
-                                                  <button
-                                                      type="button"
-                                                      style={{
-                                                          display: "flex",
-                                                          alignItems: "center",
-                                                          gap: "8px",
-                                                          width: "100%",
-                                                          padding: "8px 10px",
-                                                          background: "none",
-                                                          border: "none",
-                                                          borderRadius: "4px",
-                                                          fontSize: "13px",
-                                                          fontFamily: "Urbanist, sans-serif",
-                                                          color: "#0F172A",
-                                                          cursor: "pointer",
-                                                          textAlign: "left",
-                                                      }}
-                                                      onClick={() => {
-                                                          setOpenCategoryMenu(false);
-                                                          setEditCategoryName(activeCategory.name);
-                                                          setShowEditCategoryModal(true);
-                                                      }}
-                                                  >
-                                                      <Edit2 size={14} color="#64748B" />
-                                                      <span>Rename Category</span>
-                                                  </button>
-                                                  <button
-                                                      type="button"
-                                                      style={{
-                                                          display: "flex",
-                                                          alignItems: "center",
-                                                          gap: "8px",
-                                                          width: "100%",
-                                                          padding: "8px 10px",
-                                                          background: "none",
-                                                          border: "none",
-                                                          borderRadius: "4px",
-                                                          fontSize: "13px",
-                                                          fontFamily: "Urbanist, sans-serif",
-                                                          color: "#DC2626",
-                                                          cursor: "pointer",
-                                                          textAlign: "left",
-                                                      }}
-                                                      onClick={confirmDeleteCategory}
-                                                  >
-                                                      <Trash2 size={14} color="#DC2626" />
-                                                      <span>Delete Category</span>
-                                                  </button>
-                                              </div>
-                                            </ActionMenu>
+                                            <div
+                                                style={{
+                                                    position: "fixed",
+                                                    right: "auto",
+                                                    top: `${categoryMenuPosition.top}px`,
+                                                    left: `${categoryMenuPosition.left}px`,
+                                                    width: "160px",
+                                                    background: "#FFFFFF",
+                                                    border: "1px solid #E2E8F0",
+                                                    borderRadius: "8px",
+                                                    boxShadow: "0 10px 25px -5px rgba(0,0,0,0.1)",
+                                                    padding: "6px",
+                                                    zIndex: 100,
+                                                    display: "flex",
+                                                    flexDirection: "column",
+                                                    gap: "2px",
+                                                }}
+                                            >
+                                                <button
+                                                    type="button"
+                                                    style={{
+                                                        display: "flex",
+                                                        alignItems: "center",
+                                                        gap: "8px",
+                                                        width: "100%",
+                                                        padding: "8px 10px",
+                                                        background: "none",
+                                                        border: "none",
+                                                        borderRadius: "4px",
+                                                        fontSize: "13px",
+                                                        fontFamily: "Urbanist, sans-serif",
+                                                        color: "#0F172A",
+                                                        cursor: "pointer",
+                                                        textAlign: "left",
+                                                    }}
+                                                    onClick={() => {
+                                                        setOpenCategoryMenu(false);
+                                                        setEditCategoryName(activeCategory.name);
+                                                        setShowEditCategoryModal(true);
+                                                    }}
+                                                >
+                                                    <Edit2 size={14} color="#64748B" />
+                                                    <span>Rename Category</span>
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    style={{
+                                                        display: "flex",
+                                                        alignItems: "center",
+                                                        gap: "8px",
+                                                        width: "100%",
+                                                        padding: "8px 10px",
+                                                        background: "none",
+                                                        border: "none",
+                                                        borderRadius: "4px",
+                                                        fontSize: "13px",
+                                                        fontFamily: "Urbanist, sans-serif",
+                                                        color: "#DC2626",
+                                                        cursor: "pointer",
+                                                        textAlign: "left",
+                                                    }}
+                                                    onClick={confirmDeleteCategory}
+                                                >
+                                                    <Trash2 size={14} color="#DC2626" />
+                                                    <span>Delete Category</span>
+                                                </button>
+                                            </div>
                                         )}
                                     </div>
                                 </div>
                             </div>
 
                             {/* Summary Stats Line */}
-                            <div className="boq-room-category-stats-banner">
-                                <span className="boq-subcategory-count-pill">
-                                    {totalCategoryItems} {totalCategoryItems === 1 ? "Item" : "Items"}
-                                </span>
-                                <span className="boq-subcategory-subtotal-val">
-                                    {formatFullIndianCurrency(totalCategoryAmount)}
-                                </span>
-                            </div>
+                            <p className="boq-room-category-stats-banner">
+                                {totalCategoryItems} Items • {formatFullIndianCurrency(totalCategoryAmount)} illustrative Template Value
+                            </p>
 
                             {/* Divider */}
                             <div className="boq-room-panel-divider" />
@@ -864,7 +858,6 @@ export default function BoqRoomCategoryView({
                             <div className="boq-subcategories-stack">
                                 {subcategories.length === 0 && (!activeCategory.unassignedItems || activeCategory.unassignedItems.length === 0) ? (
                                     <div className="boq-empty-subcategories-box">
-                                        <FolderPlus size={32} className="boq-empty-subcategories-icon" aria-hidden="true" />
                                         <p>No subcategories created in {activeCategory.name} yet</p>
                                         <span>
                                             Organize your items into subcategories (e.g., Wardrobes, Beds, Side Tables)
@@ -1048,76 +1041,74 @@ export default function BoqRoomCategoryView({
                                                                                         </button>
 
                                                                                         {isMenuOpen && (
-                                                                                            <ActionMenu>
-                                                                                              <div
-                                                                                                  style={{
-                                                                                                      position: "fixed",
-                                                                                                      right: "auto",
-                                                                                                      top: `${itemMenuPosition.top}px`,
-                                                                                                      left: `${itemMenuPosition.left}px`,
-                                                                                                      width: "140px",
-                                                                                                      background: "#FFFFFF",
-                                                                                                      border: "1px solid #E2E8F0",
-                                                                                                      borderRadius: "8px",
-                                                                                                      boxShadow: "0 10px 25px -5px rgba(0,0,0,0.1)",
-                                                                                                      padding: "6px",
-                                                                                                      zIndex: 100,
-                                                                                                      display: "flex",
-                                                                                                      flexDirection: "column",
-                                                                                                      gap: "2px",
-                                                                                                      textAlign: "left",
-                                                                                                  }}
-                                                                                                  onClick={(e) => e.stopPropagation()}
-                                                                                              >
-                                                                                                  <button
-                                                                                                      type="button"
-                                                                                                      style={{
-                                                                                                          display: "flex",
-                                                                                                          alignItems: "center",
-                                                                                                          gap: "8px",
-                                                                                                          width: "100%",
-                                                                                                          padding: "7px 10px",
-                                                                                                          background: "none",
-                                                                                                          border: "none",
-                                                                                                          borderRadius: "4px",
-                                                                                                          fontSize: "13px",
-                                                                                                          fontFamily: "Urbanist, sans-serif",
-                                                                                                          color: "#0F172A",
-                                                                                                          cursor: "pointer",
-                                                                                                          textAlign: "left",
-                                                                                                      }}
-                                                                                                      onClick={() => {
-                                                                                                          setActiveItemMenuId(null);
-                                                                                                          openEditItemModal(item);
-                                                                                                      }}
-                                                                                                  >
-                                                                                                      <Edit2 size={14} color="#64748B" />
-                                                                                                      <span>Edit Item</span>
-                                                                                                  </button>
-                                                                                                  <button
-                                                                                                      type="button"
-                                                                                                      style={{
-                                                                                                          display: "flex",
-                                                                                                          alignItems: "center",
-                                                                                                          gap: "8px",
-                                                                                                          width: "100%",
-                                                                                                          padding: "7px 10px",
-                                                                                                          background: "none",
-                                                                                                          border: "none",
-                                                                                                          borderRadius: "4px",
-                                                                                                          fontSize: "13px",
-                                                                                                          fontFamily: "Urbanist, sans-serif",
-                                                                                                          color: "#DC2626",
-                                                                                                          cursor: "pointer",
-                                                                                                          textAlign: "left",
-                                                                                                      }}
-                                                                                                      onClick={() => confirmDeleteItem(item)}
-                                                                                                  >
-                                                                                                      <Trash2 size={14} color="#DC2626" />
-                                                                                                      <span>Remove Item</span>
-                                                                                                  </button>
-                                                                                              </div>
-                                                                                            </ActionMenu>
+                                                                                            <div
+                                                                                                style={{
+                                                                                                    position: "fixed",
+                                                                                                    right: "auto",
+                                                                                                    top: `${itemMenuPosition.top}px`,
+                                                                                                    left: `${itemMenuPosition.left}px`,
+                                                                                                    width: "140px",
+                                                                                                    background: "#FFFFFF",
+                                                                                                    border: "1px solid #E2E8F0",
+                                                                                                    borderRadius: "8px",
+                                                                                                    boxShadow: "0 10px 25px -5px rgba(0,0,0,0.1)",
+                                                                                                    padding: "6px",
+                                                                                                    zIndex: 100,
+                                                                                                    display: "flex",
+                                                                                                    flexDirection: "column",
+                                                                                                    gap: "2px",
+                                                                                                    textAlign: "left",
+                                                                                                }}
+                                                                                                onClick={(e) => e.stopPropagation()}
+                                                                                            >
+                                                                                                <button
+                                                                                                    type="button"
+                                                                                                    style={{
+                                                                                                        display: "flex",
+                                                                                                        alignItems: "center",
+                                                                                                        gap: "8px",
+                                                                                                        width: "100%",
+                                                                                                        padding: "7px 10px",
+                                                                                                        background: "none",
+                                                                                                        border: "none",
+                                                                                                        borderRadius: "4px",
+                                                                                                        fontSize: "13px",
+                                                                                                        fontFamily: "Urbanist, sans-serif",
+                                                                                                        color: "#0F172A",
+                                                                                                        cursor: "pointer",
+                                                                                                        textAlign: "left",
+                                                                                                    }}
+                                                                                                    onClick={() => {
+                                                                                                        setActiveItemMenuId(null);
+                                                                                                        openEditItemModal(item);
+                                                                                                    }}
+                                                                                                >
+                                                                                                    <Edit2 size={14} color="#64748B" />
+                                                                                                    <span>Edit Item</span>
+                                                                                                </button>
+                                                                                                <button
+                                                                                                    type="button"
+                                                                                                    style={{
+                                                                                                        display: "flex",
+                                                                                                        alignItems: "center",
+                                                                                                        gap: "8px",
+                                                                                                        width: "100%",
+                                                                                                        padding: "7px 10px",
+                                                                                                        background: "none",
+                                                                                                        border: "none",
+                                                                                                        borderRadius: "4px",
+                                                                                                        fontSize: "13px",
+                                                                                                        fontFamily: "Urbanist, sans-serif",
+                                                                                                        color: "#DC2626",
+                                                                                                        cursor: "pointer",
+                                                                                                        textAlign: "left",
+                                                                                                    }}
+                                                                                                    onClick={() => confirmDeleteItem(item)}
+                                                                                                >
+                                                                                                    <Trash2 size={14} color="#DC2626" />
+                                                                                                    <span>Delete Item</span>
+                                                                                                </button>
+                                                                                            </div>
                                                                                         )}
                                                                                     </td>
                                                                                 </tr>
@@ -1215,40 +1206,38 @@ export default function BoqRoomCategoryView({
                                                                                 <MoreHorizontal size={18} />
                                                                             </button>
                                                                             {isMenuOpen && (
-                                                                                <ActionMenu>
-                                                                                  <div
-                                                                                      style={{
-                                                                                          position: "fixed",
-                                                                                          right: "auto",
-                                                                                          top: `${itemMenuPosition.top}px`,
-                                                                                          left: `${itemMenuPosition.left}px`,
-                                                                                          width: "140px",
-                                                                                          background: "#FFFFFF",
-                                                                                          border: "1px solid #E2E8F0",
-                                                                                          borderRadius: "8px",
-                                                                                          padding: "6px",
-                                                                                          zIndex: 100,
-                                                                                      }}
-                                                                                  >
-                                                                                      <button
-                                                                                          type="button"
-                                                                                          style={{ width: "100%", padding: "6px", border: "none", background: "none", textAlign: "left", cursor: "pointer" }}
-                                                                                          onClick={() => {
-                                                                                              setActiveItemMenuId(null);
-                                                                                              openEditItemModal(item);
-                                                                                          }}
-                                                                                      >
-                                                                                          Edit Item
-                                                                                      </button>
-                                                                                      <button
-                                                                                          type="button"
-                                                                                          style={{ width: "100%", padding: "6px", border: "none", background: "none", color: "#DC2626", textAlign: "left", cursor: "pointer" }}
-                                                                                          onClick={() => confirmDeleteItem(item)}
-                                                                                      >
-                                                                                          Remove Item
-                                                                                      </button>
-                                                                                  </div>
-                                                                                </ActionMenu>
+                                                                                <div
+                                                                                    style={{
+                                                                                        position: "fixed",
+                                                                                        right: "auto",
+                                                                                        top: `${itemMenuPosition.top}px`,
+                                                                                        left: `${itemMenuPosition.left}px`,
+                                                                                        width: "140px",
+                                                                                        background: "#FFFFFF",
+                                                                                        border: "1px solid #E2E8F0",
+                                                                                        borderRadius: "8px",
+                                                                                        padding: "6px",
+                                                                                        zIndex: 100,
+                                                                                    }}
+                                                                                >
+                                                                                    <button
+                                                                                        type="button"
+                                                                                        style={{ width: "100%", padding: "6px", border: "none", background: "none", textAlign: "left", cursor: "pointer" }}
+                                                                                        onClick={() => {
+                                                                                            setActiveItemMenuId(null);
+                                                                                            openEditItemModal(item);
+                                                                                        }}
+                                                                                    >
+                                                                                        Edit Item
+                                                                                    </button>
+                                                                                    <button
+                                                                                        type="button"
+                                                                                        style={{ width: "100%", padding: "6px", border: "none", background: "none", color: "#DC2626", textAlign: "left", cursor: "pointer" }}
+                                                                                        onClick={() => confirmDeleteItem(item)}
+                                                                                    >
+                                                                                        Delete Item
+                                                                                    </button>
+                                                                                </div>
                                                                             )}
                                                                         </td>
                                                                     </tr>
@@ -1263,8 +1252,6 @@ export default function BoqRoomCategoryView({
                                 )}
                             </div>
 
-                            {totalCategoryItems > 0 && (
-                            <>
                             {/* Category Subtotal / Summary Row (Figma Frame 63) */}
                             <div
                                 style={{
@@ -1348,8 +1335,6 @@ export default function BoqRoomCategoryView({
                                     </select>
                                 </div>
                             </div>
-                            </>
-                            )}
                         </>
                     ) : (
                         <div style={{ textAlign: "center", padding: "60px 20px", width: "100%", color: "#64748B" }}>
@@ -1357,7 +1342,7 @@ export default function BoqRoomCategoryView({
                                 No category selected
                             </p>
                             <p style={{ fontSize: "14px", margin: "4px 0 16px" }}>
-                                Select a category from the left panel or click "{categories.length === 0 ? "Add Categories" : "Add More Categories"}".
+                                Select a category from the left panel or click "Add More Category".
                             </p>
                             <button
                                 type="button"
@@ -1382,7 +1367,7 @@ export default function BoqRoomCategoryView({
                         <div className="boq-create-header">
                             <div>
                                 <h3 className="boq-category-form-title" style={{ margin: 0 }}>
-                                    Add More Categories
+                                    Add More Category
                                 </h3>
                                 <p style={{ margin: "4px 0 0", color: "#64748B" }}>
                                     Create a new category for <strong>{room.name}</strong>

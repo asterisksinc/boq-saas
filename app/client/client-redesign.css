@@ -4519,13 +4519,8 @@
     transition: color 0.15s ease;
 }
 
-.client-approval-drawer-attach-icon-btn:hover:not(:disabled) {
+.client-approval-drawer-attach-icon-btn:hover {
     color: #2563EB;
-}
-
-.client-approval-drawer-attach-icon-btn:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
 }
 
 /* Send Button */

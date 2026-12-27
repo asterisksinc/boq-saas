@@ -23,7 +23,6 @@ import {
     type ClientApprovalItem,
 } from "@/lib/api/client";
 import "@/app/client/client-redesign.css";
-import { toast } from "@/components/ui/Toast";
 
 function formatDate(dateStr?: string | null): string {
     if (!dateStr) return "—";
@@ -236,7 +235,7 @@ export default function ApprovalDetailDrawer({
                 commentsEndRef.current?.scrollIntoView({ behavior: "smooth" });
             }, 100);
         } catch (err: any) {
-            toast.error(err.message || "Failed to submit feedback.");
+            alert(err.message || "Failed to submit feedback.");
         } finally {
             setSubmittingComment(false);
         }
@@ -407,7 +406,7 @@ export default function ApprovalDetailDrawer({
                                                 onClick={(e) => {
                                                     if (!att.url || att.url === "#") {
                                                         e.preventDefault();
-                                                        toast.info(`Downloading ${att.name}...`);
+                                                        alert(`Downloading ${att.name}...`);
                                                     }
                                                 }}
                                                 aria-label={`Download ${att.name}`}
@@ -579,8 +578,7 @@ export default function ApprovalDetailDrawer({
                             {/* Paperclip attachment icon button */}
                             <button
                                 type="button"
-                                disabled
-                                title="File attachment upload will be supported in the next update."
+                                onClick={() => alert("File attachment upload will be supported in the next update.")}
                                 aria-label="Attach file"
                                 className="client-approval-drawer-attach-icon-btn"
                             >

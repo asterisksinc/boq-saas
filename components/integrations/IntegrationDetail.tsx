@@ -12,7 +12,6 @@ import PaymentDashboard from './PaymentDashboard';
 import CreditsAutomationsPanel from './CreditsAutomationsPanel';
 import IntegrationModal from './IntegrationModal';
 import DisconnectModal from './DisconnectModal';
-import { toast } from "@/components/ui/Toast";
 
 function formatTimeAgo(iso: string | null | undefined): string {
     if (!iso) return 'Never synced';
@@ -28,6 +27,7 @@ export default function IntegrationDetail({ id }: { id: string }) {
     const [data, setData] = useState<IntegrationDetailData | null>(null);
     const [loading, setLoading] = useState(true);
     const [actionLoading, setActionLoading] = useState(false);
+    const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
     const [showNewFormModal, setShowNewFormModal] = useState(false);
     const [showDisconnectModal, setShowDisconnectModal] = useState(false);
 
@@ -53,14 +53,14 @@ export default function IntegrationDetail({ id }: { id: string }) {
         try {
             if (data.integration.status === 'paused') {
                 await integrationsApi.resume(id);
-                toast.success('Integration resumed successfully');
+                setToast({ message: 'Integration resumed successfully', type: 'success' });
             } else {
                 await integrationsApi.pause(id);
-                toast.success('Integration paused successfully');
+                setToast({ message: 'Integration paused successfully', type: 'success' });
             }
             await loadData();
         } catch (err) {
-            toast.error(err instanceof Error ? err.message : 'Action failed');
+            setToast({ message: err instanceof Error ? err.message : 'Action failed', type: 'error' });
         } finally {
             setActionLoading(false);
         }
@@ -70,11 +70,11 @@ export default function IntegrationDetail({ id }: { id: string }) {
         setActionLoading(true);
         try {
             await integrationsApi.disconnect(id);
-            toast.success('Integration disconnected');
+            setToast({ message: 'Integration disconnected', type: 'success' });
             setShowDisconnectModal(false);
             await loadData();
         } catch (err) {
-            toast.error(getApiErrorMessage(err) || 'Disconnect failed');
+            setToast({ message: getApiErrorMessage(err) || 'Disconnect failed', type: 'error' });
         } finally {
             setActionLoading(false);
         }
@@ -85,10 +85,13 @@ export default function IntegrationDetail({ id }: { id: string }) {
         setActionLoading(true);
         try {
             const res = await integrationsApi.sync(id);
-            toast.success(`Synced ${res.imported} new lead(s) (${res.scanned} scanned)`);
+            setToast({
+                message: `Synced ${res.imported} new lead(s) (${res.scanned} scanned)`,
+                type: 'success',
+            });
             await loadData();
         } catch (err) {
-            toast.error(getApiErrorMessage(err) || 'Lead sync failed');
+            setToast({ message: getApiErrorMessage(err) || 'Lead sync failed', type: 'error' });
         } finally {
             setActionLoading(false);
         }
@@ -105,10 +108,16 @@ export default function IntegrationDetail({ id }: { id: string }) {
                 window.location.assign(res.authorizationUrl);
             }
         } catch (err) {
-            toast.error(getApiErrorMessage(err) || 'Unable to start OAuth');
+            setToast({ message: getApiErrorMessage(err) || 'Unable to start OAuth', type: 'error' });
             setActionLoading(false);
         }
     };
+
+    useEffect(() => {
+        if (!toast) return;
+        const t = setTimeout(() => setToast(null), 3000);
+        return () => clearTimeout(t);
+    }, [toast]);
 
     if (loading || !data) {
         return (
@@ -165,6 +174,11 @@ export default function IntegrationDetail({ id }: { id: string }) {
             className={`intg-detail-page ${isRazorpay ? 'razorpay-integration-page' : ''}`}
             data-provider={integration.provider}
         >
+            {toast && (
+                <div className={`intg-toast intg-toast-${toast.type}`}>
+                    {toast.message}
+                </div>
+            )}
 
             {/* Figma Frame 2147225070 - Back Button */}
             <button 

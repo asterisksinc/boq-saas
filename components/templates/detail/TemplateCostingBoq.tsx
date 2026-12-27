@@ -13,14 +13,14 @@ import {
   GripVertical,
   ChevronLeft,
   X,
+  Check,
   Trash2,
   Copy,
+  AlertCircle,
   Layers,
   ArrowUpDown,
 } from "lucide-react";
 import { updateTemplateSection } from "@/lib/api/templates";
-import { toast } from "@/components/ui/Toast";
-import ActionMenu from "@/components/ui/ActionMenu";
 
 export interface BoqItem {
   id: string;
@@ -347,6 +347,8 @@ export default function TemplateCostingBoq({
 
   // Save / Persistence states
   const [saving, setSaving] = useState(false);
+  const [saveSuccess, setSaveSuccess] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   // Drag and drop state for items
   const [draggedItemIndex, setDraggedItemIndex] = useState<number | null>(null);
@@ -406,6 +408,7 @@ export default function TemplateCostingBoq({
   const persistChanges = async (nextRooms: BoqRoom[]) => {
     try {
       setSaving(true);
+      setSaveError(null);
 
       // Collect all sections flattened for costing_boq
       const allSections = nextRooms.flatMap((r) =>
@@ -432,11 +435,12 @@ export default function TemplateCostingBoq({
       });
 
       setRooms(nextRooms);
-      toast.success("BOQ changes saved successfully.");
+      setSaveSuccess(true);
+      setTimeout(() => setSaveSuccess(false), 2500);
       onUpdate?.();
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Failed to save BOQ changes.";
-      toast.error(msg);
+      setSaveError(msg);
     } finally {
       setSaving(false);
     }
@@ -962,6 +966,18 @@ export default function TemplateCostingBoq({
 
       {/* ── Right Panel: Costing Main Workspace (Figma Frame 2147225072) ─── */}
       <section className="td-costing-main">
+        {saveSuccess && (
+          <div className="td-inspector-alert success" style={{ marginBottom: 4 }}>
+            <Check size={14} />
+            <span>BOQ changes saved successfully.</span>
+          </div>
+        )}
+        {saveError && (
+          <div className="td-inspector-alert error" style={{ marginBottom: 4 }}>
+            <AlertCircle size={14} />
+            <span>{saveError}</span>
+          </div>
+        )}
 
         {/* Main Section Header (Figma Frame 2147225198) */}
         <div className="td-costing-main-header">
@@ -1010,35 +1026,33 @@ export default function TemplateCostingBoq({
               </button>
 
               {isSectionMenuOpen && (
-                <ActionMenu>
-                  <div
-                    className="td-row-kebab-dropdown"
-                    style={{
-                      position: "absolute",
-                      right: 0,
-                      top: 50,
-                      zIndex: 50,
-                      minWidth: 160,
-                    }}
+                <div
+                  className="td-row-kebab-dropdown"
+                  style={{
+                    position: "absolute",
+                    right: 0,
+                    top: 50,
+                    zIndex: 50,
+                    minWidth: 160,
+                  }}
+                >
+                  <button type="button" onClick={handleOpenRenameSection}>
+                    <Edit3 size={13} style={{ marginRight: 6 }} />
+                    Rename Section
+                  </button>
+                  <button type="button" onClick={handleOpenAddItem}>
+                    <Plus size={13} style={{ marginRight: 6 }} />
+                    Add Item
+                  </button>
+                  <button
+                    type="button"
+                    className="danger"
+                    onClick={handleDeleteSection}
                   >
-                    <button type="button" onClick={handleOpenRenameSection}>
-                      <Edit3 size={13} style={{ marginRight: 6 }} />
-                      Rename Section
-                    </button>
-                    <button type="button" onClick={handleOpenAddItem}>
-                      <Plus size={13} style={{ marginRight: 6 }} />
-                      Add Item
-                    </button>
-                    <button
-                      type="button"
-                      className="danger"
-                      onClick={handleDeleteSection}
-                    >
-                      <Trash2 size={13} style={{ marginRight: 6 }} />
-                      Delete Section
-                    </button>
-                  </div>
-                </ActionMenu>
+                    <Trash2 size={13} style={{ marginRight: 6 }} />
+                    Delete Section
+                  </button>
+                </div>
               )}
             </div>
           </div>
@@ -1229,43 +1243,41 @@ export default function TemplateCostingBoq({
                           </button>
 
                           {isActionOpen && (
-                            <ActionMenu>
-                              <div
-                                className="td-row-kebab-dropdown"
-                                style={{
-                                  position: "absolute",
-                                  right: 0,
-                                  top: 32,
-                                  zIndex: 45,
-                                }}
+                            <div
+                              className="td-row-kebab-dropdown"
+                              style={{
+                                position: "absolute",
+                                right: 0,
+                                top: 32,
+                                zIndex: 45,
+                              }}
+                            >
+                              <button
+                                type="button"
+                                disabled={saving}
+                                onClick={() => handleOpenEditItem(item)}
                               >
-                                <button
-                                  type="button"
-                                  disabled={saving}
-                                  onClick={() => handleOpenEditItem(item)}
-                                >
-                                  <Edit3 size={13} style={{ marginRight: 6 }} />
-                                  Edit Item
-                                </button>
-                                <button
-                                  type="button"
-                                  disabled={saving}
-                                  onClick={() => handleDuplicateItem(item)}
-                                >
-                                  <Copy size={13} style={{ marginRight: 6 }} />
-                                  Duplicate
-                                </button>
-                                <button
-                                  type="button"
-                                  disabled={saving}
-                                  className="danger"
-                                  onClick={() => handleDeleteItem(item.id)}
-                                >
-                                  <Trash2 size={13} style={{ marginRight: 6 }} />
-                                  Delete
-                                </button>
-                              </div>
-                            </ActionMenu>
+                                <Edit3 size={13} style={{ marginRight: 6 }} />
+                                Edit Item
+                              </button>
+                              <button
+                                type="button"
+                                disabled={saving}
+                                onClick={() => handleDuplicateItem(item)}
+                              >
+                                <Copy size={13} style={{ marginRight: 6 }} />
+                                Duplicate
+                              </button>
+                              <button
+                                type="button"
+                                disabled={saving}
+                                className="danger"
+                                onClick={() => handleDeleteItem(item.id)}
+                              >
+                                <Trash2 size={13} style={{ marginRight: 6 }} />
+                                Delete
+                              </button>
+                            </div>
                           )}
                         </div>
                       </td>

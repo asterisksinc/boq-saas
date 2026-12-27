@@ -23,9 +23,9 @@ function parseEnv(filePath: string): Record<string, string> {
 describe("Project Template Detail API Integration & Real Records", () => {
   const env = parseEnv(path.resolve(__dirname, "../.env.local"));
   const supabaseUrl = env.NEXT_PUBLIC_SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const supabaseKey = env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+  const supabaseKey = env.SUPABASE_SECRET_KEY || env.SUPABASE_SERVICE_ROLE_KEY || env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 
-  it.skipIf(!process.env.LIVE_DB_TESTS)("loads actual templates from Supabase and verifies dynamic data contract", async () => {
+  it("loads actual templates from Supabase and verifies dynamic data contract", async () => {
     expect(supabaseUrl).toBeDefined();
     expect(supabaseKey).toBeDefined();
 

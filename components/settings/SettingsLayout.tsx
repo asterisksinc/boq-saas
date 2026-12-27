@@ -5,6 +5,7 @@ import React from "react";
 export interface SettingsLayoutProps {
     rail: React.ReactNode;
     header: React.ReactNode;
+    notice?: { message: string; type: "success" | "error" } | null;
     navigation: React.ReactNode;
     children: React.ReactNode;
     className?: string;
@@ -13,6 +14,7 @@ export interface SettingsLayoutProps {
 export default function SettingsLayout({
     rail,
     header,
+    notice,
     navigation,
     children,
     className = "",
@@ -26,6 +28,12 @@ export default function SettingsLayout({
                 {header}
 
                 <div className="settings-page-container">
+                    {notice && (
+                        <div className={`notice-banner ${notice.type}`} role="status">
+                            <span>{notice.message}</span>
+                        </div>
+                    )}
+
                     {navigation}
 
                     <div className="settings-body-wrap">

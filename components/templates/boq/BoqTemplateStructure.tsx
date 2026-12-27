@@ -21,7 +21,6 @@ import {
   Copy,
   Trash2,
 } from "lucide-react";
-import ActionMenu from "@/components/ui/ActionMenu";
 
 export type BoqItem = {
   id?: string;
@@ -875,111 +874,109 @@ export default function BoqTemplateStructure({
                             </button>
 
                             {actionMenuCode === item.code && (
-                              <ActionMenu>
-                                <div
+                              <div
+                                style={{
+                                  position: "absolute",
+                                  right: 0,
+                                  top: "100%",
+                                  background: "#FFFFFF",
+                                  boxShadow: "0 4px 16px rgba(0,0,0,0.12)",
+                                  borderRadius: 6,
+                                  padding: 4,
+                                  zIndex: 100,
+                                  minWidth: 140,
+                                  border: "1px solid #E2E8F0",
+                                }}
+                              >
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setSelectedItem(item);
+                                    setActionMenuCode(null);
+                                  }}
                                   style={{
-                                    position: "absolute",
-                                    right: 0,
-                                    top: "100%",
-                                    background: "#FFFFFF",
-                                    boxShadow: "0 4px 16px rgba(0,0,0,0.12)",
-                                    borderRadius: 6,
-                                    padding: 4,
-                                    zIndex: 100,
-                                    minWidth: 140,
-                                    border: "1px solid #E2E8F0",
+                                    display: "flex",
+                                    alignItems: "center",
+                                    gap: 8,
+                                    width: "100%",
+                                    padding: "8px 12px",
+                                    fontSize: 13,
+                                    background: "none",
+                                    border: "none",
+                                    textAlign: "left",
+                                    cursor: "pointer",
+                                    color: "#0F172A",
                                   }}
                                 >
-                                  <button
-                                    type="button"
-                                    onClick={() => {
-                                      setSelectedItem(item);
-                                      setActionMenuCode(null);
-                                    }}
-                                    style={{
-                                      display: "flex",
-                                      alignItems: "center",
-                                      gap: 8,
-                                      width: "100%",
-                                      padding: "8px 12px",
-                                      fontSize: 13,
-                                      background: "none",
-                                      border: "none",
-                                      textAlign: "left",
-                                      cursor: "pointer",
-                                      color: "#0F172A",
-                                    }}
-                                  >
-                                    <Info size={14} /> View Inspector
-                                  </button>
-                                  <button
-                                    type="button"
-                                    onClick={() => {
-                                      onNotice?.(`Edit item ${item.code}`);
-                                      setActionMenuCode(null);
-                                    }}
-                                    style={{
-                                      display: "flex",
-                                      alignItems: "center",
-                                      gap: 8,
-                                      width: "100%",
-                                      padding: "8px 12px",
-                                      fontSize: 13,
-                                      background: "none",
-                                      border: "none",
-                                      textAlign: "left",
-                                      cursor: "pointer",
-                                      color: "#0F172A",
-                                    }}
-                                  >
-                                    <Edit3 size={14} /> Edit Item
-                                  </button>
-                                  <button
-                                    type="button"
-                                    onClick={() => {
-                                      handleDuplicateItem(item);
-                                      setActionMenuCode(null);
-                                    }}
-                                    style={{
-                                      display: "flex",
-                                      alignItems: "center",
-                                      gap: 8,
-                                      width: "100%",
-                                      padding: "8px 12px",
-                                      fontSize: 13,
-                                      background: "none",
-                                      border: "none",
-                                      textAlign: "left",
-                                      cursor: "pointer",
-                                      color: "#0F172A",
-                                    }}
-                                  >
-                                    <Copy size={14} /> Duplicate
-                                  </button>
-                                  <button
-                                    type="button"
-                                    onClick={() => {
-                                      handleRemoveItem(item);
-                                      setActionMenuCode(null);
-                                    }}
-                                    style={{
-                                      display: "flex",
-                                      alignItems: "center",
-                                      gap: 8,
-                                      width: "100%",
-                                      padding: "8px 12px",
-                                      fontSize: 13,
-                                      background: "none",
-                                      border: "none",
-                                      textAlign: "left",
-                                      cursor: "pointer",
-                                      color: "#DC2626",
-                                    }}
-                                  >
-                                    <Trash2 size={14} /> Delete
-                                  </button>
-                                </div>
-                              </ActionMenu>
+                                  <Info size={14} /> View Inspector
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    onNotice?.(`Edit item ${item.code}`);
+                                    setActionMenuCode(null);
+                                  }}
+                                  style={{
+                                    display: "flex",
+                                    alignItems: "center",
+                                    gap: 8,
+                                    width: "100%",
+                                    padding: "8px 12px",
+                                    fontSize: 13,
+                                    background: "none",
+                                    border: "none",
+                                    textAlign: "left",
+                                    cursor: "pointer",
+                                    color: "#0F172A",
+                                  }}
+                                >
+                                  <Edit3 size={14} /> Edit Item
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    handleDuplicateItem(item);
+                                    setActionMenuCode(null);
+                                  }}
+                                  style={{
+                                    display: "flex",
+                                    alignItems: "center",
+                                    gap: 8,
+                                    width: "100%",
+                                    padding: "8px 12px",
+                                    fontSize: 13,
+                                    background: "none",
+                                    border: "none",
+                                    textAlign: "left",
+                                    cursor: "pointer",
+                                    color: "#0F172A",
+                                  }}
+                                >
+                                  <Copy size={14} /> Duplicate
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    handleRemoveItem(item);
+                                    setActionMenuCode(null);
+                                  }}
+                                  style={{
+                                    display: "flex",
+                                    alignItems: "center",
+                                    gap: 8,
+                                    width: "100%",
+                                    padding: "8px 12px",
+                                    fontSize: 13,
+                                    background: "none",
+                                    border: "none",
+                                    textAlign: "left",
+                                    cursor: "pointer",
+                                    color: "#DC2626",
+                                  }}
+                                >
+                                  <Trash2 size={14} /> Delete
+                                </button>
+                              </div>
                             )}
                           </div>
                         </td>

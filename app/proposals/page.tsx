@@ -42,8 +42,6 @@ import {
 import { formatIndianRupee, formatQuoteDate } from "@/lib/proposals/calculations";
 import type { QuotationData } from "@/lib/proposals/types";
 import type { Proposal, ProposalSummary } from "@/lib/types";
-import { toast } from "@/components/ui/Toast";
-import ActionMenu from "@/components/ui/ActionMenu";
 
 interface ProposalTemplatePreset {
     id: string;
@@ -113,6 +111,7 @@ export default function ProposalsPage() {
     const [loading, setLoading] = useState(true);
     const [summaryLoading, setSummaryLoading] = useState(true);
     const [error, setError] = useState("");
+    const [toastMessage, setToastMessage] = useState("");
     const [busyRowId, setBusyRowId] = useState<string | null>(null);
 
     // Filter, Search & Sort states
@@ -147,7 +146,11 @@ export default function ProposalsPage() {
     const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
     const showToast = useCallback((msg: string) => {
-        toast.success(msg);
+        setToastMessage(msg);
+        if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+        toastTimerRef.current = setTimeout(() => {
+            setToastMessage("");
+        }, 4200);
     }, []);
 
     // Debounce search input
@@ -304,7 +307,7 @@ export default function ProposalsPage() {
             setTimeout(() => URL.revokeObjectURL(url), 4000);
             showToast(`Downloaded PDF for ${item.quotationNumber || item.proposalCode}`);
         } catch (err) {
-            toast.error(getApiErrorMessage(err));
+            setError(getApiErrorMessage(err));
         } finally {
             setBusyRowId(null);
         }
@@ -318,7 +321,7 @@ export default function ProposalsPage() {
             showToast(`${item.quotationNumber || item.proposalCode} marked as ${label}`);
             await Promise.all([loadProposals(), loadSummary()]);
         } catch (err) {
-            toast.error(getApiErrorMessage(err));
+            setError(getApiErrorMessage(err));
         } finally {
             setBusyRowId(null);
         }
@@ -368,7 +371,7 @@ export default function ProposalsPage() {
             showToast(`Duplicated into ${duplicated.quotationNumber || duplicated.proposalCode}`);
             await Promise.all([loadProposals(), loadSummary()]);
         } catch (err) {
-            toast.error(getApiErrorMessage(err));
+            setError(getApiErrorMessage(err));
         } finally {
             setBusyRowId(null);
         }
@@ -388,7 +391,7 @@ export default function ProposalsPage() {
                 initialTemplate: null,
             });
         } catch (err) {
-            toast.error(getApiErrorMessage(err));
+            setError(getApiErrorMessage(err));
         } finally {
             setBusyRowId(null);
         }
@@ -403,7 +406,7 @@ export default function ProposalsPage() {
             setDeleteTarget(null);
             await Promise.all([loadProposals(), loadSummary()]);
         } catch (err) {
-            toast.error(getApiErrorMessage(err));
+            setError(getApiErrorMessage(err));
         } finally {
             setDeleting(false);
         }
@@ -443,6 +446,12 @@ export default function ProposalsPage() {
                 />
 
                 <div className="fig-dashboard-container proposals-main-container">
+                    {toastMessage && (
+                        <div className="proposals-toast" role="status">
+                            <CheckCircle2 size={16} />
+                            <span>{toastMessage}</span>
+                        </div>
+                    )}
 
                     {/* Sub-header */}
                     <div className="proposals-sub-header">
@@ -666,28 +675,27 @@ export default function ProposalsPage() {
                             <table className="proposals-table">
                                 <thead>
                                     <tr>
-                                        <th className="col-th-quote">ID</th>
+                                        <th className="col-th-quote">Quote Number</th>
                                         <th className="col-th-name">Proposal Name</th>
-                                        <th className="col-th-project">Project</th>
                                         <th className="col-th-client">Client</th>
+                                        <th className="col-th-project">Project</th>
+                                        <th className="col-th-date">Created Date</th>
+                                        <th className="col-th-expiry">Valid Until</th>
+                                        <th className="col-th-value">Total Amount</th>
                                         <th className="col-th-status">Status</th>
-                                        <th className="col-th-value">Value</th>
-                                        <th className="col-th-sent">Sent</th>
-                                        <th className="col-th-expiry">Expiry</th>
-                                        <th className="col-th-views">Views</th>
                                         <th className="col-th-actions">Actions</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     {loading ? (
                                         <tr>
-                                            <td colSpan={10} className="proposals-table-loading">
+                                            <td colSpan={9} className="proposals-table-loading">
                                                 Loading proposals and quotations...
                                             </td>
                                         </tr>
                                     ) : proposals.length === 0 ? (
                                         <tr>
-                                            <td colSpan={10} className="proposals-table-empty">
+                                            <td colSpan={9} className="proposals-table-empty">
                                                 <TableEmptyState
                                                     title="No Proposals found"
                                                     text={
@@ -720,6 +728,9 @@ export default function ProposalsPage() {
                                                 item.sourceLabel ||
                                                 item.projectName ||
                                                 "Client Quotation";
+                                            const createdDt = normalizeDateForDisplay(
+                                                item.quotationDate || item.createdAt
+                                            );
                                             const validUntilDt = normalizeDateForDisplay(
                                                 item.validTill || item.expiryDate
                                             );
@@ -755,6 +766,16 @@ export default function ProposalsPage() {
                                                             <div className="proposal-name-sub">{item.sourceLabel}</div>
                                                         )}
                                                     </td>
+                                                    <td className="cell-client">
+                                                        <div className="proposal-client-main">
+                                                            {item.clientName || "—"}
+                                                        </div>
+                                                        {item.propertyName && (
+                                                            <div className="proposal-client-sub">
+                                                                {item.propertyName}
+                                                            </div>
+                                                        )}
+                                                    </td>
                                                     <td className="cell-project">
                                                         <span className="cell-project-text" title={item.projectName}>
                                                             {item.projectName || "—"}
@@ -767,23 +788,8 @@ export default function ProposalsPage() {
                                                             </span>
                                                         )}
                                                     </td>
-                                                    <td className="cell-client">
-                                                        <div className="proposal-client-main">
-                                                            {item.clientName || "—"}
-                                                        </div>
-                                                        {item.propertyName && (
-                                                            <div className="proposal-client-sub">
-                                                                {item.propertyName}
-                                                            </div>
-                                                        )}
-                                                    </td>
-                                                    <td>
-                                                        <div className="proposal-status-cell-stack">
-                                                            <span className={`status-badge ${badge.className}`}>
-                                                                {badge.label}
-                                                            </span>
-                                                        </div>
-                                                    </td>
+                                                    <td className="cell-date">{createdDt}</td>
+                                                    <td className="cell-expiry">{validUntilDt}</td>
                                                     <td className="cell-value">
                                                         <div className="proposal-amount-main">
                                                             {formatIndianRupee(item.proposedValue || 0, false)}
@@ -794,9 +800,19 @@ export default function ProposalsPage() {
                                                                 : "Grand Total"}
                                                         </div>
                                                     </td>
-                                                    <td className="cell-date">{item.sentAt ? normalizeDateForDisplay(item.sentAt) : "—"}</td>
-                                                    <td className="cell-expiry">{validUntilDt}</td>
-                                                    <td className="cell-views">{Number(item.viewCount || 0)}</td>
+                                                    <td>
+                                                        <div className="proposal-status-cell-stack">
+                                                            <span className={`status-badge ${badge.className}`}>
+                                                                {badge.label}
+                                                            </span>
+                                                            {Number(item.viewCount || 0) > 0 && (
+                                                                <span className="proposal-views-chip" title="Client views">
+                                                                    <Eye size={11} />
+                                                                    {item.viewCount}
+                                                                </span>
+                                                            )}
+                                                        </div>
+                                                    </td>
                                                     <td className="proposals-actions-cell">
                                                         {isDraft ? (
                                                             <button
@@ -872,137 +888,135 @@ export default function ProposalsPage() {
                                                             </button>
 
                                                             {openDropdownId === item.id && (
-                                                                <ActionMenu>
-                                                                  <div className="proposals-dropdown-menu" role="menu">
-                                                                      <button
-                                                                          type="button"
-                                                                          className="proposals-dropdown-item"
-                                                                          role="menuitem"
-                                                                          onClick={() => {
-                                                                              setOpenDropdownId(null);
-                                                                              setPreviewModal({
-                                                                                  open: true,
-                                                                                  proposalId: item.id,
-                                                                                  draftQuotation: null,
-                                                                              });
-                                                                          }}
-                                                                      >
-                                                                          <Eye size={14} />
-                                                                          <span>Preview Proposal</span>
-                                                                      </button>
-                                                                      <button
-                                                                          type="button"
-                                                                          className="proposals-dropdown-item"
-                                                                          role="menuitem"
-                                                                          onClick={() => {
-                                                                              setOpenDropdownId(null);
-                                                                              setEditorModal({
-                                                                                  open: true,
-                                                                                  mode: "edit",
-                                                                                  proposalId: item.id,
-                                                                                  initialTemplate: null,
-                                                                              });
-                                                                          }}
-                                                                      >
-                                                                          <Pencil size={14} />
-                                                                          <span>Edit Proposal</span>
-                                                                      </button>
-                                                                      <button
-                                                                          type="button"
-                                                                          className="proposals-dropdown-item"
-                                                                          role="menuitem"
-                                                                          onClick={() => void handleDownloadPdf(item)}
-                                                                      >
-                                                                          <Download size={14} />
-                                                                          <span>Download PDF</span>
-                                                                      </button>
-                                                                      <button
-                                                                          type="button"
-                                                                          className="proposals-dropdown-item"
-                                                                          role="menuitem"
-                                                                          onClick={() => void handleDuplicate(item)}
-                                                                      >
-                                                                          <Copy size={14} />
-                                                                          <span>Duplicate</span>
-                                                                      </button>
-                                                                      <button
-                                                                          type="button"
-                                                                          className="proposals-dropdown-item"
-                                                                          role="menuitem"
-                                                                          onClick={() => void handleCreateRevision(item)}
-                                                                      >
-                                                                          <GitBranch size={14} />
-                                                                          <span>Create Revision</span>
-                                                                      </button>
-                                                                      {isDraft && (
-                                                                          <button
-                                                                              type="button"
-                                                                              className="proposals-dropdown-item"
-                                                                              role="menuitem"
-                                                                              onClick={() =>
-                                                                                  void handleStatusChange(
-                                                                                      item,
-                                                                                      "sent",
-                                                                                      "Sent"
-                                                                                  )
-                                                                              }
-                                                                          >
-                                                                              <Send size={14} />
-                                                                              <span>Mark as Sent</span>
-                                                                          </button>
-                                                                      )}
-                                                                      {!["accepted", "approved", "won"].includes(
-                                                                          String(item.status).toLowerCase()
-                                                                      ) && (
-                                                                              <button
-                                                                                  type="button"
-                                                                                  className="proposals-dropdown-item"
-                                                                                  role="menuitem"
-                                                                                  onClick={() =>
-                                                                                      void handleStatusChange(
-                                                                                          item,
-                                                                                          "accepted",
-                                                                                          "Accepted"
-                                                                                      )
-                                                                                  }
-                                                                              >
-                                                                                  <CheckCircle2 size={14} color="#16A34A" />
-                                                                                  <span>Mark Accepted</span>
-                                                                              </button>
-                                                                          )}
-                                                                      {!["rejected", "lost"].includes(
-                                                                          String(item.status).toLowerCase()
-                                                                      ) && (
-                                                                              <button
-                                                                                  type="button"
-                                                                                  className="proposals-dropdown-item"
-                                                                                  role="menuitem"
-                                                                                  onClick={() =>
-                                                                                      void handleStatusChange(
-                                                                                          item,
-                                                                                          "rejected",
-                                                                                          "Rejected"
-                                                                                      )
-                                                                                  }
-                                                                              >
-                                                                                  <XCircle size={14} color="#DC2626" />
-                                                                                  <span>Mark Rejected</span>
-                                                                              </button>
-                                                                          )}
-                                                                      <button
-                                                                          type="button"
-                                                                          className="proposals-dropdown-item danger"
-                                                                          role="menuitem"
-                                                                          onClick={() => {
-                                                                              setOpenDropdownId(null);
-                                                                              setDeleteTarget(item);
-                                                                          }}
-                                                                      >
-                                                                          <Trash2 size={14} />
-                                                                          <span>Delete Proposal</span>
-                                                                      </button>
-                                                                  </div>
-                                                                </ActionMenu>
+                                                                <div className="proposals-dropdown-menu" role="menu">
+                                                                    <button
+                                                                        type="button"
+                                                                        className="proposals-dropdown-item"
+                                                                        role="menuitem"
+                                                                        onClick={() => {
+                                                                            setOpenDropdownId(null);
+                                                                            setPreviewModal({
+                                                                                open: true,
+                                                                                proposalId: item.id,
+                                                                                draftQuotation: null,
+                                                                            });
+                                                                        }}
+                                                                    >
+                                                                        <Eye size={14} />
+                                                                        <span>Preview PDF</span>
+                                                                    </button>
+                                                                    <button
+                                                                        type="button"
+                                                                        className="proposals-dropdown-item"
+                                                                        role="menuitem"
+                                                                        onClick={() => {
+                                                                            setOpenDropdownId(null);
+                                                                            setEditorModal({
+                                                                                open: true,
+                                                                                mode: "edit",
+                                                                                proposalId: item.id,
+                                                                                initialTemplate: null,
+                                                                            });
+                                                                        }}
+                                                                    >
+                                                                        <Pencil size={14} />
+                                                                        <span>Edit Proposal</span>
+                                                                    </button>
+                                                                    <button
+                                                                        type="button"
+                                                                        className="proposals-dropdown-item"
+                                                                        role="menuitem"
+                                                                        onClick={() => void handleDownloadPdf(item)}
+                                                                    >
+                                                                        <Download size={14} />
+                                                                        <span>Download PDF</span>
+                                                                    </button>
+                                                                    <button
+                                                                        type="button"
+                                                                        className="proposals-dropdown-item"
+                                                                        role="menuitem"
+                                                                        onClick={() => void handleDuplicate(item)}
+                                                                    >
+                                                                        <Copy size={14} />
+                                                                        <span>Duplicate</span>
+                                                                    </button>
+                                                                    <button
+                                                                        type="button"
+                                                                        className="proposals-dropdown-item"
+                                                                        role="menuitem"
+                                                                        onClick={() => void handleCreateRevision(item)}
+                                                                    >
+                                                                        <GitBranch size={14} />
+                                                                        <span>Create Revision</span>
+                                                                    </button>
+                                                                    {isDraft && (
+                                                                        <button
+                                                                            type="button"
+                                                                            className="proposals-dropdown-item"
+                                                                            role="menuitem"
+                                                                            onClick={() =>
+                                                                                void handleStatusChange(
+                                                                                    item,
+                                                                                    "sent",
+                                                                                    "Sent"
+                                                                                )
+                                                                            }
+                                                                        >
+                                                                            <Send size={14} />
+                                                                            <span>Mark as Sent</span>
+                                                                        </button>
+                                                                    )}
+                                                                    {!["accepted", "approved", "won"].includes(
+                                                                        String(item.status).toLowerCase()
+                                                                    ) && (
+                                                                            <button
+                                                                                type="button"
+                                                                                className="proposals-dropdown-item"
+                                                                                role="menuitem"
+                                                                                onClick={() =>
+                                                                                    void handleStatusChange(
+                                                                                        item,
+                                                                                        "accepted",
+                                                                                        "Accepted"
+                                                                                    )
+                                                                                }
+                                                                            >
+                                                                                <CheckCircle2 size={14} color="#16A34A" />
+                                                                                <span>Mark Accepted</span>
+                                                                            </button>
+                                                                        )}
+                                                                    {!["rejected", "lost"].includes(
+                                                                        String(item.status).toLowerCase()
+                                                                    ) && (
+                                                                            <button
+                                                                                type="button"
+                                                                                className="proposals-dropdown-item"
+                                                                                role="menuitem"
+                                                                                onClick={() =>
+                                                                                    void handleStatusChange(
+                                                                                        item,
+                                                                                        "rejected",
+                                                                                        "Rejected"
+                                                                                    )
+                                                                                }
+                                                                            >
+                                                                                <XCircle size={14} color="#DC2626" />
+                                                                                <span>Mark Rejected</span>
+                                                                            </button>
+                                                                        )}
+                                                                    <button
+                                                                        type="button"
+                                                                        className="proposals-dropdown-item danger"
+                                                                        role="menuitem"
+                                                                        onClick={() => {
+                                                                            setOpenDropdownId(null);
+                                                                            setDeleteTarget(item);
+                                                                        }}
+                                                                    >
+                                                                        <Trash2 size={14} />
+                                                                        <span>Delete Proposal</span>
+                                                                    </button>
+                                                                </div>
                                                             )}
                                                         </div>
                                                     </td>

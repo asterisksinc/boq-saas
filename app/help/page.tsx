@@ -12,6 +12,7 @@ import {
     Send,
     Clock,
     AlertCircle,
+    CheckCircle,
     FileText,
     Sparkles,
     LayoutDashboard,
@@ -50,8 +51,6 @@ import DashboardRail from "@/components/DashboardRail";
 import DashboardHeader from "@/components/DashboardHeader";
 import TicketWizardDrawer from "@/components/TicketWizardDrawer";
 import "./help-redesign.css";
-import { toast } from "@/components/ui/Toast";
-import TableEmptyState from "@/components/shared/TableEmptyState";
 
 const priorityConfig: Record<string, { label: string; color: string; bg: string }> = {
     low: { label: "Low", color: "#16a34a", bg: "#f0fdf4" },
@@ -454,10 +453,12 @@ export default function HelpPage() {
     const [sendingReply, setSendingReply] = useState(false);
 
     // Feedback Notice
+    const [notice, setNotice] = useState<{ message: string; type: "success" | "error" } | null>(null);
     const [articleFeedbackGiven, setArticleFeedbackGiven] = useState(false);
 
     const showNotice = (message: string, type: "success" | "error" = "success") => {
-        toast[type](message);
+        setNotice({ message, type });
+        setTimeout(() => setNotice(null), 4000);
     };
 
     // Load Help Center Overview
@@ -681,6 +682,27 @@ export default function HelpPage() {
                 <DashboardHeader title="Help & Support" />
 
                 <section className="help-content">
+                    {/* Notice Toast */}
+                    {notice && (
+                        <div
+                            className={`notice-banner ${notice.type}`}
+                            style={{
+                                display: "flex",
+                                alignItems: "center",
+                                gap: "8px",
+                                padding: "12px 16px",
+                                borderRadius: "8px",
+                                background: notice.type === "success" ? "#dcfce7" : "#fee2e2",
+                                color: notice.type === "success" ? "#15803d" : "#b91c1c",
+                                border: `1px solid ${notice.type === "success" ? "#86efac" : "#fca5a5"}`,
+                                fontSize: "13px",
+                                fontWeight: "500",
+                            }}
+                        >
+                            {notice.type === "success" ? <CheckCircle size={16} /> : <AlertCircle size={16} />}
+                            <span>{notice.message}</span>
+                        </div>
+                    )}
 
                     {/* View: Help Center Main */}
                     {view === "center" && (
@@ -1211,21 +1233,24 @@ export default function HelpPage() {
                                     </button>
                                 </div>
                             ) : filteredTickets.length === 0 ? (
-                                <TableEmptyState
-                                    compact
-                                    icon={<Ticket size={40} />}
-                                    title="No Tickets found"
-                                    text={ticketFilter === "all" ? "You haven't created any support tickets yet." : `No tickets with status "${statusConfig[ticketFilter]?.label || ticketFilter}".`}
-                                    action={
-                                        <button
+                                <div className="empty-state" style={{ width: "100%", padding: "48px 20px" }}>
+                                    <Ticket size={48} style={{ color: "#64748B", opacity: 0.6 }} />
+                                    <h3 style={{ fontFamily: "Urbanist", fontWeight: 600, fontSize: "18px", color: "#0F172A", margin: "12px 0 6px" }}>
+                                        No tickets found
+                                    </h3>
+                                    <p style={{ fontFamily: "Urbanist", fontSize: "14px", color: "#64748B", margin: "0 0 20px", maxWidth: "420px" }}>
+                                        {ticketFilter === "all"
+                                            ? "You haven't created any support tickets yet."
+                                            : `No tickets with status "${statusConfig[ticketFilter]?.label || ticketFilter}".`}
+                                    </p>
+                                    <button
                                         type="button"
                                         className="btn-raise-ticket"
                                         onClick={() => handleOpenNewTicket()}
                                     >
                                         <Plus size={16} /> Create Support Ticket
                                     </button>
-                                    }
-                                />
+                                </div>
                             ) : (
                                 <div className="tickets-table-wrap">
                                     <table className="tickets-table">

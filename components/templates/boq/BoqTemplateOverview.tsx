@@ -223,27 +223,27 @@ export default function BoqTemplateOverview({
             {/* Right: Validation Checklist */}
             <div className="boq-readiness-checks-col">
               <div className="boq-readiness-check-item">
-                <CheckCircle2 size={16} className="shrink-0" color="#16A34A" />
+                <CheckCircle2 size={16} className="text-emerald-600 shrink-0" color="#16A34A" />
                 <span>Structure Complete</span>
               </div>
               <div className="boq-readiness-check-item">
-                <CheckCircle2 size={16} className="shrink-0" color="#16A34A" />
+                <CheckCircle2 size={16} className="text-emerald-600 shrink-0" color="#16A34A" />
                 <span>{template.sections}/{template.sections} Sections Configured</span>
               </div>
               <div className="boq-readiness-check-item">
-                <CheckCircle2 size={16} className="shrink-0" color="#16A34A" />
+                <CheckCircle2 size={16} className="text-emerald-600 shrink-0" color="#16A34A" />
                 <span>Units Configured</span>
               </div>
               <div className="boq-readiness-check-item">
-                <CheckCircle2 size={16} className="shrink-0" color="#16A34A" />
+                <CheckCircle2 size={16} className="text-emerald-600 shrink-0" color="#16A34A" />
                 <span>Commercial Defaults Configured</span>
               </div>
               <div className="boq-readiness-check-item">
-                <AlertTriangle size={16} className="shrink-0" color="#FAB000" />
+                <AlertTriangle size={16} className="text-amber-500 shrink-0" color="#FAB000" />
                 <span>{template.costingHealth?.reviewRequired || 5} Automated Role references</span>
               </div>
               <div className="boq-readiness-check-item">
-                <AlertTriangle size={16} className="shrink-0" color="#FAB000" />
+                <AlertTriangle size={16} className="text-amber-500 shrink-0" color="#FAB000" />
                 <span>{template.costingHealth?.outdated || 3} items require review</span>
               </div>
 

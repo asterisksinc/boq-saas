@@ -42,7 +42,6 @@ import BoqEmptyIllustration from "@/components/boqs/BoqEmptyIllustration";
 import BoqExcelImportModal from "@/components/boqs/BoqExcelImportModal";
 import BoqDetailView from "@/components/boqs/BoqDetailView";
 import "@/app/boq-redesign.css";
-import { toast } from "@/components/ui/Toast";
 
 type CreateMode = "blank" | "template";
 
@@ -438,7 +437,7 @@ export default function BoqsPage() {
                                                                         );
                                                                         void loadBoqs();
                                                                     } catch (err) {
-                                                                        toast.error(getApiErrorMessage(err));
+                                                                        setError(getApiErrorMessage(err));
                                                                     }
                                                                 }}
                                                             />
@@ -457,7 +456,7 @@ export default function BoqsPage() {
                                                                         });
                                                                         void loadBoqs();
                                                                     } catch (err) {
-                                                                        toast.error(getApiErrorMessage(err) || "Failed to duplicate BOQ");
+                                                                        setError(getApiErrorMessage(err) || "Failed to duplicate BOQ");
                                                                     }
                                                                 }}
                                                                 onExportPdf={async () => {
@@ -472,7 +471,7 @@ export default function BoqsPage() {
                                                                         a.remove();
                                                                         URL.revokeObjectURL(url);
                                                                     } catch (err) {
-                                                                        toast.error(getApiErrorMessage(err));
+                                                                        setError(getApiErrorMessage(err));
                                                                     }
                                                                 }}
                                                                 onExportExcel={async () => {
@@ -487,7 +486,7 @@ export default function BoqsPage() {
                                                                         a.remove();
                                                                         URL.revokeObjectURL(url);
                                                                     } catch (err) {
-                                                                        toast.error(getApiErrorMessage(err));
+                                                                        setError(getApiErrorMessage(err));
                                                                     }
                                                                 }}
                                                             />

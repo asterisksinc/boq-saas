@@ -12622,6 +12622,14 @@ async function reportsPdf(request: NextRequest, supabase: SupabaseClient, id: st
         lines.push(`* ${b.boqNumber} (${b.version}) - Status: ${b.status} | Markup: ${b.markupPercent}% | Tax: ${b.taxPercent}% | Date: ${new Date(b.createdAt).toLocaleDateString()}`);
       }
     }
+  } else if (tab === "team") {
+    lines.push("SECTION: TEAM PERFORMANCE ANALYTICS");
+    lines.push(`Total Active Team Members: ${report.teamPerformance?.length ?? 0}`);
+    lines.push("");
+    lines.push("TEAM MEMBER SUMMARY:");
+    for (const t of report.teamPerformance ?? []) {
+      lines.push(`* ${t.name || t.userId} (${t.role}): ${t.projects} Projects | ${t.boqs} BOQs | Value: ${report.scope.currency} ${(t.revenue || t.projectValue).toLocaleString()} | Rating: ${t.rating || "N/A"}`);
+    }
   } else if (tab === "clients" || tab === "client") {
     lines.push("SECTION: CLIENT ANALYSIS");
     lines.push(`Total Clients: ${report.clientAnalysis?.length ?? 0}`);

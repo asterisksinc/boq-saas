@@ -20,8 +20,6 @@ import {
   CheckSquare,
 } from "lucide-react";
 import { apiRequest, getApiErrorMessage } from "@/lib/api/client";
-import { toast } from "@/components/ui/Toast";
-import ActionMenu from "@/components/ui/ActionMenu";
 
 export type BoqRule = {
   id: string;
@@ -310,7 +308,7 @@ export default function BoqTemplateRules({
       return true;
     } catch (err) {
       const msg = getApiErrorMessage(err) || "Error updating rules.";
-      toast.error(msg);
+      onNotice?.(msg);
       return false;
     } finally {
       setIsSaving(false);
@@ -334,7 +332,7 @@ export default function BoqTemplateRules({
   const handleSubmitCreate = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formName.trim()) {
-      toast.error("Please provide a rule name.");
+      onNotice?.("Please provide a rule name.");
       return;
     }
 
@@ -752,120 +750,118 @@ export default function BoqTemplateRules({
                           </button>
 
                           {isMenuOpen && (
-                            <ActionMenu>
-                              <div
+                            <div
+                              style={{
+                                position: "absolute",
+                                right: 12,
+                                top: 40,
+                                background: "#FFFFFF",
+                                border: "1px solid #E2E8F0",
+                                borderRadius: 6,
+                                boxShadow: "0 10px 15px -3px rgba(0,0,0,0.1)",
+                                width: 140,
+                                zIndex: 50,
+                                display: "flex",
+                                flexDirection: "column",
+                                padding: "4px 0",
+                              }}
+                            >
+                              <button
+                                type="button"
                                 style={{
-                                  position: "absolute",
-                                  right: 12,
-                                  top: 40,
-                                  background: "#FFFFFF",
-                                  border: "1px solid #E2E8F0",
-                                  borderRadius: 6,
-                                  boxShadow: "0 10px 15px -3px rgba(0,0,0,0.1)",
-                                  width: 140,
-                                  zIndex: 50,
                                   display: "flex",
-                                  flexDirection: "column",
-                                  padding: "4px 0",
+                                  alignItems: "center",
+                                  gap: 8,
+                                  padding: "8px 12px",
+                                  border: "none",
+                                  background: "transparent",
+                                  fontFamily: "inherit",
+                                  fontSize: 13,
+                                  color: "#334155",
+                                  cursor: "pointer",
+                                  textAlign: "left",
+                                  width: "100%",
+                                }}
+                                onClick={() => {
+                                  setSelectedRule(rule);
+                                  setActiveMenuRuleId(null);
                                 }}
                               >
-                                <button
-                                  type="button"
-                                  style={{
-                                    display: "flex",
-                                    alignItems: "center",
-                                    gap: 8,
-                                    padding: "8px 12px",
-                                    border: "none",
-                                    background: "transparent",
-                                    fontFamily: "inherit",
-                                    fontSize: 13,
-                                    color: "#334155",
-                                    cursor: "pointer",
-                                    textAlign: "left",
-                                    width: "100%",
-                                  }}
-                                  onClick={() => {
-                                    setSelectedRule(rule);
-                                    setActiveMenuRuleId(null);
-                                  }}
-                                >
-                                  View Details
-                                </button>
-                                <button
-                                  type="button"
-                                  style={{
-                                    display: "flex",
-                                    alignItems: "center",
-                                    gap: 8,
-                                    padding: "8px 12px",
-                                    border: "none",
-                                    background: "transparent",
-                                    fontFamily: "inherit",
-                                    fontSize: 13,
-                                    color: "#334155",
-                                    cursor: "pointer",
-                                    textAlign: "left",
-                                    width: "100%",
-                                  }}
-                                  onClick={() => handleOpenEditModal(rule)}
-                                >
-                                  Edit Rule
-                                </button>
-                                <button
-                                  type="button"
-                                  style={{
-                                    display: "flex",
-                                    alignItems: "center",
-                                    gap: 8,
-                                    padding: "8px 12px",
-                                    border: "none",
-                                    background: "transparent",
-                                    fontFamily: "inherit",
-                                    fontSize: 13,
-                                    color: "#334155",
-                                    cursor: "pointer",
-                                    textAlign: "left",
-                                    width: "100%",
-                                  }}
-                                  onClick={() => handleToggleStatus(rule)}
-                                >
-                                  {rule.status === "ACTIVE"
-                                    ? "Deactivate"
-                                    : "Activate"}
-                                </button>
-                                <hr
-                                  style={{
-                                    border: "none",
-                                    borderTop: "1px solid #F1F5F9",
-                                    margin: "4px 0",
-                                  }}
-                                />
-                                <button
-                                  type="button"
-                                  style={{
-                                    display: "flex",
-                                    alignItems: "center",
-                                    gap: 8,
-                                    padding: "8px 12px",
-                                    border: "none",
-                                    background: "transparent",
-                                    fontFamily: "inherit",
-                                    fontSize: 13,
-                                    color: "#DC2626",
-                                    cursor: "pointer",
-                                    textAlign: "left",
-                                    width: "100%",
-                                  }}
-                                  onClick={() => {
-                                    setDeletingRule(rule);
-                                    setActiveMenuRuleId(null);
-                                  }}
-                                >
-                                  Delete Rule
-                                </button>
-                              </div>
-                            </ActionMenu>
+                                View Details
+                              </button>
+                              <button
+                                type="button"
+                                style={{
+                                  display: "flex",
+                                  alignItems: "center",
+                                  gap: 8,
+                                  padding: "8px 12px",
+                                  border: "none",
+                                  background: "transparent",
+                                  fontFamily: "inherit",
+                                  fontSize: 13,
+                                  color: "#334155",
+                                  cursor: "pointer",
+                                  textAlign: "left",
+                                  width: "100%",
+                                }}
+                                onClick={() => handleOpenEditModal(rule)}
+                              >
+                                Edit Rule
+                              </button>
+                              <button
+                                type="button"
+                                style={{
+                                  display: "flex",
+                                  alignItems: "center",
+                                  gap: 8,
+                                  padding: "8px 12px",
+                                  border: "none",
+                                  background: "transparent",
+                                  fontFamily: "inherit",
+                                  fontSize: 13,
+                                  color: "#334155",
+                                  cursor: "pointer",
+                                  textAlign: "left",
+                                  width: "100%",
+                                }}
+                                onClick={() => handleToggleStatus(rule)}
+                              >
+                                {rule.status === "ACTIVE"
+                                  ? "Deactivate"
+                                  : "Activate"}
+                              </button>
+                              <hr
+                                style={{
+                                  border: "none",
+                                  borderTop: "1px solid #F1F5F9",
+                                  margin: "4px 0",
+                                }}
+                              />
+                              <button
+                                type="button"
+                                style={{
+                                  display: "flex",
+                                  alignItems: "center",
+                                  gap: 8,
+                                  padding: "8px 12px",
+                                  border: "none",
+                                  background: "transparent",
+                                  fontFamily: "inherit",
+                                  fontSize: 13,
+                                  color: "#DC2626",
+                                  cursor: "pointer",
+                                  textAlign: "left",
+                                  width: "100%",
+                                }}
+                                onClick={() => {
+                                  setDeletingRule(rule);
+                                  setActiveMenuRuleId(null);
+                                }}
+                              >
+                                Delete Rule
+                              </button>
+                            </div>
                           )}
                         </td>
                       </tr>

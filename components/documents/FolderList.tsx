@@ -11,7 +11,6 @@ import {
 } from "lucide-react";
 import { FolderItem, formatDate, formatSize } from "./types";
 import { FolderFileIcon } from "./FolderFileIcon";
-import ActionMenu from "@/components/ui/ActionMenu";
 
 interface FolderListProps {
     folders: FolderItem[];
@@ -100,41 +99,39 @@ export default function FolderList({
                                     </button>
 
                                     {isMenuOpen && (
-                                        <ActionMenu>
-                                          <div
-                                              className="doc-menu-popover"
-                                              onClick={(e) => e.stopPropagation()}
-                                              role="menu"
-                                          >
-                                              <button
-                                                  type="button"
-                                                  className="doc-menu-item"
-                                                  onClick={() => onOpen(folder)}
-                                                  role="menuitem"
-                                              >
-                                                  <FolderOpen size={18} />
-                                                  <span>Open Folder</span>
-                                              </button>
-                                              <button
-                                                  type="button"
-                                                  className="doc-menu-item"
-                                                  onClick={() => onRename(folder)}
-                                                  role="menuitem"
-                                              >
-                                                  <Pencil size={18} />
-                                                  <span>Rename</span>
-                                              </button>
-                                              <button
-                                                  type="button"
-                                                  className="doc-menu-item danger"
-                                                  onClick={() => onDelete(folder)}
-                                                  role="menuitem"
-                                              >
-                                                  <Trash2 size={18} />
-                                                  <span>Delete Folder</span>
-                                              </button>
-                                          </div>
-                                        </ActionMenu>
+                                        <div
+                                            className="doc-menu-popover"
+                                            onClick={(e) => e.stopPropagation()}
+                                            role="menu"
+                                        >
+                                            <button
+                                                type="button"
+                                                className="doc-menu-item"
+                                                onClick={() => onOpen(folder)}
+                                                role="menuitem"
+                                            >
+                                                <FolderOpen size={18} />
+                                                <span>Open Folder</span>
+                                            </button>
+                                            <button
+                                                type="button"
+                                                className="doc-menu-item"
+                                                onClick={() => onRename(folder)}
+                                                role="menuitem"
+                                            >
+                                                <Pencil size={18} />
+                                                <span>Rename</span>
+                                            </button>
+                                            <button
+                                                type="button"
+                                                className="doc-menu-item danger"
+                                                onClick={() => onDelete(folder)}
+                                                role="menuitem"
+                                            >
+                                                <Trash2 size={18} />
+                                                <span>Delete Folder</span>
+                                            </button>
+                                        </div>
                                     )}
                                 </div>
                             </div>
@@ -243,41 +240,39 @@ export default function FolderList({
                                         </button>
 
                                         {isMenuOpen && (
-                                            <ActionMenu>
-                                              <div
-                                                  className="doc-menu-popover"
-                                                  onClick={(e) => e.stopPropagation()}
-                                                  role="menu"
-                                              >
-                                                  <button
-                                                      type="button"
-                                                      className="doc-menu-item"
-                                                      onClick={() => onOpen(folder)}
-                                                      role="menuitem"
-                                                  >
-                                                      <FolderOpen size={18} />
-                                                      <span>Open Folder</span>
-                                                  </button>
-                                                  <button
-                                                      type="button"
-                                                      className="doc-menu-item"
-                                                      onClick={() => onRename(folder)}
-                                                      role="menuitem"
-                                                  >
-                                                      <Pencil size={18} />
-                                                      <span>Rename</span>
-                                                  </button>
-                                                  <button
-                                                      type="button"
-                                                      className="doc-menu-item danger"
-                                                      onClick={() => onDelete(folder)}
-                                                      role="menuitem"
-                                                  >
-                                                      <Trash2 size={18} />
-                                                      <span>Delete Folder</span>
-                                                  </button>
-                                              </div>
-                                            </ActionMenu>
+                                            <div
+                                                className="doc-menu-popover"
+                                                onClick={(e) => e.stopPropagation()}
+                                                role="menu"
+                                            >
+                                                <button
+                                                    type="button"
+                                                    className="doc-menu-item"
+                                                    onClick={() => onOpen(folder)}
+                                                    role="menuitem"
+                                                >
+                                                    <FolderOpen size={18} />
+                                                    <span>Open Folder</span>
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    className="doc-menu-item"
+                                                    onClick={() => onRename(folder)}
+                                                    role="menuitem"
+                                                >
+                                                    <Pencil size={18} />
+                                                    <span>Rename</span>
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    className="doc-menu-item danger"
+                                                    onClick={() => onDelete(folder)}
+                                                    role="menuitem"
+                                                >
+                                                    <Trash2 size={18} />
+                                                    <span>Delete Folder</span>
+                                                </button>
+                                            </div>
                                         )}
                                     </div>
                                 </div>

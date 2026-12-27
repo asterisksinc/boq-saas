@@ -59,8 +59,6 @@ import { apiRequest, getApiErrorMessage } from "@/lib/api/client";
 import ArchivedFilterPopover, {
   type ArchivedFilterState,
 } from "@/components/templates/archived/ArchivedFilterPopover";
-import { toast } from "@/components/ui/Toast";
-import ActionMenu from "@/components/ui/ActionMenu";
 
 // ── Types ──────────────────────────────────────────────────────────
 
@@ -504,10 +502,10 @@ function TemplatesContent() {
   const handleBoqDuplicate = async (t: BoqTemplateItem) => {
     try {
       await duplicateBoqTemplate(t.id);
-      toast.success(`BOQ Template "${t.name}" duplicated.`);
+      setNotice(`BOQ Template "${t.name}" duplicated.`);
       loadBoqTemplates();
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : "Failed to duplicate BOQ template.");
+      setNotice(err instanceof Error ? err.message : "Failed to duplicate BOQ template.");
     }
   };
 
@@ -515,10 +513,10 @@ function TemplatesContent() {
     if (!window.confirm(`Are you sure you want to archive "${t.name}"?`)) return;
     try {
       await deleteBoqTemplate(t.id, false);
-      toast.success(`BOQ Template "${t.name}" archived.`);
+      setNotice(`BOQ Template "${t.name}" archived.`);
       loadBoqTemplates();
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : "Failed to archive BOQ template.");
+      setNotice(err instanceof Error ? err.message : "Failed to archive BOQ template.");
     }
   };
 
@@ -537,11 +535,11 @@ function TemplatesContent() {
   const handleDuplicate = async (t: ProjectTemplate) => {
     try {
       await duplicateProjectTemplate(t.id);
-      toast.success(`Template "${t.name}" duplicated.`);
+      setNotice(`Template "${t.name}" duplicated.`);
       if (tab === "overview") loadOverview();
       else loadProjectTemplates();
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : "Failed to duplicate template.");
+      setNotice(err instanceof Error ? err.message : "Failed to duplicate template.");
     } finally {
       setMenuId(null);
     }
@@ -551,11 +549,11 @@ function TemplatesContent() {
     if (!window.confirm(`Are you sure you want to archive "${t.name}"?`)) return;
     try {
       await archiveProjectTemplate(t.id);
-      toast.success(`Template "${t.name}" archived.`);
+      setNotice(`Template "${t.name}" archived.`);
       if (tab === "overview") loadOverview();
       else loadProjectTemplates();
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : "Failed to archive template.");
+      setNotice(err instanceof Error ? err.message : "Failed to archive template.");
     } finally {
       setMenuId(null);
     }
@@ -564,10 +562,10 @@ function TemplatesContent() {
   const handleRestore = async (t: { id: string; name: string }) => {
     try {
       await restoreProjectTemplate(t.id);
-      toast.success(`Template "${t.name}" restored to library.`);
+      setNotice(`Template "${t.name}" restored to library.`);
       loadArchived();
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : "Failed to restore template.");
+      setNotice(err instanceof Error ? err.message : "Failed to restore template.");
     } finally {
       setMenuId(null);
     }
@@ -577,10 +575,10 @@ function TemplatesContent() {
     if (!window.confirm(`Permanently delete "${t.name}"? This cannot be undone.`)) return;
     try {
       await deleteProjectTemplatePermanently(t.id);
-      toast.success(`Template "${t.name}" permanently deleted.`);
+      setNotice(`Template "${t.name}" permanently deleted.`);
       loadArchived();
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : "Failed to delete template.");
+      setNotice(err instanceof Error ? err.message : "Failed to delete template.");
     } finally {
       setMenuId(null);
     }
@@ -1261,40 +1259,38 @@ function TemplatesContent() {
                               <MoreHorizontal size={18} />
                             </button>
                             {menuId === t.id && (
-                              <ActionMenu>
-                                <div className="template-card-menu-popover">
-                                  <button onClick={() => {
-                                    setMenuId(null);
-                                    if (t.itemType === "PROJECT") setUseModalTemplate(t.raw);
-                                    else if (t.itemType === "BOQ") setActiveUseBoqModal(t.raw);
-                                    else router.push("/proposals");
-                                  }}>
-                                    <Play size={14} /> Use Template
-                                  </button>
-                                  <button onClick={() => {
-                                    setMenuId(null);
-                                    if (t.itemType === "PROJECT") router.push(`/templates/${t.id}`);
-                                    else if (t.itemType === "BOQ") router.push(`/templates/boq/${t.id}`);
-                                    else router.push("/proposals");
-                                  }}>
-                                    <Edit3 size={14} /> Edit Template
-                                  </button>
-                                  <button onClick={() => {
-                                    setMenuId(null);
-                                    if (t.itemType === "PROJECT") handleDuplicate(t.raw);
-                                    else if (t.itemType === "BOQ") handleBoqDuplicate(t.raw);
-                                  }}>
-                                    <Copy size={14} /> Duplicate
-                                  </button>
-                                  <button className="danger" onClick={() => {
-                                    setMenuId(null);
-                                    if (t.itemType === "PROJECT") handleArchive(t.raw);
-                                    else if (t.itemType === "BOQ") handleBoqArchive(t.raw);
-                                  }}>
-                                    <Trash2 size={14} /> Archive
-                                  </button>
-                                </div>
-                              </ActionMenu>
+                              <div className="template-card-menu-popover">
+                                <button onClick={() => {
+                                  setMenuId(null);
+                                  if (t.itemType === "PROJECT") setUseModalTemplate(t.raw);
+                                  else if (t.itemType === "BOQ") setActiveUseBoqModal(t.raw);
+                                  else router.push("/proposals");
+                                }}>
+                                  <Play size={14} /> Use Template
+                                </button>
+                                <button onClick={() => {
+                                  setMenuId(null);
+                                  if (t.itemType === "PROJECT") router.push(`/templates/${t.id}`);
+                                  else if (t.itemType === "BOQ") router.push(`/templates/boq/${t.id}`);
+                                  else router.push("/proposals");
+                                }}>
+                                  <Edit3 size={14} /> Edit Template
+                                </button>
+                                <button onClick={() => {
+                                  setMenuId(null);
+                                  if (t.itemType === "PROJECT") handleDuplicate(t.raw);
+                                  else if (t.itemType === "BOQ") handleBoqDuplicate(t.raw);
+                                }}>
+                                  <Copy size={14} /> Duplicate
+                                </button>
+                                <button className="danger" onClick={() => {
+                                  setMenuId(null);
+                                  if (t.itemType === "PROJECT") handleArchive(t.raw);
+                                  else if (t.itemType === "BOQ") handleBoqArchive(t.raw);
+                                }}>
+                                  <Trash2 size={14} /> Archive
+                                </button>
+                              </div>
                             )}
                           </div>
                         </div>
@@ -1524,22 +1520,20 @@ function TemplatesContent() {
                               <MoreHorizontal size={18} />
                             </button>
                             {menuId === t.id && (
-                              <ActionMenu>
-                                <div className="template-card-menu-popover">
-                                  <button onClick={() => { setMenuId(null); setUseModalTemplate(t); }}>
-                                    <Play size={14} /> Use Template
-                                  </button>
-                                  <button onClick={() => router.push(`/templates/${t.id}`)}>
-                                    <Edit3 size={14} /> Edit Template
-                                  </button>
-                                  <button onClick={() => handleDuplicate(t)}>
-                                    <Copy size={14} /> Duplicate
-                                  </button>
-                                  <button className="danger" onClick={() => handleArchive(t)}>
-                                    <Trash2 size={14} /> Archive
-                                  </button>
-                                </div>
-                              </ActionMenu>
+                              <div className="template-card-menu-popover">
+                                <button onClick={() => { setMenuId(null); setUseModalTemplate(t); }}>
+                                  <Play size={14} /> Use Template
+                                </button>
+                                <button onClick={() => router.push(`/templates/${t.id}`)}>
+                                  <Edit3 size={14} /> Edit Template
+                                </button>
+                                <button onClick={() => handleDuplicate(t)}>
+                                  <Copy size={14} /> Duplicate
+                                </button>
+                                <button className="danger" onClick={() => handleArchive(t)}>
+                                  <Trash2 size={14} /> Archive
+                                </button>
+                              </div>
                             )}
                           </div>
                         </div>
@@ -1629,22 +1623,20 @@ function TemplatesContent() {
                                       <MoreHorizontal size={16} />
                                     </button>
                                     {menuId === t.id && (
-                                      <ActionMenu>
-                                        <div className="template-card-menu-popover" style={{ top: "100%", bottom: "auto", right: 0 }}>
-                                          <button onClick={() => { setMenuId(null); setUseModalTemplate(t); }}>
-                                            <Play size={14} /> Use Template
-                                          </button>
-                                          <button onClick={() => router.push(`/templates/${t.id}`)}>
-                                            <Edit3 size={14} /> Edit Template
-                                          </button>
-                                          <button onClick={() => handleDuplicate(t)}>
-                                            <Copy size={14} /> Duplicate
-                                          </button>
-                                          <button className="danger" onClick={() => handleArchive(t)}>
-                                            <Trash2 size={14} /> Archive
-                                          </button>
-                                        </div>
-                                      </ActionMenu>
+                                      <div className="template-card-menu-popover" style={{ top: "100%", bottom: "auto", right: 0 }}>
+                                        <button onClick={() => { setMenuId(null); setUseModalTemplate(t); }}>
+                                          <Play size={14} /> Use Template
+                                        </button>
+                                        <button onClick={() => router.push(`/templates/${t.id}`)}>
+                                          <Edit3 size={14} /> Edit Template
+                                        </button>
+                                        <button onClick={() => handleDuplicate(t)}>
+                                          <Copy size={14} /> Duplicate
+                                        </button>
+                                        <button className="danger" onClick={() => handleArchive(t)}>
+                                          <Trash2 size={14} /> Archive
+                                        </button>
+                                      </div>
                                     )}
                                   </div>
                                 </td>
@@ -1789,11 +1781,11 @@ function TemplatesContent() {
                   } else {
                     await restoreProjectTemplate(item.id);
                   }
-                  toast.success(`Template "${item.name}" restored to library.`);
+                  setNotice(`Template "${item.name}" restored to library.`);
                   await loadArchived();
                   loadOverview();
                 } catch (err: unknown) {
-                  toast.error(err instanceof Error ? err.message : "Failed to restore template.");
+                  setNotice(err instanceof Error ? err.message : "Failed to restore template.");
                 }
               }}
               onDeletePermanently={async (item) => {
@@ -1803,11 +1795,11 @@ function TemplatesContent() {
                   } else {
                     await deleteProjectTemplatePermanently(item.id);
                   }
-                  toast.success(`Template "${item.name}" permanently deleted.`);
+                  setNotice(`Template "${item.name}" permanently deleted.`);
                   await loadArchived();
                   loadOverview();
                 } catch (err: unknown) {
-                  toast.error(err instanceof Error ? err.message : "Failed to delete template.");
+                  setNotice(err instanceof Error ? err.message : "Failed to delete template.");
                 }
               }}
               onClearFilters={() => {
@@ -1826,7 +1818,7 @@ function TemplatesContent() {
         onClose={() => setIsNewModalOpen(false)}
         onSuccess={(created: any) => {
           setIsNewModalOpen(false);
-          toast.success(`Template "${created.name}" created successfully.`);
+          setNotice(`Template "${created.name}" created successfully.`);
           loadOverview();
           loadProjectTemplates();
           loadBoqTemplates();
@@ -1846,7 +1838,7 @@ function TemplatesContent() {
         onClose={() => setIsImportModalOpen(false)}
         onSuccess={(created) => {
           setIsImportModalOpen(false);
-          toast.success(`Template "${created.name}" imported successfully.`);
+          setNotice(`Template "${created.name}" imported successfully.`);
           loadOverview();
           if (tab !== "overview") loadProjectTemplates();
         }}
@@ -1860,9 +1852,10 @@ function TemplatesContent() {
           onSuccess={() => {
             const name = useModalTemplate.name;
             setUseModalTemplate(null);
-            toast.success(`Successfully created new project from template "${name}".`);
+            setNotice(`Successfully created new project from template "${name}".`);
             router.push("/projects");
           }}
+          setNotice={setNotice}
         />
       )}
 
@@ -1872,7 +1865,7 @@ function TemplatesContent() {
         onClose={() => setIsNewBoqModalOpen(false)}
         onSuccess={(created) => {
           setIsNewBoqModalOpen(false);
-          toast.success(`BOQ Template "${created.name}" created successfully.`);
+          setNotice(`BOQ Template "${created.name}" created successfully.`);
           if (created.id) {
             router.push(`/templates/boq/${created.id}`);
           } else {
@@ -1888,7 +1881,7 @@ function TemplatesContent() {
           onClose={() => setActiveEditBoqModal(null)}
           onSuccess={() => {
             setActiveEditBoqModal(null);
-            toast.success("BOQ template updated successfully.");
+            setNotice("BOQ template updated successfully.");
             loadBoqTemplates();
           }}
         />
@@ -1902,7 +1895,7 @@ function TemplatesContent() {
           onSuccess={() => {
             const name = activeUseBoqModal?.name;
             setActiveUseBoqModal(null);
-            toast.success(`Successfully created new project from BOQ template "${name}".`);
+            setNotice(`Successfully created new project from BOQ template "${name}".`);
             router.push("/projects");
           }}
         />
@@ -1917,10 +1910,12 @@ function UseTemplateDialog({
   template,
   onClose,
   onSuccess,
+  setNotice,
 }: {
   template: ProjectTemplate;
   onClose: () => void;
   onSuccess: () => void;
+  setNotice: (n: string) => void;
 }) {
   const [saving, setSaving] = useState(false);
   const [form, setForm] = useState({
@@ -1944,7 +1939,7 @@ function UseTemplateDialog({
       });
       onSuccess();
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : "Failed to use template.");
+      setNotice(err instanceof Error ? err.message : "Failed to use template.");
       setSaving(false);
     }
   };

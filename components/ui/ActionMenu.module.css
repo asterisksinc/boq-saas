@@ -1,4 +1,0 @@
-/* The wrapper copies around a portaled menu exist only so that selectors keep matching. */
-.layer * { pointer-events: auto; }
-.layer [data-menu-clone]::before,
-.layer [data-menu-clone]::after { content: none !important; }

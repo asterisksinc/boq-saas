@@ -39,7 +39,6 @@ import ArticleDetailView from "./ArticleDetailView";
 import TicketsTableView from "./TicketsTableView";
 import TicketDetailView from "./TicketDetailView";
 import { getArticleCategory } from "./help-helpers";
-import { toast } from "@/components/ui/Toast";
 
 export const DEFAULT_CATEGORIES: HelpCategoryItem[] = [
     {
@@ -336,10 +335,12 @@ export function HelpSupportView({
     const [sendingReply, setSendingReply] = useState(false);
 
     // Feedback Notice
+    const [notice, setNotice] = useState<{ message: string; type: "success" | "error" } | null>(null);
     const [articleFeedbackGiven, setArticleFeedbackGiven] = useState(false);
 
     const showNotice = (message: string, type: "success" | "error" = "success") => {
-        toast[type](message);
+        setNotice({ message, type });
+        setTimeout(() => setNotice(null), 4000);
     };
 
     // Load Help Center Overview
@@ -549,6 +550,7 @@ export function HelpSupportView({
         <HelpSupportLayout
             rail={rail}
             header={header}
+            notice={notice}
             drawer={
                 <TicketWizardDrawer
                     isOpen={isTicketDrawerOpen}

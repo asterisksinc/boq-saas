@@ -9,6 +9,7 @@ import {
   Play,
   Plus,
   Search,
+  X,
   MoreHorizontal,
   Download,
   Upload,
@@ -59,7 +60,6 @@ import BoqTemplateVersions from "@/components/templates/boq/BoqTemplateVersions"
 import BoqTemplateActivity from "@/components/templates/boq/BoqTemplateActivity";
 import { duplicateBoqTemplate } from "@/lib/api/boqs";
 import { apiRequest, getApiErrorMessage } from "@/lib/api/client";
-import { toast } from "@/components/ui/Toast";
 
 type BoqItem = {
   id?: string;
@@ -172,6 +172,7 @@ export default function BoqTemplateDetailPage() {
   const [template, setTemplate] = useState<BoqTemplateDetailData | null>(null);
   const [loading, setLoading] = useState(true);
   const [duplicating, setDuplicating] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
 
   // Handle tab change and sync to URL query parameter
   const handleTabChange = (t: string) => {
@@ -231,7 +232,7 @@ export default function BoqTemplateDetailPage() {
       const data = await apiRequest<any>(`/api/v1/boq-templates/${id}`);
       setTemplate(data);
     } catch (e) {
-      toast.error(getApiErrorMessage(e) || "Error loading template details.");
+      setNotice(getApiErrorMessage(e) || "Error loading template details.");
     } finally {
       setLoading(false);
     }
@@ -264,14 +265,14 @@ export default function BoqTemplateDetailPage() {
     try {
       setDuplicating(true);
       const res = await duplicateBoqTemplate(template.id);
-      toast.success(`Template "${template.name}" duplicated successfully.`);
+      setNotice(`Template "${template.name}" duplicated successfully.`);
       if (res?.id) {
         router.push(`/templates/boq/${res.id}`);
       } else {
         fetchTemplate();
       }
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Failed to duplicate template.");
+      setNotice(err instanceof Error ? err.message : "Failed to duplicate template.");
     } finally {
       setDuplicating(false);
     }
@@ -535,7 +536,7 @@ export default function BoqTemplateDetailPage() {
             <BoqTemplateOverview
               template={template}
               onNavigateTab={(tab) => handleTabChange(tab)}
-              onNotice={(msg) => toast.info(msg)}
+              onNotice={(msg) => setNotice(msg)}
             />
           )}
 
@@ -548,7 +549,7 @@ export default function BoqTemplateDetailPage() {
               onAddSection={() => setAddSectionModal(true)}
               onAddItem={() => setAddItemModal(true)}
               onRefresh={fetchTemplate}
-              onNotice={(msg) => toast.info(msg)}
+              onNotice={(msg) => setNotice(msg)}
               onNavigateTab={(tab) => handleTabChange(tab)}
             />
           )}
@@ -560,7 +561,7 @@ export default function BoqTemplateDetailPage() {
             <BoqTemplateCosting
               template={template}
               onRefresh={fetchTemplate}
-              onNotice={(msg) => toast.info(msg)}
+              onNotice={(msg) => setNotice(msg)}
               onNavigateTab={(tab) => handleTabChange(tab)}
             />
           )}
@@ -574,7 +575,7 @@ export default function BoqTemplateDetailPage() {
             <BoqTemplateRules
               template={template}
               onRefresh={fetchTemplate}
-              onNotice={(msg) => toast.info(msg)}
+              onNotice={(msg) => setNotice(msg)}
               onNavigateTab={(tab) => handleTabChange(tab)}
             />
           )}
@@ -589,7 +590,7 @@ export default function BoqTemplateDetailPage() {
             <BoqTemplateUsage
               template={template}
               onRefresh={fetchTemplate}
-              onNotice={(msg) => toast.info(msg)}
+              onNotice={(msg) => setNotice(msg)}
               onNavigateTab={(tab) => handleTabChange(tab)}
             />
           )}
@@ -603,7 +604,7 @@ export default function BoqTemplateDetailPage() {
             <BoqTemplateVersions
               template={template}
               onRefresh={fetchTemplate}
-              onNotice={(msg) => toast.info(msg)}
+              onNotice={(msg) => setNotice(msg)}
               onNavigateTab={(tab) => handleTabChange(tab)}
             />
           )}
@@ -617,7 +618,7 @@ export default function BoqTemplateDetailPage() {
             <BoqTemplateActivity
               template={template}
               onRefresh={fetchTemplate}
-              onNotice={(msg) => toast.info(msg)}
+              onNotice={(msg) => setNotice(msg)}
               onNavigateTab={(tab) => handleTabChange(tab)}
               onOpenVersion={(ver) => {
                 handleTabChange("Versions");
@@ -641,7 +642,7 @@ export default function BoqTemplateDetailPage() {
           onClose={() => setUseModalOpen(false)}
           onSuccess={() => {
             setUseModalOpen(false);
-            toast.success(`Successfully created project and BOQ from ${template.name}.`);
+            setNotice(`Successfully created project and BOQ from ${template.name}.`);
             router.push("/projects");
           }}
         />
@@ -655,7 +656,7 @@ export default function BoqTemplateDetailPage() {
           onClose={() => setEditModalOpen(false)}
           onSuccess={() => {
             setEditModalOpen(false);
-            toast.success("Template updated successfully.");
+            setNotice("Template updated successfully.");
             fetchTemplate();
           }}
         />
@@ -671,7 +672,7 @@ export default function BoqTemplateDetailPage() {
           onClose={() => setAddItemModal(false)}
           onSuccess={() => {
             setAddItemModal(false);
-            toast.success("Item added to BOQ structure.");
+            setNotice("Item added to BOQ structure.");
             fetchTemplate();
           }}
         />
@@ -685,7 +686,7 @@ export default function BoqTemplateDetailPage() {
           onClose={() => setAddSectionModal(false)}
           onSuccess={(newSectionName) => {
             setAddSectionModal(false);
-            toast.success(`Section "${newSectionName}" added to BOQ structure.`);
+            setNotice(`Section "${newSectionName}" added to BOQ structure.`);
             setSelectedSection(newSectionName);
             setExpandedSections(prev => ({ ...prev, [newSectionName]: true }));
             fetchTemplate();
@@ -693,6 +694,12 @@ export default function BoqTemplateDetailPage() {
         />
       )}
 
+      {notice && (
+        <div className="projects-toast">
+          {notice}
+          <button onClick={() => setNotice(null)}><X size={16} /></button>
+        </div>
+      )}
     </main>
   );
 }

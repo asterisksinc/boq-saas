@@ -180,9 +180,9 @@ describe("BOQ Templates → List View & Filter Figma Redesign Verification", () 
     expect(projectBoqRedirectSource).toContain("searchParams");
   });
 
-  it.skipIf(!process.env.LIVE_DB_TESTS)("7. Verifies live database templates contract for BOQ list view", async () => {
+  it("7. Verifies live database templates contract for BOQ list view", async () => {
     const supabaseUrl = env.NEXT_PUBLIC_SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;
-    const supabaseKey = env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+    const supabaseKey = env.SUPABASE_SECRET_KEY || env.SUPABASE_SERVICE_ROLE_KEY || env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
     expect(supabaseUrl).toBeDefined();
     expect(supabaseKey).toBeDefined();

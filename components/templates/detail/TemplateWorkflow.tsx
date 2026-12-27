@@ -26,7 +26,6 @@ import WorkflowMilestonesView from "./workflow/WorkflowMilestonesView";
 import WorkflowApprovalsView from "./workflow/WorkflowApprovalsView";
 import WorkflowRulesView from "./workflow/WorkflowRulesView";
 import WorkflowAddModal from "./workflow/WorkflowAddModal";
-import { toast } from "@/components/ui/Toast";
 
 interface TemplateWorkflowProps {
   templateId: string;
@@ -120,6 +119,8 @@ export default function TemplateWorkflow({
 
   // Backend saving state
   const [saving, setSaving] = useState(false);
+  const [saveSuccess, setSaveSuccess] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   // Add Item Modal state
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
@@ -127,9 +128,9 @@ export default function TemplateWorkflow({
 
   // Persist workflow changes to backend API
   const handleSaveToBackend = async (partialData: Record<string, any>) => {
-    const pending = toast.loading("Saving workflow…");
     try {
       setSaving(true);
+      setSaveError(null);
 
       await updateTemplateSection(templateId, "workflow", {
         data: {
@@ -142,11 +143,12 @@ export default function TemplateWorkflow({
         },
       });
 
-      toast.success("Workflow changes saved.", pending);
+      setSaveSuccess(true);
+      setTimeout(() => setSaveSuccess(false), 3000);
       onUpdate?.();
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Failed to save workflow";
-      toast.error(msg, pending);
+      setSaveError(msg);
     } finally {
       setSaving(false);
     }
@@ -436,6 +438,8 @@ export default function TemplateWorkflow({
           }}
           onSaveBackend={() => handleSaveToBackend({ stages, tasks })}
           saving={saving}
+          saveSuccess={saveSuccess}
+          saveError={saveError}
         />
       )}
 
@@ -452,6 +456,8 @@ export default function TemplateWorkflow({
           onAddTaskClick={() => setIsAddModalOpen(true)}
           onSaveBackend={() => handleSaveToBackend({ tasks })}
           saving={saving}
+          saveSuccess={saveSuccess}
+          saveError={saveError}
         />
       )}
 
@@ -470,6 +476,8 @@ export default function TemplateWorkflow({
           }}
           onAddMilestoneClick={() => setIsAddModalOpen(true)}
           saving={saving}
+          saveSuccess={saveSuccess}
+          saveError={saveError}
         />
       )}
 
@@ -486,6 +494,8 @@ export default function TemplateWorkflow({
           }}
           onAddApprovalClick={() => setIsAddModalOpen(true)}
           saving={saving}
+          saveSuccess={saveSuccess}
+          saveError={saveError}
         />
       )}
 

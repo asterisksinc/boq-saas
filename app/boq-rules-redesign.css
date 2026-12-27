@@ -155,6 +155,10 @@
   background: #1D4ED8;
 }
 
+.boq-rules-create-btn:active {
+  transform: scale(0.98);
+}
+
 /* Secondary Icon Button: 46px x 46px, #FFFFFF, border #E2E8F0, radius 6px */
 .boq-rules-icon-btn {
   box-sizing: border-box;

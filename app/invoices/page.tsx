@@ -33,8 +33,6 @@ import { archiveInvoice, changeInvoiceStatus, getInvoicePdf } from "@/lib/api/in
 import { amountInWords } from "@/lib/invoices/amount-words";
 import { buildUpiUri, encodeQr } from "@/lib/invoices/qr-generator";
 import "./invoices-redesign.css";
-import { toast } from "@/components/ui/Toast";
-import ActionMenu from "@/components/ui/ActionMenu";
 
 export type InvoiceLineItem = {
     id?: string;
@@ -201,6 +199,7 @@ export default function InvoicesPage() {
     const [paymentInvoice, setPaymentInvoice] = useState<Invoice | null>(null);
     const [editInvoice, setEditInvoice] = useState<Invoice | null>(null);
     const [openMenuId, setOpenMenuId] = useState<string | null>(null);
+    const [toastMessage, setToastMessage] = useState<string | null>(null);
     const [orgName, setOrgName] = useState<string>("");
     const [organizationDetails, setOrganizationDetails] = useState<InvoiceOrganizationDetails>({
         name: "",
@@ -208,6 +207,11 @@ export default function InvoicesPage() {
         bankDetails: null,
         signature: null,
     });
+
+    const showToast = (msg: string) => {
+        setToastMessage(msg);
+        setTimeout(() => setToastMessage(null), 3500);
+    };
 
     // Close action dropdown menu on outside click
     useEffect(() => {
@@ -321,8 +325,8 @@ export default function InvoicesPage() {
 
     // Row action handlers
     async function handleDownloadPdf(inv: Invoice) {
-        const pending = toast.loading(`Generating PDF for ${inv.invoiceNumber}...`);
         try {
+            showToast(`Generating PDF for ${inv.invoiceNumber}...`);
             const blob = await getInvoicePdf(inv.id);
             const url = URL.createObjectURL(blob);
             const link = document.createElement("a");
@@ -332,19 +336,19 @@ export default function InvoicesPage() {
             link.click();
             document.body.removeChild(link);
             URL.revokeObjectURL(url);
-            toast.success(`PDF for ${inv.invoiceNumber} downloaded.`, pending);
+            showToast(`PDF for ${inv.invoiceNumber} downloaded.`);
         } catch (err) {
-            toast.error(getApiErrorMessage(err), pending);
+            showToast(getApiErrorMessage(err));
         }
     }
 
     async function handleSendInvoice(inv: Invoice) {
         try {
             await changeInvoiceStatus(inv.id, "sent");
-            toast.success(`Invoice ${inv.invoiceNumber} marked as sent.`);
+            showToast(`Invoice ${inv.invoiceNumber} marked as sent.`);
             void load(page?.page ?? 1, search, pageSize);
         } catch (err) {
-            toast.error(getApiErrorMessage(err));
+            showToast(getApiErrorMessage(err));
         }
     }
 
@@ -354,10 +358,10 @@ export default function InvoicesPage() {
         }
         try {
             await archiveInvoice(inv.id);
-            toast.success(`Invoice ${inv.invoiceNumber} archived successfully.`);
+            showToast(`Invoice ${inv.invoiceNumber} archived successfully.`);
             void load(page?.page ?? 1, search, pageSize);
         } catch (err) {
-            toast.error(getApiErrorMessage(err));
+            showToast(getApiErrorMessage(err));
         }
     }
 
@@ -377,6 +381,11 @@ export default function InvoicesPage() {
 
                 {showCreate ? (
                     <div className="fig-dashboard-container invoices-main-container">
+                        {toastMessage && (
+                            <div className="invoices-toast" role="status">
+                                <span>{toastMessage}</span>
+                            </div>
+                        )}
                         <CreateInvoiceView
                             currency={currency}
                             orgName={orgName}
@@ -384,13 +393,18 @@ export default function InvoicesPage() {
                             onClose={() => setShowCreate(false)}
                             onCreated={() => {
                                 setShowCreate(false);
-                                toast.success("Invoice created successfully.");
+                                showToast("Invoice created successfully.");
                                 void load(1, search, pageSize);
                             }}
                         />
                     </div>
                 ) : (
                     <div className="fig-dashboard-container invoices-main-container">
+                        {toastMessage && (
+                            <div className="invoices-toast" role="status">
+                                <span>{toastMessage}</span>
+                            </div>
+                        )}
 
                         {error && (
                             <div className="invoices-error-banner" role="alert">
@@ -407,7 +421,7 @@ export default function InvoicesPage() {
                                 <h2>Invoices</h2>
                                 <p>
                                     {loading && !page
-                                        ? "\u00A0"
+                                        ? "Loading invoices..."
                                         : `${summary?.totalInvoices ?? page?.total ?? 0} Invoices | ${summary?.overdueCount ?? 0} overdue | ${formatCompact(summary?.outstanding ?? 0, currency)} outstanding`}
                                 </p>
                             </div>
@@ -530,84 +544,82 @@ export default function InvoicesPage() {
                                                                         <MoreHorizontal size={18} />
                                                                     </button>
                                                                     {openMenuId === invoice.id && (
-                                                                        <ActionMenu>
-                                                                          <div className="inv-action-dropdown" onClick={(e) => e.stopPropagation()}>
-                                                                              <button
-                                                                                  type="button"
-                                                                                  className="inv-action-item"
-                                                                                  onClick={() => {
-                                                                                      setOpenMenuId(null);
-                                                                                      setSelected(invoice);
-                                                                                  }}
-                                                                              >
-                                                                                  <Eye size={15} />
-                                                                                  <span>View Invoice</span>
-                                                                              </button>
-                                                                              {["draft", "pending"].includes(invoice.status?.toLowerCase()) && (
-                                                                                  <button
-                                                                                      type="button"
-                                                                                      className="inv-action-item"
-                                                                                      onClick={() => {
-                                                                                          setOpenMenuId(null);
-                                                                                          void handleSendInvoice(invoice);
-                                                                                      }}
-                                                                                  >
-                                                                                      <Send size={15} />
-                                                                                      <span>Send to Client</span>
-                                                                                  </button>
-                                                                              )}
-                                                                              {invoice.status?.toLowerCase() !== "paid" &&
-                                                                                  invoice.status?.toLowerCase() !== "void" &&
-                                                                                  (invoice.outstanding > 0 || (invoice.totalPaid ?? 0) < invoice.totalAmount) && (
-                                                                                      <button
-                                                                                          type="button"
-                                                                                          className="inv-action-item"
-                                                                                          onClick={() => {
-                                                                                              setOpenMenuId(null);
-                                                                                              setPaymentInvoice(invoice);
-                                                                                          }}
-                                                                                      >
-                                                                                          <CreditCard size={15} />
-                                                                                          <span>Record Payment</span>
-                                                                                      </button>
-                                                                                  )}
-                                                                              <button
-                                                                                  type="button"
-                                                                                  className="inv-action-item"
-                                                                                  onClick={() => {
-                                                                                      setOpenMenuId(null);
-                                                                                      void handleDownloadPdf(invoice);
-                                                                                  }}
-                                                                              >
-                                                                                  <Download size={15} />
-                                                                                  <span>Download PDF</span>
-                                                                              </button>
-                                                                              {!["paid", "void"].includes(invoice.status?.toLowerCase()) && (
-                                                                                  <button
-                                                                                      type="button"
-                                                                                      className="inv-action-item"
-                                                                                      onClick={() => {
-                                                                                          setOpenMenuId(null);
-                                                                                          setEditInvoice(invoice);
-                                                                                      }}
-                                                                                  >
-                                                                                      <Edit3 size={15} />
-                                                                                      <span>Edit Invoice</span>
-                                                                                  </button>
-                                                                              )}
-                                                                              <button
-                                                                                  type="button"
-                                                                                  className="inv-action-item danger"
-                                                                                  onClick={() => {
-                                                                                      setOpenMenuId(null);
-                                                                                      void handleArchive(invoice);
-                                                                                  }}
-                                                                              >
-                                                                                  <Trash2 size={15} />
-                                                                                  <span>Archive</span>
-                                                                              </button>
-                                                                          </div>
-                                                                        </ActionMenu>
+                                                                        <div className="inv-action-dropdown" onClick={(e) => e.stopPropagation()}>
+                                                                            <button
+                                                                                type="button"
+                                                                                className="inv-action-item"
+                                                                                onClick={() => {
+                                                                                    setOpenMenuId(null);
+                                                                                    setSelected(invoice);
+                                                                                }}
+                                                                            >
+                                                                                <Eye size={15} />
+                                                                                <span>View Details</span>
+                                                                            </button>
+                                                                            <button
+                                                                                type="button"
+                                                                                className="inv-action-item"
+                                                                                onClick={() => {
+                                                                                    setOpenMenuId(null);
+                                                                                    void handleDownloadPdf(invoice);
+                                                                                }}
+                                                                            >
+                                                                                <Download size={15} />
+                                                                                <span>Download PDF</span>
+                                                                            </button>
+                                                                            {["draft", "pending"].includes(invoice.status?.toLowerCase()) && (
+                                                                                <button
+                                                                                    type="button"
+                                                                                    className="inv-action-item"
+                                                                                    onClick={() => {
+                                                                                        setOpenMenuId(null);
+                                                                                        void handleSendInvoice(invoice);
+                                                                                    }}
+                                                                                >
+                                                                                    <Send size={15} />
+                                                                                    <span>Send to Client</span>
+                                                                                </button>
+                                                                            )}
+                                                                            {invoice.status?.toLowerCase() !== "paid" &&
+                                                                                invoice.status?.toLowerCase() !== "void" &&
+                                                                                (invoice.outstanding > 0 || (invoice.totalPaid ?? 0) < invoice.totalAmount) && (
+                                                                                    <button
+                                                                                        type="button"
+                                                                                        className="inv-action-item"
+                                                                                        onClick={() => {
+                                                                                            setOpenMenuId(null);
+                                                                                            setPaymentInvoice(invoice);
+                                                                                        }}
+                                                                                    >
+                                                                                        <CreditCard size={15} />
+                                                                                        <span>Record Payment</span>
+                                                                                    </button>
+                                                                                )}
+                                                                            {!["paid", "void"].includes(invoice.status?.toLowerCase()) && (
+                                                                                <button
+                                                                                    type="button"
+                                                                                    className="inv-action-item"
+                                                                                    onClick={() => {
+                                                                                        setOpenMenuId(null);
+                                                                                        setEditInvoice(invoice);
+                                                                                    }}
+                                                                                >
+                                                                                    <Edit3 size={15} />
+                                                                                    <span>Edit Invoice</span>
+                                                                                </button>
+                                                                            )}
+                                                                            <button
+                                                                                type="button"
+                                                                                className="inv-action-item danger"
+                                                                                onClick={() => {
+                                                                                    setOpenMenuId(null);
+                                                                                    void handleArchive(invoice);
+                                                                                }}
+                                                                            >
+                                                                                <Trash2 size={15} />
+                                                                                <span>Archive</span>
+                                                                            </button>
+                                                                        </div>
                                                                     )}
                                                                 </div>
                                                             </td>
@@ -680,7 +692,7 @@ export default function InvoicesPage() {
                         isOpen={showImportModal}
                         onClose={() => setShowImportModal(false)}
                         onSuccess={() => {
-                            toast.success("Invoices imported successfully.");
+                            showToast("Invoices imported successfully.");
                             void load(1, search, pageSize);
                         }}
                     />
@@ -694,7 +706,7 @@ export default function InvoicesPage() {
                         onClose={() => setPaymentInvoice(null)}
                         onSuccess={() => {
                             setPaymentInvoice(null);
-                            toast.success("Payment successfully recorded.");
+                            showToast("Payment successfully recorded.");
                             void load(page?.page ?? 1, search, pageSize);
                         }}
                     />
@@ -707,7 +719,7 @@ export default function InvoicesPage() {
                         onClose={() => setEditInvoice(null)}
                         onSuccess={() => {
                             setEditInvoice(null);
-                            toast.success("Invoice updated successfully.");
+                            showToast("Invoice updated successfully.");
                             void load(page?.page ?? 1, search, pageSize);
                         }}
                     />
@@ -1097,7 +1109,7 @@ function ReferenceInvoicePaper({
                         {items.length} item{items.length === 1 ? "" : "s"} · {totalQty} qty
                     </span>
                     <span className="ref-in-words">
-                        <strong>In words:</strong> {amountInWords(calcTotal, currency)}
+                        <strong>In words:</strong> INR {amountInWords(calcTotal, currency)}
                     </span>
                     {invoiceBankDetails?.bankName && (
                         <span className="ref-bank-line">
@@ -1253,6 +1265,7 @@ function InvoicePreview({
     const [detail, setDetail] = useState<Invoice>(invoice);
     const [pdfLoading, setPdfLoading] = useState(false);
     const [statusLoading, setStatusLoading] = useState(false);
+    const [toast, setToast] = useState<{ type: "success" | "error"; text: string } | null>(null);
     const [showEdit, setShowEdit] = useState(false);
     const [showPayment, setShowPayment] = useState(false);
 
@@ -1272,6 +1285,7 @@ function InvoicePreview({
     // Download PDF Action
     async function handleDownload() {
         setPdfLoading(true);
+        setToast(null);
         try {
             const blob = await apiDownloadBlob(`/api/v1/invoices/${detail.id}/pdf`);
             const url = URL.createObjectURL(blob);
@@ -1282,9 +1296,9 @@ function InvoicePreview({
             link.click();
             document.body.removeChild(link);
             URL.revokeObjectURL(url);
-            toast.success("PDF downloaded successfully.");
+            setToast({ type: "success", text: "PDF downloaded successfully." });
         } catch (downloadError) {
-            toast.error(getApiErrorMessage(downloadError));
+            setToast({ type: "error", text: getApiErrorMessage(downloadError) });
         } finally {
             setPdfLoading(false);
         }
@@ -1293,16 +1307,17 @@ function InvoicePreview({
     // Send to Client Action
     async function handleSendToClient() {
         setStatusLoading(true);
+        setToast(null);
         try {
             const updated = await apiRequest<Invoice>(`/api/v1/invoices/${detail.id}/status`, {
                 method: "POST",
                 body: JSON.stringify({ status: "sent" }),
             });
             setDetail((prev) => ({ ...prev, ...updated, status: "sent" }));
-            toast.success(`Invoice ${detail.invoiceNumber} marked as sent to client.`);
+            setToast({ type: "success", text: `Invoice ${detail.invoiceNumber} marked as sent to client.` });
             onUpdated();
         } catch (sendError) {
-            toast.error(getApiErrorMessage(sendError));
+            setToast({ type: "error", text: getApiErrorMessage(sendError) });
         } finally {
             setStatusLoading(false);
         }
@@ -1335,6 +1350,11 @@ function InvoicePreview({
                     </button>
                 </div>
 
+                {toast && (
+                    <div className={`invoice-preview-toast ${toast.type}`}>
+                        {toast.text}
+                    </div>
+                )}
 
                 {/* White Paper Section: Reference Invoice Layout */}
                 <div style={{ padding: "16px 20px", overflowY: "auto", flex: 1 }}>
@@ -1412,7 +1432,7 @@ function InvoicePreview({
                         onClose={() => setShowPayment(false)}
                         onSuccess={() => {
                             setShowPayment(false);
-                            toast.success("Payment successfully recorded!");
+                            setToast({ type: "success", text: "Payment successfully recorded!" });
                             void fetchDetail();
                             onUpdated();
                         }}
@@ -1426,7 +1446,7 @@ function InvoicePreview({
                         onClose={() => setShowEdit(false)}
                         onSuccess={() => {
                             setShowEdit(false);
-                            toast.success("Invoice updated successfully!");
+                            setToast({ type: "success", text: "Invoice updated successfully!" });
                             void fetchDetail();
                             onUpdated();
                         }}
@@ -2529,9 +2549,28 @@ function CreateInvoiceView({
                         <h4 className="create-invoice-section-title">INVOICE DETAILS</h4>
 
                         <div className="create-invoice-inner-card" style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+                            {/* Auto-Loaded Branding and Bank Details from Settings Badge */}
+                            <div className="settings-loaded-badge">
+                                <div>
+                                    <div className="settings-loaded-badge-title">
+                                        <Check size={14} /> Organization Branding &amp; Bank Details Auto-Linked
+                                    </div>
+                                    <div className="settings-loaded-badge-meta">
+                                        <strong>{organizationDetails.tradeName || organizationDetails.legalName || orgName}</strong>
+                                        {organizationDetails.gstin ? ` • GSTIN: ${organizationDetails.gstin}` : ""}
+                                        {organizationDetails.bankDetails?.bankName ? ` • Bank: ${organizationDetails.bankDetails.bankName}` : ""}
+                                        {organizationDetails.logoUrl ? " • Logo attached" : ""}
+                                        {organizationDetails.signature ? " • Signature attached" : ""}
+                                    </div>
+                                </div>
+                                <span style={{ fontSize: 11, color: "#166534", background: "#DCFCE7", padding: "2px 8px", borderRadius: 4, fontWeight: 600 }}>
+                                    From Settings
+                                </span>
+                            </div>
 
                             {/* Subsection A: Invoice Identification & Dates */}
                             <div className="form-subsection">
+                                <h5 className="form-subsection-title">Invoice Information &amp; Dates</h5>
 
                                 <div className="create-field-group">
                                     <label className="create-field-label">
@@ -2601,8 +2640,34 @@ function CreateInvoiceView({
                                     </div>
                                 </div>
 
-                                {/* The invoice number is generated on save; a custom one can be set from Edit Invoice */}
+                                {/* Invoice Number with Custom Number toggle */}
                                 <div className="form-row-2">
+                                    <div className="create-field-group">
+                                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                                            <label className="create-field-label">Invoice Number</label>
+                                            <button
+                                                type="button"
+                                                onClick={() => setIsManualNumber(!isManualNumber)}
+                                                style={{ background: "none", border: "none", color: "#2563EB", fontSize: 11, fontWeight: 600, cursor: "pointer", padding: 10 }}
+                                            >
+                                                {isManualNumber ? "Use Auto Number" : "Custom Number"}
+                                            </button>
+                                        </div>
+                                        {isManualNumber ? (
+                                            <input
+                                                className="create-text-input"
+                                                placeholder="e.g. INV-2026-001"
+                                                value={manualNumber}
+                                                onChange={(e) => setManualNumber(e.target.value)}
+                                            />
+                                        ) : (
+                                            <input
+                                                className="create-text-input"
+                                                readOnly
+                                                value="INV-DRAFT (Generated on save)"
+                                            />
+                                        )}
+                                    </div>
                                     <div className="create-field-group">
                                         <label className="create-field-label">Reference / PO Number</label>
                                         <input
@@ -3039,10 +3104,7 @@ function CreateInvoiceView({
                 <div className="create-invoice-col-preview">
                     <div className="create-preview-section-card">
                         <div className="create-preview-header-bar">
-                            <div>
-                                <h4 className="create-preview-title">Invoice Preview</h4>
-                                <p className="create-preview-subtitle">This is how your invoice will appear to the client.</p>
-                            </div>
+                            <h4 className="create-preview-title">INVOICE PREVIEW</h4>
                             <button type="button" className="btn-create-change-template" style={{ display: "none" }}>Change Template</button>
                             <span style={{ display: "none" }}>Total Amount</span>
                             <span style={{ fontSize: 11, color: "#64748B", fontWeight: 600 }}>

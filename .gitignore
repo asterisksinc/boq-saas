@@ -14,10 +14,3 @@ node_modules
 supabase/.branches/
 supabase/.temp/
 .vercel
-
-# Figma feedback export (local only)
-FEEDBACK.md
-feedback/
-
-# Stray copy of local secrets (".env*" does not match a leading underscore)
-_env.local

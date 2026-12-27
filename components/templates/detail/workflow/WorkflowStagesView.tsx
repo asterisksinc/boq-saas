@@ -31,8 +31,6 @@ import type {
   MockMilestone,
   MockApprovalFlow,
 } from "@/lib/templates/types";
-import { toast } from "@/components/ui/Toast";
-import ActionMenu from "@/components/ui/ActionMenu";
 
 export interface WorkflowTaskItem {
   id: string;
@@ -80,6 +78,8 @@ interface WorkflowStagesViewProps {
   onUpdateTasks?: (tasks: MockWorkflowTask[]) => void;
   onSaveBackend?: () => Promise<void>;
   saving?: boolean;
+  saveSuccess?: boolean;
+  saveError?: string | null;
 }
 
 const defaultInitialStages: WorkflowStageItem[] = [
@@ -436,6 +436,8 @@ export default function WorkflowStagesView({
   onUpdateTasks,
   onSaveBackend,
   saving = false,
+  saveSuccess = false,
+  saveError = null,
 }: WorkflowStagesViewProps) {
   // Normalize stages
   const stages: WorkflowStageItem[] = useMemo(() => {
@@ -729,7 +731,7 @@ export default function WorkflowStagesView({
   const handleDeleteStage = () => {
     setIsStageMenuOpen(false);
     if (stages.length <= 1) {
-      toast.error("At least one stage must be maintained in the workflow.");
+      alert("At least one stage must be maintained in the workflow.");
       return;
     }
     if (confirm(`Are you sure you want to delete the stage "${selectedStage.name}"?`)) {
@@ -1014,37 +1016,35 @@ export default function WorkflowStagesView({
                 </button>
 
                 {isStageMenuOpen && (
-                  <ActionMenu>
-                    <div className="td-stage-kebab-menu">
-                      <button
-                        type="button"
-                        className="item"
-                        onClick={handleDuplicateStage}
-                      >
-                        <Copy size={13} />
-                        <span>Duplicate Stage</span>
-                      </button>
-                      <button
-                        type="button"
-                        className="item"
-                        onClick={() => {
-                          setIsStageMenuOpen(false);
-                          handleApplyInspectorChanges("Completed");
-                        }}
-                      >
-                        <FileCheck size={13} />
-                        <span>Mark as Completed</span>
-                      </button>
-                      <button
-                        type="button"
-                        className="item danger"
-                        onClick={handleDeleteStage}
-                      >
-                        <Trash2 size={13} />
-                        <span>Delete Stage</span>
-                      </button>
-                    </div>
-                  </ActionMenu>
+                  <div className="td-stage-kebab-menu">
+                    <button
+                      type="button"
+                      className="item"
+                      onClick={handleDuplicateStage}
+                    >
+                      <Copy size={13} />
+                      <span>Duplicate Stage</span>
+                    </button>
+                    <button
+                      type="button"
+                      className="item"
+                      onClick={() => {
+                        setIsStageMenuOpen(false);
+                        handleApplyInspectorChanges("Completed");
+                      }}
+                    >
+                      <FileCheck size={13} />
+                      <span>Mark as Completed</span>
+                    </button>
+                    <button
+                      type="button"
+                      className="item danger"
+                      onClick={handleDeleteStage}
+                    >
+                      <Trash2 size={13} />
+                      <span>Delete Stage</span>
+                    </button>
+                  </div>
                 )}
               </div>
             </div>
@@ -1246,6 +1246,17 @@ export default function WorkflowStagesView({
             </div>
 
             <div className="body">
+              {saveSuccess && (
+                <div className="td-inspector-alert success">
+                  <Check size={14} />
+                  <span>Changes saved to template.</span>
+                </div>
+              )}
+              {saveError && (
+                <div className="td-inspector-alert error">
+                  <span>{saveError}</span>
+                </div>
+              )}
 
               <div className="td-form-group">
                 <label className="td-form-label">

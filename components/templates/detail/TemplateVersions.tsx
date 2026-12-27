@@ -29,8 +29,6 @@ import {
   TemplateVersionRecord,
   TemplateVersionStats,
 } from "@/lib/api/templates";
-import { toast } from "@/components/ui/Toast";
-import ActionMenu from "@/components/ui/ActionMenu";
 
 interface TemplateVersionsProps {
   templateId: string;
@@ -178,7 +176,7 @@ export default function TemplateVersions({
       await fetchVersions();
       if (onUpdate) onUpdate();
     } catch (err: any) {
-      toast.error(err?.message || "Failed to create version.");
+      alert(err?.message || "Failed to create version.");
     } finally {
       setIsSubmittingNewVersion(false);
     }
@@ -422,95 +420,93 @@ export default function TemplateVersions({
             </button>
 
             {isMoreMenuOpen && (
-              <ActionMenu>
-                <div
+              <div
+                style={{
+                  position: "absolute",
+                  top: "100%",
+                  right: 0,
+                  marginTop: 6,
+                  width: 200,
+                  background: "#FFFFFF",
+                  border: "1px solid #E2E8F0",
+                  borderRadius: 8,
+                  boxShadow: "0 8px 24px rgba(0,0,0,0.12)",
+                  padding: "6px 0",
+                  zIndex: 50,
+                }}
+              >
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsMoreMenuOpen(false);
+                    handleOpenCompare();
+                  }}
                   style={{
-                    position: "absolute",
-                    top: "100%",
-                    right: 0,
-                    marginTop: 6,
-                    width: 200,
-                    background: "#FFFFFF",
-                    border: "1px solid #E2E8F0",
-                    borderRadius: 8,
-                    boxShadow: "0 8px 24px rgba(0,0,0,0.12)",
-                    padding: "6px 0",
-                    zIndex: 50,
+                    width: "100%",
+                    padding: "8px 16px",
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 8,
+                    background: "none",
+                    border: "none",
+                    textAlign: "left",
+                    fontSize: 13,
+                    color: "#0F172A",
+                    cursor: "pointer",
                   }}
                 >
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setIsMoreMenuOpen(false);
-                      handleOpenCompare();
-                    }}
-                    style={{
-                      width: "100%",
-                      padding: "8px 16px",
-                      display: "flex",
-                      alignItems: "center",
-                      gap: 8,
-                      background: "none",
-                      border: "none",
-                      textAlign: "left",
-                      fontSize: 13,
-                      color: "#0F172A",
-                      cursor: "pointer",
-                    }}
-                  >
-                    <GitCompare size={14} color="#64748B" />
-                    <span>Compare Versions</span>
-                  </button>
+                  <GitCompare size={14} color="#64748B" />
+                  <span>Compare Versions</span>
+                </button>
 
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setIsMoreMenuOpen(false);
-                      handleExportCsv();
-                    }}
-                    style={{
-                      width: "100%",
-                      padding: "8px 16px",
-                      display: "flex",
-                      alignItems: "center",
-                      gap: 8,
-                      background: "none",
-                      border: "none",
-                      textAlign: "left",
-                      fontSize: 13,
-                      color: "#0F172A",
-                      cursor: "pointer",
-                    }}
-                  >
-                    <Download size={14} color="#64748B" />
-                    <span>Export Versions CSV</span>
-                  </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsMoreMenuOpen(false);
+                    handleExportCsv();
+                  }}
+                  style={{
+                    width: "100%",
+                    padding: "8px 16px",
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 8,
+                    background: "none",
+                    border: "none",
+                    textAlign: "left",
+                    fontSize: 13,
+                    color: "#0F172A",
+                    cursor: "pointer",
+                  }}
+                >
+                  <Download size={14} color="#64748B" />
+                  <span>Export Versions CSV</span>
+                </button>
 
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setIsMoreMenuOpen(false);
-                      fetchVersions();
-                    }}
-                    style={{
-                      width: "100%",
-                      padding: "8px 16px",
-                      display: "flex",
-                      alignItems: "center",
-                      gap: 8,
-                      background: "none",
-                      border: "none",
-                      textAlign: "left",
-                      fontSize: 13,
-                      color: "#0F172A",
-                      cursor: "pointer",
-                    }}
-                  >
-                    <RotateCcw size={14} color="#64748B" />
-                    <span>Refresh List</span>
-                  </button>
-                </div>
-              </ActionMenu>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsMoreMenuOpen(false);
+                    fetchVersions();
+                  }}
+                  style={{
+                    width: "100%",
+                    padding: "8px 16px",
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 8,
+                    background: "none",
+                    border: "none",
+                    textAlign: "left",
+                    fontSize: 13,
+                    color: "#0F172A",
+                    cursor: "pointer",
+                  }}
+                >
+                  <RotateCcw size={14} color="#64748B" />
+                  <span>Refresh List</span>
+                </button>
+              </div>
             )}
           </div>
         </div>
@@ -1044,7 +1040,7 @@ export default function TemplateVersions({
                   if (onUseTemplate) {
                     onUseTemplate(selectedVersion);
                   } else {
-                    toast.info(`Selected ${selectedVersion.versionLabel} to create project.`);
+                    alert(`Selected ${selectedVersion.versionLabel} to create project.`);
                   }
                 }}
               >

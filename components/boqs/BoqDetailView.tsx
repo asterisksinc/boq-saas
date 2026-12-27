@@ -14,15 +14,12 @@ import {
     Copy,
     Trash2,
     X,
+    CheckCircle2,
     AlertCircle,
     Download,
     Eye,
     History,
-    MoreVertical,
-    GitBranch,
-    Save,
 } from "lucide-react";
-import ActionMenu from "@/components/ui/ActionMenu";
 import {
     type BoqListItem,
     formatFullIndianCurrency,
@@ -33,7 +30,6 @@ import BoqRoomCategoryView from "@/components/boqs/BoqRoomCategoryView";
 import BoqGenerateProposalModal from "@/components/boqs/BoqGenerateProposalModal";
 import BoqVersionHistoryModal from "@/components/boqs/BoqVersionHistoryModal";
 import BoqTemplatesDrawer from "@/components/boqs/BoqTemplatesDrawer";
-import { toast } from "@/components/ui/Toast";
 
 interface BoqDetailViewProps {
     activeBoq: BoqListItem;
@@ -87,19 +83,10 @@ export default function BoqDetailView({ activeBoq, onBack, onMutated }: BoqDetai
     const [rooms, setRooms] = useState<any[]>([]);
     const [boqData, setBoqData] = useState<any>(null);
     const [actionError, setActionError] = useState("");
+    const [successMsg, setSuccessMsg] = useState("");
     const [searchQuery, setSearchQuery] = useState("");
 
     // Navigation & Drilldown
-    const [moreOpen, setMoreOpen] = useState(false);
-    const moreRef = useRef<HTMLDivElement>(null);
-    useEffect(() => {
-        if (!moreOpen) return;
-        const close = (event: MouseEvent) => {
-            if (!moreRef.current?.contains(event.target as Node)) setMoreOpen(false);
-        };
-        document.addEventListener("mousedown", close);
-        return () => document.removeEventListener("mousedown", close);
-    }, [moreOpen]);
     const [selectedRoomId, setSelectedRoomId] = useState<string | null>(null);
 
     // Modals
@@ -268,10 +255,11 @@ export default function BoqDetailView({ activeBoq, onBack, onMutated }: BoqDetai
             await apiRequest(`/api/v1/boqs/${activeBoq.id}/rooms/${roomId}/duplicate`, {
                 method: "POST",
             });
-            toast.success("Room duplicated successfully");
+            setSuccessMsg("Room duplicated successfully");
+            setTimeout(() => setSuccessMsg(""), 3500);
             void loadDetail();
         } catch (err) {
-            toast.error(getApiErrorMessage(err) || "Failed to duplicate room");
+            setActionError(getApiErrorMessage(err) || "Failed to duplicate room");
         }
     };
 
@@ -282,7 +270,7 @@ export default function BoqDetailView({ activeBoq, onBack, onMutated }: BoqDetai
             });
             onBack();
         } catch (err) {
-            toast.error(getApiErrorMessage(err) || "Failed to duplicate");
+            setActionError(getApiErrorMessage(err) || "Failed to duplicate");
         }
     };
 
@@ -292,10 +280,11 @@ export default function BoqDetailView({ activeBoq, onBack, onMutated }: BoqDetai
                 method: "POST",
                 body: JSON.stringify({ status }),
             });
-            toast.success(`BOQ status updated to ${status.replace(/_/g, " ").toUpperCase()}`);
+            setSuccessMsg(`BOQ status updated to ${status.replace(/_/g, " ").toUpperCase()}`);
+            setTimeout(() => setSuccessMsg(""), 3500);
             void loadDetail();
         } catch (err) {
-            toast.error(getApiErrorMessage(err) || "Failed to change status");
+            setActionError(getApiErrorMessage(err) || "Failed to change status");
         }
     };
 
@@ -309,10 +298,11 @@ export default function BoqDetailView({ activeBoq, onBack, onMutated }: BoqDetai
             });
             setNewRoomName("");
             setAddingRoom(false);
-            toast.success(`Room "${nameToUse.trim()}" added successfully`);
+            setSuccessMsg(`Room "${nameToUse.trim()}" added successfully`);
+            setTimeout(() => setSuccessMsg(""), 3500);
             void loadDetail();
         } catch (err) {
-            toast.error(getApiErrorMessage(err) || "Failed to add room");
+            setActionError(getApiErrorMessage(err) || "Failed to add room");
         }
     };
 
@@ -325,10 +315,11 @@ export default function BoqDetailView({ activeBoq, onBack, onMutated }: BoqDetai
             });
             setEditingRoomId(null);
             setEditRoomName("");
-            toast.success("Room updated successfully");
+            setSuccessMsg("Room updated successfully");
+            setTimeout(() => setSuccessMsg(""), 3500);
             void loadDetail();
         } catch (err) {
-            toast.error(getApiErrorMessage(err) || "Failed to edit room");
+            setActionError(getApiErrorMessage(err) || "Failed to edit room");
         }
     };
 
@@ -339,10 +330,11 @@ export default function BoqDetailView({ activeBoq, onBack, onMutated }: BoqDetai
                 method: "DELETE",
             });
             if (selectedRoomForItems?.id === roomId) setSelectedRoomForItems(null);
-            toast.success("Room deleted successfully");
+            setSuccessMsg("Room deleted successfully");
+            setTimeout(() => setSuccessMsg(""), 3500);
             void loadDetail();
         } catch (err) {
-            toast.error(getApiErrorMessage(err) || "Failed to delete room");
+            setActionError(getApiErrorMessage(err) || "Failed to delete room");
         }
     };
 
@@ -377,7 +369,7 @@ export default function BoqDetailView({ activeBoq, onBack, onMutated }: BoqDetai
             setItemRate("1000");
             void loadDetail();
         } catch (err) {
-            toast.error(err instanceof Error ? err.message : "Failed to add item");
+            setActionError(err instanceof Error ? err.message : "Failed to add item");
         }
     };
 
@@ -388,7 +380,7 @@ export default function BoqDetailView({ activeBoq, onBack, onMutated }: BoqDetai
             });
             void loadDetail();
         } catch (err) {
-            toast.error(getApiErrorMessage(err) || "Failed to delete item");
+            setActionError(getApiErrorMessage(err) || "Failed to delete item");
         }
     };
 
@@ -441,12 +433,13 @@ export default function BoqDetailView({ activeBoq, onBack, onMutated }: BoqDetai
                 }
             }
 
-            toast.success("Successfully loaded 8-room reference interior package!");
+            setSuccessMsg("Successfully loaded 8-room reference interior package!");
+            setTimeout(() => setSuccessMsg(""), 3500);
             setShowImportModal(false);
             setShowTemplateModal(false);
             void loadDetail();
         } catch (e) {
-            toast.error(e instanceof Error ? e.message : "Failed to load sample data");
+            setActionError(e instanceof Error ? e.message : "Failed to load sample data");
         } finally {
             setImportingExcel(false);
         }
@@ -509,11 +502,12 @@ export default function BoqDetailView({ activeBoq, onBack, onMutated }: BoqDetai
                 return;
             }
 
-            toast.success(`Successfully applied ${template?.name || "template"} to BOQ!`);
+            setSuccessMsg(`Successfully applied ${template?.name || "template"} to BOQ!`);
+            setTimeout(() => setSuccessMsg(""), 3500);
             setShowTemplateModal(false);
             void loadDetail();
         } catch (e) {
-            toast.error(e instanceof Error ? e.message : "Failed to apply template");
+            setActionError(e instanceof Error ? e.message : "Failed to apply template");
         } finally {
             setImportingExcel(false);
         }
@@ -531,7 +525,8 @@ export default function BoqDetailView({ activeBoq, onBack, onMutated }: BoqDetai
                 boqId: activeBoq.id,
             });
             const count = Number(uploaded.importedCount ?? uploaded.row_count ?? 0);
-            toast.success(`Successfully imported ${count} items from ${file.name}`);
+            setSuccessMsg(`Successfully imported ${count} items from ${file.name}`);
+            setTimeout(() => setSuccessMsg(""), 3500);
             setShowImportModal(false);
             await loadDetail();
             onMutated?.();
@@ -539,7 +534,7 @@ export default function BoqDetailView({ activeBoq, onBack, onMutated }: BoqDetai
                 window.dispatchEvent(new Event("boqs:invalidate"));
             }
         } catch (err) {
-            toast.error(getApiErrorMessage(err));
+            setActionError(getApiErrorMessage(err));
         } finally {
             setImportingExcel(false);
         }
@@ -661,72 +656,41 @@ export default function BoqDetailView({ activeBoq, onBack, onMutated }: BoqDetai
 
                 {/* Right Actions: History, Create Revision, Duplicate, Export PDF, Send for Review, Save Draft (Frame 2147225069) */}
                 <div className="boq-detail-actions-right">
-                    <div className="boq-detail-more" ref={moreRef}>
-                        <button
-                            type="button"
-                            className="boq-detail-btn-action-ghost boq-detail-btn-more"
-                            aria-label="More actions"
-                            aria-haspopup="menu"
-                            aria-expanded={moreOpen}
-                            onClick={() => setMoreOpen((open) => !open)}
-                        >
-                            <MoreVertical size={18} />
-                        </button>
-                        {moreOpen && (
-                            <ActionMenu>
-                                <div role="menu" className="boq-action-dropdown-menu boq-detail-more-menu" onClick={() => setMoreOpen(false)}>
-                            <button
-                                type="button"
-                                role="menuitem"
-                                className="boq-action-dropdown-item"
-                                onClick={() => setShowHistoryModal(true)}
-                                title="View revision history and immutable snapshots"
-                            >
-                                <History size={15} />
-                                <span>History ({activeBoq.version || "v1"})</span>
-                            </button>
-                            <button
-                                type="button"
-                                role="menuitem"
-                                className="boq-action-dropdown-item"
-                                onClick={async () => {
-                                    try {
-                                        const data = await apiRequest<{ version?: string }>(`/api/v1/boqs/${activeBoq.id}/revisions`, {
-                                            method: "POST",
-                                        });
-                                        toast.success(`Revision ${data?.version || "created"} saved!`);
-                                        void loadDetail();
-                                    } catch (err) {
-                                        toast.error(getApiErrorMessage(err) || "Failed to create revision");
-                                    }
-                                }}
-                                title="Create a new minor revision (e.g. v1.1) from this BOQ without mutating current version"
-                            >
-                                <GitBranch size={15} />
-                                <span>Create Revision</span>
-                            </button>
-                            <button
-                                type="button"
-                                role="menuitem"
-                                className="boq-action-dropdown-item"
-                                onClick={handleDuplicate}
-                            >
-                                <Copy size={15} />
-                                <span>Duplicate</span>
-                            </button>
-                                    <button
-                                        type="button"
-                                        role="menuitem"
-                                        className="boq-action-dropdown-item"
-                                        onClick={() => setShowTemplateModal(true)}
-                                    >
-                                        <FileText size={15} />
-                                        <span>Use Template</span>
-                                    </button>
-                                </div>
-                            </ActionMenu>
-                        )}
-                    </div>
+                    <button
+                        type="button"
+                        className="boq-detail-btn-action-ghost"
+                        onClick={() => setShowHistoryModal(true)}
+                        title="View revision history and immutable snapshots"
+                    >
+                        <History size={15} style={{ marginRight: "4px" }} />
+                        <span>History ({activeBoq.version || "v1"})</span>
+                    </button>
+                    <button
+                        type="button"
+                        className="boq-detail-btn-action-ghost"
+                        onClick={async () => {
+                            try {
+                                const data = await apiRequest<{ version?: string }>(`/api/v1/boqs/${activeBoq.id}/revisions`, {
+                                    method: "POST",
+                                });
+                                setSuccessMsg(`Revision ${data?.version || "created"} saved!`);
+                                setTimeout(() => setSuccessMsg(""), 3500);
+                                void loadDetail();
+                            } catch (err) {
+                                setActionError(getApiErrorMessage(err) || "Failed to create revision");
+                            }
+                        }}
+                        title="Create a new minor revision (e.g. v1.1) from this BOQ without mutating current version"
+                    >
+                        <span>Create Revision</span>
+                    </button>
+                    <button
+                        type="button"
+                        className="boq-detail-btn-action-ghost"
+                        onClick={handleDuplicate}
+                    >
+                        Duplicate
+                    </button>
                     <button
                         type="button"
                         className="boq-detail-btn-action-ghost"
@@ -742,11 +706,10 @@ export default function BoqDetailView({ activeBoq, onBack, onMutated }: BoqDetai
                                 a.remove();
                                 URL.revokeObjectURL(url);
                             } catch (err) {
-                                toast.error(getApiErrorMessage(err));
+                                setActionError(getApiErrorMessage(err));
                             }
                         }}
                     >
-                        <Download size={15} />
                         Export PDF
                     </button>
                     <button
@@ -761,7 +724,6 @@ export default function BoqDetailView({ activeBoq, onBack, onMutated }: BoqDetai
                         className="boq-detail-btn-action-save"
                         onClick={() => handleStatusChange("draft")}
                     >
-                        <Save size={15} />
                         Save Draft
                     </button>
                 </div>
@@ -784,6 +746,24 @@ export default function BoqDetailView({ activeBoq, onBack, onMutated }: BoqDetai
                 </div>
             )}
 
+            {successMsg && (
+                <div
+                    className="boq-alert-redesign"
+                    style={{ background: "#F0FDF4", borderColor: "#BBF7D0", color: "#166534" }}
+                >
+                    <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                        <CheckCircle2 size={18} />
+                        <span>{successMsg}</span>
+                    </div>
+                    <button
+                        type="button"
+                        onClick={() => setSuccessMsg("")}
+                        style={{ background: "none", border: "none", cursor: "pointer", color: "inherit" }}
+                    >
+                        <X size={16} />
+                    </button>
+                </div>
+            )}
 
             {/* Main Two-Column Layout (Frame 2147225084) */}
             <div className="boq-detail-two-column-layout">
@@ -825,6 +805,15 @@ export default function BoqDetailView({ activeBoq, onBack, onMutated }: BoqDetai
                             >
                                 <FileSpreadsheet size={16} />
                                 <span>Import Excel</span>
+                            </button>
+
+                            <button
+                                type="button"
+                                className="boq-btn-toolbar-template"
+                                onClick={() => setShowTemplateModal(true)}
+                            >
+                                <FileText size={16} />
+                                <span>Use Template</span>
                             </button>
 
                             <button
@@ -1164,7 +1153,8 @@ export default function BoqDetailView({ activeBoq, onBack, onMutated }: BoqDetai
                     rooms={rooms}
                     grandTotal={computedGrandTotal}
                     onSuccess={(created) => {
-                        toast.success(`Proposal ${created.proposalCode} generated successfully for ${created.clientName}!`);
+                        setSuccessMsg(`Proposal ${created.proposalCode} generated successfully for ${created.clientName}!`);
+                        setTimeout(() => setSuccessMsg(""), 5000);
                     }}
                 />
             )}

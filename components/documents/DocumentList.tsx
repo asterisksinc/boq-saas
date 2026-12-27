@@ -4,16 +4,15 @@ import React, { useState } from "react";
 import {
     Download,
     Eye,
+    FileUp,
     MoreHorizontal,
     Pencil,
     Trash2,
     Upload,
 } from "lucide-react";
-import TableEmptyState from "@/components/shared/TableEmptyState";
 import { DocumentItem, formatDate, formatSize } from "./types";
 import { FolderFileIcon } from "./FolderFileIcon";
 import { apiRequest, getApiErrorMessage } from "@/lib/api/client";
-import ActionMenu from "@/components/ui/ActionMenu";
 
 interface DocumentListProps {
     documents: DocumentItem[];
@@ -85,19 +84,24 @@ export default function DocumentList({
 
     if (documents.length === 0) {
         return (
-            <div className="doc-folder-empty-card">
-                <TableEmptyState
-                    title={searchQuery ? "No matching files" : "No files in this folder"}
-                    text={searchQuery
+            <div className="doc-empty-state">
+                <div className="doc-empty-icon">
+                    <FileUp size={28} />
+                </div>
+                <h3>{searchQuery ? "No matching files" : "No files in this folder"}</h3>
+                <p>
+                    {searchQuery
                         ? `No files match “${searchQuery}”. Try searching with a different term.`
                         : "Upload documents, proposals, drawings, or spreadsheets to keep them organized here."}
-                    action={
-                        <button type="button" className="tes-btn" onClick={onUpload}>
-                            <Upload size={18} />
-                            <span>Upload Files</span>
-                        </button>
-                    }
-                />
+                </p>
+                <button
+                    type="button"
+                    className="btn-doc-new-folder"
+                    onClick={onUpload}
+                >
+                    <Upload size={18} />
+                    <span>Upload Files</span>
+                </button>
             </div>
         );
     }
@@ -152,50 +156,48 @@ export default function DocumentList({
                                     </button>
 
                                     {isMenuOpen && (
-                                        <ActionMenu>
-                                          <div
-                                              className="doc-menu-popover"
-                                              onClick={(e) => e.stopPropagation()}
-                                              role="menu"
-                                          >
-                                              <button
-                                                  type="button"
-                                                  className="doc-menu-item"
-                                                  onClick={() => void viewDocument(doc)}
-                                                  role="menuitem"
-                                              >
-                                                  <Eye size={18} />
-                                                  <span>View File</span>
-                                              </button>
-                                              <button
-                                                  type="button"
-                                                  className="doc-menu-item"
-                                                  onClick={() => void downloadDocument(doc)}
-                                                  role="menuitem"
-                                              >
-                                                  <Download size={18} />
-                                                  <span>Download</span>
-                                              </button>
-                                              <button
-                                                  type="button"
-                                                  className="doc-menu-item"
-                                                  onClick={() => onRename(doc)}
-                                                  role="menuitem"
-                                              >
-                                                  <Pencil size={18} />
-                                                  <span>Rename</span>
-                                              </button>
-                                              <button
-                                                  type="button"
-                                                  className="doc-menu-item danger"
-                                                  onClick={() => onDelete(doc)}
-                                                  role="menuitem"
-                                              >
-                                                  <Trash2 size={18} />
-                                                  <span>Delete File</span>
-                                              </button>
-                                          </div>
-                                        </ActionMenu>
+                                        <div
+                                            className="doc-menu-popover"
+                                            onClick={(e) => e.stopPropagation()}
+                                            role="menu"
+                                        >
+                                            <button
+                                                type="button"
+                                                className="doc-menu-item"
+                                                onClick={() => void viewDocument(doc)}
+                                                role="menuitem"
+                                            >
+                                                <Eye size={18} />
+                                                <span>View File</span>
+                                            </button>
+                                            <button
+                                                type="button"
+                                                className="doc-menu-item"
+                                                onClick={() => void downloadDocument(doc)}
+                                                role="menuitem"
+                                            >
+                                                <Download size={18} />
+                                                <span>Download</span>
+                                            </button>
+                                            <button
+                                                type="button"
+                                                className="doc-menu-item"
+                                                onClick={() => onRename(doc)}
+                                                role="menuitem"
+                                            >
+                                                <Pencil size={18} />
+                                                <span>Rename</span>
+                                            </button>
+                                            <button
+                                                type="button"
+                                                className="doc-menu-item danger"
+                                                onClick={() => onDelete(doc)}
+                                                role="menuitem"
+                                            >
+                                                <Trash2 size={18} />
+                                                <span>Delete File</span>
+                                            </button>
+                                        </div>
                                     )}
                                 </div>
                             </div>
@@ -314,50 +316,48 @@ export default function DocumentList({
                                         </button>
 
                                         {isMenuOpen && (
-                                            <ActionMenu>
-                                              <div
-                                                  className="doc-menu-popover"
-                                                  onClick={(e) => e.stopPropagation()}
-                                                  role="menu"
-                                              >
-                                                  <button
-                                                      type="button"
-                                                      className="doc-menu-item"
-                                                      onClick={() => void viewDocument(doc)}
-                                                      role="menuitem"
-                                                  >
-                                                      <Eye size={18} />
-                                                      <span>View File</span>
-                                                  </button>
-                                                  <button
-                                                      type="button"
-                                                      className="doc-menu-item"
-                                                      onClick={() => void downloadDocument(doc)}
-                                                      role="menuitem"
-                                                  >
-                                                      <Download size={18} />
-                                                      <span>Download</span>
-                                                  </button>
-                                                  <button
-                                                      type="button"
-                                                      className="doc-menu-item"
-                                                      onClick={() => onRename(doc)}
-                                                      role="menuitem"
-                                                  >
-                                                      <Pencil size={18} />
-                                                      <span>Rename</span>
-                                                  </button>
-                                                  <button
-                                                      type="button"
-                                                      className="doc-menu-item danger"
-                                                      onClick={() => onDelete(doc)}
-                                                      role="menuitem"
-                                                  >
-                                                      <Trash2 size={18} />
-                                                      <span>Delete File</span>
-                                                  </button>
-                                              </div>
-                                            </ActionMenu>
+                                            <div
+                                                className="doc-menu-popover"
+                                                onClick={(e) => e.stopPropagation()}
+                                                role="menu"
+                                            >
+                                                <button
+                                                    type="button"
+                                                    className="doc-menu-item"
+                                                    onClick={() => void viewDocument(doc)}
+                                                    role="menuitem"
+                                                >
+                                                    <Eye size={18} />
+                                                    <span>View File</span>
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    className="doc-menu-item"
+                                                    onClick={() => void downloadDocument(doc)}
+                                                    role="menuitem"
+                                                >
+                                                    <Download size={18} />
+                                                    <span>Download</span>
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    className="doc-menu-item"
+                                                    onClick={() => onRename(doc)}
+                                                    role="menuitem"
+                                                >
+                                                    <Pencil size={18} />
+                                                    <span>Rename</span>
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    className="doc-menu-item danger"
+                                                    onClick={() => onDelete(doc)}
+                                                    role="menuitem"
+                                                >
+                                                    <Trash2 size={18} />
+                                                    <span>Delete File</span>
+                                                </button>
+                                            </div>
                                         )}
                                     </div>
                                 </div>

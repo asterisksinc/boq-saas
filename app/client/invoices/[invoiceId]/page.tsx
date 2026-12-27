@@ -20,8 +20,6 @@ import {
     payClientInvoice,
     type ClientInvoiceDetail,
 } from "@/lib/api/client";
-import { toast } from "@/components/ui/Toast";
-import TableEmptyState from "@/components/shared/TableEmptyState";
 
 function formatMoney(amount?: number, currency = "INR") {
     if (amount === undefined || amount === null || isNaN(amount)) return "₹0";
@@ -114,7 +112,7 @@ export default function ClientInvoiceDetailPage({
                 loadInvoice();
             }, 1200);
         } catch (err: any) {
-            toast.error(err.message || "Could not complete payment.");
+            alert(err.message || "Could not complete payment.");
         } finally {
             setPaySubmitting(false);
         }
@@ -343,12 +341,8 @@ export default function ClientInvoiceDetailPage({
                                                     ))
                                                 ) : (
                                                     <tr className="client-invoice-detail-tr">
-                                                        <td colSpan={4} className="client-invoice-detail-td">
-                                                            <TableEmptyState
-                                                                small
-                                                                title="No Line Items found"
-                                                                text="No itemized lines provided on this invoice."
-                                                            />
+                                                        <td colSpan={4} className="client-invoice-detail-td" style={{ textAlign: "center", color: "#64748B" }}>
+                                                            No itemized lines provided on this invoice.
                                                         </td>
                                                     </tr>
                                                 )}

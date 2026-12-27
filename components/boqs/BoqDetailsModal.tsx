@@ -56,6 +56,8 @@ export default function BoqDetailsModal({
 
     // Form inputs for BOQ Creation (preserved across nested flows)
     const [projectId, setProjectId] = useState(initialProjectId || "");
+    const [boqNumber, setBoqNumber] = useState("BOQ-{NUMBER}");
+    const [version, setVersion] = useState("v1");
     const [assignedTo, setAssignedTo] = useState("");
     const [templateId, setTemplateId] = useState(initialTemplateId || "");
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -122,6 +124,34 @@ export default function BoqDetailsModal({
             setTemplateId(templates[0].id);
         }
     }, [initialTemplateId, templates, templateId]);
+
+    useEffect(() => {
+        if (!isOpen) return;
+
+        let cancelled = false;
+        const previewIdentity = async () => {
+            try {
+                const params = new URLSearchParams();
+                if (projectId) params.set("projectId", projectId);
+                const identity = await apiRequest<{ boqNumber?: string; version?: string }>(
+                    `/api/v1/boqs/identity${params.size ? `?${params}` : ""}`
+                );
+                if (cancelled) return;
+                setBoqNumber(identity.boqNumber || "BOQ-{NUMBER}");
+                setVersion(identity.version || "v1");
+            } catch {
+                if (!cancelled) {
+                    setBoqNumber("BOQ-{NUMBER}");
+                    setVersion("v1");
+                }
+            }
+        };
+
+        void previewIdentity();
+        return () => {
+            cancelled = true;
+        };
+    }, [isOpen, projectId]);
 
     useEffect(() => {
         if (localUsers.length > 0 && !assignedTo) {
@@ -367,6 +397,22 @@ export default function BoqDetailsModal({
                 <form onSubmit={handleBoqSubmit} style={{ width: "100%", display: "flex", flexDirection: "column", gap: "16px" }}>
                     {/* Inner Form Panel (Frame 2147225027) */}
                     <div className="boq-details-form-panel-redesign">
+                        {/* Field 1: BOQ Number (System-Generated, Read-only per requirements) */}
+                        <div className="boq-form-field-redesign">
+                            <label htmlFor="boq-number-field" className="boq-form-label-redesign">
+                                <span>BOQ Number</span>
+                                <span className="boq-required-star-redesign">*</span>
+                            </label>
+                            <input
+                                id="boq-number-field"
+                                type="text"
+                                className="boq-form-input-redesign boq-form-input-readonly"
+                                value={boqNumber}
+                                readOnly
+                                disabled
+                            />
+                        </div>
+
                         {/* Field 2: Project Dropdown with persistent "+ Add Project" action */}
                         <div className="boq-form-field-redesign" ref={projectSelectRef}>
                             <label className="boq-form-label-redesign">
@@ -448,8 +494,23 @@ export default function BoqDetailsModal({
                             )}
                         </div>
 
-                        {/* Two-Column Row (Frame 2147225098): Assigned To */}
+                        {/* Two-Column Row (Frame 2147225098): Version (Left) & Assigned To (Right) */}
                         <div className="boq-form-row-2col-redesign">
+                            {/* Field 3: Version (System-Generated, Read-only per requirements) */}
+                            <div className="boq-form-field-redesign" style={{ flex: 1 }}>
+                                <label htmlFor="boq-version-field" className="boq-form-label-redesign">
+                                    <span>Version</span>
+                                    <span className="boq-required-star-redesign">*</span>
+                                </label>
+                                <input
+                                    id="boq-version-field"
+                                    type="text"
+                                    className="boq-form-input-redesign boq-form-input-readonly"
+                                    value={version}
+                                    readOnly
+                                    disabled
+                                />
+                            </div>
 
                             {/* Field 4: Assigned To Dropdown with persistent "+ Add Team Member" */}
                             <div className="boq-form-field-redesign" style={{ flex: 1 }} ref={assignedSelectRef}>

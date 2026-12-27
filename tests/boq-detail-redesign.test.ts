@@ -87,9 +87,7 @@ describe("BOQ Details Page Redesign & In-Context Proposal Generation", () => {
             expect(detailContent).toContain("boq-room-count-title-tag");
             expect(detailContent).toContain("boq-rooms-search-box");
             expect(detailContent).toContain("boq-btn-toolbar-import");
-            // Figma #94: Use Template lives in the 3-dot menu
-            expect(detailContent).not.toContain("boq-btn-toolbar-template");
-            expect(detailContent).toContain("<span>Use Template</span>");
+            expect(detailContent).toContain("boq-btn-toolbar-template");
             expect(detailContent).toContain("boq-btn-toolbar-add-room");
         });
 

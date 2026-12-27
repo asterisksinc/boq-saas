@@ -32,8 +32,6 @@ import {
   formatDateString,
   detectCategoryAndFormat,
 } from "@/lib/templates/default-documents";
-import { toast } from "@/components/ui/Toast";
-import ActionMenu from "@/components/ui/ActionMenu";
 
 interface TemplateDocumentsProps {
   templateId: string;
@@ -89,6 +87,8 @@ export default function TemplateDocuments({
 
   // Notification / Saving state
   const [saving, setSaving] = useState(false);
+  const [saveSuccess, setSaveSuccess] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -130,13 +130,15 @@ export default function TemplateDocuments({
   const commitDocumentsChange = async (nextDocs: TemplateDocumentItem[]) => {
     try {
       setSaving(true);
+      setSaveError(null);
       await updateTemplateDocuments(templateId, nextDocs);
       setDocuments(nextDocs);
-      toast.success("Documents updated and saved successfully.");
+      setSaveSuccess(true);
+      setTimeout(() => setSaveSuccess(false), 2500);
       onUpdate?.();
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Failed to update documents.";
-      toast.error(msg);
+      setSaveError(msg);
     } finally {
       setSaving(false);
     }
@@ -263,6 +265,18 @@ export default function TemplateDocuments({
 
   return (
     <div className="td-documents-shell">
+      {/* ── Status Notifications ────────────────────────────────────────── */}
+      {saveSuccess && (
+        <div className="td-inspector-alert success" style={{ marginBottom: 4 }}>
+          <Check size={14} />
+          <span>Documents updated and saved successfully.</span>
+        </div>
+      )}
+      {saveError && (
+        <div className="td-inspector-alert error" style={{ marginBottom: 4 }}>
+          <span>{saveError}</span>
+        </div>
+      )}
 
       {/* ── 1. Section Header & Toolbar (Figma Frame 2147225198) ─────────── */}
       <div className="td-doc-header-row">
@@ -528,110 +542,108 @@ export default function TemplateDocuments({
                           </button>
 
                           {isKebabOpen && (
-                            <ActionMenu>
-                              <div
+                            <div
+                              style={{
+                                position: "absolute",
+                                top: 28,
+                                right: 0,
+                                zIndex: 40,
+                                background: "#FFFFFF",
+                                border: "1px solid #E2E8F0",
+                                borderRadius: 8,
+                                boxShadow: "0 10px 25px rgba(0,0,0,0.12)",
+                                minWidth: 160,
+                                padding: "6px 0",
+                              }}
+                            >
+                              <button
+                                type="button"
                                 style={{
-                                  position: "absolute",
-                                  top: 28,
-                                  right: 0,
-                                  zIndex: 40,
-                                  background: "#FFFFFF",
-                                  border: "1px solid #E2E8F0",
-                                  borderRadius: 8,
-                                  boxShadow: "0 10px 25px rgba(0,0,0,0.12)",
-                                  minWidth: 160,
-                                  padding: "6px 0",
+                                  width: "100%",
+                                  display: "flex",
+                                  alignItems: "center",
+                                  gap: 8,
+                                  padding: "8px 14px",
+                                  fontSize: 13,
+                                  border: "none",
+                                  background: "transparent",
+                                  color: "#0F172A",
+                                  cursor: "pointer",
+                                  textAlign: "left",
+                                }}
+                                onClick={() => {
+                                  setPreviewDoc(doc);
+                                  setOpenKebabId(null);
                                 }}
                               >
-                                <button
-                                  type="button"
-                                  style={{
-                                    width: "100%",
-                                    display: "flex",
-                                    alignItems: "center",
-                                    gap: 8,
-                                    padding: "8px 14px",
-                                    fontSize: 13,
-                                    border: "none",
-                                    background: "transparent",
-                                    color: "#0F172A",
-                                    cursor: "pointer",
-                                    textAlign: "left",
-                                  }}
-                                  onClick={() => {
-                                    setPreviewDoc(doc);
-                                    setOpenKebabId(null);
-                                  }}
-                                >
-                                  <Eye size={14} color="#64748B" />
-                                  <span>Preview Document</span>
-                                </button>
-                                <button
-                                  type="button"
-                                  style={{
-                                    width: "100%",
-                                    display: "flex",
-                                    alignItems: "center",
-                                    gap: 8,
-                                    padding: "8px 14px",
-                                    fontSize: 13,
-                                    border: "none",
-                                    background: "transparent",
-                                    color: "#0F172A",
-                                    cursor: "pointer",
-                                    textAlign: "left",
-                                  }}
-                                  onClick={() => handleDownloadDocument(doc)}
-                                >
-                                  <Download size={14} color="#64748B" />
-                                  <span>Download</span>
-                                </button>
-                                <button
-                                  type="button"
-                                  style={{
-                                    width: "100%",
-                                    display: "flex",
-                                    alignItems: "center",
-                                    gap: 8,
-                                    padding: "8px 14px",
-                                    fontSize: 13,
-                                    border: "none",
-                                    background: "transparent",
-                                    color: "#0F172A",
-                                    cursor: "pointer",
-                                    textAlign: "left",
-                                  }}
-                                  onClick={() => {
-                                    setEditingDoc(doc);
-                                    setOpenKebabId(null);
-                                  }}
-                                >
-                                  <Edit2 size={14} color="#64748B" />
-                                  <span>Edit Metadata</span>
-                                </button>
-                                <hr style={{ border: "none", borderTop: "1px solid #EBEBEB", margin: "4px 0" }} />
-                                <button
-                                  type="button"
-                                  style={{
-                                    width: "100%",
-                                    display: "flex",
-                                    alignItems: "center",
-                                    gap: 8,
-                                    padding: "8px 14px",
-                                    fontSize: 13,
-                                    border: "none",
-                                    background: "transparent",
-                                    color: "#DC2626",
-                                    cursor: "pointer",
-                                    textAlign: "left",
-                                  }}
-                                  onClick={() => handleDeleteDocument(doc.id)}
-                                >
-                                  <Trash2 size={14} color="#DC2626" />
-                                  <span>Remove Document</span>
-                                </button>
-                              </div>
-                            </ActionMenu>
+                                <Eye size={14} color="#64748B" />
+                                <span>Preview Document</span>
+                              </button>
+                              <button
+                                type="button"
+                                style={{
+                                  width: "100%",
+                                  display: "flex",
+                                  alignItems: "center",
+                                  gap: 8,
+                                  padding: "8px 14px",
+                                  fontSize: 13,
+                                  border: "none",
+                                  background: "transparent",
+                                  color: "#0F172A",
+                                  cursor: "pointer",
+                                  textAlign: "left",
+                                }}
+                                onClick={() => handleDownloadDocument(doc)}
+                              >
+                                <Download size={14} color="#64748B" />
+                                <span>Download</span>
+                              </button>
+                              <button
+                                type="button"
+                                style={{
+                                  width: "100%",
+                                  display: "flex",
+                                  alignItems: "center",
+                                  gap: 8,
+                                  padding: "8px 14px",
+                                  fontSize: 13,
+                                  border: "none",
+                                  background: "transparent",
+                                  color: "#0F172A",
+                                  cursor: "pointer",
+                                  textAlign: "left",
+                                }}
+                                onClick={() => {
+                                  setEditingDoc(doc);
+                                  setOpenKebabId(null);
+                                }}
+                              >
+                                <Edit2 size={14} color="#64748B" />
+                                <span>Edit Metadata</span>
+                              </button>
+                              <hr style={{ border: "none", borderTop: "1px solid #EBEBEB", margin: "4px 0" }} />
+                              <button
+                                type="button"
+                                style={{
+                                  width: "100%",
+                                  display: "flex",
+                                  alignItems: "center",
+                                  gap: 8,
+                                  padding: "8px 14px",
+                                  fontSize: 13,
+                                  border: "none",
+                                  background: "transparent",
+                                  color: "#DC2626",
+                                  cursor: "pointer",
+                                  textAlign: "left",
+                                }}
+                                onClick={() => handleDeleteDocument(doc.id)}
+                              >
+                                <Trash2 size={14} color="#DC2626" />
+                                <span>Remove Document</span>
+                              </button>
+                            </div>
                           )}
                         </div>
                       </td>

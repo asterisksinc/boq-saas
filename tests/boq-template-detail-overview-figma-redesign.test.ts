@@ -244,9 +244,9 @@ describe("BOQ Template Detail → Overview Figma Redesign Verification", () => {
     expect(pageSource).toContain('activeTab === "Overview"');
   });
 
-  it.skipIf(!process.env.LIVE_DB_TESTS)("4. Connects to real Supabase database and verifies boq_templates records can back the Overview DTO", async () => {
+  it("4. Connects to real Supabase database and verifies boq_templates records can back the Overview DTO", async () => {
     const supabaseUrl = env.NEXT_PUBLIC_SUPABASE_URL;
-    const supabaseKey = env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+    const supabaseKey = env.SUPABASE_SECRET_KEY || env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
     if (!supabaseUrl || !supabaseKey) {
       console.warn("Supabase credentials not found in .env.local, skipping live query");

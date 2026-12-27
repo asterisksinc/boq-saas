@@ -149,10 +149,10 @@ describe("Project Template Detail → Workflow → Tasks Figma Redesign Verifica
     expect(workflowParentCode).toContain("statusFilter={statusFilter}");
   });
 
-  it.skipIf(!process.env.LIVE_DB_TESTS)("7. Verifies Supabase dynamic data contract for workflow tasks", async () => {
+  it("7. Verifies Supabase dynamic data contract for workflow tasks", async () => {
     const env = parseEnv(path.resolve(__dirname, "../.env.local"));
     const supabaseUrl = env["NEXT_PUBLIC_SUPABASE_URL"];
-    const supabaseKey = env["NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY"];
+    const supabaseKey = env["SUPABASE_SECRET_KEY"] || env["NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY"];
 
     expect(supabaseUrl).toBeTruthy();
     expect(supabaseKey).toBeTruthy();

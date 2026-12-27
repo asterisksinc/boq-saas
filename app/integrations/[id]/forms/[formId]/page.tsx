@@ -8,8 +8,6 @@ import DashboardHeader from '@/components/DashboardHeader';
 import { integrationsApi, IntegrationForm, IntegrationFormField, FormLead } from '@/lib/api/integrations';
 import Pagination from '@/components/integrations/Pagination';
 import '../../../integrations.css';
-import { toast } from "@/components/ui/Toast";
-import TableEmptyState from "@/components/shared/TableEmptyState";
 
 /**
  * Format timestamp into Figma exact format: DD/MM/YYYY • HH:MM:SS
@@ -86,8 +84,15 @@ export default function FormLeadsPage() {
     const [actionLoading, setActionLoading] = useState(false);
     const [exporting, setExporting] = useState(false);
     const [copied, setCopied] = useState(false);
+    const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
 
     // Toast auto-dismiss
+    useEffect(() => {
+        if (!toast) return;
+        const timer = setTimeout(() => setToast(null), 3500);
+        return () => clearTimeout(timer);
+    }, [toast]);
+
     // Load form details
     const loadForm = useCallback(async () => {
         if (!formId) return;
@@ -118,7 +123,7 @@ export default function FormLeadsPage() {
             setTotal(res.total ?? 0);
         } catch (err) {
             console.error('Failed to load leads', err);
-            toast.error('Failed to load captured leads');
+            setToast({ message: 'Failed to load captured leads', type: 'error' });
         } finally {
             setLoadingLeads(false);
         }
@@ -172,7 +177,7 @@ export default function FormLeadsPage() {
         if (!webhookUrl) return;
         navigator.clipboard.writeText(webhookUrl);
         setCopied(true);
-        toast.success('Webhook URL copied to clipboard');
+        setToast({ message: 'Webhook URL copied to clipboard', type: 'success' });
         setTimeout(() => setCopied(false), 2000);
     };
 
@@ -184,15 +189,15 @@ export default function FormLeadsPage() {
             if (form.status === 'paused') {
                 const updated = await integrationsApi.resumeForm(formId);
                 setForm(updated);
-                toast.success('Form resumed successfully');
+                setToast({ message: 'Form resumed successfully', type: 'success' });
             } else {
                 const updated = await integrationsApi.pauseForm(formId);
                 setForm(updated);
-                toast.success('Form paused successfully');
+                setToast({ message: 'Form paused successfully', type: 'success' });
             }
         } catch (err) {
             console.error('Failed to toggle form state', err);
-            toast.error(err instanceof Error ? err.message : 'Action failed');
+            setToast({ message: err instanceof Error ? err.message : 'Action failed', type: 'error' });
         } finally {
             setActionLoading(false);
         }
@@ -213,10 +218,10 @@ export default function FormLeadsPage() {
             a.click();
             a.remove();
             window.URL.revokeObjectURL(url);
-            toast.success('Leads exported successfully');
+            setToast({ message: 'Leads exported successfully', type: 'success' });
         } catch (err) {
             console.error('Export failed', err);
-            toast.error('Failed to export leads');
+            setToast({ message: 'Failed to export leads', type: 'error' });
         } finally {
             setExporting(false);
         }
@@ -234,6 +239,12 @@ export default function FormLeadsPage() {
 
                 {/* Scoped fluid container eliminating right-side whitespace */}
                 <div className="custom-form-page intg-detail-page">
+                    {/* Toast Notification */}
+                    {toast && (
+                        <div className={`intg-toast intg-toast-${toast.type}`}>
+                            {toast.message}
+                        </div>
+                    )}
 
                     {/* Back Navigation Button (Figma Frame 2147225070) */}
                     <button
@@ -435,12 +446,11 @@ export default function FormLeadsPage() {
                                                 className="custom-form-empty-leads"
                                             >
                                                 {search.trim() ? (
-                                                    <TableEmptyState
-                                                        compact
-                                                        title="No Leads found"
-                                                        text={`No leads found matching “${search}”.`}
-                                                        action={
-                                                            <button
+                                                    <div>
+                                                        <p style={{ margin: '0 0 8px 0' }}>
+                                                            No leads found matching &ldquo;{search}&rdquo;.
+                                                        </p>
+                                                        <button
                                                             type="button"
                                                             className="custom-form-btn-white"
                                                             style={{ height: '36px', padding: '6px 14px', fontSize: '13px' }}
@@ -448,14 +458,9 @@ export default function FormLeadsPage() {
                                                         >
                                                             Clear Search
                                                         </button>
-                                                        }
-                                                    />
+                                                    </div>
                                                 ) : (
-                                                    <TableEmptyState
-                                                        compact
-                                                        title="No Leads found"
-                                                        text="No leads captured yet."
-                                                    />
+                                                    'No leads captured yet.'
                                                 )}
                                             </td>
                                         </tr>

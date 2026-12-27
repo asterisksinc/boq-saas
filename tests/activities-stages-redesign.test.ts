@@ -267,10 +267,11 @@ describe("User Dashboard → Activities → Stages & New Stage Redesign", () => 
         });
 
         it("renders toast feedback notification with dismiss button", () => {
-            // The shared toast (components/ui/Toast.tsx) draws it and owns the dismiss button.
-            expect(pageContent).toContain('from "@/components/ui/Toast"');
-            const toastContent = fs.readFileSync(path.join(process.cwd(), "components/ui/Toast.tsx"), "utf-8");
-            expect(toastContent).toContain('aria-label="Dismiss notification"');
+            expect(pageContent).toContain('className="activities-toast"');
+            expect(pageContent).toContain('className="activities-toast-close"');
+            expect(cssContent).toContain(".activities-toast");
+            expect(cssContent).toContain("background: #0F172A");
+            expect(cssContent).toContain("color: #FFFFFF");
         });
     });
 });

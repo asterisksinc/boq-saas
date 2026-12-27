@@ -58,8 +58,6 @@ import { previewBoqImport, uploadBoqImport } from "@/lib/api/boqs";
 import { apiFetch, getApiErrorMessage } from "@/lib/api/client";
 import { projectExpenseTotal } from "@/lib/expenses/store";
 import { resolveDesignerDisplay, formatIndianCurrency, calculateStageProgress } from "@/lib/domain/project-stages";
-import { toast } from "@/components/ui/Toast";
-import ActionMenu from "@/components/ui/ActionMenu";
 
 export type Project = {
   id: string;
@@ -242,6 +240,7 @@ export default function ProjectPage() {
   const [newFolder, setNewFolder] = useState(false);
   const [name, setName] = useState("");
   const [error, setError] = useState("");
+  const [toast, setToast] = useState("");
   const [uploadFolderId, setUploadFolderId] = useState<string>("");
   const [stagedFiles, setStagedFiles] = useState<File[]>([]);
   const stagedFile = stagedFiles[0] ?? null;
@@ -274,8 +273,11 @@ export default function ProjectPage() {
   const [invitation, setInvitation] = useState<ClientInvitation | null>(null);
   const [showAcceptedInviteOnce, setShowAcceptedInviteOnce] = useState(false);
 
-  const showToast = useCallback((msg: string, type: "success" | "error" = "success") => {
-    toast[type](msg);
+  const showToast = useCallback((msg: string) => {
+    setToast(msg);
+    setTimeout(() => {
+      setToast((cur) => (cur === msg ? "" : cur));
+    }, 4000);
   }, []);
 
   const syncUrlParams = useCallback((nextTab: string, nextFolderId?: string | null) => {
@@ -459,6 +461,7 @@ export default function ProjectPage() {
       if (!r.ok) {
         const msg = payload?.error?.message || "Folder could not be created.";
         setFolderError(msg);
+        showToast(msg);
         setIsCreatingFolder(false);
         return;
       }
@@ -475,6 +478,7 @@ export default function ProjectPage() {
     } catch {
       const msg = "Folder could not be created.";
       setFolderError(msg);
+      showToast(msg);
       setIsCreatingFolder(false);
     }
   };
@@ -506,6 +510,7 @@ export default function ProjectPage() {
         if (!folderRes.ok || !folderPayload?.data?.id) {
           const msg = folderPayload?.error?.message || "Could not prepare upload folder.";
           setUploadError(msg);
+          showToast(msg);
           setIsUploading(false);
           setUpload(true);
           setUploadProgress("");
@@ -563,6 +568,7 @@ export default function ProjectPage() {
         if (!payload?.data) {
           const msg = `Failed to upload ${file.name}.`;
           setUploadError(msg);
+          showToast(msg);
           setIsUploading(false);
           setUpload(true);
           setUploadProgress("");
@@ -632,7 +638,7 @@ export default function ProjectPage() {
         setUploadCurrentFile("");
         setUploadPercent(0);
         setStagedFiles([]);
-        toast.info("Upload cancelled.");
+        showToast("Upload cancelled.");
         if (uploadedDocs.length > 0) {
           const freshFolders = await load();
           const targetFolder = freshFolders.find((x) => x.id === targetFolderId) || folders.find((x) => x.id === targetFolderId) || folder;
@@ -643,6 +649,7 @@ export default function ProjectPage() {
       const msg = error instanceof Error ? error.message : "File could not be uploaded. Please try again.";
       setUploadError(msg);
       setUpload(true);
+      showToast(msg);
       setIsUploading(false);
       uploadXhrRef.current = null;
       setUploadProgress("");
@@ -702,16 +709,13 @@ export default function ProjectPage() {
             </div>
           </div>
 
-          <div className="po-tabs-row">
-            <nav className="po-tabs-container workspace-tabs">
-              {tabs.map((x) => (
-                <button key={x} className={`po-tab-btn ${tab === x ? "is-active active" : ""}`} onClick={() => handleTabSelect(x)}>
-                  {x}
-                </button>
-              ))}
-            </nav>
-            <div id="po-tab-actions" />
-          </div>
+          <nav className="po-tabs-container workspace-tabs">
+            {tabs.map((x) => (
+              <button key={x} className={`po-tab-btn ${tab === x ? "is-active active" : ""}`} onClick={() => handleTabSelect(x)}>
+                {x}
+              </button>
+            ))}
+          </nav>
 
           {tab === "Overview" && <Overview p={p} b={boqs} s={stats} rows={invoices} onNavigateTab={setTab} />}
           {tab === "Project Details" && <Details p={p} />}
@@ -1064,6 +1068,15 @@ export default function ProjectPage() {
         />
       )}
 
+      {/* Toast Notification */}
+      {toast && (
+        <div className="projects-toast">
+          <span>{toast}</span>
+          <button onClick={() => setToast("")} aria-label="Dismiss notice">
+            <X size={15} />
+          </button>
+        </div>
+      )}
     </main>
   );
 }
@@ -1897,8 +1910,6 @@ function Boqs({
   onReload?: () => Promise<void> | void;
   showToast?: (msg: string, type?: "success" | "error") => void;
 }) {
-  const [actionSlot, setActionSlot] = useState<HTMLElement | null>(null);
-  useEffect(() => { setActionSlot(document.getElementById("po-tab-actions")); }, []);
   const [importModalOpen, setImportModalOpen] = useState(false);
   const [newBoqModalOpen, setNewBoqModalOpen] = useState(false);
   const [historyDrawerOpen, setHistoryDrawerOpen] = useState(false);
@@ -2005,8 +2016,11 @@ function Boqs({
 
   return (
     <div className="po-boq-tab tab-panel">
-      {/* Actions sit on the tab row (Figma #25) */}
-      {actionSlot && createPortal(
+      {/* Header Row: Frame 2147225066 */}
+      <div className="po-boq-header">
+        <p className="po-boq-count">
+          {b.length} {b.length === 1 ? "BOQ" : "BOQs"} for this project
+        </p>
         <div className="po-boq-actions">
           {invitation?.status === "pending" ? (
             <button type="button" className="po-boq-btn-import" disabled>Invitation Sent</button>
@@ -2033,9 +2047,8 @@ function Boqs({
             <Plus size={18} />
             New BOQ
           </button>
-        </div>,
-        actionSlot
-      )}
+        </div>
+      </div>
 
       {/* Table Container: Frame 93 */}
       <div className="po-boq-table-card">
@@ -2218,10 +2231,6 @@ function Boqs({
           </div>
         </div>
       </div>
-
-      <p className="po-boq-count">
-        {b.length} {b.length === 1 ? "BOQ" : "BOQs"} for this project
-      </p>
 
       {/* Version History Drawer */}
       {historyDrawerOpen && historyBoq && (
@@ -3880,7 +3889,7 @@ function Docs({
       });
       const payload = await res.json().catch(() => null);
       if (!res.ok || !payload?.data?.url) {
-        toast.error(payload?.error?.message || "Document link could not be loaded.");
+        showToast?.(payload?.error?.message || "Document link could not be loaded.");
         return;
       }
       if (mode === "view") {
@@ -3895,7 +3904,7 @@ function Docs({
         document.body.removeChild(a);
       }
     } catch {
-      toast.error("Document link could not be loaded.");
+      showToast?.("Document link could not be loaded.");
     }
   };
 
@@ -3909,7 +3918,7 @@ function Docs({
       });
       if (!res.ok) {
         const data = await res.json().catch(() => null);
-        toast.error(data?.error?.message || "No approved files available in this folder to export.");
+        showToast?.(data?.error?.message || "No approved files available in this folder to export.");
         return;
       }
       const blob = await res.blob();
@@ -3929,7 +3938,7 @@ function Docs({
       window.URL.revokeObjectURL(url);
       showToast?.(`${format.toUpperCase()} export downloaded successfully.`);
     } catch {
-      toast.error(`Failed to download ${format.toUpperCase()} export.`);
+      showToast?.(`Failed to download ${format.toUpperCase()} export.`);
     }
   };
 
@@ -4049,6 +4058,7 @@ function Docs({
       if (!res.ok) {
         const message = payload?.error?.message || "Folder could not be updated.";
         setFolderEditError(message);
+        showToast?.(message);
         setIsSavingFolderEdit(false);
         return;
       }
@@ -4062,6 +4072,7 @@ function Docs({
     } catch {
       const message = "Folder could not be updated.";
       setFolderEditError(message);
+      showToast?.(message);
       setIsSavingFolderEdit(false);
     }
   };
@@ -4088,6 +4099,7 @@ function Docs({
             ? "You don't have permission to delete folders. Only workspace owners or admins can delete folders."
             : d?.error?.message || "Unable to delete this folder. Please try again.";
         setDeleteFolderError(msg);
+        showToast?.(msg);
         setIsDeletingFolder(false);
         return;
       }
@@ -4103,6 +4115,7 @@ function Docs({
     } catch {
       const msg = "Unable to delete this folder. Please try again.";
       setDeleteFolderError(msg);
+      showToast?.(msg);
       setIsDeletingFolder(false);
     }
   };
@@ -4141,6 +4154,7 @@ function Docs({
             ? "You don't have permission to delete files. Only workspace owners or admins can delete files."
             : data?.error?.message || "Unable to delete this file. Please try again.";
         setDeleteFileError(msg);
+        showToast?.(msg);
         setIsDeletingFile(false);
         return;
       }
@@ -4155,6 +4169,7 @@ function Docs({
     } catch {
       const msg = "Unable to delete this file. Please try again.";
       setDeleteFileError(msg);
+      showToast?.(msg);
       setIsDeletingFile(false);
     }
   };
@@ -4314,20 +4329,18 @@ function Docs({
                 <MoreHorizontal size={18} />
               </button>
               {activeMenuId === `summary-${folder.id}` && (
-                <ActionMenu>
-                  <div className="workspace-doc-dropdown" onClick={(e) => e.stopPropagation()}>
-                    <button className="workspace-doc-dropdown-item" onClick={() => { setActiveMenuId(null); open(folder); }}>
-                      <FolderIcon size={15} /> Open Folder
-                    </button>
-                    <button className="workspace-doc-dropdown-item" onClick={(e) => handleEditFolder(folder, e)}>
-                      <Edit2 size={15} /> Edit Folder
-                    </button>
-                    <div className="workspace-doc-dropdown-sep" />
-                    <button className="workspace-doc-dropdown-item danger" onClick={(e) => handleDeleteFolder(folder, e)}>
-                      <Trash2 size={15} /> Delete Folder
-                    </button>
-                  </div>
-                </ActionMenu>
+                <div className="workspace-doc-dropdown" onClick={(e) => e.stopPropagation()}>
+                  <button className="workspace-doc-dropdown-item" onClick={() => { setActiveMenuId(null); open(folder); }}>
+                    <FolderIcon size={15} /> Open Folder
+                  </button>
+                  <button className="workspace-doc-dropdown-item" onClick={(e) => handleEditFolder(folder, e)}>
+                    <Edit2 size={15} /> Edit Folder
+                  </button>
+                  <div className="workspace-doc-dropdown-sep" />
+                  <button className="workspace-doc-dropdown-item danger" onClick={(e) => handleDeleteFolder(folder, e)}>
+                    <Trash2 size={15} /> Delete Folder
+                  </button>
+                </div>
               )}
             </div>
           </div>
@@ -4426,37 +4439,35 @@ function Docs({
                         <MoreHorizontal size={20} aria-hidden="true" />
                       </button>
                       {activeMenuId === f.id && (
-                        <ActionMenu>
-                          <div className="workspace-doc-dropdown" role="menu" onClick={(e) => e.stopPropagation()}>
-                            <button
-                              type="button"
-                              className="workspace-doc-dropdown-item"
-                              role="menuitem"
-                              onClick={() => {
-                                setActiveMenuId(null);
-                                open(f);
-                              }}
-                            >
-                              <FolderIcon size={18} aria-hidden="true" /> Open Folder
-                            </button>
-                            <button
-                              type="button"
-                              className="workspace-doc-dropdown-item"
-                              role="menuitem"
-                              onClick={(e) => handleEditFolder(f, e)}
-                            >
-                              <Edit2 size={18} aria-hidden="true" /> Edit Folder
-                            </button>
-                            <button
-                              type="button"
-                              className="workspace-doc-dropdown-item danger"
-                              role="menuitem"
-                              onClick={(e) => handleDeleteFolder(f, e)}
-                            >
-                              <Trash2 size={18} aria-hidden="true" /> Delete Folder
-                            </button>
-                          </div>
-                        </ActionMenu>
+                        <div className="workspace-doc-dropdown" role="menu" onClick={(e) => e.stopPropagation()}>
+                          <button
+                            type="button"
+                            className="workspace-doc-dropdown-item"
+                            role="menuitem"
+                            onClick={() => {
+                              setActiveMenuId(null);
+                              open(f);
+                            }}
+                          >
+                            <FolderIcon size={18} aria-hidden="true" /> Open Folder
+                          </button>
+                          <button
+                            type="button"
+                            className="workspace-doc-dropdown-item"
+                            role="menuitem"
+                            onClick={(e) => handleEditFolder(f, e)}
+                          >
+                            <Edit2 size={18} aria-hidden="true" /> Edit Folder
+                          </button>
+                          <button
+                            type="button"
+                            className="workspace-doc-dropdown-item danger"
+                            role="menuitem"
+                            onClick={(e) => handleDeleteFolder(f, e)}
+                          >
+                            <Trash2 size={18} aria-hidden="true" /> Delete Folder
+                          </button>
+                        </div>
                       )}
                     </div>
                   </div>
@@ -4502,37 +4513,35 @@ function Docs({
                       <MoreHorizontal size={22} aria-hidden="true" />
                     </button>
                     {activeMenuId === f.id && (
-                      <ActionMenu>
-                        <div className="workspace-doc-dropdown" role="menu" onClick={(e) => e.stopPropagation()}>
-                          <button
-                            type="button"
-                            className="workspace-doc-dropdown-item"
-                            role="menuitem"
-                            onClick={() => {
-                              setActiveMenuId(null);
-                              open(f);
-                            }}
-                          >
-                            <FolderIcon size={18} aria-hidden="true" /> Open Folder
-                          </button>
-                          <button
-                            type="button"
-                            className="workspace-doc-dropdown-item"
-                            role="menuitem"
-                            onClick={(e) => handleEditFolder(f, e)}
-                          >
-                            <Edit2 size={18} aria-hidden="true" /> Edit Folder
-                          </button>
-                          <button
-                            type="button"
-                            className="workspace-doc-dropdown-item danger"
-                            role="menuitem"
-                            onClick={(e) => handleDeleteFolder(f, e)}
-                          >
-                            <Trash2 size={18} aria-hidden="true" /> Delete Folder
-                          </button>
-                        </div>
-                      </ActionMenu>
+                      <div className="workspace-doc-dropdown" role="menu" onClick={(e) => e.stopPropagation()}>
+                        <button
+                          type="button"
+                          className="workspace-doc-dropdown-item"
+                          role="menuitem"
+                          onClick={() => {
+                            setActiveMenuId(null);
+                            open(f);
+                          }}
+                        >
+                          <FolderIcon size={18} aria-hidden="true" /> Open Folder
+                        </button>
+                        <button
+                          type="button"
+                          className="workspace-doc-dropdown-item"
+                          role="menuitem"
+                          onClick={(e) => handleEditFolder(f, e)}
+                        >
+                          <Edit2 size={18} aria-hidden="true" /> Edit Folder
+                        </button>
+                        <button
+                          type="button"
+                          className="workspace-doc-dropdown-item danger"
+                          role="menuitem"
+                          onClick={(e) => handleDeleteFolder(f, e)}
+                        >
+                          <Trash2 size={18} aria-hidden="true" /> Delete Folder
+                        </button>
+                      </div>
                     )}
                   </div>
                 </div>
@@ -4603,38 +4612,36 @@ function Docs({
                         <MoreHorizontal size={20} aria-hidden="true" />
                       </button>
                       {activeMenuId === x.id && (
-                        <ActionMenu>
-                          <div className="workspace-doc-dropdown" role="menu" onClick={(e) => e.stopPropagation()}>
-                            <a
-                              className="workspace-doc-dropdown-item"
-                              role="menuitem"
-                              href={`/api/v1/documents/${x.id}/download`}
-                              target="_blank"
-                              rel="noreferrer"
-                              onClick={(e) => void handleDocAction(x, "view", e)}
-                            >
-                              <Eye size={18} aria-hidden="true" /> View
-                            </a>
-                            <a
-                              className="workspace-doc-dropdown-item"
-                              role="menuitem"
-                              href={`/api/v1/documents/${x.id}/download`}
-                              download={x.name}
-                              onClick={(e) => void handleDocAction(x, "download", e)}
-                            >
-                              <Download size={18} aria-hidden="true" /> Download
-                            </a>
-                            <div className="workspace-doc-dropdown-sep" role="separator" />
-                            <button
-                              type="button"
-                              className="workspace-doc-dropdown-item danger"
-                              role="menuitem"
-                              onClick={(e) => handleDeleteDoc(x, e)}
-                            >
-                              <Trash2 size={18} aria-hidden="true" /> Delete
-                            </button>
-                          </div>
-                        </ActionMenu>
+                        <div className="workspace-doc-dropdown" role="menu" onClick={(e) => e.stopPropagation()}>
+                          <a
+                            className="workspace-doc-dropdown-item"
+                            role="menuitem"
+                            href={`/api/v1/documents/${x.id}/download`}
+                            target="_blank"
+                            rel="noreferrer"
+                            onClick={(e) => void handleDocAction(x, "view", e)}
+                          >
+                            <Eye size={18} aria-hidden="true" /> View
+                          </a>
+                          <a
+                            className="workspace-doc-dropdown-item"
+                            role="menuitem"
+                            href={`/api/v1/documents/${x.id}/download`}
+                            download={x.name}
+                            onClick={(e) => void handleDocAction(x, "download", e)}
+                          >
+                            <Download size={18} aria-hidden="true" /> Download
+                          </a>
+                          <div className="workspace-doc-dropdown-sep" role="separator" />
+                          <button
+                            type="button"
+                            className="workspace-doc-dropdown-item danger"
+                            role="menuitem"
+                            onClick={(e) => handleDeleteDoc(x, e)}
+                          >
+                            <Trash2 size={18} aria-hidden="true" /> Delete
+                          </button>
+                        </div>
                       )}
                     </div>
                   </div>
@@ -4680,38 +4687,36 @@ function Docs({
                       <MoreHorizontal size={22} aria-hidden="true" />
                     </button>
                     {activeMenuId === x.id && (
-                      <ActionMenu>
-                        <div className="workspace-doc-dropdown" role="menu" onClick={(e) => e.stopPropagation()}>
-                          <a
-                            className="workspace-doc-dropdown-item"
-                            role="menuitem"
-                            href={`/api/v1/documents/${x.id}/download`}
-                            target="_blank"
-                            rel="noreferrer"
-                            onClick={(e) => void handleDocAction(x, "view", e)}
-                          >
-                            <Eye size={18} aria-hidden="true" /> View
-                          </a>
-                          <a
-                            className="workspace-doc-dropdown-item"
-                            role="menuitem"
-                            href={`/api/v1/documents/${x.id}/download`}
-                            download={x.name}
-                            onClick={(e) => void handleDocAction(x, "download", e)}
-                          >
-                            <Download size={18} aria-hidden="true" /> Download
-                          </a>
-                          <div className="workspace-doc-dropdown-sep" role="separator" />
-                          <button
-                            type="button"
-                            className="workspace-doc-dropdown-item danger"
-                            role="menuitem"
-                            onClick={(e) => handleDeleteDoc(x, e)}
-                          >
-                            <Trash2 size={18} aria-hidden="true" /> Delete
-                          </button>
-                        </div>
-                      </ActionMenu>
+                      <div className="workspace-doc-dropdown" role="menu" onClick={(e) => e.stopPropagation()}>
+                        <a
+                          className="workspace-doc-dropdown-item"
+                          role="menuitem"
+                          href={`/api/v1/documents/${x.id}/download`}
+                          target="_blank"
+                          rel="noreferrer"
+                          onClick={(e) => void handleDocAction(x, "view", e)}
+                        >
+                          <Eye size={18} aria-hidden="true" /> View
+                        </a>
+                        <a
+                          className="workspace-doc-dropdown-item"
+                          role="menuitem"
+                          href={`/api/v1/documents/${x.id}/download`}
+                          download={x.name}
+                          onClick={(e) => void handleDocAction(x, "download", e)}
+                        >
+                          <Download size={18} aria-hidden="true" /> Download
+                        </a>
+                        <div className="workspace-doc-dropdown-sep" role="separator" />
+                        <button
+                          type="button"
+                          className="workspace-doc-dropdown-item danger"
+                          role="menuitem"
+                          onClick={(e) => handleDeleteDoc(x, e)}
+                        >
+                          <Trash2 size={18} aria-hidden="true" /> Delete
+                        </button>
+                      </div>
                     )}
                   </div>
                 </div>
@@ -5030,7 +5035,7 @@ function Payments({
       URL.revokeObjectURL(url);
       showToast?.("Invoice PDF downloaded successfully.");
     } catch {
-      toast.error("Invoice PDF could not be downloaded.");
+      showToast?.("Invoice PDF could not be downloaded.");
     }
   };
 
@@ -5232,37 +5237,35 @@ function Payments({
                     </button>
 
                     {activeMenuId === x.id && (
-                      <ActionMenu>
-                        <div className="workspace-payment-menu-dropdown">
-                          <button
-                            type="button"
-                            className="workspace-payment-menu-item"
-                            onClick={() => {
-                              setActiveMenuId(null);
-                              setDrawerInvoice(x);
-                            }}
-                          >
-                            <Eye size={14} />
-                            View Transaction Details
-                          </button>
-                          <button
-                            type="button"
-                            className="workspace-payment-menu-item"
-                            onClick={() => handleOpenRecord(x)}
-                          >
-                            <Plus size={14} />
-                            Record Payment
-                          </button>
-                          <button
-                            type="button"
-                            className="workspace-payment-menu-item"
-                            onClick={() => handleDownloadPdf(x)}
-                          >
-                            <Download size={14} />
-                            Download Invoice PDF
-                          </button>
-                        </div>
-                      </ActionMenu>
+                      <div className="workspace-payment-menu-dropdown">
+                        <button
+                          type="button"
+                          className="workspace-payment-menu-item"
+                          onClick={() => {
+                            setActiveMenuId(null);
+                            setDrawerInvoice(x);
+                          }}
+                        >
+                          <Eye size={14} />
+                          View Transaction Details
+                        </button>
+                        <button
+                          type="button"
+                          className="workspace-payment-menu-item"
+                          onClick={() => handleOpenRecord(x)}
+                        >
+                          <Plus size={14} />
+                          Record Payment
+                        </button>
+                        <button
+                          type="button"
+                          className="workspace-payment-menu-item"
+                          onClick={() => handleDownloadPdf(x)}
+                        >
+                          <Download size={14} />
+                          Download Invoice PDF
+                        </button>
+                      </div>
                     )}
                   </div>
                 </div>
@@ -7157,7 +7160,7 @@ function ProjectMoreMenu({
       showToast("Project duplicated successfully.");
       onReload();
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Failed to duplicate project.");
+      showToast(e instanceof Error ? e.message : "Failed to duplicate project.");
     }
   };
 
@@ -7181,7 +7184,7 @@ function ProjectMoreMenu({
       showToast(nextStatus === "on_hold" ? "Project put on hold." : "Project resumed.");
       onReload();
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Failed to update project status.");
+      showToast(e instanceof Error ? e.message : "Failed to update project status.");
     }
   };
 
@@ -7199,7 +7202,7 @@ function ProjectMoreMenu({
       showToast("Project marked as completed.");
       onReload();
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Failed to mark completed.");
+      showToast(e instanceof Error ? e.message : "Failed to mark completed.");
     }
   };
 
@@ -7216,7 +7219,7 @@ function ProjectMoreMenu({
       showToast("Project archived.");
       setTimeout(() => location.assign("/projects"), 800);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Failed to archive project.");
+      showToast(e instanceof Error ? e.message : "Failed to archive project.");
     }
   };
 
@@ -7233,7 +7236,7 @@ function ProjectMoreMenu({
       showToast("Project deleted.");
       setTimeout(() => location.assign("/projects"), 800);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Failed to delete project.");
+      showToast(e instanceof Error ? e.message : "Failed to delete project.");
     }
   };
 

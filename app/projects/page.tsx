@@ -1,6 +1,5 @@
 "use client";
 
-import Pagination from "@/components/ui/Pagination";
 import { Check, ChevronDown, MoreHorizontal, Plus, X, ArrowLeft, Home, User, MapPin, Calendar, Briefcase, Search, Minus, Info, RefreshCcw, Edit2, Trash2, Copy, UploadCloud, Layers } from "lucide-react";
 import TableEmptyState from "@/components/shared/TableEmptyState";
 import { ChangeEvent, CSSProperties, FormEvent, useEffect, useMemo, useRef, useState, useCallback } from "react";
@@ -23,8 +22,6 @@ import {
   extractCompanyPrefix,
   formatProjectCode,
 } from "@/lib/domain/project-stages";
-import { toast } from "@/components/ui/Toast";
-import ActionMenu from "@/components/ui/ActionMenu";
 
 export type Project = {
   id: string;
@@ -388,6 +385,7 @@ function getProjectStageKey(p: Project): "design_concept" | "boq_approval" | "pr
 export default function ProjectsPage() {
   const [projects, setProjects] = useState<Project[]>(() => projectsPageCache?.projects ?? []);
   const [stages, setStages] = useState<any[]>(() => projectsPageCache?.stages ?? []);
+  const [stageToast, setStageToast] = useState<{ id: string; type: "success" | "celebration" | "error"; title: string; subtitle: string; color?: string } | null>(null);
   const [showConfetti, setShowConfetti] = useState(false);
   const [loading, setLoading] = useState(() => projectsPageCache === null);
   const [query, setQuery] = useState("");
@@ -405,6 +403,7 @@ export default function ProjectsPage() {
   const [remove, setRemove] = useState<Project | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState("");
+  const [notice, setNotice] = useState<string | null>(null);
   const [summary, setSummary] = useState<{ totalProjects: number; totalEstimatedValue: number; companyName?: string | null } | null>(() => projectsPageCache?.summary ?? null);
 
   const filterWrapRef = useRef<HTMLDivElement>(null);
@@ -413,6 +412,14 @@ export default function ProjectsPage() {
   const pendingStageMoves = useRef(
     new Map<string, { stageId: string; stageName: string; progress: number }>()
   );
+
+  useEffect(() => {
+    if (!stageToast) return;
+    const t = setTimeout(() => {
+      setStageToast(null);
+    }, stageToast.type === "celebration" ? 4500 : 3500);
+    return () => clearTimeout(t);
+  }, [stageToast]);
 
   const load = useCallback(async (options?: { silent?: boolean }) => {
     if (loadInFlight.current) return;
@@ -464,7 +471,7 @@ export default function ProjectsPage() {
         };
       }
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Projects could not be loaded.");
+      setNotice(e instanceof Error ? e.message : "Projects could not be loaded.");
     } finally {
       loadInFlight.current = false;
       setLoading(false);
@@ -609,14 +616,14 @@ export default function ProjectsPage() {
         body: JSON.stringify({ status: next }),
       });
       if (!r.ok) {
-        toast.error(message(await r.json(), "Project status could not be changed."));
+        setNotice(message(await r.json(), "Project status could not be changed."));
       } else {
         setMenuState(null);
-        toast.success(`Project status changed to ${label(next)}.`);
+        setNotice(`Project status changed to ${label(next)}.`);
         load();
       }
     } catch {
-      toast.error("Failed to update project status.");
+      setNotice("Failed to update project status.");
     }
   };
 
@@ -627,14 +634,14 @@ export default function ProjectsPage() {
         credentials: "include",
       });
       if (!r.ok) {
-        toast.error(message(await r.json(), "Project could not be archived."));
+        setNotice(message(await r.json(), "Project could not be archived."));
       } else {
         setMenuState(null);
-        toast.success("Project archived.");
+        setNotice("Project archived.");
         load();
       }
     } catch {
-      toast.error("Failed to archive project.");
+      setNotice("Failed to archive project.");
     }
   };
 
@@ -645,14 +652,14 @@ export default function ProjectsPage() {
         credentials: "include",
       });
       if (!r.ok) {
-        toast.error(message(await r.json(), "Project could not be duplicated."));
+        setNotice(message(await r.json(), "Project could not be duplicated."));
       } else {
         setMenuState(null);
-        toast.success("Project duplicated.");
+        setNotice("Project duplicated.");
         load();
       }
     } catch {
-      toast.error("Failed to duplicate project.");
+      setNotice("Failed to duplicate project.");
     }
   };
 
@@ -669,16 +676,16 @@ export default function ProjectsPage() {
         const errData = await r.json().catch(() => ({}));
         const errMsg = message(errData, "Project could not be deleted.");
         setDeleteError(errMsg);
-        toast.error(errMsg);
+        setNotice(errMsg);
       } else {
         setRemove(null);
-        toast.success("Project deleted.");
+        setNotice("Project deleted.");
         load();
       }
     } catch {
       const errMsg = "Failed to delete project.";
       setDeleteError(errMsg);
-      toast.error(errMsg);
+      setNotice(errMsg);
     } finally {
       setDeleting(false);
     }
@@ -687,7 +694,7 @@ export default function ProjectsPage() {
   const exportFile = async () => {
     try {
       const r = await apiFetch("/api/v1/projects/export", { credentials: "include" });
-      if (!r.ok) return toast.error("Export is unavailable right now.");
+      if (!r.ok) return setNotice("Export is unavailable right now.");
       const b = await r.blob(),
         u = URL.createObjectURL(b),
         a = document.createElement("a");
@@ -696,7 +703,7 @@ export default function ProjectsPage() {
       a.click();
       URL.revokeObjectURL(u);
     } catch {
-      toast.error("Failed to export projects.");
+      setNotice("Failed to export projects.");
     }
   };
 
@@ -705,7 +712,7 @@ export default function ProjectsPage() {
       const r = await apiFetch(`/api/v1/projects/export?projectId=${encodeURIComponent(project.id)}`, {
         credentials: "include",
       });
-      if (!r.ok) return toast.error("Export is unavailable right now.");
+      if (!r.ok) return setNotice("Export is unavailable right now.");
       const b = await r.blob(),
         u = URL.createObjectURL(b),
         a = document.createElement("a");
@@ -714,7 +721,7 @@ export default function ProjectsPage() {
       a.click();
       URL.revokeObjectURL(u);
     } catch {
-      toast.error("Failed to export project.");
+      setNotice("Failed to export project.");
     }
   };
 
@@ -729,11 +736,11 @@ export default function ProjectsPage() {
         data
       );
       e.target.value = "";
-      toast.success(`${imported?.projects?.length ?? imported?.importedRows ?? 0} project(s) imported.`);
+      setNotice(`${imported?.projects?.length ?? imported?.importedRows ?? 0} project(s) imported.`);
       load();
     } catch (err) {
       e.target.value = "";
-      toast.error(getApiErrorMessage(err) || "Failed to import projects.");
+      setNotice(getApiErrorMessage(err) || "Failed to import projects.");
     }
   };
 
@@ -883,10 +890,23 @@ export default function ProjectsPage() {
       if (isWon) {
         setShowConfetti(true);
         setTimeout(() => setShowConfetti(false), 3000);
-        toast.success(`🎉 Congratulations! Project Won!\n${project.name} has successfully reached the WON stage.`);
+        setStageToast({
+          id: String(Date.now()),
+          type: "celebration",
+          title: "🎉 Congratulations! Project Won!",
+          subtitle: `${project.name} has successfully reached the WON stage.`,
+          color: "#16A34A",
+        });
       } else {
-        toast.success(`Project moved successfully\n${project.name} moved from ${oldStage} to ${newStageName}.`);
+        setStageToast({
+          id: String(Date.now()),
+          type: "success",
+          title: "Project moved successfully",
+          subtitle: `${project.name} moved from ${oldStage} to ${newStageName}.`,
+          color: targetStage.color || STAGE_COLOR_MAP[newStageName.toUpperCase()]?.hex || "#2563EB",
+        });
       }
+      setNotice(`Project moved to ${newStageName}.`);
     } catch {
       // Revert optimistic update
       pendingStageMoves.current.delete(projectId);
@@ -894,7 +914,13 @@ export default function ProjectsPage() {
       if (projectsPageCache) {
         projectsPageCache.projects = rollbackSnapshot;
       }
-      toast.error(`Update Failed\nUnable to update project stage. Changes reverted.`);
+      setNotice("Unable to update project stage. Changes reverted.");
+      setStageToast({
+        id: String(Date.now()),
+        type: "error",
+        title: "Update Failed",
+        subtitle: "Unable to update project stage. Changes reverted.",
+      });
     }
   };
 
@@ -1171,51 +1197,47 @@ export default function ProjectsPage() {
 
         {menuState && (
           <>
-            <ActionMenu>
-              <div
-                className="project-menu-backdrop"
-                style={{
-                  position: "fixed",
-                  inset: 0,
-                  zIndex: 9998,
-                  background: "transparent",
-                }}
-                onClick={(e) => {
-                  e.preventDefault();
-                  e.stopPropagation();
-                  setMenuState(null);
-                }}
-                onContextMenu={(e) => {
-                  e.preventDefault();
-                  e.stopPropagation();
-                  setMenuState(null);
-                }}
+            <div
+              className="project-menu-backdrop"
+              style={{
+                position: "fixed",
+                inset: 0,
+                zIndex: 9998,
+                background: "transparent",
+              }}
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                setMenuState(null);
+              }}
+              onContextMenu={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                setMenuState(null);
+              }}
+            />
+            <div
+              className="project-menu"
+              style={{
+                position: "fixed",
+                top: `${menuTop}px`,
+                left: `${menuLeft}px`,
+                zIndex: 9999,
+                boxShadow: "0 14px 35px rgba(27, 46, 75, 0.22)",
+              }}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <Menu
+                project={menuState.project}
+                status={status}
+                archive={archive}
+                duplicate={duplicate}
+                remove={setRemove}
+                exportProject={exportSingleProject}
+                openEdit={openEditDetails}
+                closeMenu={() => setMenuState(null)}
               />
-            </ActionMenu>
-            <ActionMenu>
-              <div
-                className="project-menu"
-                style={{
-                  position: "fixed",
-                  top: `${menuTop}px`,
-                  left: `${menuLeft}px`,
-                  zIndex: 9999,
-                  boxShadow: "0 14px 35px rgba(27, 46, 75, 0.22)",
-                }}
-                onClick={(e) => e.stopPropagation()}
-              >
-                <Menu
-                  project={menuState.project}
-                  status={status}
-                  archive={archive}
-                  duplicate={duplicate}
-                  remove={setRemove}
-                  exportProject={exportSingleProject}
-                  openEdit={openEditDetails}
-                  closeMenu={() => setMenuState(null)}
-                />
-              </div>
-            </ActionMenu>
+            </div>
           </>
         )}
 
@@ -1232,7 +1254,7 @@ export default function ProjectsPage() {
             onCreated={(x) => {
               setCreate(false);
               setWizardProject(null);
-              toast.success(x);
+              setNotice(x);
               load();
             }}
           />
@@ -1245,7 +1267,7 @@ export default function ProjectsPage() {
           onClose={() => setEditingProject(null)}
           onSaved={(msg) => {
             setEditingProject(null);
-            toast.success(msg);
+            setNotice(msg);
             load();
           }}
           onConfigureRooms={(p) => {
@@ -1270,7 +1292,57 @@ export default function ProjectsPage() {
 
       <ConfettiCanvas active={showConfetti} />
 
+      {stageToast && (
+        <div
+          className={`project-stage-toast ${stageToast.type}`}
+          style={{
+            position: "fixed",
+            bottom: "24px",
+            right: "24px",
+            zIndex: 99999,
+            display: "flex",
+            alignItems: "flex-start",
+            gap: "12px",
+            padding: "14px 18px",
+            background: stageToast.type === "celebration" ? "linear-gradient(135deg, #0F172A 0%, #1E293B 100%)" : "#0F172A",
+            color: "#FFFFFF",
+            borderRadius: "10px",
+            boxShadow: "0 10px 25px -5px rgba(0, 0, 0, 0.3), 0 8px 10px -6px rgba(0, 0, 0, 0.2)",
+            minWidth: "320px",
+            maxWidth: "420px",
+            borderLeft: `4px solid ${stageToast.color || "#2563EB"}`,
+            border: stageToast.type === "celebration" ? "1px solid rgba(34, 197, 94, 0.4)" : undefined,
+          }}
+          role="status"
+          aria-live="polite"
+        >
+          <div style={{ flex: 1 }}>
+            <div style={{ fontWeight: 600, fontSize: "14px", color: stageToast.type === "celebration" ? "#22C55E" : "#F8FAFC" }}>
+              {stageToast.title}
+            </div>
+            <div style={{ fontSize: "12px", color: "#94A3B8", marginTop: "3px" }}>
+              {stageToast.subtitle}
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => setStageToast(null)}
+            style={{ background: "transparent", border: 0, color: "#94A3B8", cursor: "pointer", padding: "2px" }}
+            aria-label="Dismiss toast"
+          >
+            <X size={16} />
+          </button>
+        </div>
+      )}
 
+      {notice && (
+        <div className="projects-toast">
+          {notice}
+          <button onClick={() => setNotice(null)}>
+            <X size={15} />
+          </button>
+        </div>
+      )}
     </main>
   );
 }
@@ -1307,6 +1379,8 @@ function Table({
   const [sortAsc, setSortAsc] = useState<boolean>(false);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
+  const [updatedStageIds, setUpdatedStageIds] = useState<Set<string>>(() => new Set());
+  const [updatedStatusIds, setUpdatedStatusIds] = useState<Set<string>>(() => new Set());
   const stageList = stages ?? [];
 
   const handleSort = (field: string) => {
@@ -1402,12 +1476,12 @@ function Table({
                   </td>
                   <td className="cell-type">{p.projectType || "—"}</td>
                   <td className="cell-stage" onClick={(e) => e.stopPropagation()}>
-                    <select aria-label={`Change ${p.name} stage`} style={{ color: stageColor, backgroundColor: `color-mix(in srgb, ${stageColor} 10%, #fff)`, borderColor: `color-mix(in srgb, ${stageColor} 30%, #fff)` }} value={resolveProjectCanonicalStage(p, stageList)?.id || p.currentStageId || p.stageId || displayStage} onChange={(e) => { void onMoveWorkflow(p.id, e.target.value); }}>
+                    <select aria-label={`Change ${p.name} stage`} style={{ color: updatedStageIds.has(p.id) ? stageColor : "#334155" }} value={resolveProjectCanonicalStage(p, stageList)?.id || p.currentStageId || p.stageId || displayStage} onChange={(e) => { setUpdatedStageIds((current) => new Set(current).add(p.id)); void onMoveWorkflow(p.id, e.target.value); }}>
                       {(stageList.length ? stageList : DEFAULT_PROJECT_STAGES).map((stage: any) => <option key={stage.id || stage.name} value={stage.id || stage.name}>{stage.name}</option>)}
                     </select>
                   </td>
                   <td className="cell-status" onClick={(e) => e.stopPropagation()}>
-                    <select aria-label={`Change ${p.name} status`} style={{ color: projectStatusColor(p.status || "planning"), backgroundColor: `color-mix(in srgb, ${projectStatusColor(p.status || "planning")} 10%, #fff)`, borderColor: `color-mix(in srgb, ${projectStatusColor(p.status || "planning")} 30%, #fff)` }} value={p.status || "planning"} onChange={(e) => { onChangeStatus(p, e.target.value); }}>
+                    <select aria-label={`Change ${p.name} status`} style={{ color: updatedStatusIds.has(p.id) ? projectStatusColor(p.status || "planning") : "#334155" }} value={p.status || "planning"} onChange={(e) => { setUpdatedStatusIds((current) => new Set(current).add(p.id)); onChangeStatus(p, e.target.value); }}>
                       {["planning", "active", "in_progress", "on_hold", "completed"].map((item) => <option key={item} value={item}>{label(item)}</option>)}
                     </select>
                   </td>
@@ -1464,15 +1538,13 @@ function Table({
           </tbody>
         </table>
       </div>
-      <Pagination
-        currentPage={page}
-        pageSize={pageSize}
-        total={sortedProjects.length}
-        totalLabel="Total Projects"
-        onPageChange={setPage}
-        onPageSizeChange={(size) => { setPageSize(size); setPage(1); }}
-        pageSizeOptions={[10, 25, 50]}
-      />
+      <div className="projects-pagination" aria-label="Projects pagination">
+        <span>{sortedProjects.length ? `${(page - 1) * pageSize + 1}–${Math.min(page * pageSize, sortedProjects.length)} of ${sortedProjects.length} projects` : "0 projects"}</span>
+        <label>Rows per page <select value={pageSize} onChange={(e) => { setPageSize(Number(e.target.value)); setPage(1); }}>{[10, 25, 50].map((size) => <option key={size} value={size}>{size}</option>)}</select></label>
+        <button type="button" disabled={page <= 1} onClick={() => setPage((current) => current - 1)}>Previous</button>
+        <span>Page {page} of {pageCount}</span>
+        <button type="button" disabled={page >= pageCount} onClick={() => setPage((current) => current + 1)}>Next</button>
+      </div>
     </div>
   );
 }
@@ -6313,31 +6385,29 @@ function Create({
                                   <MoreHorizontal size={16} />
                                 </button>
                                 {activeReqMenu === rq.id && (
-                                  <ActionMenu>
-                                    <div className="ric-menu-dropdown" onClick={(e) => e.stopPropagation()}>
-                                      <button
-                                        type="button"
-                                        className="ric-menu-item"
-                                        onClick={() => openEditRequirement(rq)}
-                                      >
-                                        <Edit2 size={13} /> Edit Requirement
-                                      </button>
-                                      <button
-                                        type="button"
-                                        className="ric-menu-item"
-                                        onClick={() => duplicateRequirement(rq.id)}
-                                      >
-                                        <Copy size={13} /> Duplicate Requirement
-                                      </button>
-                                      <button
-                                        type="button"
-                                        className="ric-menu-item danger"
-                                        onClick={() => deleteRequirement(rq.id)}
-                                      >
-                                        <Trash2 size={13} /> Delete Requirement
-                                      </button>
-                                    </div>
-                                  </ActionMenu>
+                                  <div className="ric-menu-dropdown" onClick={(e) => e.stopPropagation()}>
+                                    <button
+                                      type="button"
+                                      className="ric-menu-item"
+                                      onClick={() => openEditRequirement(rq)}
+                                    >
+                                      <Edit2 size={13} /> Edit Requirement
+                                    </button>
+                                    <button
+                                      type="button"
+                                      className="ric-menu-item"
+                                      onClick={() => duplicateRequirement(rq.id)}
+                                    >
+                                      <Copy size={13} /> Duplicate Requirement
+                                    </button>
+                                    <button
+                                      type="button"
+                                      className="ric-menu-item danger"
+                                      onClick={() => deleteRequirement(rq.id)}
+                                    >
+                                      <Trash2 size={13} /> Delete Requirement
+                                    </button>
+                                  </div>
                                 )}
                               </div>
                             </div>

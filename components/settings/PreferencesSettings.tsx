@@ -11,7 +11,6 @@ import {
 import PreferenceSegmentedControl, {
     SegmentedOption,
 } from "./PreferenceSegmentedControl";
-import { toast } from "@/components/ui/Toast";
 
 interface PreferencesSettingsProps {
     overview?: SettingsOverview | null;
@@ -66,6 +65,8 @@ export default function PreferencesSettings({
 
     const [loading, setLoading] = useState(false);
     const [saving, setSaving] = useState(false);
+    const [errorMsg, setErrorMsg] = useState<string | null>(null);
+    const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
     // Populate initial state from overview or fetch
     useEffect(() => {
@@ -110,14 +111,16 @@ export default function PreferencesSettings({
         emailDigest?: string;
     }) => {
         setSaving(true);
+        setErrorMsg(null);
         try {
             await updateUserPreferences(patch);
-            toast.success("Preferences saved");
+            setSuccessMsg("Preferences saved");
+            setTimeout(() => setSuccessMsg(null), 2500);
             if (onPreferencesUpdated) {
                 onPreferencesUpdated();
             }
         } catch (err: unknown) {
-            toast.error(err instanceof Error ? err.message : "Failed to update preferences.");
+            setErrorMsg(err instanceof Error ? err.message : "Failed to update preferences.");
         } finally {
             setSaving(false);
         }
@@ -150,6 +153,7 @@ export default function PreferencesSettings({
 
     const handleSaveAllPreferences = async () => {
         setSaving(true);
+        setErrorMsg(null);
         try {
             await updateUserPreferences({
                 theme,
@@ -158,12 +162,13 @@ export default function PreferencesSettings({
                 projectView,
                 emailDigest,
             });
-            toast.success("Changes saved successfully.");
+            setSuccessMsg("Changes saved successfully.");
+            setTimeout(() => setSuccessMsg(null), 3000);
             if (onPreferencesUpdated) {
                 onPreferencesUpdated();
             }
         } catch (err: unknown) {
-            toast.error(err instanceof Error ? err.message : "Failed to update preferences.");
+            setErrorMsg(err instanceof Error ? err.message : "Failed to update preferences.");
         } finally {
             setSaving(false);
         }
@@ -181,6 +186,16 @@ export default function PreferencesSettings({
 
     return (
         <div className="preferences-cards-stack">
+            {errorMsg && (
+                <div className="notice-banner error" role="alert" style={{ marginBottom: 16 }}>
+                    <span>{errorMsg}</span>
+                </div>
+            )}
+            {successMsg && (
+                <div className="notice-banner success" role="status" style={{ marginBottom: 16 }}>
+                    <span>{successMsg}</span>
+                </div>
+            )}
 
             {/* ── CARD 1: DISPLAY ── */}
             <section className="preferences-target-card">

@@ -25,6 +25,26 @@
     z-index: 0;
 }
 
+/* Toast Notification */
+.doc-toast {
+    position: fixed;
+    top: 24px;
+    right: 24px;
+    background: #0F172A;
+    color: #FFFFFF;
+    padding: 12px 20px;
+    border-radius: 8px;
+    font-family: 'Urbanist', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    box-shadow: 0 16px 32px -12px rgba(14, 18, 27, 0.2);
+    z-index: 1200;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    animation: docFadeSlide 0.25s ease forwards;
+}
+
 @keyframes docFadeSlide {
     from {
         opacity: 0;
@@ -368,6 +388,10 @@
 .btn-doc-new-folder:hover {
     background: #1D4ED8;
     box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+}
+
+.btn-doc-new-folder:active {
+    transform: scale(0.98);
 }
 
 .btn-doc-new-folder svg {
@@ -1908,6 +1932,3 @@
         grid-template-columns: 1fr;
     }
 }
-
-/* Figma #70: one 16px gap between the folder banner and the file list */
-.documents-content > .doc-folder-summary-card { margin-bottom: 0; }

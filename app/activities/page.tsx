@@ -64,11 +64,7 @@ import { resolveProjectCanonicalStage } from "@/lib/domain/project-stages";
 import { apiRequest, getApiErrorMessage } from "@/lib/api/client";
 import DashboardRail from "@/components/DashboardRail";
 import DashboardHeader from "@/components/DashboardHeader";
-import BulkActionBar from "@/components/ui/BulkActionBar";
 import "./activities-redesign.css";
-import { toast } from "@/components/ui/Toast";
-import TableEmptyState from "@/components/shared/TableEmptyState";
-import ActionMenu from "@/components/ui/ActionMenu";
 
 type ActivityStage = {
     id: string;
@@ -352,6 +348,7 @@ export default function ActivitiesPage() {
 
     const [activeTab, setActiveTab] = useState<"stages" | "tasks" | "approvals">("stages");
     const [headerSearch, setHeaderSearch] = useState("");
+    const [notice, setNotice] = useState<string | null>(null);
 
     useEffect(() => {
         if (typeof window !== "undefined") {
@@ -406,6 +403,13 @@ export default function ActivitiesPage() {
         return () => window.removeEventListener("keydown", handleKeyDown);
     }, [taskDetail, approvalDetail, createStage, editStage, isSubmittingStage, isSubmittingApproval, createTask, createApproval]);
 
+    useEffect(() => {
+        if (!notice) return;
+        const timer = setTimeout(() => {
+            setNotice(null);
+        }, 4000);
+        return () => clearTimeout(timer);
+    }, [notice]);
     const [filterOpen, setFilterOpen] = useState(false);
     const [filterOnlyOverdue, setFilterOnlyOverdue] = useState(false);
     const [filterOnlyPendingApproval, setFilterOnlyPendingApproval] = useState(false);
@@ -423,7 +427,7 @@ export default function ActivitiesPage() {
             } else setStages([]);
         } catch {
             setStages([]);
-            toast.error("Could not load activity stages");
+            setNotice("Could not load activity stages");
         } finally {
             setLoadingStages(false);
         }
@@ -520,7 +524,7 @@ export default function ActivitiesPage() {
             const serverItems = (data.items || []).map(mapTask);
             setTasks(serverItems);
         } catch {
-            toast.error("Could not load tasks");
+            setNotice("Could not load tasks");
         } finally {
             setLoadingTasks(false);
         }
@@ -533,7 +537,7 @@ export default function ActivitiesPage() {
             const serverItems = (data.items || []).map(mapApproval);
             setApprovals(serverItems);
         } catch {
-            toast.error("Could not load approvals");
+            setNotice("Could not load approvals");
         } finally {
             setLoadingApprovals(false);
         }
@@ -548,7 +552,7 @@ export default function ActivitiesPage() {
         } catch {
             setTaskStages([]);
             setApprovalStages([]);
-            toast.error("Could not load activity stages");
+            setNotice("Could not load activity stages");
         }
     }, []);
 
@@ -717,9 +721,9 @@ export default function ActivitiesPage() {
                 document.body.removeChild(a);
                 URL.revokeObjectURL(url);
             }
-            toast.info(`Downloading "${file.name}"...`);
+            setNotice(`Downloading "${file.name}"...`);
         } catch {
-            toast.error(`Could not download "${file.name}"`);
+            setNotice(`Could not download "${file.name}"`);
         }
     };
 
@@ -1188,11 +1192,11 @@ export default function ActivitiesPage() {
                 }
             } catch {}
 
-            toast.success(`Moved "${project.name}" to ${targetStage.name}`);
+            setNotice(`Moved "${project.name}" to ${targetStage.name}`);
         } catch {
             // Rollback on failure
             setProjects(previousProjects);
-            toast.error("Failed to move project. Reverting changes.");
+            setNotice("Failed to move project. Reverting changes.");
         } finally {
             movingProjectIds.current.delete(project.id);
         }
@@ -1241,7 +1245,7 @@ export default function ActivitiesPage() {
                     localStorage.setItem("boq:stages-updated", Date.now().toString());
                 }
             } catch {}
-            toast.success(editStage ? "Stage updated successfully." : "Stage created successfully.");
+            setNotice(editStage ? "Stage updated successfully." : "Stage created successfully.");
         } catch (e: any) {
             setStageError(e?.message || "Could not save stage. Please try again.");
         } finally {
@@ -1351,7 +1355,7 @@ export default function ActivitiesPage() {
             setTaskForm(blankTask);
             setTaskAttachments([]);
             setActiveTab("tasks");
-            toast.success(taskDetail ? "Task updated successfully." : "Task created successfully.");
+            setNotice(taskDetail ? "Task updated successfully." : "Task created successfully.");
         } catch (e: any) {
             setTaskError(e.message || "Could not save task");
         } finally {
@@ -1418,7 +1422,7 @@ export default function ActivitiesPage() {
             setApprovalForm(blankApproval);
             setApprovalAttachments([]);
             setActiveTab("approvals");
-            toast.success(approvalDetail ? "Approval updated successfully." : "Approval requested successfully.");
+            setNotice(approvalDetail ? "Approval updated successfully." : "Approval requested successfully.");
         } catch (e: any) {
             setApprovalError(e.message || "Could not save approval");
         } finally {
@@ -1439,7 +1443,7 @@ export default function ActivitiesPage() {
                     localStorage.setItem("boq:stages-updated", Date.now().toString());
                 }
             } catch {}
-        } catch { toast.error("Could not delete stage"); }
+        } catch { setNotice("Could not delete stage"); }
     };
 
     const deleteTask = async (id: string) => {
@@ -1449,9 +1453,9 @@ export default function ActivitiesPage() {
             await deleteActivityTask(id);
             setTasks(prev => prev.filter(t => t.id !== id));
             setSelectedTaskIds(prev => prev.filter(x => x !== id));
-            toast.success("Task deleted.");
+            setNotice("Task deleted.");
         } catch (e) {
-            toast.error(e instanceof Error ? e.message : "Could not delete task");
+            setNotice(e instanceof Error ? e.message : "Could not delete task");
         }
     };
 
@@ -1460,9 +1464,9 @@ export default function ActivitiesPage() {
             if (!isUuid(taskId)) throw new Error("This task is not persisted.");
             await updateActivityTask(taskId, { status: newStatus });
             await loadTasks();
-            toast.success(`Task status updated to ${newStatus.replace("_", " ")}.`);
+            setNotice(`Task status updated to ${newStatus.replace("_", " ")}.`);
         } catch (e) {
-            toast.error(e instanceof Error ? e.message : "Could not update task status");
+            setNotice(e instanceof Error ? e.message : "Could not update task status");
         }
     };
 
@@ -1474,9 +1478,9 @@ export default function ActivitiesPage() {
             await Promise.all(idsToUpdate.map(id => updateActivityTask(id, { status: "completed" })));
             setSelectedTaskIds([]);
             await loadTasks();
-            toast.success(`${idsToUpdate.length} task(s) marked as completed.`);
+            setNotice(`${idsToUpdate.length} task(s) marked as completed.`);
         } catch (e) {
-            toast.error(e instanceof Error ? e.message : "Some tasks could not be updated");
+            setNotice(e instanceof Error ? e.message : "Some tasks could not be updated");
         }
     };
 
@@ -1489,9 +1493,9 @@ export default function ActivitiesPage() {
             await Promise.all(idsToDelete.map(id => deleteActivityTask(id)));
             setTasks(prev => prev.filter(t => !idsToDelete.includes(t.id)));
             setSelectedTaskIds([]);
-            toast.success(`${idsToDelete.length} task(s) deleted.`);
+            setNotice(`${idsToDelete.length} task(s) deleted.`);
         } catch (e) {
-            toast.error(e instanceof Error ? e.message : "Some tasks could not be deleted");
+            setNotice(e instanceof Error ? e.message : "Some tasks could not be deleted");
         }
     };
 
@@ -1523,9 +1527,9 @@ export default function ActivitiesPage() {
                 method: "DELETE",
             });
             setApprovals(prev => prev.filter(a => a.id !== id));
-            toast.success("Approval deleted.");
+            setNotice("Approval deleted.");
         } catch (e) {
-            toast.error(getApiErrorMessage(e) || "Could not delete approval");
+            setNotice(getApiErrorMessage(e) || "Could not delete approval");
         }
     };
 
@@ -1563,7 +1567,7 @@ export default function ActivitiesPage() {
             const comments = await listActivityTaskComments(taskDetail.id);
             setTaskComments(comments.items || []);
             loadTasks();
-        } catch { toast.error("Could not add comment"); }
+        } catch { setNotice("Could not add comment"); }
         finally { setSendingTaskComment(false); }
     };
 
@@ -1601,8 +1605,8 @@ export default function ActivitiesPage() {
             if (feedbackFileInputRef.current) {
                 feedbackFileInputRef.current.value = "";
             }
-            toast.success("Comment added.");
-        } catch { toast.error("Could not add comment"); }
+            setNotice("Comment added.");
+        } catch { setNotice("Could not add comment"); }
         finally { setSendingApprovalComment(false); }
     };
 
@@ -1613,7 +1617,7 @@ export default function ActivitiesPage() {
             await decideActivityApproval(approvalDetail.id, { decision, comment: comment || undefined });
             setApprovalDetail(null);
             loadApprovals();
-        } catch { toast.error("Could not update approval"); }
+        } catch { setNotice("Could not update approval"); }
     };
 
 
@@ -1656,12 +1660,10 @@ export default function ActivitiesPage() {
                     <button onClick={() => { setEditStage(stage); setStageForm({ name: stage.name, color: stage.color || "#2563eb", terminalType: stage.terminalType || "" }); }}><Edit3 size={14} /></button>
                     <button onClick={() => { setStageMenu(stageMenu === stage.id ? null : stage.id); }}><MoreHorizontal size={14} /></button>
                     {stageMenu === stage.id && (
-                        <ActionMenu>
-                          <div className="activity-menu">
-                              <button onClick={() => { setEditStage(stage); setStageForm({ name: stage.name, color: stage.color || "#2563eb", terminalType: stage.terminalType || "" }); setStageMenu(null); }}><Edit3 size={14} />Edit</button>
-                              <button className="danger" onClick={() => { deleteStage(stage.id); setStageMenu(null); }}><Trash2 size={14} />Delete</button>
-                          </div>
-                        </ActionMenu>
+                        <div className="activity-menu">
+                            <button onClick={() => { setEditStage(stage); setStageForm({ name: stage.name, color: stage.color || "#2563eb", terminalType: stage.terminalType || "" }); setStageMenu(null); }}><Edit3 size={14} />Edit</button>
+                            <button className="danger" onClick={() => { deleteStage(stage.id); setStageMenu(null); }}><Trash2 size={14} />Delete</button>
+                        </div>
                     )}
                 </div>
             </div>
@@ -1754,89 +1756,87 @@ export default function ActivitiesPage() {
                             <MoreHorizontal size={16} />
                         </button>
                         {taskMenu === task.id && (
-                            <ActionMenu>
-                              <div
-                                  className="activity-menu"
-                                  style={{
-                                      position: "absolute",
-                                      top: "calc(100% + 4px)",
-                                      right: 0,
-                                      zIndex: 40,
-                                      minWidth: "160px",
-                                  }}
-                                  onClick={e => e.stopPropagation()}
-                              >
-                                  <button
-                                      type="button"
-                                      onClick={() => {
-                                          openTaskDetail(task);
-                                          setTaskMenu(null);
-                                      }}
-                                  >
-                                      <Eye size={14} /> View Task
-                                  </button>
-                                  {task.status !== "completed" && (
-                                      <button
-                                          type="button"
-                                          onClick={() => {
-                                              void handleUpdateTaskStatus(task.id, "completed");
-                                              setTaskMenu(null);
-                                          }}
-                                      >
-                                          <CheckCircle size={14} /> Mark Completed
-                                      </button>
-                                  )}
-                                  {task.status !== "in_progress" && (
-                                      <button
-                                          type="button"
-                                          onClick={() => {
-                                              void handleUpdateTaskStatus(task.id, "in_progress");
-                                              setTaskMenu(null);
-                                          }}
-                                      >
-                                          <Clock size={14} /> Mark In-Progress
-                                      </button>
-                                  )}
-                                  <button
-                                      type="button"
-                                      onClick={() => {
-                                          setTaskDetail(task);
-                                          setTaskForm({
-                                              name: task.name,
-                                              projectId: task.projectId,
-                                              stageId: task.stageId,
-                                              description: task.description || "",
-                                              ownerId: task.ownerId || "",
-                                              dueDate: task.dueDate || "",
-                                              priority: task.priority,
-                                              status: task.status,
-                                          });
-                                          const atts = Array.isArray(task.attachments)
-                                              ? task.attachments.map((a: any) => ({
-                                                  name: String(a.name || "Attachment"),
-                                                  size: Number(a.size || 0),
-                                                  type: String(a.type || "application/octet-stream"),
-                                              }))
-                                              : [];
-                                          setTaskAttachments(atts);
-                                          setCreateTask(true);
-                                          setTaskMenu(null);
-                                      }}
-                                  >
-                                      <Edit3 size={14} /> Edit Task
-                                  </button>
-                                  <button
-                                      type="button"
-                                      className="danger"
-                                      onClick={() => {
-                                          deleteTask(task.id);
-                                          setTaskMenu(null);
-                                      }}
-                                  >
-                                      <Trash2 size={14} /> Delete Task
-                                  </button>
-                              </div>
-                            </ActionMenu>
+                            <div
+                                className="activity-menu"
+                                style={{
+                                    position: "absolute",
+                                    top: "calc(100% + 4px)",
+                                    right: 0,
+                                    zIndex: 40,
+                                    minWidth: "160px",
+                                }}
+                                onClick={e => e.stopPropagation()}
+                            >
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        openTaskDetail(task);
+                                        setTaskMenu(null);
+                                    }}
+                                >
+                                    <Eye size={14} /> View Task
+                                </button>
+                                {task.status !== "completed" && (
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            void handleUpdateTaskStatus(task.id, "completed");
+                                            setTaskMenu(null);
+                                        }}
+                                    >
+                                        <CheckCircle size={14} /> Mark Completed
+                                    </button>
+                                )}
+                                {task.status !== "in_progress" && (
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            void handleUpdateTaskStatus(task.id, "in_progress");
+                                            setTaskMenu(null);
+                                        }}
+                                    >
+                                        <Clock size={14} /> Mark In-Progress
+                                    </button>
+                                )}
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        setTaskDetail(task);
+                                        setTaskForm({
+                                            name: task.name,
+                                            projectId: task.projectId,
+                                            stageId: task.stageId,
+                                            description: task.description || "",
+                                            ownerId: task.ownerId || "",
+                                            dueDate: task.dueDate || "",
+                                            priority: task.priority,
+                                            status: task.status,
+                                        });
+                                        const atts = Array.isArray(task.attachments)
+                                            ? task.attachments.map((a: any) => ({
+                                                name: String(a.name || "Attachment"),
+                                                size: Number(a.size || 0),
+                                                type: String(a.type || "application/octet-stream"),
+                                            }))
+                                            : [];
+                                        setTaskAttachments(atts);
+                                        setCreateTask(true);
+                                        setTaskMenu(null);
+                                    }}
+                                >
+                                    <Edit3 size={14} /> Edit Task
+                                </button>
+                                <button
+                                    type="button"
+                                    className="danger"
+                                    onClick={() => {
+                                        deleteTask(task.id);
+                                        setTaskMenu(null);
+                                    }}
+                                >
+                                    <Trash2 size={14} /> Delete Task
+                                </button>
+                            </div>
                         )}
                     </div>
                 </td>
@@ -1913,118 +1913,116 @@ export default function ActivitiesPage() {
                             <MoreHorizontal size={16} />
                         </button>
                         {approvalMenu === approval.id && (
-                            <ActionMenu>
-                              <div
-                                  className="activity-menu"
-                                  style={{
-                                      position: "absolute",
-                                      top: "calc(100% + 4px)",
-                                      right: 0,
-                                      zIndex: 40,
-                                      minWidth: "165px",
-                                  }}
-                                  onClick={e => e.stopPropagation()}
-                              >
-                                  <button
-                                      type="button"
-                                      onClick={() => {
-                                          openApprovalDetail(approval);
-                                          setApprovalMenu(null);
-                                      }}
-                                  >
-                                      <Eye size={14} /> View Approval
-                                  </button>
-                                  {["in_review", "sent", "draft"].includes(approval.status) && (
-                                      <>
-                                          <button
-                                              type="button"
-                                              onClick={async () => {
-                                                  try {
-                                                      await decideActivityApproval(approval.id, { decision: "approved" });
-                                                      toast.success("Approval marked as approved.");
-                                                      loadApprovals();
-                                                  } catch {
-                                                      toast.error("Failed to approve");
-                                                  }
-                                                  setApprovalMenu(null);
-                                              }}
-                                          >
-                                              <CheckCircle size={14} /> Approve
-                                          </button>
-                                          <button
-                                              type="button"
-                                              onClick={async () => {
-                                                  const reason = prompt("Enter rejection reason (optional):");
-                                                  try {
-                                                      await decideActivityApproval(approval.id, { decision: "rejected", comment: reason || undefined });
-                                                      toast.success("Approval rejected.");
-                                                      loadApprovals();
-                                                  } catch {
-                                                      toast.error("Failed to reject");
-                                                  }
-                                                  setApprovalMenu(null);
-                                              }}
-                                          >
-                                              <X size={14} /> Reject
-                                          </button>
-                                          <button
-                                              type="button"
-                                              onClick={async () => {
-                                                  const note = prompt("Enter changes required (optional):");
-                                                  try {
-                                                      await decideActivityApproval(approval.id, { decision: "changes_required", comment: note || undefined });
-                                                      toast.success("Changes requested.");
-                                                      loadApprovals();
-                                                  } catch {
-                                                      toast.error("Failed to request changes");
-                                                  }
-                                                  setApprovalMenu(null);
-                                              }}
-                                          >
-                                              <AlertCircle size={14} /> Request Changes
-                                          </button>
-                                      </>
-                                  )}
-                                  <button
-                                      type="button"
-                                      onClick={() => {
-                                          setApprovalDetail(approval);
-                                          setApprovalForm({
-                                              name: approval.name,
-                                              projectId: approval.projectId,
-                                              stageId: approval.stageId,
-                                              description: approval.description || "",
-                                              approverId: approval.approverId || "",
-                                              approverName: approval.approverName || "",
-                                              dueDate: approval.dueDate || "",
-                                              status: (["draft", "sent", "in_review"].includes(approval.status) ? approval.status : "draft") as "draft" | "sent" | "in_review",
-                                          });
-                                          const atts = Array.isArray(approval.attachments)
-                                              ? approval.attachments.map((a: any) => ({
-                                                  name: String(a.name || "Attachment"),
-                                                  size: Number(a.size || 0),
-                                                  type: String(a.type || "application/octet-stream"),
-                                              }))
-                                              : [];
-                                          setApprovalAttachments(atts);
-                                          setCreateApproval(true);
-                                          setApprovalMenu(null);
-                                      }}
-                                  >
-                                      <Edit3 size={14} /> Edit Approval
-                                  </button>
-                                  <button
-                                      type="button"
-                                      className="danger"
-                                      onClick={() => {
-                                          deleteApproval(approval.id);
-                                          setApprovalMenu(null);
-                                      }}
-                                  >
-                                      <Trash2 size={14} /> Delete Approval
-                                  </button>
-                              </div>
-                            </ActionMenu>
+                            <div
+                                className="activity-menu"
+                                style={{
+                                    position: "absolute",
+                                    top: "calc(100% + 4px)",
+                                    right: 0,
+                                    zIndex: 40,
+                                    minWidth: "165px",
+                                }}
+                                onClick={e => e.stopPropagation()}
+                            >
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        openApprovalDetail(approval);
+                                        setApprovalMenu(null);
+                                    }}
+                                >
+                                    <Eye size={14} /> View Approval
+                                </button>
+                                {["in_review", "sent", "draft"].includes(approval.status) && (
+                                    <>
+                                        <button
+                                            type="button"
+                                            onClick={async () => {
+                                                try {
+                                                    await decideActivityApproval(approval.id, { decision: "approved" });
+                                                    setNotice("Approval marked as approved.");
+                                                    loadApprovals();
+                                                } catch {
+                                                    setNotice("Failed to approve");
+                                                }
+                                                setApprovalMenu(null);
+                                            }}
+                                        >
+                                            <CheckCircle size={14} /> Approve
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={async () => {
+                                                const reason = prompt("Enter rejection reason (optional):");
+                                                try {
+                                                    await decideActivityApproval(approval.id, { decision: "rejected", comment: reason || undefined });
+                                                    setNotice("Approval rejected.");
+                                                    loadApprovals();
+                                                } catch {
+                                                    setNotice("Failed to reject");
+                                                }
+                                                setApprovalMenu(null);
+                                            }}
+                                        >
+                                            <X size={14} /> Reject
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={async () => {
+                                                const note = prompt("Enter changes required (optional):");
+                                                try {
+                                                    await decideActivityApproval(approval.id, { decision: "changes_required", comment: note || undefined });
+                                                    setNotice("Changes requested.");
+                                                    loadApprovals();
+                                                } catch {
+                                                    setNotice("Failed to request changes");
+                                                }
+                                                setApprovalMenu(null);
+                                            }}
+                                        >
+                                            <AlertCircle size={14} /> Request Changes
+                                        </button>
+                                    </>
+                                )}
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        setApprovalDetail(approval);
+                                        setApprovalForm({
+                                            name: approval.name,
+                                            projectId: approval.projectId,
+                                            stageId: approval.stageId,
+                                            description: approval.description || "",
+                                            approverId: approval.approverId || "",
+                                            approverName: approval.approverName || "",
+                                            dueDate: approval.dueDate || "",
+                                            status: (["draft", "sent", "in_review"].includes(approval.status) ? approval.status : "draft") as "draft" | "sent" | "in_review",
+                                        });
+                                        const atts = Array.isArray(approval.attachments)
+                                            ? approval.attachments.map((a: any) => ({
+                                                name: String(a.name || "Attachment"),
+                                                size: Number(a.size || 0),
+                                                type: String(a.type || "application/octet-stream"),
+                                            }))
+                                            : [];
+                                        setApprovalAttachments(atts);
+                                        setCreateApproval(true);
+                                        setApprovalMenu(null);
+                                    }}
+                                >
+                                    <Edit3 size={14} /> Edit Approval
+                                </button>
+                                <button
+                                    type="button"
+                                    className="danger"
+                                    onClick={() => {
+                                        deleteApproval(approval.id);
+                                        setApprovalMenu(null);
+                                    }}
+                                >
+                                    <Trash2 size={14} /> Delete Approval
+                                </button>
+                            </div>
                         )}
                     </div>
                 </td>
@@ -3115,7 +3113,7 @@ export default function ActivitiesPage() {
                                     required
                                     value={approvalForm.name}
                                     onChange={e => setApprovalForm(f => ({ ...f, name: e.target.value }))}
-                                    placeholder="Enter Approval Name"
+                                    placeholder="Enter Task Name"
                                 />
                             </div>
                             <div className="activities-task-field activity-task-field">
@@ -3817,7 +3815,7 @@ export default function ActivitiesPage() {
                     </div>
 
                     {activeTab === "stages" && (
-                        <section className="activities-panel activities-stages-view" style={{ background: "transparent", border: 0, padding: 0, boxShadow: "none", width: "100%" }}>
+                        <section className="activities-panel" style={{ background: "transparent", border: 0, padding: 0, boxShadow: "none", width: "100%" }}>
                             {loadingStages || loadingProjects ? (
                                 <div className="activities-stages-outer-frame">
                                     <div className="activities-stages-board">
@@ -3918,40 +3916,38 @@ export default function ActivitiesPage() {
                                                                     <MoreVertical size={16} />
                                                                 </button>
                                                                 {stageMenu === stage.id && (
-                                                                    <ActionMenu>
-                                                                      <div
-                                                                          className="activities-stage-menu"
-                                                                          onClick={e => e.stopPropagation()}
-                                                                      >
-                                                                          <button
-                                                                              type="button"
-                                                                              className="activities-menu-item"
-                                                                              onClick={() => {
-                                                                                  setEditStage(stage);
-                                                                                  setStageForm({
-                                                                                      name: stage.name,
-                                                                                      color: stage.color || "#2563eb",
-                                                                                      terminalType: stage.terminalType || ""
-                                                                                  });
-                                                                                  setStageError("");
-                                                                                  setStageMenu(null);
-                                                                                  setCreateStage(true);
-                                                                              }}
-                                                                          >
-                                                                              <Edit3 size={14} /> Edit Stage
-                                                                          </button>
-                                                                          <button
-                                                                              type="button"
-                                                                              className="activities-menu-item danger"
-                                                                              onClick={() => {
-                                                                                  setStageMenu(null);
-                                                                                  void deleteStage(stage.id);
-                                                                              }}
-                                                                          >
-                                                                              <Trash2 size={14} /> Delete Stage
-                                                                          </button>
-                                                                      </div>
-                                                                    </ActionMenu>
+                                                                    <div
+                                                                        className="activities-stage-menu"
+                                                                        onClick={e => e.stopPropagation()}
+                                                                    >
+                                                                        <button
+                                                                            type="button"
+                                                                            className="activities-menu-item"
+                                                                            onClick={() => {
+                                                                                setEditStage(stage);
+                                                                                setStageForm({
+                                                                                    name: stage.name,
+                                                                                    color: stage.color || "#2563eb",
+                                                                                    terminalType: stage.terminalType || ""
+                                                                                });
+                                                                                setStageError("");
+                                                                                setStageMenu(null);
+                                                                                setCreateStage(true);
+                                                                            }}
+                                                                        >
+                                                                            <Edit3 size={14} /> Edit Stage
+                                                                        </button>
+                                                                        <button
+                                                                            type="button"
+                                                                            className="activities-menu-item danger"
+                                                                            onClick={() => {
+                                                                                setStageMenu(null);
+                                                                                void deleteStage(stage.id);
+                                                                            }}
+                                                                        >
+                                                                            <Trash2 size={14} /> Delete Stage
+                                                                        </button>
+                                                                    </div>
                                                                 )}
                                                             </div>
                                                         </div>
@@ -4104,62 +4100,60 @@ export default function ActivitiesPage() {
                                                                                 </button>
 
                                                                                 {cardMenu === proj.id && (
-                                                                                    <ActionMenu>
-                                                                                      <div
-                                                                                          className="activities-action-menu"
-                                                                                          onClick={e => e.stopPropagation()}
-                                                                                      >
-                                                                                          <button
-                                                                                              type="button"
-                                                                                              className="activities-menu-item"
-                                                                                              onClick={() => {
-                                                                                                  setCardMenu(null);
-                                                                                                  router.push(`/projects`);
-                                                                                              }}
-                                                                                          >
-                                                                                              View Project
-                                                                                          </button>
-                                                                                          <button
-                                                                                              type="button"
-                                                                                              className="activities-menu-item"
-                                                                                              onClick={() => {
-                                                                                                  setCardMenu(null);
-                                                                                                  setTaskForm({ ...blankTask, projectId: proj.id, stageId: stage.id });
-                                                                                                  setCreateTask(true);
-                                                                                              }}
-                                                                                          >
-                                                                                              Add Task
-                                                                                          </button>
-                                                                                          <button
-                                                                                              type="button"
-                                                                                              className="activities-menu-item"
-                                                                                              onClick={() => {
-                                                                                                  setCardMenu(null);
-                                                                                                  setApprovalForm({ ...blankApproval, projectId: proj.id, stageId: stage.id });
-                                                                                                  setCreateApproval(true);
-                                                                                              }}
-                                                                                          >
-                                                                                              Add Approval
-                                                                                          </button>
-                                                                                          <hr style={{ border: 0, borderTop: "1px solid #E2E8F0", margin: "2px 0" }} />
-                                                                                          <div className="activities-menu-header">
-                                                                                              MOVE TO STAGE
-                                                                                          </div>
-                                                                                          {stages.filter(s => s.id !== stage.id).map(targetStage => (
-                                                                                              <button
-                                                                                                  key={targetStage.id}
-                                                                                                  type="button"
-                                                                                                  className="activities-menu-item"
-                                                                                                  onClick={() => {
-                                                                                                      setCardMenu(null);
-                                                                                                      void moveProjectToStage(proj, targetStage);
-                                                                                                  }}
-                                                                                              >
-                                                                                                  → {targetStage.name}
-                                                                                              </button>
-                                                                                          ))}
-                                                                                      </div>
-                                                                                    </ActionMenu>
+                                                                                    <div
+                                                                                        className="activities-action-menu"
+                                                                                        onClick={e => e.stopPropagation()}
+                                                                                    >
+                                                                                        <button
+                                                                                            type="button"
+                                                                                            className="activities-menu-item"
+                                                                                            onClick={() => {
+                                                                                                setCardMenu(null);
+                                                                                                router.push(`/projects`);
+                                                                                            }}
+                                                                                        >
+                                                                                            View Project
+                                                                                        </button>
+                                                                                        <button
+                                                                                            type="button"
+                                                                                            className="activities-menu-item"
+                                                                                            onClick={() => {
+                                                                                                setCardMenu(null);
+                                                                                                setTaskForm({ ...blankTask, projectId: proj.id, stageId: stage.id });
+                                                                                                setCreateTask(true);
+                                                                                            }}
+                                                                                        >
+                                                                                            Add Task
+                                                                                        </button>
+                                                                                        <button
+                                                                                            type="button"
+                                                                                            className="activities-menu-item"
+                                                                                            onClick={() => {
+                                                                                                setCardMenu(null);
+                                                                                                setApprovalForm({ ...blankApproval, projectId: proj.id, stageId: stage.id });
+                                                                                                setCreateApproval(true);
+                                                                                            }}
+                                                                                        >
+                                                                                            Add Approval
+                                                                                        </button>
+                                                                                        <hr style={{ border: 0, borderTop: "1px solid #E2E8F0", margin: "2px 0" }} />
+                                                                                        <div className="activities-menu-header">
+                                                                                            MOVE TO STAGE
+                                                                                        </div>
+                                                                                        {stages.filter(s => s.id !== stage.id).map(targetStage => (
+                                                                                            <button
+                                                                                                key={targetStage.id}
+                                                                                                type="button"
+                                                                                                className="activities-menu-item"
+                                                                                                onClick={() => {
+                                                                                                    setCardMenu(null);
+                                                                                                    void moveProjectToStage(proj, targetStage);
+                                                                                                }}
+                                                                                            >
+                                                                                                → {targetStage.name}
+                                                                                            </button>
+                                                                                        ))}
+                                                                                    </div>
                                                                                 )}
                                                                             </div>
                                                                         </div>
@@ -4227,15 +4221,39 @@ export default function ActivitiesPage() {
                             </div>
 
                             {/* Bulk Actions Bar */}
-                            <BulkActionBar
-                                count={selectedTaskIds.length}
-                                noun="task"
-                                onClear={() => setSelectedTaskIds([])}
-                                actions={[
-                                    { label: "Mark as Completed", icon: <CheckCircle size={14} />, onClick: handleBulkComplete },
-                                    { label: "Delete Selected", icon: <Trash2 size={14} />, onClick: handleBulkDelete, danger: true },
-                                ]}
-                            />
+                            {selectedTaskIds.length > 0 && (
+                                <div className="activities-tasks-bulk-bar">
+                                    <div className="activities-tasks-bulk-count">
+                                        <CheckSquare size={16} />
+                                        <span>{selectedTaskIds.length} task{selectedTaskIds.length > 1 ? "s" : ""} selected</span>
+                                    </div>
+                                    <div className="activities-tasks-bulk-actions">
+                                        <button
+                                            type="button"
+                                            className="activities-tasks-bulk-btn complete"
+                                            onClick={handleBulkComplete}
+                                        >
+                                            <CheckCircle size={14} />
+                                            <span>Mark as Completed</span>
+                                        </button>
+                                        <button
+                                            type="button"
+                                            className="activities-tasks-bulk-btn danger"
+                                            onClick={handleBulkDelete}
+                                        >
+                                            <Trash2 size={14} />
+                                            <span>Delete Selected</span>
+                                        </button>
+                                        <button
+                                            type="button"
+                                            className="activities-tasks-bulk-btn"
+                                            onClick={() => setSelectedTaskIds([])}
+                                        >
+                                            <span>Deselect All</span>
+                                        </button>
+                                    </div>
+                                </div>
+                            )}
 
                             {/* Tasks Table Frame (Figma Frame 2147225072) */}
                             <div className="activities-tasks-table-frame tasks-table-card">
@@ -4307,12 +4325,13 @@ export default function ActivitiesPage() {
                                                     ) : (
                                                         <tr>
                                                             <td colSpan={10} style={{ padding: 0 }}>
-                                                                <TableEmptyState
-                                                                    compact
-                                                                    title="No Tasks found"
-                                                                    text="No tasks match your current search query or active filter selections."
-                                                                    action={
-                                                                        <button
+                                                                <div className="tes">
+                                                                    <BoqEmptyIllustration />
+                                                                    <h4 className="tes-title">No Tasks found</h4>
+                                                                    <p className="tes-sub">
+                                                                        No tasks match your current search query or active filter selections.
+                                                                    </p>
+                                                                    <button
                                                                         type="button"
                                                                         className="activities-filter-reset-btn"
                                                                         style={{ margin: "0 auto", padding: "8px 16px" }}
@@ -4320,8 +4339,7 @@ export default function ActivitiesPage() {
                                                                     >
                                                                         Clear All Filters
                                                                     </button>
-                                                                    }
-                                                                />
+                                                                </div>
                                                             </td>
                                                         </tr>
                                                     )}
@@ -4565,12 +4583,13 @@ export default function ActivitiesPage() {
                                                     ) : (
                                                         <tr>
                                                             <td colSpan={9} style={{ padding: 0 }}>
-                                                                <TableEmptyState
-                                                                    compact
-                                                                    title="No Approvals found"
-                                                                    text="No approvals match your current search query or active filter selections."
-                                                                    action={
-                                                                        hasActiveApprovalFilters && (
+                                                                <div className="tes">
+                                                                    <BoqEmptyIllustration />
+                                                                    <h4 className="tes-title">No Approvals found</h4>
+                                                                    <p className="tes-sub">
+                                                                        No approvals match your current search query or active filter selections.
+                                                                    </p>
+                                                                    {hasActiveApprovalFilters && (
                                                                         <button
                                                                             type="button"
                                                                             className="activities-filter-reset-btn"
@@ -4579,9 +4598,8 @@ export default function ActivitiesPage() {
                                                                         >
                                                                             Clear All Filters
                                                                         </button>
-                                                                    )
-                                                                    }
-                                                                />
+                                                                    )}
+                                                                </div>
                                                             </td>
                                                         </tr>
                                                     )}
@@ -4654,6 +4672,19 @@ export default function ActivitiesPage() {
                     {StageModal()}
                     {TaskModal()}
                     {ApprovalModal()}
+                    {notice && (
+                        <div className="activities-toast" role="status">
+                            <span>{notice}</span>
+                            <button
+                                type="button"
+                                className="activities-toast-close"
+                                onClick={() => setNotice(null)}
+                                aria-label="Dismiss notice"
+                            >
+                                <X size={14} />
+                            </button>
+                        </div>
+                    )}
                 </section>
             </div>
         </main>

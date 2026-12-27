@@ -45,7 +45,6 @@ import {
   formatLivePreview,
 } from "@/lib/templates/rules-domain";
 import TestRuleModal from "./TestRuleModal";
-import { toast } from "@/components/ui/Toast";
 
 interface RuleBuilderModalProps {
   isOpen: boolean;
@@ -345,7 +344,7 @@ export default function RuleBuilderModal({
       onClose();
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Failed to save draft.";
-      toast.error(msg);
+      alert(msg);
     } finally {
       setSaving(false);
     }
@@ -360,7 +359,7 @@ export default function RuleBuilderModal({
       onClose();
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Failed to activate rule.";
-      toast.error(msg);
+      alert(msg);
     } finally {
       setSaving(false);
     }
@@ -737,7 +736,7 @@ export default function RuleBuilderModal({
                     type="button"
                     className="btn-configure-override"
                     onClick={() =>
-                      toast.info(`Configured Override Policy: "${overridePolicy}". Project managers may request exception tickets.`)
+                      alert(`Configured Override Policy: "${overridePolicy}". Project managers may request exception tickets.`)
                     }
                   >
                     Configure Overrides

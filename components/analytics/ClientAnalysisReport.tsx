@@ -4,7 +4,6 @@ import { useState } from "react";
 import { Search, Building2, UserCheck, UserPlus, Percent, DollarSign } from "lucide-react";
 import { formatMoney } from "@/lib/costing-format";
 import type { AnalyticsResponse } from "@/lib/types";
-import TableEmptyState from "@/components/shared/TableEmptyState";
 
 interface ClientAnalysisReportProps {
     data: AnalyticsResponse;
@@ -84,11 +83,12 @@ export default function ClientAnalysisReport({ data }: ClientAnalysisReportProps
 
                 <div className="rep-table-inner-wrap">
                     {filteredClients.length === 0 ? (
-                        <TableEmptyState
-                            compact
-                            title="No Clients found"
-                            text={search ? "Try adjusting your search query." : "Clients linked to projects or invoices will be listed here."}
-                        />
+                        <div className="rep-empty-state">
+                            <span className="rep-empty-title">No client records found</span>
+                            <span className="rep-empty-sub">
+                                {search ? "Try adjusting your search query." : "Clients linked to projects or invoices will be listed here."}
+                            </span>
+                        </div>
                     ) : (
                         <table className="rep-table">
                             <thead>

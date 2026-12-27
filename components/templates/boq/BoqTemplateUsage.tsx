@@ -23,8 +23,6 @@ import {
   RefreshCw,
 } from "lucide-react";
 import * as XLSX from "xlsx";
-import { toast } from "@/components/ui/Toast";
-import ActionMenu from "@/components/ui/ActionMenu";
 
 export type BoqUsageRecord = {
   id?: string;
@@ -462,7 +460,7 @@ export default function BoqTemplateUsage({
       setIsExportOpen(false);
       onNotice?.(`Exported ${dataToExport.length} usage records as ${format.toUpperCase()}.`);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Export failed.");
+      onNotice?.(err instanceof Error ? err.message : "Export failed.");
     }
   };
 
@@ -929,31 +927,29 @@ export default function BoqTemplateUsage({
                         </button>
 
                         {activeRowMenu === idx && (
-                          <ActionMenu>
-                            <div className="boq-usage-row-menu">
-                              <button
-                                type="button"
-                                className="boq-usage-row-menu-item"
-                                onClick={() => {
-                                  setActiveRowMenu(null);
-                                  router.push(`/projects?search=${encodeURIComponent(row.code)}`);
-                                }}
-                              >
-                                <FolderOpen size={14} /> View Project
-                              </button>
-                              <button
-                                type="button"
-                                className="boq-usage-row-menu-item"
-                                onClick={() => {
-                                  setActiveRowMenu(null);
-                                  navigator.clipboard.writeText(row.code);
-                                  onNotice?.(`Copied identifier ${row.code}`);
-                                }}
-                              >
-                                <Copy size={14} /> Copy Code
-                              </button>
-                            </div>
-                          </ActionMenu>
+                          <div className="boq-usage-row-menu">
+                            <button
+                              type="button"
+                              className="boq-usage-row-menu-item"
+                              onClick={() => {
+                                setActiveRowMenu(null);
+                                router.push(`/projects?search=${encodeURIComponent(row.code)}`);
+                              }}
+                            >
+                              <FolderOpen size={14} /> View Project
+                            </button>
+                            <button
+                              type="button"
+                              className="boq-usage-row-menu-item"
+                              onClick={() => {
+                                setActiveRowMenu(null);
+                                navigator.clipboard.writeText(row.code);
+                                onNotice?.(`Copied identifier ${row.code}`);
+                              }}
+                            >
+                              <Copy size={14} /> Copy Code
+                            </button>
+                          </div>
                         )}
                       </div>
                     </div>

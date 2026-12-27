@@ -1575,6 +1575,10 @@
     background: #1D4ED8;
 }
 
+.boq-btn-add-more-category:active {
+    transform: scale(0.99);
+}
+
 .boq-room-panel-divider {
     width: 100%;
     height: 1px;
@@ -2533,6 +2537,7 @@
     gap: 16px;
     width: 590px;
     max-width: calc(100vw - 32px);
+    min-height: 508px;
     background: rgba(255, 255, 255, 0.6);
     border: 1px solid rgba(255, 255, 255, 0.32);
     box-shadow: 0px 20px 40px rgba(15, 23, 42, 0.12);
@@ -3622,42 +3627,3 @@
         transform: translateY(-50%) translateX(0);
     }
 }
-
-/* Figma #107: keep the empty-state button label white */
-.boq-empty-subcategories-box button span { color: inherit; font-size: inherit; }
-/* Figma #108: panels reach the bottom of the screen */
-.boq-room-two-column-layout { align-items: stretch; flex: 1 0 auto; }
-.boq-room-detail-shell { min-height: calc(100vh - 122px); }
-/* Figma #110: item count and value as chips */
-.boq-room-category-stats-banner { display: flex; align-items: center; gap: 8px; }
-/* Figma #111 */
-.boq-empty-subcategories-icon { color: #2563EB; }
-
-/* Figma #95, #96: no scrollbars inside the room row menu */
-.boq-action-dropdown-menu { overflow-x: hidden; scrollbar-width: none; }
-.boq-action-dropdown-menu::-webkit-scrollbar { display: none; }
-.boq-action-dropdown-menu .boq-action-dropdown-item { width: 100%; flex-shrink: 0; }
-
-/* Figma #86: option card text lines up under its icon */
-.boq-create-card-redesign .boq-card-text-group { align-items: flex-start; text-align: left; }
-
-/* Figma #119: share the width instead of giving it all to ITEM */
-.boq-items-table th.col-item { width: 32%; }
-.boq-items-table th.col-unit { width: 9%; }
-.boq-items-table th.col-qty { width: 8%; }
-.boq-items-table th.col-rate { width: 12%; }
-.boq-items-table th.col-waste, .boq-items-table th.col-tax { width: 10%; }
-.boq-items-table th.col-amount { width: 13%; }
-
-/* Figma #91, #93: History, Create Revision and Duplicate sit under a 3-dot button */
-.boq-detail-more { position: relative; display: inline-flex; }
-.boq-detail-btn-more { padding: 0; width: 46px; justify-content: center; }
-.boq-detail-more-menu { position: absolute; top: calc(100% + 6px); right: 0; z-index: 20; width: 200px; }
-.boq-detail-actions-right > .boq-detail-btn-action-ghost, .boq-detail-actions-right > .boq-detail-btn-action-save { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
-
-/* Figma #84: the list columns share the spare width instead of PROJECT taking all of it */
-.boq-col-id-w { flex: 1 1 110px; }
-.boq-col-project-w { flex: 2 1 200px; }
-.boq-col-version-w, .boq-col-rooms-w, .boq-col-items-w { flex: 0.7 1 80px; }
-.boq-col-value-w, .boq-col-assigned-w { flex: 1.4 1 140px; }
-.boq-col-date-w, .boq-col-status-w { flex: 1 1 120px; }

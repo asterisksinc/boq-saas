@@ -8,7 +8,6 @@ import DashboardHeader from '@/components/DashboardHeader';
 import { integrationsApi, Transaction as ApiTransaction } from '@/lib/api/integrations';
 import Pagination from '@/components/integrations/Pagination';
 import '../../integrations.css';
-import TableEmptyState from "@/components/shared/TableEmptyState";
 
 const methodLabels: Record<string, string> = {
     card: 'Card',
@@ -250,28 +249,18 @@ export default function RazorpayAllTransactionsPage({ params }: { params: Promis
                                             <td colSpan={10} className="razorpay-empty-cell">
                                                 {hasActiveFilters ? (
                                                     <div className="razorpay-empty-state">
-                                                        <TableEmptyState
-                                                            compact
-                                                            title="No Transactions found"
-                                                            text="No transactions match your search or filter criteria."
-                                                            action={
-                                                                <button
-                                                                type="button"
-                                                                onClick={handleClearFilters}
-                                                                className="intg-btn intg-btn-outline"
-                                                            >
-                                                                Reset Filters
-                                                            </button>
-                                                            }
-                                                        />
+                                                        <p>No transactions match your search or filter criteria.</p>
+                                                        <button
+                                                            type="button"
+                                                            onClick={handleClearFilters}
+                                                            className="intg-btn intg-btn-outline"
+                                                        >
+                                                            Reset Filters
+                                                        </button>
                                                     </div>
                                                 ) : (
                                                     <div className="razorpay-empty-state">
-                                                        <TableEmptyState
-                                                            compact
-                                                            title="No Transactions found"
-                                                            text="No transactions found for this Razorpay integration."
-                                                        />
+                                                        <p>No transactions found for this Razorpay integration.</p>
                                                     </div>
                                                 )}
                                             </td>

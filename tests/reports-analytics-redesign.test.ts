@@ -15,17 +15,17 @@ describe("Reports & Analytics Redesign Verification", () => {
         expect(analyticsPage).not.toContain('<header className="fig-dashboard-header">');
     });
 
-    it("includes the 4 report categories; Team Performance removed per Figma #165", () => {
+    it("includes all 5 report categories defined in Figma reference", () => {
         const tabs = [
             "Revenue & Margin",
             "Project Pipeline",
             "BOQs",
+            "Team Performance",
             "Client Analysis",
         ];
         for (const tab of tabs) {
             expect(analyticsPage).toContain(tab);
         }
-        expect(analyticsPage).not.toContain("Team Performance");
     });
 
     it("supports date filtering with presets and custom date range", () => {

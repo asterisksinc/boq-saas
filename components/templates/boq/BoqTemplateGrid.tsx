@@ -14,7 +14,6 @@ import {
   Eye,
   Plus,
 } from "lucide-react";
-import ActionMenu from "@/components/ui/ActionMenu";
 
 export interface BoqTemplateItem {
   id: string;
@@ -268,56 +267,54 @@ export default function BoqTemplateGrid({
                   </button>
 
                   {isMenuOpen && (
-                    <ActionMenu>
-                      <div className="boq-card-menu-dropdown target-card-menu-dropdown" data-testid="boq-card-menu-dropdown">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setMenuId(null);
-                            onUseTemplate(template);
-                          }}
-                        >
-                          <Play size={14} /> Use Template
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setMenuId(null);
-                            router.push(`/templates/boq/${template.id}`);
-                          }}
-                        >
-                          <Eye size={14} /> View Details
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setMenuId(null);
-                            onEditTemplate(template);
-                          }}
-                        >
-                          <Edit3 size={14} /> Edit Template
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setMenuId(null);
-                            onDuplicateTemplate(template);
-                          }}
-                        >
-                          <Copy size={14} /> Duplicate
-                        </button>
-                        <button
-                          type="button"
-                          className="danger"
-                          onClick={() => {
-                            setMenuId(null);
-                            onArchiveTemplate(template);
-                          }}
-                        >
-                          <Trash2 size={14} /> Archive
-                        </button>
-                      </div>
-                    </ActionMenu>
+                    <div className="boq-card-menu-dropdown target-card-menu-dropdown" data-testid="boq-card-menu-dropdown">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setMenuId(null);
+                          onUseTemplate(template);
+                        }}
+                      >
+                        <Play size={14} /> Use Template
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setMenuId(null);
+                          router.push(`/templates/boq/${template.id}`);
+                        }}
+                      >
+                        <Eye size={14} /> View Details
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setMenuId(null);
+                          onEditTemplate(template);
+                        }}
+                      >
+                        <Edit3 size={14} /> Edit Template
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setMenuId(null);
+                          onDuplicateTemplate(template);
+                        }}
+                      >
+                        <Copy size={14} /> Duplicate
+                      </button>
+                      <button
+                        type="button"
+                        className="danger"
+                        onClick={() => {
+                          setMenuId(null);
+                          onArchiveTemplate(template);
+                        }}
+                      >
+                        <Trash2 size={14} /> Archive
+                      </button>
+                    </div>
                   )}
                 </div>
               </div>

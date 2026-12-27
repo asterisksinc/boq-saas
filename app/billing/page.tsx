@@ -43,7 +43,6 @@ import DashboardRail from "@/components/DashboardRail";
 import DashboardHeader from "@/components/DashboardHeader";
 import BillingScenarioBanner from "@/components/BillingScenarioBanner";
 import "./billing-redesign.css";
-import { toast } from "@/components/ui/Toast";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -114,6 +113,7 @@ export default function BillingPage() {
     const [actionLoading, setActionLoading] = useState(false);
 
     // Toast
+    const [notice, setNotice] = useState<{ message: string; type: "success" | "error" } | null>(null);
 
     // ── Data Loading ──────────────────────────────────────────────────────────
 
@@ -174,7 +174,8 @@ export default function BillingPage() {
     // ── Helpers ───────────────────────────────────────────────────────────────
 
     const showNotice = (message: string, type: "success" | "error" = "success") => {
-        toast[type](message);
+        setNotice({ message, type });
+        setTimeout(() => setNotice(null), 5000);
     };
 
     // ── Contact Save ──────────────────────────────────────────────────────────
@@ -1001,6 +1002,16 @@ export default function BillingPage() {
                 />
             )}
 
+            {/* ── Toast Notification ── */}
+            {notice && (
+                <div className={`billing-toast ${notice.type}`}>
+                    {notice.type === "success" ? <Check size={16} /> : <AlertCircle size={16} />}
+                    <span>{notice.message}</span>
+                    <button type="button" onClick={() => setNotice(null)}>
+                        <X size={14} />
+                    </button>
+                </div>
+            )}
         </main>
     );
 }

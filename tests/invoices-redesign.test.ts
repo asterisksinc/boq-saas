@@ -84,7 +84,7 @@ describe("Invoices Redesign - Figma CSS & Architecture Verification", () => {
     it("verifies row action dropdown menu supports all operational workflows", () => {
         const page = readFileSync(pagePath, "utf8");
 
-        expect(page).toContain("View Invoice");
+        expect(page).toContain("View Details");
         expect(page).toContain("Download PDF");
         expect(page).toContain("Send to Client");
         expect(page).toContain("Record Payment");
@@ -194,7 +194,7 @@ describe("Invoices Redesign - Figma CSS & Architecture Verification", () => {
         expect(page).toContain("Add Item");
         expect(page).toContain("Additional Notes");
         expect(page).toContain("Add any additional notes or payment instructions...");
-        expect(page).toContain("Invoice Preview</h4>");
+        expect(page).toContain("INVOICE PREVIEW");
         expect(page).toContain("Change Template");
         expect(page).toContain("Total Amount");
         expect(page).toContain("/api/v1/boqs");

@@ -875,6 +875,7 @@
     border-radius: 6px;
 }
 
+
 /* ══════════════════════════════════════════════════════════════════
    PROJECT TEMPLATES — FIGMA REDESIGN (GRID & LIST VIEWS)
    Reference: Frame 2147225083 (Grid), Frame 2147225069 (List)
@@ -1444,6 +1445,7 @@
     border-radius: 4px;
     background: #F1F5F9;
 }
+
 
 /* ══════════════════════════════════════════════════════════════════
    NEW PROJECT TEMPLATE MODAL FIGMA REDESIGN STYLES
@@ -2253,6 +2255,7 @@
         width: 100%;
     }
 }
+
 
 /* ==========================================================================
    Project Template Detail Experience — Figma-Accurate Overview Redesign
@@ -3382,6 +3385,10 @@
   background: #1D4ED8;
 }
 
+.td-add-structure-btn:active {
+  transform: translateY(1px);
+}
+
 /* ── Middle Column: BOQ Sections Panel (Figma Frame 2147225072) ── */
 .td-structure-center {
   box-sizing: border-box;
@@ -4040,6 +4047,10 @@
   background: #1D4ED8;
 }
 
+.td-inspector-save-btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
 .td-inspector-save-btn:disabled {
   opacity: 0.6;
   cursor: not-allowed;
@@ -4527,6 +4538,10 @@
   background: #1D4ED8;
 }
 
+.td-costing-add-btn:active {
+  transform: translateY(1px);
+}
+
 /* ── Right Workspace Panel (Figma Frame 2147225072) ── */
 .td-costing-main {
   box-sizing: border-box;
@@ -4981,6 +4996,8 @@
   margin: 0;
 }
 
+
+
 /* ==========================================================================
    TEMPLATES - PROJECT TEMPLATES - TEMPLATE DETAIL - WORKFLOW - STAGES
    Figma Exact Redesign & Fluid Workspace
@@ -5178,6 +5195,10 @@
 
 .td-wf-btn-add:hover {
   background: #1D4ED8;
+}
+
+.td-wf-btn-add:active {
+  transform: translateY(1px);
 }
 
 .td-wf-filter-popover {
@@ -5674,6 +5695,10 @@
 
 .td-wf-outline-sidebar .add-stage-btn:hover {
   background: #1D4ED8;
+}
+
+.td-wf-outline-sidebar .add-stage-btn:active {
+  transform: translateY(1px);
 }
 
 /* ── Middle Column: Center Stage Tasks Table (Frame 2147225072) ───────────── */
@@ -6859,6 +6884,8 @@
   background: #1D4ED8;
 }
 
+
+
 /* ==========================================================================
    TEMPLATES - PROJECT TEMPLATES - TEMPLATE DETAIL - WORKFLOW - MILESTONES
    Figma Exact Redesign & Fluid Workspace
@@ -6877,6 +6904,35 @@
 }
 
 /* ── Status Alerts ──────────────────────────────────────────────────────── */
+.td-wf-alert {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border-radius: 6px;
+  font-family: 'Urbanist', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  box-sizing: border-box;
+}
+
+.td-wf-alert.success {
+  background: rgba(22, 163, 74, 0.1);
+  border: 1px solid rgba(22, 163, 74, 0.3);
+  color: #16A34A;
+}
+
+.td-wf-alert.error {
+  background: rgba(220, 38, 38, 0.1);
+  border: 1px solid rgba(220, 38, 38, 0.3);
+  color: #DC2626;
+}
+
+.td-wf-alert.info {
+  background: rgba(37, 99, 235, 0.1);
+  border: 1px solid rgba(37, 99, 235, 0.3);
+  color: #2563EB;
+}
 
 .td-wf-spinner {
   width: 14px;
@@ -7672,6 +7728,7 @@
 .td-milestone-modal-box .btn-danger:hover {
   background: #B91C1C;
 }
+
 
 /* ══════════════════════════════════════════════════════════════════════
    TEMPLATES - WORKFLOW - APPROVALS (Figma Frame 2147225138, 2147225085, 2147225199)
@@ -9430,6 +9487,7 @@
   }
 }
 
+
 /* ═══════════════════════════════════════════════════════════════════════════
    TEMPLATES - PROJECT TEMPLATES - TEMPLATE DETAIL - DOCUMENTS (FIGMA REDESIGN)
    Visual Reference: Frame 2147225198, Frame 2147225199, Frame 93, Frame 57
@@ -9637,6 +9695,10 @@
   background: #1D4ED8;
 }
 
+.td-doc-action-btn:active {
+  transform: translateY(1px);
+}
+
 /* Upload Button (Figma Buttons: 100x46px, #2563EB, Urbanist 14px 600) */
 .td-doc-upload-btn {
   box-sizing: border-box;
@@ -9663,6 +9725,10 @@
 
 .td-doc-upload-btn:hover {
   background: #1D4ED8;
+}
+
+.td-doc-upload-btn:active {
+  transform: translateY(1px);
 }
 
 /* ── Main Content Card (Figma Frame 2147225199 / Frame 93) ──────────────── */
@@ -9894,6 +9960,7 @@
     justify-content: space-between;
   }
 }
+
 
 /* ==========================================================================
    TEMPLATES DETAIL - USAGE TAB FIGMA REDESIGN
@@ -11675,6 +11742,10 @@
 
 .td-ver-new-btn:hover {
   background: #1D4ED8;
+}
+
+.td-ver-new-btn:active {
+  transform: translateY(1px);
 }
 
 .td-ver-more-btn {
@@ -16059,6 +16130,9 @@
   gap: 12px;
   margin-top: 8px;
 }
+
+
+
 
 /* ==========================================================================
    TEMPLATES - PROJECT TEMPLATES - ARCHIVED (FIGMA REDESIGN)

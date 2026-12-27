@@ -5,7 +5,6 @@ import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 import { integrationsApi, Transaction as ApiTransaction } from '@/lib/api/integrations';
 import Pagination from './Pagination';
-import TableEmptyState from "@/components/shared/TableEmptyState";
 
 const methodLabels: Record<string, string> = {
     card: 'Card',
@@ -138,11 +137,7 @@ export default function TransactionsTable({
                         ) : items.length === 0 ? (
                             <tr>
                                 <td colSpan={10} className="razorpay-empty-cell">
-                                    <TableEmptyState
-                                        small
-                                        title="No Transactions found"
-                                        text="No transactions recorded yet."
-                                    />
+                                    No transactions recorded yet.
                                 </td>
                             </tr>
                         ) : (
