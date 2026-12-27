@@ -2,7 +2,6 @@
 
 import {
     ArrowLeft,
-    Check,
     AlertCircle,
     X,
     Loader2,
@@ -33,6 +32,7 @@ import DashboardRail from "@/components/DashboardRail";
 import DashboardHeader from "@/components/DashboardHeader";
 import { usePermissions } from "@/components/PermissionsProvider";
 import "../billing-redesign.css";
+import { toast } from "@/components/ui/Toast";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -286,7 +286,6 @@ export default function ManagePlanPage() {
     const [paymentSaving, setPaymentSaving] = useState(false);
 
     // Toast
-    const [notice, setNotice] = useState<{ message: string; type: "success" | "error" } | null>(null);
 
     // ── Data Loading ──────────────────────────────────────────────────────────
 
@@ -318,8 +317,7 @@ export default function ManagePlanPage() {
     // ── Helpers ───────────────────────────────────────────────────────────────
 
     const showNotice = (message: string, type: "success" | "error" = "success") => {
-        setNotice({ message, type });
-        setTimeout(() => setNotice(null), 5000);
+        toast[type](message);
     };
 
     // ── Plan Selection (Opens Confirmation Modal) ─────────────────────────────
@@ -777,16 +775,6 @@ export default function ManagePlanPage() {
                 />
             )}
 
-            {/* ── Toast Notification ── */}
-            {notice && (
-                <div className={`billing-toast ${notice.type}`}>
-                    {notice.type === "success" ? <Check size={14} /> : <AlertCircle size={14} />}
-                    <span>{notice.message}</span>
-                    <button type="button" onClick={() => setNotice(null)}>
-                        <X size={12} />
-                    </button>
-                </div>
-            )}
         </main>
     );
 }

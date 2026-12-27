@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useMemo, useCallback } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Plus, FileSpreadsheet, CheckCircle2, AlertCircle } from "lucide-react";
+import { Plus, FileSpreadsheet } from "lucide-react";
 import DashboardHeader from "@/components/DashboardHeader";
 import { MoodBoard, MoodBoardDefaults, MoodBoardFilterState, CreateMoodBoardInput, UpdateMoodBoardInput } from "@/lib/mood-boards/types";
 import { filterMoodBoards } from "@/lib/mood-boards/helpers";
@@ -21,6 +21,7 @@ import EditMoodBoardModal from "./EditMoodBoardModal";
 import DeleteConfirmDialog from "./DeleteConfirmDialog";
 import MoodBoardImportDialog from "./MoodBoardImportDialog";
 import "@/app/mood-boards/mood-boards.css";
+import { toast } from "@/components/ui/Toast";
 
 const VIEW_PREF_KEY = "boq-saas:mood-boards:view-mode";
 
@@ -71,13 +72,9 @@ export default function MoodBoardsPage({ rail }: MoodBoardsPageProps) {
   const [successBoard, setSuccessBoard] = useState<MoodBoard | null>(null);
 
   // Toast notification
-  const [toast, setToast] = useState<ToastState | null>(null);
 
   const showToast = useCallback((message: string, type: "success" | "error" = "success") => {
-    setToast({ message, type });
-    setTimeout(() => {
-      setToast((cur) => (cur?.message === message ? null : cur));
-    }, 3500);
+    toast[type](message);
   }, []);
 
   // Load view mode preference from localStorage
@@ -504,17 +501,6 @@ export default function MoodBoardsPage({ rail }: MoodBoardsPageProps) {
         onImportSuccess={handleBatchImport}
       />
 
-      {/* Toast Feedback Banner */}
-      {toast && (
-        <div className="mb-toast" role="status" aria-live="polite">
-          {toast.type === "success" ? (
-            <CheckCircle2 size={18} className="mb-toast-success-icon" />
-          ) : (
-            <AlertCircle size={18} className="mb-toast-error-icon" />
-          )}
-          <span>{toast.message}</span>
-        </div>
-      )}
     </main>
   );
 }

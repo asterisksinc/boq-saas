@@ -42,6 +42,7 @@ import {
 import { formatIndianRupee, formatQuoteDate } from "@/lib/proposals/calculations";
 import type { QuotationData } from "@/lib/proposals/types";
 import type { Proposal, ProposalSummary } from "@/lib/types";
+import { toast } from "@/components/ui/Toast";
 
 interface ProposalTemplatePreset {
     id: string;
@@ -111,7 +112,6 @@ export default function ProposalsPage() {
     const [loading, setLoading] = useState(true);
     const [summaryLoading, setSummaryLoading] = useState(true);
     const [error, setError] = useState("");
-    const [toastMessage, setToastMessage] = useState("");
     const [busyRowId, setBusyRowId] = useState<string | null>(null);
 
     // Filter, Search & Sort states
@@ -146,11 +146,7 @@ export default function ProposalsPage() {
     const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
     const showToast = useCallback((msg: string) => {
-        setToastMessage(msg);
-        if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
-        toastTimerRef.current = setTimeout(() => {
-            setToastMessage("");
-        }, 4200);
+        toast.success(msg);
     }, []);
 
     // Debounce search input
@@ -446,12 +442,6 @@ export default function ProposalsPage() {
                 />
 
                 <div className="fig-dashboard-container proposals-main-container">
-                    {toastMessage && (
-                        <div className="proposals-toast" role="status">
-                            <CheckCircle2 size={16} />
-                            <span>{toastMessage}</span>
-                        </div>
-                    )}
 
                     {/* Sub-header */}
                     <div className="proposals-sub-header">

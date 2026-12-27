@@ -26,6 +26,10 @@
     animation: enter 0.15s ease;
 }
 
+.success {
+    background: #15803d;
+}
+
 .error {
     background: #b91c1c;
 }
@@ -35,9 +39,6 @@
     margin-top: 1px;
 }
 
-.success .icon {
-    color: #4ade80;
-}
 
 .loading .icon {
     animation: spin 0.8s linear infinite;
@@ -46,6 +47,7 @@
 .message {
     min-width: 0;
     overflow-wrap: anywhere;
+    white-space: pre-line;
 }
 
 .close {

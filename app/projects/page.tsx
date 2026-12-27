@@ -22,6 +22,7 @@ import {
   extractCompanyPrefix,
   formatProjectCode,
 } from "@/lib/domain/project-stages";
+import { toast } from "@/components/ui/Toast";
 
 export type Project = {
   id: string;
@@ -385,7 +386,6 @@ function getProjectStageKey(p: Project): "design_concept" | "boq_approval" | "pr
 export default function ProjectsPage() {
   const [projects, setProjects] = useState<Project[]>(() => projectsPageCache?.projects ?? []);
   const [stages, setStages] = useState<any[]>(() => projectsPageCache?.stages ?? []);
-  const [stageToast, setStageToast] = useState<{ id: string; type: "success" | "celebration" | "error"; title: string; subtitle: string; color?: string } | null>(null);
   const [showConfetti, setShowConfetti] = useState(false);
   const [loading, setLoading] = useState(() => projectsPageCache === null);
   const [query, setQuery] = useState("");
@@ -403,7 +403,6 @@ export default function ProjectsPage() {
   const [remove, setRemove] = useState<Project | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState("");
-  const [notice, setNotice] = useState<string | null>(null);
   const [summary, setSummary] = useState<{ totalProjects: number; totalEstimatedValue: number; companyName?: string | null } | null>(() => projectsPageCache?.summary ?? null);
 
   const filterWrapRef = useRef<HTMLDivElement>(null);
@@ -412,14 +411,6 @@ export default function ProjectsPage() {
   const pendingStageMoves = useRef(
     new Map<string, { stageId: string; stageName: string; progress: number }>()
   );
-
-  useEffect(() => {
-    if (!stageToast) return;
-    const t = setTimeout(() => {
-      setStageToast(null);
-    }, stageToast.type === "celebration" ? 4500 : 3500);
-    return () => clearTimeout(t);
-  }, [stageToast]);
 
   const load = useCallback(async (options?: { silent?: boolean }) => {
     if (loadInFlight.current) return;
@@ -471,7 +462,7 @@ export default function ProjectsPage() {
         };
       }
     } catch (e) {
-      setNotice(e instanceof Error ? e.message : "Projects could not be loaded.");
+      toast.error(e instanceof Error ? e.message : "Projects could not be loaded.");
     } finally {
       loadInFlight.current = false;
       setLoading(false);
@@ -616,14 +607,14 @@ export default function ProjectsPage() {
         body: JSON.stringify({ status: next }),
       });
       if (!r.ok) {
-        setNotice(message(await r.json(), "Project status could not be changed."));
+        toast.error(message(await r.json(), "Project status could not be changed."));
       } else {
         setMenuState(null);
-        setNotice(`Project status changed to ${label(next)}.`);
+        toast.success(`Project status changed to ${label(next)}.`);
         load();
       }
     } catch {
-      setNotice("Failed to update project status.");
+      toast.error("Failed to update project status.");
     }
   };
 
@@ -634,14 +625,14 @@ export default function ProjectsPage() {
         credentials: "include",
       });
       if (!r.ok) {
-        setNotice(message(await r.json(), "Project could not be archived."));
+        toast.error(message(await r.json(), "Project could not be archived."));
       } else {
         setMenuState(null);
-        setNotice("Project archived.");
+        toast.success("Project archived.");
         load();
       }
     } catch {
-      setNotice("Failed to archive project.");
+      toast.error("Failed to archive project.");
     }
   };
 
@@ -652,14 +643,14 @@ export default function ProjectsPage() {
         credentials: "include",
       });
       if (!r.ok) {
-        setNotice(message(await r.json(), "Project could not be duplicated."));
+        toast.error(message(await r.json(), "Project could not be duplicated."));
       } else {
         setMenuState(null);
-        setNotice("Project duplicated.");
+        toast.success("Project duplicated.");
         load();
       }
     } catch {
-      setNotice("Failed to duplicate project.");
+      toast.error("Failed to duplicate project.");
     }
   };
 
@@ -676,16 +667,16 @@ export default function ProjectsPage() {
         const errData = await r.json().catch(() => ({}));
         const errMsg = message(errData, "Project could not be deleted.");
         setDeleteError(errMsg);
-        setNotice(errMsg);
+        toast.error(errMsg);
       } else {
         setRemove(null);
-        setNotice("Project deleted.");
+        toast.success("Project deleted.");
         load();
       }
     } catch {
       const errMsg = "Failed to delete project.";
       setDeleteError(errMsg);
-      setNotice(errMsg);
+      toast.error(errMsg);
     } finally {
       setDeleting(false);
     }
@@ -694,7 +685,7 @@ export default function ProjectsPage() {
   const exportFile = async () => {
     try {
       const r = await apiFetch("/api/v1/projects/export", { credentials: "include" });
-      if (!r.ok) return setNotice("Export is unavailable right now.");
+      if (!r.ok) return toast.error("Export is unavailable right now.");
       const b = await r.blob(),
         u = URL.createObjectURL(b),
         a = document.createElement("a");
@@ -703,7 +694,7 @@ export default function ProjectsPage() {
       a.click();
       URL.revokeObjectURL(u);
     } catch {
-      setNotice("Failed to export projects.");
+      toast.error("Failed to export projects.");
     }
   };
 
@@ -712,7 +703,7 @@ export default function ProjectsPage() {
       const r = await apiFetch(`/api/v1/projects/export?projectId=${encodeURIComponent(project.id)}`, {
         credentials: "include",
       });
-      if (!r.ok) return setNotice("Export is unavailable right now.");
+      if (!r.ok) return toast.error("Export is unavailable right now.");
       const b = await r.blob(),
         u = URL.createObjectURL(b),
         a = document.createElement("a");
@@ -721,7 +712,7 @@ export default function ProjectsPage() {
       a.click();
       URL.revokeObjectURL(u);
     } catch {
-      setNotice("Failed to export project.");
+      toast.error("Failed to export project.");
     }
   };
 
@@ -736,11 +727,11 @@ export default function ProjectsPage() {
         data
       );
       e.target.value = "";
-      setNotice(`${imported?.projects?.length ?? imported?.importedRows ?? 0} project(s) imported.`);
+      toast.success(`${imported?.projects?.length ?? imported?.importedRows ?? 0} project(s) imported.`);
       load();
     } catch (err) {
       e.target.value = "";
-      setNotice(getApiErrorMessage(err) || "Failed to import projects.");
+      toast.error(getApiErrorMessage(err) || "Failed to import projects.");
     }
   };
 
@@ -890,23 +881,10 @@ export default function ProjectsPage() {
       if (isWon) {
         setShowConfetti(true);
         setTimeout(() => setShowConfetti(false), 3000);
-        setStageToast({
-          id: String(Date.now()),
-          type: "celebration",
-          title: "🎉 Congratulations! Project Won!",
-          subtitle: `${project.name} has successfully reached the WON stage.`,
-          color: "#16A34A",
-        });
+        toast.success(`🎉 Congratulations! Project Won!\n${project.name} has successfully reached the WON stage.`);
       } else {
-        setStageToast({
-          id: String(Date.now()),
-          type: "success",
-          title: "Project moved successfully",
-          subtitle: `${project.name} moved from ${oldStage} to ${newStageName}.`,
-          color: targetStage.color || STAGE_COLOR_MAP[newStageName.toUpperCase()]?.hex || "#2563EB",
-        });
+        toast.success(`Project moved successfully\n${project.name} moved from ${oldStage} to ${newStageName}.`);
       }
-      setNotice(`Project moved to ${newStageName}.`);
     } catch {
       // Revert optimistic update
       pendingStageMoves.current.delete(projectId);
@@ -914,13 +892,7 @@ export default function ProjectsPage() {
       if (projectsPageCache) {
         projectsPageCache.projects = rollbackSnapshot;
       }
-      setNotice("Unable to update project stage. Changes reverted.");
-      setStageToast({
-        id: String(Date.now()),
-        type: "error",
-        title: "Update Failed",
-        subtitle: "Unable to update project stage. Changes reverted.",
-      });
+      toast.error(`Update Failed\nUnable to update project stage. Changes reverted.`);
     }
   };
 
@@ -1254,7 +1226,7 @@ export default function ProjectsPage() {
             onCreated={(x) => {
               setCreate(false);
               setWizardProject(null);
-              setNotice(x);
+              toast.success(x);
               load();
             }}
           />
@@ -1267,7 +1239,7 @@ export default function ProjectsPage() {
           onClose={() => setEditingProject(null)}
           onSaved={(msg) => {
             setEditingProject(null);
-            setNotice(msg);
+            toast.success(msg);
             load();
           }}
           onConfigureRooms={(p) => {
@@ -1292,57 +1264,7 @@ export default function ProjectsPage() {
 
       <ConfettiCanvas active={showConfetti} />
 
-      {stageToast && (
-        <div
-          className={`project-stage-toast ${stageToast.type}`}
-          style={{
-            position: "fixed",
-            bottom: "24px",
-            right: "24px",
-            zIndex: 99999,
-            display: "flex",
-            alignItems: "flex-start",
-            gap: "12px",
-            padding: "14px 18px",
-            background: stageToast.type === "celebration" ? "linear-gradient(135deg, #0F172A 0%, #1E293B 100%)" : "#0F172A",
-            color: "#FFFFFF",
-            borderRadius: "10px",
-            boxShadow: "0 10px 25px -5px rgba(0, 0, 0, 0.3), 0 8px 10px -6px rgba(0, 0, 0, 0.2)",
-            minWidth: "320px",
-            maxWidth: "420px",
-            borderLeft: `4px solid ${stageToast.color || "#2563EB"}`,
-            border: stageToast.type === "celebration" ? "1px solid rgba(34, 197, 94, 0.4)" : undefined,
-          }}
-          role="status"
-          aria-live="polite"
-        >
-          <div style={{ flex: 1 }}>
-            <div style={{ fontWeight: 600, fontSize: "14px", color: stageToast.type === "celebration" ? "#22C55E" : "#F8FAFC" }}>
-              {stageToast.title}
-            </div>
-            <div style={{ fontSize: "12px", color: "#94A3B8", marginTop: "3px" }}>
-              {stageToast.subtitle}
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={() => setStageToast(null)}
-            style={{ background: "transparent", border: 0, color: "#94A3B8", cursor: "pointer", padding: "2px" }}
-            aria-label="Dismiss toast"
-          >
-            <X size={16} />
-          </button>
-        </div>
-      )}
 
-      {notice && (
-        <div className="projects-toast">
-          {notice}
-          <button onClick={() => setNotice(null)}>
-            <X size={15} />
-          </button>
-        </div>
-      )}
     </main>
   );
 }

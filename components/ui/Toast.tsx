@@ -30,7 +30,9 @@ function dismiss(id: number) {
 }
 
 /** Pass the id returned by toast.loading() to turn that toast into its result. */
-function show(tone: ToastTone, message: string, id = ++nextId) {
+function show(tone: ToastTone, message: string, id?: number) {
+    // A repeat of an error that is still up replaces it instead of stacking.
+    id ??= (tone === "error" ? items.find((item) => item.tone === tone && item.message === message)?.id : undefined) ?? ++nextId;
     const item = { id, tone, message };
     publish(items.some((existing) => existing.id === id) ? items.map((existing) => (existing.id === id ? item : existing)) : [...items, item]);
     return id;

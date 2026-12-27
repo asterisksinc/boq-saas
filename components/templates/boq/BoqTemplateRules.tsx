@@ -20,6 +20,7 @@ import {
   CheckSquare,
 } from "lucide-react";
 import { apiRequest, getApiErrorMessage } from "@/lib/api/client";
+import { toast } from "@/components/ui/Toast";
 
 export type BoqRule = {
   id: string;
@@ -308,7 +309,7 @@ export default function BoqTemplateRules({
       return true;
     } catch (err) {
       const msg = getApiErrorMessage(err) || "Error updating rules.";
-      onNotice?.(msg);
+      toast.error(msg);
       return false;
     } finally {
       setIsSaving(false);
@@ -332,7 +333,7 @@ export default function BoqTemplateRules({
   const handleSubmitCreate = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formName.trim()) {
-      onNotice?.("Please provide a rule name.");
+      toast.error("Please provide a rule name.");
       return;
     }
 

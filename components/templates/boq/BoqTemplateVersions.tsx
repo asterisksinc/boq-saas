@@ -22,6 +22,7 @@ import {
   Layers,
 } from "lucide-react";
 import BoqVersionInfoModal from "./BoqVersionInfoModal";
+import { toast } from "@/components/ui/Toast";
 
 export type BoqVersionRecord = {
   version: string;
@@ -567,7 +568,7 @@ export default function BoqTemplateVersions({
   const handleCreateNewVersion = (e: React.FormEvent) => {
     e.preventDefault();
     if (!newVerSummary.trim()) {
-      onNotice?.("Please provide a change summary for the new version.");
+      toast.error("Please provide a change summary for the new version.");
       return;
     }
 

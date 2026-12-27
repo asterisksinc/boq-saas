@@ -53,6 +53,7 @@ import {
     recalculateRoomRowFromItems,
     reconcilePaymentSchedule,
 } from "@/lib/proposals/calculations";
+import { toast } from "@/components/ui/Toast";
 
 type SourceType = "scratch" | "boq" | "duplicate" | "template";
 type EditorTab = "info" | "boq" | "payment" | "terms";
@@ -96,7 +97,6 @@ export default function ProposalEditorModal({
     const [savingDefaults, setSavingDefaults] = useState(false);
     const [loadingBoqRooms, setLoadingBoqRooms] = useState(false);
     const [error, setError] = useState("");
-    const [notice, setNotice] = useState("");
 
     // Reference lookup data
     const [projects, setProjects] = useState<
@@ -591,8 +591,7 @@ export default function ProposalEditorModal({
                 defaultFooterNote: quotation.footerNote,
                 bankDetails: quotation.bankDetails,
             });
-            setNotice("Company quotation defaults saved successfully.");
-            setTimeout(() => setNotice(""), 3500);
+            toast.success("Company quotation defaults saved successfully.");
         } catch (err) {
             setError(getApiErrorMessage(err));
         } finally {
@@ -908,11 +907,6 @@ export default function ProposalEditorModal({
                             </button>
                         </div>
 
-                        {notice && (
-                            <div className="proposals-inline-toast" role="status">
-                                {notice}
-                            </div>
-                        )}
                         {error && (
                             <div className="proposals-error-banner" role="alert">
                                 <span style={{ display: "flex", alignItems: "center", gap: 8 }}>

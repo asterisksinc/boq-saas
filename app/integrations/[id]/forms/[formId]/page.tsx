@@ -8,6 +8,7 @@ import DashboardHeader from '@/components/DashboardHeader';
 import { integrationsApi, IntegrationForm, IntegrationFormField, FormLead } from '@/lib/api/integrations';
 import Pagination from '@/components/integrations/Pagination';
 import '../../../integrations.css';
+import { toast } from "@/components/ui/Toast";
 
 /**
  * Format timestamp into Figma exact format: DD/MM/YYYY • HH:MM:SS
@@ -84,15 +85,8 @@ export default function FormLeadsPage() {
     const [actionLoading, setActionLoading] = useState(false);
     const [exporting, setExporting] = useState(false);
     const [copied, setCopied] = useState(false);
-    const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
 
     // Toast auto-dismiss
-    useEffect(() => {
-        if (!toast) return;
-        const timer = setTimeout(() => setToast(null), 3500);
-        return () => clearTimeout(timer);
-    }, [toast]);
-
     // Load form details
     const loadForm = useCallback(async () => {
         if (!formId) return;
@@ -123,7 +117,7 @@ export default function FormLeadsPage() {
             setTotal(res.total ?? 0);
         } catch (err) {
             console.error('Failed to load leads', err);
-            setToast({ message: 'Failed to load captured leads', type: 'error' });
+            toast.error('Failed to load captured leads');
         } finally {
             setLoadingLeads(false);
         }
@@ -177,7 +171,7 @@ export default function FormLeadsPage() {
         if (!webhookUrl) return;
         navigator.clipboard.writeText(webhookUrl);
         setCopied(true);
-        setToast({ message: 'Webhook URL copied to clipboard', type: 'success' });
+        toast.success('Webhook URL copied to clipboard');
         setTimeout(() => setCopied(false), 2000);
     };
 
@@ -189,15 +183,15 @@ export default function FormLeadsPage() {
             if (form.status === 'paused') {
                 const updated = await integrationsApi.resumeForm(formId);
                 setForm(updated);
-                setToast({ message: 'Form resumed successfully', type: 'success' });
+                toast.success('Form resumed successfully');
             } else {
                 const updated = await integrationsApi.pauseForm(formId);
                 setForm(updated);
-                setToast({ message: 'Form paused successfully', type: 'success' });
+                toast.success('Form paused successfully');
             }
         } catch (err) {
             console.error('Failed to toggle form state', err);
-            setToast({ message: err instanceof Error ? err.message : 'Action failed', type: 'error' });
+            toast.error(err instanceof Error ? err.message : 'Action failed');
         } finally {
             setActionLoading(false);
         }
@@ -218,10 +212,10 @@ export default function FormLeadsPage() {
             a.click();
             a.remove();
             window.URL.revokeObjectURL(url);
-            setToast({ message: 'Leads exported successfully', type: 'success' });
+            toast.success('Leads exported successfully');
         } catch (err) {
             console.error('Export failed', err);
-            setToast({ message: 'Failed to export leads', type: 'error' });
+            toast.error('Failed to export leads');
         } finally {
             setExporting(false);
         }
@@ -239,12 +233,6 @@ export default function FormLeadsPage() {
 
                 {/* Scoped fluid container eliminating right-side whitespace */}
                 <div className="custom-form-page intg-detail-page">
-                    {/* Toast Notification */}
-                    {toast && (
-                        <div className={`intg-toast intg-toast-${toast.type}`}>
-                            {toast.message}
-                        </div>
-                    )}
 
                     {/* Back Navigation Button (Figma Frame 2147225070) */}
                     <button

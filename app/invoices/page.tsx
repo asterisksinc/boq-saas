@@ -33,6 +33,7 @@ import { archiveInvoice, changeInvoiceStatus, getInvoicePdf } from "@/lib/api/in
 import { amountInWords } from "@/lib/invoices/amount-words";
 import { buildUpiUri, encodeQr } from "@/lib/invoices/qr-generator";
 import "./invoices-redesign.css";
+import { toast } from "@/components/ui/Toast";
 
 export type InvoiceLineItem = {
     id?: string;
@@ -199,7 +200,6 @@ export default function InvoicesPage() {
     const [paymentInvoice, setPaymentInvoice] = useState<Invoice | null>(null);
     const [editInvoice, setEditInvoice] = useState<Invoice | null>(null);
     const [openMenuId, setOpenMenuId] = useState<string | null>(null);
-    const [toastMessage, setToastMessage] = useState<string | null>(null);
     const [orgName, setOrgName] = useState<string>("");
     const [organizationDetails, setOrganizationDetails] = useState<InvoiceOrganizationDetails>({
         name: "",
@@ -207,11 +207,6 @@ export default function InvoicesPage() {
         bankDetails: null,
         signature: null,
     });
-
-    const showToast = (msg: string) => {
-        setToastMessage(msg);
-        setTimeout(() => setToastMessage(null), 3500);
-    };
 
     // Close action dropdown menu on outside click
     useEffect(() => {
@@ -325,8 +320,8 @@ export default function InvoicesPage() {
 
     // Row action handlers
     async function handleDownloadPdf(inv: Invoice) {
+        const pending = toast.loading(`Generating PDF for ${inv.invoiceNumber}...`);
         try {
-            showToast(`Generating PDF for ${inv.invoiceNumber}...`);
             const blob = await getInvoicePdf(inv.id);
             const url = URL.createObjectURL(blob);
             const link = document.createElement("a");
@@ -336,19 +331,19 @@ export default function InvoicesPage() {
             link.click();
             document.body.removeChild(link);
             URL.revokeObjectURL(url);
-            showToast(`PDF for ${inv.invoiceNumber} downloaded.`);
+            toast.success(`PDF for ${inv.invoiceNumber} downloaded.`, pending);
         } catch (err) {
-            showToast(getApiErrorMessage(err));
+            toast.error(getApiErrorMessage(err), pending);
         }
     }
 
     async function handleSendInvoice(inv: Invoice) {
         try {
             await changeInvoiceStatus(inv.id, "sent");
-            showToast(`Invoice ${inv.invoiceNumber} marked as sent.`);
+            toast.success(`Invoice ${inv.invoiceNumber} marked as sent.`);
             void load(page?.page ?? 1, search, pageSize);
         } catch (err) {
-            showToast(getApiErrorMessage(err));
+            toast.error(getApiErrorMessage(err));
         }
     }
 
@@ -358,10 +353,10 @@ export default function InvoicesPage() {
         }
         try {
             await archiveInvoice(inv.id);
-            showToast(`Invoice ${inv.invoiceNumber} archived successfully.`);
+            toast.success(`Invoice ${inv.invoiceNumber} archived successfully.`);
             void load(page?.page ?? 1, search, pageSize);
         } catch (err) {
-            showToast(getApiErrorMessage(err));
+            toast.error(getApiErrorMessage(err));
         }
     }
 
@@ -381,11 +376,6 @@ export default function InvoicesPage() {
 
                 {showCreate ? (
                     <div className="fig-dashboard-container invoices-main-container">
-                        {toastMessage && (
-                            <div className="invoices-toast" role="status">
-                                <span>{toastMessage}</span>
-                            </div>
-                        )}
                         <CreateInvoiceView
                             currency={currency}
                             orgName={orgName}
@@ -393,18 +383,13 @@ export default function InvoicesPage() {
                             onClose={() => setShowCreate(false)}
                             onCreated={() => {
                                 setShowCreate(false);
-                                showToast("Invoice created successfully.");
+                                toast.success("Invoice created successfully.");
                                 void load(1, search, pageSize);
                             }}
                         />
                     </div>
                 ) : (
                     <div className="fig-dashboard-container invoices-main-container">
-                        {toastMessage && (
-                            <div className="invoices-toast" role="status">
-                                <span>{toastMessage}</span>
-                            </div>
-                        )}
 
                         {error && (
                             <div className="invoices-error-banner" role="alert">
@@ -692,7 +677,7 @@ export default function InvoicesPage() {
                         isOpen={showImportModal}
                         onClose={() => setShowImportModal(false)}
                         onSuccess={() => {
-                            showToast("Invoices imported successfully.");
+                            toast.success("Invoices imported successfully.");
                             void load(1, search, pageSize);
                         }}
                     />
@@ -706,7 +691,7 @@ export default function InvoicesPage() {
                         onClose={() => setPaymentInvoice(null)}
                         onSuccess={() => {
                             setPaymentInvoice(null);
-                            showToast("Payment successfully recorded.");
+                            toast.success("Payment successfully recorded.");
                             void load(page?.page ?? 1, search, pageSize);
                         }}
                     />
@@ -719,7 +704,7 @@ export default function InvoicesPage() {
                         onClose={() => setEditInvoice(null)}
                         onSuccess={() => {
                             setEditInvoice(null);
-                            showToast("Invoice updated successfully.");
+                            toast.success("Invoice updated successfully.");
                             void load(page?.page ?? 1, search, pageSize);
                         }}
                     />
@@ -1265,7 +1250,6 @@ function InvoicePreview({
     const [detail, setDetail] = useState<Invoice>(invoice);
     const [pdfLoading, setPdfLoading] = useState(false);
     const [statusLoading, setStatusLoading] = useState(false);
-    const [toast, setToast] = useState<{ type: "success" | "error"; text: string } | null>(null);
     const [showEdit, setShowEdit] = useState(false);
     const [showPayment, setShowPayment] = useState(false);
 
@@ -1285,7 +1269,6 @@ function InvoicePreview({
     // Download PDF Action
     async function handleDownload() {
         setPdfLoading(true);
-        setToast(null);
         try {
             const blob = await apiDownloadBlob(`/api/v1/invoices/${detail.id}/pdf`);
             const url = URL.createObjectURL(blob);
@@ -1296,9 +1279,9 @@ function InvoicePreview({
             link.click();
             document.body.removeChild(link);
             URL.revokeObjectURL(url);
-            setToast({ type: "success", text: "PDF downloaded successfully." });
+            toast.success("PDF downloaded successfully.");
         } catch (downloadError) {
-            setToast({ type: "error", text: getApiErrorMessage(downloadError) });
+            toast.error(getApiErrorMessage(downloadError));
         } finally {
             setPdfLoading(false);
         }
@@ -1307,17 +1290,16 @@ function InvoicePreview({
     // Send to Client Action
     async function handleSendToClient() {
         setStatusLoading(true);
-        setToast(null);
         try {
             const updated = await apiRequest<Invoice>(`/api/v1/invoices/${detail.id}/status`, {
                 method: "POST",
                 body: JSON.stringify({ status: "sent" }),
             });
             setDetail((prev) => ({ ...prev, ...updated, status: "sent" }));
-            setToast({ type: "success", text: `Invoice ${detail.invoiceNumber} marked as sent to client.` });
+            toast.success(`Invoice ${detail.invoiceNumber} marked as sent to client.`);
             onUpdated();
         } catch (sendError) {
-            setToast({ type: "error", text: getApiErrorMessage(sendError) });
+            toast.error(getApiErrorMessage(sendError));
         } finally {
             setStatusLoading(false);
         }
@@ -1350,11 +1332,6 @@ function InvoicePreview({
                     </button>
                 </div>
 
-                {toast && (
-                    <div className={`invoice-preview-toast ${toast.type}`}>
-                        {toast.text}
-                    </div>
-                )}
 
                 {/* White Paper Section: Reference Invoice Layout */}
                 <div style={{ padding: "16px 20px", overflowY: "auto", flex: 1 }}>
@@ -1432,7 +1409,7 @@ function InvoicePreview({
                         onClose={() => setShowPayment(false)}
                         onSuccess={() => {
                             setShowPayment(false);
-                            setToast({ type: "success", text: "Payment successfully recorded!" });
+                            toast.success("Payment successfully recorded!");
                             void fetchDetail();
                             onUpdated();
                         }}
@@ -1446,7 +1423,7 @@ function InvoicePreview({
                         onClose={() => setShowEdit(false)}
                         onSuccess={() => {
                             setShowEdit(false);
-                            setToast({ type: "success", text: "Invoice updated successfully!" });
+                            toast.success("Invoice updated successfully!");
                             void fetchDetail();
                             onUpdated();
                         }}

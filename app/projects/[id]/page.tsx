@@ -58,6 +58,7 @@ import { previewBoqImport, uploadBoqImport } from "@/lib/api/boqs";
 import { apiFetch, getApiErrorMessage } from "@/lib/api/client";
 import { projectExpenseTotal } from "@/lib/expenses/store";
 import { resolveDesignerDisplay, formatIndianCurrency, calculateStageProgress } from "@/lib/domain/project-stages";
+import { toast } from "@/components/ui/Toast";
 
 export type Project = {
   id: string;
@@ -240,7 +241,6 @@ export default function ProjectPage() {
   const [newFolder, setNewFolder] = useState(false);
   const [name, setName] = useState("");
   const [error, setError] = useState("");
-  const [toast, setToast] = useState("");
   const [uploadFolderId, setUploadFolderId] = useState<string>("");
   const [stagedFiles, setStagedFiles] = useState<File[]>([]);
   const stagedFile = stagedFiles[0] ?? null;
@@ -273,11 +273,8 @@ export default function ProjectPage() {
   const [invitation, setInvitation] = useState<ClientInvitation | null>(null);
   const [showAcceptedInviteOnce, setShowAcceptedInviteOnce] = useState(false);
 
-  const showToast = useCallback((msg: string) => {
-    setToast(msg);
-    setTimeout(() => {
-      setToast((cur) => (cur === msg ? "" : cur));
-    }, 4000);
+  const showToast = useCallback((msg: string, type: "success" | "error" = "success") => {
+    toast[type](msg);
   }, []);
 
   const syncUrlParams = useCallback((nextTab: string, nextFolderId?: string | null) => {
@@ -461,7 +458,7 @@ export default function ProjectPage() {
       if (!r.ok) {
         const msg = payload?.error?.message || "Folder could not be created.";
         setFolderError(msg);
-        showToast(msg);
+        toast.error(msg);
         setIsCreatingFolder(false);
         return;
       }
@@ -478,7 +475,7 @@ export default function ProjectPage() {
     } catch {
       const msg = "Folder could not be created.";
       setFolderError(msg);
-      showToast(msg);
+      toast.error(msg);
       setIsCreatingFolder(false);
     }
   };
@@ -510,7 +507,7 @@ export default function ProjectPage() {
         if (!folderRes.ok || !folderPayload?.data?.id) {
           const msg = folderPayload?.error?.message || "Could not prepare upload folder.";
           setUploadError(msg);
-          showToast(msg);
+          toast.error(msg);
           setIsUploading(false);
           setUpload(true);
           setUploadProgress("");
@@ -568,7 +565,7 @@ export default function ProjectPage() {
         if (!payload?.data) {
           const msg = `Failed to upload ${file.name}.`;
           setUploadError(msg);
-          showToast(msg);
+          toast.error(msg);
           setIsUploading(false);
           setUpload(true);
           setUploadProgress("");
@@ -638,7 +635,7 @@ export default function ProjectPage() {
         setUploadCurrentFile("");
         setUploadPercent(0);
         setStagedFiles([]);
-        showToast("Upload cancelled.");
+        toast.info("Upload cancelled.");
         if (uploadedDocs.length > 0) {
           const freshFolders = await load();
           const targetFolder = freshFolders.find((x) => x.id === targetFolderId) || folders.find((x) => x.id === targetFolderId) || folder;
@@ -649,7 +646,7 @@ export default function ProjectPage() {
       const msg = error instanceof Error ? error.message : "File could not be uploaded. Please try again.";
       setUploadError(msg);
       setUpload(true);
-      showToast(msg);
+      toast.error(msg);
       setIsUploading(false);
       uploadXhrRef.current = null;
       setUploadProgress("");
@@ -1068,15 +1065,6 @@ export default function ProjectPage() {
         />
       )}
 
-      {/* Toast Notification */}
-      {toast && (
-        <div className="projects-toast">
-          <span>{toast}</span>
-          <button onClick={() => setToast("")} aria-label="Dismiss notice">
-            <X size={15} />
-          </button>
-        </div>
-      )}
     </main>
   );
 }
@@ -3889,7 +3877,7 @@ function Docs({
       });
       const payload = await res.json().catch(() => null);
       if (!res.ok || !payload?.data?.url) {
-        showToast?.(payload?.error?.message || "Document link could not be loaded.");
+        toast.error(payload?.error?.message || "Document link could not be loaded.");
         return;
       }
       if (mode === "view") {
@@ -3904,7 +3892,7 @@ function Docs({
         document.body.removeChild(a);
       }
     } catch {
-      showToast?.("Document link could not be loaded.");
+      toast.error("Document link could not be loaded.");
     }
   };
 
@@ -3918,7 +3906,7 @@ function Docs({
       });
       if (!res.ok) {
         const data = await res.json().catch(() => null);
-        showToast?.(data?.error?.message || "No approved files available in this folder to export.");
+        toast.error(data?.error?.message || "No approved files available in this folder to export.");
         return;
       }
       const blob = await res.blob();
@@ -3938,7 +3926,7 @@ function Docs({
       window.URL.revokeObjectURL(url);
       showToast?.(`${format.toUpperCase()} export downloaded successfully.`);
     } catch {
-      showToast?.(`Failed to download ${format.toUpperCase()} export.`);
+      toast.error(`Failed to download ${format.toUpperCase()} export.`);
     }
   };
 
@@ -4058,7 +4046,7 @@ function Docs({
       if (!res.ok) {
         const message = payload?.error?.message || "Folder could not be updated.";
         setFolderEditError(message);
-        showToast?.(message);
+        toast.error(message);
         setIsSavingFolderEdit(false);
         return;
       }
@@ -4072,7 +4060,7 @@ function Docs({
     } catch {
       const message = "Folder could not be updated.";
       setFolderEditError(message);
-      showToast?.(message);
+      toast.error(message);
       setIsSavingFolderEdit(false);
     }
   };
@@ -4099,7 +4087,7 @@ function Docs({
             ? "You don't have permission to delete folders. Only workspace owners or admins can delete folders."
             : d?.error?.message || "Unable to delete this folder. Please try again.";
         setDeleteFolderError(msg);
-        showToast?.(msg);
+        toast.error(msg);
         setIsDeletingFolder(false);
         return;
       }
@@ -4115,7 +4103,7 @@ function Docs({
     } catch {
       const msg = "Unable to delete this folder. Please try again.";
       setDeleteFolderError(msg);
-      showToast?.(msg);
+      toast.error(msg);
       setIsDeletingFolder(false);
     }
   };
@@ -4154,7 +4142,7 @@ function Docs({
             ? "You don't have permission to delete files. Only workspace owners or admins can delete files."
             : data?.error?.message || "Unable to delete this file. Please try again.";
         setDeleteFileError(msg);
-        showToast?.(msg);
+        toast.error(msg);
         setIsDeletingFile(false);
         return;
       }
@@ -4169,7 +4157,7 @@ function Docs({
     } catch {
       const msg = "Unable to delete this file. Please try again.";
       setDeleteFileError(msg);
-      showToast?.(msg);
+      toast.error(msg);
       setIsDeletingFile(false);
     }
   };
@@ -5035,7 +5023,7 @@ function Payments({
       URL.revokeObjectURL(url);
       showToast?.("Invoice PDF downloaded successfully.");
     } catch {
-      showToast?.("Invoice PDF could not be downloaded.");
+      toast.error("Invoice PDF could not be downloaded.");
     }
   };
 
@@ -7160,7 +7148,7 @@ function ProjectMoreMenu({
       showToast("Project duplicated successfully.");
       onReload();
     } catch (e) {
-      showToast(e instanceof Error ? e.message : "Failed to duplicate project.");
+      toast.error(e instanceof Error ? e.message : "Failed to duplicate project.");
     }
   };
 
@@ -7184,7 +7172,7 @@ function ProjectMoreMenu({
       showToast(nextStatus === "on_hold" ? "Project put on hold." : "Project resumed.");
       onReload();
     } catch (e) {
-      showToast(e instanceof Error ? e.message : "Failed to update project status.");
+      toast.error(e instanceof Error ? e.message : "Failed to update project status.");
     }
   };
 
@@ -7202,7 +7190,7 @@ function ProjectMoreMenu({
       showToast("Project marked as completed.");
       onReload();
     } catch (e) {
-      showToast(e instanceof Error ? e.message : "Failed to mark completed.");
+      toast.error(e instanceof Error ? e.message : "Failed to mark completed.");
     }
   };
 
@@ -7219,7 +7207,7 @@ function ProjectMoreMenu({
       showToast("Project archived.");
       setTimeout(() => location.assign("/projects"), 800);
     } catch (e) {
-      showToast(e instanceof Error ? e.message : "Failed to archive project.");
+      toast.error(e instanceof Error ? e.message : "Failed to archive project.");
     }
   };
 
@@ -7236,7 +7224,7 @@ function ProjectMoreMenu({
       showToast("Project deleted.");
       setTimeout(() => location.assign("/projects"), 800);
     } catch (e) {
-      showToast(e instanceof Error ? e.message : "Failed to delete project.");
+      toast.error(e instanceof Error ? e.message : "Failed to delete project.");
     }
   };
 

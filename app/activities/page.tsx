@@ -66,6 +66,7 @@ import DashboardRail from "@/components/DashboardRail";
 import DashboardHeader from "@/components/DashboardHeader";
 import BulkActionBar from "@/components/ui/BulkActionBar";
 import "./activities-redesign.css";
+import { toast } from "@/components/ui/Toast";
 
 type ActivityStage = {
     id: string;
@@ -349,7 +350,6 @@ export default function ActivitiesPage() {
 
     const [activeTab, setActiveTab] = useState<"stages" | "tasks" | "approvals">("stages");
     const [headerSearch, setHeaderSearch] = useState("");
-    const [notice, setNotice] = useState<string | null>(null);
 
     useEffect(() => {
         if (typeof window !== "undefined") {
@@ -404,13 +404,6 @@ export default function ActivitiesPage() {
         return () => window.removeEventListener("keydown", handleKeyDown);
     }, [taskDetail, approvalDetail, createStage, editStage, isSubmittingStage, isSubmittingApproval, createTask, createApproval]);
 
-    useEffect(() => {
-        if (!notice) return;
-        const timer = setTimeout(() => {
-            setNotice(null);
-        }, 4000);
-        return () => clearTimeout(timer);
-    }, [notice]);
     const [filterOpen, setFilterOpen] = useState(false);
     const [filterOnlyOverdue, setFilterOnlyOverdue] = useState(false);
     const [filterOnlyPendingApproval, setFilterOnlyPendingApproval] = useState(false);
@@ -428,7 +421,7 @@ export default function ActivitiesPage() {
             } else setStages([]);
         } catch {
             setStages([]);
-            setNotice("Could not load activity stages");
+            toast.error("Could not load activity stages");
         } finally {
             setLoadingStages(false);
         }
@@ -525,7 +518,7 @@ export default function ActivitiesPage() {
             const serverItems = (data.items || []).map(mapTask);
             setTasks(serverItems);
         } catch {
-            setNotice("Could not load tasks");
+            toast.error("Could not load tasks");
         } finally {
             setLoadingTasks(false);
         }
@@ -538,7 +531,7 @@ export default function ActivitiesPage() {
             const serverItems = (data.items || []).map(mapApproval);
             setApprovals(serverItems);
         } catch {
-            setNotice("Could not load approvals");
+            toast.error("Could not load approvals");
         } finally {
             setLoadingApprovals(false);
         }
@@ -553,7 +546,7 @@ export default function ActivitiesPage() {
         } catch {
             setTaskStages([]);
             setApprovalStages([]);
-            setNotice("Could not load activity stages");
+            toast.error("Could not load activity stages");
         }
     }, []);
 
@@ -722,9 +715,9 @@ export default function ActivitiesPage() {
                 document.body.removeChild(a);
                 URL.revokeObjectURL(url);
             }
-            setNotice(`Downloading "${file.name}"...`);
+            toast.info(`Downloading "${file.name}"...`);
         } catch {
-            setNotice(`Could not download "${file.name}"`);
+            toast.error(`Could not download "${file.name}"`);
         }
     };
 
@@ -1193,11 +1186,11 @@ export default function ActivitiesPage() {
                 }
             } catch {}
 
-            setNotice(`Moved "${project.name}" to ${targetStage.name}`);
+            toast.success(`Moved "${project.name}" to ${targetStage.name}`);
         } catch {
             // Rollback on failure
             setProjects(previousProjects);
-            setNotice("Failed to move project. Reverting changes.");
+            toast.error("Failed to move project. Reverting changes.");
         } finally {
             movingProjectIds.current.delete(project.id);
         }
@@ -1246,7 +1239,7 @@ export default function ActivitiesPage() {
                     localStorage.setItem("boq:stages-updated", Date.now().toString());
                 }
             } catch {}
-            setNotice(editStage ? "Stage updated successfully." : "Stage created successfully.");
+            toast.success(editStage ? "Stage updated successfully." : "Stage created successfully.");
         } catch (e: any) {
             setStageError(e?.message || "Could not save stage. Please try again.");
         } finally {
@@ -1356,7 +1349,7 @@ export default function ActivitiesPage() {
             setTaskForm(blankTask);
             setTaskAttachments([]);
             setActiveTab("tasks");
-            setNotice(taskDetail ? "Task updated successfully." : "Task created successfully.");
+            toast.success(taskDetail ? "Task updated successfully." : "Task created successfully.");
         } catch (e: any) {
             setTaskError(e.message || "Could not save task");
         } finally {
@@ -1423,7 +1416,7 @@ export default function ActivitiesPage() {
             setApprovalForm(blankApproval);
             setApprovalAttachments([]);
             setActiveTab("approvals");
-            setNotice(approvalDetail ? "Approval updated successfully." : "Approval requested successfully.");
+            toast.success(approvalDetail ? "Approval updated successfully." : "Approval requested successfully.");
         } catch (e: any) {
             setApprovalError(e.message || "Could not save approval");
         } finally {
@@ -1444,7 +1437,7 @@ export default function ActivitiesPage() {
                     localStorage.setItem("boq:stages-updated", Date.now().toString());
                 }
             } catch {}
-        } catch { setNotice("Could not delete stage"); }
+        } catch { toast.error("Could not delete stage"); }
     };
 
     const deleteTask = async (id: string) => {
@@ -1454,9 +1447,9 @@ export default function ActivitiesPage() {
             await deleteActivityTask(id);
             setTasks(prev => prev.filter(t => t.id !== id));
             setSelectedTaskIds(prev => prev.filter(x => x !== id));
-            setNotice("Task deleted.");
+            toast.success("Task deleted.");
         } catch (e) {
-            setNotice(e instanceof Error ? e.message : "Could not delete task");
+            toast.error(e instanceof Error ? e.message : "Could not delete task");
         }
     };
 
@@ -1465,9 +1458,9 @@ export default function ActivitiesPage() {
             if (!isUuid(taskId)) throw new Error("This task is not persisted.");
             await updateActivityTask(taskId, { status: newStatus });
             await loadTasks();
-            setNotice(`Task status updated to ${newStatus.replace("_", " ")}.`);
+            toast.success(`Task status updated to ${newStatus.replace("_", " ")}.`);
         } catch (e) {
-            setNotice(e instanceof Error ? e.message : "Could not update task status");
+            toast.error(e instanceof Error ? e.message : "Could not update task status");
         }
     };
 
@@ -1479,9 +1472,9 @@ export default function ActivitiesPage() {
             await Promise.all(idsToUpdate.map(id => updateActivityTask(id, { status: "completed" })));
             setSelectedTaskIds([]);
             await loadTasks();
-            setNotice(`${idsToUpdate.length} task(s) marked as completed.`);
+            toast.success(`${idsToUpdate.length} task(s) marked as completed.`);
         } catch (e) {
-            setNotice(e instanceof Error ? e.message : "Some tasks could not be updated");
+            toast.error(e instanceof Error ? e.message : "Some tasks could not be updated");
         }
     };
 
@@ -1494,9 +1487,9 @@ export default function ActivitiesPage() {
             await Promise.all(idsToDelete.map(id => deleteActivityTask(id)));
             setTasks(prev => prev.filter(t => !idsToDelete.includes(t.id)));
             setSelectedTaskIds([]);
-            setNotice(`${idsToDelete.length} task(s) deleted.`);
+            toast.success(`${idsToDelete.length} task(s) deleted.`);
         } catch (e) {
-            setNotice(e instanceof Error ? e.message : "Some tasks could not be deleted");
+            toast.error(e instanceof Error ? e.message : "Some tasks could not be deleted");
         }
     };
 
@@ -1528,9 +1521,9 @@ export default function ActivitiesPage() {
                 method: "DELETE",
             });
             setApprovals(prev => prev.filter(a => a.id !== id));
-            setNotice("Approval deleted.");
+            toast.success("Approval deleted.");
         } catch (e) {
-            setNotice(getApiErrorMessage(e) || "Could not delete approval");
+            toast.error(getApiErrorMessage(e) || "Could not delete approval");
         }
     };
 
@@ -1568,7 +1561,7 @@ export default function ActivitiesPage() {
             const comments = await listActivityTaskComments(taskDetail.id);
             setTaskComments(comments.items || []);
             loadTasks();
-        } catch { setNotice("Could not add comment"); }
+        } catch { toast.error("Could not add comment"); }
         finally { setSendingTaskComment(false); }
     };
 
@@ -1606,8 +1599,8 @@ export default function ActivitiesPage() {
             if (feedbackFileInputRef.current) {
                 feedbackFileInputRef.current.value = "";
             }
-            setNotice("Comment added.");
-        } catch { setNotice("Could not add comment"); }
+            toast.success("Comment added.");
+        } catch { toast.error("Could not add comment"); }
         finally { setSendingApprovalComment(false); }
     };
 
@@ -1618,7 +1611,7 @@ export default function ActivitiesPage() {
             await decideActivityApproval(approvalDetail.id, { decision, comment: comment || undefined });
             setApprovalDetail(null);
             loadApprovals();
-        } catch { setNotice("Could not update approval"); }
+        } catch { toast.error("Could not update approval"); }
     };
 
 
@@ -1941,10 +1934,10 @@ export default function ActivitiesPage() {
                                             onClick={async () => {
                                                 try {
                                                     await decideActivityApproval(approval.id, { decision: "approved" });
-                                                    setNotice("Approval marked as approved.");
+                                                    toast.success("Approval marked as approved.");
                                                     loadApprovals();
                                                 } catch {
-                                                    setNotice("Failed to approve");
+                                                    toast.error("Failed to approve");
                                                 }
                                                 setApprovalMenu(null);
                                             }}
@@ -1957,10 +1950,10 @@ export default function ActivitiesPage() {
                                                 const reason = prompt("Enter rejection reason (optional):");
                                                 try {
                                                     await decideActivityApproval(approval.id, { decision: "rejected", comment: reason || undefined });
-                                                    setNotice("Approval rejected.");
+                                                    toast.success("Approval rejected.");
                                                     loadApprovals();
                                                 } catch {
-                                                    setNotice("Failed to reject");
+                                                    toast.error("Failed to reject");
                                                 }
                                                 setApprovalMenu(null);
                                             }}
@@ -1973,10 +1966,10 @@ export default function ActivitiesPage() {
                                                 const note = prompt("Enter changes required (optional):");
                                                 try {
                                                     await decideActivityApproval(approval.id, { decision: "changes_required", comment: note || undefined });
-                                                    setNotice("Changes requested.");
+                                                    toast.success("Changes requested.");
                                                     loadApprovals();
                                                 } catch {
-                                                    setNotice("Failed to request changes");
+                                                    toast.error("Failed to request changes");
                                                 }
                                                 setApprovalMenu(null);
                                             }}
@@ -4649,19 +4642,6 @@ export default function ActivitiesPage() {
                     {StageModal()}
                     {TaskModal()}
                     {ApprovalModal()}
-                    {notice && (
-                        <div className="activities-toast" role="status">
-                            <span>{notice}</span>
-                            <button
-                                type="button"
-                                className="activities-toast-close"
-                                onClick={() => setNotice(null)}
-                                aria-label="Dismiss notice"
-                            >
-                                <X size={14} />
-                            </button>
-                        </div>
-                    )}
                 </section>
             </div>
         </main>

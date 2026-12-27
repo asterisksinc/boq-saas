@@ -23,6 +23,7 @@ import {
   RefreshCw,
 } from "lucide-react";
 import * as XLSX from "xlsx";
+import { toast } from "@/components/ui/Toast";
 
 export type BoqUsageRecord = {
   id?: string;
@@ -460,7 +461,7 @@ export default function BoqTemplateUsage({
       setIsExportOpen(false);
       onNotice?.(`Exported ${dataToExport.length} usage records as ${format.toUpperCase()}.`);
     } catch (err) {
-      onNotice?.(err instanceof Error ? err.message : "Export failed.");
+      toast.error(err instanceof Error ? err.message : "Export failed.");
     }
   };
 

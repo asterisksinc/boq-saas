@@ -1177,26 +1177,6 @@
   max-width: 400px;
 }
 
-/* Toast Notifications */
-.mb-toast {
-  position: fixed;
-  bottom: 24px;
-  right: 24px;
-  z-index: 200;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  background: #0F172A;
-  color: #FFFFFF;
-  padding: 12px 18px;
-  border-radius: 8px;
-  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.2);
-  font-family: var(--mb-font);
-  font-size: 14px;
-  font-weight: 500;
-  animation: mbToastSlideUp 0.25s ease-out;
-}
-
 @keyframes mbToastSlideUp {
   from {
     opacity: 0;
@@ -1206,14 +1186,6 @@
     opacity: 1;
     transform: translateY(0);
   }
-}
-
-.mb-toast-success-icon {
-  color: #22C55E;
-}
-
-.mb-toast-error-icon {
-  color: #EF4444;
 }
 
 /* Mood Board Detail / Editor Page */
@@ -4217,8 +4189,6 @@
   box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
   animation: newMbModalPop 0.22s ease-out;
 }
-
-
 
 /* ==========================================================================
    Mood Board Success & Completed Modal (Figma Spec: Mood Board - Completed + Download)
@@ -7595,8 +7565,6 @@
     font-size: 10px;
   }
 }
-
-
 
 /* ==========================================================================
    ARCHITECTURAL MOODBOARD STUDIO & PRESENTATION VIEWER ENHANCEMENTS
