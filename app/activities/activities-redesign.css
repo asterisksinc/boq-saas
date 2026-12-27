@@ -4385,3 +4385,6 @@
 .view-task-drawer .view-task-inner-card { overflow-x: hidden; overflow-y: auto; scrollbar-width: none; }
 .view-task-drawer .view-task-inner-card::-webkit-scrollbar { display: none; }
 .view-task-inner-card > * { max-width: 100%; min-width: 0; box-sizing: border-box; }
+
+/* Figma #55: the stage pill must not run into Assigned To */
+.activities-tasks-table .col-stage, .tasks-table .col-stage { width: 185px; min-width: 185px; }
