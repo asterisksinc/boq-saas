@@ -3655,3 +3655,10 @@
 .boq-detail-btn-more { padding: 0; width: 46px; justify-content: center; }
 .boq-detail-more-menu { position: absolute; top: calc(100% + 6px); right: 0; z-index: 20; width: 200px; }
 .boq-detail-actions-right > .boq-detail-btn-action-ghost, .boq-detail-actions-right > .boq-detail-btn-action-save { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+
+/* Figma #84: the list columns share the spare width instead of PROJECT taking all of it */
+.boq-col-id-w { flex: 1 1 110px; }
+.boq-col-project-w { flex: 2 1 200px; }
+.boq-col-version-w, .boq-col-rooms-w, .boq-col-items-w { flex: 0.7 1 80px; }
+.boq-col-value-w, .boq-col-assigned-w { flex: 1.4 1 140px; }
+.boq-col-date-w, .boq-col-status-w { flex: 1 1 120px; }
