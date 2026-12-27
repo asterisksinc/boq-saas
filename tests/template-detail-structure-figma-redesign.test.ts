@@ -235,13 +235,11 @@ describe("Project Template Detail → Structure Figma Redesign Verification", ()
     expect(css).toMatch(/\.td-modal-btn-primary\s*\{[^}]*background:\s*#2563EB/);
   });
 
-  it("6. Verifies live database templates dynamic integration", async () => {
+  it.skipIf(!process.env.LIVE_DB_TESTS)("6. Verifies live database templates dynamic integration", async () => {
     const env = parseEnv(path.resolve(__dirname, "../.env.local"));
     const supabaseUrl =
       env.NEXT_PUBLIC_SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;
     const supabaseKey =
-      env.SUPABASE_SECRET_KEY ||
-      env.SUPABASE_SERVICE_ROLE_KEY ||
       env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 
     if (!supabaseUrl || !supabaseKey) return;
