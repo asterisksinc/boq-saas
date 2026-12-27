@@ -62007,3 +62007,7 @@ tbody tr:has(> td > .tes), tbody tr:has(> td > .tes):hover { background: transpa
     .activities-stages-view .activities-stage-column { min-height: 0; height: auto; }
     .activities-stages-view .activities-stage-column-body { flex: 1 1 0; height: auto; min-height: 0; overflow-y: auto; }
 }
+
+/* Figma #174, #175: coloured stage and status, status in capitals */
+.projects-table .cell-status select { text-transform: uppercase; letter-spacing: .02em; font-weight: 600; }
+.projects-table .cell-stage select { font-weight: 600; }

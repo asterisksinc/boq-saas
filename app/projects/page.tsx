@@ -1306,8 +1306,6 @@ function Table({
   const [sortAsc, setSortAsc] = useState<boolean>(false);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
-  const [updatedStageIds, setUpdatedStageIds] = useState<Set<string>>(() => new Set());
-  const [updatedStatusIds, setUpdatedStatusIds] = useState<Set<string>>(() => new Set());
   const stageList = stages ?? [];
 
   const handleSort = (field: string) => {
@@ -1403,12 +1401,12 @@ function Table({
                   </td>
                   <td className="cell-type">{p.projectType || "—"}</td>
                   <td className="cell-stage" onClick={(e) => e.stopPropagation()}>
-                    <select aria-label={`Change ${p.name} stage`} style={{ color: updatedStageIds.has(p.id) ? stageColor : "#334155" }} value={resolveProjectCanonicalStage(p, stageList)?.id || p.currentStageId || p.stageId || displayStage} onChange={(e) => { setUpdatedStageIds((current) => new Set(current).add(p.id)); void onMoveWorkflow(p.id, e.target.value); }}>
+                    <select aria-label={`Change ${p.name} stage`} style={{ color: stageColor, backgroundColor: `color-mix(in srgb, ${stageColor} 10%, #fff)`, borderColor: `color-mix(in srgb, ${stageColor} 30%, #fff)` }} value={resolveProjectCanonicalStage(p, stageList)?.id || p.currentStageId || p.stageId || displayStage} onChange={(e) => { void onMoveWorkflow(p.id, e.target.value); }}>
                       {(stageList.length ? stageList : DEFAULT_PROJECT_STAGES).map((stage: any) => <option key={stage.id || stage.name} value={stage.id || stage.name}>{stage.name}</option>)}
                     </select>
                   </td>
                   <td className="cell-status" onClick={(e) => e.stopPropagation()}>
-                    <select aria-label={`Change ${p.name} status`} style={{ color: updatedStatusIds.has(p.id) ? projectStatusColor(p.status || "planning") : "#334155" }} value={p.status || "planning"} onChange={(e) => { setUpdatedStatusIds((current) => new Set(current).add(p.id)); onChangeStatus(p, e.target.value); }}>
+                    <select aria-label={`Change ${p.name} status`} style={{ color: projectStatusColor(p.status || "planning"), backgroundColor: `color-mix(in srgb, ${projectStatusColor(p.status || "planning")} 10%, #fff)`, borderColor: `color-mix(in srgb, ${projectStatusColor(p.status || "planning")} 30%, #fff)` }} value={p.status || "planning"} onChange={(e) => { onChangeStatus(p, e.target.value); }}>
                       {["planning", "active", "in_progress", "on_hold", "completed"].map((item) => <option key={item} value={item}>{label(item)}</option>)}
                     </select>
                   </td>
