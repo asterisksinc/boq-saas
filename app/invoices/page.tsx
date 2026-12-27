@@ -363,6 +363,9 @@ export default function InvoicesPage() {
         }
     }
 
+    // The create view's title lives in the app header (figma #160).
+    const createTitle: { title?: string } = showCreate ? { title: "Create New Invoice" } : {};
+
     return (
         <main className="fig-dashboard invoices-page">
             <div className="fig-dashboard-glow" />
@@ -370,6 +373,7 @@ export default function InvoicesPage() {
             <div className="fig-dashboard-main">
                 <DashboardHeader
                     title="Invoices"
+                    {...createTitle}
                     onNew={() => setShowCreate(true)}
                     onSearch={(value) => {
                         setSearch(value);
@@ -1178,7 +1182,7 @@ function ReferenceInvoicePaper({
                         <strong>₹{formatNumber(calcSubtotal)}</strong>
                     </div>
                     <div className="ref-totals-row">
-                        <span>Total Tax ({taxRate}%)</span>
+                        <span>{items.every((it) => (it.taxRate ?? taxRate) === (items[0]?.taxRate ?? taxRate)) ? `Total Tax (${items[0]?.taxRate ?? taxRate}%)` : "Total Tax"}</span>
                         <span style={{ display: "none" }}>GST (</span>
                         <strong>₹{formatNumber(calcTax)}</strong>
                     </div>
@@ -2462,6 +2466,19 @@ function CreateInvoiceView({
         }
     }
 
+    // Summed per line, the way save_invoice stores it.
+    const totals = (() => {
+        const lines = items.map((it) => {
+            const quantity = Number(it.quantity) > 0 ? Number(it.quantity) : 1;
+            const taxRate = Number(it.taxRate ?? 18);
+            const taxable = Math.round(quantity * Math.max(0, Number(it.rate) || 0) * 100) / 100;
+            return { taxRate, taxable, tax: Math.round((taxable * taxRate) / 100 * 100) / 100 };
+        });
+        const sum = (key: "taxable" | "tax") => Math.round(lines.reduce((total, line) => total + line[key], 0) * 100) / 100;
+        const rates = new Set(lines.map((line) => line.taxRate));
+        return { taxable: sum("taxable"), tax: sum("tax"), total: Math.round((sum("taxable") + sum("tax")) * 100) / 100, taxRate: rates.size === 1 ? lines[0].taxRate : null };
+    })();
+
     // Filtered BOQs for dropdown search
     const filteredBoqs = boqs.filter((b) => {
         if (!boqSearch.trim()) return true;
@@ -2478,47 +2495,6 @@ function CreateInvoiceView({
 
     return (
         <div className="create-invoice-container">
-            {/* Header Bar */}
-            <div className="create-invoice-header">
-                <div className="create-invoice-header-left">
-                    <button
-                        type="button"
-                        className="btn-create-back"
-                        onClick={onClose}
-                        aria-label="Back to Invoices"
-                    >
-                        <ArrowLeft size={22} />
-                    </button>
-                    <h3 className="create-invoice-header-title">Create New Invoice</h3>
-                </div>
-                <div className="create-invoice-header-actions">
-                    <button
-                        type="button"
-                        className="btn-create-action btn-create-cancel"
-                        onClick={onClose}
-                        disabled={saving}
-                    >
-                        Cancel
-                    </button>
-                    <button
-                        type="button"
-                        className="btn-create-action btn-create-draft"
-                        onClick={() => void handleSave("draft")}
-                        disabled={saving}
-                    >
-                        {saving ? "Saving..." : "Save as Draft"}
-                    </button>
-                    <button
-                        type="button"
-                        className="btn-create-action btn-create-submit"
-                        onClick={() => void handleSave("pending")}
-                        disabled={saving}
-                    >
-                        {saving ? "Creating..." : "Create Invoice"}
-                    </button>
-                </div>
-            </div>
-
             {error && (
                 <div className="create-form-error-banner" role="alert">
                     {error}
@@ -3053,6 +3029,39 @@ function CreateInvoiceView({
                             </div>
                         </div>
                     </div>
+
+                    {/* Totals, linked to the bar below (figma #161) */}
+                    <div className="create-invoice-section-card" id="create-invoice-totals">
+                        <h4 className="create-invoice-section-title">TOTALS</h4>
+                        <dl className="create-totals">
+                            <div><dt>Taxable Amount</dt><dd>₹{formatNumber(totals.taxable)}</dd></div>
+                            <div><dt>{totals.taxRate === null ? "GST" : `GST @${totals.taxRate}%`}</dt><dd>₹{formatNumber(totals.tax)}</dd></div>
+                            <div className="create-totals-grand"><dt>Grand Total (incl. GST)</dt><dd>₹{formatNumber(totals.total)}</dd></div>
+                        </dl>
+                    </div>
+
+                    {/* Figma #160: the actions and total sit at the bottom, not in a top panel */}
+                    <div className="create-invoice-actionbar">
+                        <button
+                            type="button"
+                            className="create-actionbar-total"
+                            onClick={() => document.getElementById("create-invoice-totals")?.scrollIntoView({ behavior: "smooth", block: "center" })}
+                        >
+                            <span>TOTAL</span>
+                            <strong>₹{formatNumber(totals.total)}</strong>
+                        </button>
+                        <div className="create-invoice-header-actions">
+                            <button type="button" className="btn-create-action btn-create-cancel" onClick={onClose} disabled={saving}>
+                                Cancel
+                            </button>
+                            <button type="button" className="btn-create-action btn-create-draft" onClick={() => void handleSave("draft")} disabled={saving}>
+                                {saving ? "Saving..." : "Save as Draft"}
+                            </button>
+                            <button type="button" className="btn-create-action btn-create-submit" onClick={() => void handleSave("pending")} disabled={saving}>
+                                {saving ? "Creating..." : "Create Invoice"}
+                            </button>
+                        </div>
+                    </div>
                 </div>
 
                 {/* Right Column: Live Dynamic Preview Matching reference_2 invoice.pdf */}
@@ -3083,7 +3092,7 @@ function CreateInvoiceView({
                             shipToName={!sameAsBilling ? shipToName : clientName}
                             shipToAddress={!sameAsBilling ? (shipToAddress.line1.trim() ? shipToAddress : null) : (billingAddress.line1.trim() ? { ...billingAddress, gstin: buyerGstin } : null)}
                             items={items.map((it) => {
-                                const qty = Number(it.quantity) || 1;
+                                const qty = Number(it.quantity) > 0 ? Number(it.quantity) : 1;
                                 const rate = Number(it.rate) || 0;
                                 const taxable = Math.round(qty * rate * 100) / 100;
                                 const tax = Math.round((taxable * (it.taxRate ?? 18)) / 100 * 100) / 100;
@@ -3099,7 +3108,7 @@ function CreateInvoiceView({
                                     amount: Math.round((taxable + tax) * 100) / 100,
                                 };
                             })}
-                            taxRate={18}
+                            taxRate={totals.taxRate ?? 18}
                             currency={currency}
                             additionalNotes={additionalNotes}
                             termsAndConditions={termsAndConditions}

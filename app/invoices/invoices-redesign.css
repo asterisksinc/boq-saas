@@ -3245,3 +3245,13 @@
 .create-invoice-col-form input[type="number"].create-item-input { appearance: textfield; -moz-appearance: textfield; }
 .create-invoice-col-form input[type="number"].create-item-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 .create-invoice-col-form .btn-create-item-delete { width: 28px; }
+
+/* Figma #160/#161: totals close the form; the total and actions stay in reach at the bottom */
+.create-totals { margin: 0; display: flex; flex-direction: column; gap: 4px; width: 100%; font: 500 14px/1.2 'Urbanist', Inter, sans-serif; color: #64748B; }
+.create-totals > div { display: flex; justify-content: space-between; padding: 10px 12px; }
+.create-totals dd { margin: 0; color: #0F172A; }
+.create-totals .create-totals-grand { background: #E5EDFC; border-radius: 8px; font-weight: 600; color: #0F172A; }
+.create-invoice-actionbar { position: sticky; bottom: 16px; z-index: 20; box-sizing: border-box; width: 100%; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding: 12px 16px; background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 14px; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12); }
+.create-actionbar-total { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 0; background: none; border: none; cursor: pointer; font-family: 'Urbanist', Inter, sans-serif; }
+.create-actionbar-total span { font-size: 11px; font-weight: 600; color: #64748B; }
+.create-actionbar-total strong { font-size: 18px; font-weight: 700; color: #0F172A; }
