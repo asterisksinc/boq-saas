@@ -2860,15 +2860,15 @@ function CreateInvoiceView({
 
                         <div className="create-items-card-inner">
                             <div className="create-items-table-head-extended">
-                                <div className="create-items-th" style={{ width: 30, textAlign: "center", flexShrink: 0 }}>#</div>
+                                <div className="create-items-th" style={{ width: 20, textAlign: "center", flexShrink: 0 }}>#</div>
                                 <div className="create-items-th" style={{ flex: 1, paddingLeft: 8 }}>DESCRIPTION</div>
                                 <div className="create-items-th th-hsn">HSN/SAC</div>
                                 <div className="create-items-th th-unit">UNIT</div>
-                                <div className="create-items-th" style={{ width: 65, textAlign: "center", flexShrink: 0 }}>QTY</div>
-                                <div className="create-items-th" style={{ width: 85, textAlign: "right", flexShrink: 0 }}>RATE</div>
+                                <div className="create-items-th" style={{ width: 44, textAlign: "center", flexShrink: 0 }}>QTY</div>
+                                <div className="create-items-th" style={{ width: 68, textAlign: "right", flexShrink: 0 }}>RATE</div>
                                 <div className="create-items-th th-tax">TAX %</div>
-                                <div className="create-items-th" style={{ width: 90, textAlign: "right", flexShrink: 0 }}>AMOUNT</div>
-                                <div className="create-items-th" style={{ width: 36, flexShrink: 0 }} />
+                                <div className="create-items-th" style={{ width: 88, textAlign: "right", flexShrink: 0 }}>AMOUNT</div>
+                                <div className="create-items-th" style={{ width: 28, flexShrink: 0 }} />
                             </div>
 
                             <div className="create-items-rows-container">
@@ -2879,13 +2879,13 @@ function CreateInvoiceView({
                                     return (
                                         <div className="create-item-row-item" key={idx}>
                                             <div className="create-items-table-row" style={{ alignItems: "center" }}>
-                                                <div style={{ width: 30, textAlign: "center", fontSize: 12, color: "#64748B", flexShrink: 0 }}>
+                                                <div style={{ width: 20, textAlign: "center", fontSize: 12, color: "#64748B", flexShrink: 0 }}>
                                                     {idx + 1}
                                                 </div>
                                                 <div className="create-input-cell cell-desc" style={{ flex: 1 }}>
                                                     <input
                                                         className="create-item-input"
-                                                        placeholder="Enter Description"
+                                                        placeholder="Enter Description" title={it.description}
                                                         value={it.description}
                                                         onChange={(e) => updateItem(idx, "description", e.target.value)}
                                                     />
@@ -2917,7 +2917,7 @@ function CreateInvoiceView({
                                                         <option value="OTHERS">OTHERS</option>
                                                     </select>
                                                 </div>
-                                                <div className="create-input-cell" style={{ width: 65, flexShrink: 0 }}>
+                                                <div className="create-input-cell" style={{ width: 44, flexShrink: 0 }}>
                                                     <input
                                                         type="number"
                                                         min={1}
@@ -2928,7 +2928,7 @@ function CreateInvoiceView({
                                                         onChange={(e) => updateItem(idx, "quantity", Number(e.target.value))}
                                                     />
                                                 </div>
-                                                <div className="create-input-cell" style={{ width: 85, flexShrink: 0 }}>
+                                                <div className="create-input-cell" style={{ width: 68, flexShrink: 0 }}>
                                                     <input
                                                         type="number"
                                                         min={0}
@@ -2954,10 +2954,10 @@ function CreateInvoiceView({
                                                         <option value={28}>28%</option>
                                                     </select>
                                                 </div>
-                                                <div className="create-input-cell" style={{ width: 90, textAlign: "right", fontWeight: 600, fontSize: 12, flexShrink: 0 }}>
+                                                <div className="create-input-cell" style={{ width: 88, textAlign: "right", fontWeight: 600, fontSize: 12, flexShrink: 0 }}>
                                                     ₹{formatNumber(rowAmount)}
                                                 </div>
-                                                <div className="create-input-cell" style={{ width: 36, textAlign: "center", flexShrink: 0 }}>
+                                                <div className="create-input-cell" style={{ width: 28, textAlign: "center", flexShrink: 0 }}>
                                                     <button
                                                         type="button"
                                                         className="btn-create-item-delete"

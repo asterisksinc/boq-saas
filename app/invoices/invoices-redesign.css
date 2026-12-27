@@ -3234,7 +3234,14 @@
 /* Figma #159: notes and terms side by side, as in the designer's full-length screen */
 .create-notes-terms-row { width: 100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
 
-/* The item row's fixed columns left Description a sliver: keep it usable and scroll the table instead */
-.create-invoice-col-form .create-items-card-inner { overflow-x: auto; }
+/* The item table fits its column without scrolling: tight fixed columns, Description takes the rest */
 .create-invoice-col-form .create-items-table-head-extended,
-.create-invoice-col-form .create-items-rows-container { min-width: 760px; }
+.create-invoice-col-form .create-items-table-row { gap: 4px; }
+.create-invoice-col-form .create-items-th { padding: 8px 2px !important; font-size: 11px; }
+.create-invoice-col-form .th-hsn, .create-invoice-col-form .cell-hsn { width: 56px; }
+.create-invoice-col-form .th-unit, .create-invoice-col-form .cell-unit { width: 62px; }
+.create-invoice-col-form .th-tax, .create-invoice-col-form .cell-tax { width: 54px; }
+.create-invoice-col-form .create-item-input { padding-left: 5px; padding-right: 5px; min-width: 0; text-overflow: ellipsis; }
+.create-invoice-col-form input[type="number"].create-item-input { appearance: textfield; -moz-appearance: textfield; }
+.create-invoice-col-form input[type="number"].create-item-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.create-invoice-col-form .btn-create-item-delete { width: 28px; }
