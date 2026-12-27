@@ -88,7 +88,8 @@ describe("BOQ Creation Workflow, Blank BOQ, and Versioning Redesign", () => {
             expect(detailsContent).toContain('className="boq-details-modal-redesign"');
             expect(cssContent).toContain(".boq-details-modal-redesign {");
             expect(cssContent).toContain("width: 590px;");
-            expect(cssContent).toContain("min-height: 508px;");
+            // Figma #89: the modal is as tall as its content
+            expect(cssContent).not.toContain("min-height: 508px;");
         });
 
         it("displays the required title and subtitle hierarchy", () => {
