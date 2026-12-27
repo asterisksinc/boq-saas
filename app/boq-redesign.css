@@ -3804,3 +3804,21 @@ form > .boq-category-form-label + .boq-addcat-title-wrap { margin-top: 8px; }
 
 /* Same title size as the other dialogs */
 .boq-category-form-modal .boq-category-form-title { font-size: 18px; font-weight: 600; line-height: 120%; letter-spacing: normal; }
+
+/* Figma #115 (frame 642:10022): the item picker drawer */
+.boq-picker-backdrop { position: fixed; inset: 0; z-index: 1000; display: flex; justify-content: flex-end; padding: 12px; background: var(--scrim); backdrop-filter: blur(7px); }
+.boq-picker-drawer { box-sizing: border-box; width: min(590px, 100%); height: 100%; display: flex; flex-direction: column; gap: 16px; padding: 16px; border-radius: 16px; background: #F8FAFC; font-family: 'Urbanist', Inter, sans-serif; }
+.boq-picker-header, .boq-picker-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.boq-picker-header h3 { margin: 0; font-size: 18px; font-weight: 600; color: #0F172A; }
+.boq-picker-header p { margin: 4px 0 0; font-size: 14px; color: #64748B; }
+.boq-picker-body { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 16px; padding: 16px; border-radius: 14px; background: #FFFFFF; }
+.boq-picker-toolbar { display: flex; gap: 16px; }
+.boq-picker-search { flex: 1; display: flex; align-items: center; gap: 10px; padding: 0 16px; height: 46px; border: 1px solid #E2E8F0; border-radius: 8px; color: #0F172A; }
+.boq-picker-search input { flex: 1; min-width: 0; border: none; outline: none; font: 400 14px 'Urbanist', Inter, sans-serif; }
+.boq-picker-new { display: inline-flex; align-items: center; gap: 8px; height: 46px; padding: 0 20px; border: none; border-radius: 6px; background: #2563EB; color: #FFFFFF; font: 600 14px 'Urbanist', Inter, sans-serif; cursor: pointer; }
+.boq-picker-list { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+.boq-picker-row { display: flex; align-items: center; gap: 14px; padding: 12px 14px; border: 1px solid #E2E8F0; border-radius: 12px; font-size: 14px; color: #0F172A; cursor: pointer; }
+.boq-picker-row.checked { border-color: #2563EB; }
+.boq-picker-name { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.boq-picker-name small { font-size: 14px; color: #64748B; }
+.boq-picker-empty { margin: auto; text-align: center; color: #64748B; font-size: 14px; }

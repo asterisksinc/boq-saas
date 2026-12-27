@@ -25,6 +25,10 @@ import { type BoqListItem, formatFullIndianCurrency } from "@/lib/domain/boq-dat
 import { apiRequest, getApiErrorMessage } from "@/lib/api/client";
 import type { BoqItem, BoqSubcategory, BoqCategory } from "@/lib/types";
 import AddCategoriesModal from "@/components/boqs/AddCategoriesModal";
+import PickItemsDrawer from "@/components/boqs/PickItemsDrawer";
+import PickSubcategoriesModal from "@/components/boqs/PickSubcategoriesModal";
+import { getCostingCategories } from "@/lib/api/costing";
+import { itemCategories, pickedItemPayload, subcategoryOptions, type PickerCategory, type PickerItem } from "@/lib/boq/pickers";
 import InlineNumberCell from "@/components/boqs/InlineNumberCell";
 import ActionMenu from "@/components/ui/ActionMenu";
 
@@ -304,6 +308,66 @@ export default function BoqRoomCategoryView({
         }
     };
 
+    // ──────────────── Library pickers (figma #114, #115) ────────────────
+    const [costingCategories, setCostingCategories] = useState<PickerCategory[]>([]);
+    const [showSubcategoryPicker, setShowSubcategoryPicker] = useState(false);
+    /** null is closed; `sub` is the sub-category the items go under */
+    const [itemPicker, setItemPicker] = useState<{ sub: BoqSubcategory | null } | null>(null);
+
+    useEffect(() => {
+        let cancelled = false;
+        // seed: false, so opening a BOQ never writes default categories to the workspace
+        getCostingCategories({ pageSize: 100, seed: false })
+            .then((res) => { if (!cancelled) setCostingCategories((res?.items ?? []) as PickerCategory[]); })
+            .catch(() => undefined);
+        return () => { cancelled = true; };
+    }, []);
+
+    const subcategoryChoices = subcategoryOptions(costingCategories, activeCategory?.name ?? "", subcategories.map((s) => s.name));
+
+    const openCustomSubcategory = () => {
+        setShowSubcategoryPicker(false);
+        setNewSubcategoryName("");
+        setNewSubcategoryDesc("");
+        setFeedbackError("");
+        setShowAddSubcategoryModal(true);
+    };
+
+    // With nothing to tick, go straight to typing a name
+    const openSubcategoryPicker = () => {
+        if (!subcategoryChoices.length) return openCustomSubcategory();
+        setFeedbackError("");
+        setShowSubcategoryPicker(true);
+    };
+
+    const openAddItemModal = (sub: BoqSubcategory | null) => {
+        setFeedbackError("");
+        setItemPicker({ sub });
+    };
+
+    /** One request at a time through the existing endpoints; a failure says how many got in. */
+    const addPicked = async (path: string, bodies: object[], noun: string, close: () => void) => {
+        setLoadingAction(true);
+        setFeedbackError("");
+        let added = 0;
+        try {
+            for (const body of bodies) {
+                await apiRequest(path, { method: "POST", body: JSON.stringify(body) });
+                added += 1;
+            }
+            close();
+            setFeedbackSuccess(`${added} ${added === 1 ? noun : noun.replace(/y$/, "ie") + "s"} added.`);
+            setTimeout(() => setFeedbackSuccess(""), 4000);
+        } catch (err) {
+            // Close after a partial add, so retrying cannot add the same ones twice
+            if (added) close();
+            setFeedbackError(`${added} of ${bodies.length} ${noun.replace(/y$/, "ie")}s added. ${getApiErrorMessage(err) || ""}`.trim());
+        } finally {
+            setLoadingAction(false);
+            if (added) await onRefreshBoq();
+        }
+    };
+
     // ──────────────── Subcategory Handlers ────────────────
 
     const handleCreateSubcategory = async (e: React.FormEvent) => {
@@ -412,7 +476,7 @@ export default function BoqRoomCategoryView({
 
     // ──────────────── Item Handlers ────────────────
 
-    const openAddItemModal = (subcat?: BoqSubcategory | null) => {
+    const openNewItemForm = (subcat?: BoqSubcategory | null) => {
         setTargetSubcategoryForAdd(subcat || null);
         setAddItemSubcatId(subcat?.id || "");
         setItemName("");
@@ -813,12 +877,7 @@ export default function BoqRoomCategoryView({
                                     <button
                                         type="button"
                                         className="boq-btn-add-subcategory-primary project-create-continue-btn"
-                                        onClick={() => {
-                                            setNewSubcategoryName("");
-                                            setNewSubcategoryDesc("");
-                                            setFeedbackError("");
-                                            setShowAddSubcategoryModal(true);
-                                        }}
+                                        onClick={openSubcategoryPicker}
                                     >
                                         <Plus size={18} />
                                         <span>Add Subcategory</span>
@@ -943,11 +1002,7 @@ export default function BoqRoomCategoryView({
                                             type="button"
                                             className="boq-btn-add-subcategory-primary project-create-continue-btn"
                                             style={{ marginTop: "8px" }}
-                                            onClick={() => {
-                                                setNewSubcategoryName("");
-                                                setNewSubcategoryDesc("");
-                                                setShowAddSubcategoryModal(true);
-                                            }}
+                                            onClick={openSubcategoryPicker}
                                         >
                                             <Plus size={16} />
                                             <span>Add First Subcategory</span>
@@ -1620,6 +1675,44 @@ export default function BoqRoomCategoryView({
                         </form>
                     </div>
                 </div>
+            )}
+
+            {showSubcategoryPicker && activeCategory && (
+                <PickSubcategoriesModal
+                    categoryName={activeCategory.name}
+                    options={subcategoryChoices}
+                    saving={loadingAction}
+                    error={feedbackError}
+                    onClose={() => setShowSubcategoryPicker(false)}
+                    onCustom={openCustomSubcategory}
+                    onSubmit={(names) => void addPicked(
+                        `/api/v1/boqs/${activeBoq.id}/categories/${activeCategory.id}/subcategories`,
+                        names.map((name) => ({ name })),
+                        "sub-category",
+                        () => setShowSubcategoryPicker(false),
+                    )}
+                />
+            )}
+
+            {itemPicker && activeCategory && (
+                <PickItemsDrawer
+                    categoryIds={itemCategories(costingCategories, activeCategory.name, itemPicker.sub?.name).map((c) => c.id)}
+                    context={`${activeCategory.name}${itemPicker.sub ? ` → ${itemPicker.sub.name}` : ""}`}
+                    saving={loadingAction}
+                    error={feedbackError}
+                    onClose={() => setItemPicker(null)}
+                    onNewItem={() => {
+                        const { sub } = itemPicker;
+                        setItemPicker(null);
+                        openNewItemForm(sub);
+                    }}
+                    onSubmit={(picked: PickerItem[]) => void addPicked(
+                        `/api/v1/boqs/${activeBoq.id}/categories/${activeCategory.id}/items`,
+                        picked.map((item) => pickedItemPayload(item, costingCategories, itemPicker.sub)),
+                        "item",
+                        () => setItemPicker(null),
+                    )}
+                />
             )}
 
             {/* 5. Add Item Modal (Contextual to Selected Subcategory) */}
