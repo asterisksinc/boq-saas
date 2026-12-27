@@ -714,25 +714,6 @@ export default function ProposalEditorModal({
 
                                 <button
                                     type="button"
-                                    className={`proposal-option-card ${selectedType === "boq" ? "selected" : ""}`}
-                                    onClick={() => setSelectedType("boq")}
-                                    onDoubleClick={() => {
-                                        setSourceType("boq");
-                                        setStep("editor");
-                                        setActiveTab("boq");
-                                    }}
-                                >
-                                    <div className="proposal-option-icon">
-                                        <img src="/assets/proposal-from-boq.svg" alt="" width={20} height={20} />
-                                    </div>
-                                    <div className="proposal-option-text">
-                                        <h3 className="proposal-option-title">From BOQ</h3>
-                                        <p className="proposal-option-desc">Auto-populate rooms & pricing from BOQs</p>
-                                    </div>
-                                </button>
-
-                                <button
-                                    type="button"
                                     className={`proposal-option-card ${selectedType === "duplicate" ? "selected" : ""}`}
                                     onClick={() => setSelectedType("duplicate")}
                                     onDoubleClick={() => {
@@ -749,23 +730,6 @@ export default function ProposalEditorModal({
                                     </div>
                                 </button>
 
-                                <button
-                                    type="button"
-                                    className={`proposal-option-card ${selectedType === "template" ? "selected" : ""}`}
-                                    onClick={() => setSelectedType("template")}
-                                    onDoubleClick={() => {
-                                        setSourceType("template");
-                                        setStep("editor");
-                                    }}
-                                >
-                                    <div className="proposal-option-icon">
-                                        <img src="/assets/proposal-from-template.svg" alt="" width={20} height={20} />
-                                    </div>
-                                    <div className="proposal-option-text">
-                                        <h3 className="proposal-option-title">From Template</h3>
-                                        <p className="proposal-option-desc">Use a saved project template</p>
-                                    </div>
-                                </button>
                             </div>
                         </div>
 
