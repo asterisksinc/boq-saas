@@ -1045,7 +1045,7 @@ export default function ProposalEditorModal({
                                                     <span className="proposal-section-num">2</span>
                                                     <div>
                                                         <h3>Project Information & Introduction</h3>
-                                                        <p>Link project or BOQ/template source and customize the client greeting</p>
+                                                        <p>Link project or BOQ/template source</p>
                                                     </div>
                                                 </div>
                                             </div>
@@ -1183,28 +1183,6 @@ export default function ProposalEditorModal({
                                                 </div>
                                             )}
 
-                                            <div className="proposal-grid-2" style={{ marginTop: 12 }}>
-                                                <div className="proposal-field">
-                                                    <label>Client Greeting</label>
-                                                    <input
-                                                        type="text"
-                                                        value={quotation.introGreeting}
-                                                        onChange={(e) =>
-                                                            setQuotation((prev) => ({ ...prev, introGreeting: e.target.value }))
-                                                        }
-                                                    />
-                                                </div>
-                                                <div className="proposal-field">
-                                                    <label>Introduction Line</label>
-                                                    <input
-                                                        type="text"
-                                                        value={quotation.introBody}
-                                                        onChange={(e) =>
-                                                            setQuotation((prev) => ({ ...prev, introBody: e.target.value }))
-                                                        }
-                                                    />
-                                                </div>
-                                            </div>
                                         </section>
 
                                         {/* SECTION 3: Proposal Information & Company Settings */}
@@ -1214,7 +1192,7 @@ export default function ProposalEditorModal({
                                                     <span className="proposal-section-num">3</span>
                                                     <div>
                                                         <h3>Proposal Information</h3>
-                                                        <p>Quote number, dates, price version, author, and revision</p>
+                                                        <p>Quote number, dates and author</p>
                                                     </div>
                                                 </div>
                                                 <button
@@ -1244,7 +1222,7 @@ export default function ProposalEditorModal({
                                                     />
                                                 </div>
                                                 <div className="proposal-field">
-                                                    <label>Quotation Date</label>
+                                                    <label>Proposal Date</label>
                                                     <input
                                                         type="date"
                                                         value={quotation.quote.quotationDate}
@@ -1270,20 +1248,6 @@ export default function ProposalEditorModal({
                                                     />
                                                 </div>
                                                 <div className="proposal-field">
-                                                    <label>Price Version</label>
-                                                    <input
-                                                        type="text"
-                                                        placeholder="e.g. February, 2026"
-                                                        value={quotation.quote.priceVersion}
-                                                        onChange={(e) =>
-                                                            setQuotation((prev) => ({
-                                                                ...prev,
-                                                                quote: { ...prev.quote, priceVersion: e.target.value },
-                                                            }))
-                                                        }
-                                                    />
-                                                </div>
-                                                <div className="proposal-field">
                                                     <label>Prepared By</label>
                                                     <input
                                                         type="text"
@@ -1293,20 +1257,6 @@ export default function ProposalEditorModal({
                                                             setQuotation((prev) => ({
                                                                 ...prev,
                                                                 quote: { ...prev.quote, preparedBy: e.target.value },
-                                                            }))
-                                                        }
-                                                    />
-                                                </div>
-                                                <div className="proposal-field">
-                                                    <label>Revision Number</label>
-                                                    <input
-                                                        type="text"
-                                                        placeholder="R0"
-                                                        value={quotation.quote.revisionNumber}
-                                                        onChange={(e) =>
-                                                            setQuotation((prev) => ({
-                                                                ...prev,
-                                                                quote: { ...prev.quote, revisionNumber: e.target.value },
                                                             }))
                                                         }
                                                     />
