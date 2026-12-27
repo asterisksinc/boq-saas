@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import HomeNav from "@/components/home/HomeNav";
 import { FaqSection, IntegrationCard } from "@/components/home/IntegrationBlocks";
-import { CtaBand, IntegrationsArt, SiteFooter, Tag, Testimonials, TrustedLogos } from "@/components/home/MarketingBlocks";
+import { CtaBand, IntegrationsArt, SiteFooter, Tag, TrustedLogos } from "@/components/home/MarketingBlocks";
 import { INTEGRATIONS, INTEGRATIONS_FAQS } from "@/lib/marketing/integrations";
 import "../home.css";
 import "./connect.css";
@@ -59,8 +59,6 @@ export default function IntegrationsMarketingPage() {
           </div>
         </div>
       </section>
-
-      <Testimonials tag="Trusted by Design Businesses" />
 
       <FaqSection
         tag="Integration Questions"

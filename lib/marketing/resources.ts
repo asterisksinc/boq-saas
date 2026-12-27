@@ -25,7 +25,6 @@ import {
   Sofa,
   Sparkles,
   Store,
-  Trophy,
   UserPlus,
   Wrench,
   Zap,
@@ -35,7 +34,7 @@ import { FEATURES_FAQ } from "@/lib/marketing/features";
 import { INTEGRATIONS_FAQS } from "@/lib/marketing/integrations";
 import { PRODUCT_FAQS } from "@/lib/marketing/product-overview";
 
-// Data for the public Resources pages: hub, templates, product updates, help center, FAQs and case studies.
+// Data for the public Resources pages: hub, templates, product updates, help center and FAQs.
 // Blog posts and guides live in lib/marketing/articles.ts.
 
 /* ---------- Resource Center hub ---------- */
@@ -47,7 +46,6 @@ export const RESOURCE_SECTIONS: ResourceSection[] = [
   { title: "Guides", href: "/guides", icon: BookOpen, text: "Step-by-step playbooks for BOQs, pricing and project workflows.", count: `${GUIDES.length} guides` },
   { title: "BOQ Templates", href: "/boq-templates", icon: Calculator, text: "Room-wise BOQ structures for homes, kitchens and commercial fit-outs." },
   { title: "Costing Templates", href: "/costing-templates", icon: Layers, text: "Ready costing-library categories with the items and units you'll need." },
-  { title: "Case Studies", href: "/case-studies", icon: Trophy, text: "How design and build teams run their projects with RVYO." },
   { title: "Product Updates", href: "/product-updates", icon: Megaphone, text: "What's new in RVYO, release by release." },
   { title: "Help Center", href: "/help-center", icon: LifeBuoy, text: "Answers on setup, BOQs, billing, integrations and your account." },
   { title: "FAQs", href: "/faqs", icon: CircleHelp, text: "Quick answers about the product, pricing and getting started." },
@@ -432,18 +430,3 @@ export const FAQ_GROUPS: { title: string; id: string; icon: LucideIcon; items: {
 ];
 
 /* ---------- Case studies ---------- */
-
-export type CaseStudy = {
-  slug: string;
-  company: string;
-  city: string;
-  segment: string;
-  title: string;
-  excerpt: string;
-};
-
-/**
- * Published customer stories. Empty until we have real, approved stories: the page shows a "coming soon" state
- * instead of placeholder customers or numbers (same rule as the About page).
- */
-export const CASE_STUDIES: CaseStudy[] = [];

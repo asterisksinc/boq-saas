@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { ArrowRight } from "lucide-react";
 import HomeNav from "@/components/home/HomeNav";
-import { CtaBand, SiteFooter, Tag, TrustedLogos } from "@/components/home/MarketingBlocks";
+import { CtaBand, SiteFooter, Tag } from "@/components/home/MarketingBlocks";
 import { ABOUT_FEATURES } from "@/lib/marketing/modules";
 import "../home.css";
 import "../module-page.css";
@@ -31,7 +31,6 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <TrustedLogos>Trusted by design studios, contractors, and project teams across India.</TrustedLogos>
 
       <section className="mp-section rv-container" id="core-features">
         <div className="mp-head">

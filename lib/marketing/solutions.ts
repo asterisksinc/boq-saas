@@ -22,7 +22,6 @@ export type SolutionDetail = {
   slug: SolutionSlug;
   name: string;
   hero: { tag: string; title: string; text: string };
-  trusted: string;
   problem: { tag: string; title: string; text: string; cards: Pair[] };
   overview: { title: string; text: string; cards: IconCard[] };
   workflow: { tag: string; title: string; steps: { title: string; slug: FeatureSlug; sub: string; points: [string, string, string] }[] };
@@ -46,7 +45,6 @@ export const SOLUTION_DETAILS: Record<SolutionSlug, SolutionDetail> = {
       title: "Stop running your design practice on WhatsApp and Excel. Run it on RVYO.",
       text: "From the first enquiry to the final payment, RVYO connects your leads, BOQs, proposals, approvals, and invoices in one workspace, so you design more and chase less.",
     },
-    trusted: "Trusted by interior designers and design studios across India.",
     problem: {
       tag: "The Hidden Cost of \"Making It Work\"",
       title: "Your talent is creative. Your back office shouldn't be chaos.",
@@ -206,7 +204,6 @@ export const SOLUTION_DETAILS: Record<SolutionSlug, SolutionDetail> = {
       title: "Run your entire design studio on one system, not ten tools.",
       text: "RVYO connects your leads, BOQs, projects, approvals, and invoices, so your whole team works from the same information and every project stays profitable.",
     },
-    trusted: "Trusted by design studios and project teams across India.",
     problem: {
       tag: "Where Studios Lose Time and Money",
       title: "As your studio grows, your systems stop keeping up.",
@@ -366,7 +363,6 @@ export const SOLUTION_DETAILS: Record<SolutionSlug, SolutionDetail> = {
       title: "Run every project stage, file, and approval from one system built for architecture firms.",
       text: "RVYO connects your leads, scope and BOQs, project stages, documents, client approvals, and invoices, so your firm delivers on time and gets paid with clarity.",
     },
-    trusted: "Trusted by architecture firms, design studios, and project teams across India.",
     problem: {
       tag: "Where Firms Lose Time and Fees",
       title: "Great design gets slowed down by scattered project administration.",
@@ -526,7 +522,6 @@ export const SOLUTION_DETAILS: Record<SolutionSlug, SolutionDetail> = {
       title: "Quote, execute, and get paid on every turnkey project, with your margins in view.",
       text: "RVYO connects your BOQs, vendor expenses, project stages, invoices, and payments, so you control costs and know what each project really earns.",
     },
-    trusted: "Trusted by turnkey contractors, design-build firms, and project teams across India.",
     problem: {
       tag: "Where Contractors Lose Margin",
       title: "On a turnkey project, small leaks become big losses.",
@@ -686,7 +681,6 @@ export const SOLUTION_DETAILS: Record<SolutionSlug, SolutionDetail> = {
       title: "One system for design and build, so nothing is lost between the drawing and the site.",
       text: "RVYO connects your leads, BOQs, approvals, project stages, expenses, and invoices, so design decisions flow straight into execution and your margins stay visible.",
     },
-    trusted: "Trusted by design-build firms, turnkey contractors, and project teams across India.",
     problem: {
       tag: "Where Design-Build Firms Lose Value",
       title: "You promise one team. Your systems still run as two.",
@@ -846,7 +840,6 @@ export const SOLUTION_DETAILS: Record<SolutionSlug, SolutionDetail> = {
       title: "Quote faster, price consistently, and see the margin on every modular order.",
       text: "RVYO turns your items, rates, and BOQ templates into reusable building blocks, so every quote, proposal, and invoice starts from one reliable source.",
     },
-    trusted: "Trusted by modular furniture companies, contractors, and design teams across India.",
     problem: {
       tag: "Where Modular Businesses Lose Margin",
       title: "Repeatable products deserve a repeatable system.",
@@ -1006,7 +999,6 @@ export const SOLUTION_DETAILS: Record<SolutionSlug, SolutionDetail> = {
       title: "Quote faster, control site costs, and get paid on time.",
       text: "RVYO helps interior contractors turn scope into accurate BOQs and proposals, track expenses against every job, and collect payments with clear, GST-ready invoices.",
     },
-    trusted: "Trusted by interior contractors, turnkey firms, and project teams across India.",
     problem: {
       tag: "Where Contractors Lose Money",
       title: "Your work is on the site. Your profit leaks in the paperwork.",
@@ -1166,7 +1158,6 @@ export const SOLUTION_DETAILS: Record<SolutionSlug, SolutionDetail> = {
       title: "Scale your project business without scaling the chaos.",
       text: "RVYO gives growing teams one system for leads, estimates, projects, approvals, and finances, so more projects don't mean more mess, missed follow-ups, or hidden losses.",
     },
-    trusted: "Trusted by growing design, contracting, and project teams across India.",
     problem: {
       tag: "Where Growth Starts to Hurt",
       title: "What worked for one person breaks when the team grows.",
