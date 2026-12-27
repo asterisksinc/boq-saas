@@ -32,6 +32,7 @@ import {
   formatDateString,
   detectCategoryAndFormat,
 } from "@/lib/templates/default-documents";
+import { toast } from "@/components/ui/Toast";
 
 interface TemplateDocumentsProps {
   templateId: string;
@@ -87,8 +88,6 @@ export default function TemplateDocuments({
 
   // Notification / Saving state
   const [saving, setSaving] = useState(false);
-  const [saveSuccess, setSaveSuccess] = useState(false);
-  const [saveError, setSaveError] = useState<string | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -130,15 +129,13 @@ export default function TemplateDocuments({
   const commitDocumentsChange = async (nextDocs: TemplateDocumentItem[]) => {
     try {
       setSaving(true);
-      setSaveError(null);
       await updateTemplateDocuments(templateId, nextDocs);
       setDocuments(nextDocs);
-      setSaveSuccess(true);
-      setTimeout(() => setSaveSuccess(false), 2500);
+      toast.success("Documents updated and saved successfully.");
       onUpdate?.();
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Failed to update documents.";
-      setSaveError(msg);
+      toast.error(msg);
     } finally {
       setSaving(false);
     }
@@ -265,18 +262,6 @@ export default function TemplateDocuments({
 
   return (
     <div className="td-documents-shell">
-      {/* ── Status Notifications ────────────────────────────────────────── */}
-      {saveSuccess && (
-        <div className="td-inspector-alert success" style={{ marginBottom: 4 }}>
-          <Check size={14} />
-          <span>Documents updated and saved successfully.</span>
-        </div>
-      )}
-      {saveError && (
-        <div className="td-inspector-alert error" style={{ marginBottom: 4 }}>
-          <span>{saveError}</span>
-        </div>
-      )}
 
       {/* ── 1. Section Header & Toolbar (Figma Frame 2147225198) ─────────── */}
       <div className="td-doc-header-row">

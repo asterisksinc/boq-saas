@@ -52173,27 +52173,6 @@ input[type="number"]::-webkit-outer-spin-button {
     cursor: pointer;
 }
 
-.td-inspector-alert {
-    padding: 8px 12px;
-    border-radius: 6px;
-    font-size: 12px;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-}
-
-.td-inspector-alert.success {
-    background: #ecfdf5;
-    color: #059669;
-    border: 1px solid #a7f3d0;
-}
-
-.td-inspector-alert.error {
-    background: #fef2f2;
-    color: #ef4444;
-    border: 1px solid #fecaca;
-}
-
 /* ── Costing & BOQ Layout (Screenshot 3) ─────────────────────────── */
 .td-costing-layout {
     display: grid;

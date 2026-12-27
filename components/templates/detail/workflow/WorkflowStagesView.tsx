@@ -79,8 +79,6 @@ interface WorkflowStagesViewProps {
   onUpdateTasks?: (tasks: MockWorkflowTask[]) => void;
   onSaveBackend?: () => Promise<void>;
   saving?: boolean;
-  saveSuccess?: boolean;
-  saveError?: string | null;
 }
 
 const defaultInitialStages: WorkflowStageItem[] = [
@@ -437,8 +435,6 @@ export default function WorkflowStagesView({
   onUpdateTasks,
   onSaveBackend,
   saving = false,
-  saveSuccess = false,
-  saveError = null,
 }: WorkflowStagesViewProps) {
   // Normalize stages
   const stages: WorkflowStageItem[] = useMemo(() => {
@@ -1247,17 +1243,6 @@ export default function WorkflowStagesView({
             </div>
 
             <div className="body">
-              {saveSuccess && (
-                <div className="td-inspector-alert success">
-                  <Check size={14} />
-                  <span>Changes saved to template.</span>
-                </div>
-              )}
-              {saveError && (
-                <div className="td-inspector-alert error">
-                  <span>{saveError}</span>
-                </div>
-              )}
 
               <div className="td-form-group">
                 <label className="td-form-label">

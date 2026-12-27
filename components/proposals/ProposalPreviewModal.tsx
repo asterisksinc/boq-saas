@@ -151,7 +151,7 @@ export default function ProposalPreviewModal({
             URL.revokeObjectURL(url);
             toast.success("PDF downloaded.");
         } catch (err) {
-            setError(getApiErrorMessage(err));
+            toast.error(getApiErrorMessage(err));
         } finally {
             setActionLoading(false);
         }
@@ -167,7 +167,7 @@ export default function ProposalPreviewModal({
             toast.success("Quotation sent to client.");
             onRefresh?.();
         } catch (err) {
-            setError(getApiErrorMessage(err));
+            toast.error(getApiErrorMessage(err));
         } finally {
             setActionLoading(false);
         }
@@ -183,7 +183,7 @@ export default function ProposalPreviewModal({
             onRefresh?.();
             onRevisionCreated?.(rev);
         } catch (err) {
-            setError(getApiErrorMessage(err));
+            toast.error(getApiErrorMessage(err));
         } finally {
             setActionLoading(false);
         }

@@ -12,7 +12,6 @@ import {
     Send,
     Clock,
     AlertCircle,
-    CheckCircle,
     FileText,
     Sparkles,
     LayoutDashboard,
@@ -51,6 +50,7 @@ import DashboardRail from "@/components/DashboardRail";
 import DashboardHeader from "@/components/DashboardHeader";
 import TicketWizardDrawer from "@/components/TicketWizardDrawer";
 import "./help-redesign.css";
+import { toast } from "@/components/ui/Toast";
 
 const priorityConfig: Record<string, { label: string; color: string; bg: string }> = {
     low: { label: "Low", color: "#16a34a", bg: "#f0fdf4" },
@@ -453,12 +453,10 @@ export default function HelpPage() {
     const [sendingReply, setSendingReply] = useState(false);
 
     // Feedback Notice
-    const [notice, setNotice] = useState<{ message: string; type: "success" | "error" } | null>(null);
     const [articleFeedbackGiven, setArticleFeedbackGiven] = useState(false);
 
     const showNotice = (message: string, type: "success" | "error" = "success") => {
-        setNotice({ message, type });
-        setTimeout(() => setNotice(null), 4000);
+        toast[type](message);
     };
 
     // Load Help Center Overview
@@ -682,27 +680,6 @@ export default function HelpPage() {
                 <DashboardHeader title="Help & Support" />
 
                 <section className="help-content">
-                    {/* Notice Toast */}
-                    {notice && (
-                        <div
-                            className={`notice-banner ${notice.type}`}
-                            style={{
-                                display: "flex",
-                                alignItems: "center",
-                                gap: "8px",
-                                padding: "12px 16px",
-                                borderRadius: "8px",
-                                background: notice.type === "success" ? "#dcfce7" : "#fee2e2",
-                                color: notice.type === "success" ? "#15803d" : "#b91c1c",
-                                border: `1px solid ${notice.type === "success" ? "#86efac" : "#fca5a5"}`,
-                                fontSize: "13px",
-                                fontWeight: "500",
-                            }}
-                        >
-                            {notice.type === "success" ? <CheckCircle size={16} /> : <AlertCircle size={16} />}
-                            <span>{notice.message}</span>
-                        </div>
-                    )}
 
                     {/* View: Help Center Main */}
                     {view === "center" && (

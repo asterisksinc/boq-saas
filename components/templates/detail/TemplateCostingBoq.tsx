@@ -13,14 +13,13 @@ import {
   GripVertical,
   ChevronLeft,
   X,
-  Check,
   Trash2,
   Copy,
-  AlertCircle,
   Layers,
   ArrowUpDown,
 } from "lucide-react";
 import { updateTemplateSection } from "@/lib/api/templates";
+import { toast } from "@/components/ui/Toast";
 
 export interface BoqItem {
   id: string;
@@ -347,8 +346,6 @@ export default function TemplateCostingBoq({
 
   // Save / Persistence states
   const [saving, setSaving] = useState(false);
-  const [saveSuccess, setSaveSuccess] = useState(false);
-  const [saveError, setSaveError] = useState<string | null>(null);
 
   // Drag and drop state for items
   const [draggedItemIndex, setDraggedItemIndex] = useState<number | null>(null);
@@ -408,7 +405,6 @@ export default function TemplateCostingBoq({
   const persistChanges = async (nextRooms: BoqRoom[]) => {
     try {
       setSaving(true);
-      setSaveError(null);
 
       // Collect all sections flattened for costing_boq
       const allSections = nextRooms.flatMap((r) =>
@@ -435,12 +431,11 @@ export default function TemplateCostingBoq({
       });
 
       setRooms(nextRooms);
-      setSaveSuccess(true);
-      setTimeout(() => setSaveSuccess(false), 2500);
+      toast.success("BOQ changes saved successfully.");
       onUpdate?.();
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Failed to save BOQ changes.";
-      setSaveError(msg);
+      toast.error(msg);
     } finally {
       setSaving(false);
     }
@@ -966,18 +961,6 @@ export default function TemplateCostingBoq({
 
       {/* ── Right Panel: Costing Main Workspace (Figma Frame 2147225072) ─── */}
       <section className="td-costing-main">
-        {saveSuccess && (
-          <div className="td-inspector-alert success" style={{ marginBottom: 4 }}>
-            <Check size={14} />
-            <span>BOQ changes saved successfully.</span>
-          </div>
-        )}
-        {saveError && (
-          <div className="td-inspector-alert error" style={{ marginBottom: 4 }}>
-            <AlertCircle size={14} />
-            <span>{saveError}</span>
-          </div>
-        )}
 
         {/* Main Section Header (Figma Frame 2147225198) */}
         <div className="td-costing-main-header">

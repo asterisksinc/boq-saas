@@ -458,7 +458,6 @@ export default function ProjectPage() {
       if (!r.ok) {
         const msg = payload?.error?.message || "Folder could not be created.";
         setFolderError(msg);
-        toast.error(msg);
         setIsCreatingFolder(false);
         return;
       }
@@ -475,7 +474,6 @@ export default function ProjectPage() {
     } catch {
       const msg = "Folder could not be created.";
       setFolderError(msg);
-      toast.error(msg);
       setIsCreatingFolder(false);
     }
   };
@@ -507,7 +505,6 @@ export default function ProjectPage() {
         if (!folderRes.ok || !folderPayload?.data?.id) {
           const msg = folderPayload?.error?.message || "Could not prepare upload folder.";
           setUploadError(msg);
-          toast.error(msg);
           setIsUploading(false);
           setUpload(true);
           setUploadProgress("");
@@ -565,7 +562,6 @@ export default function ProjectPage() {
         if (!payload?.data) {
           const msg = `Failed to upload ${file.name}.`;
           setUploadError(msg);
-          toast.error(msg);
           setIsUploading(false);
           setUpload(true);
           setUploadProgress("");
@@ -646,7 +642,6 @@ export default function ProjectPage() {
       const msg = error instanceof Error ? error.message : "File could not be uploaded. Please try again.";
       setUploadError(msg);
       setUpload(true);
-      toast.error(msg);
       setIsUploading(false);
       uploadXhrRef.current = null;
       setUploadProgress("");
@@ -4046,7 +4041,6 @@ function Docs({
       if (!res.ok) {
         const message = payload?.error?.message || "Folder could not be updated.";
         setFolderEditError(message);
-        toast.error(message);
         setIsSavingFolderEdit(false);
         return;
       }
@@ -4060,7 +4054,6 @@ function Docs({
     } catch {
       const message = "Folder could not be updated.";
       setFolderEditError(message);
-      toast.error(message);
       setIsSavingFolderEdit(false);
     }
   };
@@ -4087,7 +4080,6 @@ function Docs({
             ? "You don't have permission to delete folders. Only workspace owners or admins can delete folders."
             : d?.error?.message || "Unable to delete this folder. Please try again.";
         setDeleteFolderError(msg);
-        toast.error(msg);
         setIsDeletingFolder(false);
         return;
       }
@@ -4103,7 +4095,6 @@ function Docs({
     } catch {
       const msg = "Unable to delete this folder. Please try again.";
       setDeleteFolderError(msg);
-      toast.error(msg);
       setIsDeletingFolder(false);
     }
   };
@@ -4142,7 +4133,6 @@ function Docs({
             ? "You don't have permission to delete files. Only workspace owners or admins can delete files."
             : data?.error?.message || "Unable to delete this file. Please try again.";
         setDeleteFileError(msg);
-        toast.error(msg);
         setIsDeletingFile(false);
         return;
       }
@@ -4157,7 +4147,6 @@ function Docs({
     } catch {
       const msg = "Unable to delete this file. Please try again.";
       setDeleteFileError(msg);
-      toast.error(msg);
       setIsDeletingFile(false);
     }
   };

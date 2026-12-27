@@ -303,7 +303,7 @@ export default function ProposalsPage() {
             setTimeout(() => URL.revokeObjectURL(url), 4000);
             showToast(`Downloaded PDF for ${item.quotationNumber || item.proposalCode}`);
         } catch (err) {
-            setError(getApiErrorMessage(err));
+            toast.error(getApiErrorMessage(err));
         } finally {
             setBusyRowId(null);
         }
@@ -317,7 +317,7 @@ export default function ProposalsPage() {
             showToast(`${item.quotationNumber || item.proposalCode} marked as ${label}`);
             await Promise.all([loadProposals(), loadSummary()]);
         } catch (err) {
-            setError(getApiErrorMessage(err));
+            toast.error(getApiErrorMessage(err));
         } finally {
             setBusyRowId(null);
         }
@@ -367,7 +367,7 @@ export default function ProposalsPage() {
             showToast(`Duplicated into ${duplicated.quotationNumber || duplicated.proposalCode}`);
             await Promise.all([loadProposals(), loadSummary()]);
         } catch (err) {
-            setError(getApiErrorMessage(err));
+            toast.error(getApiErrorMessage(err));
         } finally {
             setBusyRowId(null);
         }
@@ -387,7 +387,7 @@ export default function ProposalsPage() {
                 initialTemplate: null,
             });
         } catch (err) {
-            setError(getApiErrorMessage(err));
+            toast.error(getApiErrorMessage(err));
         } finally {
             setBusyRowId(null);
         }
@@ -402,7 +402,7 @@ export default function ProposalsPage() {
             setDeleteTarget(null);
             await Promise.all([loadProposals(), loadSummary()]);
         } catch (err) {
-            setError(getApiErrorMessage(err));
+            toast.error(getApiErrorMessage(err));
         } finally {
             setDeleting(false);
         }

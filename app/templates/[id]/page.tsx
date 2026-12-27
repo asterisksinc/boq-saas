@@ -43,7 +43,6 @@ export default function TemplateDetailPage() {
     return "Overview";
   });
   const [isUseModalOpen, setIsUseModalOpen] = useState(false);
-  const [notice, setNotice] = useState<string | null>(null);
 
   useEffect(() => {
     if (tabParam) {
@@ -82,8 +81,7 @@ export default function TemplateDetailPage() {
     if (!template?.id) return;
     try {
       await duplicateProjectTemplate(template.id);
-      setNotice(`Template "${template.name}" duplicated successfully.`);
-      setTimeout(() => setNotice(null), 4000);
+      toast.success(`Template "${template.name}" duplicated successfully.`);
       router.push("/templates");
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Failed to duplicate.";
@@ -137,14 +135,6 @@ export default function TemplateDetailPage() {
             <span>Project Templates</span>
           </button>
 
-          {notice && (
-            <div
-              className="td-inspector-alert success"
-              style={{ marginBottom: 16 }}
-            >
-              <span>{notice}</span>
-            </div>
-          )}
 
           {/* Loading Skeleton State */}
           {loading && (

@@ -9,12 +9,10 @@ import {
   ChevronRight,
   MoreHorizontal,
   X,
-  Check,
   Plus,
   Copy,
   Edit2,
   Trash2,
-  AlertCircle,
   AlertTriangle,
   RotateCcw,
   Sparkles,
@@ -42,8 +40,6 @@ interface WorkflowApprovalsViewProps {
   onUpdateApprovals?: (approvals: MockApprovalFlow[]) => void;
   onAddApprovalClick?: () => void;
   saving?: boolean;
-  saveSuccess?: boolean;
-  saveError?: string | null;
 }
 
 export default function WorkflowApprovalsView({
@@ -55,8 +51,6 @@ export default function WorkflowApprovalsView({
   onUpdateApprovals,
   onAddApprovalClick,
   saving = false,
-  saveSuccess = false,
-  saveError = null,
 }: WorkflowApprovalsViewProps) {
   const searchParams = useSearchParams();
   const flowParam = searchParams?.get("flow") || searchParams?.get("approvalId");
@@ -501,19 +495,6 @@ export default function WorkflowApprovalsView({
 
   return (
     <div className="td-wf-approvals-container">
-      {/* ── Status / Save Feedback Alerts ───────────────────────────── */}
-      {saveSuccess && (
-        <div className="td-inspector-alert success" style={{ marginBottom: 4 }}>
-          <Check size={14} />
-          <span>Approval flows updated and saved to template workflow.</span>
-        </div>
-      )}
-      {saveError && (
-        <div className="td-inspector-alert error" style={{ marginBottom: 4 }}>
-          <AlertCircle size={14} />
-          <span>{saveError}</span>
-        </div>
-      )}
 
       {/* ── 4 KPI Summary Cards (Figma Frame 2147225138) ─────────────── */}
       <div className="td-wf-approvals-kpi-grid">
