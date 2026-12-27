@@ -1608,44 +1608,47 @@ export default function ProposalEditorModal({
                                                     <span className="proposal-section-num">5</span>
                                                     <div>
                                                         <h3>Discount & Tax (Financial Summary)</h3>
-                                                        <p>Apply percentage, fixed, category-specific, or overall discounts and configure GST</p>
+                                                        <p>Apply a percentage or fixed discount and configure GST</p>
                                                     </div>
                                                 </div>
-                                                <div className="proposal-discount-mode-pills">
-                                                    <button
-                                                        type="button"
-                                                        className={quotation.discount.mode !== "category" ? "is-active" : ""}
-                                                        onClick={() =>
-                                                            setQuotation((prev) => ({
-                                                                ...prev,
-                                                                discount: { ...prev.discount, mode: "single" },
-                                                            }))
-                                                        }
-                                                    >
-                                                        Single Discount
-                                                    </button>
-                                                    <button
-                                                        type="button"
-                                                        className={quotation.discount.mode === "category" ? "is-active" : ""}
-                                                        onClick={() =>
-                                                            setQuotation((prev) => ({
-                                                                ...prev,
-                                                                discount: {
-                                                                    ...prev.discount,
-                                                                    mode: "category",
-                                                                    categoryDiscounts: prev.discount.categoryDiscounts || {
-                                                                        woodwork: { type: "percentage", value: 0 },
-                                                                        accessories: { type: "percentage", value: 0 },
-                                                                        services: { type: "percentage", value: 0 },
-                                                                        overall: { type: "percentage", value: 0 },
+                                                {/* Figma #137: offered only so an older category-wise proposal can switch back */}
+                                                {quotation.discount.mode === "category" && (
+                                                    <div className="proposal-discount-mode-pills">
+                                                        <button
+                                                            type="button"
+                                                            className={quotation.discount.mode !== "category" ? "is-active" : ""}
+                                                            onClick={() =>
+                                                                setQuotation((prev) => ({
+                                                                    ...prev,
+                                                                    discount: { ...prev.discount, mode: "single" },
+                                                                }))
+                                                            }
+                                                        >
+                                                            Single Discount
+                                                        </button>
+                                                        <button
+                                                            type="button"
+                                                            className={quotation.discount.mode === "category" ? "is-active" : ""}
+                                                            onClick={() =>
+                                                                setQuotation((prev) => ({
+                                                                    ...prev,
+                                                                    discount: {
+                                                                        ...prev.discount,
+                                                                        mode: "category",
+                                                                        categoryDiscounts: prev.discount.categoryDiscounts || {
+                                                                            woodwork: { type: "percentage", value: 0 },
+                                                                            accessories: { type: "percentage", value: 0 },
+                                                                            services: { type: "percentage", value: 0 },
+                                                                            overall: { type: "percentage", value: 0 },
+                                                                        },
                                                                     },
-                                                                },
-                                                            }))
-                                                        }
-                                                    >
-                                                        Category-Wise Discounts
-                                                    </button>
-                                                </div>
+                                                                }))
+                                                            }
+                                                        >
+                                                            Category-Wise Discounts
+                                                        </button>
+                                                    </div>
+                                                )}
                                             </div>
 
                                             <div className="proposal-financial-grid">
@@ -2109,7 +2112,7 @@ export default function ProposalEditorModal({
                                                     <span className="proposal-section-num">8</span>
                                                     <div>
                                                         <h3>Scope of Work</h3>
-                                                        <p>Scope notes printed on Page 2 plus internal quotation notes</p>
+                                                        <p>Scope notes printed on Page 2</p>
                                                     </div>
                                                 </div>
                                                 <button
@@ -2131,15 +2134,6 @@ export default function ProposalEditorModal({
                                                     onChange={(e) =>
                                                         setQuotation((prev) => ({ ...prev, scopeNotes: e.target.value }))
                                                     }
-                                                />
-                                            </div>
-                                            <div className="proposal-field" style={{ marginTop: 12 }}>
-                                                <label>Internal Notes (Private — not printed on client PDF)</label>
-                                                <textarea
-                                                    rows={2}
-                                                    placeholder="Internal estimator notes or reminder log..."
-                                                    value={internalNotes}
-                                                    onChange={(e) => setInternalNotes(e.target.value)}
                                                 />
                                             </div>
                                         </section>
