@@ -7,6 +7,7 @@ import { Award, Bookmark, BookmarkCheck, ChevronRight, ListPlus, MapPin, ShieldC
 import { BUSINESS_TYPE_LABEL, type Vendor } from "@/lib/vendors/data";
 import { getContactUsage, getServerSnapshot, getSnapshot, hydrateVendorStore, subscribe } from "@/lib/vendors/store";
 import type { ContactUsage } from "@/lib/vendors/credits";
+import { toast } from "@/components/ui/Toast";
 
 export function useVendorStore() {
     const snapshot = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
@@ -238,9 +239,8 @@ export function Modal({ open, onClose, labelledBy, wide, sheet, children }: {
 export function Toast({ message, onDone }: { message: string | null; onDone: () => void }) {
     useEffect(() => {
         if (!message) return;
-        const timer = window.setTimeout(onDone, 3200);
-        return () => window.clearTimeout(timer);
+        toast.success(message);
+        onDone();
     }, [message, onDone]);
-    if (!message) return null;
-    return <Layer><div className="vm-toast" role="status">{message}</div></Layer>;
+    return null;
 }

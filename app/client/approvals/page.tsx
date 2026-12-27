@@ -26,6 +26,7 @@ import {
     type ClientApprovalItem,
     type ClientApprovalKpis,
 } from "@/lib/api/client";
+import { toast } from "@/components/ui/Toast";
 
 function formatDate(dateStr?: string | null): string {
     if (!dateStr) return "—";
@@ -198,7 +199,7 @@ export default function ClientApprovalsPage() {
             await submitClientApprovalDecision(item.id, decision);
             loadApprovals();
         } catch (err: any) {
-            alert(err.message || "Failed to record approval decision.");
+            toast.error(err.message || "Failed to record approval decision.");
         }
     };
 

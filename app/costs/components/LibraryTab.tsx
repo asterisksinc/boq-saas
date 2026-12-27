@@ -10,6 +10,7 @@ import CostingMoreMenu from "@/components/costing/CostingMoreMenu";
 import CostingFilterPopover from "@/components/costing/CostingFilterPopover";
 import CostingPagination from "@/components/costing/CostingPagination";
 import CostingExcelImportModal from "@/components/costing/CostingExcelImportModal";
+import { toast } from "@/components/ui/Toast";
 
 interface LibraryTabProps {
     isAddOpen?: boolean;
@@ -156,7 +157,7 @@ export default function LibraryTab({ isAddOpen, setIsAddOpen }: LibraryTabProps)
             await deleteCostingItem(itemId);
             setItems((prev) => prev.filter((i) => i.id !== itemId));
         } catch (err) {
-            alert(err instanceof Error ? err.message : "Failed to delete item");
+            toast.error(err instanceof Error ? err.message : "Failed to delete item");
         }
     };
 
@@ -165,7 +166,7 @@ export default function LibraryTab({ isAddOpen, setIsAddOpen }: LibraryTabProps)
             await duplicateCostingItem(itemId);
             await loadData();
         } catch (err) {
-            alert(err instanceof Error ? err.message : "Failed to duplicate item");
+            toast.error(err instanceof Error ? err.message : "Failed to duplicate item");
         }
     };
 

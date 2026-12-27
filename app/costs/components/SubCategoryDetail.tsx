@@ -10,6 +10,7 @@ import CostingMoreMenu from "@/components/costing/CostingMoreMenu";
 import CostingFilterPopover from "@/components/costing/CostingFilterPopover";
 import CostingPagination from "@/components/costing/CostingPagination";
 import CostingExcelImportModal from "@/components/costing/CostingExcelImportModal";
+import { toast } from "@/components/ui/Toast";
 
 type SubCatTab = "Overview" | "Items" | "Pricing Defaults" | "Activity";
 
@@ -108,7 +109,7 @@ export default function SubCategoryDetail({
             await deleteCostingItem(itemId);
             setItems((prev) => prev.filter((i) => i.id !== itemId));
         } catch (err) {
-            alert(err instanceof Error ? err.message : "Failed to delete item");
+            toast.error(err instanceof Error ? err.message : "Failed to delete item");
         }
     };
 

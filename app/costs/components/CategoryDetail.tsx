@@ -19,6 +19,7 @@ import CostingMoreMenu from "@/components/costing/CostingMoreMenu";
 import CostingFilterPopover from "@/components/costing/CostingFilterPopover";
 import CostingPagination from "@/components/costing/CostingPagination";
 import CostingExcelImportModal from "@/components/costing/CostingExcelImportModal";
+import { toast } from "@/components/ui/Toast";
 
 type SubTab = "Overview" | "Sub Categories" | "Items" | "Pricing Defaults" | "Activity";
 
@@ -217,7 +218,7 @@ export default function CategoryDetail({ category, onBack, allCategories = [], i
             await deleteCostingCategory(subId);
             await loadDetail();
         } catch (err) {
-            alert(err instanceof Error ? err.message : "Failed to delete sub-category");
+            toast.error(err instanceof Error ? err.message : "Failed to delete sub-category");
         }
     };
 
@@ -226,7 +227,7 @@ export default function CategoryDetail({ category, onBack, allCategories = [], i
             await duplicateCostingCategory(subId);
             await loadDetail();
         } catch (err) {
-            alert(err instanceof Error ? err.message : "Failed to duplicate sub-category");
+            toast.error(err instanceof Error ? err.message : "Failed to duplicate sub-category");
         }
     };
 
@@ -236,7 +237,7 @@ export default function CategoryDetail({ category, onBack, allCategories = [], i
             await deleteCostingItem(itemId);
             await loadDetail();
         } catch (err) {
-            alert(err instanceof Error ? err.message : "Failed to delete item");
+            toast.error(err instanceof Error ? err.message : "Failed to delete item");
         }
     };
 
@@ -245,17 +246,17 @@ export default function CategoryDetail({ category, onBack, allCategories = [], i
             await duplicateCostingItem(itemId);
             await loadDetail();
         } catch (err) {
-            alert(err instanceof Error ? err.message : "Failed to duplicate item");
+            toast.error(err instanceof Error ? err.message : "Failed to duplicate item");
         }
     };
 
     const handleDuplicateCategory = async () => {
         try {
             await duplicateCostingCategory(activeCat.id);
-            alert("Category duplicated successfully");
+            toast.success("Category duplicated successfully");
             onBack();
         } catch (err) {
-            alert(err instanceof Error ? err.message : "Failed to duplicate category");
+            toast.error(err instanceof Error ? err.message : "Failed to duplicate category");
         }
     };
 

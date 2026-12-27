@@ -19,6 +19,7 @@ import TemplateVersions from "@/components/templates/detail/TemplateVersions";
 import TemplateActivity from "@/components/templates/detail/TemplateActivity";
 import UseTemplateModal from "@/components/templates/detail/UseTemplateModal";
 import { getTemplate, duplicateProjectTemplate, updateProjectTemplate } from "@/lib/api/templates";
+import { toast } from "@/components/ui/Toast";
 
 export default function TemplateDetailPage() {
   const params = useParams();
@@ -86,7 +87,7 @@ export default function TemplateDetailPage() {
       router.push("/templates");
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Failed to duplicate.";
-      alert(msg);
+      toast.error(msg);
     }
   };
 

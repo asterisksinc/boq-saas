@@ -18,6 +18,7 @@ import {
     ChevronDown,
 } from "lucide-react";
 import { formatMoney, formatFullCurrency } from "@/lib/costing-format";
+import { toast } from "@/components/ui/Toast";
 
 export { formatMoney, formatFullCurrency };
 export type SubTab = "Cost Overview" | "Vendor Comparison" | "Variance Analysis";
@@ -543,7 +544,7 @@ function VendorComparison({
             await selectVendorQuote(quoteId, select);
             onRefresh();
         } catch (err) {
-            alert(err instanceof Error ? err.message : "Failed to update vendor selection");
+            toast.error(err instanceof Error ? err.message : "Failed to update vendor selection");
         } finally {
             setSelectingId(null);
         }

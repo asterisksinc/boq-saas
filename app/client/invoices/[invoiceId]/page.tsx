@@ -20,6 +20,7 @@ import {
     payClientInvoice,
     type ClientInvoiceDetail,
 } from "@/lib/api/client";
+import { toast } from "@/components/ui/Toast";
 
 function formatMoney(amount?: number, currency = "INR") {
     if (amount === undefined || amount === null || isNaN(amount)) return "₹0";
@@ -112,7 +113,7 @@ export default function ClientInvoiceDetailPage({
                 loadInvoice();
             }, 1200);
         } catch (err: any) {
-            alert(err.message || "Could not complete payment.");
+            toast.error(err.message || "Could not complete payment.");
         } finally {
             setPaySubmitting(false);
         }

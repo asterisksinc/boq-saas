@@ -29,6 +29,7 @@ import {
   TemplateVersionRecord,
   TemplateVersionStats,
 } from "@/lib/api/templates";
+import { toast } from "@/components/ui/Toast";
 
 interface TemplateVersionsProps {
   templateId: string;
@@ -176,7 +177,7 @@ export default function TemplateVersions({
       await fetchVersions();
       if (onUpdate) onUpdate();
     } catch (err: any) {
-      alert(err?.message || "Failed to create version.");
+      toast.error(err?.message || "Failed to create version.");
     } finally {
       setIsSubmittingNewVersion(false);
     }
@@ -1040,7 +1041,7 @@ export default function TemplateVersions({
                   if (onUseTemplate) {
                     onUseTemplate(selectedVersion);
                   } else {
-                    alert(`Selected ${selectedVersion.versionLabel} to create project.`);
+                    toast.info(`Selected ${selectedVersion.versionLabel} to create project.`);
                   }
                 }}
               >

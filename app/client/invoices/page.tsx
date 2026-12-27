@@ -29,6 +29,7 @@ import {
     type ClientProjectDetails,
 } from "@/lib/api/client";
 import "@/app/client/client-redesign.css";
+import { toast } from "@/components/ui/Toast";
 
 function formatCompactMoney(value: number, currency = "INR"): string {
     if (value === null || value === undefined || isNaN(value)) return "₹0";
@@ -144,7 +145,7 @@ export default function ClientInvoicesPage() {
                 loadInvoices();
             }, 1200);
         } catch (err: any) {
-            alert(err.message || "Payment could not be completed.");
+            toast.error(err.message || "Payment could not be completed.");
         } finally {
             setPaymentSubmitting(false);
         }

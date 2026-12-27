@@ -17,6 +17,7 @@ import CategoryDetail from "./CategoryDetail";
 import CostingMoreMenu from "@/components/costing/CostingMoreMenu";
 import CostingPagination from "@/components/costing/CostingPagination";
 import BulkActionBar from "@/components/ui/BulkActionBar";
+import { toast } from "@/components/ui/Toast";
 
 interface CategoriesTabProps {
     searchQuery?: string;
@@ -559,7 +560,7 @@ export default function CategoriesTab({
                                                                 await duplicateCostingCategory(cat.id);
                                                                 await loadData();
                                                             } catch (err) {
-                                                                alert(err instanceof Error ? err.message : "Failed to duplicate category");
+                                                                toast.error(err instanceof Error ? err.message : "Failed to duplicate category");
                                                             }
                                                         }}
                                                         onDelete={async () => {
@@ -568,7 +569,7 @@ export default function CategoriesTab({
                                                                 await deleteCostingCategory(cat.id);
                                                                 setCategories((prev) => prev.filter((c) => c.id !== cat.id));
                                                             } catch (err) {
-                                                                alert(err instanceof Error ? err.message : "Failed to delete category");
+                                                                toast.error(err instanceof Error ? err.message : "Failed to delete category");
                                                             }
                                                         }}
                                                     />

@@ -31,6 +31,7 @@ import type {
   MockMilestone,
   MockApprovalFlow,
 } from "@/lib/templates/types";
+import { toast } from "@/components/ui/Toast";
 
 export interface WorkflowTaskItem {
   id: string;
@@ -731,7 +732,7 @@ export default function WorkflowStagesView({
   const handleDeleteStage = () => {
     setIsStageMenuOpen(false);
     if (stages.length <= 1) {
-      alert("At least one stage must be maintained in the workflow.");
+      toast.error("At least one stage must be maintained in the workflow.");
       return;
     }
     if (confirm(`Are you sure you want to delete the stage "${selectedStage.name}"?`)) {
