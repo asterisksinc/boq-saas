@@ -1642,3 +1642,13 @@
     flex: none;
   }
 }
+
+/* Figma #180: one row per file */
+.workspace-doc-upload-list { list-style: none; margin: 0; padding: 0; max-height: 264px; overflow-y: auto; }
+.workspace-doc-upload-list li + li { margin-top: 12px; }
+.workspace-doc-upload-list .workspace-doc-upload-progress-copy { margin-bottom: 6px; justify-content: flex-start; }
+.workspace-doc-upload-list .workspace-doc-upload-progress-copy > span:first-child { flex: 1 1 auto; min-width: 0; color: inherit; font-weight: 400; }
+.workspace-doc-upload-list .workspace-doc-upload-progress-copy > span:nth-child(2) { flex: 0 0 auto; color: #2563EB; font-weight: 600; }
+.workspace-doc-upload-list button { display: inline-flex; flex: none; padding: 2px; border: 0; border-radius: 4px; background: transparent; color: #475569; cursor: pointer; }
+.workspace-doc-upload-list button:hover { background: #F1F5F9; }
+.workspace-doc-upload-list li.cancelled .workspace-doc-upload-progress-copy > span { color: #94A3B8; }

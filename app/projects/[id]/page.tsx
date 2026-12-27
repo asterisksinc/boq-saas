@@ -1,5 +1,6 @@
 "use client";
 
+import UploadQueue, { type UploadQueueItem } from "@/components/documents/UploadQueue";
 import {
   ArrowLeft,
   ChevronDown,
@@ -247,8 +248,8 @@ export default function ProjectPage() {
   const stagedFile = stagedFiles[0] ?? null;
   const [isUploading, setIsUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState("");
-  const [uploadPercent, setUploadPercent] = useState(0);
-  const [uploadCurrentFile, setUploadCurrentFile] = useState("");
+  const [uploadQueue, setUploadQueue] = useState<UploadQueueItem[]>([]);
+  const skippedUploadsRef = useRef(new Set<number>());
   const uploadXhrRef = useRef<XMLHttpRequest | null>(null);
   const uploadCancelledRef = useRef(false);
   const [uploadError, setUploadError] = useState("");
@@ -483,13 +484,14 @@ export default function ProjectPage() {
     if (!stagedFiles.length || !p || isUploading) return;
     setIsUploading(true);
     setUpload(false);
-    setUploadPercent(0);
-    setUploadCurrentFile("");
     uploadCancelledRef.current = false;
+    skippedUploadsRef.current = new Set();
+    setUploadQueue(stagedFiles.map((file) => ({ name: file.name, status: "waiting", percent: 0 })));
+    const setItem = (index: number, change: Partial<UploadQueueItem>) =>
+      setUploadQueue((prev) => prev.map((item, i) => (i === index ? { ...item, ...change } : item)));
     setUploadError("");
     let targetFolderId = uploadFolderId || folder?.id || (folders.length > 0 ? folders[0].id : "");
-    const totalBytes = stagedFiles.reduce((sum, file) => sum + file.size, 0);
-    let completedBytes = 0;
+    let finished = 0;
     const uploadedDocs: Doc[] = [];
 
     try {
@@ -516,8 +518,9 @@ export default function ProjectPage() {
 
       for (let i = 0; i < stagedFiles.length; i += 1) {
         if (uploadCancelledRef.current) throw new DOMException("Upload cancelled", "AbortError");
+        if (skippedUploadsRef.current.has(i)) continue;
         const file = stagedFiles[i];
-        setUploadCurrentFile(file.name);
+        setItem(i, { status: "uploading" });
         setUploadProgress(
           stagedFiles.length > 1
             ? `Uploading ${i + 1} of ${stagedFiles.length} (${file.name})...`
@@ -534,9 +537,8 @@ export default function ProjectPage() {
           xhr.open("POST", "/api/v1/documents/upload");
           xhr.withCredentials = true;
           xhr.upload.onprogress = (event) => {
-            if (!event.lengthComputable || totalBytes <= 0) return;
-            const currentFileProgress = file.size * (event.loaded / event.total);
-            setUploadPercent(Math.min(100, Math.round(((completedBytes + currentFileProgress) / totalBytes) * 100)));
+            if (!event.lengthComputable || event.total <= 0) return;
+            setItem(i, { percent: Math.min(100, Math.round((event.loaded / event.total) * 100)) });
           };
           xhr.onload = () => {
             uploadXhrRef.current = null;
@@ -555,11 +557,13 @@ export default function ProjectPage() {
           };
           xhr.send(d);
         }).catch((error: unknown) => {
+          // This one file was cancelled: carry on with the rest
+          if (skippedUploadsRef.current.has(i) && !uploadCancelledRef.current) return "skipped";
           if (error instanceof Error) throw error;
           throw new Error(`Failed to upload ${file.name}.`);
         });
-        completedBytes += file.size;
-        setUploadPercent(totalBytes > 0 ? Math.round((completedBytes / totalBytes) * 100) : 100);
+        if (payload === "skipped") continue;
+        finished = i + 1;
         if (!payload?.data) {
           const msg = `Failed to upload ${file.name}.`;
           setUploadError(msg);
@@ -582,10 +586,12 @@ export default function ProjectPage() {
           }
           return;
         }
+        setItem(i, { status: "done", percent: 100 });
         if (payload?.data) uploadedDocs.push(payload.data as Doc);
       }
 
-      showToast(
+      if (uploadedDocs.length === 0) toast.info("Upload cancelled.");
+      else showToast(
         uploadedDocs.length === 1
           ? "File uploaded successfully."
           : `${uploadedDocs.length} files uploaded successfully.`
@@ -596,7 +602,6 @@ export default function ProjectPage() {
       setUploadProgress("");
       setIsUploading(false);
       uploadXhrRef.current = null;
-      setUploadPercent(100);
 
       const uploadNavToken = openReqRef.current;
       const freshFolders = await load();
@@ -629,8 +634,6 @@ export default function ProjectPage() {
       if (uploadCancelledRef.current) {
         setIsUploading(false);
         setUploadProgress("");
-        setUploadCurrentFile("");
-        setUploadPercent(0);
         setStagedFiles([]);
         toast.info("Upload cancelled.");
         if (uploadedDocs.length > 0) {
@@ -642,6 +645,8 @@ export default function ProjectPage() {
       }
       const msg = error instanceof Error ? error.message : "File could not be uploaded. Please try again.";
       setUploadError(msg);
+      // Retrying sends only what is still wanted: not the finished or cancelled files
+      setStagedFiles((prev) => prev.filter((_, i) => i >= finished && !skippedUploadsRef.current.has(i)));
       setUpload(true);
       setIsUploading(false);
       uploadXhrRef.current = null;
@@ -768,28 +773,19 @@ export default function ProjectPage() {
       </div>
 
       {isUploading && (
-        <aside className="workspace-doc-upload-progress" role="status" aria-live="polite">
-          <div className="workspace-doc-upload-progress-header">
-            <strong>Uploading {stagedFiles.length} {stagedFiles.length === 1 ? "item" : "items"}</strong>
-            <button
-              type="button"
-              onClick={() => {
-                uploadCancelledRef.current = true;
-                uploadXhrRef.current?.abort();
-              }}
-              aria-label="Cancel upload"
-            >
-              Cancel
-            </button>
-          </div>
-          <div className="workspace-doc-upload-progress-copy">
-            <span>{uploadCurrentFile || uploadProgress || "Preparing upload…"}</span>
-            <span>{uploadPercent}%</span>
-          </div>
-          <div className="workspace-doc-upload-progress-track" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={uploadPercent}>
-            <span style={{ width: `${uploadPercent}%` }} />
-          </div>
-        </aside>
+        <UploadQueue
+          items={uploadQueue}
+          onCancel={(index) => {
+            skippedUploadsRef.current.add(index);
+            // Only the file in flight has a request to stop
+            if (uploadQueue[index]?.status === "uploading") uploadXhrRef.current?.abort();
+            setUploadQueue((prev) => prev.map((item, i) => (i === index ? { ...item, status: "cancelled" } : item)));
+          }}
+          onCancelAll={() => {
+            uploadCancelledRef.current = true;
+            uploadXhrRef.current?.abort();
+          }}
+        />
       )}
 
       {/* Figma Frame 2147225094 Upload Files Modal */}
