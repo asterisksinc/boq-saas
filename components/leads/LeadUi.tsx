@@ -2,9 +2,10 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import TableEmptyState from "@/components/shared/TableEmptyState";
-import { ChevronDown, ChevronLeft, ChevronRight, MoreHorizontal, X } from "lucide-react";
+import { ChevronDown, MoreHorizontal, X } from "lucide-react";
 import { initials } from "@/lib/api/leads";
 import { toast } from "@/components/ui/Toast";
+import BasePagination from "@/components/ui/Pagination";
 
 export type PillTone = "blue" | "green" | "amber" | "red" | "gray" | "purple";
 
@@ -106,42 +107,14 @@ export function RowMenu({ actions, label = "More actions" }: { actions: MenuActi
     );
 }
 
+// deprecated: use components/ui/Pagination
 export function Pagination({
     page, pageSize, total, label, onPage, onPageSize,
 }: {
     page: number; pageSize: number; total: number; label: string;
     onPage: (page: number) => void; onPageSize: (size: number) => void;
 }) {
-    const pages = Math.max(1, Math.ceil(total / pageSize));
-    const start = Math.max(1, Math.min(page - 2, pages - 4));
-    const visible = Array.from({ length: Math.min(5, pages) }, (_, i) => start + i);
-    return (
-        <div className="ld-pagination">
-            <span className="ld-pagination-total">{label}: {total}</span>
-            <div className="ld-pagination-pages">
-                <button type="button" aria-label="Previous page" disabled={page <= 1} onClick={() => onPage(page - 1)}>
-                    <ChevronLeft size={16} />
-                </button>
-                {visible.map((n) => (
-                    <button key={n} type="button" className={n === page ? "is-current" : ""} aria-current={n === page ? "page" : undefined} onClick={() => onPage(n)}>
-                        {n}
-                    </button>
-                ))}
-                <button type="button" aria-label="Next page" disabled={page >= pages} onClick={() => onPage(page + 1)}>
-                    <ChevronRight size={16} />
-                </button>
-            </div>
-            <label className="ld-pagination-size">
-                <span>Show per Page:</span>
-                <span className="ld-select-wrap ld-select-wrap--small">
-                    <select value={pageSize} onChange={(e) => onPageSize(Number(e.target.value))}>
-                        {[10, 20, 50, 100].map((n) => <option key={n} value={n}>{n}</option>)}
-                    </select>
-                    <ChevronDown size={16} aria-hidden="true" />
-                </span>
-            </label>
-        </div>
-    );
+    return <BasePagination currentPage={page} pageSize={pageSize} total={total} totalLabel={label} onPageChange={onPage} onPageSizeChange={onPageSize} />;
 }
 
 /** Right-hand slide-over panel used by Add Lead, Call Log and Note forms. */

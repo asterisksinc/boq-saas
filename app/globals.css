@@ -45363,47 +45363,17 @@ input[type="number"]::-webkit-outer-spin-button {
     font-size: 0.75rem;
 }
 
-.intg-pagination {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 16px 24px;
-    border-top: 1px solid var(--line);
-    background: #fff;
-    border-radius: 0 0 12px 12px;
-}
 
-.intg-pagination-controls {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-}
 
-.intg-pagination-btn {
-    background: #fff;
-    border: 1px solid var(--line);
-    border-radius: 6px;
-    padding: 6px;
-    cursor: pointer;
-    color: var(--ink);
-    display: grid;
-    place-items: center;
-}
 
-.intg-pagination-btn:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-}
 
-.intg-pagination-pages {
-    font-size: 0.85rem;
-    font-weight: 500;
-}
 
-.intg-pagination-per-page {
-    font-size: 0.85rem;
-    color: var(--body);
-}
+
+
+
+
+
+
 
 .intg-search-bar input {
     border-radius: 20px;
@@ -61812,7 +61782,7 @@ tbody tr:has(> td > .tes), tbody tr:has(> td > .tes):hover { background: transpa
 .leads-page:not(.lead-detail-page) .fig-dashboard-main > .ld-table-card,
 .leads-page .fig-dashboard-main > .ld-board { flex: 1 1 auto; }
 .leads-page .fig-dashboard-main > .ld-board { min-height: 480px; align-items: stretch; }
-.ld-table-card > .ld-pagination { margin-top: auto; }
+.ld-table-card > [data-pagination] { margin-top: auto; }
 
 /* Projects */
 .fig-dashboard-main > .projects-content { flex: 1 1 auto; }
@@ -61930,7 +61900,7 @@ tbody tr:has(> td > .tes), tbody tr:has(> td > .tes):hover { background: transpa
 .workspace-ui .pe-tab { flex: 1 1 auto; }
 .workspace-ui .pe-tab > .ld-table-card { flex: 1 1 auto; display: flex; flex-direction: column; }
 .workspace-ui .pe-tab > .ld-table-card > .ld-table-scroll { flex: 1 1 auto; }
-.workspace-ui .pe-tab .ld-pagination { margin-top: auto; }
+.workspace-ui .pe-tab [data-pagination] { margin-top: auto; }
 .intg-credentials-card { margin-bottom: 24px; padding: 24px; background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; box-shadow: 0 1px 2px rgba(15,23,42,.04); }
 .intg-credentials-header { display: flex; gap: 14px; align-items: flex-start; margin-bottom: 22px; }
 .intg-credentials-header h2 { margin: 0 0 5px; font-size: 18px; color: #111827; }
