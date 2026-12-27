@@ -1455,7 +1455,7 @@ export default function ActivitiesPage() {
         }
     };
 
-    const handleUpdateTaskStatus = async (taskId: string, newStatus: "not_started" | "in_progress" | "completed" | "blocked") => {
+    const handleUpdateTaskStatus = async (taskId: string, newStatus: ActivityTask["status"]) => {
         try {
             if (!isUuid(taskId)) throw new Error("This task is not persisted.");
             await updateActivityTask(taskId, { status: newStatus });
@@ -1732,10 +1732,18 @@ export default function ActivitiesPage() {
                         {task.priority.toUpperCase()}
                     </span>
                 </td>
-                <td className="col-status">
-                    <span className={`activities-task-status-pill task-status-pill ${task.status.toLowerCase().replace(/_/g, "-")}`}>
-                        {task.status.replace(/_/g, " ").toUpperCase()}
-                    </span>
+                <td className="col-status" onClick={e => e.stopPropagation()}>
+                    {/* Figma #56: the status is changed from the pill itself */}
+                    <select
+                        className={`activities-task-status-pill activities-task-status-select task-status-pill ${task.status.toLowerCase().replace(/_/g, "-")}`}
+                        aria-label={`Status of ${task.name}`}
+                        value={task.status}
+                        onChange={e => void handleUpdateTaskStatus(task.id, e.target.value as ActivityTask["status"])}
+                    >
+                        {(["not_started", "in_progress", "blocked", "completed", "cancelled"] as const).map(status => (
+                            <option key={status} value={status}>{status.replace(/_/g, " ").toUpperCase()}</option>
+                        ))}
+                    </select>
                 </td>
                 <td className="col-updated">
                     <span className="activities-task-updated-text task-updated-text">{formatTableDate(task.updatedAt || task.createdAt)}</span>

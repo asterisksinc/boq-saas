@@ -4389,3 +4389,12 @@
 /* Figma #55: the stage pill must not run into Assigned To */
 .activities-tasks-table .col-stage, .tasks-table .col-stage { width: 160px; min-width: 160px; }
 .activities-tasks-table .col-project, .tasks-table .col-project { width: 16%; min-width: 130px; }
+
+/* Figma #56: the status pill is a dropdown */
+.activities-task-status-select {
+    border: 0;
+    font-family: inherit;
+    cursor: pointer;
+    max-width: 100%;
+    text-align-last: center;
+}
