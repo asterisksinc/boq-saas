@@ -162,14 +162,13 @@ export default function ProviderConnectDialog({
                 {error && <div className="intg-form-error" role="alert">{error}</div>}
 
                 {supportsOAuth && (
-                    <div style={{ marginBottom: 14, padding: 12, borderRadius: 8, background: "#F8FAFC", border: "1px solid #E2E8F0", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
-                        <span style={{ fontSize: 12, color: "#475569" }}>
+                    <div className="intg-oauth-card">
+                        <span>
                             Recommended: authorize directly via {provider === "meta_lead_ads" ? "Meta OAuth" : "Google OAuth"}.
                         </span>
                         <button
                             type="button"
                             className="intg-btn intg-btn-primary"
-                            style={{ padding: "6px 12px", fontSize: 12, whiteSpace: "nowrap" }}
                             disabled={oauthLoading || loading}
                             onClick={handleStartOAuth}
                         >

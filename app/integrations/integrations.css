@@ -4220,3 +4220,11 @@
     color: #64748B;
 }
 
+/* Figma #166 (frame 659:16299): 16px between blocks; a chevron on each card */
+.intg-overview > *,
+.intg-lists > .intg-section { margin-top: 0; margin-bottom: 0; }
+.intg-card-chevron { flex: none; color: #0F172A; }
+
+/* Figma #167: the OAuth box styled like the integration cards */
+.intg-oauth-card { display: flex; flex-direction: column; gap: 12px; margin-bottom: 16px; padding: 20px; border-radius: 6px; background: #F8FAFC; font: 500 16px/1.2 'Urbanist', Inter, sans-serif; color: #64748B; }
+.intg-oauth-card .intg-btn { width: 100%; justify-content: center; }
