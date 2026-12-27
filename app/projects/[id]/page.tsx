@@ -702,13 +702,16 @@ export default function ProjectPage() {
             </div>
           </div>
 
-          <nav className="po-tabs-container workspace-tabs">
-            {tabs.map((x) => (
-              <button key={x} className={`po-tab-btn ${tab === x ? "is-active active" : ""}`} onClick={() => handleTabSelect(x)}>
-                {x}
-              </button>
-            ))}
-          </nav>
+          <div className="po-tabs-row">
+            <nav className="po-tabs-container workspace-tabs">
+              {tabs.map((x) => (
+                <button key={x} className={`po-tab-btn ${tab === x ? "is-active active" : ""}`} onClick={() => handleTabSelect(x)}>
+                  {x}
+                </button>
+              ))}
+            </nav>
+            <div id="po-tab-actions" />
+          </div>
 
           {tab === "Overview" && <Overview p={p} b={boqs} s={stats} rows={invoices} onNavigateTab={setTab} />}
           {tab === "Project Details" && <Details p={p} />}
@@ -1894,6 +1897,8 @@ function Boqs({
   onReload?: () => Promise<void> | void;
   showToast?: (msg: string, type?: "success" | "error") => void;
 }) {
+  const [actionSlot, setActionSlot] = useState<HTMLElement | null>(null);
+  useEffect(() => { setActionSlot(document.getElementById("po-tab-actions")); }, []);
   const [importModalOpen, setImportModalOpen] = useState(false);
   const [newBoqModalOpen, setNewBoqModalOpen] = useState(false);
   const [historyDrawerOpen, setHistoryDrawerOpen] = useState(false);
@@ -2000,11 +2005,8 @@ function Boqs({
 
   return (
     <div className="po-boq-tab tab-panel">
-      {/* Header Row: Frame 2147225066 */}
-      <div className="po-boq-header">
-        <p className="po-boq-count">
-          {b.length} {b.length === 1 ? "BOQ" : "BOQs"} for this project
-        </p>
+      {/* Actions sit on the tab row (Figma #25) */}
+      {actionSlot && createPortal(
         <div className="po-boq-actions">
           {invitation?.status === "pending" ? (
             <button type="button" className="po-boq-btn-import" disabled>Invitation Sent</button>
@@ -2031,8 +2033,9 @@ function Boqs({
             <Plus size={18} />
             New BOQ
           </button>
-        </div>
-      </div>
+        </div>,
+        actionSlot
+      )}
 
       {/* Table Container: Frame 93 */}
       <div className="po-boq-table-card">
@@ -2215,6 +2218,10 @@ function Boqs({
           </div>
         </div>
       </div>
+
+      <p className="po-boq-count">
+        {b.length} {b.length === 1 ? "BOQ" : "BOQs"} for this project
+      </p>
 
       {/* Version History Drawer */}
       {historyDrawerOpen && historyBoq && (
