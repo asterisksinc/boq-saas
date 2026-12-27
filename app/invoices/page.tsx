@@ -2535,7 +2535,7 @@ function CreateInvoiceView({
 
                                 <div className="create-field-group">
                                     <label className="create-field-label">
-                                        Select BOQ <span className="req-asterisk">*</span>
+                                        Select BOQ Version <span className="req-asterisk">*</span>
                                     </label>
                                     <div className="create-boq-dropdown-wrapper" ref={dropdownRef}>
                                         <button
@@ -2548,7 +2548,7 @@ function CreateInvoiceView({
                                                 {displayBoqTitle ? (
                                                     <span>{displayBoqTitle}</span>
                                                 ) : (
-                                                    <span className="create-boq-trigger-placeholder">Select BOQ</span>
+                                                    <span className="create-boq-trigger-placeholder">Select BOQ Version</span>
                                                 )}
                                             </div>
                                             <ChevronDown size={20} color="#0F172A" />
@@ -2601,19 +2601,6 @@ function CreateInvoiceView({
                                     </div>
                                 </div>
 
-                                {/* The invoice number is generated on save; a custom one can be set from Edit Invoice */}
-                                <div className="form-row-2">
-                                    <div className="create-field-group">
-                                        <label className="create-field-label">Reference / PO Number</label>
-                                        <input
-                                            className="create-text-input"
-                                            placeholder="e.g. PO-2026-881"
-                                            value={reference}
-                                            onChange={(e) => setReference(e.target.value)}
-                                        />
-                                    </div>
-                                </div>
-
                                 {/* Issue Date & Due Date */}
                                 <div className="create-dates-row">
                                     <div className="create-field-group">
@@ -2646,6 +2633,19 @@ function CreateInvoiceView({
                                     </div>
                                 </div>
 
+                                {/* The invoice number is generated on save; a custom one can be set from Edit Invoice */}
+                                <div className="form-row-2">
+                                    <div className="create-field-group">
+                                        <label className="create-field-label">Reference / PO Number</label>
+                                        <input
+                                            className="create-text-input"
+                                            placeholder="e.g. PO-2026-881"
+                                            value={reference}
+                                            onChange={(e) => setReference(e.target.value)}
+                                        />
+                                    </div>
+                                </div>
+
                                 {/* E-Way Bill Number */}
                                 <div className="create-field-group">
                                     <label className="create-field-label">E-Way Bill Number (Optional)</label>
@@ -2658,35 +2658,13 @@ function CreateInvoiceView({
                                 </div>
                             </div>
 
-                            <div className="form-subsection invoice-bank-details-subsection">
-                                <h5 className="form-subsection-title">Bank Details for This Invoice</h5>
-                                <p className="invoice-bank-details-hint">Pre-filled from Settings. Edit these fields to use different bank details for this invoice.</p>
-                                <div className="form-row-2">
-                                    <div className="create-field-group">
-                                        <label className="create-field-label" htmlFor="invoice-bank-name">Bank Name</label>
-                                        <input id="invoice-bank-name" className="create-text-input" placeholder="Bank name" value={invoiceBankDetails.bankName} onChange={(e) => setInvoiceBankDetails((prev) => ({ ...prev, bankName: e.target.value }))} />
-                                    </div>
-                                    <div className="create-field-group">
-                                        <label className="create-field-label" htmlFor="invoice-bank-holder">Account Holder</label>
-                                        <input id="invoice-bank-holder" className="create-text-input" placeholder="Account holder name" value={invoiceBankDetails.accountHolder} onChange={(e) => setInvoiceBankDetails((prev) => ({ ...prev, accountHolder: e.target.value }))} />
-                                    </div>
-                                </div>
-                                <div className="form-row-2">
-                                    <div className="create-field-group">
-                                        <label className="create-field-label" htmlFor="invoice-bank-account">Account Number</label>
-                                        <input id="invoice-bank-account" className="create-text-input" placeholder="Account number" value={invoiceBankDetails.accountNumber} onChange={(e) => setInvoiceBankDetails((prev) => ({ ...prev, accountNumber: e.target.value }))} />
-                                    </div>
-                                    <div className="create-field-group">
-                                        <label className="create-field-label" htmlFor="invoice-bank-ifsc">IFSC Code</label>
-                                        <input id="invoice-bank-ifsc" className="create-text-input" placeholder="IFSC code" value={invoiceBankDetails.ifscCode} onChange={(e) => setInvoiceBankDetails((prev) => ({ ...prev, ifscCode: e.target.value }))} />
-                                    </div>
-                                </div>
-                                <div className="create-field-group">
-                                    <label className="create-field-label" htmlFor="invoice-bank-branch">Branch (Optional)</label>
-                                    <input id="invoice-bank-branch" className="create-text-input" placeholder="Branch" value={invoiceBankDetails.branch} onChange={(e) => setInvoiceBankDetails((prev) => ({ ...prev, branch: e.target.value }))} />
-                                </div>
-                            </div>
+                        </div>
+                    </div>
 
+                    <div className="create-invoice-section-card">
+                        <h4 className="create-invoice-section-title">BILLING &amp; SHIPPING ADDRESS</h4>
+
+                        <div className="create-invoice-inner-card" style={{ display: "flex", flexDirection: "column", gap: 16 }}>
                             {/* Subsection B: Buyer / Bill To Information */}
                             <div className="form-subsection">
                                 <h5 className="form-subsection-title">Buyer / Bill To Information</h5>
@@ -3007,6 +2985,7 @@ function CreateInvoiceView({
                         </div>
                     </div>
 
+                    <div className="create-notes-terms-row">
                     {/* Card 3: Additional Notes */}
                     <div className="create-invoice-section-card">
                         <h4 className="create-invoice-section-title">Additional Notes</h4>
@@ -3033,6 +3012,41 @@ function CreateInvoiceView({
                             />
                         </div>
                     </div>
+                    </div>
+
+                    {/* Card 5: Bank Details */}
+                    <div className="create-invoice-section-card">
+                        <div className="create-invoice-inner-card">
+                            <div className="form-subsection invoice-bank-details-subsection">
+                                <h5 className="form-subsection-title">Bank Details for This Invoice</h5>
+                                <p className="invoice-bank-details-hint">Pre-filled from Settings. Edit these fields to use different bank details for this invoice.</p>
+                                <div className="form-row-2">
+                                    <div className="create-field-group">
+                                        <label className="create-field-label" htmlFor="invoice-bank-name">Bank Name</label>
+                                        <input id="invoice-bank-name" className="create-text-input" placeholder="Bank name" value={invoiceBankDetails.bankName} onChange={(e) => setInvoiceBankDetails((prev) => ({ ...prev, bankName: e.target.value }))} />
+                                    </div>
+                                    <div className="create-field-group">
+                                        <label className="create-field-label" htmlFor="invoice-bank-holder">Account Holder</label>
+                                        <input id="invoice-bank-holder" className="create-text-input" placeholder="Account holder name" value={invoiceBankDetails.accountHolder} onChange={(e) => setInvoiceBankDetails((prev) => ({ ...prev, accountHolder: e.target.value }))} />
+                                    </div>
+                                </div>
+                                <div className="form-row-2">
+                                    <div className="create-field-group">
+                                        <label className="create-field-label" htmlFor="invoice-bank-account">Account Number</label>
+                                        <input id="invoice-bank-account" className="create-text-input" placeholder="Account number" value={invoiceBankDetails.accountNumber} onChange={(e) => setInvoiceBankDetails((prev) => ({ ...prev, accountNumber: e.target.value }))} />
+                                    </div>
+                                    <div className="create-field-group">
+                                        <label className="create-field-label" htmlFor="invoice-bank-ifsc">IFSC Code</label>
+                                        <input id="invoice-bank-ifsc" className="create-text-input" placeholder="IFSC code" value={invoiceBankDetails.ifscCode} onChange={(e) => setInvoiceBankDetails((prev) => ({ ...prev, ifscCode: e.target.value }))} />
+                                    </div>
+                                </div>
+                                <div className="create-field-group">
+                                    <label className="create-field-label" htmlFor="invoice-bank-branch">Branch (Optional)</label>
+                                    <input id="invoice-bank-branch" className="create-text-input" placeholder="Branch" value={invoiceBankDetails.branch} onChange={(e) => setInvoiceBankDetails((prev) => ({ ...prev, branch: e.target.value }))} />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
                 {/* Right Column: Live Dynamic Preview Matching reference_2 invoice.pdf */}
@@ -3045,9 +3059,6 @@ function CreateInvoiceView({
                             </div>
                             <button type="button" className="btn-create-change-template" style={{ display: "none" }}>Change Template</button>
                             <span style={{ display: "none" }}>Total Amount</span>
-                            <span style={{ fontSize: 11, color: "#64748B", fontWeight: 600 }}>
-                                Live Preview
-                            </span>
                         </div>
 
                         <ReferenceInvoicePaper

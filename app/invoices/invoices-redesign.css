@@ -3230,3 +3230,11 @@
     font-size: 13px;
     color: #64748B;
 }
+
+/* Figma #159: notes and terms side by side, as in the designer's full-length screen */
+.create-notes-terms-row { width: 100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+
+/* The item row's fixed columns left Description a sliver: keep it usable and scroll the table instead */
+.create-invoice-col-form .create-items-card-inner { overflow-x: auto; }
+.create-invoice-col-form .create-items-table-head-extended,
+.create-invoice-col-form .create-items-rows-container { min-width: 760px; }
