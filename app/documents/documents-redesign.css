@@ -251,7 +251,7 @@
     align-items: center;
     gap: 6px;
     font-family: 'Urbanist', sans-serif;
-    font-size: 18px;
+    font-size: 16px;
     line-height: 120%;
     color: #0F172A;
     min-width: 0;
@@ -264,7 +264,7 @@
     font-family: 'Urbanist', sans-serif;
     font-style: normal;
     font-weight: 500;
-    font-size: 18px;
+    font-size: 16px;
     line-height: 120%;
     color: #64748B;
     cursor: pointer;
@@ -287,7 +287,7 @@
     font-family: 'Urbanist', sans-serif;
     font-style: normal;
     font-weight: 600;
-    font-size: 18px;
+    font-size: 16px;
     line-height: 120%;
     color: #0F172A;
     overflow: hidden;
