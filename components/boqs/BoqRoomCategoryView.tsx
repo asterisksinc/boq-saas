@@ -660,7 +660,7 @@ export default function BoqRoomCategoryView({
                             setShowAddCategoryModal(true);
                         }}
                     >
-                        <span>Add More Categories</span>
+                        <span>{categories.length === 0 ? "Add Categories" : "Add More Categories"}</span>
                         <Plus size={18} />
                     </button>
 
@@ -673,7 +673,7 @@ export default function BoqRoomCategoryView({
                             <div style={{ color: "#64748B", fontSize: "14px", padding: "12px 0" }}>
                                 <p style={{ margin: "0 0 6px", fontWeight: 600 }}>No categories yet</p>
                                 <span style={{ fontSize: "13px" }}>
-                                    Click "Add More Categories" to create one.
+                                    Click "Add Categories" to create one.
                                 </span>
                             </div>
                         ) : (
@@ -1357,7 +1357,7 @@ export default function BoqRoomCategoryView({
                                 No category selected
                             </p>
                             <p style={{ fontSize: "14px", margin: "4px 0 16px" }}>
-                                Select a category from the left panel or click "Add More Categories".
+                                Select a category from the left panel or click "{categories.length === 0 ? "Add Categories" : "Add More Categories"}".
                             </p>
                             <button
                                 type="button"
