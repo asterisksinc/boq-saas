@@ -387,7 +387,7 @@ function ClientDashboardContent() {
                                                         <tr>
                                                             <td colSpan={5}>
                                                                 <TableEmptyState
-                                                                    compact
+                                                                    small
                                                                     title="No BOQs found"
                                                                     text="No BOQs assigned yet."
                                                                 />
@@ -476,7 +476,7 @@ function ClientDashboardContent() {
                                                         <tr>
                                                             <td colSpan={5}>
                                                                 <TableEmptyState
-                                                                    compact
+                                                                    small
                                                                     title="No Invoices found"
                                                                     text="No commercial invoices issued yet."
                                                                 />

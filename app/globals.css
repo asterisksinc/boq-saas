@@ -61777,6 +61777,9 @@ html[data-sidebar="expanded"] .fig-side-menu {
 .tes .boq-empty-illustration-wrap { width: 411px; max-width: 100%; height: 196px; display: flex; align-items: center; justify-content: center; }
 .tes--compact .boq-empty-illustration-wrap { width: 330px; height: 158px; }
 .tes-icon { display: flex; align-items: center; justify-content: center; width: 88px; height: 88px; border-radius: 50%; background: #eff4ff; color: #2563eb; }
+.tes.tes--small { min-height: 160px; justify-content: center; gap: 10px; padding: 20px 16px; }
+.tes--small .tes-icon { width: 44px; height: 44px; }
+.tes-link { border: 0; background: none; padding: 0; color: #2563eb; font: 600 13px 'Urbanist', sans-serif; cursor: pointer; text-decoration: underline; }
 .tes-text { display: flex; flex-direction: column; align-items: center; gap: 10px; max-width: 360px; }
 .tes .tes-title { margin: 0; color: #0f172a; font-size: 20px; font-weight: 600; line-height: 1.2; }
 .tes--compact .tes-title { font-size: 18px; }

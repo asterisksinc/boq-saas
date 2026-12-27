@@ -72,7 +72,7 @@ export default function FormLeadsTable({ integrationId }: { integrationId: strin
                             <tr>
                                 <td colSpan={7} className="intg-table-empty">
                                     <TableEmptyState
-                                        compact
+                                        small
                                         title="No Lead Forms found"
                                         text="No lead forms found for this integration."
                                     />

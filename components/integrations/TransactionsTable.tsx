@@ -139,7 +139,7 @@ export default function TransactionsTable({
                             <tr>
                                 <td colSpan={10} className="razorpay-empty-cell">
                                     <TableEmptyState
-                                        compact
+                                        small
                                         title="No Transactions found"
                                         text="No transactions recorded yet."
                                     />

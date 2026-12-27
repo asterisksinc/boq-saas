@@ -117,7 +117,7 @@ export default function RevenueMarginReport({ data }: RevenueMarginReportProps) 
                 <div className="rep-table-inner-wrap">
                     {teamList.length === 0 ? (
                         <TableEmptyState
-                            compact
+                            small
                             title="No Team Records found"
                             text="Team members assigned to projects or creating BOQs will appear here."
                         />
@@ -188,7 +188,7 @@ export default function RevenueMarginReport({ data }: RevenueMarginReportProps) 
                 <div className="rep-table-inner-wrap">
                     {clientList.length === 0 ? (
                         <TableEmptyState
-                            compact
+                            small
                             title="No Client Records found"
                             text="Client revenue and project counts will appear here once projects or invoices are created."
                         />

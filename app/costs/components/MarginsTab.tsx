@@ -537,7 +537,7 @@ export default function MarginsTab({
                     <div className="costing-impact-table-wrapper">
                         {impactDrivers.length === 0 ? (
                             <TableEmptyState
-                                compact
+                                small
                                 title="No Variance Drivers found"
                                 text="No negative margin variance drivers recorded."
                             />
@@ -710,7 +710,7 @@ export default function MarginsTab({
                                     <tr>
                                         <td colSpan={7}>
                                             <TableEmptyState
-                                                compact
+                                                small
                                                 title="No Items found"
                                                 text="No low margin items match your search."
                                             />

@@ -804,7 +804,7 @@ function VarianceAnalysis({ data, formatMoney }: { data: CostingAnalysisResponse
                             <tr>
                                 <td colSpan={8}>
                                     <TableEmptyState
-                                        compact
+                                        small
                                         title="No Variance Rows found"
                                         text="No variance rows matching criteria."
                                     />

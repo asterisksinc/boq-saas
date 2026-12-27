@@ -345,7 +345,7 @@ export default function ClientInvoiceDetailPage({
                                                     <tr className="client-invoice-detail-tr">
                                                         <td colSpan={4} className="client-invoice-detail-td">
                                                             <TableEmptyState
-                                                                compact
+                                                                small
                                                                 title="No Line Items found"
                                                                 text="No itemized lines provided on this invoice."
                                                             />
