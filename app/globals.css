@@ -62014,6 +62014,6 @@ tbody tr:has(> td > .tes), tbody tr:has(> td > .tes):hover { background: transpa
 
 /* Figma #122: the costing library card reaches the bottom of the screen */
 @media (min-width: 851px) {
-    .costing-table-card { display: flex; flex-direction: column; min-height: calc(100vh - 330px); }
+    .costing-table-card { display: flex; flex-direction: column; min-height: calc(100vh - 353px); }
     .costing-table-card > :last-child { margin-top: auto; }
 }
