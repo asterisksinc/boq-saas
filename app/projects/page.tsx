@@ -2019,6 +2019,8 @@ function Menu({
   );
 }
 
+const PROJECT_TYPES = ["Residential", "Commercial", "Retail", "Hospitality", "Studio", "Institutional", "Other"];
+
 function EditProjectModal({
   project,
   onClose,
@@ -2230,13 +2232,7 @@ function EditProjectModal({
                   value={form.projectType}
                   onChange={(e) => change("projectType", e.target.value)}
                 >
-                  <option value="Residential">Residential</option>
-                  <option value="Commercial">Commercial</option>
-                  <option value="Retail">Retail</option>
-                  <option value="Hospitality">Hospitality</option>
-                  <option value="Studio">Studio</option>
-                  <option value="Institutional">Institutional</option>
-                  <option value="Other">Other</option>
+                  {PROJECT_TYPES.map((type) => <option key={type} value={type}>{type}</option>)}
                 </select>
                 <div className="project-edit-select-icon">
                   <ChevronDown size={18} />
@@ -4658,6 +4654,21 @@ function Create({
                   <span className="project-field-helper">
                     Use a clear name that helps your team identify the project.
                   </span>
+                </div>
+
+                {/* Figma #20: the type is chosen while creating, not only when editing */}
+                <div className="project-field-group">
+                  <label className="project-field-label" htmlFor="project-type-select">
+                    Project Type
+                  </label>
+                  <select
+                    id="project-type-select"
+                    className="project-field-select"
+                    value={form.projectType}
+                    onChange={(e) => change("projectType", e.target.value)}
+                  >
+                    {PROJECT_TYPES.map((type) => <option key={type} value={type}>{type}</option>)}
+                  </select>
                 </div>
 
                 <div className="project-details-divider" />
