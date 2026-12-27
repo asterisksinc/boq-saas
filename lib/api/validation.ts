@@ -558,7 +558,12 @@ export const activityTaskSchema = z.object({
   status: z.enum(["not_started", "in_progress", "blocked", "completed", "cancelled"]).default("not_started"),
   attachments: z.array(z.record(z.string(), z.unknown())).max(20).default([]),
 }).strict();
-export const activityTaskPatchSchema = activityTaskSchema.omit({ projectId: true }).partial().strict().refine((value) => Object.keys(value).length > 0, "At least one field is required.");
+// The create defaults are replaced here, or a status-only update would reset priority and attachments
+export const activityTaskPatchSchema = activityTaskSchema.omit({ projectId: true }).extend({
+  priority: z.enum(["low", "medium", "high", "critical"]).optional(),
+  status: z.enum(["not_started", "in_progress", "blocked", "completed", "cancelled"]).optional(),
+  attachments: z.array(z.record(z.string(), z.unknown())).max(20).optional(),
+}).partial().strict().refine((value) => Object.keys(value).length > 0, "At least one field is required.");
 export const activityApprovalSchema = z.object({
   name: z.string().trim().min(1).max(200), projectId: z.string().uuid(), stageId: z.string().uuid(),
   description: z.string().trim().max(5000).nullable().optional(), approverId: z.string().uuid().nullable().optional(), approverName: z.string().trim().max(160).nullable().optional(),
