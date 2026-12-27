@@ -3801,3 +3801,6 @@
 .boq-category-form-control::placeholder { color: #64748B; }
 .boq-category-form-control:focus { border-color: #2563EB; }
 form > .boq-category-form-label + .boq-addcat-title-wrap { margin-top: 8px; }
+
+/* Same title size as the other dialogs */
+.boq-category-form-modal .boq-category-form-title { font-size: 18px; font-weight: 600; line-height: 120%; letter-spacing: normal; }
