@@ -61982,3 +61982,6 @@ tbody tr:has(> td > .tes), tbody tr:has(> td > .tes):hover { background: transpa
 /* Figma #52: the list card reaches the bottom of the screen */
 .activities-content > .activities-tasks-view { flex: 1 0 auto; }
 .activities-content .activities-tasks-view > .tasks-table-card { flex: 1 0 auto; }
+
+/* Figma #81: the empty folder uses the shared empty state, full width of its card */
+.doc-folder-empty-card { display: flex; flex: 1 1 auto; width: 100%; }

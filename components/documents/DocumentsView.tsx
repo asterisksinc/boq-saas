@@ -259,16 +259,18 @@ export default function DocumentsView({ rail, isClient = false }: DocumentsViewP
                             >
                                 Upload
                             </button>
-                            <button
-                                type="button"
-                                className="btn-doc-new-folder"
-                                onClick={() => setModal("folder")}
-                            >
-                                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-                                    <path d="M10 4.16667V15.8333M4.16667 10H15.8333" stroke="white" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
-                                </svg>
-                                <span>New Folder</span>
-                            </button>
+                            {!activeFolder && (
+                                <button
+                                    type="button"
+                                    className="btn-doc-new-folder"
+                                    onClick={() => setModal("folder")}
+                                >
+                                    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                                        <path d="M10 4.16667V15.8333M4.16667 10H15.8333" stroke="white" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
+                                    </svg>
+                                    <span>New Folder</span>
+                                </button>
+                            )}
                         </div>
                     </div>
 

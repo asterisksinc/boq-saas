@@ -4,12 +4,12 @@ import React, { useState } from "react";
 import {
     Download,
     Eye,
-    FileUp,
     MoreHorizontal,
     Pencil,
     Trash2,
     Upload,
 } from "lucide-react";
+import TableEmptyState from "@/components/shared/TableEmptyState";
 import { DocumentItem, formatDate, formatSize } from "./types";
 import { FolderFileIcon } from "./FolderFileIcon";
 import { apiRequest, getApiErrorMessage } from "@/lib/api/client";
@@ -85,24 +85,19 @@ export default function DocumentList({
 
     if (documents.length === 0) {
         return (
-            <div className="doc-empty-state">
-                <div className="doc-empty-icon">
-                    <FileUp size={28} />
-                </div>
-                <h3>{searchQuery ? "No matching files" : "No files in this folder"}</h3>
-                <p>
-                    {searchQuery
+            <div className="doc-folder-empty-card">
+                <TableEmptyState
+                    title={searchQuery ? "No matching files" : "No files in this folder"}
+                    text={searchQuery
                         ? `No files match “${searchQuery}”. Try searching with a different term.`
                         : "Upload documents, proposals, drawings, or spreadsheets to keep them organized here."}
-                </p>
-                <button
-                    type="button"
-                    className="btn-doc-new-folder"
-                    onClick={onUpload}
-                >
-                    <Upload size={18} />
-                    <span>Upload Files</span>
-                </button>
+                    action={
+                        <button type="button" className="tes-btn" onClick={onUpload}>
+                            <Upload size={18} />
+                            <span>Upload Files</span>
+                        </button>
+                    }
+                />
             </div>
         );
     }
