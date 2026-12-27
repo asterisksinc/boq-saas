@@ -4420,3 +4420,16 @@
 .activities-stage-list-actions button.danger { color: #DC2626; }
 .activities-stage-list-actions button:disabled { opacity: 0.35; cursor: default; }
 .activities-stage-list-dot { display: inline-block; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%; }
+
+/* The task table's column rules would push the list's actions off screen */
+.activities-tasks-table.activities-stage-list { width: 100%; min-width: 0; table-layout: fixed; }
+.activities-tasks-table.activities-stage-list th:nth-child(1),
+.activities-tasks-table.activities-stage-list td:nth-child(1) { width: 90px; }
+.activities-tasks-table.activities-stage-list th:nth-child(2),
+.activities-tasks-table.activities-stage-list td:nth-child(2) { width: auto; }
+.activities-tasks-table.activities-stage-list th:nth-child(3),
+.activities-tasks-table.activities-stage-list td:nth-child(3),
+.activities-tasks-table.activities-stage-list th:nth-child(4),
+.activities-tasks-table.activities-stage-list td:nth-child(4) { width: 140px; }
+.activities-tasks-table.activities-stage-list th:nth-child(5),
+.activities-tasks-table.activities-stage-list td:nth-child(5) { width: 180px; text-align: left; }
