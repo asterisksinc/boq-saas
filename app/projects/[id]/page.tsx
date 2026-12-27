@@ -1,5 +1,6 @@
 "use client";
 
+import { FolderFileIcon } from "@/components/documents/FolderFileIcon";
 import UploadQueue, { type UploadQueueItem } from "@/components/documents/UploadQueue";
 import {
   ArrowLeft,
@@ -4860,7 +4861,10 @@ function Docs({
               </button>
 
               <div className="workspace-doc-delete-badge" aria-hidden="true">
-                <Trash2 size={28} />
+                {/* Figma #181: solid bin */}
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M17 6H22V8H20V21C20 21.55 19.55 22 19 22H5C4.45 22 4 21.55 4 21V8H2V6H7V3C7 2.45 7.45 2 8 2H16C16.55 2 17 2.45 17 3V6ZM9 11V17H11V11H9ZM13 11V17H15V11H13ZM9 4V6H15V4H9Z" />
+                </svg>
               </div>
 
               <div className="workspace-doc-delete-copy">
@@ -4868,9 +4872,11 @@ function Docs({
                   Delete Folder?
                 </h4>
                 <p id="delete-folder-modal-desc" className="workspace-doc-delete-desc">
-                  {folderToDelete.itemCount === 0
-                    ? `This will permanently delete the empty folder “${folderToDelete.name}” (including any nested subfolders). This action cannot be undone.`
-                    : `This will permanently delete “${folderToDelete.name}” including all ${folderToDelete.itemCount === 1 ? "1 file" : `${folderToDelete.itemCount} files`} and any nested subfolders inside it. This action cannot be undone.`}
+                  {folderToDelete.itemCount === 0 ? (
+                    <>This will permanently delete the empty folder <strong>“{folderToDelete.name}”</strong> (including any nested subfolders). This action cannot be undone.</>
+                  ) : (
+                    <>This will permanently delete <strong>“{folderToDelete.name}”</strong> including all files inside this folder. This action cannot be undone.</>
+                  )}
                 </p>
               </div>
 
@@ -4881,9 +4887,8 @@ function Docs({
               )}
 
               <div className="workspace-doc-delete-file-card">
-                <div className="workspace-doc-delete-file-badge" aria-hidden="true">
-                  <FolderIcon size={20} />
-                </div>
+                {/* Figma #184: the open folder in a blue circle */}
+                <FolderFileIcon type="folder" />
                 <div className="workspace-doc-delete-folder-info">
                   <span className="workspace-doc-delete-folder-name" title={folderToDelete.name}>
                     {folderToDelete.name}
@@ -4900,7 +4905,7 @@ function Docs({
                   checked={deleteFolderConfirmed}
                   disabled={isDeletingFolder}
                   onChange={(e) => setDeleteFolderConfirmed(e.target.checked)}
-                  style={{ width: "20px", height: "20px", accentColor: "#EF4444", cursor: isDeletingFolder ? "not-allowed" : "pointer", flexShrink: 0 }}
+                  className="workspace-doc-delete-check"
                 />
                 <span>I understand this action cannot be undone</span>
               </label>
