@@ -1114,7 +1114,7 @@ export default function BoqRoomCategoryView({
                                                                                                       onClick={() => confirmDeleteItem(item)}
                                                                                                   >
                                                                                                       <Trash2 size={14} color="#DC2626" />
-                                                                                                      <span>Delete Item</span>
+                                                                                                      <span>Remove Item</span>
                                                                                                   </button>
                                                                                               </div>
                                                                                             </ActionMenu>
@@ -1245,7 +1245,7 @@ export default function BoqRoomCategoryView({
                                                                                           style={{ width: "100%", padding: "6px", border: "none", background: "none", color: "#DC2626", textAlign: "left", cursor: "pointer" }}
                                                                                           onClick={() => confirmDeleteItem(item)}
                                                                                       >
-                                                                                          Delete Item
+                                                                                          Remove Item
                                                                                       </button>
                                                                                   </div>
                                                                                 </ActionMenu>

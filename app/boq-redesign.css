@@ -3641,3 +3641,11 @@
 
 /* Figma #86: option card text lines up under its icon */
 .boq-create-card-redesign .boq-card-text-group { align-items: flex-start; text-align: left; }
+
+/* Figma #119: share the width instead of giving it all to ITEM */
+.boq-items-table th.col-item { width: 32%; }
+.boq-items-table th.col-unit { width: 9%; }
+.boq-items-table th.col-qty { width: 8%; }
+.boq-items-table th.col-rate { width: 12%; }
+.boq-items-table th.col-waste, .boq-items-table th.col-tax { width: 10%; }
+.boq-items-table th.col-amount { width: 13%; }
