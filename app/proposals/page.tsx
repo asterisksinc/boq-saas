@@ -912,28 +912,10 @@ export default function ProposalsPage() {
                                                                           type="button"
                                                                           className="proposals-dropdown-item"
                                                                           role="menuitem"
-                                                                          onClick={() => void handleDownloadPdf(item)}
-                                                                      >
-                                                                          <Download size={14} />
-                                                                          <span>Download PDF</span>
-                                                                      </button>
-                                                                      <button
-                                                                          type="button"
-                                                                          className="proposals-dropdown-item"
-                                                                          role="menuitem"
                                                                           onClick={() => void handleDuplicate(item)}
                                                                       >
                                                                           <Copy size={14} />
-                                                                          <span>Duplicate</span>
-                                                                      </button>
-                                                                      <button
-                                                                          type="button"
-                                                                          className="proposals-dropdown-item"
-                                                                          role="menuitem"
-                                                                          onClick={() => void handleCreateRevision(item)}
-                                                                      >
-                                                                          <GitBranch size={14} />
-                                                                          <span>Create Revision</span>
+                                                                          <span>Duplicate Proposal</span>
                                                                       </button>
                                                                       {isDraft && (
                                                                           <button
@@ -990,6 +972,24 @@ export default function ProposalsPage() {
                                                                                   <span>Mark Rejected</span>
                                                                               </button>
                                                                           )}
+                                                                      <button
+                                                                          type="button"
+                                                                          className="proposals-dropdown-item"
+                                                                          role="menuitem"
+                                                                          onClick={() => void handleCreateRevision(item)}
+                                                                      >
+                                                                          <GitBranch size={14} />
+                                                                          <span>Create Revision</span>
+                                                                      </button>
+                                                                      <button
+                                                                          type="button"
+                                                                          className="proposals-dropdown-item"
+                                                                          role="menuitem"
+                                                                          onClick={() => void handleDownloadPdf(item)}
+                                                                      >
+                                                                          <Download size={14} />
+                                                                          <span>Download PDF</span>
+                                                                      </button>
                                                                       <button
                                                                           type="button"
                                                                           className="proposals-dropdown-item danger"
