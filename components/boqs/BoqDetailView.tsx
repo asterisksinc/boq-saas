@@ -1,6 +1,7 @@
 "use client";
 
 import { InlineLoader } from "@/components/Preloader";
+import { boqBilling } from "@/lib/boq/billing";
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import { createPortal } from "react-dom";
 import {
@@ -49,15 +50,8 @@ function getRoomPresentation(room: any) {
     const allItems = categories.flatMap((c: any) => c.items || []);
     const itemCount = allItems.length;
 
-    const roomAmount = allItems.reduce((acc: number, item: any) => {
-        const amt = Number(item.amount);
-        if (!isNaN(amt) && amt > 0) return acc + amt;
-        const q = Number(item.quantity) || 0;
-        const r = Number(item.rate) || 0;
-        const w = Number(item.wastePercent ?? item.waste_percent ?? 0);
-        const t = Number(item.taxPercent ?? item.tax_percent ?? 18);
-        return acc + Math.round(q * r * (1 + w / 100) * (1 + t / 100));
-    }, 0);
+    // Before markup and GST, so the rooms add up to the summary's Subtotal.
+    const roomAmount = boqBilling(allItems, 0).subtotal;
 
     const firstItem = allItems[0];
     const spec = firstItem?.description || (itemCount > 0 ? "Standard Spec" : "-");
@@ -563,21 +557,13 @@ export default function BoqDetailView({ activeBoq, onBack, onMutated }: BoqDetai
 
     const totalItemCount = allUniqueItems.length;
 
-    // Financial calculations matching design (18% markup and 18% GST)
-    const computedItemsSubtotal = allUniqueItems.reduce((s: number, i: any) => {
-        const amt = Number(i.amount);
-        if (!isNaN(amt) && amt > 0) return s + amt;
-        const q = Number(i.quantity) || 0;
-        const r = Number(i.rate) || 0;
-        return s + (q * r);
-    }, 0);
-
-    const computedSubtotal = computedItemsSubtotal > 0 ? computedItemsSubtotal : (boqData?.subtotal ?? activeBoq.estimatedValue ?? 0);
-    const effectiveMarkupPercent = boqData?.markupPercent > 0 ? boqData.markupPercent : 18;
-    const effectiveTaxPercent = boqData?.taxPercent > 0 ? boqData.taxPercent : 18;
-    const computedMarkup = Math.round(computedSubtotal * (effectiveMarkupPercent / 100));
-    const computedTax = Math.round((computedSubtotal + computedMarkup) * (effectiveTaxPercent / 100) * 100) / 100;
-    const computedGrandTotal = computedSubtotal + computedMarkup + computedTax;
+    // The same formula the invoice paths bill with: waste and markup are billable, GST once per item.
+    const billing = boqBilling(allUniqueItems, boqData?.markupPercent);
+    const effectiveMarkupPercent = Number(boqData?.markupPercent) || 0;
+    const computedSubtotal = billing.subtotal;
+    const computedMarkup = billing.markup;
+    const computedTax = billing.tax;
+    const computedGrandTotal = billing.total;
 
     const currentStatus = boqData?.status
         ? boqData.status.toUpperCase().replace(/_/g, " ")
@@ -1116,7 +1102,7 @@ export default function BoqDetailView({ activeBoq, onBack, onMutated }: BoqDetai
                             <span className="val">{formatFullIndianCurrency(computedMarkup)}</span>
                         </div>
                         <div className="boq-summary-financial-row">
-                            <span className="label">GST ({effectiveTaxPercent}%)</span>
+                            <span className="label">{billing.taxRate === null ? "GST" : `GST (${billing.taxRate}%)`}</span>
                             <span className="val">{formatFullIndianCurrency(computedTax, true)}</span>
                         </div>
                         <div className="boq-summary-horizontal-divider" style={{ margin: "4px 0" }} />
