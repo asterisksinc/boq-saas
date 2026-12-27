@@ -666,27 +666,28 @@ export default function ProposalsPage() {
                             <table className="proposals-table">
                                 <thead>
                                     <tr>
-                                        <th className="col-th-quote">Quote Number</th>
+                                        <th className="col-th-quote">ID</th>
                                         <th className="col-th-name">Proposal Name</th>
-                                        <th className="col-th-client">Client</th>
                                         <th className="col-th-project">Project</th>
-                                        <th className="col-th-date">Created Date</th>
-                                        <th className="col-th-expiry">Valid Until</th>
-                                        <th className="col-th-value">Total Amount</th>
+                                        <th className="col-th-client">Client</th>
                                         <th className="col-th-status">Status</th>
+                                        <th className="col-th-value">Value</th>
+                                        <th className="col-th-sent">Sent</th>
+                                        <th className="col-th-expiry">Expiry</th>
+                                        <th className="col-th-views">Views</th>
                                         <th className="col-th-actions">Actions</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     {loading ? (
                                         <tr>
-                                            <td colSpan={9} className="proposals-table-loading">
+                                            <td colSpan={10} className="proposals-table-loading">
                                                 Loading proposals and quotations...
                                             </td>
                                         </tr>
                                     ) : proposals.length === 0 ? (
                                         <tr>
-                                            <td colSpan={9} className="proposals-table-empty">
+                                            <td colSpan={10} className="proposals-table-empty">
                                                 <TableEmptyState
                                                     title="No Proposals found"
                                                     text={
@@ -719,9 +720,6 @@ export default function ProposalsPage() {
                                                 item.sourceLabel ||
                                                 item.projectName ||
                                                 "Client Quotation";
-                                            const createdDt = normalizeDateForDisplay(
-                                                item.quotationDate || item.createdAt
-                                            );
                                             const validUntilDt = normalizeDateForDisplay(
                                                 item.validTill || item.expiryDate
                                             );
@@ -757,16 +755,6 @@ export default function ProposalsPage() {
                                                             <div className="proposal-name-sub">{item.sourceLabel}</div>
                                                         )}
                                                     </td>
-                                                    <td className="cell-client">
-                                                        <div className="proposal-client-main">
-                                                            {item.clientName || "—"}
-                                                        </div>
-                                                        {item.propertyName && (
-                                                            <div className="proposal-client-sub">
-                                                                {item.propertyName}
-                                                            </div>
-                                                        )}
-                                                    </td>
                                                     <td className="cell-project">
                                                         <span className="cell-project-text" title={item.projectName}>
                                                             {item.projectName || "—"}
@@ -779,8 +767,23 @@ export default function ProposalsPage() {
                                                             </span>
                                                         )}
                                                     </td>
-                                                    <td className="cell-date">{createdDt}</td>
-                                                    <td className="cell-expiry">{validUntilDt}</td>
+                                                    <td className="cell-client">
+                                                        <div className="proposal-client-main">
+                                                            {item.clientName || "—"}
+                                                        </div>
+                                                        {item.propertyName && (
+                                                            <div className="proposal-client-sub">
+                                                                {item.propertyName}
+                                                            </div>
+                                                        )}
+                                                    </td>
+                                                    <td>
+                                                        <div className="proposal-status-cell-stack">
+                                                            <span className={`status-badge ${badge.className}`}>
+                                                                {badge.label}
+                                                            </span>
+                                                        </div>
+                                                    </td>
                                                     <td className="cell-value">
                                                         <div className="proposal-amount-main">
                                                             {formatIndianRupee(item.proposedValue || 0, false)}
@@ -791,19 +794,9 @@ export default function ProposalsPage() {
                                                                 : "Grand Total"}
                                                         </div>
                                                     </td>
-                                                    <td>
-                                                        <div className="proposal-status-cell-stack">
-                                                            <span className={`status-badge ${badge.className}`}>
-                                                                {badge.label}
-                                                            </span>
-                                                            {Number(item.viewCount || 0) > 0 && (
-                                                                <span className="proposal-views-chip" title="Client views">
-                                                                    <Eye size={11} />
-                                                                    {item.viewCount}
-                                                                </span>
-                                                            )}
-                                                        </div>
-                                                    </td>
+                                                    <td className="cell-date">{item.sentAt ? normalizeDateForDisplay(item.sentAt) : "—"}</td>
+                                                    <td className="cell-expiry">{validUntilDt}</td>
+                                                    <td className="cell-views">{Number(item.viewCount || 0)}</td>
                                                     <td className="proposals-actions-cell">
                                                         {isDraft ? (
                                                             <button
@@ -895,7 +888,7 @@ export default function ProposalsPage() {
                                                                           }}
                                                                       >
                                                                           <Eye size={14} />
-                                                                          <span>Preview PDF</span>
+                                                                          <span>Preview Proposal</span>
                                                                       </button>
                                                                       <button
                                                                           type="button"
