@@ -702,26 +702,25 @@ export async function generateProposalPdf(quotation: QuotationData): Promise<Uin
   curY -= 10;
 
   // 5. ROOM-WISE SUMMARY TABLE
-  const colW_room = 195.28;
-  const colW_wood = 75;
-  const colW_acc = 75;
-  const colW_serv = 75;
+  // Figma #142: one "No. of Items" column in place of Woodwork / Accessories / Services
+  const colW_room = 330.28;
+  const colW_count = 90;
   const colW_tot = 75;
 
   const x_room = marginX;
-  const x_wood = x_room + colW_room;
-  const x_acc = x_wood + colW_wood;
-  const x_serv = x_acc + colW_acc;
-  const x_tot = x_serv + colW_serv;
+  const x_count = x_room + colW_room;
+  const x_tot = x_count + colW_count;
+
+  // Rooms typed in by hand have no item list, so they show a dash
+  const itemCount = (room: { items?: { included?: boolean }[] | null }) =>
+    (room.items ?? []).filter((item) => item.included !== false).length;
 
   function drawRoomTableHeader(y: number) {
     const hH = 21;
     drawRect(marginX, y - hH, contentWidth, hH, COLOR_NAVY);
     const tY = y - 13.5;
     drawText("Room / Area", x_room + 6, tY, "F2", 8.5, COLOR_WHITE);
-    drawText("Woodwork", x_wood + colW_wood - 6, tY, "F2", 8.5, COLOR_WHITE, "right");
-    drawText("Accessories", x_acc + colW_acc - 6, tY, "F2", 8.5, COLOR_WHITE, "right");
-    drawText("Services", x_serv + colW_serv - 6, tY, "F2", 8.5, COLOR_WHITE, "right");
+    drawText("No. of Items", x_count + colW_count - 6, tY, "F2", 8.5, COLOR_WHITE, "right");
     drawText("Total (\u20B9)", x_tot + colW_tot - 6, tY, "F2", 8.5, COLOR_WHITE, "right");
     return y - hH;
   }
@@ -770,9 +769,7 @@ export async function generateProposalPdf(quotation: QuotationData): Promise<Uin
     const srv = Number(room.services) || 0;
     const rowSum = ww + acc + srv;
 
-    drawText(formatIndianRupee(ww, true), x_wood + colW_wood - 6, textY, "F1", 8.5, COLOR_PRIMARY, "right");
-    drawText(formatIndianRupee(acc, true), x_acc + colW_acc - 6, textY, "F1", 8.5, COLOR_PRIMARY, "right");
-    drawText(formatIndianRupee(srv, true), x_serv + colW_serv - 6, textY, "F1", 8.5, COLOR_PRIMARY, "right");
+    drawText(String(itemCount(room) || "-"), x_count + colW_count - 6, textY, "F1", 8.5, COLOR_PRIMARY, "right");
     drawText(formatIndianRupee(rowSum, false), x_tot + colW_tot - 6, textY, "F2", 8.5, COLOR_PRIMARY, "right");
 
     curY = rowBottomY;
@@ -802,9 +799,8 @@ export async function generateProposalPdf(quotation: QuotationData): Promise<Uin
 
   const totTextY = curY - 14;
   drawText("Total", x_room + 6, totTextY, "F2", 8.5, COLOR_PRIMARY);
-  drawText(formatIndianRupee(financials.woodworkTotal, true), x_wood + colW_wood - 6, totTextY, "F2", 8.5, COLOR_PRIMARY, "right");
-  drawText(formatIndianRupee(financials.accessoriesTotal, true), x_acc + colW_acc - 6, totTextY, "F2", 8.5, COLOR_PRIMARY, "right");
-  drawText(formatIndianRupee(financials.servicesTotal, true), x_serv + colW_serv - 6, totTextY, "F2", 8.5, COLOR_PRIMARY, "right");
+  const totalItems = activeRooms.reduce((sum, room) => sum + itemCount(room), 0);
+  drawText(String(totalItems || "-"), x_count + colW_count - 6, totTextY, "F2", 8.5, COLOR_PRIMARY, "right");
   drawText(formatIndianRupee(financials.totalQuoteValue, false), x_tot + colW_tot - 6, totTextY, "F2", 8.5, COLOR_PRIMARY, "right");
 
   curY -= totalRowH + 14;
