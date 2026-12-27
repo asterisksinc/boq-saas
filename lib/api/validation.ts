@@ -1663,7 +1663,13 @@ export const moodBoardCreateSchema = z
   })
   .strict();
 
-export const moodBoardPatchSchema = moodBoardCreateSchema.partial().strict();
+// The create defaults are replaced here: a status change would otherwise empty the categories and images
+export const moodBoardPatchSchema = moodBoardCreateSchema.extend({
+  mode: z.enum(["blank", "template"]).optional(),
+  categories: z.array(moodBoardCategorySchema).max(100).optional(),
+  images: z.array(moodBoardImageSchema).max(500).optional(),
+  status: z.enum(["DRAFT", "IN_PROGRESS", "COMPLETED", "ARCHIVED"]).optional(),
+}).partial().strict();
 
 export const moodBoardPreviewPdfSchema = z
   .object({
