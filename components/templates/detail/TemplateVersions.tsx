@@ -1074,7 +1074,7 @@ export default function TemplateVersions({
           style={{
             position: "fixed",
             inset: 0,
-            background: "rgba(15, 23, 42, 0.45)",
+            background: "var(--scrim)",
             backdropFilter: "blur(4px)",
             zIndex: 1000,
             display: "flex",
@@ -1084,7 +1084,7 @@ export default function TemplateVersions({
           }}
           onClick={() => setIsNewVersionModalOpen(false)}
         >
-          <div
+          <div className="dialog-panel"
             style={{
               width: "100%",
               maxWidth: 520,
@@ -1290,7 +1290,7 @@ export default function TemplateVersions({
           style={{
             position: "fixed",
             inset: 0,
-            background: "rgba(15, 23, 42, 0.45)",
+            background: "var(--scrim)",
             backdropFilter: "blur(4px)",
             zIndex: 1000,
             display: "flex",
@@ -1300,7 +1300,7 @@ export default function TemplateVersions({
           }}
           onClick={() => setIsCompareModalOpen(false)}
         >
-          <div
+          <div className="dialog-panel"
             style={{
               width: "100%",
               maxWidth: 780,

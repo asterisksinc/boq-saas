@@ -459,7 +459,7 @@ describe("User Dashboard → Help & Support Redesign (Figma CSS Alignment)", () 
             const css = readFileSync(cssPath, "utf8");
 
             // Backdrop (Rectangle 69)
-            expect(css).toMatch(/\.ticket-drawer-backdrop\s*\{[^}]*background:\s*rgba\(0,\s*0,\s*0,\s*0\.2\)/);
+            expect(css).toMatch(/\.ticket-drawer-backdrop\s*\{[^}]*background:\s*var\(--scrim\)/);
             expect(css).toMatch(/\.ticket-drawer-backdrop\s*\{[^}]*backdrop-filter:\s*blur\(7px\)/);
 
             // Drawer Panel (Frame 2147225093)

@@ -19,7 +19,7 @@ describe("Client Welcome Flow: Sign Document & Add Signature Modals Figma Verifi
 
     describe("Modal Backdrop & Container (Rectangle 69 & Frame 2147225093)", () => {
         it("Backdrop: rgba(0, 0, 0, 0.2) with 7px blur and fixed overlay", () => {
-            expect(cssContent).toMatch(/\.client-sign-backdrop[^{]*\{[^}]*background:\s*rgba\(0,\s*0,\s*0,\s*0\.2\);/i);
+            expect(cssContent).toMatch(/\.client-sign-backdrop[^{]*\{[^}]*background:\s*var\(--scrim\);/i);
             expect(cssContent).toMatch(/\.client-sign-backdrop[^{]*\{[^}]*backdrop-filter:\s*blur\(7px\);/i);
             expect(cssContent).toMatch(/\.client-sign-backdrop[^{]*\{[^}]*position:\s*fixed;/);
             expect(cssContent).toMatch(/\.client-sign-backdrop[^{]*\{[^}]*inset:\s*0;/);

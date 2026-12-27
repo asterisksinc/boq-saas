@@ -115,7 +115,7 @@ describe("Settings - Security & Access Figma Exact Design Specification", () => 
 
     describe("4. Screen 2: Add User Modal (Activities - Tasks / Frame 2147225094)", () => {
         it("verifies modal overlay has rgba(0, 0, 0, 0.25) and blur(4.25px)", () => {
-            expect(cssContent).toMatch(/\.security-modal-overlay\s*\{[^}]*background:\s*rgba\(0,\s*0,\s*0,\s*0\.25\);/);
+            expect(cssContent).toMatch(/\.security-modal-overlay\s*\{[^}]*background:\s*var\(--scrim\);/);
             expect(cssContent).toMatch(/\.security-modal-overlay\s*\{[^}]*backdrop-filter:\s*blur\(4\.25px\);/);
         });
 

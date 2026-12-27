@@ -2322,7 +2322,7 @@
    ========================================================================== */
 
 .boq-selection-backdrop {
-    background: rgba(0, 0, 0, 0.2);
+    background: var(--scrim);
     backdrop-filter: blur(7px);
     -webkit-backdrop-filter: blur(7px);
 }

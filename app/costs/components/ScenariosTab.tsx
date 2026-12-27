@@ -506,7 +506,7 @@ export default function ScenariosTab({
                     style={{
                         position: "fixed",
                         inset: 0,
-                        backgroundColor: "rgba(15, 23, 42, 0.45)",
+                        backgroundColor: "var(--scrim)",
                         backdropFilter: "blur(4px)",
                         display: "flex",
                         alignItems: "center",
@@ -518,7 +518,7 @@ export default function ScenariosTab({
                         if (e.target === e.currentTarget) setIsCreateModalOpen(false);
                     }}
                 >
-                    <div
+                    <div className="dialog-panel"
                         style={{
                             background: "#ffffff",
                             borderRadius: "16px",

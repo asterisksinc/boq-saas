@@ -364,7 +364,7 @@ describe("User Dashboard → Billing → Manage Plan Redesign (Figma CSS Alignme
 
             // Modal Overlay (Rectangle 69)
             expect(css).toContain(".plan-modal-overlay {");
-            expect(css).toContain("background: rgba(0, 0, 0, 0.2);");
+            expect(css).toContain("background: var(--scrim);");
             expect(css).toContain("backdrop-filter: blur(7px);");
 
             // Outer modal container (Frame 2147225092): 590px width, frosted glass surface

@@ -171,7 +171,7 @@ describe("User Dashboard → Activities → Stages & New Stage Redesign", () => 
         it("renders centered modal with blurred backdrop (rgba(0, 0, 0, 0.25) and blur(4.25px))", () => {
             expect(pageContent).toContain('className="activities-modal-backdrop"');
             expect(cssContent).toContain(".activities-modal-backdrop");
-            expect(cssContent).toContain("background: rgba(0, 0, 0, 0.25)");
+            expect(cssContent).toContain("background: var(--scrim)");
             expect(cssContent).toContain("backdrop-filter: blur(4.25px)");
         });
 

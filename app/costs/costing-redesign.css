@@ -3865,7 +3865,7 @@
 .costing-drawer-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.1);
+  background: var(--scrim);
   backdrop-filter: blur(2px);
   -webkit-backdrop-filter: blur(2px);
   z-index: 2147483000 !important;
@@ -4326,7 +4326,7 @@ body:has(.costing-drawer-overlay) .fig-dashboard-header-actions {
 .costing-modal-overlay-centered {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.1);
+  background: var(--scrim);
   backdrop-filter: blur(2px);
   -webkit-backdrop-filter: blur(2px);
   z-index: 1000;

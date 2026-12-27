@@ -20,7 +20,7 @@ describe("Costing Modals & Drawer Redesign (Figma CSS Accurate)", () => {
   describe("Add Item Drawer (Figma Frame 2147225094 - 460px Right-Docked)", () => {
     it("defines the exact translucent backdrop overlay and right alignment", () => {
       expect(cssContent).toContain(".costing-drawer-overlay");
-      expect(cssContent).toMatch(/\.costing-drawer-overlay\s*\{[^}]*background:\s*rgba\(0,\s*0,\s*0,\s*0\.1\);/);
+      expect(cssContent).toMatch(/\.costing-drawer-overlay\s*\{[^}]*background:\s*var\(--scrim\);/);
       expect(cssContent).toMatch(/\.costing-drawer-overlay\s*\{[^}]*backdrop-filter:\s*blur\(2px\);/);
       expect(cssContent).toMatch(/\.costing-drawer-overlay\s*\{[^}]*justify-content:\s*flex-end;/);
     });
@@ -113,7 +113,7 @@ describe("Costing Modals & Drawer Redesign (Figma CSS Accurate)", () => {
   describe("New Category Modal (Figma Frame 2147225094 - 590px Centered)", () => {
     it("defines centered modal overlay and 590px container", () => {
       expect(cssContent).toContain(".costing-modal-overlay-centered");
-      expect(cssContent).toMatch(/\.costing-modal-overlay-centered\s*\{[^}]*background:\s*rgba\(0,\s*0,\s*0,\s*0\.1\);/);
+      expect(cssContent).toMatch(/\.costing-modal-overlay-centered\s*\{[^}]*background:\s*var\(--scrim\);/);
       expect(cssContent).toMatch(/\.costing-modal-overlay-centered\s*\{[^}]*backdrop-filter:\s*blur\(2px\);/);
 
       expect(cssContent).toContain(".costing-new-category-modal");

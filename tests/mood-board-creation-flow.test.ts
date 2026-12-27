@@ -28,7 +28,7 @@ describe("Mood Board Creation Flow & Figma Specification Verification", () => {
 
     it("verifies modal overlay (Rectangle 69) matches Figma backdrop-filter: blur(7px)", () => {
       expect(css).toContain(".new-mb-overlay");
-      expect(css).toContain("background: rgba(0, 0, 0, 0.2)");
+      expect(css).toContain("background: var(--scrim)");
       expect(css).toContain("backdrop-filter: blur(7px)");
     });
 

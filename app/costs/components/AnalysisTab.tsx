@@ -1016,7 +1016,7 @@ function AddVendorQuoteModal({
             style={{
                 position: "fixed",
                 inset: 0,
-                background: "rgba(15, 23, 42, 0.5)",
+                background: "var(--scrim)",
                 backdropFilter: "blur(4px)",
                 display: "flex",
                 alignItems: "center",
@@ -1025,7 +1025,7 @@ function AddVendorQuoteModal({
                 padding: "20px"
             }}
         >
-            <div
+            <div className="dialog-panel"
                 style={{
                     background: "#fff",
                     borderRadius: "16px",

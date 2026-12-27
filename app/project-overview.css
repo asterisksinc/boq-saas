@@ -1394,7 +1394,7 @@
 .po-modal-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(15, 23, 42, 0.5);
+  background: var(--scrim);
   backdrop-filter: blur(4px);
   z-index: 100;
   display: flex;
@@ -1544,7 +1544,7 @@
 }
 
 .po-new-boq-overlay {
-  background: rgba(0, 0, 0, 0.2);
+  background: var(--scrim);
   backdrop-filter: blur(7px);
   -webkit-backdrop-filter: blur(7px);
 }
@@ -1685,7 +1685,7 @@
 .po-drawer-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(15, 23, 42, 0.4);
+  background: var(--scrim);
   backdrop-filter: blur(2px);
   z-index: 100;
   display: flex;
