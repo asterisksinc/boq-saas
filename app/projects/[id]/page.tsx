@@ -1,5 +1,6 @@
 "use client";
 
+import Preloader, { InlineLoader } from "@/components/Preloader";
 import { FolderFileIcon } from "@/components/documents/FolderFileIcon";
 import UploadQueue, { type UploadQueueItem } from "@/components/documents/UploadQueue";
 import {
@@ -660,7 +661,7 @@ export default function ProjectPage() {
     }
   };
 
-  if (!p) return <div className="workspace-loading">{error || "Loading project workspace…"}</div>;
+  if (!p) return error ? <div className="workspace-loading">{error}</div> : <Preloader />;
 
   return (
     <main className="fig-dashboard boq-dashboard workspace-ui">
@@ -2354,7 +2355,7 @@ function VersionHistoryDrawer({
 
           {loading ? (
             <div style={{ padding: "32px", textAlign: "center", color: "#64748B" }}>
-              Loading version history...
+              <InlineLoader label="Loading version history..." />
             </div>
           ) : revisions.length === 0 ? (
             <div style={{ padding: "32px", textAlign: "center", color: "#64748B" }}>
@@ -2991,7 +2992,7 @@ interface CategoryCostGroup {
   };
 
   if (loading) {
-    return <div className="blank">Loading costing data…</div>;
+    return <div className="blank"><InlineLoader label="Loading costing data…" /></div>;
   }
 
   return (
@@ -6136,7 +6137,7 @@ function Activity({ pId }: { pId: string }) {
     return acts.filter((a) => (a.category || a.type || "").toLowerCase() === filter.toLowerCase());
   }, [acts, filter]);
 
-  if (loading) return <div className="blank">Loading activity…</div>;
+  if (loading) return <div className="blank"><InlineLoader label="Loading activity…" /></div>;
 
   return (
     <section className="tab-panel activity">
@@ -6580,7 +6581,7 @@ function ReviewPendingModal({
 
       {loading ? (
         <div style={{ padding: "30px", textAlign: "center", color: "#64748b", fontSize: "12px" }}>
-          Loading pending actions…
+          <InlineLoader label="Loading pending actions…" />
         </div>
       ) : totalCount === 0 ? (
         <div style={{ padding: "32px 16px", textAlign: "center" }}>

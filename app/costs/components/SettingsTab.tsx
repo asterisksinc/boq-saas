@@ -1,5 +1,6 @@
 "use client";
 
+import { InlineLoader } from "@/components/Preloader";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -101,7 +102,7 @@ export default function SettingsTab() {
         return (
             <div style={{ textAlign: "center", padding: "64px", color: "#6b7280", background: "#fff", borderRadius: "12px", border: "1px solid #e5e7eb" }}>
                 <RefreshCw size={24} className="animate-spin" style={{ margin: "0 auto 12px auto", color: "#2563eb" }} />
-                <div style={{ fontWeight: 500, color: "#1f2d3d" }}>Loading Costing Settings & Governance...</div>
+                <div style={{ fontWeight: 500, color: "#1f2d3d" }}><InlineLoader label="Loading Costing Settings & Governance..." /></div>
             </div>
         );
     }

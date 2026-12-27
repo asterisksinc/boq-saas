@@ -1,5 +1,6 @@
 "use client";
 
+import { InlineLoader } from "@/components/Preloader";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -237,8 +238,7 @@ export default function ClientInvoicesPage() {
                                         <tr>
                                             <td colSpan={10} style={{ textAlign: "center", padding: "56px 16px" }}>
                                                 <div className="client-loading-card" style={{ padding: "20px" }}>
-                                                    <Loader2 className="animate-spin" size={32} color="#2563EB" />
-                                                    <span>Loading invoices...</span>
+                                                    <InlineLoader label="Loading invoices..." />
                                                 </div>
                                             </td>
                                         </tr>

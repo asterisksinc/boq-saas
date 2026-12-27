@@ -1,5 +1,6 @@
 "use client";
 
+import { InlineLoader } from "@/components/Preloader";
 import React from "react";
 import { Bookmark, ChevronLeft, ChevronRight, Loader2, Send } from "lucide-react";
 import { SupportTicket, SupportTicketMessage } from "@/lib/api/auth";
@@ -166,8 +167,7 @@ export function TicketDetailView({
 
                     {loadingMessages ? (
                         <div style={{ padding: "24px", textAlign: "center", color: "#64748B" }}>
-                            <Loader2 size={20} className="spin" style={{ margin: "0 auto 8px", color: "#2563EB" }} />
-                            <span>Loading messages...</span>
+                            <InlineLoader label="Loading messages..." />
                         </div>
                     ) : (
                         <div className="messages-list">

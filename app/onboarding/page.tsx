@@ -1,5 +1,6 @@
 "use client";
 
+import Preloader from "@/components/Preloader";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ChangeEvent, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -694,9 +695,7 @@ function OnboardingContent() {
 
     if (loading) {
         return (
-            <div className="onb-root" style={{ display: "grid", placeItems: "center", minHeight: "100vh" }}>
-                <p style={{ color: "#64748B", fontSize: "15px" }}>Loading onboarding...</p>
-            </div>
+            <Preloader />
         );
     }
 

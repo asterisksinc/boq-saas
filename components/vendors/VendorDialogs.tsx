@@ -1,5 +1,6 @@
 "use client";
 
+import { InlineLoader } from "@/components/Preloader";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Check, Copy, FileText, Lock, Mail, MessageSquareText, Phone, Plus, Search, X } from "lucide-react";
 import { BUSINESS_TYPES, BUSINESS_TYPE_LABEL, CATEGORIES, CATEGORY_LABEL, PLACES, getPlace, type Vendor, type VendorContact } from "@/lib/vendors/data";
@@ -598,7 +599,7 @@ export function BoqModal({ open, onClose, onFind }: { open: boolean; onClose: ()
             {projError || boqError ? (
                 <p className="vm-error" role="alert">{projError || boqError}</p>
             ) : loadingProjects ? (
-                <p className="vm-muted">Loading workspace projects…</p>
+                <InlineLoader label="Loading workspace projects…" />
             ) : projects.length === 0 ? (
                 <p className="vm-muted">No projects found in your workspace yet. Create a project and BOQ first.</p>
             ) : (
@@ -624,7 +625,7 @@ export function BoqModal({ open, onClose, onFind }: { open: boolean; onClose: ()
                         </label>
                     ) : null}
                     {loadingLines ? (
-                        <p className="vm-muted">Loading BOQ items…</p>
+                        <InlineLoader label="Loading BOQ items…" />
                     ) : lines.length === 0 ? (
                         <p className="vm-muted">No BOQ line items found for this project yet.</p>
                     ) : (

@@ -1,5 +1,6 @@
 "use client";
 
+import { InlineLoader } from "@/components/Preloader";
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import {
   Search,
@@ -678,7 +679,7 @@ export default function TemplateVersions({
                     <tr>
                       <td colSpan={10} style={{ textAlign: "center", padding: "40px 16px" }}>
                         <div style={{ color: "#64748B", fontSize: 14 }}>
-                          Loading template revisions…
+                          <InlineLoader label="Loading template revisions…" />
                         </div>
                       </td>
                     </tr>

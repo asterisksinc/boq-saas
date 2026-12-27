@@ -1,5 +1,6 @@
 "use client";
 
+import { InlineLoader } from "@/components/Preloader";
 import { useState, useEffect, useMemo } from "react";
 import { Plus, RefreshCw, Search } from "lucide-react";
 import { getCostingItems, deleteCostingItem, duplicateCostingItem, getCostingCategories } from "@/lib/api/costing";
@@ -272,8 +273,7 @@ export default function LibraryTab({ isAddOpen, setIsAddOpen }: LibraryTabProps)
                             {loading ? (
                                 <tr>
                                     <td colSpan={11} style={{ textAlign: "center", padding: "48px", color: "#64748B", fontFamily: "'Urbanist', sans-serif" }}>
-                                        <RefreshCw size={24} className="animate-spin" style={{ margin: "0 auto 10px", display: "block", color: "#2563EB" }} />
-                                        Loading costing library...
+                                        <InlineLoader label="Loading costing library..." />
                                     </td>
                                 </tr>
                             ) : filteredItems.length === 0 ? (

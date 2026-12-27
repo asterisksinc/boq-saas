@@ -1,5 +1,6 @@
 "use client";
 
+import { InlineLoader } from "@/components/Preloader";
 import { Suspense, useCallback, useEffect, useState, type ReactNode } from "react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { ArrowLeft, ArrowRight, Award, BadgeCheck, Bookmark, BookmarkCheck, BookOpen, Box, Flag, FolderOpen, ImageIcon, Layers, ListChecks, ListPlus, Lock, Mail, MapPin, Phone, ShieldCheck, UserRound } from "lucide-react";
@@ -96,7 +97,7 @@ function VendorProfileInner() {
     if (loading) {
         return shell(
             <div className="vm-emptyblock vm-emptyblock--page">
-                <strong>Loading vendor profile…</strong>
+                <InlineLoader label="Loading vendor profile…" />
                 <p>Fetching verified business details.</p>
             </div>,
         );

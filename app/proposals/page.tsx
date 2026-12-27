@@ -1,5 +1,6 @@
 "use client";
 
+import { InlineLoader } from "@/components/Preloader";
 import "./proposals-redesign.css";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -682,7 +683,7 @@ export default function ProposalsPage() {
                                     {loading ? (
                                         <tr>
                                             <td colSpan={10} className="proposals-table-loading">
-                                                Loading proposals and quotations...
+                                                <InlineLoader label="Loading proposals and quotations..." />
                                             </td>
                                         </tr>
                                     ) : proposals.length === 0 ? (
@@ -1308,7 +1309,7 @@ function ProposalTemplatesModal({
                 <div className="proposal-modal-inner-card">
                     {loading ? (
                         <div style={{ padding: 24, textAlign: "center", fontSize: 13.5, color: "#64748B" }}>
-                            Loading workspace templates...
+                            <InlineLoader label="Loading workspace templates..." />
                         </div>
                     ) : loadError ? (
                         <div style={{ padding: 16, fontSize: 13.5, color: "#B91C1C" }}>{loadError}</div>

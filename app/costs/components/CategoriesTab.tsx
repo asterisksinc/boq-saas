@@ -1,5 +1,6 @@
 "use client";
 
+import { InlineLoader } from "@/components/Preloader";
 import { useState, useEffect, useMemo } from "react";
 import {
     ChevronRight,
@@ -325,7 +326,7 @@ export default function CategoriesTab({
                     <div className="costing-categories-tree-list">
                         {loading ? (
                             <div style={{ padding: "20px", textAlign: "center", color: "#64748B", fontSize: "14px" }}>
-                                Loading structure...
+                                <InlineLoader label="Loading structure..." />
                             </div>
                         ) : filteredRoots.length === 0 ? (
                             <div style={{ padding: "20px", textAlign: "center", color: "#64748B", fontSize: "14px" }}>
@@ -462,7 +463,7 @@ export default function CategoriesTab({
                                 {loading ? (
                                     <tr>
                                         <td colSpan={11} style={{ padding: "40px", textAlign: "center", color: "#64748B" }}>
-                                            Loading categories...
+                                            <InlineLoader label="Loading categories..." />
                                         </td>
                                     </tr>
                                 ) : paginatedCategories.length === 0 ? (

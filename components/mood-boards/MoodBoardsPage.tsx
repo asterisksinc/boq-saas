@@ -1,5 +1,6 @@
 "use client";
 
+import { InlineLoader } from "@/components/Preloader";
 import React, { useState, useEffect, useMemo, useCallback } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Plus, FileSpreadsheet } from "lucide-react";
@@ -386,7 +387,7 @@ export default function MoodBoardsPage({ rail }: MoodBoardsPageProps) {
           <section className="mood-board-table-surface" aria-label="Mood Boards Display">
             {loading ? (
               <div style={{ padding: 40, textAlign: "center", color: "#64748B" }}>
-                Loading mood boards...
+                <InlineLoader label="Loading mood boards..." />
               </div>
             ) : loadError ? (
               <div style={{ padding: 48, textAlign: "center" }} role="alert">

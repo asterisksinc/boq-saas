@@ -1,5 +1,6 @@
 "use client";
 
+import { InlineLoader } from "@/components/Preloader";
 import {
     ChevronRight,
     X,
@@ -631,7 +632,7 @@ export default function TicketWizardDrawer({
                                     <span>Project</span>
                                     {loadingProjects && (
                                         <span className="helper-tag">
-                                            <Loader2 size={12} className="spin" /> Loading projects...
+                                            <InlineLoader label="Loading projects..." />
                                         </span>
                                     )}
                                 </label>

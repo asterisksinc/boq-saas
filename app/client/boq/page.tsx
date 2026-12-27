@@ -1,5 +1,6 @@
 "use client";
 
+import { InlineLoader } from "@/components/Preloader";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
     ArrowLeft,
@@ -261,8 +262,7 @@ export default function ClientBoqPage() {
 
                 {detailLoading ? (
                     <div className="client-loading-card">
-                        <Loader2 className="animate-spin" size={36} color="#2563EB" />
-                        <span>Loading BOQ details...</span>
+                        <InlineLoader label="Loading BOQ details..." />
                     </div>
                 ) : screen === "category_items" && selectedBoq && selectedRoom && selectedCategory ? (
                     /* ========================================================================= */

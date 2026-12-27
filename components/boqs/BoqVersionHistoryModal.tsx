@@ -1,5 +1,6 @@
 "use client";
 
+import { InlineLoader } from "@/components/Preloader";
 import React, { useState, useEffect } from "react";
 import { X, History, Plus, Loader2, ArrowRight, AlertCircle } from "lucide-react";
 import { getBoqRevisions, createBoqRevision } from "@/lib/api/boqs";
@@ -129,10 +130,7 @@ export default function BoqVersionHistoryModal({
                 <div className="boq-version-history-body">
                     {loading ? (
                         <div style={{ display: "flex", flexDirection: "column", alignItems: "center", padding: "40px", gap: "12px" }}>
-                            <Loader2 size={28} className="boq-spinner" color="#2563EB" />
-                            <span style={{ fontFamily: "Urbanist, sans-serif", fontSize: "14px", color: "#64748B" }}>
-                                Loading version history…
-                            </span>
+                            <InlineLoader label="Loading version history…" />
                         </div>
                     ) : revisions.length === 0 ? (
                         <div style={{ textAlign: "center", padding: "36px 16px", color: "#64748B" }}>

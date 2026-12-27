@@ -1,5 +1,6 @@
 "use client";
 
+import { InlineLoader } from "@/components/Preloader";
 import { useState, useEffect, useCallback } from 'react';
 import { X, Plus, Trash2 } from 'lucide-react';
 import { integrationsApi, IntegrationForm, UpdateFormInput } from '@/lib/api/integrations';
@@ -119,7 +120,7 @@ export default function FormEditModal({ formId, onClose }: Props) {
                 {error && <div className="intg-modal-error">{error}</div>}
 
                 {loading ? (
-                    <div className="intg-modal-content" style={{ padding: '40px', textAlign: 'center' }}>Loading form...</div>
+                    <div className="intg-modal-content" style={{ padding: '40px', textAlign: 'center' }}><InlineLoader label="Loading form..." /></div>
                 ) : (
                     <div className="intg-modal-content">
                         <h2>Edit Form</h2>

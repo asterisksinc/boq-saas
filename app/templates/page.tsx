@@ -1,5 +1,6 @@
 "use client";
 
+import Preloader from "@/components/Preloader";
 import React, { useState, useEffect, useMemo, FormEvent, Suspense } from "react";
 import TableEmptyState from "@/components/shared/TableEmptyState";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -2037,9 +2038,7 @@ export default function TemplatesPage() {
   return (
     <Suspense
       fallback={
-        <div className="fig-dashboard boq-dashboard" style={{ padding: 40, color: "#64748b" }}>
-          Loading templates...
-        </div>
+        <Preloader />
       }
     >
       <TemplatesContent />

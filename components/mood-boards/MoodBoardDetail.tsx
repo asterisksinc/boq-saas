@@ -1,5 +1,6 @@
 "use client";
 
+import { InlineLoader } from "@/components/Preloader";
 import React, { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import { createPortal } from "react-dom";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -300,7 +301,7 @@ export default function MoodBoardDetail({ id, rail }: MoodBoardDetailProps) {
         <div className="fig-dashboard-main">
           <DashboardHeader title="Mood Board" />
           <div style={{ padding: 60, textAlign: "center", color: "#64748B" }}>
-            Loading mood board workspace...
+            <InlineLoader label="Loading mood board workspace..." />
           </div>
         </div>
       </main>

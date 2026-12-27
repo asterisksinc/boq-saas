@@ -1,5 +1,6 @@
 "use client";
 
+import { InlineLoader } from "@/components/Preloader";
 import Pagination from "@/components/ui/Pagination";
 import { Check, ChevronDown, MoreHorizontal, Plus, X, ArrowLeft, Home, User, MapPin, Calendar, Briefcase, Search, Minus, Info, RefreshCcw, Edit2, Trash2, Copy, UploadCloud, Layers } from "lucide-react";
 import TableEmptyState from "@/components/shared/TableEmptyState";
@@ -1095,8 +1096,7 @@ export default function ProjectsPage() {
             {loading ? (
               <div className="projects-table-card">
                 <div className="projects-state-box">
-                  <div className="projects-state-spinner" />
-                  <p>Loading projects…</p>
+                  <InlineLoader label="Loading projects…" />
                 </div>
               </div>
             ) : !projects.length ? (
@@ -4131,7 +4131,7 @@ function Create({
         <form onSubmit={handleUseTemplate} className="project-create-flow-form">
           <div className="project-create-panel">
             {loadingTemplates ? (
-              <div className="project-create-loading">Loading project templates…</div>
+              <div className="project-create-loading"><InlineLoader label="Loading project templates…" /></div>
             ) : templates.length === 0 ? (
               <div className="project-create-empty">
                 <p>No active project templates found in your workspace.</p>
@@ -4291,7 +4291,7 @@ function Create({
       >
         <div className="project-create-panel">
           {loadingExistingProjects ? (
-            <div className="project-create-loading">Loading projects…</div>
+            <div className="project-create-loading"><InlineLoader label="Loading projects…" /></div>
           ) : existingProjects.length === 0 ? (
             <div className="project-create-empty">
               <p>No existing projects found in this workspace.</p>

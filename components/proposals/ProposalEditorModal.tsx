@@ -1,5 +1,6 @@
 "use client";
 
+import { InlineLoader } from "@/components/Preloader";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -896,10 +897,7 @@ export default function ProposalEditorModal({
 
                         {initializing ? (
                             <div className="proposal-modal-inner-card" style={{ alignItems: "center", padding: 48 }}>
-                                <Loader2 size={28} className="spin" color="#2563EB" />
-                                <p style={{ margin: 0, color: "#64748B", fontSize: 14 }}>
-                                    Loading quotation data, projects, BOQs, and company defaults...
-                                </p>
+                                <InlineLoader label="Loading quotation data, projects, BOQs, and company defaults..." />
                             </div>
                         ) : (
                             <form id="proposal-create-form" onSubmit={handleSubmit} className="proposal-editor-scroll-area">

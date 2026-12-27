@@ -1,5 +1,6 @@
 "use client";
 
+import { InlineLoader } from "@/components/Preloader";
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import {
   Search,
@@ -426,7 +427,7 @@ export default function BoqTemplateActivity({
           style={{ width: selectedActivity ? "calc(100% - 330px)" : "100%" }}
           data-testid="boq-activity-timeline-container"
         >
-          {loading && <div className="boq-act-loading">Loading template activity...</div>}
+          {loading && <div className="boq-act-loading"><InlineLoader label="Loading template activity..." /></div>}
 
           {error && <div className="boq-act-empty">{error}</div>}
 

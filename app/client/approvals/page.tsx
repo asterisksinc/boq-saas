@@ -1,5 +1,6 @@
 "use client";
 
+import { InlineLoader } from "@/components/Preloader";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
     ArrowDownRight,
@@ -406,7 +407,7 @@ export default function ClientApprovalsPage() {
                                             <td colSpan={7} style={{ textAlign: "center", padding: "64px 16px" }}>
                                                 <Loader2 className="animate-spin" size={32} color="#2563EB" style={{ margin: "0 auto 10px auto" }} />
                                                 <div style={{ color: "#64748b", fontSize: "14px", fontWeight: 500, fontFamily: "Urbanist, sans-serif" }}>
-                                                    Loading approvals...
+                                                    <InlineLoader label="Loading approvals..." />
                                                 </div>
                                             </td>
                                         </tr>

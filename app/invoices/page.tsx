@@ -1,5 +1,6 @@
 "use client";
 
+import { InlineLoader } from "@/components/Preloader";
 import {
     ArrowLeft,
     Calendar,
@@ -437,8 +438,7 @@ export default function InvoicesPage() {
                         <div className="invoices-table-card">
                             {loading && !page ? (
                                 <div className="invoices-loading-container">
-                                    <Loader2 size={24} className="animate-spin" />
-                                    <span>Loading invoices...</span>
+                                    <InlineLoader label="Loading invoices..." />
                                 </div>
                             ) : page && page.total === 0 && !search ? (
                                 <InvoiceEmpty
@@ -2570,7 +2570,7 @@ function CreateInvoiceView({
 
                                                 {boqLoading && (
                                                     <div style={{ padding: 10, fontSize: 13, color: "#64748B", textAlign: "center" }}>
-                                                        Loading BOQs...
+                                                        <InlineLoader label="Loading BOQs..." />
                                                     </div>
                                                 )}
 

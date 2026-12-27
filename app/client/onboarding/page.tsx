@@ -1,5 +1,6 @@
 "use client";
 
+import { InlineLoader } from "@/components/Preloader";
 import { useEffect, useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
@@ -152,10 +153,7 @@ function OnboardingWelcomeContent() {
     if (loading) {
         return (
             <div className="client-welcome-loading-state" style={{ textAlign: "center", padding: "120px 0", width: "100%" }}>
-                <Loader2 className="animate-spin" size={36} color="#2563EB" style={{ margin: "0 auto 16px auto" }} />
-                <h3 style={{ fontSize: "16px", color: "#1E293B", fontWeight: 500 }}>
-                    Loading your project workspace...
-                </h3>
+                <InlineLoader label="Loading your project workspace..." />
             </div>
         );
     }

@@ -1,5 +1,6 @@
 "use client";
 
+import { InlineLoader } from "@/components/Preloader";
 import {
     ArrowLeft,
     ChevronLeft,
@@ -318,8 +319,7 @@ export default function BoqsPage() {
                         <div className="boq-content-surface-redesign">
                             {loading ? (
                                 <div className="boq-state-feedback-card" style={{ minHeight: "360px" }}>
-                                    <Loader2 size={32} className="animate-spin" color="#2563EB" />
-                                    <span style={{ fontSize: "15px", color: "#64748B" }}>Loading Bill of Quantities...</span>
+                                    <InlineLoader label="Loading Bill of Quantities..." />
                                 </div>
                             ) : boqRows.length === 0 ? (
                                 searchQuery ? (

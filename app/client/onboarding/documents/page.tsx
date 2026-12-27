@@ -1,5 +1,6 @@
 "use client";
 
+import { InlineLoader } from "@/components/Preloader";
 import { useEffect, useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
@@ -140,10 +141,7 @@ function OnboardingDocumentsContent() {
     if (loading) {
         return (
             <div className="client-docs-loading-state" style={{ textAlign: "center", padding: "120px 0", width: "100%" }}>
-                <Loader2 className="animate-spin" size={36} color="#2563EB" style={{ margin: "0 auto 16px auto" }} />
-                <h3 style={{ fontSize: "16px", color: "#1E293B", fontWeight: 500 }}>
-                    Loading project documents...
-                </h3>
+                <InlineLoader label="Loading project documents..." />
             </div>
         );
     }

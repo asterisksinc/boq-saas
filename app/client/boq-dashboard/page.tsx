@@ -1,5 +1,6 @@
 "use client";
 
+import { InlineLoader } from "@/components/Preloader";
 import { useEffect, useState, useMemo, useCallback, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
@@ -181,8 +182,7 @@ function ClientDashboardContent() {
 
                 {loading ? (
                     <div className="client-loading-card">
-                        <Loader2 className="animate-spin" size={36} color="#2563EB" />
-                        <span>Loading BOQ Dashboard...</span>
+                        <InlineLoader label="Loading BOQ Dashboard..." />
                     </div>
                 ) : !project ? (
                     <div className="client-empty-card">

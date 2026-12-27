@@ -1,5 +1,6 @@
 "use client";
 
+import { InlineLoader } from "@/components/Preloader";
 import { useState, useEffect, useMemo } from "react";
 import { Plus, RefreshCw, X, Loader2, Check, Minus } from "lucide-react";
 import {
@@ -311,14 +312,7 @@ export default function ScenariosTab({
                             {loading ? (
                                 <tr>
                                     <td colSpan={11} style={{ textAlign: "center", padding: "48px 16px", color: "#64748B" }}>
-                                        <RefreshCw
-                                            size={24}
-                                            className="animate-spin"
-                                            style={{ margin: "0 auto 8px", display: "block", color: "#2563EB" }}
-                                        />
-                                        <span style={{ fontFamily: "'Urbanist', sans-serif", fontSize: "14px" }}>
-                                            Loading scenarios...
-                                        </span>
+                                        <InlineLoader label="Loading scenarios..." />
                                     </td>
                                 </tr>
                             ) : filteredScenarios.length === 0 ? (

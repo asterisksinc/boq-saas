@@ -1,5 +1,6 @@
 "use client";
 
+import { InlineLoader } from "@/components/Preloader";
 import {
     ChevronLeft,
     ChevronRight,
@@ -1092,8 +1093,7 @@ export default function HelpPage() {
                             <div className="article-body-card">
                                 {loadingArticle ? (
                                     <div style={{ padding: "32px 20px", textAlign: "center", color: "#64748B" }}>
-                                        <Loader2 size={24} className="spin" style={{ margin: "0 auto 10px", color: "#2563EB" }} />
-                                        <p style={{ fontSize: "14px", fontFamily: "Urbanist" }}>Loading article details...</p>
+                                        <InlineLoader label="Loading article details..." />
                                     </div>
                                 ) : (
                                     <ArticleContentRenderer
@@ -1435,8 +1435,7 @@ export default function HelpPage() {
 
                                     {loadingMessages ? (
                                         <div style={{ padding: "24px", textAlign: "center", color: "#64748B" }}>
-                                            <Loader2 size={20} className="spin" style={{ margin: "0 auto 8px", color: "#2563EB" }} />
-                                            <span>Loading messages...</span>
+                                            <InlineLoader label="Loading messages..." />
                                         </div>
                                     ) : (
                                         <div className="messages-list">

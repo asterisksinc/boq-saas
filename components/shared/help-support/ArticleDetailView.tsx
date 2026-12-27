@@ -1,5 +1,6 @@
 "use client";
 
+import { InlineLoader } from "@/components/Preloader";
 import React from "react";
 import { ArrowLeft, ChevronRight, Loader2, ThumbsDown, ThumbsUp } from "lucide-react";
 import { HelpArticle } from "@/lib/api/auth";
@@ -82,8 +83,7 @@ export function ArticleDetailView({
             <div className="article-body-card">
                 {loading ? (
                     <div style={{ padding: "32px 20px", textAlign: "center", color: "#64748B" }}>
-                        <Loader2 size={24} className="spin" style={{ margin: "0 auto 10px", color: "#2563EB" }} />
-                        <p style={{ fontSize: "14px", fontFamily: "Urbanist" }}>Loading article details...</p>
+                        <InlineLoader label="Loading article details..." />
                     </div>
                 ) : (
                     <ArticleContentRenderer

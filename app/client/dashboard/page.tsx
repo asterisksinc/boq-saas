@@ -1,5 +1,6 @@
 "use client";
 
+import { InlineLoader } from "@/components/Preloader";
 import { useEffect, useState, useMemo, useCallback, Suspense } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -415,8 +416,7 @@ function ClientDashboardContent() {
                     <div className="fig-dashboard-layout fig-dashboard-loading" aria-label="Loading dashboard">
                         <div className="fig-dashboard-left">
                             <div className="client-loading-card" style={{ minHeight: 471 }}>
-                                <Loader2 className="animate-spin" size={32} color="#2563EB" />
-                                <span>Loading analytics...</span>
+                                <InlineLoader label="Loading analytics..." />
                             </div>
                             <div className="fig-dashboard-bottom">
                                 <div className="client-loading-card" style={{ minHeight: 299 }}>
