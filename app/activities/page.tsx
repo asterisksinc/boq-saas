@@ -3817,7 +3817,7 @@ export default function ActivitiesPage() {
                     </div>
 
                     {activeTab === "stages" && (
-                        <section className="activities-panel" style={{ background: "transparent", border: 0, padding: 0, boxShadow: "none", width: "100%" }}>
+                        <section className="activities-panel activities-stages-view" style={{ background: "transparent", border: 0, padding: 0, boxShadow: "none", width: "100%" }}>
                             {loadingStages || loadingProjects ? (
                                 <div className="activities-stages-outer-frame">
                                     <div className="activities-stages-board">

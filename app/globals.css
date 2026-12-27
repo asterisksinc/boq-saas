@@ -61998,3 +61998,12 @@ tbody tr:has(> td > .tes), tbody tr:has(> td > .tes):hover { background: transpa
 /* Figma #68: the drawer form scrolls without a visible scrollbar */
 .activity-task-drawer .activity-task-drawer-body { scrollbar-width: none; }
 .activity-task-drawer .activity-task-drawer-body::-webkit-scrollbar { display: none; }
+
+/* Figma #48: the stage board fills the screen and columns scroll inside it */
+@media (min-width: 851px) {
+    .activities-content > .activities-stages-view { display: flex; flex-direction: column; height: calc(100vh - 184px); min-height: 420px; }
+    .activities-stages-view > .activities-stages-outer-frame { flex: 1 1 auto; min-height: 0; }
+    .activities-stages-view .activities-stages-board { flex: 1 1 auto; min-height: 0; align-items: stretch; }
+    .activities-stages-view .activities-stage-column { min-height: 0; height: auto; }
+    .activities-stages-view .activities-stage-column-body { flex: 1 1 0; height: auto; min-height: 0; overflow-y: auto; }
+}
