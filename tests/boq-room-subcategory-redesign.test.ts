@@ -90,7 +90,8 @@ describe("BOQ Room Category & Subcategory Redesign (Master Bedroom Figma Fidelit
 
         it("renders the room title header and Add More Category button", () => {
             expect(roomViewContent).toContain("boq-room-category-panel-title");
-            expect(roomViewContent).toContain("Add More Category");
+            // Figma #112
+            expect(roomViewContent).toContain("Add More Categories");
             expect(roomViewContent).toContain("boq-btn-add-more-category");
         });
 

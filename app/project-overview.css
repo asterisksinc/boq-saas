@@ -2842,3 +2842,23 @@
 
 
 
+
+/* Figma #25: BOQ actions on the tab row, count in a footer */
+.po-tabs-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 15px;
+}
+.po-tabs-row > .po-tabs-container {
+  flex: 0 1 auto;
+  margin-bottom: 0;
+}
+.po-boq-tab {
+  min-height: calc(100vh - 230px);
+}
+.po-boq-tab > .po-boq-count {
+  margin-top: auto;
+}

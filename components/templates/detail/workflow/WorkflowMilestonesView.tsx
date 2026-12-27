@@ -8,12 +8,10 @@ import {
   Calendar,
   MoreHorizontal,
   X,
-  Check,
   Plus,
   Copy,
   Edit2,
   Trash2,
-  AlertCircle,
   AlertTriangle,
   RotateCcw,
   Sparkles,
@@ -21,6 +19,7 @@ import {
 } from "lucide-react";
 import type { MockMilestone } from "@/lib/templates/types";
 import { DEFAULT_WORKFLOW_MILESTONES } from "@/lib/templates/default-milestones";
+import ActionMenu from "@/components/ui/ActionMenu";
 
 interface WorkflowMilestonesViewProps {
   templateId?: string;
@@ -33,8 +32,6 @@ interface WorkflowMilestonesViewProps {
   onUpdateMilestones?: (milestones: MockMilestone[]) => void;
   onAddMilestoneClick?: () => void;
   saving?: boolean;
-  saveSuccess?: boolean;
-  saveError?: string | null;
 }
 
 export default function WorkflowMilestonesView({
@@ -48,8 +45,6 @@ export default function WorkflowMilestonesView({
   onUpdateMilestones,
   onAddMilestoneClick,
   saving = false,
-  saveSuccess = false,
-  saveError = null,
 }: WorkflowMilestonesViewProps) {
   // Local milestones state initialized from props or fallback to standard 8 milestones if completely empty/undefined
   const [milestones, setMilestones] = useState<MockMilestone[]>(() => {
@@ -358,25 +353,6 @@ export default function WorkflowMilestonesView({
 
   return (
     <div className="td-wf-milestones-view-container">
-      {/* ── Status Alerts (Saving, Success, Error) ───────────────────── */}
-      {saveSuccess && (
-        <div className="td-wf-alert success" role="alert">
-          <Check size={16} />
-          <span>Milestone changes saved successfully.</span>
-        </div>
-      )}
-      {saveError && (
-        <div className="td-wf-alert error" role="alert">
-          <AlertCircle size={16} />
-          <span>{saveError}</span>
-        </div>
-      )}
-      {saving && (
-        <div className="td-wf-alert info" role="status">
-          <span className="td-wf-spinner" />
-          <span>Saving milestone workflow to database…</span>
-        </div>
-      )}
 
       {/* ── 4 KPI Summary Cards (Figma Frame 2147225138) ─────────────── */}
       <div className="td-wf-milestones-kpi-grid">
@@ -507,35 +483,37 @@ export default function WorkflowMilestonesView({
                     </button>
 
                     {isMenuOpen && (
-                      <div className="card-dropdown-menu">
-                        <button
-                          type="button"
-                          className="item"
-                          onClick={() => handleOpenInspector(m)}
-                        >
-                          <Edit2 size={13} />
-                          <span>View / Edit Details</span>
-                        </button>
-                        <button
-                          type="button"
-                          className="item"
-                          onClick={() => handleDuplicateMilestone(m)}
-                        >
-                          <Copy size={13} />
-                          <span>Duplicate Milestone</span>
-                        </button>
-                        <button
-                          type="button"
-                          className="item danger"
-                          onClick={() => {
-                            setMilestoneToDelete(m);
-                            setOpenCardMenuId(null);
-                          }}
-                        >
-                          <Trash2 size={13} />
-                          <span>Delete Milestone</span>
-                        </button>
-                      </div>
+                      <ActionMenu>
+                        <div className="card-dropdown-menu">
+                          <button
+                            type="button"
+                            className="item"
+                            onClick={() => handleOpenInspector(m)}
+                          >
+                            <Edit2 size={13} />
+                            <span>View / Edit Details</span>
+                          </button>
+                          <button
+                            type="button"
+                            className="item"
+                            onClick={() => handleDuplicateMilestone(m)}
+                          >
+                            <Copy size={13} />
+                            <span>Duplicate Milestone</span>
+                          </button>
+                          <button
+                            type="button"
+                            className="item danger"
+                            onClick={() => {
+                              setMilestoneToDelete(m);
+                              setOpenCardMenuId(null);
+                            }}
+                          >
+                            <Trash2 size={13} />
+                            <span>Delete Milestone</span>
+                          </button>
+                        </div>
+                      </ActionMenu>
                     )}
                   </div>
                 </div>

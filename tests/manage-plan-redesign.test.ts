@@ -240,7 +240,7 @@ describe("User Dashboard → Billing → Manage Plan Redesign (Figma CSS Alignme
             expect(page).toContain("PaymentEditModal");
 
             // Toast notification
-            expect(page).toContain("billing-toast");
+            expect(page).toContain("toast[type](message)");
         });
     });
 

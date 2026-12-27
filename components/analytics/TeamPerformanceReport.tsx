@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Search, Users, Briefcase, FileSpreadsheet, DollarSign, Star } from "lucide-react";
 import { formatMoney } from "@/lib/costing-format";
 import type { AnalyticsResponse } from "@/lib/types";
+import TableEmptyState from "@/components/shared/TableEmptyState";
 
 interface TeamPerformanceReportProps {
     data: AnalyticsResponse;
@@ -86,12 +87,11 @@ export default function TeamPerformanceReport({ data }: TeamPerformanceReportPro
 
                 <div className="rep-table-inner-wrap">
                     {filteredMembers.length === 0 ? (
-                        <div className="rep-empty-state">
-                            <span className="rep-empty-title">No team members found</span>
-                            <span className="rep-empty-sub">
-                                {search ? "Try adjusting your search query." : "Workspace members will be listed here with their assigned project metrics."}
-                            </span>
-                        </div>
+                        <TableEmptyState
+                            compact
+                            title="No Team Members found"
+                            text={search ? "Try adjusting your search query." : "Workspace members will be listed here with their assigned project metrics."}
+                        />
                     ) : (
                         <table className="rep-table">
                             <thead>

@@ -1584,7 +1584,6 @@ textarea {
     box-shadow: 0 10px 18px rgba(37, 99, 235, 0.2);
 }
 
-.primary-button:hover,
 .secondary-button:hover,
 .button-inline:hover,
 .auth-link-button:hover {
@@ -5452,7 +5451,6 @@ textarea {
     text-transform: uppercase;
 }
 
-
 .onboarding-step.active .step-dot,
 .onboarding-step.done .step-dot {
     background: #22c55e;
@@ -6247,6 +6245,7 @@ textarea {
 
 .fig-dashboard-header {
     height: 66px;
+    flex-shrink: 0;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -8634,10 +8633,6 @@ textarea {
 .projects-btn-primary:hover {
     background: #1D4ED8;
     box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
-}
-
-.projects-btn-primary:active {
-    transform: scale(0.98);
 }
 
 .projects-toolbar {
@@ -16292,16 +16287,6 @@ input[type="number"]::-webkit-outer-spin-button {
     padding: 0;
 }
 
-.boq-empty-state {
-    min-height: 420px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    padding: 32px 18px;
-}
-
 .boq-empty-illustration {
     position: relative;
     width: 200px;
@@ -16338,20 +16323,6 @@ input[type="number"]::-webkit-outer-spin-button {
     font-size: 26px;
     line-height: 1;
     box-shadow: 0 10px 20px rgba(37, 99, 235, 0.2);
-}
-
-.boq-empty-state h2 {
-    margin: 0;
-    font-size: 2rem;
-    letter-spacing: -0.04em;
-}
-
-.boq-empty-state p {
-    max-width: 560px;
-    margin: 10px 0 22px;
-    color: #64748b;
-    font-size: 15px;
-    line-height: 1.6;
 }
 
 .boq-table-wrap {
@@ -17565,24 +17536,6 @@ input[type="number"]::-webkit-outer-spin-button {
     margin-top: 2px;
 }
 
-.proposals-toast {
-    position: fixed;
-    top: 24px;
-    right: 24px;
-    background: #0f172a;
-    color: #ffffff;
-    padding: 12px 20px;
-    border-radius: 8px;
-    font-size: 14px;
-    font-weight: 500;
-    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.2);
-    z-index: 1100;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    animation: fadeInSlide 0.25s ease forwards;
-}
-
 @keyframes fadeInSlide {
     from {
         opacity: 0;
@@ -17981,7 +17934,6 @@ input[type="number"]::-webkit-outer-spin-button {
 .template-use-btn:hover {
     background: #1d4ed8;
 }
-
 
 /* Modal Styles */
 .modal-overlay {
@@ -22748,7 +22700,6 @@ input[type="number"]::-webkit-outer-spin-button {
 
 .btn-primary:hover:not(:disabled) {
     background: #1e4dd8;
-    transform: translateY(-1px);
 }
 
 .btn-primary:disabled {
@@ -22776,7 +22727,8 @@ input[type="number"]::-webkit-outer-spin-button {
     background: #dc2626;
 }
 
-.spin {
+.spin,
+.animate-spin {
     animation: spin 1s linear infinite;
 }
 
@@ -25305,32 +25257,6 @@ input[type="number"]::-webkit-outer-spin-button {
 }
 
 /* Empty State */
-.boq-empty-state {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 48px 24px;
-    text-align: center;
-    width: 100%;
-}
-
-.boq-empty-state h4 {
-    font-family: 'Urbanist', sans-serif;
-    font-size: 15px;
-    font-weight: 600;
-    color: #0F172A;
-    margin: 0 0 6px;
-}
-
-.boq-empty-state p {
-    font-family: 'Urbanist', sans-serif;
-    font-size: 13px;
-    color: #64748B;
-    margin: 0;
-    max-width: 360px;
-}
-
 /* ─── Pricing Rules Section (Figma Frame 2147225543 / Frame 2147225541 & Frame 2147225542) ─── */
 .boq-pricing-layout {
     display: flex;
@@ -27606,10 +27532,6 @@ input[type="number"]::-webkit-outer-spin-button {
     background: #1D4ED8;
 }
 
-.btn-profile-save:active:not(:disabled) {
-    transform: translateY(1px);
-}
-
 .btn-profile-save:disabled {
     opacity: 0.6;
     cursor: not-allowed;
@@ -28336,7 +28258,6 @@ input[type="number"]::-webkit-outer-spin-button {
         max-width: 100%;
     }
 }
-
 
 /* Responsive Media Queries */
 @media (max-width: 1200px) {
@@ -35118,7 +35039,6 @@ input[type="number"]::-webkit-outer-spin-button {
     }
 }
 
-
 /* Proposal Preview Modal Styles (Figma design) */
 .preview-modal-header {
     display: flex;
@@ -40630,7 +40550,6 @@ input[type="number"]::-webkit-outer-spin-button {
   cursor: not-allowed;
 }
 
-
 /* ============================================================
    BILLING PAGE – Complete Redesign Styles
    All classes prefixed with "billing-" or "b[section]-"
@@ -40718,8 +40637,6 @@ input[type="number"]::-webkit-outer-spin-button {
     background: #1d4ed8;
     box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
 }
-
-.billing-btn-primary:active { transform: scale(0.97); }
 
 .billing-btn-primary:disabled {
     background: #94a3b8;
@@ -41709,47 +41626,6 @@ input[type="number"]::-webkit-outer-spin-button {
 
 /* ── Toast notification ──────────────────────────────────── */
 
-.billing-toast {
-    position: fixed;
-    bottom: 24px;
-    right: 24px;
-    z-index: 9999;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 12px 16px;
-    border-radius: 10px;
-    font-size: 13px;
-    font-weight: 500;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
-    animation: billing-toast-in 0.2s ease;
-    max-width: 380px;
-}
-
-.billing-toast.success {
-    background: #0f172a;
-    color: #fff;
-}
-
-.billing-toast.error {
-    background: #dc2626;
-    color: #fff;
-}
-
-.billing-toast button {
-    display: grid;
-    place-items: center;
-    margin-left: auto;
-    padding: 2px;
-    border: 0;
-    background: transparent;
-    color: inherit;
-    cursor: pointer;
-    opacity: 0.7;
-}
-
-.billing-toast button:hover { opacity: 1; }
-
 @keyframes billing-toast-in {
     from { opacity: 0; transform: translateY(8px); }
     to   { opacity: 1; transform: translateY(0); }
@@ -42249,7 +42125,6 @@ input[type="number"]::-webkit-outer-spin-button {
         max-height: 95vh;
     }
 }
-
 
 /* ══════════════════════════════════════════════════════════════════════════════
    MANAGE PLAN — Full-Page (/billing/manage-plan)
@@ -44475,7 +44350,6 @@ input[type="number"]::-webkit-outer-spin-button {
     }
 }
 
-
 /* =========================================
    Integrations Module Styles
    ========================================= */
@@ -45255,20 +45129,10 @@ input[type="number"]::-webkit-outer-spin-button {
 .intg-skeleton-chart { height: 300px; }
 .intg-loading-detail { padding: 40px; color: #94a3b8; font-size: 16px; text-align: center; }
 
-/* ─── Toast ─── */
-.intg-toast {
-    position: fixed; top: 20px; right: 20px; z-index: 10000;
-    padding: 14px 24px; border-radius: 8px;
-    font-size: 14px; font-weight: 500;
-    box-shadow: 0 4px 24px rgba(0,0,0,0.12);
-    animation: intg-slide-in 0.3s ease;
-}
 @keyframes intg-slide-in {
     from { transform: translateX(100%); opacity: 0; }
     to { transform: translateX(0); opacity: 1; }
 }
-.intg-toast-success { background: #f0fdf4; color: #166534; border: 1px solid #bbf7d0; }
-.intg-toast-error { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
 
 /* ─── Dropdown Option Editor ─── */
 .intg-dropdown-options { display: flex; flex-direction: column; gap: 8px; }
@@ -45499,47 +45363,17 @@ input[type="number"]::-webkit-outer-spin-button {
     font-size: 0.75rem;
 }
 
-.intg-pagination {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 16px 24px;
-    border-top: 1px solid var(--line);
-    background: #fff;
-    border-radius: 0 0 12px 12px;
-}
 
-.intg-pagination-controls {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-}
 
-.intg-pagination-btn {
-    background: #fff;
-    border: 1px solid var(--line);
-    border-radius: 6px;
-    padding: 6px;
-    cursor: pointer;
-    color: var(--ink);
-    display: grid;
-    place-items: center;
-}
 
-.intg-pagination-btn:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-}
 
-.intg-pagination-pages {
-    font-size: 0.85rem;
-    font-weight: 500;
-}
 
-.intg-pagination-per-page {
-    font-size: 0.85rem;
-    color: var(--body);
-}
+
+
+
+
+
+
 
 .intg-search-bar input {
     border-radius: 20px;
@@ -49573,7 +49407,6 @@ input[type="number"]::-webkit-outer-spin-button {
 
 /* Template Cards Grid */
 
-
 /* Template Section Header & View All */
 .template-section-header {
     display: flex;
@@ -51708,7 +51541,6 @@ input[type="number"]::-webkit-outer-spin-button {
     opacity: 0.8;
 }
 
-
 /* ── Structure Tab 3-Column Layout ───────────────────────────────── */
 .td-structure-layout {
     display: grid;
@@ -52259,27 +52091,6 @@ input[type="number"]::-webkit-outer-spin-button {
     font-weight: 500;
     color: #334155;
     cursor: pointer;
-}
-
-.td-inspector-alert {
-    padding: 8px 12px;
-    border-radius: 6px;
-    font-size: 12px;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-}
-
-.td-inspector-alert.success {
-    background: #ecfdf5;
-    color: #059669;
-    border: 1px solid #a7f3d0;
-}
-
-.td-inspector-alert.error {
-    background: #fef2f2;
-    color: #ef4444;
-    border: 1px solid #fecaca;
 }
 
 /* ── Costing & BOQ Layout (Screenshot 3) ─────────────────────────── */
@@ -55783,7 +55594,6 @@ input[type="number"]::-webkit-outer-spin-button {
     flex-shrink: 0;
 }
 
-
 /* ==========================================================================
    CLIENT DOCUMENTS ONBOARDING STEP (FIGMA SCREEN 5: Review & Sign Documents)
    ========================================================================== */
@@ -56071,7 +55881,6 @@ input[type="number"]::-webkit-outer-spin-button {
     cursor: not-allowed;
 }
 
-
 /* Download Button on Signed Document Card (Frame 2147225509): 239x48px, #FFFFFF, border 1px solid #E2E8F0, radius 6px, Inter 500 14px #0F172A */
 .client-doc-btn-download {
     box-sizing: border-box;
@@ -56240,7 +56049,6 @@ input[type="number"]::-webkit-outer-spin-button {
         width: 100%;
     }
 }
-
 
 /* ─── BOQ Module Redesign & UI Fixes ─────────────────────────────── */
 
@@ -60259,9 +60067,6 @@ input[type="number"]::-webkit-outer-spin-button {
   cursor: not-allowed;
 }
 
-
-
-
 /* ─── Client Welcome Flow: Sign Document & Add Signature Modals (Figma Specs) ─── */
 
 .client-sign-backdrop {
@@ -60719,8 +60524,6 @@ input[type="number"]::-webkit-outer-spin-button {
     }
 }
 
-
-
 /* ─── Confirm Signature (Frame 2147225093) & Document Signed Success (Frame 2147225094) ─── */
 
 .client-sign-preview-frame {
@@ -60915,35 +60718,6 @@ input[type="number"]::-webkit-outer-spin-button {
 .contextual-add-action:focus-visible {
     background: #eff6ff;
     outline: none;
-}
-
-/* ==========================================================================
-   Project Stage Transition Toast & Celebration Animations
-   ========================================================================== */
-.project-stage-toast {
-    position: fixed;
-    bottom: 24px;
-    right: 24px;
-    z-index: 99999;
-    display: flex;
-    align-items: flex-start;
-    gap: 12px;
-    padding: 14px 18px;
-    background: #0F172A;
-    color: #FFFFFF;
-    border-radius: 10px;
-    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3), 0 8px 10px -6px rgba(0, 0, 0, 0.2);
-    min-width: 320px;
-    max-width: 420px;
-    animation: slideUpStageToast 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-    border-left: 4px solid #2563EB;
-}
-
-.project-stage-toast.celebration {
-    background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
-    border-left-color: #16A34A;
-    border: 1px solid rgba(34, 197, 94, 0.4);
-    box-shadow: 0 10px 25px -5px rgba(22, 163, 74, 0.3), 0 8px 10px -6px rgba(0, 0, 0, 0.2);
 }
 
 @keyframes slideUpStageToast {
@@ -61734,6 +61508,8 @@ input[type="number"]::-webkit-outer-spin-button {
 
 .fig-side-menu {
     display: none;
+    z-index: 90;
+    box-shadow: 8px 0 24px rgba(15, 23, 42, 0.12);
     width: 240px;
     gap: 24px;
     padding: 15px 16px 16px;
@@ -61745,6 +61521,18 @@ html[data-sidebar="expanded"] .fig-side-rail {
 
 html[data-sidebar="expanded"] .fig-side-menu {
     display: flex;
+}
+
+/* While a modal or drawer is open inside the page, lift the page above the sidebar so its backdrop covers it.
+ *
+ * STOPGAP, KNOWN TO BE INCOMPLETE. It matches class names, so a modal with a new name silently
+ * opens under the sidebar. Two names it first missed: .workspace-modal-bg and .new-mb-overlay.
+ * Root cause: .fig-dashboard-main has z-index: 1 and traps the z-index of everything inside it.
+ * DELETE this rule when item 5 (row menus under tables, same cause) portals menus and modals
+ * to document.body.
+ */
+.fig-dashboard-main:has([class*="backdrop"], [class*="modal-overlay"], [class*="drawer-overlay"], .vm-overlay, .boq-verinfo-overlay, .workspace-modal-bg, .new-mb-overlay) {
+    z-index: 91;
 }
 
 .fig-side-menu-top {
@@ -61839,17 +61627,8 @@ html[data-sidebar="expanded"] .fig-side-menu {
         margin-left: 86px !important;
     }
 
-    html[data-sidebar="expanded"] body:has(.fig-side-menu) .fig-dashboard-main {
-        width: calc(100% - 272px) !important;
-        margin-left: 256px !important;
-    }
-
     body:has(.fig-side-rail) .plan-change-bar-wrapper {
         left: 86px;
-    }
-
-    html[data-sidebar="expanded"] body:has(.fig-side-menu) .plan-change-bar-wrapper {
-        left: 256px;
     }
 }
 
@@ -61963,14 +61742,18 @@ html[data-sidebar="expanded"] .fig-side-menu {
 }
 
 /* Shared table empty state (components/shared/TableEmptyState) — Figma "No BOQs found". */
-.tes { box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; width: 100%; min-height: 460px; margin: auto; padding: 40px 20px; font-family: 'Urbanist', Inter, sans-serif; text-align: center; }
+.tes { box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; width: 100%; min-height: 400px; margin: auto; padding: 40px 20px; font-family: 'Urbanist', Inter, sans-serif; text-align: center; }
 .tes--compact { min-height: 360px; gap: 20px; padding: 28px 16px; }
-.tes .boq-empty-illustration-wrap { width: 411px; max-width: 100%; height: 196px; display: flex; align-items: center; justify-content: center; }
+.tes .boq-empty-illustration-wrap { width: 330px; max-width: 100%; height: 158px; display: flex; align-items: center; justify-content: center; }
 .tes--compact .boq-empty-illustration-wrap { width: 330px; height: 158px; }
+.tes-icon { display: flex; align-items: center; justify-content: center; width: 88px; height: 88px; border-radius: 50%; background: #eff4ff; color: #2563eb; }
+.tes.tes--small { min-height: 160px; justify-content: center; gap: 10px; padding: 20px 16px; }
+.tes--small .tes-icon { width: 44px; height: 44px; }
+.tes-link { border: 0; background: none; padding: 0; color: #2563eb; font: 600 13px 'Urbanist', sans-serif; cursor: pointer; text-decoration: underline; }
 .tes-text { display: flex; flex-direction: column; align-items: center; gap: 10px; max-width: 360px; }
-.tes .tes-title { margin: 0; color: #0f172a; font-size: 20px; font-weight: 600; line-height: 1.2; }
+.tes .tes-title { margin: 0; color: #0f172a; font-size: 18px; font-weight: 600; line-height: 1.2; }
 .tes--compact .tes-title { font-size: 18px; }
-.tes .tes-sub { margin: 0; color: #64748b; font-size: 16px; font-weight: 500; line-height: 1.3; }
+.tes .tes-sub { margin: 0; color: #64748b; font-size: 14px; font-weight: 500; line-height: 1.3; }
 .tes--compact .tes-sub { font-size: 14px; }
 .tes-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 116px; height: 46px; padding: 0 16px; border: 0; border-radius: 6px; background: #2563eb; color: #fff; font: inherit; font-size: 14px; font-weight: 600; white-space: nowrap; cursor: pointer; transition: background .15s; }
 .tes-btn:hover { background: #1d4ed8; }
@@ -61999,7 +61782,7 @@ tbody tr:has(> td > .tes), tbody tr:has(> td > .tes):hover { background: transpa
 .leads-page:not(.lead-detail-page) .fig-dashboard-main > .ld-table-card,
 .leads-page .fig-dashboard-main > .ld-board { flex: 1 1 auto; }
 .leads-page .fig-dashboard-main > .ld-board { min-height: 480px; align-items: stretch; }
-.ld-table-card > .ld-pagination { margin-top: auto; }
+.ld-table-card > [data-pagination] { margin-top: auto; }
 
 /* Projects */
 .fig-dashboard-main > .projects-content { flex: 1 1 auto; }
@@ -62117,7 +61900,7 @@ tbody tr:has(> td > .tes), tbody tr:has(> td > .tes):hover { background: transpa
 .workspace-ui .pe-tab { flex: 1 1 auto; }
 .workspace-ui .pe-tab > .ld-table-card { flex: 1 1 auto; display: flex; flex-direction: column; }
 .workspace-ui .pe-tab > .ld-table-card > .ld-table-scroll { flex: 1 1 auto; }
-.workspace-ui .pe-tab .ld-pagination { margin-top: auto; }
+.workspace-ui .pe-tab [data-pagination] { margin-top: auto; }
 .intg-credentials-card { margin-bottom: 24px; padding: 24px; background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; box-shadow: 0 1px 2px rgba(15,23,42,.04); }
 .intg-credentials-header { display: flex; gap: 14px; align-items: flex-start; margin-bottom: 22px; }
 .intg-credentials-header h2 { margin: 0 0 5px; font-size: 18px; color: #111827; }
@@ -62131,3 +61914,106 @@ tbody tr:has(> td > .tes), tbody tr:has(> td > .tes):hover { background: transpa
 .intg-credentials-footer .intg-btn { display: inline-flex; align-items: center; gap: 7px; }
 .intg-credentials-loading { display: flex; align-items: center; gap: 8px; color: #6b7280; font-size: 13px; }
 @media (max-width: 720px) { .intg-credentials-grid { grid-template-columns: 1fr; } .intg-credentials-footer { align-items: stretch; flex-direction: column; } }
+
+/* Colour utilities used in the markup. There is no Tailwind, so each one has to be defined here. */
+.text-red-500 { color: #ef4444; }
+.text-red-600 { color: #dc2626; }
+.text-green-600 { color: #16a34a; }
+.text-emerald-500 { color: #10b981; }
+.text-amber-500 { color: #f59e0b; }
+.text-white { color: #ffffff; }
+.text-slate-400 { color: #94a3b8; }
+.text-slate-700 { color: #334155; }
+.text-slate-800 { color: #1e293b; }
+.text-slate-900 { color: #0f172a; }
+.hover\:text-blue-600:hover { color: #2563eb; }
+.hover\:bg-slate-50:hover { background-color: #f8fafc; }
+
+/* Primary buttons: 1px lift on hover, scale 0.98 on press, 120ms.
+ * One rule for every primary button class in the app: add a new class to this list.
+ * Uses `translate` and `scale`, so a button's own `transform` is left alone.
+ * The :root:root body prefix outranks the per-page stylesheets that load after this file. */
+:root:root body :is(
+    .activities-modal-save-btn, .activities-new-approval-btn, .activities-new-stage-btn, .activities-task-btn-submit, .activity-task-btn-submit,
+    .add-requirement-primary-btn, .add-stage-btn, .billing-btn-primary, .boq-btn-add-item-subcategory, .boq-btn-add-more-category,
+    .boq-btn-add-subcategory-primary, .boq-btn-add-tax, .boq-btn-add-unit, .boq-btn-create-continue-redesign, .boq-btn-create-revision-header,
+    .boq-btn-details-create-redesign, .boq-btn-generate-proposal-primary, .boq-btn-modal-submit, .boq-btn-new-boq-redesign, .boq-btn-primary,
+    .boq-btn-save-changes, .boq-btn-save-numbering, .boq-btn-toolbar-add-room, .boq-costing-add-item-btn, .boq-costing-save-btn,
+    .boq-detail-btn-action-save, .boq-detail-use-btn, .boq-modal-btn-submit, .boq-rules-btn-edit-primary, .boq-rules-btn-save, .boq-rules-create-btn,
+    .boq-rules-empty-btn, .boq-save-btn, .boq-struct-add-item-btn, .boq-struct-add-section-btn, .boq-struct-inspector-save-btn,
+    .boq-templates-new-btn, .boq-verinfo-primary-btn, .boq-versions-new-btn, .brand-save-btn, .bsb-btn-primary, .btn-action-primary,
+    .btn-additional-export, .btn-create-add-item, .btn-create-change-template, .btn-create-submit, .btn-cta-raise, .btn-doc-new-folder,
+    .btn-invoices-new, .btn-modal-submit, .btn-new-proposal, .btn-primary, .btn-profile-save, .btn-raise-ticket, .btn-raise-ticket-cta, .btn-save,
+    .btn-save-changes, .btn-submit, .costing-drawer-add-btn, .costing-modal-submit-btn, .costing-new-item-btn, .doc-modal-btn-primary,
+    .intg-btn-connect, .intg-btn-primary, .intg-custom-btn-primary, .intg-detail-btn-primary, .intg-editor-btn-add, .intg-new-form-btn,
+    .invoice-import-submit-btn, .ld-btn--primary, .ld-square-btn--primary, .material-card-select-btn, .mb-action-btn-create, .mb-btn-add-category,
+    .mb-btn-add-item, .mb-btn-primary, .mb-btn-save-draft-leave, .mb-btn-success-download, .mb-btn-template-use, .mb-cat-inline-save,
+    .mb-complete-btn-primary, .mp-addon-btn, .new-mb-btn-continue, .notif-retry-button, .ntm-btn-next, .onb-btn-continue, .onb-btn-dashboard,
+    .onb-project-card-btn, .org-btn-add-location, .org-btn-save, .pay-btn--primary, .pcm-btn-confirm, .pcm-pm-btn, .po-boq-btn-primary,
+    .po-btn-primary, .po-workspace-add-task-btn, .primary-button, .project-cover-browse-btn, .project-create-browse-btn, .project-create-continue-btn,
+    .project-edit-save-btn, .project-scratch-btn-continue, .project-scratch-btn-primary, .project-summary-edit-btn, .projects-btn-primary,
+    .proposal-btn-continue, .proposal-btn-create, .proposal-btn-download-pdf, .rep-custom-apply-btn, .rep-download-btn, .room-form-save-btn,
+    .room-quick-add-btn, .section-action-btn, .security-btn-primary, .security-modal-btn-save, .success-btn-workspace, .td-add-structure-btn,
+    .td-btn-continue, .td-btn-primary-wf, .td-btn-run-simulation, .td-costing-add-btn, .td-doc-action-btn, .td-doc-upload-btn, .td-inspector-save-btn,
+    .td-modal-btn-primary, .td-primary-use-btn, .td-rb-btn-primary, .td-tasks-empty-btn, .td-usage-primary-btn, .td-ver-new-btn,
+    .td-ver-side-btn-primary, .td-wf-btn-add, .td-wf-btn-add-task-empty, .template-btn-primary, .template-new-btn, .tes-btn,
+    .ticket-confirm-btn-savedraft, .ticket-drawer-btn-continue, .vm-btn--primary, .workspace-client-btn-primary, .workspace-doc-btn-new,
+    .workspace-doc-btn-submit, .workspace-payment-btn-record, .workspace-payment-drawer-btn-primary, .workspace-record-btn-submit
+) {
+    transition: translate 120ms ease, scale 120ms ease, background-color 120ms ease, border-color 120ms ease, color 120ms ease, box-shadow 120ms ease, opacity 120ms ease;
+
+    &:not(:disabled, [aria-disabled="true"]) {
+        @media (hover: hover) {
+            &:hover { translate: 0 -1px; }
+        }
+        &:active { translate: 0 0; scale: 0.98; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        translate: none !important;
+        scale: none !important;
+    }
+}
+
+/* Figma #50, #51: even 16px gaps around the Activities KPI cards */
+.fig-dashboard-main > .activities-content { gap: 16px; }
+.activities-content > .activities-controls-row { margin-bottom: 0; }
+.activities-content .activities-tasks-view > .tasks-kpi-grid { margin-bottom: 0; }
+/* Figma #52: the list card reaches the bottom of the screen */
+.activities-content > .activities-tasks-view { flex: 1 0 auto; }
+.activities-content .activities-tasks-view > .tasks-table-card { flex: 1 0 auto; }
+
+/* Figma #81: the empty folder uses the shared empty state, full width of its card */
+.doc-folder-empty-card { display: flex; flex: 1 1 auto; width: 100%; }
+
+/* Figma #65, #66: show a chevron on the task and approval drop-downs */
+.activity-task-drawer select.activities-task-select {
+    appearance: none;
+    padding-right: 38px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748B' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+}
+
+/* Figma #68: the drawer form scrolls without a visible scrollbar */
+.activity-task-drawer .activity-task-drawer-body { scrollbar-width: none; }
+.activity-task-drawer .activity-task-drawer-body::-webkit-scrollbar { display: none; }
+
+/* Figma #48: the stage board fills the screen and columns scroll inside it */
+@media (min-width: 851px) {
+    .activities-content > .activities-stages-view { display: flex; flex-direction: column; height: calc(100vh - 184px); min-height: 420px; }
+    .activities-stages-view > .activities-stages-outer-frame { flex: 1 1 auto; min-height: 0; }
+    .activities-stages-view .activities-stages-board { flex: 1 1 auto; min-height: 0; align-items: stretch; }
+    .activities-stages-view .activities-stage-column { min-height: 0; height: auto; }
+    .activities-stages-view .activities-stage-column-body { flex: 1 1 0; height: auto; min-height: 0; overflow-y: auto; }
+}
+
+/* Figma #174, #175: coloured stage and status, status in capitals */
+.projects-table .cell-status select { text-transform: uppercase; letter-spacing: .02em; font-weight: 600; }
+.projects-table .cell-stage select { font-weight: 600; }
+
+/* Figma #122: the costing library card reaches the bottom of the screen */
+@media (min-width: 851px) {
+    .costing-table-card { display: flex; flex-direction: column; min-height: calc(100vh - 353px); }
+    .costing-table-card > :last-child { margin-top: auto; }
+}

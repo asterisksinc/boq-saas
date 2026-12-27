@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import ArchivedDeleteModal from "./ArchivedDeleteModal";
 import type { ArchivedTemplateRecord } from "@/lib/api/templates";
+import ActionMenu from "@/components/ui/ActionMenu";
 
 interface ArchivedTemplatesViewProps {
   items: ArchivedTemplateRecord[];
@@ -281,41 +282,43 @@ export default function ArchivedTemplatesView({
                         </button>
 
                         {isMenuOpen && (
-                          <div className="archived-action-menu" onClick={(e) => e.stopPropagation()}>
-                            <button
-                              type="button"
-                              className="archived-action-item"
-                              onClick={() => handleRestoreClick(item)}
-                              disabled={restoringId === item.id}
-                            >
-                              {restoringId === item.id ? (
-                                <Loader2 size={15} className="archived-spin" />
-                              ) : (
-                                <RotateCcw size={15} />
-                              )}
-                              <span>Restore to Library</span>
-                            </button>
-                            <button
-                              type="button"
-                              className="archived-action-item"
-                              onClick={() => handleViewDetails(item)}
-                            >
-                              <Eye size={15} />
-                              <span>View Details</span>
-                            </button>
-                            <div className="archived-action-divider" />
-                            <button
-                              type="button"
-                              className="archived-action-item danger"
-                              onClick={() => {
-                                setActiveMenuId(null);
-                                setDeleteTarget(item);
-                              }}
-                            >
-                              <Trash2 size={15} />
-                              <span>Delete Permanently</span>
-                            </button>
-                          </div>
+                          <ActionMenu>
+                            <div className="archived-action-menu" onClick={(e) => e.stopPropagation()}>
+                              <button
+                                type="button"
+                                className="archived-action-item"
+                                onClick={() => handleRestoreClick(item)}
+                                disabled={restoringId === item.id}
+                              >
+                                {restoringId === item.id ? (
+                                  <Loader2 size={15} className="archived-spin" />
+                                ) : (
+                                  <RotateCcw size={15} />
+                                )}
+                                <span>Restore to Library</span>
+                              </button>
+                              <button
+                                type="button"
+                                className="archived-action-item"
+                                onClick={() => handleViewDetails(item)}
+                              >
+                                <Eye size={15} />
+                                <span>View Details</span>
+                              </button>
+                              <div className="archived-action-divider" />
+                              <button
+                                type="button"
+                                className="archived-action-item danger"
+                                onClick={() => {
+                                  setActiveMenuId(null);
+                                  setDeleteTarget(item);
+                                }}
+                              >
+                                <Trash2 size={15} />
+                                <span>Delete Permanently</span>
+                              </button>
+                            </div>
+                          </ActionMenu>
                         )}
                       </div>
                     </div>
@@ -406,28 +409,30 @@ export default function ArchivedTemplatesView({
                         </button>
 
                         {isMenuOpen && (
-                          <div className="archived-action-menu grid-menu" onClick={(e) => e.stopPropagation()}>
-                            <button
-                              type="button"
-                              className="archived-action-item"
-                              onClick={() => handleViewDetails(item)}
-                            >
-                              <Eye size={15} />
-                              <span>View Details</span>
-                            </button>
-                            <div className="archived-action-divider" />
-                            <button
-                              type="button"
-                              className="archived-action-item danger"
-                              onClick={() => {
-                                setActiveMenuId(null);
-                                setDeleteTarget(item);
-                              }}
-                            >
-                              <Trash2 size={15} />
-                              <span>Delete Permanently</span>
-                            </button>
-                          </div>
+                          <ActionMenu>
+                            <div className="archived-action-menu grid-menu" onClick={(e) => e.stopPropagation()}>
+                              <button
+                                type="button"
+                                className="archived-action-item"
+                                onClick={() => handleViewDetails(item)}
+                              >
+                                <Eye size={15} />
+                                <span>View Details</span>
+                              </button>
+                              <div className="archived-action-divider" />
+                              <button
+                                type="button"
+                                className="archived-action-item danger"
+                                onClick={() => {
+                                  setActiveMenuId(null);
+                                  setDeleteTarget(item);
+                                }}
+                              >
+                                <Trash2 size={15} />
+                                <span>Delete Permanently</span>
+                              </button>
+                            </div>
+                          </ActionMenu>
                         )}
                       </div>
                     </div>

@@ -15,6 +15,7 @@ import CostingMoreMenu from "@/components/costing/CostingMoreMenu";
 import CostingPagination from "@/components/costing/CostingPagination";
 import ContextualAddAction from "@/components/shared/ContextualAddAction";
 import { useRouter } from "next/navigation";
+import { toast } from "@/components/ui/Toast";
 
 interface ScenariosTabProps {
     statusFilter?: string;
@@ -159,7 +160,7 @@ export default function ScenariosTab({
             await duplicateCostingScenario(id);
             await loadData();
         } catch (err) {
-            alert(err instanceof Error ? err.message : "Failed to duplicate scenario");
+            toast.error(err instanceof Error ? err.message : "Failed to duplicate scenario");
         }
     };
 
@@ -169,7 +170,7 @@ export default function ScenariosTab({
             await deleteCostingScenario(id);
             setScenarios((prev) => prev.filter((s) => s.id !== id));
         } catch (err) {
-            alert(err instanceof Error ? err.message : "Failed to delete scenario");
+            toast.error(err instanceof Error ? err.message : "Failed to delete scenario");
         }
     };
 

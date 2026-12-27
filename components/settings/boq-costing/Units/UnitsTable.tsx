@@ -5,6 +5,8 @@ import { Loader2, MoreHorizontal, Plus } from "lucide-react";
 import { BoqUnit } from "@/lib/settings/types";
 import UnitModal from "./UnitModal";
 import DeleteConfirmModal from "../DeleteConfirmModal";
+import TableEmptyState from "@/components/shared/TableEmptyState";
+import ActionMenu from "@/components/ui/ActionMenu";
 
 interface UnitsTableProps {
     units: BoqUnit[];
@@ -144,10 +146,12 @@ export default function UnitsTable({
 
             {/* Empty State */}
             {units.length === 0 ? (
-                <div className="boq-empty-state">
-                    <h4>No custom units yet</h4>
-                    <p>Create your first custom unit to use it in BOQs and costing.</p>
-                    <button
+                <TableEmptyState
+                    compact
+                    title="No Custom Units found"
+                    text="Create your first custom unit to use it in BOQs and costing."
+                    action={
+                        <button
                         type="button"
                         onClick={handleOpenAdd}
                         className="boq-btn-add-unit"
@@ -157,7 +161,8 @@ export default function UnitsTable({
                         <Plus size={18} strokeWidth={2.5} aria-hidden="true" />
                         <span>Add Custom Unit</span>
                     </button>
-                </div>
+                    }
+                />
             ) : (
                 /* Table matching Frame 57 & Frame 61 */
                 <div className="boq-table-wrapper" ref={menuRef}>
@@ -221,32 +226,34 @@ export default function UnitsTable({
                                             </button>
 
                                             {isMenuOpen && (
-                                                <div className="boq-dropdown-menu" role="menu">
-                                                    <button
-                                                        type="button"
-                                                        role="menuitem"
-                                                        className="boq-dropdown-item"
-                                                        onClick={() => handleOpenEdit(unit)}
-                                                    >
-                                                        Edit
-                                                    </button>
-                                                    <button
-                                                        type="button"
-                                                        role="menuitem"
-                                                        className="boq-dropdown-item"
-                                                        onClick={() => handleToggle(unit)}
-                                                    >
-                                                        {unit.active ? "Disable" : "Enable"}
-                                                    </button>
-                                                    <button
-                                                        type="button"
-                                                        role="menuitem"
-                                                        className="boq-dropdown-item is-danger"
-                                                        onClick={() => handleOpenDelete(unit)}
-                                                    >
-                                                        Delete
-                                                    </button>
-                                                </div>
+                                                <ActionMenu>
+                                                  <div className="boq-dropdown-menu" role="menu">
+                                                      <button
+                                                          type="button"
+                                                          role="menuitem"
+                                                          className="boq-dropdown-item"
+                                                          onClick={() => handleOpenEdit(unit)}
+                                                      >
+                                                          Edit
+                                                      </button>
+                                                      <button
+                                                          type="button"
+                                                          role="menuitem"
+                                                          className="boq-dropdown-item"
+                                                          onClick={() => handleToggle(unit)}
+                                                      >
+                                                          {unit.active ? "Disable" : "Enable"}
+                                                      </button>
+                                                      <button
+                                                          type="button"
+                                                          role="menuitem"
+                                                          className="boq-dropdown-item is-danger"
+                                                          onClick={() => handleOpenDelete(unit)}
+                                                      >
+                                                          Delete
+                                                      </button>
+                                                  </div>
+                                                </ActionMenu>
                                             )}
                                         </td>
                                     </tr>

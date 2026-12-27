@@ -635,94 +635,25 @@
 }
 
 /* Table Footer / Pagination (Frame 2147225166) */
-.mb-pagination-footer {
-  display: flex;
-  flex-direction: row;
-  justify-content: space-between;
-  align-items: center;
-  padding: 8px 0 0 0;
-  gap: 16px;
-  flex-wrap: wrap;
-  width: 100%;
-}
 
-.mb-total-count {
-  font-family: var(--mb-font);
-  font-weight: 600;
-  font-size: 14px;
-  line-height: 120%;
-  color: var(--mb-heading);
-}
 
-.mb-page-controls {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  gap: 8px;
-}
 
-.mb-page-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 34px;
-  height: 34px;
-  padding: 0 8px;
-  border: 1px solid var(--mb-divider);
-  background: var(--mb-white);
-  border-radius: 6px;
-  font-family: var(--mb-font);
-  font-weight: 600;
-  font-size: 14px;
-  color: var(--mb-secondary);
-  cursor: pointer;
-  transition: all 0.15s ease;
-}
 
-.mb-page-btn:hover:not(:disabled) {
-  background: #F8FAFC;
-  border-color: #CBD5E1;
-  color: var(--mb-heading);
-}
 
-.mb-page-btn.is-active {
-  background: var(--mb-header-cell);
-  border-color: var(--mb-primary);
-  color: var(--mb-primary);
-}
 
-.mb-page-btn:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
 
-.mb-per-page-select {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  gap: 8px;
-}
 
-.mb-per-page-label {
-  font-family: var(--mb-font);
-  font-weight: 600;
-  font-size: 14px;
-  color: var(--mb-heading);
-}
 
-.mb-per-page-dropdown {
-  height: 34px;
-  border: 1px solid var(--mb-divider);
-  border-radius: 6px;
-  background: var(--mb-white);
-  padding: 0 10px;
-  font-family: var(--mb-font);
-  font-weight: 600;
-  font-size: 14px;
-  color: var(--mb-secondary);
-  cursor: pointer;
-  outline: none;
-}
+
+
+
+
+
+
+
+
+
+
 
 /* Grid View Layout */
 .mb-grid-view {
@@ -1177,26 +1108,6 @@
   max-width: 400px;
 }
 
-/* Toast Notifications */
-.mb-toast {
-  position: fixed;
-  bottom: 24px;
-  right: 24px;
-  z-index: 200;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  background: #0F172A;
-  color: #FFFFFF;
-  padding: 12px 18px;
-  border-radius: 8px;
-  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.2);
-  font-family: var(--mb-font);
-  font-size: 14px;
-  font-weight: 500;
-  animation: mbToastSlideUp 0.25s ease-out;
-}
-
 @keyframes mbToastSlideUp {
   from {
     opacity: 0;
@@ -1206,14 +1117,6 @@
     opacity: 1;
     transform: translateY(0);
   }
-}
-
-.mb-toast-success-icon {
-  color: #22C55E;
-}
-
-.mb-toast-error-icon {
-  color: #EF4444;
 }
 
 /* Mood Board Detail / Editor Page */
@@ -1481,11 +1384,7 @@
     width: 100%;
   }
 
-  .mb-pagination-footer {
-    flex-direction: column;
-    align-items: center;
-    gap: 12px;
-  }
+  
 }
 
 /* ==========================================================================
@@ -1778,10 +1677,6 @@
 
 .new-mb-btn-continue:hover {
   background: #1D4ED8;
-}
-
-.new-mb-btn-continue:active {
-  transform: scale(0.98);
 }
 
 /* Responsive adjustment for small screens */
@@ -2869,10 +2764,6 @@
 
 .mb-action-btn-create:hover {
   background: #1D4ED8;
-}
-
-.mb-action-btn-create:active {
-  transform: scale(0.98);
 }
 
 /* Main Columns Grid (Frame 2147225223: 529px Left + 16px Gap + 781px Right = 1326px) */
@@ -4226,8 +4117,6 @@
   animation: newMbModalPop 0.22s ease-out;
 }
 
-
-
 /* ==========================================================================
    Mood Board Success & Completed Modal (Figma Spec: Mood Board - Completed + Download)
    ========================================================================== */
@@ -4503,33 +4392,6 @@
 }
 
 /* Feedback alerts */
-.mb-success-error-alert {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  padding: 8px 12px;
-  background: #FEF2F2;
-  border: 1px solid #FCA5A5;
-  border-radius: 6px;
-  color: #DC2626;
-  font-size: 13px;
-  margin-top: 4px;
-}
-
-.mb-success-toast-alert {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  padding: 8px 12px;
-  background: #F0FDF4;
-  border: 1px solid #86EFAC;
-  border-radius: 6px;
-  color: #16A34A;
-  font-size: 13px;
-  margin-top: 4px;
-}
 
 /* Frame 2147225069: Modal Footer Actions */
 .mb-success-footer {
@@ -7603,8 +7465,6 @@
     font-size: 10px;
   }
 }
-
-
 
 /* ==========================================================================
    ARCHITECTURAL MOODBOARD STUDIO & PRESENTATION VIEWER ENHANCEMENTS

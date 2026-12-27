@@ -146,7 +146,7 @@ describe("User Dashboard → Activities → Stages: Dynamic Kanban Board with Ba
 
         it("implements state rollback on backend API failure with notice toast", () => {
             expect(pageContent).toContain("setProjects(previousProjects)");
-            expect(pageContent).toContain('setNotice("Failed to move project. Reverting changes.")');
+            expect(pageContent).toContain('toast.error("Failed to move project. Reverting changes.")');
         });
     });
 

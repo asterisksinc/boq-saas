@@ -436,7 +436,7 @@ export default function ProviderConnectDialog({
                                     <span>Connecting...</span>
                                 </>
                             ) : (
-                                `Connect ${def?.title || "Integration"}`
+                                `Connect ${provider === "google_ads" ? "Google Ads" : def?.title || "Integration"}`
                             )}
                         </button>
                     </div>

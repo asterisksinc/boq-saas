@@ -218,9 +218,11 @@ describe("User Dashboard → Razorpay View All Transactions Figma Redesign", () 
         });
 
         it("implements Figma pagination controls with 34x34px buttons and items per page selector", () => {
-            expect(paginationCode).toContain('className="custom-form-pagination intg-pagination"');
-            expect(paginationCode).toContain("custom-form-page-btn");
-            expect(paginationCode).toContain("custom-form-per-page-select");
+            expect(paginationCode).toContain("@/components/ui/Pagination");
+            expect(paginationCode).toContain("pageSizeOptions={[10, 25, 50]}");
+            const shared = readFileSync("components/ui/Pagination.tsx", "utf8");
+            expect(shared).toContain("className={styles.page}");
+            expect(shared).toContain("className={styles.select}");
         });
     });
 

@@ -9,7 +9,7 @@ import "./boq-versions-redesign.css";
 import "./boq-activity-redesign.css";
 import { AuthProvider } from "@/components/AuthProvider";
 import { PermissionsProvider } from "@/components/PermissionsProvider";
-import { sidebarInitScript } from "@/lib/sidebar";
+import Toaster from "@/components/ui/Toast";
 
 export const metadata: Metadata = {
   title: "BOQ-SAAS",
@@ -27,10 +27,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: sidebarInitScript }} />
-      </head>
-      <body><AuthProvider><PermissionsProvider>{children}</PermissionsProvider></AuthProvider></body>
+      <body><AuthProvider><PermissionsProvider>{children}</PermissionsProvider></AuthProvider><Toaster /></body>
     </html>
   );
 }

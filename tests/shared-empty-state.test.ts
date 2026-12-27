@@ -9,7 +9,7 @@ describe("Shared table empty state", () => {
         expect(src).toContain("<BoqEmptyIllustration />");
         expect(src).toContain('className="tes-title"');
         expect(src).toContain('className="tes-btn"');
-        expect(read("app/globals.css")).toMatch(/\.tes \{[^}]*min-height: 460px/);
+        expect(read("app/globals.css")).toMatch(/\.tes \{[^}]*min-height: 400px/); // Figma #53
     });
 
     it("is used by every list table instead of page-specific empty boxes", () => {

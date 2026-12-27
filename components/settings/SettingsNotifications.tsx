@@ -153,7 +153,7 @@ export default function SettingsNotifications({
         <div className="notif-container" data-testid="notifications-matrix">
             {!canManage && (
                 <div className="notif-readonly-notice">
-                    <ShieldAlert size={16} className="text-amber-600 shrink-0" />
+                    <ShieldAlert size={16} className="shrink-0" />
                     <span>View-only mode: Only workspace owners and administrators can change notification settings.</span>
                 </div>
             )}

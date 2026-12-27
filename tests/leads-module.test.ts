@@ -59,7 +59,7 @@ describe("Leads — pages and grouped sidebar", () => {
         expect(drawers).toContain("New Note");
     });
 
-    it("groups the sidebar per Figma with Leads first and persists the expanded state", () => {
+    it("groups the sidebar per Figma with Leads first", () => {
         const rail = read("components", "DashboardRail.tsx");
         const groups = ["Relationship & Projects", "Design & Estimation", "Sales & Finance", "Insights", "Administration"];
         let last = -1;
@@ -71,7 +71,20 @@ describe("Leads — pages and grouped sidebar", () => {
         expect(rail.indexOf('route: "/leads"')).toBeLessThan(rail.indexOf('route: "/projects"'));
         expect(rail).toContain("fig-side-menu");
         expect(rail).toContain('{ route: "/dashboard", icon: "dashboard-overview-active", label: "Overview" }');
-        expect(read("app", "layout.tsx")).toContain("sidebarInitScript");
-        expect(read("app", "globals.css")).toContain('html[data-sidebar="expanded"] body:has(.fig-side-menu) .fig-dashboard-main');
+    });
+
+    it("overlays the expanded sidebar on the page instead of pushing it", () => {
+        const css = read("app", "globals.css");
+        expect(css).toMatch(/\.fig-side-menu\s*\{[^}]*z-index:\s*90/);
+        // Expanding must not resize or shift the page or the plan bar.
+        expect(css).not.toMatch(/data-sidebar="expanded"\][^{}]*\.fig-dashboard-main[^{}]*\{[^}]*(width|margin-left)\s*:/);
+        expect(css).not.toMatch(/data-sidebar="expanded"\][^{}]*\.plan-change-bar-wrapper/);
+    });
+
+    it("does not keep the sidebar expanded across page loads", () => {
+        const rail = read("components", "DashboardRail.tsx");
+        expect(rail).not.toMatch(/localStorage|sessionStorage|document\.cookie|SIDEBAR_STORAGE_KEY/);
+        expect(read("app", "layout.tsx")).not.toContain("sidebarInitScript");
+        expect(rail).toContain("onMouseLeave={() => setSidebarExpanded(false)}");
     });
 });

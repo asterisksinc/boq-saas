@@ -8,7 +8,6 @@ import {
     Loader2,
     ThumbsUp,
     ThumbsDown,
-    CheckCircle,
     AlertCircle,
 } from "lucide-react";
 
@@ -22,6 +21,7 @@ import DashboardRail from "@/components/DashboardRail";
 import DashboardHeader from "@/components/DashboardHeader";
 import TicketWizardDrawer from "@/components/TicketWizardDrawer";
 import "../help-redesign.css";
+import { toast } from "@/components/ui/Toast";
 
 const DEFAULT_ARTICLES: Record<string, HelpArticle> = {
     "how-to-import-an-excel-boq": {
@@ -295,12 +295,10 @@ export default function ArticleDetailPage() {
     const [loading, setLoading] = useState(true);
     const [articleFeedbackGiven, setArticleFeedbackGiven] = useState(false);
     const [feedbackVote, setFeedbackVote] = useState<"yes" | "no" | null>(null);
-    const [notice, setNotice] = useState<{ message: string; type: "success" | "error" } | null>(null);
     const [isTicketDrawerOpen, setIsTicketDrawerOpen] = useState(false);
 
     const showNotice = (message: string, type: "success" | "error" = "success") => {
-        setNotice({ message, type });
-        setTimeout(() => setNotice(null), 4000);
+        toast[type](message);
     };
 
     useEffect(() => {
@@ -395,26 +393,6 @@ export default function ArticleDetailPage() {
                 <DashboardHeader title="Help & Support" />
 
                 <section className="help-content help-article-page help-article-page__content">
-                    {notice && (
-                        <div
-                            className={`notice-banner ${notice.type}`}
-                            style={{
-                                display: "flex",
-                                alignItems: "center",
-                                gap: "8px",
-                                padding: "12px 16px",
-                                borderRadius: "8px",
-                                background: notice.type === "success" ? "#dcfce7" : "#fee2e2",
-                                color: notice.type === "success" ? "#15803d" : "#b91c1c",
-                                border: `1px solid ${notice.type === "success" ? "#86efac" : "#fca5a5"}`,
-                                fontSize: "13px",
-                                fontWeight: "500",
-                            }}
-                        >
-                            {notice.type === "success" ? <CheckCircle size={16} /> : <AlertCircle size={16} />}
-                            <span>{notice.message}</span>
-                        </div>
-                    )}
 
                     {loading ? (
                         <ArticleDetailSkeleton />

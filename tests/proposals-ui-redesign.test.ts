@@ -28,22 +28,13 @@ describe("Redesigned Proposals & Quotations Module UI", () => {
     expect(pageSrc).toContain("Create Proposal");
   });
 
-  it("provides KPI summary cards, search, status/client/project/date filters, sorting, and all 9 table columns", () => {
+  it("provides KPI summary cards, search, status/client/project/date filters, sorting, and the Figma #130 table columns", () => {
     for (const kpi of ["Total Sent", "Win Rate", "Avg. Value", "Pending Response"]) {
       expect(pageSrc).toContain(kpi);
     }
-    for (const col of [
-      "Quote Number",
-      "Proposal Name",
-      "Client",
-      "Project",
-      "Created Date",
-      "Valid Until",
-      "Total Amount",
-      "Status",
-      "Actions",
-    ]) {
-      expect(pageSrc).toContain(col);
+    // Figma #130
+    for (const col of ["ID", "Proposal Name", "Project", "Client", "Status", "Value", "Sent", "Expiry", "Views", "Actions"]) {
+      expect(pageSrc).toContain(`>${col}</th>`);
     }
     for (const filterAria of [
       "Search proposals",
@@ -60,7 +51,7 @@ describe("Redesigned Proposals & Quotations Module UI", () => {
       expect(pageSrc).toContain(statusOpt);
     }
     for (const action of [
-      "Preview PDF",
+      "Preview Proposal",
       "Edit Proposal",
       "Download PDF",
       "Duplicate",

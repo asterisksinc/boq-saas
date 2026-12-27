@@ -1,9 +1,10 @@
 "use client";
 
 import React, { useState } from "react";
-import { X, Check, Download, Loader2, AlertCircle } from "lucide-react";
+import { X, Check, Download, Loader2 } from "lucide-react";
 import { MoodBoard } from "@/lib/mood-boards/types";
 import { downloadMoodBoardPdf } from "@/lib/mood-boards/export-service";
+import { toast } from "@/components/ui/Toast";
 
 export interface MoodBoardSuccessModalProps {
   isOpen: boolean;
@@ -19,8 +20,6 @@ export default function MoodBoardSuccessModal({
   onDownload,
 }: MoodBoardSuccessModalProps) {
   const [isDownloading, setIsDownloading] = useState(false);
-  const [downloadError, setDownloadError] = useState<string | null>(null);
-  const [downloadSuccess, setDownloadSuccess] = useState(false);
 
   if (!isOpen || !moodBoard) {
     return null;
@@ -45,8 +44,6 @@ export default function MoodBoardSuccessModal({
   const handleDownloadClick = async () => {
     if (isDownloading) return;
     setIsDownloading(true);
-    setDownloadError(null);
-    setDownloadSuccess(false);
 
     try {
       if (onDownload) {
@@ -54,11 +51,10 @@ export default function MoodBoardSuccessModal({
       } else {
         await downloadMoodBoardPdf(moodBoard);
       }
-      setDownloadSuccess(true);
-      setTimeout(() => setDownloadSuccess(false), 4000);
+      toast.success("Moodboard PDF downloaded successfully!");
     } catch (err) {
       console.error("Failed to download moodboard:", err);
-      setDownloadError("Failed to generate PDF. Please try again.");
+      toast.error("Failed to generate PDF. Please try again.");
     } finally {
       setIsDownloading(false);
     }
@@ -190,19 +186,6 @@ export default function MoodBoardSuccessModal({
             </div>
           </div>
 
-          {/* Feedback states if any */}
-          {downloadError && (
-            <div className="mb-success-error-alert" role="alert">
-              <AlertCircle size={15} />
-              <span>{downloadError}</span>
-            </div>
-          )}
-          {downloadSuccess && (
-            <div className="mb-success-toast-alert" role="status">
-              <Check size={15} />
-              <span>Moodboard PDF downloaded successfully!</span>
-            </div>
-          )}
         </div>
 
         {/* Modal Footer Actions (Figma Spec Frame 2147225069) */}

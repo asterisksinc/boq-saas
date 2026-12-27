@@ -22,6 +22,8 @@ import {
   Layers,
 } from "lucide-react";
 import BoqVersionInfoModal from "./BoqVersionInfoModal";
+import { toast } from "@/components/ui/Toast";
+import ActionMenu from "@/components/ui/ActionMenu";
 
 export type BoqVersionRecord = {
   version: string;
@@ -567,7 +569,7 @@ export default function BoqTemplateVersions({
   const handleCreateNewVersion = (e: React.FormEvent) => {
     e.preventDefault();
     if (!newVerSummary.trim()) {
-      onNotice?.("Please provide a change summary for the new version.");
+      toast.error("Please provide a change summary for the new version.");
       return;
     }
 
@@ -736,54 +738,56 @@ export default function BoqTemplateVersions({
               </button>
 
               {actionMenuVersion === "toolbar" && (
-                <div className="boq-versions-menu-popover" ref={menuRef}>
-                  <button
-                    className="boq-versions-menu-item"
-                    onClick={() => {
-                      setSideBySide(!sideBySide);
-                      setActionMenuVersion(null);
-                    }}
-                  >
-                    <Sidebar size={14} /> {sideBySide ? "Full Table View" : "Split Panel View"}
-                  </button>
-                  <button
-                    className="boq-versions-menu-item"
-                    onClick={() => {
-                      handleExportHistory("csv");
-                      setActionMenuVersion(null);
-                    }}
-                  >
-                    <Download size={14} /> Export CSV
-                  </button>
-                  <button
-                    className="boq-versions-menu-item"
-                    onClick={() => {
-                      handleExportHistory("json");
-                      setActionMenuVersion(null);
-                    }}
-                  >
-                    <FileText size={14} /> Export JSON
-                  </button>
-                  <button
-                    className="boq-versions-menu-item"
-                    onClick={() => {
-                      setCompareModalOpen(true);
-                      setActionMenuVersion(null);
-                    }}
-                  >
-                    <GitCompare size={14} /> Compare Versions
-                  </button>
-                  <button
-                    className="boq-versions-menu-item"
-                    onClick={() => {
-                      onRefresh?.();
-                      onNotice?.("Refreshed template versions list.");
-                      setActionMenuVersion(null);
-                    }}
-                  >
-                    <RotateCcw size={14} /> Refresh List
-                  </button>
-                </div>
+                <ActionMenu>
+                  <div className="boq-versions-menu-popover" ref={menuRef}>
+                    <button
+                      className="boq-versions-menu-item"
+                      onClick={() => {
+                        setSideBySide(!sideBySide);
+                        setActionMenuVersion(null);
+                      }}
+                    >
+                      <Sidebar size={14} /> {sideBySide ? "Full Table View" : "Split Panel View"}
+                    </button>
+                    <button
+                      className="boq-versions-menu-item"
+                      onClick={() => {
+                        handleExportHistory("csv");
+                        setActionMenuVersion(null);
+                      }}
+                    >
+                      <Download size={14} /> Export CSV
+                    </button>
+                    <button
+                      className="boq-versions-menu-item"
+                      onClick={() => {
+                        handleExportHistory("json");
+                        setActionMenuVersion(null);
+                      }}
+                    >
+                      <FileText size={14} /> Export JSON
+                    </button>
+                    <button
+                      className="boq-versions-menu-item"
+                      onClick={() => {
+                        setCompareModalOpen(true);
+                        setActionMenuVersion(null);
+                      }}
+                    >
+                      <GitCompare size={14} /> Compare Versions
+                    </button>
+                    <button
+                      className="boq-versions-menu-item"
+                      onClick={() => {
+                        onRefresh?.();
+                        onNotice?.("Refreshed template versions list.");
+                        setActionMenuVersion(null);
+                      }}
+                    >
+                      <RotateCcw size={14} /> Refresh List
+                    </button>
+                  </div>
+                </ActionMenu>
               )}
             </div>
           </div>
@@ -1048,64 +1052,66 @@ export default function BoqTemplateVersions({
                             </button>
 
                             {actionMenuVersion === v.version && (
-                              <div className="boq-versions-menu-popover" ref={menuRef}>
-                                <button
-                                  className="boq-versions-menu-item"
-                                  onClick={() => {
-                                    setSelectedVersion(v);
-                                    setDetailsModalOpen(true);
-                                    setActionMenuVersion(null);
-                                  }}
-                                >
-                                  <FileText size={14} /> View Details
-                                </button>
-                                <button
-                                  className="boq-versions-menu-item"
-                                  onClick={() => {
-                                    setSelectedVersion(v);
-                                    setDrawerOpen(true);
-                                    setActionMenuVersion(null);
-                                  }}
-                                >
-                                  <Eye size={14} /> Open Side Panel
-                                </button>
-                                <button
-                                  className="boq-versions-menu-item"
-                                  onClick={() => {
-                                    setSelectedVersion(v);
-                                    setCompareModalOpen(true);
-                                    setActionMenuVersion(null);
-                                  }}
-                                >
-                                  <GitCompare size={14} /> Compare vs Current
-                                </button>
-                                {v.status !== "PUBLISHED" && (
+                              <ActionMenu>
+                                <div className="boq-versions-menu-popover" ref={menuRef}>
                                   <button
                                     className="boq-versions-menu-item"
                                     onClick={() => {
-                                      onNotice?.(`Version ${v.version} restored as base template.`);
+                                      setSelectedVersion(v);
+                                      setDetailsModalOpen(true);
                                       setActionMenuVersion(null);
                                     }}
                                   >
-                                    <RotateCcw size={14} /> Restore Version
+                                    <FileText size={14} /> View Details
                                   </button>
-                                )}
-                                <button
-                                  className="boq-versions-menu-item"
-                                  onClick={() => {
-                                    const blob = new Blob([JSON.stringify(v, null, 2)], { type: "application/json" });
-                                    const url = URL.createObjectURL(blob);
-                                    const a = document.createElement("a");
-                                    a.href = url;
-                                    a.download = `version_${v.version}.json`;
-                                    a.click();
-                                    URL.revokeObjectURL(url);
-                                    setActionMenuVersion(null);
-                                  }}
-                                >
-                                  <Download size={14} /> Export JSON
-                                </button>
-                              </div>
+                                  <button
+                                    className="boq-versions-menu-item"
+                                    onClick={() => {
+                                      setSelectedVersion(v);
+                                      setDrawerOpen(true);
+                                      setActionMenuVersion(null);
+                                    }}
+                                  >
+                                    <Eye size={14} /> Open Side Panel
+                                  </button>
+                                  <button
+                                    className="boq-versions-menu-item"
+                                    onClick={() => {
+                                      setSelectedVersion(v);
+                                      setCompareModalOpen(true);
+                                      setActionMenuVersion(null);
+                                    }}
+                                  >
+                                    <GitCompare size={14} /> Compare vs Current
+                                  </button>
+                                  {v.status !== "PUBLISHED" && (
+                                    <button
+                                      className="boq-versions-menu-item"
+                                      onClick={() => {
+                                        onNotice?.(`Version ${v.version} restored as base template.`);
+                                        setActionMenuVersion(null);
+                                      }}
+                                    >
+                                      <RotateCcw size={14} /> Restore Version
+                                    </button>
+                                  )}
+                                  <button
+                                    className="boq-versions-menu-item"
+                                    onClick={() => {
+                                      const blob = new Blob([JSON.stringify(v, null, 2)], { type: "application/json" });
+                                      const url = URL.createObjectURL(blob);
+                                      const a = document.createElement("a");
+                                      a.href = url;
+                                      a.download = `version_${v.version}.json`;
+                                      a.click();
+                                      URL.revokeObjectURL(url);
+                                      setActionMenuVersion(null);
+                                    }}
+                                  >
+                                    <Download size={14} /> Export JSON
+                                  </button>
+                                </div>
+                              </ActionMenu>
                             )}
                           </div>
                         </td>
