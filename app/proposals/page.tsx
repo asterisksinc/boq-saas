@@ -1323,8 +1323,9 @@ function ProposalTemplatesModal({
 
                 <div className="proposal-modal-inner-card">
                     {loading ? (
-                        <div style={{ padding: 24, textAlign: "center", fontSize: 13.5, color: "#64748B" }}>
-                            <InlineLoader label="Loading workspace templates..." />
+                        <div style={{ padding: 24, display: "flex", justifyContent: "center", width: "100%", fontSize: 13.5, color: "#64748B" }}>
+                            {/* Figma #143: the spinner alone, no message */}
+                            <InlineLoader />
                         </div>
                     ) : loadError ? (
                         <div style={{ padding: 16, fontSize: 13.5, color: "#B91C1C" }}>{loadError}</div>

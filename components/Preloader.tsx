@@ -11,11 +11,11 @@ export function Spinner({ size }: { size: number }) {
 }
 
 /** For a table, panel or dialog that is still loading. Spans only, so it is valid inside any wrapper. */
-export function InlineLoader({ label }: { label: string }) {
+export function InlineLoader({ label }: { label?: string }) {
     return (
-        <span className="boq-inline-loader" role="status">
+        <span className="boq-inline-loader" role="status" aria-label={label ? undefined : "Loading"}>
             <Spinner size={32} />
-            <span>{label}</span>
+            {label ? <span>{label}</span> : null}
         </span>
     );
 }
