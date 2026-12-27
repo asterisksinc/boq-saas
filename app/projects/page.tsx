@@ -1,5 +1,6 @@
 "use client";
 
+import Pagination from "@/components/ui/Pagination";
 import { Check, ChevronDown, MoreHorizontal, Plus, X, ArrowLeft, Home, User, MapPin, Calendar, Briefcase, Search, Minus, Info, RefreshCcw, Edit2, Trash2, Copy, UploadCloud, Layers } from "lucide-react";
 import TableEmptyState from "@/components/shared/TableEmptyState";
 import { ChangeEvent, CSSProperties, FormEvent, useEffect, useMemo, useRef, useState, useCallback } from "react";
@@ -1463,13 +1464,15 @@ function Table({
           </tbody>
         </table>
       </div>
-      <div className="projects-pagination" aria-label="Projects pagination">
-        <span>{sortedProjects.length ? `${(page - 1) * pageSize + 1}–${Math.min(page * pageSize, sortedProjects.length)} of ${sortedProjects.length} projects` : "0 projects"}</span>
-        <label>Rows per page <select value={pageSize} onChange={(e) => { setPageSize(Number(e.target.value)); setPage(1); }}>{[10, 25, 50].map((size) => <option key={size} value={size}>{size}</option>)}</select></label>
-        <button type="button" disabled={page <= 1} onClick={() => setPage((current) => current - 1)}>Previous</button>
-        <span>Page {page} of {pageCount}</span>
-        <button type="button" disabled={page >= pageCount} onClick={() => setPage((current) => current + 1)}>Next</button>
-      </div>
+      <Pagination
+        currentPage={page}
+        pageSize={pageSize}
+        total={sortedProjects.length}
+        totalLabel="Total Projects"
+        onPageChange={setPage}
+        onPageSizeChange={(size) => { setPageSize(size); setPage(1); }}
+        pageSizeOptions={[10, 25, 50]}
+      />
     </div>
   );
 }
