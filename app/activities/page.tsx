@@ -64,6 +64,7 @@ import { resolveProjectCanonicalStage } from "@/lib/domain/project-stages";
 import { apiRequest, getApiErrorMessage } from "@/lib/api/client";
 import DashboardRail from "@/components/DashboardRail";
 import DashboardHeader from "@/components/DashboardHeader";
+import BulkActionBar from "@/components/ui/BulkActionBar";
 import "./activities-redesign.css";
 
 type ActivityStage = {
@@ -4221,39 +4222,15 @@ export default function ActivitiesPage() {
                             </div>
 
                             {/* Bulk Actions Bar */}
-                            {selectedTaskIds.length > 0 && (
-                                <div className="activities-tasks-bulk-bar">
-                                    <div className="activities-tasks-bulk-count">
-                                        <CheckSquare size={16} />
-                                        <span>{selectedTaskIds.length} task{selectedTaskIds.length > 1 ? "s" : ""} selected</span>
-                                    </div>
-                                    <div className="activities-tasks-bulk-actions">
-                                        <button
-                                            type="button"
-                                            className="activities-tasks-bulk-btn complete"
-                                            onClick={handleBulkComplete}
-                                        >
-                                            <CheckCircle size={14} />
-                                            <span>Mark as Completed</span>
-                                        </button>
-                                        <button
-                                            type="button"
-                                            className="activities-tasks-bulk-btn danger"
-                                            onClick={handleBulkDelete}
-                                        >
-                                            <Trash2 size={14} />
-                                            <span>Delete Selected</span>
-                                        </button>
-                                        <button
-                                            type="button"
-                                            className="activities-tasks-bulk-btn"
-                                            onClick={() => setSelectedTaskIds([])}
-                                        >
-                                            <span>Deselect All</span>
-                                        </button>
-                                    </div>
-                                </div>
-                            )}
+                            <BulkActionBar
+                                count={selectedTaskIds.length}
+                                noun="task"
+                                onClear={() => setSelectedTaskIds([])}
+                                actions={[
+                                    { label: "Mark as Completed", icon: <CheckCircle size={14} />, onClick: handleBulkComplete },
+                                    { label: "Delete Selected", icon: <Trash2 size={14} />, onClick: handleBulkDelete, danger: true },
+                                ]}
+                            />
 
                             {/* Tasks Table Frame (Figma Frame 2147225072) */}
                             <div className="activities-tasks-table-frame tasks-table-card">

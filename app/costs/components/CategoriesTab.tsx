@@ -16,6 +16,7 @@ import NewCategoryModal from "./NewCategoryModal";
 import CategoryDetail from "./CategoryDetail";
 import CostingMoreMenu from "@/components/costing/CostingMoreMenu";
 import CostingPagination from "@/components/costing/CostingPagination";
+import BulkActionBar from "@/components/ui/BulkActionBar";
 
 interface CategoriesTabProps {
     searchQuery?: string;
@@ -419,6 +420,8 @@ export default function CategoriesTab({
 
                 {/* ── Right Panel: Categories Table Card (Frame 2147225072) ── */}
                 <div className="costing-categories-table-card">
+                    <BulkActionBar count={selectedRowIds.size} noun="category" plural="categories" onClear={() => setSelectedRowIds(new Set())} />
+
                     {/* Responsive Horizontal Scroll Container */}
                     <div className="costing-categories-table-scroll">
                         <table className="costing-categories-table">

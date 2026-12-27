@@ -11,6 +11,7 @@ import {
     LEAD_SOURCES, LEAD_STAGES, deleteLead, exportLeads, importLeads, listLeadBoard, listLeadFormOptions, listLeads, updateLead,
     type Lead, type LeadFilters, type LeadStage,
 } from "@/lib/api/leads";
+import BulkActionBar from "@/components/ui/BulkActionBar";
 import "./leads.css";
 
 type View = "list" | "board";
@@ -324,6 +325,7 @@ function LeadTable({
 
     return (
         <section className="ld-card ld-table-card">
+            <BulkActionBar count={selected.size} noun="lead" onClear={() => setSelected(new Set())} />
             <div className="ld-table-scroll">
                 <table className="ld-table">
                     <thead>
