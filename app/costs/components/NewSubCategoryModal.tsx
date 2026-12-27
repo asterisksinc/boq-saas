@@ -36,7 +36,9 @@ export default function NewSubCategoryModal({
             setCode("");
             setError("");
         }
-    }, [isOpen, initialParentId, parentOptions]);
+        // Reset only when the dialog opens. parentOptions is rebuilt on every
+        // render, so depending on it cleared the title on each keystroke.
+    }, [isOpen, initialParentId]);
 
     if (!isOpen) return null;
 
