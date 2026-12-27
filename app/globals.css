@@ -61742,18 +61742,18 @@ html[data-sidebar="expanded"] .fig-side-menu {
 }
 
 /* Shared table empty state (components/shared/TableEmptyState) — Figma "No BOQs found". */
-.tes { box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; width: 100%; min-height: 460px; margin: auto; padding: 40px 20px; font-family: 'Urbanist', Inter, sans-serif; text-align: center; }
+.tes { box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; width: 100%; min-height: 400px; margin: auto; padding: 40px 20px; font-family: 'Urbanist', Inter, sans-serif; text-align: center; }
 .tes--compact { min-height: 360px; gap: 20px; padding: 28px 16px; }
-.tes .boq-empty-illustration-wrap { width: 411px; max-width: 100%; height: 196px; display: flex; align-items: center; justify-content: center; }
+.tes .boq-empty-illustration-wrap { width: 330px; max-width: 100%; height: 158px; display: flex; align-items: center; justify-content: center; }
 .tes--compact .boq-empty-illustration-wrap { width: 330px; height: 158px; }
 .tes-icon { display: flex; align-items: center; justify-content: center; width: 88px; height: 88px; border-radius: 50%; background: #eff4ff; color: #2563eb; }
 .tes.tes--small { min-height: 160px; justify-content: center; gap: 10px; padding: 20px 16px; }
 .tes--small .tes-icon { width: 44px; height: 44px; }
 .tes-link { border: 0; background: none; padding: 0; color: #2563eb; font: 600 13px 'Urbanist', sans-serif; cursor: pointer; text-decoration: underline; }
 .tes-text { display: flex; flex-direction: column; align-items: center; gap: 10px; max-width: 360px; }
-.tes .tes-title { margin: 0; color: #0f172a; font-size: 20px; font-weight: 600; line-height: 1.2; }
+.tes .tes-title { margin: 0; color: #0f172a; font-size: 18px; font-weight: 600; line-height: 1.2; }
 .tes--compact .tes-title { font-size: 18px; }
-.tes .tes-sub { margin: 0; color: #64748b; font-size: 16px; font-weight: 500; line-height: 1.3; }
+.tes .tes-sub { margin: 0; color: #64748b; font-size: 14px; font-weight: 500; line-height: 1.3; }
 .tes--compact .tes-sub { font-size: 14px; }
 .tes-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 116px; height: 46px; padding: 0 16px; border: 0; border-radius: 6px; background: #2563eb; color: #fff; font: inherit; font-size: 14px; font-weight: 600; white-space: nowrap; cursor: pointer; transition: background .15s; }
 .tes-btn:hover { background: #1d4ed8; }
@@ -61974,3 +61974,11 @@ tbody tr:has(> td > .tes), tbody tr:has(> td > .tes):hover { background: transpa
         scale: none !important;
     }
 }
+
+/* Figma #50, #51: even 16px gaps around the Activities KPI cards */
+.fig-dashboard-main > .activities-content { gap: 16px; }
+.activities-content > .activities-controls-row { margin-bottom: 0; }
+.activities-content .activities-tasks-view > .tasks-kpi-grid { margin-bottom: 0; }
+/* Figma #52: the list card reaches the bottom of the screen */
+.activities-content > .activities-tasks-view { flex: 1 0 auto; }
+.activities-content .activities-tasks-view > .tasks-table-card { flex: 1 0 auto; }
