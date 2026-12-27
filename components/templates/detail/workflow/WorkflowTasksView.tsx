@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import type { MockWorkflowTask } from "@/lib/templates/types";
 import type { WorkflowStageItem } from "./WorkflowStagesView";
+import ActionMenu from "@/components/ui/ActionMenu";
 
 interface WorkflowTasksViewProps {
   tasks?: MockWorkflowTask[];
@@ -599,32 +600,34 @@ export default function WorkflowTasksView({
                           </button>
 
                           {isActionOpen && (
-                            <div className="td-wf-action-menu">
-                              <button
-                                type="button"
-                                className="item"
-                                onClick={() => openEditModal(task)}
-                              >
-                                <Edit2 size={13} />
-                                <span>Edit Task</span>
-                              </button>
-                              <button
-                                type="button"
-                                className="item"
-                                onClick={() => handleDuplicateTask(task)}
-                              >
-                                <Copy size={13} />
-                                <span>Duplicate</span>
-                              </button>
-                              <button
-                                type="button"
-                                className="item danger"
-                                onClick={() => setDeletingTaskId(task.id)}
-                              >
-                                <Trash2 size={13} />
-                                <span>Delete Task</span>
-                              </button>
-                            </div>
+                            <ActionMenu>
+                              <div className="td-wf-action-menu">
+                                <button
+                                  type="button"
+                                  className="item"
+                                  onClick={() => openEditModal(task)}
+                                >
+                                  <Edit2 size={13} />
+                                  <span>Edit Task</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  className="item"
+                                  onClick={() => handleDuplicateTask(task)}
+                                >
+                                  <Copy size={13} />
+                                  <span>Duplicate</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  className="item danger"
+                                  onClick={() => setDeletingTaskId(task.id)}
+                                >
+                                  <Trash2 size={13} />
+                                  <span>Delete Task</span>
+                                </button>
+                              </div>
+                            </ActionMenu>
                           )}
                         </div>
                       </td>

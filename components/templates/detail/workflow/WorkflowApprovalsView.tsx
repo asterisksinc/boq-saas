@@ -30,6 +30,7 @@ import type {
   MockApprovalStepPreview,
 } from "@/lib/templates/types";
 import { DEFAULT_WORKFLOW_APPROVALS } from "@/lib/templates/default-approvals";
+import ActionMenu from "@/components/ui/ActionMenu";
 
 interface WorkflowApprovalsViewProps {
   templateId?: string;
@@ -716,68 +717,70 @@ export default function WorkflowApprovalsView({
                             </button>
 
                             {isActionOpen && (
-                              <div className="td-wf-action-menu">
-                                <button
-                                  type="button"
-                                  className="item"
-                                  onClick={() => {
-                                    handleSelectFlow(flow);
-                                    setOpenActionMenuId(null);
-                                  }}
-                                >
-                                  <ExternalLink size={13} />
-                                  <span>View Approval</span>
-                                </button>
-                                <button
-                                  type="button"
-                                  className="item"
-                                  onClick={() => {
-                                    setSelectedFlowId(flow.id);
-                                    setIsViewFlowModalOpen(true);
-                                    setOpenActionMenuId(null);
-                                  }}
-                                >
-                                  <Layers size={13} />
-                                  <span>View Flow Diagram</span>
-                                </button>
-                                <button
-                                  type="button"
-                                  className="item"
-                                  onClick={() => handleOpenDrawer(flow)}
-                                >
-                                  <Edit2 size={13} />
-                                  <span>Edit Flow</span>
-                                </button>
-                                <button
-                                  type="button"
-                                  className="item"
-                                  onClick={() => handleDuplicateFlow(flow)}
-                                >
-                                  <Copy size={13} />
-                                  <span>Duplicate</span>
-                                </button>
-                                <button
-                                  type="button"
-                                  className="item"
-                                  onClick={() => handleToggleStatus(flow)}
-                                >
-                                  <Sparkles size={13} />
-                                  <span>
-                                    {flow.status === "ACTIVE" ? "Set to Draft" : "Activate Flow"}
-                                  </span>
-                                </button>
-                                <button
-                                  type="button"
-                                  className="item danger"
-                                  onClick={() => {
-                                    setFlowToDelete(flow);
-                                    setOpenActionMenuId(null);
-                                  }}
-                                >
-                                  <Trash2 size={13} />
-                                  <span>Delete Flow</span>
-                                </button>
-                              </div>
+                              <ActionMenu>
+                                <div className="td-wf-action-menu">
+                                  <button
+                                    type="button"
+                                    className="item"
+                                    onClick={() => {
+                                      handleSelectFlow(flow);
+                                      setOpenActionMenuId(null);
+                                    }}
+                                  >
+                                    <ExternalLink size={13} />
+                                    <span>View Approval</span>
+                                  </button>
+                                  <button
+                                    type="button"
+                                    className="item"
+                                    onClick={() => {
+                                      setSelectedFlowId(flow.id);
+                                      setIsViewFlowModalOpen(true);
+                                      setOpenActionMenuId(null);
+                                    }}
+                                  >
+                                    <Layers size={13} />
+                                    <span>View Flow Diagram</span>
+                                  </button>
+                                  <button
+                                    type="button"
+                                    className="item"
+                                    onClick={() => handleOpenDrawer(flow)}
+                                  >
+                                    <Edit2 size={13} />
+                                    <span>Edit Flow</span>
+                                  </button>
+                                  <button
+                                    type="button"
+                                    className="item"
+                                    onClick={() => handleDuplicateFlow(flow)}
+                                  >
+                                    <Copy size={13} />
+                                    <span>Duplicate</span>
+                                  </button>
+                                  <button
+                                    type="button"
+                                    className="item"
+                                    onClick={() => handleToggleStatus(flow)}
+                                  >
+                                    <Sparkles size={13} />
+                                    <span>
+                                      {flow.status === "ACTIVE" ? "Set to Draft" : "Activate Flow"}
+                                    </span>
+                                  </button>
+                                  <button
+                                    type="button"
+                                    className="item danger"
+                                    onClick={() => {
+                                      setFlowToDelete(flow);
+                                      setOpenActionMenuId(null);
+                                    }}
+                                  >
+                                    <Trash2 size={13} />
+                                    <span>Delete Flow</span>
+                                  </button>
+                                </div>
+                              </ActionMenu>
                             )}
                           </div>
                         </td>

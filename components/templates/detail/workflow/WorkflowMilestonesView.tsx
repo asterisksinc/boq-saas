@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import type { MockMilestone } from "@/lib/templates/types";
 import { DEFAULT_WORKFLOW_MILESTONES } from "@/lib/templates/default-milestones";
+import ActionMenu from "@/components/ui/ActionMenu";
 
 interface WorkflowMilestonesViewProps {
   templateId?: string;
@@ -482,35 +483,37 @@ export default function WorkflowMilestonesView({
                     </button>
 
                     {isMenuOpen && (
-                      <div className="card-dropdown-menu">
-                        <button
-                          type="button"
-                          className="item"
-                          onClick={() => handleOpenInspector(m)}
-                        >
-                          <Edit2 size={13} />
-                          <span>View / Edit Details</span>
-                        </button>
-                        <button
-                          type="button"
-                          className="item"
-                          onClick={() => handleDuplicateMilestone(m)}
-                        >
-                          <Copy size={13} />
-                          <span>Duplicate Milestone</span>
-                        </button>
-                        <button
-                          type="button"
-                          className="item danger"
-                          onClick={() => {
-                            setMilestoneToDelete(m);
-                            setOpenCardMenuId(null);
-                          }}
-                        >
-                          <Trash2 size={13} />
-                          <span>Delete Milestone</span>
-                        </button>
-                      </div>
+                      <ActionMenu>
+                        <div className="card-dropdown-menu">
+                          <button
+                            type="button"
+                            className="item"
+                            onClick={() => handleOpenInspector(m)}
+                          >
+                            <Edit2 size={13} />
+                            <span>View / Edit Details</span>
+                          </button>
+                          <button
+                            type="button"
+                            className="item"
+                            onClick={() => handleDuplicateMilestone(m)}
+                          >
+                            <Copy size={13} />
+                            <span>Duplicate Milestone</span>
+                          </button>
+                          <button
+                            type="button"
+                            className="item danger"
+                            onClick={() => {
+                              setMilestoneToDelete(m);
+                              setOpenCardMenuId(null);
+                            }}
+                          >
+                            <Trash2 size={13} />
+                            <span>Delete Milestone</span>
+                          </button>
+                        </div>
+                      </ActionMenu>
                     )}
                   </div>
                 </div>

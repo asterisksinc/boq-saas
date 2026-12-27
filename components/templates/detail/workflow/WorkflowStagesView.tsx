@@ -32,6 +32,7 @@ import type {
   MockApprovalFlow,
 } from "@/lib/templates/types";
 import { toast } from "@/components/ui/Toast";
+import ActionMenu from "@/components/ui/ActionMenu";
 
 export interface WorkflowTaskItem {
   id: string;
@@ -1013,35 +1014,37 @@ export default function WorkflowStagesView({
                 </button>
 
                 {isStageMenuOpen && (
-                  <div className="td-stage-kebab-menu">
-                    <button
-                      type="button"
-                      className="item"
-                      onClick={handleDuplicateStage}
-                    >
-                      <Copy size={13} />
-                      <span>Duplicate Stage</span>
-                    </button>
-                    <button
-                      type="button"
-                      className="item"
-                      onClick={() => {
-                        setIsStageMenuOpen(false);
-                        handleApplyInspectorChanges("Completed");
-                      }}
-                    >
-                      <FileCheck size={13} />
-                      <span>Mark as Completed</span>
-                    </button>
-                    <button
-                      type="button"
-                      className="item danger"
-                      onClick={handleDeleteStage}
-                    >
-                      <Trash2 size={13} />
-                      <span>Delete Stage</span>
-                    </button>
-                  </div>
+                  <ActionMenu>
+                    <div className="td-stage-kebab-menu">
+                      <button
+                        type="button"
+                        className="item"
+                        onClick={handleDuplicateStage}
+                      >
+                        <Copy size={13} />
+                        <span>Duplicate Stage</span>
+                      </button>
+                      <button
+                        type="button"
+                        className="item"
+                        onClick={() => {
+                          setIsStageMenuOpen(false);
+                          handleApplyInspectorChanges("Completed");
+                        }}
+                      >
+                        <FileCheck size={13} />
+                        <span>Mark as Completed</span>
+                      </button>
+                      <button
+                        type="button"
+                        className="item danger"
+                        onClick={handleDeleteStage}
+                      >
+                        <Trash2 size={13} />
+                        <span>Delete Stage</span>
+                      </button>
+                    </div>
+                  </ActionMenu>
                 )}
               </div>
             </div>

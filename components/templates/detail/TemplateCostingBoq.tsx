@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { updateTemplateSection } from "@/lib/api/templates";
 import { toast } from "@/components/ui/Toast";
+import ActionMenu from "@/components/ui/ActionMenu";
 
 export interface BoqItem {
   id: string;
@@ -1009,33 +1010,35 @@ export default function TemplateCostingBoq({
               </button>
 
               {isSectionMenuOpen && (
-                <div
-                  className="td-row-kebab-dropdown"
-                  style={{
-                    position: "absolute",
-                    right: 0,
-                    top: 50,
-                    zIndex: 50,
-                    minWidth: 160,
-                  }}
-                >
-                  <button type="button" onClick={handleOpenRenameSection}>
-                    <Edit3 size={13} style={{ marginRight: 6 }} />
-                    Rename Section
-                  </button>
-                  <button type="button" onClick={handleOpenAddItem}>
-                    <Plus size={13} style={{ marginRight: 6 }} />
-                    Add Item
-                  </button>
-                  <button
-                    type="button"
-                    className="danger"
-                    onClick={handleDeleteSection}
+                <ActionMenu>
+                  <div
+                    className="td-row-kebab-dropdown"
+                    style={{
+                      position: "absolute",
+                      right: 0,
+                      top: 50,
+                      zIndex: 50,
+                      minWidth: 160,
+                    }}
                   >
-                    <Trash2 size={13} style={{ marginRight: 6 }} />
-                    Delete Section
-                  </button>
-                </div>
+                    <button type="button" onClick={handleOpenRenameSection}>
+                      <Edit3 size={13} style={{ marginRight: 6 }} />
+                      Rename Section
+                    </button>
+                    <button type="button" onClick={handleOpenAddItem}>
+                      <Plus size={13} style={{ marginRight: 6 }} />
+                      Add Item
+                    </button>
+                    <button
+                      type="button"
+                      className="danger"
+                      onClick={handleDeleteSection}
+                    >
+                      <Trash2 size={13} style={{ marginRight: 6 }} />
+                      Delete Section
+                    </button>
+                  </div>
+                </ActionMenu>
               )}
             </div>
           </div>
@@ -1226,41 +1229,43 @@ export default function TemplateCostingBoq({
                           </button>
 
                           {isActionOpen && (
-                            <div
-                              className="td-row-kebab-dropdown"
-                              style={{
-                                position: "absolute",
-                                right: 0,
-                                top: 32,
-                                zIndex: 45,
-                              }}
-                            >
-                              <button
-                                type="button"
-                                disabled={saving}
-                                onClick={() => handleOpenEditItem(item)}
+                            <ActionMenu>
+                              <div
+                                className="td-row-kebab-dropdown"
+                                style={{
+                                  position: "absolute",
+                                  right: 0,
+                                  top: 32,
+                                  zIndex: 45,
+                                }}
                               >
-                                <Edit3 size={13} style={{ marginRight: 6 }} />
-                                Edit Item
-                              </button>
-                              <button
-                                type="button"
-                                disabled={saving}
-                                onClick={() => handleDuplicateItem(item)}
-                              >
-                                <Copy size={13} style={{ marginRight: 6 }} />
-                                Duplicate
-                              </button>
-                              <button
-                                type="button"
-                                disabled={saving}
-                                className="danger"
-                                onClick={() => handleDeleteItem(item.id)}
-                              >
-                                <Trash2 size={13} style={{ marginRight: 6 }} />
-                                Delete
-                              </button>
-                            </div>
+                                <button
+                                  type="button"
+                                  disabled={saving}
+                                  onClick={() => handleOpenEditItem(item)}
+                                >
+                                  <Edit3 size={13} style={{ marginRight: 6 }} />
+                                  Edit Item
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={saving}
+                                  onClick={() => handleDuplicateItem(item)}
+                                >
+                                  <Copy size={13} style={{ marginRight: 6 }} />
+                                  Duplicate
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={saving}
+                                  className="danger"
+                                  onClick={() => handleDeleteItem(item.id)}
+                                >
+                                  <Trash2 size={13} style={{ marginRight: 6 }} />
+                                  Delete
+                                </button>
+                              </div>
+                            </ActionMenu>
                           )}
                         </div>
                       </td>
