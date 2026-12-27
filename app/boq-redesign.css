@@ -3638,3 +3638,6 @@
 .boq-action-dropdown-menu { overflow-x: hidden; scrollbar-width: none; }
 .boq-action-dropdown-menu::-webkit-scrollbar { display: none; }
 .boq-action-dropdown-menu .boq-action-dropdown-item { width: 100%; flex-shrink: 0; }
+
+/* Figma #86: option card text lines up under its icon */
+.boq-create-card-redesign .boq-card-text-group { align-items: flex-start; text-align: left; }
