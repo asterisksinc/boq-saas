@@ -3174,3 +3174,39 @@
 /* Keep the actions in the row: a flex cell does not take the row's height */
 .proposals-table td.proposals-actions-cell { display: table-cell; white-space: nowrap; vertical-align: middle; text-align: right; }
 .proposals-table td.proposals-actions-cell > * { display: inline-flex; vertical-align: middle; margin-left: 6px; }
+
+/* Figma #134: BOQ dropdown */
+.proposal-boq-select { position: relative; max-width: 420px; }
+.proposal-boq-select-button {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    height: 40px;
+    padding: 0 12px;
+    border: 1px solid #CBD5E1;
+    border-radius: 8px;
+    background: #FFFFFF;
+    font: inherit;
+    color: #0F172A;
+    cursor: pointer;
+}
+.proposal-boq-select-list {
+    position: absolute;
+    z-index: 20;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    max-height: 240px;
+    overflow-y: auto;
+    padding: 4px;
+    border: 1px solid #E2E8F0;
+    border-radius: 8px;
+    background: #FFFFFF;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+}
+.proposal-boq-select-list label { display: flex; align-items: center; gap: 8px; padding: 8px; border-radius: 6px; cursor: pointer; }
+.proposal-boq-select-list label:hover { background: #F1F5F9; }
+.proposal-boq-select-list input { width: auto; margin: 0; }
+.proposal-boq-empty { margin: 0; font-size: 13px; color: #64748B; }
