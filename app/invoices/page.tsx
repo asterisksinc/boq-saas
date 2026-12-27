@@ -34,6 +34,7 @@ import { amountInWords } from "@/lib/invoices/amount-words";
 import { buildUpiUri, encodeQr } from "@/lib/invoices/qr-generator";
 import "./invoices-redesign.css";
 import { toast } from "@/components/ui/Toast";
+import ActionMenu from "@/components/ui/ActionMenu";
 
 export type InvoiceLineItem = {
     id?: string;
@@ -529,82 +530,84 @@ export default function InvoicesPage() {
                                                                         <MoreHorizontal size={18} />
                                                                     </button>
                                                                     {openMenuId === invoice.id && (
-                                                                        <div className="inv-action-dropdown" onClick={(e) => e.stopPropagation()}>
-                                                                            <button
-                                                                                type="button"
-                                                                                className="inv-action-item"
-                                                                                onClick={() => {
-                                                                                    setOpenMenuId(null);
-                                                                                    setSelected(invoice);
-                                                                                }}
-                                                                            >
-                                                                                <Eye size={15} />
-                                                                                <span>View Details</span>
-                                                                            </button>
-                                                                            <button
-                                                                                type="button"
-                                                                                className="inv-action-item"
-                                                                                onClick={() => {
-                                                                                    setOpenMenuId(null);
-                                                                                    void handleDownloadPdf(invoice);
-                                                                                }}
-                                                                            >
-                                                                                <Download size={15} />
-                                                                                <span>Download PDF</span>
-                                                                            </button>
-                                                                            {["draft", "pending"].includes(invoice.status?.toLowerCase()) && (
-                                                                                <button
-                                                                                    type="button"
-                                                                                    className="inv-action-item"
-                                                                                    onClick={() => {
-                                                                                        setOpenMenuId(null);
-                                                                                        void handleSendInvoice(invoice);
-                                                                                    }}
-                                                                                >
-                                                                                    <Send size={15} />
-                                                                                    <span>Send to Client</span>
-                                                                                </button>
-                                                                            )}
-                                                                            {invoice.status?.toLowerCase() !== "paid" &&
-                                                                                invoice.status?.toLowerCase() !== "void" &&
-                                                                                (invoice.outstanding > 0 || (invoice.totalPaid ?? 0) < invoice.totalAmount) && (
-                                                                                    <button
-                                                                                        type="button"
-                                                                                        className="inv-action-item"
-                                                                                        onClick={() => {
-                                                                                            setOpenMenuId(null);
-                                                                                            setPaymentInvoice(invoice);
-                                                                                        }}
-                                                                                    >
-                                                                                        <CreditCard size={15} />
-                                                                                        <span>Record Payment</span>
-                                                                                    </button>
-                                                                                )}
-                                                                            {!["paid", "void"].includes(invoice.status?.toLowerCase()) && (
-                                                                                <button
-                                                                                    type="button"
-                                                                                    className="inv-action-item"
-                                                                                    onClick={() => {
-                                                                                        setOpenMenuId(null);
-                                                                                        setEditInvoice(invoice);
-                                                                                    }}
-                                                                                >
-                                                                                    <Edit3 size={15} />
-                                                                                    <span>Edit Invoice</span>
-                                                                                </button>
-                                                                            )}
-                                                                            <button
-                                                                                type="button"
-                                                                                className="inv-action-item danger"
-                                                                                onClick={() => {
-                                                                                    setOpenMenuId(null);
-                                                                                    void handleArchive(invoice);
-                                                                                }}
-                                                                            >
-                                                                                <Trash2 size={15} />
-                                                                                <span>Archive</span>
-                                                                            </button>
-                                                                        </div>
+                                                                        <ActionMenu>
+                                                                          <div className="inv-action-dropdown" onClick={(e) => e.stopPropagation()}>
+                                                                              <button
+                                                                                  type="button"
+                                                                                  className="inv-action-item"
+                                                                                  onClick={() => {
+                                                                                      setOpenMenuId(null);
+                                                                                      setSelected(invoice);
+                                                                                  }}
+                                                                              >
+                                                                                  <Eye size={15} />
+                                                                                  <span>View Details</span>
+                                                                              </button>
+                                                                              <button
+                                                                                  type="button"
+                                                                                  className="inv-action-item"
+                                                                                  onClick={() => {
+                                                                                      setOpenMenuId(null);
+                                                                                      void handleDownloadPdf(invoice);
+                                                                                  }}
+                                                                              >
+                                                                                  <Download size={15} />
+                                                                                  <span>Download PDF</span>
+                                                                              </button>
+                                                                              {["draft", "pending"].includes(invoice.status?.toLowerCase()) && (
+                                                                                  <button
+                                                                                      type="button"
+                                                                                      className="inv-action-item"
+                                                                                      onClick={() => {
+                                                                                          setOpenMenuId(null);
+                                                                                          void handleSendInvoice(invoice);
+                                                                                      }}
+                                                                                  >
+                                                                                      <Send size={15} />
+                                                                                      <span>Send to Client</span>
+                                                                                  </button>
+                                                                              )}
+                                                                              {invoice.status?.toLowerCase() !== "paid" &&
+                                                                                  invoice.status?.toLowerCase() !== "void" &&
+                                                                                  (invoice.outstanding > 0 || (invoice.totalPaid ?? 0) < invoice.totalAmount) && (
+                                                                                      <button
+                                                                                          type="button"
+                                                                                          className="inv-action-item"
+                                                                                          onClick={() => {
+                                                                                              setOpenMenuId(null);
+                                                                                              setPaymentInvoice(invoice);
+                                                                                          }}
+                                                                                      >
+                                                                                          <CreditCard size={15} />
+                                                                                          <span>Record Payment</span>
+                                                                                      </button>
+                                                                                  )}
+                                                                              {!["paid", "void"].includes(invoice.status?.toLowerCase()) && (
+                                                                                  <button
+                                                                                      type="button"
+                                                                                      className="inv-action-item"
+                                                                                      onClick={() => {
+                                                                                          setOpenMenuId(null);
+                                                                                          setEditInvoice(invoice);
+                                                                                      }}
+                                                                                  >
+                                                                                      <Edit3 size={15} />
+                                                                                      <span>Edit Invoice</span>
+                                                                                  </button>
+                                                                              )}
+                                                                              <button
+                                                                                  type="button"
+                                                                                  className="inv-action-item danger"
+                                                                                  onClick={() => {
+                                                                                      setOpenMenuId(null);
+                                                                                      void handleArchive(invoice);
+                                                                                  }}
+                                                                              >
+                                                                                  <Trash2 size={15} />
+                                                                                  <span>Archive</span>
+                                                                              </button>
+                                                                          </div>
+                                                                        </ActionMenu>
                                                                     )}
                                                                 </div>
                                                             </td>
