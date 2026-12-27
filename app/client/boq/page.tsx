@@ -26,6 +26,7 @@ import {
     type ClientBoqCategory,
 } from "@/lib/api/client";
 import "@/app/client/client-redesign.css";
+import TableEmptyState from "@/components/shared/TableEmptyState";
 
 function formatMoney(value: number) {
     return new Intl.NumberFormat("en-IN", {
@@ -379,8 +380,12 @@ export default function ClientBoqPage() {
                                         <tbody>
                                             {paginatedItems.length === 0 ? (
                                                 <tr>
-                                                    <td colSpan={10} style={{ padding: "40px", textAlign: "center", color: "#94A3B8", fontSize: "14px" }}>
-                                                        No items found in this category.
+                                                    <td colSpan={10}>
+                                                        <TableEmptyState
+                                                            compact
+                                                            title="No Items found"
+                                                            text="No items found in this category."
+                                                        />
                                                     </td>
                                                 </tr>
                                             ) : (
@@ -638,8 +643,12 @@ export default function ClientBoqPage() {
                                             <tbody>
                                                 {filteredRooms.length === 0 ? (
                                                     <tr>
-                                                        <td colSpan={9} style={{ padding: "40px", textAlign: "center", color: "#94A3B8", fontSize: "14px" }}>
-                                                            No rooms match your search.
+                                                        <td colSpan={9}>
+                                                            <TableEmptyState
+                                                                compact
+                                                                title="No Rooms found"
+                                                                text="No rooms match your search."
+                                                            />
                                                         </td>
                                                     </tr>
                                                 ) : (

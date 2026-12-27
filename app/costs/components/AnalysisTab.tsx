@@ -802,8 +802,12 @@ function VarianceAnalysis({ data, formatMoney }: { data: CostingAnalysisResponse
                     <tbody>
                         {filteredRows.length === 0 ? (
                             <tr>
-                                <td colSpan={8} style={{ textAlign: "center", padding: "36px", color: "#6b7280" }}>
-                                    No variance rows matching criteria.
+                                <td colSpan={8}>
+                                    <TableEmptyState
+                                        compact
+                                        title="No Variance Rows found"
+                                        text="No variance rows matching criteria."
+                                    />
                                 </td>
                             </tr>
                         ) : (

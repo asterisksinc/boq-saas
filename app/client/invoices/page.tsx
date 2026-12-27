@@ -30,6 +30,7 @@ import {
 } from "@/lib/api/client";
 import "@/app/client/client-redesign.css";
 import { toast } from "@/components/ui/Toast";
+import TableEmptyState from "@/components/shared/TableEmptyState";
 
 function formatCompactMoney(value: number, currency = "INR"): string {
     if (value === null || value === undefined || isNaN(value)) return "₹0";
@@ -243,17 +244,12 @@ export default function ClientInvoicesPage() {
                                     ) : invoices.length === 0 ? (
                                         <tr>
                                             <td colSpan={10} style={{ textAlign: "center", padding: "64px 16px" }}>
-                                                <div className="client-empty-card" style={{ border: "none" }}>
-                                                    <Receipt size={42} color="#94A3B8" style={{ margin: "0 auto 12px auto" }} />
-                                                    <h4 className="client-empty-title">
-                                                        No Invoices Found
-                                                    </h4>
-                                                    <p className="client-empty-desc">
-                                                        {searchQuery
-                                                            ? "No invoices match the search query."
-                                                            : "No commercial statements have been issued for your project yet."}
-                                                    </p>
-                                                </div>
+                                                <TableEmptyState
+                                                    compact
+                                                    icon={<Receipt size={40} />}
+                                                    title="No Invoices found"
+                                                    text={searchQuery ? "No invoices match the search query." : "No commercial statements have been issued for your project yet."}
+                                                />
                                             </td>
                                         </tr>
                                     ) : (

@@ -20,6 +20,7 @@ import CostingFilterPopover from "@/components/costing/CostingFilterPopover";
 import CostingPagination from "@/components/costing/CostingPagination";
 import CostingExcelImportModal from "@/components/costing/CostingExcelImportModal";
 import { toast } from "@/components/ui/Toast";
+import TableEmptyState from "@/components/shared/TableEmptyState";
 
 type SubTab = "Overview" | "Sub Categories" | "Items" | "Pricing Defaults" | "Activity";
 
@@ -792,8 +793,12 @@ export default function CategoryDetail({ category, onBack, allCategories = [], i
                                 <tbody>
                                     {paginatedSubCategories.length === 0 ? (
                                         <tr>
-                                            <td colSpan={8} style={{ padding: "48px", textAlign: "center", color: "#64748B", fontFamily: "Urbanist" }}>
-                                                No sub-categories found under {activeCat.name}.
+                                            <td colSpan={8}>
+                                                <TableEmptyState
+                                                    compact
+                                                    title="No Sub-categories found"
+                                                    text={`No sub-categories found under ${activeCat.name}.`}
+                                                />
                                             </td>
                                         </tr>
                                     ) : (
@@ -879,8 +884,12 @@ export default function CategoryDetail({ category, onBack, allCategories = [], i
                                 <tbody>
                                     {paginatedItems.length === 0 ? (
                                         <tr>
-                                            <td colSpan={10} style={{ padding: "48px", textAlign: "center", color: "#64748B", fontFamily: "Urbanist" }}>
-                                                No items under {activeCat.name} yet.
+                                            <td colSpan={10}>
+                                                <TableEmptyState
+                                                    compact
+                                                    title="No Items found"
+                                                    text={`No items under ${activeCat.name} yet.`}
+                                                />
                                             </td>
                                         </tr>
                                     ) : (
@@ -1149,8 +1158,12 @@ export default function CategoryDetail({ category, onBack, allCategories = [], i
                                 <tbody>
                                     {paginatedActivities.length === 0 ? (
                                         <tr>
-                                            <td colSpan={4} style={{ padding: "48px", textAlign: "center", color: "#64748B", fontFamily: "Urbanist" }}>
-                                                No activity recorded for {activeCat.name} yet.
+                                            <td colSpan={4}>
+                                                <TableEmptyState
+                                                    compact
+                                                    title="No Activity found"
+                                                    text={`No activity recorded for ${activeCat.name} yet.`}
+                                                />
                                             </td>
                                         </tr>
                                     ) : (

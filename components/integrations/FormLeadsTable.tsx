@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { integrationsApi, FormWithStats } from '@/lib/api/integrations';
 import FormEditModal from './FormEditModal';
+import TableEmptyState from "@/components/shared/TableEmptyState";
 
 function formatRelative(iso: string | null): string {
     if (!iso) return '—';
@@ -70,7 +71,11 @@ export default function FormLeadsTable({ integrationId }: { integrationId: strin
                         {forms.length === 0 ? (
                             <tr>
                                 <td colSpan={7} className="intg-table-empty">
-                                    No lead forms found for this integration.
+                                    <TableEmptyState
+                                        compact
+                                        title="No Lead Forms found"
+                                        text="No lead forms found for this integration."
+                                    />
                                 </td>
                             </tr>
                         ) : (

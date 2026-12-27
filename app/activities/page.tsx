@@ -67,6 +67,7 @@ import DashboardHeader from "@/components/DashboardHeader";
 import BulkActionBar from "@/components/ui/BulkActionBar";
 import "./activities-redesign.css";
 import { toast } from "@/components/ui/Toast";
+import TableEmptyState from "@/components/shared/TableEmptyState";
 
 type ActivityStage = {
     id: string;
@@ -4295,13 +4296,12 @@ export default function ActivitiesPage() {
                                                     ) : (
                                                         <tr>
                                                             <td colSpan={10} style={{ padding: 0 }}>
-                                                                <div className="tes">
-                                                                    <BoqEmptyIllustration />
-                                                                    <h4 className="tes-title">No Tasks found</h4>
-                                                                    <p className="tes-sub">
-                                                                        No tasks match your current search query or active filter selections.
-                                                                    </p>
-                                                                    <button
+                                                                <TableEmptyState
+                                                                    compact
+                                                                    title="No Tasks found"
+                                                                    text="No tasks match your current search query or active filter selections."
+                                                                    action={
+                                                                        <button
                                                                         type="button"
                                                                         className="activities-filter-reset-btn"
                                                                         style={{ margin: "0 auto", padding: "8px 16px" }}
@@ -4309,7 +4309,8 @@ export default function ActivitiesPage() {
                                                                     >
                                                                         Clear All Filters
                                                                     </button>
-                                                                </div>
+                                                                    }
+                                                                />
                                                             </td>
                                                         </tr>
                                                     )}
@@ -4553,13 +4554,12 @@ export default function ActivitiesPage() {
                                                     ) : (
                                                         <tr>
                                                             <td colSpan={9} style={{ padding: 0 }}>
-                                                                <div className="tes">
-                                                                    <BoqEmptyIllustration />
-                                                                    <h4 className="tes-title">No Approvals found</h4>
-                                                                    <p className="tes-sub">
-                                                                        No approvals match your current search query or active filter selections.
-                                                                    </p>
-                                                                    {hasActiveApprovalFilters && (
+                                                                <TableEmptyState
+                                                                    compact
+                                                                    title="No Approvals found"
+                                                                    text="No approvals match your current search query or active filter selections."
+                                                                    action={
+                                                                        hasActiveApprovalFilters && (
                                                                         <button
                                                                             type="button"
                                                                             className="activities-filter-reset-btn"
@@ -4568,8 +4568,9 @@ export default function ActivitiesPage() {
                                                                         >
                                                                             Clear All Filters
                                                                         </button>
-                                                                    )}
-                                                                </div>
+                                                                    )
+                                                                    }
+                                                                />
                                                             </td>
                                                         </tr>
                                                     )}

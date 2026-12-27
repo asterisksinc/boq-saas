@@ -7,6 +7,7 @@ import MonthlyRevenueCostChart from "./MonthlyRevenueCostChart";
 import GrossMarginTrendChart from "./GrossMarginTrendChart";
 import ProjectsByTypeChart from "./ProjectsByTypeChart";
 import PipelineByTypeBars from "./PipelineByTypeBars";
+import TableEmptyState from "@/components/shared/TableEmptyState";
 
 interface RevenueMarginReportProps {
     data: AnalyticsResponse;
@@ -115,10 +116,11 @@ export default function RevenueMarginReport({ data }: RevenueMarginReportProps) 
 
                 <div className="rep-table-inner-wrap">
                     {teamList.length === 0 ? (
-                        <div className="rep-empty-state">
-                            <span className="rep-empty-title">No team performance records</span>
-                            <span className="rep-empty-sub">Team members assigned to projects or creating BOQs will appear here.</span>
-                        </div>
+                        <TableEmptyState
+                            compact
+                            title="No Team Records found"
+                            text="Team members assigned to projects or creating BOQs will appear here."
+                        />
                     ) : (
                         <table className="rep-table">
                             <thead>
@@ -185,10 +187,11 @@ export default function RevenueMarginReport({ data }: RevenueMarginReportProps) 
 
                 <div className="rep-table-inner-wrap">
                     {clientList.length === 0 ? (
-                        <div className="rep-empty-state">
-                            <span className="rep-empty-title">No client records</span>
-                            <span className="rep-empty-sub">Client revenue and project counts will appear here once projects or invoices are created.</span>
-                        </div>
+                        <TableEmptyState
+                            compact
+                            title="No Client Records found"
+                            text="Client revenue and project counts will appear here once projects or invoices are created."
+                        />
                     ) : (
                         <table className="rep-table">
                             <thead>

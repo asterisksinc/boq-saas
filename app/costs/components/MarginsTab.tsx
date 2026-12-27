@@ -19,6 +19,7 @@ import { getCostingMargins, getCostingCategories } from "@/lib/api/costing";
 import type { MarginAnalysisResponse, MarginImpactDriver, MarginInsight, LowMarginItem, MarginTrendPoint } from "@/lib/types";
 import { formatFullCurrency } from "@/lib/costing-format";
 import type { FilterOption } from "@/components/costing/CostingFilterPopover";
+import TableEmptyState from "@/components/shared/TableEmptyState";
 
 interface MarginsTabProps {
     onNavigateTab?: (tab: "Library" | "Categories" | "Analysis" | "Margins") => void;
@@ -535,18 +536,11 @@ export default function MarginsTab({
 
                     <div className="costing-impact-table-wrapper">
                         {impactDrivers.length === 0 ? (
-                            <div
-                                style={{
-                                    padding: "36px 0",
-                                    textAlign: "center",
-                                    color: "#64748B",
-                                    fontSize: "13px",
-                                    fontFamily: "'Urbanist', sans-serif",
-                                    width: "100%",
-                                }}
-                            >
-                                No negative margin variance drivers recorded.
-                            </div>
+                            <TableEmptyState
+                                compact
+                                title="No Variance Drivers found"
+                                text="No negative margin variance drivers recorded."
+                            />
                         ) : (
                             <table className="costing-impact-table">
                                 <thead>
@@ -714,16 +708,12 @@ export default function MarginsTab({
                             <tbody>
                                 {filteredDetailedItems.length === 0 ? (
                                     <tr>
-                                        <td
-                                            colSpan={7}
-                                            style={{
-                                                textAlign: "center",
-                                                padding: "36px",
-                                                color: "#64748B",
-                                                fontFamily: "'Urbanist', sans-serif",
-                                            }}
-                                        >
-                                            No low margin items match your search.
+                                        <td colSpan={7}>
+                                            <TableEmptyState
+                                                compact
+                                                title="No Items found"
+                                                text="No low margin items match your search."
+                                            />
                                         </td>
                                     </tr>
                                 ) : (

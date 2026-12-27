@@ -32,6 +32,7 @@ import {
     type ClientDocumentItem,
 } from "@/lib/api/client";
 import "@/app/client/client-redesign.css";
+import TableEmptyState from "@/components/shared/TableEmptyState";
 
 type DashboardTab = "overview" | "boq" | "invoices" | "documents";
 
@@ -384,8 +385,12 @@ function ClientDashboardContent() {
                                                 <tbody>
                                                     {boqs.length === 0 ? (
                                                         <tr>
-                                                            <td colSpan={5} style={{ padding: "32px", textAlign: "center", color: "#94A3B8" }}>
-                                                                No BOQs assigned yet.
+                                                            <td colSpan={5}>
+                                                                <TableEmptyState
+                                                                    compact
+                                                                    title="No BOQs found"
+                                                                    text="No BOQs assigned yet."
+                                                                />
                                                             </td>
                                                         </tr>
                                                     ) : (
@@ -469,8 +474,12 @@ function ClientDashboardContent() {
                                                 <tbody>
                                                     {invoices.length === 0 ? (
                                                         <tr>
-                                                            <td colSpan={5} style={{ padding: "32px", textAlign: "center", color: "#94A3B8" }}>
-                                                                No commercial invoices issued yet.
+                                                            <td colSpan={5}>
+                                                                <TableEmptyState
+                                                                    compact
+                                                                    title="No Invoices found"
+                                                                    text="No commercial invoices issued yet."
+                                                                />
                                                             </td>
                                                         </tr>
                                                     ) : (

@@ -27,6 +27,7 @@ import {
     type ClientApprovalKpis,
 } from "@/lib/api/client";
 import { toast } from "@/components/ui/Toast";
+import TableEmptyState from "@/components/shared/TableEmptyState";
 
 function formatDate(dateStr?: string | null): string {
     if (!dateStr) return "—";
@@ -411,19 +412,13 @@ export default function ClientApprovalsPage() {
                                     ) : approvals.length === 0 ? (
                                         <tr>
                                             <td colSpan={7} style={{ textAlign: "center", padding: "64px 16px" }}>
-                                                <div style={{ maxWidth: "360px", margin: "0 auto" }}>
-                                                    <CheckCircle2 size={42} color="#94a3b8" style={{ margin: "0 auto 12px auto" }} />
-                                                    <h4 style={{ fontSize: "16px", fontWeight: 700, color: "#0f172a", marginBottom: "4px", fontFamily: "Urbanist, sans-serif" }}>
-                                                        No Approvals Found
-                                                    </h4>
-                                                    <p style={{ fontSize: "13px", color: "#64748b", margin: 0 }}>
-                                                        {searchQuery
-                                                            ? "No approval requests match your search criteria."
-                                                            : statusFilter
-                                                            ? `No approvals with status "${statusFilter}".`
-                                                            : "All approval requests are up to date."}
-                                                    </p>
-                                                    {statusFilter && (
+                                                <TableEmptyState
+                                                    compact
+                                                    icon={<CheckCircle2 size={40} />}
+                                                    title="No Approvals found"
+                                                    text={searchQuery ? "No approval requests match your search criteria." : statusFilter ? `No approvals with status "${statusFilter}".` : "All approval requests are up to date."}
+                                                    action={
+                                                        statusFilter && (
                                                         <button
                                                             type="button"
                                                             onClick={() => setStatusFilter(null)}
@@ -432,8 +427,9 @@ export default function ClientApprovalsPage() {
                                                         >
                                                             Clear Status Filter
                                                         </button>
-                                                    )}
-                                                </div>
+                                                    )
+                                                    }
+                                                />
                                             </td>
                                         </tr>
                                     ) : (

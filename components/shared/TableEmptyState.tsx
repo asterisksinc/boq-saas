@@ -9,10 +9,12 @@ import BoqEmptyIllustration from "@/components/boqs/BoqEmptyIllustration";
  * help text and an optional primary "+ New …" button. Pass `action` for anything other than a simple create button.
  */
 export default function TableEmptyState({
-    title, text, actionLabel, onAction, action, compact,
+    title, text, icon, actionLabel, onAction, action, compact,
 }: {
     title: string;
     text?: ReactNode;
+    /** Replaces the illustration with a subject icon. */
+    icon?: ReactNode;
     actionLabel?: string;
     onAction?: () => void;
     action?: ReactNode;
@@ -21,7 +23,7 @@ export default function TableEmptyState({
 }) {
     return (
         <div className={`tes${compact ? " tes--compact" : ""}`} role="status">
-            <BoqEmptyIllustration />
+            {icon ? <div className="tes-icon" aria-hidden="true">{icon}</div> : <BoqEmptyIllustration />}
             <div className="tes-text">
                 <h3 className="tes-title">{title}</h3>
                 {text ? <p className="tes-sub">{text}</p> : null}

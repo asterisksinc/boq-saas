@@ -18,6 +18,7 @@ import CostingMoreMenu from "@/components/costing/CostingMoreMenu";
 import CostingPagination from "@/components/costing/CostingPagination";
 import BulkActionBar from "@/components/ui/BulkActionBar";
 import { toast } from "@/components/ui/Toast";
+import TableEmptyState from "@/components/shared/TableEmptyState";
 
 interface CategoriesTabProps {
     searchQuery?: string;
@@ -466,8 +467,12 @@ export default function CategoriesTab({
                                     </tr>
                                 ) : paginatedCategories.length === 0 ? (
                                     <tr>
-                                        <td colSpan={11} style={{ padding: "40px", textAlign: "center", color: "#64748B" }}>
-                                            No categories match your criteria.
+                                        <td colSpan={11}>
+                                            <TableEmptyState
+                                                compact
+                                                title="No Categories found"
+                                                text="No categories match your criteria."
+                                            />
                                         </td>
                                     </tr>
                                 ) : (

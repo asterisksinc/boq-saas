@@ -9,6 +9,7 @@ import { integrationsApi, IntegrationForm, IntegrationFormField, FormLead } from
 import Pagination from '@/components/integrations/Pagination';
 import '../../../integrations.css';
 import { toast } from "@/components/ui/Toast";
+import TableEmptyState from "@/components/shared/TableEmptyState";
 
 /**
  * Format timestamp into Figma exact format: DD/MM/YYYY • HH:MM:SS
@@ -434,11 +435,12 @@ export default function FormLeadsPage() {
                                                 className="custom-form-empty-leads"
                                             >
                                                 {search.trim() ? (
-                                                    <div>
-                                                        <p style={{ margin: '0 0 8px 0' }}>
-                                                            No leads found matching &ldquo;{search}&rdquo;.
-                                                        </p>
-                                                        <button
+                                                    <TableEmptyState
+                                                        compact
+                                                        title="No Leads found"
+                                                        text={`No leads found matching “${search}”.`}
+                                                        action={
+                                                            <button
                                                             type="button"
                                                             className="custom-form-btn-white"
                                                             style={{ height: '36px', padding: '6px 14px', fontSize: '13px' }}
@@ -446,9 +448,14 @@ export default function FormLeadsPage() {
                                                         >
                                                             Clear Search
                                                         </button>
-                                                    </div>
+                                                        }
+                                                    />
                                                 ) : (
-                                                    'No leads captured yet.'
+                                                    <TableEmptyState
+                                                        compact
+                                                        title="No Leads found"
+                                                        text="No leads captured yet."
+                                                    />
                                                 )}
                                             </td>
                                         </tr>

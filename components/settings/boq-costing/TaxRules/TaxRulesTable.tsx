@@ -5,6 +5,7 @@ import { Loader2, MoreHorizontal, Plus } from "lucide-react";
 import { BoqTaxRule } from "@/lib/settings/types";
 import TaxRuleModal from "./TaxRuleModal";
 import DeleteConfirmModal from "../DeleteConfirmModal";
+import TableEmptyState from "@/components/shared/TableEmptyState";
 
 interface TaxRulesTableProps {
     taxRules: BoqTaxRule[];
@@ -144,10 +145,12 @@ export default function TaxRulesTable({
 
             {/* Empty State */}
             {taxRules.length === 0 ? (
-                <div className="boq-empty-state">
-                    <h4>No tax rules configured</h4>
-                    <p>Create your first tax rule to apply standard tax rates to BOQ line items.</p>
-                    <button
+                <TableEmptyState
+                    compact
+                    title="No Tax Rules found"
+                    text="Create your first tax rule to apply standard tax rates to BOQ line items."
+                    action={
+                        <button
                         type="button"
                         onClick={handleOpenAdd}
                         className="boq-btn-add-tax"
@@ -157,7 +160,8 @@ export default function TaxRulesTable({
                         <Plus size={16} aria-hidden="true" />
                         <span>Add Tax Rule</span>
                     </button>
-                </div>
+                    }
+                />
             ) : (
                 /* Table matching Frame 57 & Frame 61 */
                 <div className="boq-table-wrapper" ref={menuRef}>
