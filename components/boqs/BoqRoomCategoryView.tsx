@@ -649,7 +649,7 @@ export default function BoqRoomCategoryView({
                 <aside className="boq-room-category-panel">
                     <h3 className="boq-room-category-panel-title">{room.name}</h3>
 
-                    {/* Prominent Add More Category Button (46px, full width) */}
+                    {/* Prominent Add More Categories Button (46px, full width) */}
                     <button
                         type="button"
                         className="boq-btn-add-more-category"
@@ -660,7 +660,7 @@ export default function BoqRoomCategoryView({
                             setShowAddCategoryModal(true);
                         }}
                     >
-                        <span>Add More Category</span>
+                        <span>Add More Categories</span>
                         <Plus size={18} />
                     </button>
 
@@ -673,7 +673,7 @@ export default function BoqRoomCategoryView({
                             <div style={{ color: "#64748B", fontSize: "14px", padding: "12px 0" }}>
                                 <p style={{ margin: "0 0 6px", fontWeight: 600 }}>No categories yet</p>
                                 <span style={{ fontSize: "13px" }}>
-                                    Click "Add More Category" to create one.
+                                    Click "Add More Categories" to create one.
                                 </span>
                             </div>
                         ) : (
@@ -1357,7 +1357,7 @@ export default function BoqRoomCategoryView({
                                 No category selected
                             </p>
                             <p style={{ fontSize: "14px", margin: "4px 0 16px" }}>
-                                Select a category from the left panel or click "Add More Category".
+                                Select a category from the left panel or click "Add More Categories".
                             </p>
                             <button
                                 type="button"
@@ -1382,7 +1382,7 @@ export default function BoqRoomCategoryView({
                         <div className="boq-create-header">
                             <div>
                                 <h3 className="boq-category-form-title" style={{ margin: 0 }}>
-                                    Add More Category
+                                    Add More Categories
                                 </h3>
                                 <p style={{ margin: "4px 0 0", color: "#64748B" }}>
                                     Create a new category for <strong>{room.name}</strong>
