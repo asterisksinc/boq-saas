@@ -18,7 +18,11 @@ import {
     Download,
     Eye,
     History,
+    MoreVertical,
+    GitBranch,
+    Save,
 } from "lucide-react";
+import ActionMenu from "@/components/ui/ActionMenu";
 import {
     type BoqListItem,
     formatFullIndianCurrency,
@@ -86,6 +90,16 @@ export default function BoqDetailView({ activeBoq, onBack, onMutated }: BoqDetai
     const [searchQuery, setSearchQuery] = useState("");
 
     // Navigation & Drilldown
+    const [moreOpen, setMoreOpen] = useState(false);
+    const moreRef = useRef<HTMLDivElement>(null);
+    useEffect(() => {
+        if (!moreOpen) return;
+        const close = (event: MouseEvent) => {
+            if (!moreRef.current?.contains(event.target as Node)) setMoreOpen(false);
+        };
+        document.addEventListener("mousedown", close);
+        return () => document.removeEventListener("mousedown", close);
+    }, [moreOpen]);
     const [selectedRoomId, setSelectedRoomId] = useState<string | null>(null);
 
     // Modals
@@ -647,40 +661,63 @@ export default function BoqDetailView({ activeBoq, onBack, onMutated }: BoqDetai
 
                 {/* Right Actions: History, Create Revision, Duplicate, Export PDF, Send for Review, Save Draft (Frame 2147225069) */}
                 <div className="boq-detail-actions-right">
-                    <button
-                        type="button"
-                        className="boq-detail-btn-action-ghost"
-                        onClick={() => setShowHistoryModal(true)}
-                        title="View revision history and immutable snapshots"
-                    >
-                        <History size={15} style={{ marginRight: "4px" }} />
-                        <span>History ({activeBoq.version || "v1"})</span>
-                    </button>
-                    <button
-                        type="button"
-                        className="boq-detail-btn-action-ghost"
-                        onClick={async () => {
-                            try {
-                                const data = await apiRequest<{ version?: string }>(`/api/v1/boqs/${activeBoq.id}/revisions`, {
-                                    method: "POST",
-                                });
-                                toast.success(`Revision ${data?.version || "created"} saved!`);
-                                void loadDetail();
-                            } catch (err) {
-                                toast.error(getApiErrorMessage(err) || "Failed to create revision");
-                            }
-                        }}
-                        title="Create a new minor revision (e.g. v1.1) from this BOQ without mutating current version"
-                    >
-                        <span>Create Revision</span>
-                    </button>
-                    <button
-                        type="button"
-                        className="boq-detail-btn-action-ghost"
-                        onClick={handleDuplicate}
-                    >
-                        Duplicate
-                    </button>
+                    <div className="boq-detail-more" ref={moreRef}>
+                        <button
+                            type="button"
+                            className="boq-detail-btn-action-ghost boq-detail-btn-more"
+                            aria-label="More actions"
+                            aria-haspopup="menu"
+                            aria-expanded={moreOpen}
+                            onClick={() => setMoreOpen((open) => !open)}
+                        >
+                            <MoreVertical size={18} />
+                        </button>
+                        {moreOpen && (
+                            <ActionMenu>
+                                <div role="menu" className="boq-action-dropdown-menu boq-detail-more-menu" onClick={() => setMoreOpen(false)}>
+                            <button
+                                type="button"
+                                role="menuitem"
+                                className="boq-action-dropdown-item"
+                                onClick={() => setShowHistoryModal(true)}
+                                title="View revision history and immutable snapshots"
+                            >
+                                <History size={15} />
+                                <span>History ({activeBoq.version || "v1"})</span>
+                            </button>
+                            <button
+                                type="button"
+                                role="menuitem"
+                                className="boq-action-dropdown-item"
+                                onClick={async () => {
+                                    try {
+                                        const data = await apiRequest<{ version?: string }>(`/api/v1/boqs/${activeBoq.id}/revisions`, {
+                                            method: "POST",
+                                        });
+                                        toast.success(`Revision ${data?.version || "created"} saved!`);
+                                        void loadDetail();
+                                    } catch (err) {
+                                        toast.error(getApiErrorMessage(err) || "Failed to create revision");
+                                    }
+                                }}
+                                title="Create a new minor revision (e.g. v1.1) from this BOQ without mutating current version"
+                            >
+                                <GitBranch size={15} />
+                                <span>Create Revision</span>
+                            </button>
+                            <button
+                                type="button"
+                                role="menuitem"
+                                className="boq-action-dropdown-item"
+                                onClick={handleDuplicate}
+                            >
+                                <Copy size={15} />
+                                <span>Duplicate</span>
+                            </button>
+                                </div>
+                            </ActionMenu>
+                        )}
+                    </div>
                     <button
                         type="button"
                         className="boq-detail-btn-action-ghost"
@@ -700,6 +737,7 @@ export default function BoqDetailView({ activeBoq, onBack, onMutated }: BoqDetai
                             }
                         }}
                     >
+                        <Download size={15} />
                         Export PDF
                     </button>
                     <button
@@ -714,6 +752,7 @@ export default function BoqDetailView({ activeBoq, onBack, onMutated }: BoqDetai
                         className="boq-detail-btn-action-save"
                         onClick={() => handleStatusChange("draft")}
                     >
+                        <Save size={15} />
                         Save Draft
                     </button>
                 </div>
