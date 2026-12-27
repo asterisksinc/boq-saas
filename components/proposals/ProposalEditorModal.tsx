@@ -4,8 +4,6 @@ import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
     AlertCircle,
-    ArrowDown,
-    ArrowUp,
     Building2,
     CheckCircle2,
     ChevronDown,
@@ -144,7 +142,6 @@ export default function ProposalEditorModal({
     // Expanded room item editor state
     const [expandedRoomIds, setExpandedRoomIds] = useState<Record<string, boolean>>({});
     const [companyExpanded, setCompanyExpanded] = useState(false);
-    const [newTermText, setNewTermText] = useState("");
 
     // Full QuotationData state
     const [quotation, setQuotation] = useState<QuotationData>(() =>
@@ -547,28 +544,9 @@ export default function ProposalEditorModal({
         }));
     };
 
-    const addTerm = () => {
-        if (!newTermText.trim()) return;
-        setQuotation((prev) => ({
-            ...prev,
-            termsAndConditions: [...prev.termsAndConditions, newTermText.trim()],
-        }));
-        setNewTermText("");
-    };
-
-    const moveTerm = (idx: number, dir: -1 | 1) => {
-        const target = idx + dir;
-        setQuotation((prev) => {
-            if (target < 0 || target >= prev.termsAndConditions.length) return prev;
-            const copy = [...prev.termsAndConditions];
-            const [item] = copy.splice(idx, 1);
-            copy.splice(target, 0, item);
-            return { ...prev, termsAndConditions: copy };
-        });
-    };
-
     const buildFinalQuotationPayload = (): QuotationData => ({
         ...quotation,
+        termsAndConditions: quotation.termsAndConditions.map((term) => term.trim()).filter(Boolean),
         paymentSchedule: paymentCalc.stages,
     });
 
@@ -582,7 +560,7 @@ export default function ProposalEditorModal({
                 defaultGstPercent: quotation.gstPercent,
                 defaultPriceVersion: quotation.quote.priceVersion,
                 defaultScopeNotes: quotation.scopeNotes,
-                defaultTermsAndConditions: quotation.termsAndConditions,
+                defaultTermsAndConditions: quotation.termsAndConditions.map((term) => term.trim()).filter(Boolean),
                 defaultPaymentSchedule: quotation.paymentSchedule.map((s) => ({
                     stage: s.stage,
                     duePercent: s.duePercent,
@@ -2212,7 +2190,7 @@ export default function ProposalEditorModal({
                                                     <span className="proposal-section-num">9</span>
                                                     <div>
                                                         <h3>Terms & Conditions</h3>
-                                                        <p>Add, edit, delete, or reorder numbered quotation terms</p>
+                                                        <p>Write each term on its own line</p>
                                                     </div>
                                                 </div>
                                                 <button
@@ -2230,78 +2208,16 @@ export default function ProposalEditorModal({
                                                 </button>
                                             </div>
 
-                                            <div className="proposal-terms-editor-list">
-                                                {quotation.termsAndConditions.map((term, idx) => (
-                                                    <div key={idx} className="proposal-term-editor-row">
-                                                        <span className="proposal-term-num">{idx + 1}.</span>
-                                                        <input
-                                                            type="text"
-                                                            value={term}
-                                                            onChange={(e) =>
-                                                                setQuotation((prev) => {
-                                                                    const copy = [...prev.termsAndConditions];
-                                                                    copy[idx] = e.target.value;
-                                                                    return { ...prev, termsAndConditions: copy };
-                                                                })
-                                                            }
-                                                        />
-                                                        <div className="proposal-term-actions">
-                                                            <button
-                                                                type="button"
-                                                                className="proposal-icon-mini-btn"
-                                                                disabled={idx === 0}
-                                                                title="Move up"
-                                                                onClick={() => moveTerm(idx, -1)}
-                                                            >
-                                                                <ArrowUp size={13} />
-                                                            </button>
-                                                            <button
-                                                                type="button"
-                                                                className="proposal-icon-mini-btn"
-                                                                disabled={idx === quotation.termsAndConditions.length - 1}
-                                                                title="Move down"
-                                                                onClick={() => moveTerm(idx, 1)}
-                                                            >
-                                                                <ArrowDown size={13} />
-                                                            </button>
-                                                            <button
-                                                                type="button"
-                                                                className="proposal-icon-mini-btn danger"
-                                                                title="Remove term"
-                                                                onClick={() =>
-                                                                    setQuotation((prev) => ({
-                                                                        ...prev,
-                                                                        termsAndConditions: prev.termsAndConditions.filter(
-                                                                            (_, i) => i !== idx
-                                                                        ),
-                                                                    }))
-                                                                }
-                                                            >
-                                                                <Trash2 size={13} />
-                                                            </button>
-                                                        </div>
-                                                    </div>
-                                                ))}
-                                            </div>
-
-                                            <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
-                                                <input
-                                                    type="text"
-                                                    className="proposal-add-term-input"
-                                                    placeholder="Add a new term or condition..."
-                                                    value={newTermText}
-                                                    onChange={(e) => setNewTermText(e.target.value)}
-                                                    onKeyDown={(e) => {
-                                                        if (e.key === "Enter") {
-                                                            e.preventDefault();
-                                                            addTerm();
-                                                        }
-                                                    }}
+                                            <div className="proposal-field">
+                                                <label htmlFor="proposal-terms">Terms (one point per line)</label>
+                                                <textarea
+                                                    id="proposal-terms"
+                                                    rows={10}
+                                                    value={quotation.termsAndConditions.join("\n")}
+                                                    onChange={(e) =>
+                                                        setQuotation((prev) => ({ ...prev, termsAndConditions: e.target.value.split("\n") }))
+                                                    }
                                                 />
-                                                <button type="button" className="proposal-btn-secondary-outline" onClick={addTerm}>
-                                                    <Plus size={14} />
-                                                    <span>Add Term</span>
-                                                </button>
                                             </div>
                                         </section>
 
