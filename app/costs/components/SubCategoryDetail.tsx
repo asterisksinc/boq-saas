@@ -10,6 +10,8 @@ import CostingMoreMenu from "@/components/costing/CostingMoreMenu";
 import CostingFilterPopover from "@/components/costing/CostingFilterPopover";
 import CostingPagination from "@/components/costing/CostingPagination";
 import CostingExcelImportModal from "@/components/costing/CostingExcelImportModal";
+import { toast } from "@/components/ui/Toast";
+import TableEmptyState from "@/components/shared/TableEmptyState";
 
 type SubCatTab = "Overview" | "Items" | "Pricing Defaults" | "Activity";
 
@@ -108,7 +110,7 @@ export default function SubCategoryDetail({
             await deleteCostingItem(itemId);
             setItems((prev) => prev.filter((i) => i.id !== itemId));
         } catch (err) {
-            alert(err instanceof Error ? err.message : "Failed to delete item");
+            toast.error(err instanceof Error ? err.message : "Failed to delete item");
         }
     };
 
@@ -597,8 +599,12 @@ export default function SubCategoryDetail({
                                 <tbody>
                                     {paginatedItems.length === 0 ? (
                                         <tr>
-                                            <td colSpan={10} style={{ padding: "48px", textAlign: "center", color: "#9ca3af" }}>
-                                                No items under {activeSub.name} yet.
+                                            <td colSpan={10}>
+                                                <TableEmptyState
+                                                    compact
+                                                    title="No Items found"
+                                                    text={`No items under ${activeSub.name} yet.`}
+                                                />
                                             </td>
                                         </tr>
                                     ) : (

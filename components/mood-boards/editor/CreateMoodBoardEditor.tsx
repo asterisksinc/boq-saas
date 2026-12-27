@@ -3,8 +3,6 @@
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import {
-  CheckCircle2,
-  AlertCircle,
   Building2,
   FileText,
   Layers,
@@ -53,6 +51,7 @@ import DesignProcessSectionEditor from "./sections/DesignProcessSectionEditor";
 import ContactSectionEditor from "./sections/ContactSectionEditor";
 import PdfSettingsSectionEditor from "./sections/PdfSettingsSectionEditor";
 import type { EditImageMetaPayload } from "./EditImageTitleModal";
+import { toast } from "@/components/ui/Toast";
 
 export type EditorSectionKey =
   | "general"
@@ -206,17 +205,10 @@ export default function CreateMoodBoardEditor({
   const [createdMoodBoard, setCreatedMoodBoard] = useState<MoodBoard | null>(
     normalizedExisting || null
   );
-  const [toast, setToast] = useState<{
-    message: string;
-    type: "success" | "error";
-  } | null>(null);
 
   const showToast = useCallback(
     (message: string, type: "success" | "error" = "success") => {
-      setToast({ message, type });
-      setTimeout(() => {
-        setToast((cur) => (cur?.message === message ? null : cur));
-      }, 3500);
+      toast[type](message);
     },
     []
   );
@@ -1138,16 +1130,6 @@ export default function CreateMoodBoardEditor({
         }}
       />
 
-      {toast && (
-        <div className="mb-toast" role="status" aria-live="polite">
-          {toast.type === "success" ? (
-            <CheckCircle2 size={18} className="mb-toast-success-icon" />
-          ) : (
-            <AlertCircle size={18} className="mb-toast-error-icon" />
-          )}
-          <span>{toast.message}</span>
-        </div>
-      )}
     </div>
   );
 }

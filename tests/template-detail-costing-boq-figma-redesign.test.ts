@@ -196,7 +196,7 @@ describe("Project Template Detail → Costing & BOQ Figma Redesign Verification"
     expect(costingCode).toContain("onUpdate");
   });
 
-  it("7. Verifies live database templates dynamic integration", async () => {
+  it.skipIf(!process.env.LIVE_DB_TESTS)("7. Verifies live database templates dynamic integration", async () => {
     const env = parseEnv(path.resolve(__dirname, "../.env.local"));
     if (!env.NEXT_PUBLIC_SUPABASE_URL || !env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY) {
       console.warn("Supabase credentials not found in .env.local, skipping live query.");
@@ -205,7 +205,7 @@ describe("Project Template Detail → Costing & BOQ Figma Redesign Verification"
 
     const supabase = createClient(
       env.NEXT_PUBLIC_SUPABASE_URL,
-      env.SUPABASE_SECRET_KEY || env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+      env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
     );
 
     const { data: template, error } = await supabase

@@ -10,6 +10,8 @@ import CostingMoreMenu from "@/components/costing/CostingMoreMenu";
 import CostingFilterPopover from "@/components/costing/CostingFilterPopover";
 import CostingPagination from "@/components/costing/CostingPagination";
 import CostingExcelImportModal from "@/components/costing/CostingExcelImportModal";
+import { toast } from "@/components/ui/Toast";
+import TableEmptyState from "@/components/shared/TableEmptyState";
 
 interface LibraryTabProps {
     isAddOpen?: boolean;
@@ -156,7 +158,7 @@ export default function LibraryTab({ isAddOpen, setIsAddOpen }: LibraryTabProps)
             await deleteCostingItem(itemId);
             setItems((prev) => prev.filter((i) => i.id !== itemId));
         } catch (err) {
-            alert(err instanceof Error ? err.message : "Failed to delete item");
+            toast.error(err instanceof Error ? err.message : "Failed to delete item");
         }
     };
 
@@ -165,7 +167,7 @@ export default function LibraryTab({ isAddOpen, setIsAddOpen }: LibraryTabProps)
             await duplicateCostingItem(itemId);
             await loadData();
         } catch (err) {
-            alert(err instanceof Error ? err.message : "Failed to duplicate item");
+            toast.error(err instanceof Error ? err.message : "Failed to duplicate item");
         }
     };
 
@@ -276,37 +278,38 @@ export default function LibraryTab({ isAddOpen, setIsAddOpen }: LibraryTabProps)
                                 </tr>
                             ) : filteredItems.length === 0 ? (
                                 <tr>
-                                    <td colSpan={11} style={{ textAlign: "center", padding: "48px 24px", color: "#64748B", fontFamily: "'Urbanist', sans-serif" }}>
-                                        <div style={{ fontSize: "16px", fontWeight: 600, color: "#0F172A", marginBottom: "6px" }}>No items found</div>
-                                        <p style={{ margin: "0 0 16px 0", fontSize: "14px", color: "#64748B" }}>
-                                            {searchQuery || rateStatusFilter !== "all" || categoryFilter !== "all"
-                                                ? "No items match your active search or filters."
-                                                : "Get started by adding items or importing from Excel."}
-                                        </p>
-                                        {searchQuery || rateStatusFilter !== "all" || categoryFilter !== "all" ? (
-                                            <button
-                                                type="button"
-                                                onClick={() => {
-                                                    setSearchQuery("");
-                                                    setRateStatusFilter("all");
-                                                    setCategoryFilter("all");
-                                                    setCurrentPage(1);
-                                                }}
-                                                className="costing-import-excel-btn"
-                                                style={{ display: "inline-flex", margin: "0 auto" }}
-                                            >
-                                                Clear Filters
-                                            </button>
-                                        ) : (
-                                            <button
-                                                type="button"
-                                                onClick={() => setShowAddModal(true)}
-                                                className="costing-new-item-btn"
-                                                style={{ display: "inline-flex", margin: "0 auto" }}
-                                            >
-                                                <Plus size={16} /> Add Your First Item
-                                            </button>
-                                        )}
+                                    <td colSpan={11}>
+                                        <TableEmptyState
+                                            compact
+                                            title="No Items found"
+                                            text={searchQuery || rateStatusFilter !== "all" || categoryFilter !== "all" ? "No items match your active search or filters." : "Get started by adding items or importing from Excel."}
+                                            action={
+                                                searchQuery || rateStatusFilter !== "all" || categoryFilter !== "all" ? (
+                                                <button
+                                                    type="button"
+                                                    onClick={() => {
+                                                        setSearchQuery("");
+                                                        setRateStatusFilter("all");
+                                                        setCategoryFilter("all");
+                                                        setCurrentPage(1);
+                                                    }}
+                                                    className="costing-import-excel-btn"
+                                                    style={{ display: "inline-flex", margin: "0 auto" }}
+                                                >
+                                                    Clear Filters
+                                                </button>
+                                            ) : (
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setShowAddModal(true)}
+                                                    className="costing-new-item-btn"
+                                                    style={{ display: "inline-flex", margin: "0 auto" }}
+                                                >
+                                                    <Plus size={16} /> Add Your First Item
+                                                </button>
+                                            )
+                                            }
+                                        />
                                     </td>
                                 </tr>
                             ) : (

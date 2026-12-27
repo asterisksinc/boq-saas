@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { Check, ChevronRight, Grid2X2, List, Search } from "lucide-react";
+import { ChevronRight, Grid2X2, List, Search } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import DashboardHeader from "@/components/DashboardHeader";
 import { apiRequest, getApiErrorMessage } from "@/lib/api/client";
@@ -19,6 +19,7 @@ import UploadModal from "./UploadModal";
 import RenameModal from "./RenameModal";
 import DeleteModal from "./DeleteModal";
 import "@/app/documents/documents-redesign.css";
+import { toast } from "@/components/ui/Toast";
 
 export interface DocumentsViewProps {
     rail: React.ReactNode;
@@ -41,7 +42,6 @@ export default function DocumentsView({ rail, isClient = false }: DocumentsViewP
     const [search, setSearch] = useState("");
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
-    const [toastMessage, setToastMessage] = useState<string | null>(null);
 
     // Modal state
     const [modal, setModal] = useState<
@@ -53,10 +53,7 @@ export default function DocumentsView({ rail, isClient = false }: DocumentsViewP
 
     // Toast helper
     const showToast = useCallback((msg: string) => {
-        setToastMessage(msg);
-        setTimeout(() => {
-            setToastMessage((current) => (current === msg ? null : current));
-        }, 3000);
+        toast.success(msg);
     }, []);
 
     // Load folders & documents
@@ -167,13 +164,6 @@ export default function DocumentsView({ rail, isClient = false }: DocumentsViewP
                     onSearch={(query) => setSearch(query)}
                 />
 
-                {/* Toast Notification */}
-                {toastMessage && (
-                    <div className="doc-toast" role="status" aria-live="polite">
-                        <Check size={18} color="#22C55E" />
-                        <span>{toastMessage}</span>
-                    </div>
-                )}
 
                 {/* Module Layout Area (Frame 2147225065) */}
                 <section className="doc-main-container documents-content">
@@ -269,16 +259,18 @@ export default function DocumentsView({ rail, isClient = false }: DocumentsViewP
                             >
                                 Upload
                             </button>
-                            <button
-                                type="button"
-                                className="btn-doc-new-folder"
-                                onClick={() => setModal("folder")}
-                            >
-                                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-                                    <path d="M10 4.16667V15.8333M4.16667 10H15.8333" stroke="white" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
-                                </svg>
-                                <span>New Folder</span>
-                            </button>
+                            {!activeFolder && (
+                                <button
+                                    type="button"
+                                    className="btn-doc-new-folder"
+                                    onClick={() => setModal("folder")}
+                                >
+                                    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                                        <path d="M10 4.16667V15.8333M4.16667 10H15.8333" stroke="white" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
+                                    </svg>
+                                    <span>New Folder</span>
+                                </button>
+                            )}
                         </div>
                     </div>
 

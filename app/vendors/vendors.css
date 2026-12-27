@@ -727,21 +727,6 @@
 .vm-center { align-self: stretch; text-align: center; }
 .vm-body { margin: 0; color: var(--vm-slate); font-size: 15px; line-height: 1.6; }
 
-.vm-toast {
-    position: fixed;
-    z-index: 1100;
-    bottom: 24px;
-    left: 50%;
-    max-width: min(480px, calc(100vw - 32px));
-    padding: 12px 18px;
-    border-radius: 8px;
-    background: var(--vm-ink);
-    color: #fff;
-    font: 500 14px 'Urbanist', Inter, sans-serif;
-    transform: translateX(-50%);
-    box-shadow: 0 12px 32px rgba(15, 23, 42, .25);
-}
-
 /* Other tabs ------------------------------------------------------------------------------------- */
 .vm-tab-body { display: flex; flex-direction: column; gap: 14px; }
 .vm-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }

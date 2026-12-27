@@ -13,14 +13,13 @@ import {
   Plus,
   Check,
   X,
-  AlertCircle,
   Clock,
   Layers,
   User,
-  Sparkles,
 } from "lucide-react";
 import type { MockWorkflowTask } from "@/lib/templates/types";
 import type { WorkflowStageItem } from "./WorkflowStagesView";
+import ActionMenu from "@/components/ui/ActionMenu";
 
 interface WorkflowTasksViewProps {
   tasks?: MockWorkflowTask[];
@@ -31,8 +30,6 @@ interface WorkflowTasksViewProps {
   onAddTaskClick?: () => void;
   onSaveBackend?: () => void;
   saving?: boolean;
-  saveSuccess?: boolean;
-  saveError?: string | null;
 }
 
 const DEFAULT_STAGES = [
@@ -52,8 +49,6 @@ export default function WorkflowTasksView({
   onAddTaskClick,
   onSaveBackend,
   saving = false,
-  saveSuccess = false,
-  saveError = null,
 }: WorkflowTasksViewProps) {
   // Local synchronized state for immediate UI updates
   const [tasks, setTasks] = useState<MockWorkflowTask[]>(propTasks || []);
@@ -343,25 +338,6 @@ export default function WorkflowTasksView({
         </div>
       </div>
 
-      {/* ── Backend Save Status Indicator ───────────────────────────── */}
-      {saving && (
-        <div className="td-alert-info">
-          <Sparkles size={14} className="animate-spin" />
-          <span>Syncing workflow tasks with Supabase...</span>
-        </div>
-      )}
-      {saveSuccess && (
-        <div className="td-alert-success">
-          <Check size={14} />
-          <span>Workflow tasks saved successfully to Supabase!</span>
-        </div>
-      )}
-      {saveError && (
-        <div className="td-alert-error">
-          <AlertCircle size={14} />
-          <span>{saveError}</span>
-        </div>
-      )}
 
       {/* ── Main Tasks Table Card Container (Figma Frame 2147225085 & 2147225072) ── */}
       <div className="td-wf-tasks-table-card">
@@ -624,32 +600,34 @@ export default function WorkflowTasksView({
                           </button>
 
                           {isActionOpen && (
-                            <div className="td-wf-action-menu">
-                              <button
-                                type="button"
-                                className="item"
-                                onClick={() => openEditModal(task)}
-                              >
-                                <Edit2 size={13} />
-                                <span>Edit Task</span>
-                              </button>
-                              <button
-                                type="button"
-                                className="item"
-                                onClick={() => handleDuplicateTask(task)}
-                              >
-                                <Copy size={13} />
-                                <span>Duplicate</span>
-                              </button>
-                              <button
-                                type="button"
-                                className="item danger"
-                                onClick={() => setDeletingTaskId(task.id)}
-                              >
-                                <Trash2 size={13} />
-                                <span>Delete Task</span>
-                              </button>
-                            </div>
+                            <ActionMenu>
+                              <div className="td-wf-action-menu">
+                                <button
+                                  type="button"
+                                  className="item"
+                                  onClick={() => openEditModal(task)}
+                                >
+                                  <Edit2 size={13} />
+                                  <span>Edit Task</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  className="item"
+                                  onClick={() => handleDuplicateTask(task)}
+                                >
+                                  <Copy size={13} />
+                                  <span>Duplicate</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  className="item danger"
+                                  onClick={() => setDeletingTaskId(task.id)}
+                                >
+                                  <Trash2 size={13} />
+                                  <span>Delete Task</span>
+                                </button>
+                              </div>
+                            </ActionMenu>
                           )}
                         </div>
                       </td>

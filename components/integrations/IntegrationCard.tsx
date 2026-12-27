@@ -3,6 +3,7 @@
 import { useState, useRef, useEffect } from "react";
 import { Folder, Loader2, MoreVertical, Plus, Trash2 } from "lucide-react";
 import { IntegrationDefinition, Integration, IntegrationProvider } from "@/lib/integrations/types";
+import ActionMenu from "@/components/ui/ActionMenu";
 
 interface Props {
     definition: IntegrationDefinition;
@@ -138,40 +139,42 @@ export default function IntegrationCard({
                         </button>
 
                         {menuOpen && (
-                            <div className="intg-more-popover" role="menu">
-                                <button
-                                    type="button"
-                                    className="intg-more-item"
-                                    role="menuitem"
-                                    onClick={handleMenuDetails}
-                                >
-                                    <Folder size={16} />
-                                    <span>{isConnected ? "View Details" : "Open Setup"}</span>
-                                </button>
-                                {isConnected ? (
-                                    <button
-                                        type="button"
-                                        className="intg-more-item intg-more-item-danger"
-                                        role="menuitem"
-                                        onClick={handleMenuDisconnect}
-                                        disabled={disabled || actionLoading}
-                                    >
-                                        <Trash2 size={16} />
-                                        <span>Disconnect</span>
-                                    </button>
-                                ) : (
-                                    <button
-                                        type="button"
-                                        className="intg-more-item"
-                                        role="menuitem"
-                                        onClick={handleMenuConnect}
-                                        disabled={disabled || actionLoading}
-                                    >
-                                        <Plus size={16} />
-                                        <span>Connect</span>
-                                    </button>
-                                )}
-                            </div>
+                            <ActionMenu>
+                              <div className="intg-more-popover" role="menu">
+                                  <button
+                                      type="button"
+                                      className="intg-more-item"
+                                      role="menuitem"
+                                      onClick={handleMenuDetails}
+                                  >
+                                      <Folder size={16} />
+                                      <span>{isConnected ? "View Details" : "Open Setup"}</span>
+                                  </button>
+                                  {isConnected ? (
+                                      <button
+                                          type="button"
+                                          className="intg-more-item intg-more-item-danger"
+                                          role="menuitem"
+                                          onClick={handleMenuDisconnect}
+                                          disabled={disabled || actionLoading}
+                                      >
+                                          <Trash2 size={16} />
+                                          <span>Disconnect</span>
+                                      </button>
+                                  ) : (
+                                      <button
+                                          type="button"
+                                          className="intg-more-item"
+                                          role="menuitem"
+                                          onClick={handleMenuConnect}
+                                          disabled={disabled || actionLoading}
+                                      >
+                                          <Plus size={16} />
+                                          <span>Connect</span>
+                                      </button>
+                                  )}
+                              </div>
+                            </ActionMenu>
                         )}
                     </div>
                 </div>

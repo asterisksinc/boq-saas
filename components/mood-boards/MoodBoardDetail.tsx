@@ -13,8 +13,6 @@ import {
   Archive,
   Trash2,
   Image as ImageIcon,
-  CheckCircle2,
-  AlertCircle,
   Briefcase,
   User,
   X,
@@ -44,6 +42,7 @@ import MoodBoardPresentationSheet from "./editor/MoodBoardPresentationSheet";
 import MoodBoardPdfPreviewModal from "./editor/MoodBoardPdfPreviewModal";
 import MoodBoardFullscreenModal from "./editor/MoodBoardFullscreenModal";
 import "@/app/mood-boards/mood-boards.css";
+import { toast } from "@/components/ui/Toast";
 
 interface MoodBoardDetailProps {
   id: string;
@@ -78,13 +77,9 @@ export default function MoodBoardDetail({ id, rail }: MoodBoardDetailProps) {
   const [previewImage, setPreviewImage] = useState<MoodBoardImage | null>(null);
 
   // Toast state
-  const [toast, setToast] = useState<{ message: string; type: "success" | "error" } | null>(null);
 
   const showToast = useCallback((message: string, type: "success" | "error" = "success") => {
-    setToast({ message, type });
-    setTimeout(() => {
-      setToast((cur) => (cur?.message === message ? null : cur));
-    }, 3500);
+    toast[type](message);
   }, []);
 
   const loadData = useCallback(async () => {
@@ -773,17 +768,6 @@ export default function MoodBoardDetail({ id, rail }: MoodBoardDetailProps) {
         </div>
       )}
 
-      {/* Toast Notification */}
-      {toast && (
-        <div className="mb-toast" role="status" aria-live="polite">
-          {toast.type === "success" ? (
-            <CheckCircle2 size={18} className="mb-toast-success-icon" />
-          ) : (
-            <AlertCircle size={18} className="mb-toast-error-icon" />
-          )}
-          <span>{toast.message}</span>
-        </div>
-      )}
     </main>
   );
 }

@@ -40,6 +40,7 @@ import AdditionalSettingsLayout from "@/components/settings/additional/Additiona
 import { SettingsErrorState, SettingsEmptyTab } from "@/components/settings/SettingsEmptyState";
 import { adaptOverview } from "@/lib/settings/adapter";
 import { SettingsTab } from "@/lib/settings/types";
+import { toast } from "@/components/ui/Toast";
 
 const defaultSectionData: Record<string, Record<string, unknown>> = {
     branding: {
@@ -94,7 +95,6 @@ export default function SettingsPage() {
     const [sectionData, setSectionData] = useState<SectionData>({});
     const [sectionLoading, setSectionLoading] = useState(false);
     const [saving, setSaving] = useState(false);
-    const [notice, setNotice] = useState<{ message: string; type: "success" | "error" } | null>(null);
 
     const loadOverview = useCallback(async () => {
         setLoading(true);
@@ -127,8 +127,7 @@ export default function SettingsPage() {
     }, [loadOverview]);
 
     const showNotice = (message: string, type: "success" | "error" = "success") => {
-        setNotice({ message, type });
-        setTimeout(() => setNotice(null), 4000);
+        toast[type](message);
     };
 
     const handleSelectTab = async (tab: SettingsTab) => {
@@ -324,11 +323,6 @@ export default function SettingsPage() {
                 />
 
                 <div className="settings-page-container">
-                    {notice && (
-                        <div className={`notice-banner ${notice.type}`} role="status">
-                            <span>{notice.message}</span>
-                        </div>
-                    )}
 
                     {/* ── Target Horizontal Navigation (SCREENSHOT 2) ── */}
                     <SettingsNavigation

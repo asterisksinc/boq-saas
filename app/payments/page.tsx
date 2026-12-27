@@ -29,6 +29,7 @@ import type {
     PaymentWorkspaceData,
 } from "@/lib/payments/types";
 import "./payments.css";
+import { toast } from "@/components/ui/Toast";
 
 function triggerBlobDownload(blob: Blob, filename: string) {
     const url = URL.createObjectURL(blob);
@@ -69,17 +70,10 @@ function PaymentsPageInner() {
     const [importOpen, setImportOpen] = useState(false);
     const [deletingPayment, setDeletingPayment] = useState<PaymentRecord | null>(null);
     const [exporting, setExporting] = useState(false);
-    const [toast, setToast] = useState<{ message: string; tone: "success" | "error" } | null>(null);
 
     const notify = useCallback((message: string, tone: "success" | "error" = "success") => {
-        setToast({ message, tone });
+        toast[tone](message);
     }, []);
-
-    useEffect(() => {
-        if (!toast) return;
-        const timer = window.setTimeout(() => setToast(null), 3500);
-        return () => window.clearTimeout(timer);
-    }, [toast]);
 
     useEffect(() => {
         if (searchParams.get("create") === "true" || searchParams.get("new") === "true") {
@@ -321,11 +315,6 @@ function PaymentsPageInner() {
                 onConfirm={handleConfirmDelete}
             />
 
-            {toast ? (
-                <div className={`pay-toast${toast.tone === "error" ? " is-error" : ""}`} role="status">
-                    {toast.message}
-                </div>
-            ) : null}
         </main>
     );
 }

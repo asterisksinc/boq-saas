@@ -21,26 +21,6 @@
     box-sizing: border-box;
 }
 
-/* Toast Notice */
-.activities-toast {
-    position: fixed;
-    top: 24px;
-    right: 24px;
-    background: #0F172A;
-    color: #FFFFFF;
-    padding: 12px 20px;
-    border-radius: 8px;
-    font-family: 'Urbanist', sans-serif;
-    font-size: 14px;
-    font-weight: 500;
-    box-shadow: 0 16px 32px -12px rgba(15, 23, 42, 0.25);
-    z-index: 1200;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    animation: activitiesFadeSlide 0.25s ease forwards;
-}
-
 @keyframes activitiesFadeSlide {
     from {
         opacity: 0;
@@ -50,23 +30,6 @@
         opacity: 1;
         transform: translateY(0);
     }
-}
-
-.activities-toast-close {
-    background: transparent;
-    border: none;
-    color: #94A3B8;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 2px;
-    border-radius: 4px;
-    transition: color 0.15s;
-}
-
-.activities-toast-close:hover {
-    color: #FFFFFF;
 }
 
 /* Error Banner */
@@ -431,10 +394,6 @@
 
 .activities-new-stage-btn:hover {
     background: #1D4ED8;
-}
-
-.activities-new-stage-btn:active {
-    transform: scale(0.98);
 }
 
 /* ==========================================================================
@@ -1406,81 +1365,6 @@
 }
 
 /* Tasks Bulk Actions Bar */
-.activities-tasks-bulk-bar {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-    width: 100%;
-    padding: 8px 16px;
-    background: #EFF6FF;
-    border: 1px solid #BFDBFE;
-    border-radius: 6px;
-    box-sizing: border-box;
-    animation: activitiesFadeSlide 0.15s ease forwards;
-}
-
-.activities-tasks-bulk-count {
-    font-family: 'Urbanist', sans-serif;
-    font-size: 14px;
-    font-weight: 600;
-    color: #1E40AF;
-}
-
-.activities-tasks-bulk-actions {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    gap: 8px;
-}
-
-.activities-tasks-bulk-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 6px 12px;
-    border-radius: 4px;
-    font-family: 'Urbanist', sans-serif;
-    font-size: 13px;
-    font-weight: 600;
-    color: #2563EB;
-    background: #FFFFFF;
-    border: 1px solid #BFDBFE;
-    cursor: pointer;
-    transition: all 0.15s ease;
-}
-
-.activities-tasks-bulk-btn:hover {
-    background: #DBEAFE;
-    color: #1D4ED8;
-}
-
-.activities-tasks-bulk-btn.danger {
-    color: #DC2626;
-    border-color: #FECACA;
-}
-
-.activities-tasks-bulk-btn.danger:hover {
-    background: #FEE2E2;
-    color: #B91C1C;
-}
-
-.activities-tasks-bulk-clear {
-    background: transparent;
-    border: none;
-    font-family: 'Urbanist', sans-serif;
-    font-size: 13px;
-    font-weight: 500;
-    color: #64748B;
-    cursor: pointer;
-    padding: 6px 8px;
-    transition: color 0.15s ease;
-}
-
-.activities-tasks-bulk-clear:hover {
-    color: #0F172A;
-}
-
 /* Tasks Table Container (Figma Frame 2147225072) */
 .activities-tasks-table-frame,
 .tasks-table-card {
@@ -4496,3 +4380,12 @@
         width: 100%;
     }
 }
+
+/* Figma #57, #58, #59: the View Task card scrolls under the cursor with no scrollbars */
+.view-task-drawer .view-task-inner-card { overflow-x: hidden; overflow-y: auto; scrollbar-width: none; }
+.view-task-drawer .view-task-inner-card::-webkit-scrollbar { display: none; }
+.view-task-inner-card > * { max-width: 100%; min-width: 0; box-sizing: border-box; }
+
+/* Figma #55: the stage pill must not run into Assigned To */
+.activities-tasks-table .col-stage, .tasks-table .col-stage { width: 160px; min-width: 160px; }
+.activities-tasks-table .col-project, .tasks-table .col-project { width: 16%; min-width: 130px; }

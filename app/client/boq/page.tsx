@@ -26,6 +26,8 @@ import {
     type ClientBoqCategory,
 } from "@/lib/api/client";
 import "@/app/client/client-redesign.css";
+import TableEmptyState from "@/components/shared/TableEmptyState";
+import ActionMenu from "@/components/ui/ActionMenu";
 
 function formatMoney(value: number) {
     return new Intl.NumberFormat("en-IN", {
@@ -379,8 +381,12 @@ export default function ClientBoqPage() {
                                         <tbody>
                                             {paginatedItems.length === 0 ? (
                                                 <tr>
-                                                    <td colSpan={10} style={{ padding: "40px", textAlign: "center", color: "#94A3B8", fontSize: "14px" }}>
-                                                        No items found in this category.
+                                                    <td colSpan={10}>
+                                                        <TableEmptyState
+                                                            compact
+                                                            title="No Items found"
+                                                            text="No items found in this category."
+                                                        />
                                                     </td>
                                                 </tr>
                                             ) : (
@@ -638,8 +644,12 @@ export default function ClientBoqPage() {
                                             <tbody>
                                                 {filteredRooms.length === 0 ? (
                                                     <tr>
-                                                        <td colSpan={9} style={{ padding: "40px", textAlign: "center", color: "#94A3B8", fontSize: "14px" }}>
-                                                            No rooms match your search.
+                                                        <td colSpan={9}>
+                                                            <TableEmptyState
+                                                                compact
+                                                                title="No Rooms found"
+                                                                text="No rooms match your search."
+                                                            />
                                                         </td>
                                                     </tr>
                                                 ) : (
@@ -916,46 +926,48 @@ export default function ClientBoqPage() {
                                                         </button>
 
                                                         {activeDropdownCardId === item.id && (
-                                                            <div className="client-menu-popover">
-                                                                <button
-                                                                    type="button"
-                                                                    className="client-menu-item"
-                                                                    onClick={() => {
-                                                                        setActiveDropdownCardId(null);
-                                                                        openBoqDetail(item.id);
-                                                                    }}
-                                                                >
-                                                                    View BOQ
-                                                                </button>
-                                                                <button
-                                                                    type="button"
-                                                                    className="client-menu-item"
-                                                                    onClick={() => {
-                                                                        setActiveDropdownCardId(null);
-                                                                        window.open(`/api/v1/client/boqs/${item.id}/pdf`, "_blank");
-                                                                    }}
-                                                                >
-                                                                    Export PDF
-                                                                </button>
-                                                                {badge.label !== "APPROVED" && (
-                                                                    <button
-                                                                        type="button"
-                                                                        className="client-menu-item"
-                                                                        style={{ color: "#2563EB", fontWeight: 600 }}
-                                                                        onClick={() => {
-                                                                            setActiveDropdownCardId(null);
-                                                                            handleOpenReviewModal({
-                                                                                id: item.id,
-                                                                                boqNumber: item.boqNumber,
-                                                                                version: item.version,
-                                                                                totalAmount: item.grandTotal,
-                                                                            });
-                                                                        }}
-                                                                    >
-                                                                        Review BOQ
-                                                                    </button>
-                                                                )}
-                                                            </div>
+                                                            <ActionMenu>
+                                                              <div className="client-menu-popover">
+                                                                  <button
+                                                                      type="button"
+                                                                      className="client-menu-item"
+                                                                      onClick={() => {
+                                                                          setActiveDropdownCardId(null);
+                                                                          openBoqDetail(item.id);
+                                                                      }}
+                                                                  >
+                                                                      View BOQ
+                                                                  </button>
+                                                                  <button
+                                                                      type="button"
+                                                                      className="client-menu-item"
+                                                                      onClick={() => {
+                                                                          setActiveDropdownCardId(null);
+                                                                          window.open(`/api/v1/client/boqs/${item.id}/pdf`, "_blank");
+                                                                      }}
+                                                                  >
+                                                                      Export PDF
+                                                                  </button>
+                                                                  {badge.label !== "APPROVED" && (
+                                                                      <button
+                                                                          type="button"
+                                                                          className="client-menu-item"
+                                                                          style={{ color: "#2563EB", fontWeight: 600 }}
+                                                                          onClick={() => {
+                                                                              setActiveDropdownCardId(null);
+                                                                              handleOpenReviewModal({
+                                                                                  id: item.id,
+                                                                                  boqNumber: item.boqNumber,
+                                                                                  version: item.version,
+                                                                                  totalAmount: item.grandTotal,
+                                                                              });
+                                                                          }}
+                                                                      >
+                                                                          Review BOQ
+                                                                      </button>
+                                                                  )}
+                                                              </div>
+                                                            </ActionMenu>
                                                         )}
                                                     </div>
                                                 </div>

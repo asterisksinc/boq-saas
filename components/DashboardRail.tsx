@@ -2,7 +2,6 @@
 
 import { usePathname, useRouter } from "next/navigation";
 import { ChevronsLeft, ChevronsRight } from "lucide-react";
-import { SIDEBAR_STORAGE_KEY } from "@/lib/sidebar";
 
 export interface DashboardRailProps {
     current?: string;
@@ -74,11 +73,6 @@ function setSidebarExpanded(expanded: boolean) {
     const root = document.documentElement;
     if (expanded) root.dataset.sidebar = "expanded";
     else delete root.dataset.sidebar;
-    try {
-        localStorage.setItem(SIDEBAR_STORAGE_KEY, expanded ? "expanded" : "collapsed");
-    } catch {
-        // Storage can be unavailable (private mode); the toggle still works for this page view.
-    }
 }
 
 export default function DashboardRail({ current }: DashboardRailProps) {

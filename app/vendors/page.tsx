@@ -24,6 +24,7 @@ import {
     deleteList, getUnlockedContact, hydrateVendorStore, removeFromList, searchMarketplaceVendors, setListNotes, setListShared, toggleSaved, toggleShortlist,
 } from "@/lib/vendors/store";
 import "./vendors.css";
+import { toast as toaster } from "@/components/ui/Toast";
 
 export type MarketTab = "discover" | "saved" | "recent" | "requests" | "lists";
 
@@ -196,7 +197,7 @@ function VendorMarketplaceInner() {
         const rad = (!p || !p.city) && (r === "city" || r === "state") ? 25 : r;
         if (rad !== r) setRadius(rad);
         void run({ query: q, place: p, center, radius: rad, areaSearch: false });
-        notify(`Searching “${q || "all vendors"}”${p ? ` near ${p.city || p.label}` : " in all cities"}`);
+        toaster.info(`Searching “${q || "all vendors"}”${p ? ` near ${p.city || p.label}` : " in all cities"}`);
     };
 
     const clearAll = () => {
@@ -211,7 +212,7 @@ function VendorMarketplaceInner() {
             const nowSaved = await toggleSaved(v.id, v);
             notify(nowSaved ? `${v.name} saved.` : `${v.name} removed from saved vendors.`);
         } catch (err) {
-            notify(err instanceof Error ? err.message : "Could not update saved vendors.");
+            toaster.error(err instanceof Error ? err.message : "Could not update saved vendors.");
         }
     };
     const openVendor = (id: string) => router.push(`/vendors/${id}`);
@@ -230,7 +231,7 @@ function VendorMarketplaceInner() {
         setListProject(projectId);
         if (tab !== "discover") router.push("/vendors?tab=discover");
         void run({ query: q, place: p, center: p ? { lat: p.lat, lng: p.lng } : null, radius, areaSearch: false });
-        notify(`Showing vendors for ${q}${p?.city ? ` near ${p.city}` : ""}.`);
+        toaster.info(`Showing vendors for ${q}${p?.city ? ` near ${p.city}` : ""}.`);
     };
 
     return (

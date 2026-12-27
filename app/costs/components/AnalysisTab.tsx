@@ -18,6 +18,7 @@ import {
     ChevronDown,
 } from "lucide-react";
 import { formatMoney, formatFullCurrency } from "@/lib/costing-format";
+import { toast } from "@/components/ui/Toast";
 
 export { formatMoney, formatFullCurrency };
 export type SubTab = "Cost Overview" | "Vendor Comparison" | "Variance Analysis";
@@ -543,7 +544,7 @@ function VendorComparison({
             await selectVendorQuote(quoteId, select);
             onRefresh();
         } catch (err) {
-            alert(err instanceof Error ? err.message : "Failed to update vendor selection");
+            toast.error(err instanceof Error ? err.message : "Failed to update vendor selection");
         } finally {
             setSelectingId(null);
         }
@@ -801,8 +802,12 @@ function VarianceAnalysis({ data, formatMoney }: { data: CostingAnalysisResponse
                     <tbody>
                         {filteredRows.length === 0 ? (
                             <tr>
-                                <td colSpan={8} style={{ textAlign: "center", padding: "36px", color: "#6b7280" }}>
-                                    No variance rows matching criteria.
+                                <td colSpan={8}>
+                                    <TableEmptyState
+                                        small
+                                        title="No Variance Rows found"
+                                        text="No variance rows matching criteria."
+                                    />
                                 </td>
                             </tr>
                         ) : (

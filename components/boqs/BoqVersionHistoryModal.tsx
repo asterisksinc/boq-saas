@@ -1,9 +1,10 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { X, History, Plus, Loader2, ArrowRight, CheckCircle2, AlertCircle } from "lucide-react";
+import { X, History, Plus, Loader2, ArrowRight, AlertCircle } from "lucide-react";
 import { getBoqRevisions, createBoqRevision } from "@/lib/api/boqs";
 import { formatCompactCurrency, formatBoqDisplayDate } from "@/lib/domain/boq-data";
+import { toast } from "@/components/ui/Toast";
 
 interface BoqVersionHistoryModalProps {
     isOpen: boolean;
@@ -28,7 +29,6 @@ export default function BoqVersionHistoryModal({
     const [loading, setLoading] = useState(true);
     const [creatingRevision, setCreatingRevision] = useState(false);
     const [error, setError] = useState("");
-    const [successMsg, setSuccessMsg] = useState("");
 
     const loadRevisions = async () => {
         if (!boqId) return;
@@ -55,14 +55,13 @@ export default function BoqVersionHistoryModal({
             setCreatingRevision(true);
             setError("");
             const res = await createBoqRevision(boqId);
-            setSuccessMsg(`Revision ${res.version || "created"} saved successfully without mutating earlier versions.`);
-            setTimeout(() => setSuccessMsg(""), 3500);
+            toast.success(`Revision ${res.version || "created"} saved successfully without mutating earlier versions.`);
             await loadRevisions();
             if (onRevisionCreated) {
                 onRevisionCreated(res);
             }
         } catch (err) {
-            setError(err instanceof Error ? err.message : "Failed to create minor revision.");
+            toast.error(err instanceof Error ? err.message : "Failed to create minor revision.");
         } finally {
             setCreatingRevision(false);
         }
@@ -123,15 +122,6 @@ export default function BoqVersionHistoryModal({
                     <div className="boq-alert-redesign" style={{ margin: "12px 16px 0" }}>
                         <AlertCircle size={16} />
                         <span>{error}</span>
-                    </div>
-                )}
-                {successMsg && (
-                    <div
-                        className="boq-alert-redesign"
-                        style={{ margin: "12px 16px 0", background: "#F0FDF4", borderColor: "#BBF7D0", color: "#166534" }}
-                    >
-                        <CheckCircle2 size={16} />
-                        <span>{successMsg}</span>
                     </div>
                 )}
 

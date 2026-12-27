@@ -101,9 +101,7 @@ describe("User Dashboard Documents Redesign — Figma Specification Parity", () 
         expect(css).toContain("#EF4444");
 
         // Toast notification
-        expect(css).toContain(".doc-toast");
-        expect(css).toContain("background: #0F172A");
-        expect(css).toContain("color: #FFFFFF");
+        expect(css).not.toContain(".doc-toast");
     });
 
     it("verifies DocumentsView coordinates real data, header, toolbar, breadcrumbs, and modals", () => {
@@ -135,7 +133,7 @@ describe("User Dashboard Documents Redesign — Figma Specification Parity", () 
         expect(content).toContain("doc-spinner");
 
         // Toast notification system
-        expect(content).toContain("doc-toast");
+        expect(content).toContain('from "@/components/ui/Toast"');
         expect(content).toContain("showToast");
 
         // Modals integration

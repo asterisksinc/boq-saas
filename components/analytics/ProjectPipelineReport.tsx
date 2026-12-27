@@ -5,6 +5,7 @@ import { Search, FolderKanban, Activity, Clock, CheckCircle2, PauseCircle } from
 import { formatMoney } from "@/lib/costing-format";
 import type { AnalyticsResponse } from "@/lib/types";
 import PipelineByTypeBars from "./PipelineByTypeBars";
+import TableEmptyState from "@/components/shared/TableEmptyState";
 
 interface ProjectPipelineReportProps {
     data: AnalyticsResponse;
@@ -133,12 +134,11 @@ export default function ProjectPipelineReport({ data }: ProjectPipelineReportPro
 
                 <div className="rep-table-inner-wrap">
                     {filteredProjects.length === 0 ? (
-                        <div className="rep-empty-state">
-                            <span className="rep-empty-title">No projects found</span>
-                            <span className="rep-empty-sub">
-                                {search ? "Try adjusting your search query." : "Projects created in the workspace will appear in the pipeline."}
-                            </span>
-                        </div>
+                        <TableEmptyState
+                            compact
+                            title="No Projects found"
+                            text={search ? "Try adjusting your search query." : "Projects created in the workspace will appear in the pipeline."}
+                        />
                     ) : (
                         <table className="rep-table">
                             <thead>

@@ -12,6 +12,7 @@ import IntegrationCard from './IntegrationCard';
 import IntegrationModal from './IntegrationModal';
 import DisconnectModal from './DisconnectModal';
 import CreditsAutomationsPanel from './CreditsAutomationsPanel';
+import { toast } from "@/components/ui/Toast";
 
 interface Props {
     searchQuery?: string;
@@ -31,11 +32,9 @@ export default function IntegrationOverview({ searchQuery = "" }: Props) {
     const [actionLoadingId, setActionLoadingId] = useState<string | null>(null);
 
     // Notification toast
-    const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
 
     const showToast = useCallback((message: string, type: 'success' | 'error' = 'success') => {
-        setToast({ message, type });
-        setTimeout(() => setToast(null), 4000);
+        toast[type](message);
     }, []);
 
     const loadData = useCallback(async () => {
@@ -133,17 +132,6 @@ export default function IntegrationOverview({ searchQuery = "" }: Props) {
 
     return (
         <div className="intg-overview">
-            {/* Toast feedback banner */}
-            {toast && (
-                <div className={`intg-toast-banner intg-toast-${toast.type}`} role="status">
-                    {toast.type === 'success' ? (
-                        <CheckCircle2 size={18} className="intg-toast-icon" />
-                    ) : (
-                        <AlertCircle size={18} className="intg-toast-icon" />
-                    )}
-                    <span>{toast.message}</span>
-                </div>
-            )}
 
             {/* Error state banner */}
             {error && (
