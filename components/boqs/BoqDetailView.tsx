@@ -607,6 +607,8 @@ export default function BoqDetailView({ activeBoq, onBack, onMutated }: BoqDetai
                 key={selectedRoom.id}
                 activeBoq={activeBoq}
                 room={selectedRoom}
+                rooms={rooms}
+                onSelectRoom={setSelectedRoomId}
                 onBackToBoq={() => setSelectedRoomId(null)}
                 onBackToList={onBack}
                 onRefreshBoq={loadDetail}

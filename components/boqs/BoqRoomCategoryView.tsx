@@ -17,6 +17,8 @@ import {
     Loader2,
     CheckCircle2,
     AlertCircle,
+    ChevronUp,
+    FolderOpen,
 } from "lucide-react";
 import { type BoqListItem, formatFullIndianCurrency } from "@/lib/domain/boq-data";
 import { apiRequest, getApiErrorMessage } from "@/lib/api/client";
@@ -34,6 +36,9 @@ interface BoqRoom {
 interface BoqRoomCategoryViewProps {
     activeBoq: BoqListItem;
     room: BoqRoom;
+    /** Every room in the BOQ, listed in the side panel */
+    rooms?: BoqRoom[];
+    onSelectRoom?: (roomId: string) => void;
     onBackToBoq: () => void;
     onBackToList: () => void;
     onRefreshBoq: () => Promise<void>;
@@ -61,6 +66,8 @@ function computeItemAmount(item: {
 export default function BoqRoomCategoryView({
     activeBoq,
     room,
+    rooms,
+    onSelectRoom,
     onBackToBoq,
     onBackToList,
     onRefreshBoq,
@@ -123,6 +130,10 @@ export default function BoqRoomCategoryView({
     const totalCategoryQty = useMemo(() => {
         return activeCategoryItems.reduce((acc, it) => acc + (Number(it.quantity) || 0), 0);
     }, [activeCategoryItems]);
+
+    // Side panel: the open room shows its categories and can be folded
+    const navRooms = rooms?.length ? rooms : [room];
+    const [roomFolded, setRoomFolded] = useState(false);
 
     // ── Modals State ──
     const [showAddCategoryModal, setShowAddCategoryModal] = useState(false);
@@ -202,6 +213,13 @@ export default function BoqRoomCategoryView({
     }, []);
 
     // ──────────────── Category Handlers ────────────────
+
+    const openAddCategoryModal = () => {
+        setNewCategoryName("");
+        setNewCategoryDesc("");
+        setFeedbackError("");
+        setShowAddCategoryModal(true);
+    };
 
     const handleCreateCategory = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -653,12 +671,7 @@ export default function BoqRoomCategoryView({
                     <button
                         type="button"
                         className="boq-btn-add-more-category"
-                        onClick={() => {
-                            setNewCategoryName("");
-                            setNewCategoryDesc("");
-                            setFeedbackError("");
-                            setShowAddCategoryModal(true);
-                        }}
+                        onClick={openAddCategoryModal}
                     >
                         <span>{categories.length === 0 ? "Add Categories" : "Add More Categories"}</span>
                         <Plus size={18} />
@@ -667,6 +680,41 @@ export default function BoqRoomCategoryView({
                     {/* Divider */}
                     <div className="boq-room-panel-divider" />
 
+                    {/* Rooms, with the open room's categories under it (figma #116, #120) */}
+                    <nav className="boq-room-nav" aria-label="Rooms and categories">
+                        {navRooms.map((navRoom) => {
+                            const isOpenRoom = navRoom.id === room.id;
+                            const expanded = isOpenRoom && !roomFolded;
+                            const roomItemCount = (navRoom.categories || []).reduce((n, c) => n + (c.items?.length || 0), 0);
+                            const RoomFolder = isOpenRoom ? FolderOpen : Folder;
+                            return (
+                                <div key={navRoom.id} className="boq-room-nav-group">
+                                    <div className="boq-room-nav-row">
+                                        <button
+                                            type="button"
+                                            className="boq-room-nav-toggle"
+                                            aria-expanded={expanded}
+                                            aria-current={isOpenRoom ? "true" : undefined}
+                                            onClick={() => (isOpenRoom ? setRoomFolded((f) => !f) : onSelectRoom?.(navRoom.id))}
+                                        >
+                                            {expanded ? <ChevronUp size={20} /> : <ChevronDown size={20} />}
+                                            <RoomFolder size={20} />
+                                            <span className="boq-room-nav-name">{navRoom.name}</span>
+                                        </button>
+                                        {isOpenRoom && (
+                                            <button
+                                                type="button"
+                                                className="boq-room-nav-add"
+                                                aria-label={`Add category to ${navRoom.name}`}
+                                                onClick={openAddCategoryModal}
+                                            >
+                                                <Plus size={20} />
+                                            </button>
+                                        )}
+                                        <span className="boq-room-category-item-badge">{roomItemCount}</span>
+                                    </div>
+                                    {expanded && (
+                    <>
                     {/* Category List (Frame 2147225387) */}
                     <div className="boq-room-category-list">
                         {categories.length === 0 ? (
@@ -701,14 +749,18 @@ export default function BoqRoomCategoryView({
                                             <Folder className="boq-room-category-item-icon" />
                                             <span className="boq-room-category-item-name">{cat.name}</span>
                                         </div>
-                                        <span className="boq-room-category-item-badge">
-                                            Item {itemCount}
-                                        </span>
+                                        <span className="boq-room-category-item-badge">{itemCount}</span>
                                     </div>
                                 );
                             })
                         )}
                     </div>
+                    </>
+                                    )}
+                                </div>
+                            );
+                        })}
+                    </nav>
                 </aside>
 
                 {/* ── Right Main Content Panel (Frame 2147225072) ── */}
