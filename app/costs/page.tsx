@@ -20,6 +20,7 @@ type MainTab = "Library" | "Categories" | "Analysis" | "Margins";
 
 export default function CostsPage() {
     const [activeTab, setActiveTab] = useState<MainTab>("Library");
+    const [libraryToolbar, setLibraryToolbar] = useState<HTMLDivElement | null>(null);
     const [isAddOpen, setIsAddOpen] = useState(false);
     const [isNewCategoryOpen, setIsNewCategoryOpen] = useState(false);
     const [isExcelImportOpen, setIsExcelImportOpen] = useState(false);
@@ -88,13 +89,6 @@ export default function CostsPage() {
                                     >
                                         Import Excel
                                     </button>
-                                    <button
-                                        type="button"
-                                        onClick={() => setIsAddOpen(true)}
-                                        className="costing-new-item-btn"
-                                    >
-                                        <Plus size={18} /> New Item
-                                    </button>
                                 </div>
                             </div>
 
@@ -113,6 +107,9 @@ export default function CostsPage() {
                                         </button>
                                     ))}
                                 </div>
+
+                                {/* Figma #121: the library's search, filter and New Item sit on the tab row */}
+                                {activeTab === "Library" && <div className="costing-toolbar-group" ref={setLibraryToolbar} />}
 
                                 {/* Right Actions for Categories tab */}
                                 {activeTab === "Categories" && (
@@ -184,7 +181,7 @@ export default function CostsPage() {
 
                     {/* Main Content Area */}
                     <div className="costing-content-area" style={{ background: "transparent", minHeight: "500px" }}>
-                        {activeTab === "Library" && <LibraryTab isAddOpen={isAddOpen} setIsAddOpen={setIsAddOpen} />}
+                        {activeTab === "Library" && <LibraryTab isAddOpen={isAddOpen} setIsAddOpen={setIsAddOpen} toolbarSlot={libraryToolbar} />}
                         {activeTab === "Categories" && (
                             <CategoriesTab
                                 searchQuery={categorySearch}
