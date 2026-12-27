@@ -342,6 +342,7 @@ export const boqCategorySchema = z.object({
   description: z.string().trim().max(1000).nullable().optional(),
   subcategories: z.array(z.any()).optional(),
 }).strict();
+export const boqCategoryBulkSchema = z.object({ names: z.array(z.string().trim().min(1).max(120)).min(1).max(50) }).strict();
 export const boqSubcategorySchema = z.object({
   name: z.string().trim().min(1).max(120),
   description: z.string().trim().max(1000).nullable().optional(),

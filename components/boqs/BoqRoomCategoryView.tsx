@@ -23,6 +23,7 @@ import {
 import { type BoqListItem, formatFullIndianCurrency } from "@/lib/domain/boq-data";
 import { apiRequest, getApiErrorMessage } from "@/lib/api/client";
 import type { BoqItem, BoqSubcategory, BoqCategory } from "@/lib/types";
+import AddCategoriesModal from "@/components/boqs/AddCategoriesModal";
 import InlineNumberCell from "@/components/boqs/InlineNumberCell";
 import ActionMenu from "@/components/ui/ActionMenu";
 
@@ -138,8 +139,6 @@ export default function BoqRoomCategoryView({
 
     // ── Modals State ──
     const [showAddCategoryModal, setShowAddCategoryModal] = useState(false);
-    const [newCategoryName, setNewCategoryName] = useState("");
-    const [newCategoryDesc, setNewCategoryDesc] = useState("");
 
     const [showEditCategoryModal, setShowEditCategoryModal] = useState(false);
     const [editCategoryName, setEditCategoryName] = useState("");
@@ -216,48 +215,30 @@ export default function BoqRoomCategoryView({
     // ──────────────── Category Handlers ────────────────
 
     const openAddCategoryModal = () => {
-        setNewCategoryName("");
-        setNewCategoryDesc("");
         setFeedbackError("");
         setShowAddCategoryModal(true);
     };
 
-    const handleCreateCategory = async (e: React.FormEvent) => {
-        e.preventDefault();
-        const trimmed = newCategoryName.trim();
-        if (!trimmed) {
-            setFeedbackError("Category name cannot be empty.");
-            return;
-        }
-
-        if (categories.some((c) => c.name.toLowerCase() === trimmed.toLowerCase())) {
-            setFeedbackError(`Category "${trimmed}" already exists in ${room.name}.`);
-            return;
-        }
-
+    const handleAddCategories = async (names: string[]) => {
         setLoadingAction(true);
         setFeedbackError("");
         try {
-            const data = await apiRequest<{ id?: string }>(`/api/v1/boqs/${activeBoq.id}/rooms/${room.id}/categories`, {
+            const data = await apiRequest<{ items?: { id: string; name: string }[] }>(`/api/v1/boqs/${activeBoq.id}/rooms/${room.id}/categories/bulk`, {
                 method: "POST",
-                body: JSON.stringify({
-                    name: trimmed,
-                    description: newCategoryDesc.trim() || undefined,
-                }),
+                body: JSON.stringify({ names }),
             });
 
-            setNewCategoryName("");
-            setNewCategoryDesc("");
             setShowAddCategoryModal(false);
-            setFeedbackSuccess(`Category "${trimmed}" created successfully.`);
+            setFeedbackSuccess(names.length === 1 ? `Category "${names[0]}" added.` : `${names.length} categories added.`);
             setTimeout(() => setFeedbackSuccess(""), 4000);
 
             await onRefreshBoq();
-            if (data?.id) {
-                setSelectedCategoryId(data.id);
+            const first = data?.items?.find((c) => c.name === names[0]);
+            if (first) {
+                setSelectedCategoryId(first.id);
             }
         } catch (err) {
-            setFeedbackError(getApiErrorMessage(err) || "Failed to create category.");
+            setFeedbackError(getApiErrorMessage(err) || "Failed to add categories.");
         } finally {
             setLoadingAction(false);
         }
@@ -1441,7 +1422,7 @@ export default function BoqRoomCategoryView({
                                 type="button"
                                 className="boq-btn-add-more-category"
                                 style={{ maxWidth: "240px", margin: "0 auto" }}
-                                onClick={() => setShowAddCategoryModal(true)}
+                                onClick={openAddCategoryModal}
                             >
                                 <Plus size={18} />
                                 <span>Add Category</span>
@@ -1453,73 +1434,16 @@ export default function BoqRoomCategoryView({
 
             {/* ── MODALS ── */}
 
-            {/* 1. Add Category Modal */}
+            {/* 1. Add Categories */}
             {showAddCategoryModal && (
-                <div className="boq-modal-backdrop" onClick={() => setShowAddCategoryModal(false)}>
-                    <div className="boq-create-modal boq-category-form-modal" onClick={(e) => e.stopPropagation()} style={{ maxWidth: "480px" }}>
-                        <div className="boq-create-header">
-                            <div>
-                                <h3 className="boq-category-form-title" style={{ margin: 0 }}>
-                                    Add More Categories
-                                </h3>
-                                <p style={{ margin: "4px 0 0", color: "#64748B" }}>
-                                    Create a new category for <strong>{room.name}</strong>
-                                </p>
-                            </div>
-                            <button
-                                type="button"
-                                className="boq-close-button"
-                                onClick={() => setShowAddCategoryModal(false)}
-                            >
-                                <X size={18} />
-                            </button>
-                        </div>
-
-                        <form onSubmit={handleCreateCategory} className="boq-category-form" style={{ marginTop: "16px" }}>
-                            <div className="boq-category-form-field" style={{ marginBottom: "14px" }}>
-                                <label className="boq-category-form-label">Category Name *</label>
-                                <input
-                                    type="text"
-                                    className="boq-category-form-control"
-                                    placeholder="e.g. Furniture, Electrical, Painting"
-                                    value={newCategoryName}
-                                    onChange={(e) => setNewCategoryName(e.target.value)}
-                                    autoFocus
-                                    required
-                                />
-                            </div>
-
-                            <div className="boq-category-form-field" style={{ marginBottom: "20px" }}>
-                                <label className="boq-category-form-label">Notes / Description (Optional)</label>
-                                <textarea
-                                    className="boq-category-form-control"
-                                    rows={2}
-                                    placeholder="Optional category description or notes"
-                                    value={newCategoryDesc}
-                                    onChange={(e) => setNewCategoryDesc(e.target.value)}
-                                />
-                            </div>
-
-                            <div style={{ display: "flex", justifyContent: "flex-end", gap: "10px" }}>
-                                <button
-                                    type="button"
-                                    className="project-create-cancel-btn"
-                                    onClick={() => setShowAddCategoryModal(false)}
-                                    disabled={loadingAction}
-                                >
-                                    Cancel
-                                </button>
-                                <button
-                                    type="submit"
-                                    className="project-create-continue-btn"
-                                    disabled={loadingAction || !newCategoryName.trim()}
-                                >
-                                    {loadingAction ? "Creating..." : "Create Category"}
-                                </button>
-                            </div>
-                        </form>
-                    </div>
-                </div>
+                <AddCategoriesModal
+                    roomName={room.name}
+                    existingNames={categories.map((c) => c.name)}
+                    saving={loadingAction}
+                    error={feedbackError}
+                    onClose={() => setShowAddCategoryModal(false)}
+                    onSubmit={handleAddCategories}
+                />
             )}
 
             {/* 2. Edit Category Modal */}

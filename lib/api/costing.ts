@@ -78,8 +78,9 @@ export async function deleteCostingItem(itemId: string): Promise<{ archived: tru
 
 // ── Categories ──────────────────────────────────────────────────────────────
 
-export async function getCostingCategories(params?: { page?: number; pageSize?: number; search?: string }): Promise<PaginatedResponse<CostingCategoryBackend>> {
+export async function getCostingCategories(params?: { page?: number; pageSize?: number; search?: string; seed?: false }): Promise<PaginatedResponse<CostingCategoryBackend>> {
     const searchParams = new URLSearchParams();
+    if (params?.seed === false) searchParams.set("seed", "0");
     if (params?.page) searchParams.set("page", String(params.page));
     if (params?.pageSize) searchParams.set("pageSize", String(params.pageSize));
     if (params?.search) searchParams.set("search", params.search);

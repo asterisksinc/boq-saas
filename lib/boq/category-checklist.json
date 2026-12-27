@@ -1,0 +1,16 @@
+{
+  "categories": [
+    { "name": "Civil & Demolition", "subcategories": [] },
+    { "name": "False Ceiling & POP", "subcategories": [] },
+    { "name": "Flooring & Wall Tiling", "subcategories": [] },
+    { "name": "Carpentry & Joinery", "subcategories": [] },
+    { "name": "Modular Kitchen", "subcategories": [] },
+    { "name": "Painting & Polishing", "subcategories": [] },
+    { "name": "Electrical & Lighting", "subcategories": [] },
+    { "name": "Plumbing & Sanitary", "subcategories": [] },
+    { "name": "Waterproofing", "subcategories": [] },
+    { "name": "Hardware & Fittings", "subcategories": [] },
+    { "name": "Furniture, Furnishings & Décor", "subcategories": [] }
+  ],
+  "hiddenCostingNames": ["Furniture", "Joinery & Millwork", "Lighting & Electrical", "Finishes & Surfaces", "Civil & Structural"]
+}

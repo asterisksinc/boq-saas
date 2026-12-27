@@ -91,6 +91,7 @@ import {
   boqStatusSchema,
   boqRoomSchema,
   boqCategorySchema,
+  boqCategoryBulkSchema,
   boqSubcategorySchema,
   boqItemSchema,
   boqItemPatchSchema,
@@ -166,6 +167,7 @@ import { handleExpensesApi } from "@/lib/server/expenses";
 import { handlePaymentsApi } from "@/lib/server/payments";
 import { handleAdminApi } from "@/lib/server/admin";
 import { compareAndSet } from "@/lib/server/compare-and-set";
+import { planCategoryInsert } from "@/lib/boq/categoryChecklist";
 import { computeLeadStats, handleLeadRelatedApi } from "@/lib/server/leads-related";
 
 export const dynamic = "force-dynamic";
@@ -10813,6 +10815,22 @@ async function addBoqTemplateItem(request: NextRequest, supabase: SupabaseClient
   return ok(boqTemplateDto(updateRes.data as Record<string, unknown>, true), 200, id);
 }
 
+/** Figma #103: several categories in one insert, so they all arrive or none do. */
+async function createBoqCategoriesBulk(request: Request, supabase: SupabaseClient, id: string, boqId: string, roomId: string) {
+  const scoped = await workspaceAccess(supabase, id, true); if ("response" in scoped) return scoped.response;
+  const input = await parsed(request, boqCategoryBulkSchema, id); if (input.response) return input.response;
+  const workspaceId = scoped.access.workspaceId;
+  const room = await supabase.from("boq_rooms").select("id").eq("workspace_id", workspaceId).eq("boq_id", boqId).eq("id", roomId).maybeSingle();
+  if (!room.data) return fail("NOT_FOUND", "BOQ room was not found.", 404, id);
+  const existing = await supabase.from("boq_categories").select("name,sort_order").eq("workspace_id", workspaceId).eq("room_id", roomId);
+  if (existing.error) return fail("INTERNAL_ERROR", "Categories could not be added.", 500, id);
+  const plan = planCategoryInsert(input.data.names, existing.data ?? []);
+  if (plan.duplicates.length) return fail("CONFLICT", `Already in this room: ${plan.duplicates.join(", ")}.`, 409, id);
+  const result = await supabase.from("boq_categories").insert(plan.rows.map((row) => ({ ...row, workspace_id: workspaceId, boq_id: boqId, room_id: roomId }))).select("*");
+  if (result.error) return fail("VALIDATION_ERROR", "Categories could not be added.", 400, id);
+  return ok({ items: result.data }, 201, id);
+}
+
 async function boqChild(request: Request, supabase: SupabaseClient, id: string, boqId: string, kind: "room"|"category"|"item", parentId?: string, childId?: string) {
   const scoped = await workspaceAccess(supabase, id, request.method !== "GET", request.method === "DELETE"); if ("response" in scoped) return scoped.response;
   const config = kind === "room" ? { table: "boq_rooms", schema: boqRoomSchema } : kind === "category" ? { table: "boq_categories", schema: boqCategorySchema } : { table: "boq_items", schema: boqItemSchema };
@@ -11049,7 +11067,8 @@ async function costingCategories(request: NextRequest, supabase: SupabaseClient,
   if (search) query = query.or(`name.ilike.%${search}%,code.ilike.%${search}%`);
   let result = await query.range(from,to);
   if (result.error) return fail("INTERNAL_ERROR", "Costing categories could not be loaded.", 500, id);
-  if ((result.count ?? 0) === 0 && !search) {
+  // seed=0 lets a picker read the list without writing defaults into the workspace
+  if ((result.count ?? 0) === 0 && !search && request.nextUrl.searchParams.get("seed") !== "0") {
     await seedWorkspaceCostingCategories(supabase, scoped.access.workspaceId, scoped.access.userId);
     result = await supabase.from("costing_categories").select("*", { count:"exact" }).eq("workspace_id", scoped.access.workspaceId).order("updated_at", { ascending:false }).range(from, to);
   }
@@ -19419,6 +19438,8 @@ async function dispatch(request: NextRequest, path: string[]) {
   if (boqRoomMatch && ["PATCH","DELETE"].includes(request.method)) return boqChild(request, supabase, id, boqRoomMatch[1], "room", undefined, boqRoomMatch[2]);
   const boqRoomDuplicateMatch = route.match(/^boqs\/([0-9a-f-]{36})\/rooms\/([0-9a-f-]{36})\/duplicate$/i);
   if (boqRoomDuplicateMatch && request.method === "POST") return duplicateBoqRoom(supabase, id, boqRoomDuplicateMatch[1], boqRoomDuplicateMatch[2]);
+  const boqCategoryBulkMatch = route.match(/^boqs\/([0-9a-f-]{36})\/rooms\/([0-9a-f-]{36})\/categories\/bulk$/i);
+  if (boqCategoryBulkMatch && request.method === "POST") return createBoqCategoriesBulk(request, supabase, id, boqCategoryBulkMatch[1], boqCategoryBulkMatch[2]);
   const boqCategoriesMatch = route.match(/^boqs\/([0-9a-f-]{36})\/rooms\/([0-9a-f-]{36})\/categories$/i);
   if (boqCategoriesMatch && request.method === "POST") return boqChild(request, supabase, id, boqCategoriesMatch[1], "category", boqCategoriesMatch[2]);
   const boqCategoryMatch = route.match(/^boqs\/([0-9a-f-]{36})\/categories\/([0-9a-f-]{36})$/i);
