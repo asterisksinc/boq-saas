@@ -1753,3 +1753,34 @@
 .ld-board::-webkit-scrollbar-track { background: transparent; }
 .ld-board::-webkit-scrollbar-thumb { border: 2px solid transparent; border-radius: 999px; background: #cbd5e1; background-clip: padding-box; }
 .ld-board::-webkit-scrollbar-thumb:hover { background: #94a3b8; background-clip: padding-box; }
+
+/* Figma #10: squarer row-select checkboxes */
+.ld-table input[type="checkbox"] {
+  appearance: none;
+  display: inline-grid;
+  place-content: center;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  border: 1.5px solid #94a3b8;
+  border-radius: 2px;
+  background: #fff;
+  cursor: pointer;
+}
+.ld-table input[type="checkbox"]:checked {
+  border-color: #2563eb;
+  background: #2563eb;
+}
+.ld-table input[type="checkbox"]:checked::after {
+  content: "";
+  width: 4px;
+  height: 8px;
+  margin-top: -2px;
+  border: solid #fff;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.ld-table input[type="checkbox"]:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
