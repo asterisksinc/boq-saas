@@ -69,6 +69,7 @@ import "./activities-redesign.css";
 import { toast } from "@/components/ui/Toast";
 import TableEmptyState from "@/components/shared/TableEmptyState";
 import ActionMenu from "@/components/ui/ActionMenu";
+import { approvalTrends } from "@/lib/activities/approvalTrends";
 
 type ActivityStage = {
     id: string;
@@ -314,6 +315,9 @@ export default function ActivitiesPage() {
             feedbackFileInputRef.current.value = "";
         }
     };
+
+    const approvalChanges = useMemo(() => approvalTrends(approvals), [approvals]);
+    const signed = (n: number) => (n > 0 ? `+${n}` : String(n));
 
     const approverOptions = useMemo(() => {
         return teamMembers.map(m => ({ id: m.id, name: m.name, role: m.role || "Team" }));
@@ -4404,33 +4408,33 @@ export default function ActivitiesPage() {
                                 <div className="activities-tasks-kpi-card tasks-kpi-card">
                                     <span className="activities-tasks-kpi-title tasks-kpi-title">Total Approvals</span>
                                     <span className="activities-tasks-kpi-value tasks-kpi-value">{approvalKpiStats.total}</span>
-                                    <span className="activities-tasks-kpi-trend tasks-kpi-trend positive">
-                                        <TrendingUp size={14} />
-                                        <span>13% vs last month</span>
+                                    <span className={`activities-tasks-kpi-trend tasks-kpi-trend ${approvalChanges.total < 0 ? "negative" : "positive"}`}>
+                                        {approvalChanges.total < 0 ? <TrendingDown size={14} /> : <TrendingUp size={14} />}
+                                        <span>{signed(approvalChanges.total)} new vs last month</span>
                                     </span>
                                 </div>
                                 <div className="activities-tasks-kpi-card tasks-kpi-card">
                                     <span className="activities-tasks-kpi-title tasks-kpi-title">Overdue</span>
                                     <span className="activities-tasks-kpi-value tasks-kpi-value">{approvalKpiStats.overdue}</span>
-                                    <span className="activities-tasks-kpi-trend tasks-kpi-trend negative">
-                                        <TrendingUp size={14} />
-                                        <span>24% vs last month</span>
+                                    <span className={`activities-tasks-kpi-trend tasks-kpi-trend ${approvalChanges.overdue > 0 ? "negative" : "positive"}`}>
+                                        {approvalChanges.overdue < 0 ? <TrendingDown size={14} /> : <TrendingUp size={14} />}
+                                        <span>{signed(approvalChanges.overdue)} missed vs last month</span>
                                     </span>
                                 </div>
                                 <div className="activities-tasks-kpi-card tasks-kpi-card">
                                     <span className="activities-tasks-kpi-title tasks-kpi-title">In-Review</span>
                                     <span className="activities-tasks-kpi-value tasks-kpi-value">{approvalKpiStats.inReview}</span>
-                                    <span className="activities-tasks-kpi-trend tasks-kpi-trend positive">
-                                        <TrendingUp size={14} />
-                                        <span>13% vs yesterday</span>
+                                    <span className={`activities-tasks-kpi-trend tasks-kpi-trend ${approvalChanges.inReview < 0 ? "negative" : "positive"}`}>
+                                        {approvalChanges.inReview < 0 ? <TrendingDown size={14} /> : <TrendingUp size={14} />}
+                                        <span>{signed(approvalChanges.inReview)} new vs yesterday</span>
                                     </span>
                                 </div>
                                 <div className="activities-tasks-kpi-card tasks-kpi-card">
                                     <span className="activities-tasks-kpi-title tasks-kpi-title">Approved</span>
                                     <span className="activities-tasks-kpi-value tasks-kpi-value">{approvalKpiStats.approved}</span>
-                                    <span className="activities-tasks-kpi-trend tasks-kpi-trend negative">
-                                        <TrendingDown size={14} />
-                                        <span>-1 vs last month</span>
+                                    <span className={`activities-tasks-kpi-trend tasks-kpi-trend ${approvalChanges.approved < 0 ? "negative" : "positive"}`}>
+                                        {approvalChanges.approved < 0 ? <TrendingDown size={14} /> : <TrendingUp size={14} />}
+                                        <span>{signed(approvalChanges.approved)} vs last month</span>
                                     </span>
                                 </div>
                             </div>
