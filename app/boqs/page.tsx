@@ -6,7 +6,6 @@ import {
     ChevronLeft,
     ChevronRight,
     ChevronUp,
-    FileText,
     MoreHorizontal,
     Plus,
     Search,
@@ -590,7 +589,7 @@ export default function BoqsPage() {
                                 className={`boq-create-card-redesign ${createMode === "blank" ? "selected" : ""}`}
                                 onClick={() => setCreateMode("blank")}
                             >
-                                <div className="boq-card-icon-wrap"><FileText size={20} color={createMode === "blank" ? "#2563EB" : "#64748B"} /></div>
+                                <div className="boq-card-icon-wrap"><img src="/assets/proposal-from-scratch.svg" alt="" width={20} height={20} /></div>
                                 <div className="boq-card-text-group">
                                     <strong className="boq-card-title-text" style={{ color: createMode === "blank" ? "#2563EB" : "#0F172A" }}>Blank BOQ</strong>
                                     <small className="boq-card-subtitle-text">Start with an empty bill of quantities</small>
@@ -602,7 +601,7 @@ export default function BoqsPage() {
                                 className={`boq-create-card-redesign ${createMode === "template" ? "selected" : ""}`}
                                 onClick={() => setCreateMode("template")}
                             >
-                                <div className="boq-card-icon-wrap"><FileText size={20} color={createMode === "template" ? "#2563EB" : "#64748B"} /></div>
+                                <div className="boq-card-icon-wrap"><img src="/assets/proposal-from-template.svg" alt="" width={20} height={20} /></div>
                                 <div className="boq-card-text-group">
                                     <strong className="boq-card-title-text" style={{ color: createMode === "template" ? "#2563EB" : "#0F172A" }}>From Template</strong>
                                     <small className="boq-card-subtitle-text">Use a saved BOQ or room template</small>
