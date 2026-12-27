@@ -13,6 +13,7 @@ import {
 import { getCostingCategories, deleteCostingCategory, duplicateCostingCategory } from "@/lib/api/costing";
 import type { CostingCategoryBackend } from "@/lib/types";
 import NewCategoryModal from "./NewCategoryModal";
+import NewSubCategoryModal from "./NewSubCategoryModal";
 import CategoryDetail from "./CategoryDetail";
 import CostingMoreMenu from "@/components/costing/CostingMoreMenu";
 import CostingPagination from "@/components/costing/CostingPagination";
@@ -42,8 +43,9 @@ export default function CategoriesTab({
     const showModal = isNewCategoryOpen !== undefined ? isNewCategoryOpen : internalModalOpen;
     const setShowModal = setIsNewCategoryOpen || setInternalModalOpen;
 
-    // Parent ID to pre-populate when clicking '+' on a tree item
     const [modalParentId, setModalParentId] = useState<string | null>(null);
+    // Set by the '+' on a tree item; opens the sub-category dialog under it
+    const [subCategoryParentId, setSubCategoryParentId] = useState<string | null>(null);
     const [categoryToEdit, setCategoryToEdit] = useState<CostingCategoryBackend | null>(null);
 
     // Tree state
@@ -196,11 +198,9 @@ export default function CategoriesTab({
         }
     };
 
-    const openCreateWithParent = (parentId: string | null, e: React.MouseEvent) => {
+    const openSubCategory = (parentId: string, e: React.MouseEvent) => {
         e.stopPropagation();
-        setCategoryToEdit(null);
-        setModalParentId(parentId);
-        setShowModal(true);
+        setSubCategoryParentId(parentId);
     };
 
     const handleEditCategory = (cat: CostingCategoryBackend) => {
@@ -365,7 +365,7 @@ export default function CategoriesTab({
                                             <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
                                                 <button
                                                     type="button"
-                                                    onClick={(e) => openCreateWithParent(root.id, e)}
+                                                    onClick={(e) => openSubCategory(root.id, e)}
                                                     title={`Add subcategory to ${root.name}`}
                                                     style={{
                                                         background: "none",
@@ -617,6 +617,16 @@ export default function CategoriesTab({
                 categories={categories}
                 initialParentId={modalParentId}
                 categoryToEdit={categoryToEdit}
+            />
+
+            <NewSubCategoryModal
+                isOpen={subCategoryParentId !== null}
+                onClose={() => setSubCategoryParentId(null)}
+                onSuccess={() => {
+                    void loadData();
+                }}
+                categories={categories}
+                initialParentId={subCategoryParentId}
             />
         </div>
     );
