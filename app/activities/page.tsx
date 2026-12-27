@@ -3115,7 +3115,7 @@ export default function ActivitiesPage() {
                                     required
                                     value={approvalForm.name}
                                     onChange={e => setApprovalForm(f => ({ ...f, name: e.target.value }))}
-                                    placeholder="Enter Task Name"
+                                    placeholder="Enter Approval Name"
                                 />
                             </div>
                             <div className="activities-task-field activity-task-field">
