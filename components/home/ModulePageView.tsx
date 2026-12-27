@@ -1,7 +1,7 @@
 import { ArrowRight } from "lucide-react";
 import HomeNav from "@/components/home/HomeNav";
 import { FaqSection } from "@/components/home/IntegrationBlocks";
-import { CtaBand, SiteFooter, Tag, TrustedLogos } from "@/components/home/MarketingBlocks";
+import { CtaBand, SiteFooter, Tag } from "@/components/home/MarketingBlocks";
 import { IntegrationCards, RelatedCards, SectionHead } from "@/components/home/SectionBlocks";
 import { solutionHref, type ModulePage, type StepsSection } from "@/lib/marketing/modules";
 
@@ -76,7 +76,6 @@ export default function ModulePageView({ page }: { page: ModulePage }) {
         </div>
       </section>
 
-      <TrustedLogos>{page.trusted}</TrustedLogos>
 
       {/* Problem */}
       <section className="mp-section rv-container" id="problem">

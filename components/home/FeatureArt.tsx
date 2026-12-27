@@ -46,9 +46,9 @@ function Art({ w, h, children }: { w: number; h: number; children: React.ReactNo
 
 function Leads() {
   const rows = [
-    { initials: "RM", name: "Rohan Mehta", source: "Referral", stage: "Qualified", y: 22 },
-    { initials: "PS", name: "Priya Shah", source: "Website", stage: "Contacted", y: 92 },
-    { initials: "AB", name: "Ananya Bose", source: "Meta Ads", stage: "Won", y: 162 },
+    { initials: "LA", name: "Lead A", source: "Referral", stage: "Qualified", y: 22 },
+    { initials: "LB", name: "Lead B", source: "Website", stage: "Contacted", y: 92 },
+    { initials: "LC", name: "Lead C", source: "Meta Ads", stage: "Won", y: 162 },
   ];
   return (
     <Art w={320} h={240}>

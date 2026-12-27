@@ -19,7 +19,7 @@ import {
 } from "lucide-react";
 import HomeNav from "@/components/home/HomeNav";
 import { FaqSection } from "@/components/home/IntegrationBlocks";
-import { CtaBand, SiteFooter, Tag, TrustedLogos } from "@/components/home/MarketingBlocks";
+import { CtaBand, SiteFooter, Tag } from "@/components/home/MarketingBlocks";
 import { featureHref } from "@/lib/marketing/features";
 import { CONTACT_HREF } from "@/lib/marketing/lead-form";
 import { integrationBySlug } from "@/lib/marketing/integrations";
@@ -109,7 +109,6 @@ export default function ProductOverviewPage() {
         </div>
       </section>
 
-      <TrustedLogos>Trusted by interior designers, studios, contractors, and project teams across India.</TrustedLogos>
 
       {/* Problem to promise */}
       <section className="po-section rv-container" id="why">

@@ -33,7 +33,7 @@ import {
 } from "lucide-react";
 import FaqList from "@/components/home/FaqList";
 import HomeNav from "@/components/home/HomeNav";
-import { CtaBand, SiteFooter, Tag, TrustedLogos } from "@/components/home/MarketingBlocks";
+import { CtaBand, SiteFooter, Tag } from "@/components/home/MarketingBlocks";
 import { IntegrationCards, RelatedCards, SectionHead } from "@/components/home/SectionBlocks";
 import { FEATURE_CARDS, FEATURE_LINKS, featureHref, type FeatureSlug } from "@/lib/marketing/features";
 import { CONTACT_HREF, DEMO_HREF } from "@/lib/marketing/lead-form";
@@ -106,7 +106,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 export default async function SolutionPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   if (!isSolutionSlug(slug)) notFound();
-  const { hero, trusted, problem, overview, workflow, showcase, tasks, integrations, migration, related, faq, cta } = SOLUTION_DETAILS[slug];
+  const { hero, problem, overview, workflow, showcase, tasks, integrations, migration, related, faq, cta } = SOLUTION_DETAILS[slug];
 
   return (
     <main className="rv-home mp-page sp-page">
@@ -133,7 +133,6 @@ export default async function SolutionPage({ params }: { params: Promise<{ slug:
         </div>
       </section>
 
-      <TrustedLogos>{trusted}</TrustedLogos>
 
       {/* Problem */}
       <section className="mp-section rv-container" id="problem">

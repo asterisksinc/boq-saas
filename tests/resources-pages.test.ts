@@ -3,11 +3,11 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { BLOG_CATEGORIES, BLOG_POSTS, GUIDES, readMinutes } from "../lib/marketing/articles";
 import { isPublicPage } from "../lib/public-routes";
-import { BOQ_TEMPLATES, BOQ_TEMPLATE_TYPES, CASE_STUDIES, FAQ_GROUPS, HELP_TOPICS, PRODUCT_UPDATES, RESOURCE_SECTIONS } from "../lib/marketing/resources";
+import { BOQ_TEMPLATES, BOQ_TEMPLATE_TYPES, FAQ_GROUPS, HELP_TOPICS, PRODUCT_UPDATES, RESOURCE_SECTIONS } from "../lib/marketing/resources";
 
 const read = (p: string) => readFileSync(join(process.cwd(), p), "utf8");
 
-const PAGES = ["/resources", "/blog", "/guides", "/boq-templates", "/costing-templates", "/case-studies", "/product-updates", "/help-center", "/faqs"];
+const PAGES = ["/resources", "/blog", "/guides", "/boq-templates", "/costing-templates", "/product-updates", "/help-center", "/faqs"];
 
 describe("Resources pages", () => {
   it("has a route for every page in the footer's Resources column", () => {
@@ -59,9 +59,4 @@ describe("Resources pages", () => {
     expect(PRODUCT_UPDATES.length).toBeGreaterThan(0);
   });
 
-  it("shows no placeholder customer stories", () => {
-    // Case studies stay empty until real, approved stories exist; the page shows a "coming soon" state instead.
-    expect(CASE_STUDIES).toEqual([]);
-    expect(read("app/case-studies/page.tsx")).toContain("CASE_STUDIES.length");
-  });
 });

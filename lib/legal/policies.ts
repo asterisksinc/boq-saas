@@ -3552,10 +3552,6 @@ export const LEGAL_POLICIES = {
         "html": "We will only publish claims about certifications, audits, or compliance frameworks when they are accurate, current, and verifiable."
       },
       {
-        "t": "p",
-        "html": "Do not claim SOC 2, ISO 27001, GDPR compliance, HIPAA compliance, or any other certification unless RVYO has obtained and can substantiate the relevant certification or assessment."
-      },
-      {
         "t": "h2",
         "text": "11. Customer Responsibilities"
       },

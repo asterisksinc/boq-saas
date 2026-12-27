@@ -2,7 +2,7 @@ import { FEATURE_ART } from "@/components/home/FeatureArt";
 import DarkWorkflowIndex from "@/components/home/DarkWorkflowIndex";
 import HomeNav from "@/components/home/HomeNav";
 import HomePricing from "@/components/home/HomePricing";
-import { CtaBand, IntegrationsSection, SiteFooter, Tag, TrustedLogos } from "@/components/home/MarketingBlocks";
+import { CtaBand, IntegrationsSection, SiteFooter, Tag } from "@/components/home/MarketingBlocks";
 import "./home.css";
 
 // Rebuilt from Figma "BOQ DESIGN ARENA" › PUBLIC PAGES › Home (node 327:10705).
@@ -109,10 +109,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Trusted by sits on plain white, below the hero background */}
-      <TrustedLogos>
-        Trusted by <span>Design Firms Throughout India</span>
-      </TrustedLogos>
 
       {/* Core features */}
       <section className="rv-features rv-container" id="features">
@@ -162,20 +158,7 @@ export default function Home() {
                 Create a project, build a structured BOQ, and share it with your client—without rebuilding spreadsheets, chasing details, or spending
                 hours formatting documents.
               </p>
-              <a className="rv-btn rv-btn-dark" href="#how-it-works">
-                <span className="rv-btn-dot" aria-hidden="true" />
-                See How It Works
-              </a>
             </div>
-          </div>
-          <div className="rv-workflow-shot rv-container" id="how-it-works">
-            <img src="/assets/home/workflow-dashboard.png" alt="Settings and billing screen inside the product" loading="lazy" />
-            <img className="rv-workflow-arrow" src="/assets/home/workflow-arrow.svg" alt="" aria-hidden="true" />
-            <a className="rv-play" href="#demo" aria-label="Watch how it works">
-              <svg viewBox="0 0 30 30" fill="currentColor" aria-hidden="true">
-                <path d="M10 7.8c0-1.1 1.2-1.8 2.2-1.2l10.4 6.4c.9.6.9 1.9 0 2.4l-10.4 6.4c-1 .6-2.2-.1-2.2-1.2z" />
-              </svg>
-            </a>
           </div>
         </div>
         <div className="rv-workflow-points rv-container">

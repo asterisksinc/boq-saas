@@ -58,7 +58,6 @@ export type ModulePage = {
   name: string;
   meta: { title: string; description: string };
   hero: { tag: string; title: string; text: string; secondary: { label: string; href: string }; image: string; imageAlt: string };
-  trusted: string;
   problem: { tag: string; title: string; text: string; cards: IconCard[] };
   bento: { id: string; tag: string; title: string; text?: string; cards: IconCard[] };
   steps?: StepsSection;
@@ -112,7 +111,6 @@ export const MODULE_PAGES: Record<ModuleSlug, ModulePage> = {
       image: "/assets/home/workflow-mood-boards.jpg",
       imageAlt: "RVYO moodboard builder",
     },
-    trusted: "Trusted by interior designers and design studios across India.",
     problem: {
       tag: "The Moodboard Mess",
       title: "Great concepts shouldn't get lost before they're approved.",
@@ -208,17 +206,16 @@ export const MODULE_PAGES: Record<ModuleSlug, ModulePage> = {
     meta: {
       title: "Vendor Marketplace | RVYO",
       description:
-        "Search by category and location, view certified vendor profiles, and get contact details securely with OTP verification, so your project never stalls on procurement.",
+        "Search by category and location, view vendor profiles, and get contact details securely with OTP verification, so your project never stalls on procurement.",
     },
     hero: {
       tag: "Vendor Marketplace",
       title: "Find the right vendor in any city, without guessing.",
-      text: "Search by category and location, view certified vendor profiles, and get contact details securely with OTP verification, so your project never stalls on procurement.",
+      text: "Search by category and location, view vendor profiles, and get contact details securely with OTP verification, so your project never stalls on procurement.",
       secondary: { label: "Book a Demo", href: "/book-a-demo" },
       image: "/assets/home/hero-dashboard.png",
       imageAlt: "RVYO workspace",
     },
-    trusted: "Trusted by interior designers, studios, and project teams across India.",
     problem: {
       tag: "The Vendor Problem",
       title: "Your project is ready. The right vendor isn't.",
@@ -232,11 +229,9 @@ export const MODULE_PAGES: Record<ModuleSlug, ModulePage> = {
     bento: {
       id: "overview",
       tag: "Solution Overview",
-      title: "Verified vendors, one place.",
-      text: "RVYO's Vendor Marketplace brings certified vendors to you, so you can find, verify, and reach them in minutes.",
+      title: "Vendors, one place.",
       cards: [
         { icon: Search, tag: "Search by City & Category", text: "Search vendors across multiple cities, categories, and services, so you find exactly what your project needs." },
-        { icon: BadgeCheck, tag: "Certified by RVYO", text: "Every vendor is individually certified by the RVYO team before they're placed in front of you." },
         { icon: UserCheck, tag: "View Vendor Profiles", text: "Open a vendor's detail page to see what they offer before you decide." },
         { icon: KeyRound, tag: "Secure OTP Access", text: "Verify with an OTP sent to your email, so your contact request is authorised and secure." },
         { icon: Contact, tag: "Get Contact Details", text: "Once verified, the vendor's contact information is passed to you by the RVYO system, ready to use." },
@@ -281,7 +276,7 @@ export const MODULE_PAGES: Record<ModuleSlug, ModulePage> = {
       tag: "Who It's For",
       title: "Find the RVYO solution that fits the way your business works.",
       cards: [
-        { icon: Palette, tag: "Interior Designers", solution: "interior-designers", text: "Find verified vendors for every project, in any city." },
+        { icon: Palette, tag: "Interior Designers", solution: "interior-designers", text: "Find vendors for every project, in any city." },
         { icon: Building, tag: "Interior Design Studios", solution: "interior-design-studios", text: "Give your team one place to source and manage vendors." },
         { icon: Users, tag: "Growing Project Teams", solution: "growing-project-teams", text: "Build a vendor network that grows with your projects." },
         { icon: Ruler, tag: "Architecture Firms", solution: "architecture-firms", text: "Source vendors for design and build work, with confidence." },
@@ -308,7 +303,6 @@ export const MODULE_PAGES: Record<ModuleSlug, ModulePage> = {
       items: [
         { q: "What is the Vendor Marketplace?", a: "The Vendor Marketplace is a module inside RVYO that lets you find vendors across multiple cities, categories, and services, and get their contact details securely." },
         { q: "How do I find a vendor?", a: "Go to the Vendor Marketplace, search by category and location, browse the listed vendors, and select the one you want." },
-        { q: "Are the vendors verified?", a: "Yes. Every vendor on the RVYO Vendor Marketplace is individually certified by the RVYO team before they're placed in front of you." },
         { q: "What can I see on a vendor's profile?", a: "You can open a vendor's detail page to see what they offer before you decide to reach out." },
         { q: "How do I get a vendor's contact details?", a: "Once you've selected a vendor, enter the OTP sent to your email to authorise the request, and the contact information is passed to you by the RVYO system." },
         { q: "Is the OTP verification secure?", a: "Yes. The OTP is sent to your email, and only after you enter it does RVYO release the vendor's contact details." },
@@ -318,7 +312,7 @@ export const MODULE_PAGES: Record<ModuleSlug, ModulePage> = {
     },
     cta: {
       title: "Find the right vendor in any city, without guessing.",
-      text: "Search by category and location, view certified vendor profiles, and get contact details securely with OTP verification, so your project never stalls on procurement.",
+      text: "Search by category and location, view vendor profiles, and get contact details securely with OTP verification, so your project never stalls on procurement.",
     },
   },
 
@@ -339,7 +333,6 @@ export const MODULE_PAGES: Record<ModuleSlug, ModulePage> = {
       image: "/assets/home/hero-dashboard.png",
       imageAlt: "RVYO workspace",
     },
-    trusted: "Trusted by interior designers, studios, and project teams across India.",
     problem: {
       tag: "The Client Communication Problem",
       title: "Your client is asking. You're chasing. Nobody has the full picture.",
