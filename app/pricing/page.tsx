@@ -35,7 +35,7 @@ export default function PricingPage() {
     <MarketingNav current="Pricing" />
     <section className={styles.hero}>
       <div className={styles.heroRail}>
-        <div className={styles.heroCopy}><Tag>Oberion Billings</Tag><h1>Revenue Automation<br />Built for Modern Teams</h1><p>Oberion empowers finance teams with AI-native billing, collections, and revenue<br />operations workflows.</p></div>
+        <div className={styles.heroCopy}><Tag>RVYO Pricing</Tag><h1>Plans for Interior<br />Design Teams</h1><p>RVYO brings leads, projects, BOQs, costs and invoices<br />into one connected platform.</p></div>
         <div className={styles.planGrid}>{plans.map(plan => <article className={styles.plan} key={plan.name}><div><h2><Sparkles />{plan.name}</h2><p>{plan.description}</p></div><div className={styles.planBody}><strong>{plan.price}</strong><small>/ month</small><p>{plan.yearly}</p><ul>{plan.features.map(feature => <li key={feature}>{feature}</li>)}</ul></div><a href="#pricing-demo">Get Started</a></article>)}</div>
         <div className={styles.pattern} />
       </div>
@@ -43,7 +43,6 @@ export default function PricingPage() {
 
     <section className={styles.aiStrip}><div className={styles.wideRail}><div className={styles.aiTitle}><Tag>Company</Tag><h2>AI included on every<br />plan, No hidden charges</h2></div><div className={styles.pills}>{["Custom Reporting", "Multi-Entity Support", "Advance API Support", "International Support", "Custom Workflows"].map(x => <span key={x}>{x}</span>)}</div><div className={styles.automation}><span><Sparkles /></span><div><h3>Smart Automation</h3><p>Automate invoicing, collections, and payment reconciliation so your team can focus on strategic financial operations.</p></div></div></div></section>
 
-    <section className={styles.logoWall} aria-label="Trusted by modern teams"><div className={styles.logoGrid}>{["Mentropic", "Deep", "Betawise", "SourceAI", "Mentropic", "Deep", "Betawise", "SourceAI"].map((x, i) => <span key={`${x}-${i}`}>{x === "Deep" && <i />} {x}</span>)}</div></section>
 
     <section className={styles.productIntro}><div className={styles.contentRail}><div><Tag>Oberion Product</Tag><h2>Turn your schedule and<br />services into a clean booking<br />experience</h2></div><div className={styles.introFeatures}><MiniFeature icon={<Globe2 />} title="Offerings">A fast, seamless checkout that turns interest into bookings.</MiniFeature><MiniFeature icon={<Layers3 />} title="Schedules">View all upcoming classes and appointments in one place.</MiniFeature><MiniFeature icon={<FileText />} title="Management">Manage your clients, contacts, and plans from the Oberion dashboard.</MiniFeature></div></div></section>
 
@@ -51,7 +50,6 @@ export default function PricingPage() {
 
     <section className={styles.solutions}><div className={styles.contentRail}><div className={styles.solutionsHead}><div><Tag>Oberion Solutions</Tag><h2>Unified Solutions for Businesses,<br />Workforces, and Customers</h2></div><p>Reduce manual work, close faster,<br />and keep revenue operations running<br />around the clock.</p></div><div className={styles.solutionGrid}><article className={styles.phoneCard}><div className={styles.phoneVisual} aria-hidden="true" /><div><h3>AI-Powered Billing and Revenue Automation</h3><p>Automate invoicing, collections, and reconciliations with AI-powered workflows built for speed and accuracy.</p><a href="#pricing-demo">Contact Agent</a></div></article><div className={styles.solutionFeatures}><SolutionFeature icon={<FileText />} title="Smart Automation">Automate invoicing, collections, and payment reconciliation so your team can focus on strategic financial operations.</SolutionFeature><SolutionFeature icon={<BarChart3 />} title="Unified Records">Create a complete customer view by connecting contracts, payments, usage, and billing data in one intelligent system.</SolutionFeature></div></div></div></section>
 
-    <section className={styles.testimonial}><div className={styles.contentRail}><div className={styles.testimonialPhoto} aria-label="Oberion customer team" /><div className={styles.quote}><div><span>“</span><h2>Our finance team was buried in manual work before <em>Oberion</em>. Now invoicing, collections, and reconciliation run automatically, even as our volume keeps growing.</h2><p>— Sophia Reynolds, CFO</p><a href="#pricing-demo">Request Demo</a></div><footer><small>LuthoropticsAI</small><strong>80% <span>reduction in aged-receivables</span></strong></footer></div></div></section>
 
     <section className={styles.demo} id="pricing-demo"><div className={styles.contentRail}><img src="/figma/contours.png" alt="" /><Tag>Oberion Demo</Tag><h2>Put revenue on autopilot</h2><p>From contract to close — faster cash, accurate books, and less manual work.</p><form><input type="email" aria-label="Email address" placeholder="Email address" /><button>Get a Demo <ArrowRight /></button></form></div></section>
     <MarketingFooter />
