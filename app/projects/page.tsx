@@ -4,6 +4,7 @@ import Pagination from "@/components/ui/Pagination";
 import { Check, ChevronDown, MoreHorizontal, Plus, X, ArrowLeft, Home, User, MapPin, Calendar, Briefcase, Search, Minus, Info, RefreshCcw, Edit2, Trash2, Copy, UploadCloud, Layers } from "lucide-react";
 import TableEmptyState from "@/components/shared/TableEmptyState";
 import { ChangeEvent, CSSProperties, FormEvent, useEffect, useMemo, useRef, useState, useCallback } from "react";
+import { useDragEdgeScroll } from "@/components/useDragEdgeScroll";
 import { createPortal } from "react-dom";
 import DashboardRail from "@/components/DashboardRail";
 import { LeadFormDrawer } from "@/components/leads/LeadDrawers";
@@ -1633,6 +1634,8 @@ function Board({
   const [dragOverCol, setDragOverCol] = useState<string | null>(null);
   const [dropBeforeId, setDropBeforeId] = useState<string | null>(null);
   const [cardOrder, setCardOrder] = useState<Record<string, string[]>>({});
+  const boardRef = useRef<HTMLDivElement>(null);
+  useDragEdgeScroll(boardRef, draggedId !== null);
 
   const boardStages = useMemo(() => {
     if (stages && stages.length > 0) {
@@ -1735,6 +1738,7 @@ function Board({
 
   return (
     <div
+      ref={boardRef}
       className="projects-kanban-board"
       role="region"
       aria-label="Projects workflow board"
