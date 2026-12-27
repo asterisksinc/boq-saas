@@ -167,6 +167,7 @@ import { handleExpensesApi } from "@/lib/server/expenses";
 import { handlePaymentsApi } from "@/lib/server/payments";
 import { handleAdminApi } from "@/lib/server/admin";
 import { compareAndSet } from "@/lib/server/compare-and-set";
+import { mergeClientApprovers } from "@/lib/activities/approvers";
 import { planCategoryInsert } from "@/lib/boq/categoryChecklist";
 import { computeLeadStats, handleLeadRelatedApi } from "@/lib/server/leads-related";
 
@@ -16913,6 +16914,20 @@ async function tasksApi(request: NextRequest,supabase:SupabaseClient,id:string,t
   const q=taskId?supabase.from("activity_tasks").update(values).eq("workspace_id",wid).eq("id",taskId):supabase.from("activity_tasks").insert({workspace_id:wid,project_id:v.projectId,created_by:scoped.access.userId,...values});const r=await q.select("*,projects(project_code,name),activity_stages!activity_tasks_stage_id_fkey(name,color)").single();return r.error?fail("VALIDATION_ERROR","Task could not be saved.",400,id):ok(taskDto(r.data),taskId?200:201,id);
 }
 
+/** Figma #67: clients linked to projects, invited to the dashboard, or with access to it. Read-only. */
+async function approverClientsApi(supabase: SupabaseClient, id: string) {
+  const scoped = await workspaceAccess(supabase, id); if ("response" in scoped) return scoped.response; const wid = scoped.access.workspaceId;
+  const [projects, invitations, access] = await Promise.all([
+    supabase.from("projects").select("id,client_name,client_email").eq("workspace_id", wid),
+    supabase.from("project_client_invitations").select("project_id,email,client_name").eq("workspace_id", wid).in("status", ["pending", "accepted"]),
+    supabase.from("client_project_access").select("project_id,user_id").eq("workspace_id", wid).eq("access_status", "active"),
+  ]);
+  if (projects.error) return fail("INTERNAL_ERROR", "Clients could not be loaded.", 500, id);
+  const userIds = (access.data ?? []).map((row) => row.user_id);
+  const profiles = userIds.length ? await supabase.from("user_profiles").select("user_id,display_name").in("user_id", userIds) : { data: [] };
+  return ok({ items: mergeClientApprovers({ projects: projects.data ?? [], invitations: invitations.data ?? [], access: access.data ?? [], profiles: profiles.data ?? [] }) }, 200, id);
+}
+
 async function approvalsApi(request:NextRequest,supabase:SupabaseClient,id:string,approvalId?:string){
   const scoped=await workspaceAccess(supabase,id,request.method!=="GET");if("response"in scoped)return scoped.response;const wid=scoped.access.workspaceId;
   if(request.method==="GET"){
@@ -19263,6 +19278,7 @@ async function dispatch(request: NextRequest, path: string[]) {
   if (activityTaskMatch && ["GET", "PATCH", "DELETE"].includes(request.method)) return tasksApi(request, supabase, id, activityTaskMatch[1]);
   const taskCommentsMatch = route.match(/^activities\/tasks\/([0-9a-f-]{36})\/comments$/i);
   if (taskCommentsMatch && ["GET", "POST"].includes(request.method)) return commentsApi(request, supabase, id, "task", taskCommentsMatch[1]);
+  if (request.method === "GET" && route === "activities/approvers") return approverClientsApi(supabase, id);
   if (["GET", "POST"].includes(request.method) && route === "activities/approvals") return approvalsApi(request, supabase, id);
   const activityApprovalMatch = route.match(/^activities\/approvals\/([0-9a-f-]{36})$/i);
   if (activityApprovalMatch && ["GET", "PATCH"].includes(request.method)) return approvalsApi(request, supabase, id, activityApprovalMatch[1]);

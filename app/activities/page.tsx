@@ -70,6 +70,7 @@ import { toast } from "@/components/ui/Toast";
 import TableEmptyState from "@/components/shared/TableEmptyState";
 import ActionMenu from "@/components/ui/ActionMenu";
 import { approvalTrends } from "@/lib/activities/approvalTrends";
+import type { ClientApprover } from "@/lib/activities/approvers";
 
 type ActivityStage = {
     id: string;
@@ -316,12 +317,31 @@ export default function ActivitiesPage() {
         }
     };
 
+    // Figma #67: clients can be approvers too
+    const [clientApprovers, setClientApprovers] = useState<ClientApprover[]>([]);
+    useEffect(() => {
+        apiRequest<{ items?: ClientApprover[] }>("/api/v1/activities/approvers")
+            .then(res => setClientApprovers(res?.items || []))
+            .catch(() => undefined);
+    }, []);
+
     const approvalChanges = useMemo(() => approvalTrends(approvals), [approvals]);
     const signed = (n: number) => (n > 0 ? `+${n}` : String(n));
 
     const approverOptions = useMemo(() => {
         return teamMembers.map(m => ({ id: m.id, name: m.name, role: m.role || "Team" }));
     }, [teamMembers]);
+
+    // The chosen project's clients come first
+    const approverGroups = useMemo(() => {
+        const asOption = (c: ClientApprover) => ({ id: c.userId || "", name: c.name, role: "Client" });
+        const onProject = (c: ClientApprover) => c.projectIds.includes(approvalForm.projectId);
+        return [
+            { label: "Clients on this project", options: clientApprovers.filter(onProject).map(asOption) },
+            { label: "Other clients", options: clientApprovers.filter(c => !onProject(c)).map(asOption) },
+            { label: "Team", options: approverOptions },
+        ].filter(group => group.options.length > 0);
+    }, [clientApprovers, approverOptions, approvalForm.projectId]);
 
     const handleApprovalFileSelect = (files: FileList | null) => {
         if (!files || files.length === 0) return;
@@ -3194,7 +3214,7 @@ export default function ActivitiesPage() {
                                         value={approvalForm.approverName || ""}
                                         onChange={e => {
                                             const val = e.target.value;
-                                            const found = approverOptions.find(a => a.name === val);
+                                            const found = approverGroups.flatMap(g => g.options).find(a => a.name === val);
                                             setApprovalForm(f => ({
                                                 ...f,
                                                 approverName: val,
@@ -3203,10 +3223,18 @@ export default function ActivitiesPage() {
                                         }}
                                     >
                                         <option value="">Select Approver</option>
-                                        {approverOptions.map(appr => (
-                                            <option key={appr.id || appr.name} value={appr.name}>
-                                                {appr.name}{appr.role ? ` (${appr.role})` : ""}
-                                            </option>
+                                        {/* A saved approver who is no longer listed stays selected */}
+                                        {approvalForm.approverName && !approverGroups.some(g => g.options.some(o => o.name === approvalForm.approverName)) && (
+                                            <option value={approvalForm.approverName}>{approvalForm.approverName}</option>
+                                        )}
+                                        {approverGroups.map(group => (
+                                            <optgroup key={group.label} label={group.label}>
+                                                {group.options.map(appr => (
+                                                    <option key={appr.id || appr.name} value={appr.name}>
+                                                        {appr.name}{group.label === "Team" && appr.role ? ` (${appr.role})` : ""}
+                                                    </option>
+                                                ))}
+                                            </optgroup>
                                         ))}
                                     </select>
                                 </div>
