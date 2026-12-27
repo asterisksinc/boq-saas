@@ -38,7 +38,6 @@ const links: TopLink[] = [
   { label: "Features", href: "/features", menu: "features" },
   { label: "Pricing", href: "/#pricing" },
   { label: "Solutions", href: "/#solutions", menu: "solutions" },
-  { label: "Insights", href: "/#insights" },
   { label: "Company", href: "/about", menu: "company" },
 ];
 

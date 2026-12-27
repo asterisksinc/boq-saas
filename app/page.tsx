@@ -2,7 +2,7 @@ import { FEATURE_ART } from "@/components/home/FeatureArt";
 import DarkWorkflowIndex from "@/components/home/DarkWorkflowIndex";
 import HomeNav from "@/components/home/HomeNav";
 import HomePricing from "@/components/home/HomePricing";
-import { CtaBand, IntegrationsSection, SiteFooter, Tag, Testimonials, TrustedLogos } from "@/components/home/MarketingBlocks";
+import { CtaBand, IntegrationsSection, SiteFooter, Tag, TrustedLogos } from "@/components/home/MarketingBlocks";
 import "./home.css";
 
 // Rebuilt from Figma "BOQ DESIGN ARENA" › PUBLIC PAGES › Home (node 327:10705).
@@ -237,9 +237,6 @@ export default function Home() {
         </div>
         <HomePricing />
       </section>
-
-      {/* Testimonials */}
-      <Testimonials tag="Loved by Design Businesses" />
 
       {/* CTA */}
       <CtaBand
