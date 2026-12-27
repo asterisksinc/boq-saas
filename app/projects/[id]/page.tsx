@@ -10,7 +10,7 @@ import {
   FileText,
   Grid2X2,
   LayoutList,
-  MoreHorizontal,
+  MoreHorizontal, MoreVertical,
   Plus,
   Search,
   Upload,
@@ -4497,7 +4497,7 @@ function Docs({
                       aria-haspopup="menu"
                       aria-expanded={activeMenuId === f.id}
                     >
-                      <MoreHorizontal size={22} aria-hidden="true" />
+                      <MoreVertical size={22} strokeWidth={2.5} aria-hidden="true" />
                     </button>
                     {activeMenuId === f.id && (
                       <ActionMenu>

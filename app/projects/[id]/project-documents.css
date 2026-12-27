@@ -1671,3 +1671,7 @@
 }
 /* The design keeps the confirm button solid red before the box is ticked */
 .workspace-doc-modal-card.is-delete-modal .workspace-doc-btn-danger:disabled { opacity: 1; background: #EF4444; cursor: not-allowed; }
+
+/* Figma #36: folder cards take the document card's surface (frame 640:9416) */
+.workspace-ui .documents .workspace-doc-grid .workspace-doc-grid-card.is-folder-card { padding: 20px; gap: 16px; min-height: 138px; border-radius: 6px; border: 1px solid rgba(226, 232, 240, 0.8); background: rgba(255, 255, 255, 0.6); box-shadow: none; }
+.workspace-ui .documents .workspace-doc-grid .workspace-doc-grid-card.is-folder-card:hover { background: #FFFFFF; border-color: rgba(37, 99, 235, 0.3); box-shadow: 0 8px 24px -4px rgba(15, 23, 42, 0.08); transform: translateY(-2px); }
