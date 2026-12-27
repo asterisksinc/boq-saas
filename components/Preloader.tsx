@@ -1,7 +1,7 @@
 import "./preloader.css";
 
 /** Figma frame 673:9420: one loading animation for the whole app. */
-function Spinner({ size }: { size: number }) {
+export function Spinner({ size }: { size: number }) {
     return (
         <svg className="boq-spinner-ring" width={size} height={size} viewBox="0 0 70 70" fill="none" aria-hidden="true">
             <circle cx="35" cy="35" r="32" stroke="#2563EB" strokeOpacity="0.12" strokeWidth="6" />

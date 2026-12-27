@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Plus, X } from "lucide-react";
+import { ChevronDown, Plus, X } from "lucide-react";
 import { getCostingCategories } from "@/lib/api/costing";
 import { categoryOptions } from "@/lib/boq/categoryChecklist";
+import { Spinner } from "@/components/Preloader";
 
 interface AddCategoriesModalProps {
     roomName: string;
@@ -104,23 +105,33 @@ export default function AddCategoriesModal({ roomName, existingNames, saving, er
                                 Cancel
                             </button>
                             <button type="submit" className="project-create-continue-btn" disabled={saving || selected.length === 0}>
-                                {saving ? "Adding..." : selected.length > 1 ? `Add ${selected.length} Categories` : "Add Category"}
+                                {saving ? (
+                                    <span className="boq-addcat-saving"><Spinner size={16} /> Adding...</span>
+                                ) : selected.length > 1 ? `Add ${selected.length} Categories` : "Add Category"}
                             </button>
                         </div>
                     </form>
                 ) : (
                     <form onSubmit={addDraft}>
                         <label className="boq-category-form-label" htmlFor="boq-addcat-title">Category Title *</label>
-                        <input
-                            id="boq-addcat-title"
-                            className="boq-category-form-control"
-                            placeholder="Enter Title"
-                            maxLength={120}
-                            value={draft}
-                            autoFocus
-                            required
-                            onChange={(e) => setDraft(e.target.value)}
-                        />
+                        {/* Figma #105 (frame 640:9481): suggestions behind a chevron, or type your own */}
+                        <div className="boq-addcat-title-wrap">
+                            <input
+                                id="boq-addcat-title"
+                                list="boq-addcat-titles"
+                                className="boq-category-form-control"
+                                placeholder="Enter Title"
+                                maxLength={120}
+                                value={draft}
+                                autoFocus
+                                required
+                                onChange={(e) => setDraft(e.target.value)}
+                            />
+                            <ChevronDown size={18} aria-hidden="true" />
+                        </div>
+                        <datalist id="boq-addcat-titles">
+                            {cards.filter((name) => !taken.has(key(name))).map((name) => <option key={name} value={name} />)}
+                        </datalist>
                         <div className="boq-addcat-footer">
                             <button type="button" className="boq-addcat-back" onClick={() => setDraft(null)}>
                                 Back

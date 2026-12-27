@@ -3786,3 +3786,10 @@
     .boq-addcat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
+/* Figma #105: the title field's chevron, and the saving state */
+.boq-addcat-title-wrap { position: relative; }
+.boq-addcat-title-wrap input { width: 100%; box-sizing: border-box; padding-right: 40px; }
+.boq-addcat-title-wrap input::-webkit-calendar-picker-indicator { opacity: 0; width: 24px; cursor: pointer; }
+.boq-addcat-title-wrap > svg { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); pointer-events: none; color: #0F172A; }
+.boq-addcat-saving { display: inline-flex; align-items: center; gap: 8px; }
+.boq-addcat-saving .boq-spinner-ring circle { stroke: #FFFFFF; }
