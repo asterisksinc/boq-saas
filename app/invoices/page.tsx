@@ -2529,28 +2529,9 @@ function CreateInvoiceView({
                         <h4 className="create-invoice-section-title">INVOICE DETAILS</h4>
 
                         <div className="create-invoice-inner-card" style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-                            {/* Auto-Loaded Branding and Bank Details from Settings Badge */}
-                            <div className="settings-loaded-badge">
-                                <div>
-                                    <div className="settings-loaded-badge-title">
-                                        <Check size={14} /> Organization Branding &amp; Bank Details Auto-Linked
-                                    </div>
-                                    <div className="settings-loaded-badge-meta">
-                                        <strong>{organizationDetails.tradeName || organizationDetails.legalName || orgName}</strong>
-                                        {organizationDetails.gstin ? ` • GSTIN: ${organizationDetails.gstin}` : ""}
-                                        {organizationDetails.bankDetails?.bankName ? ` • Bank: ${organizationDetails.bankDetails.bankName}` : ""}
-                                        {organizationDetails.logoUrl ? " • Logo attached" : ""}
-                                        {organizationDetails.signature ? " • Signature attached" : ""}
-                                    </div>
-                                </div>
-                                <span style={{ fontSize: 11, color: "#166534", background: "#DCFCE7", padding: "2px 8px", borderRadius: 4, fontWeight: 600 }}>
-                                    From Settings
-                                </span>
-                            </div>
 
                             {/* Subsection A: Invoice Identification & Dates */}
                             <div className="form-subsection">
-                                <h5 className="form-subsection-title">Invoice Information &amp; Dates</h5>
 
                                 <div className="create-field-group">
                                     <label className="create-field-label">
@@ -2620,34 +2601,8 @@ function CreateInvoiceView({
                                     </div>
                                 </div>
 
-                                {/* Invoice Number with Custom Number toggle */}
+                                {/* The invoice number is generated on save; a custom one can be set from Edit Invoice */}
                                 <div className="form-row-2">
-                                    <div className="create-field-group">
-                                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                                            <label className="create-field-label">Invoice Number</label>
-                                            <button
-                                                type="button"
-                                                onClick={() => setIsManualNumber(!isManualNumber)}
-                                                style={{ background: "none", border: "none", color: "#2563EB", fontSize: 11, fontWeight: 600, cursor: "pointer", padding: 10 }}
-                                            >
-                                                {isManualNumber ? "Use Auto Number" : "Custom Number"}
-                                            </button>
-                                        </div>
-                                        {isManualNumber ? (
-                                            <input
-                                                className="create-text-input"
-                                                placeholder="e.g. INV-2026-001"
-                                                value={manualNumber}
-                                                onChange={(e) => setManualNumber(e.target.value)}
-                                            />
-                                        ) : (
-                                            <input
-                                                className="create-text-input"
-                                                readOnly
-                                                value="INV-DRAFT (Generated on save)"
-                                            />
-                                        )}
-                                    </div>
                                     <div className="create-field-group">
                                         <label className="create-field-label">Reference / PO Number</label>
                                         <input

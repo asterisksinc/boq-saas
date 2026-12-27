@@ -3199,3 +3199,6 @@
     color: #64748B;
     width: 100%;
 }
+
+/* Figma #151: a field left alone in its row uses the full width */
+.form-row-2 > .create-field-group:only-child { grid-column: 1 / -1; }
