@@ -1,5 +1,6 @@
 "use client";
 
+import { Spinner } from "@/components/Preloader";
 import React, { useState, useMemo, useEffect, useRef } from "react";
 import {
     FolderPlus,
@@ -1559,7 +1560,9 @@ export default function BoqRoomCategoryView({
                                     className="project-create-continue-btn"
                                     disabled={loadingAction || !newSubcategoryName.trim()}
                                 >
-                                    {loadingAction ? "Adding..." : "Add Subcategory"}
+                                    {loadingAction ? (
+                                        <span className="boq-addcat-saving"><Spinner size={16} /> Adding...</span>
+                                    ) : "Add Subcategory"}
                                 </button>
                             </div>
                         </form>
