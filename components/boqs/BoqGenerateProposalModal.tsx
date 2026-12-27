@@ -99,7 +99,6 @@ export default function BoqGenerateProposalModal({
     const [error, setError] = useState("");
     const [expandedRoomIds, setExpandedRoomIds] = useState<Record<string, boolean>>({});
     const [newTermText, setNewTermText] = useState("");
-    const [internalNotes, setInternalNotes] = useState("");
 
     // Multi-BOQ selection within same project
     const [siblingBoqs, setSiblingBoqs] = useState<
@@ -392,7 +391,6 @@ export default function BoqGenerateProposalModal({
                     clientName: trimmedClient,
                     proposedValue: financials.grandTotal,
                     expiryDate: finalQuotation.quote.validTill || null,
-                    internalNotes: internalNotes.trim() || null,
                     scopeItems,
                     proposalTitle: finalQuotation.quote.proposalTitle || `${trimmedProject} Quotation`,
                     quotationNumber: finalQuotation.quote.quotationNumber || null,
@@ -1100,42 +1098,42 @@ export default function BoqGenerateProposalModal({
                                                                 <span className="proposal-section-num">4</span>
                                                                 <div>
                                                                     <h3>Discounts &amp; GST Summary</h3>
-                                                                    <p>Configure percentage, fixed, or category-specific discounts and GST.</p>
+                                                                    <p>Configure a percentage or fixed discount and GST.</p>
                                                                 </div>
                                                             </div>
                                                         </div>
                                                         <div className="proposal-financial-grid">
                                                             <div className="proposal-financial-controls">
-                                                                <div className="proposal-discount-mode-pills">
-                                                                    <button
-                                                                        type="button"
-                                                                        className={
-                                                                            quotation.discount.mode === "single" ? "active" : ""
-                                                                        }
-                                                                        onClick={() =>
-                                                                            setQuotation((prev) => ({
-                                                                                ...prev,
-                                                                                discount: { ...prev.discount, mode: "single" },
-                                                                            }))
-                                                                        }
-                                                                    >
-                                                                        Single Discount
-                                                                    </button>
-                                                                    <button
-                                                                        type="button"
-                                                                        className={
-                                                                            quotation.discount.mode === "category" ? "active" : ""
-                                                                        }
-                                                                        onClick={() =>
-                                                                            setQuotation((prev) => ({
-                                                                                ...prev,
-                                                                                discount: { ...prev.discount, mode: "category" },
-                                                                            }))
-                                                                        }
-                                                                    >
-                                                                        Category-Wise Discounts
-                                                                    </button>
-                                                                </div>
+                                                                {/* Figma #137: as in Create Proposal, offered only when already category-wise */}
+                                                                {quotation.discount.mode === "category" && (
+                                                                    <div className="proposal-discount-mode-pills">
+                                                                        <button
+                                                                            type="button"
+                                                                            onClick={() =>
+                                                                                setQuotation((prev) => ({
+                                                                                    ...prev,
+                                                                                    discount: { ...prev.discount, mode: "single" },
+                                                                                }))
+                                                                            }
+                                                                        >
+                                                                            Single Discount
+                                                                        </button>
+                                                                        <button
+                                                                            type="button"
+                                                                            className={
+                                                                                quotation.discount.mode === "category" ? "active" : ""
+                                                                            }
+                                                                            onClick={() =>
+                                                                                setQuotation((prev) => ({
+                                                                                    ...prev,
+                                                                                    discount: { ...prev.discount, mode: "category" },
+                                                                                }))
+                                                                            }
+                                                                        >
+                                                                            Category-Wise Discounts
+                                                                        </button>
+                                                                    </div>
+                                                                )}
 
                                                                 {quotation.discount.mode === "single" ? (
                                                                     <div className="proposal-grid-3">
@@ -1611,7 +1609,7 @@ export default function BoqGenerateProposalModal({
                                                             <div className="proposal-section-title-wrap">
                                                                 <span className="proposal-section-num">7</span>
                                                                 <div>
-                                                                    <h3>Scope Notes &amp; Internal Notes</h3>
+                                                                    <h3>Scope Notes</h3>
                                                                     <p>Inclusions and exclusions printed under Payment Schedule.</p>
                                                                 </div>
                                                             </div>
@@ -1640,15 +1638,6 @@ export default function BoqGenerateProposalModal({
                                                                         scopeNotes: e.target.value,
                                                                     }))
                                                                 }
-                                                            />
-                                                        </div>
-                                                        <div className="proposal-field" style={{ marginTop: 10 }}>
-                                                            <label>Internal Notes (Not printed on PDF)</label>
-                                                            <textarea
-                                                                rows={2}
-                                                                value={internalNotes}
-                                                                onChange={(e) => setInternalNotes(e.target.value)}
-                                                                placeholder="Internal margin or negotiation notes..."
                                                             />
                                                         </div>
                                                     </div>

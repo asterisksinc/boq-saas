@@ -135,9 +135,7 @@ export default function ProposalEditorModal({
     const [projectName, setProjectName] = useState(initialTemplate ? `${initialTemplate.name} Proposal` : "");
     const [sourceId, setSourceId] = useState(initialTemplate?.id || initialBoqId || "");
     const [sourceLabel, setSourceLabel] = useState("");
-    const [internalNotes, setInternalNotes] = useState(
-        initialTemplate ? `Generated from template: ${initialTemplate.name}` : ""
-    );
+    const [internalNotes, setInternalNotes] = useState("");
     const [scopeItems, setScopeItems] = useState<string[]>([]);
     const [createdProposal, setCreatedProposal] = useState<Proposal | null>(null);
 
@@ -2136,6 +2134,13 @@ export default function ProposalEditorModal({
                                                     }
                                                 />
                                             </div>
+                                            {/* Figma #140 removed the input; notes saved earlier stay readable */}
+                                            {internalNotes.trim() && (
+                                                <div className="proposal-field" style={{ marginTop: 12 }}>
+                                                    <label>Internal Notes (saved earlier, not printed on the PDF)</label>
+                                                    <p style={{ margin: 0, whiteSpace: "pre-wrap", color: "#475569" }}>{internalNotes}</p>
+                                                </div>
+                                            )}
                                         </section>
 
                                         {/* SECTION 9: Terms and Conditions */}
