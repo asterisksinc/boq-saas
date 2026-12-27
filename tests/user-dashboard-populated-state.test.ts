@@ -183,7 +183,7 @@ describe("User Dashboard Dynamic Populated State — Figma Design Specifications
 
             // BOQs query (real schema computes grand_total dynamically from boq_items + markup/tax)
             expect(routeContent).toContain('supabase.from("boqs").select("id,status,markup_percent,tax_percent,created_at").eq("workspace_id", wid)');
-            expect(routeContent).toContain('supabase.from("boq_items").select("boq_id,amount").eq("workspace_id", wid)');
+            expect(routeContent).toContain('supabase.from("boq_items").select("boq_id,quantity,rate,waste_percent,tax_percent").eq("workspace_id", wid)');
 
             // Invoices query
             expect(routeContent).toContain('supabase.from("invoices").select("id,status,subtotal,total_amount,total_paid,created_at")');
