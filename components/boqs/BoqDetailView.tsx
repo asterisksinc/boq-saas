@@ -714,6 +714,15 @@ export default function BoqDetailView({ activeBoq, onBack, onMutated }: BoqDetai
                                 <Copy size={15} />
                                 <span>Duplicate</span>
                             </button>
+                                    <button
+                                        type="button"
+                                        role="menuitem"
+                                        className="boq-action-dropdown-item"
+                                        onClick={() => setShowTemplateModal(true)}
+                                    >
+                                        <FileText size={15} />
+                                        <span>Use Template</span>
+                                    </button>
                                 </div>
                             </ActionMenu>
                         )}
@@ -816,15 +825,6 @@ export default function BoqDetailView({ activeBoq, onBack, onMutated }: BoqDetai
                             >
                                 <FileSpreadsheet size={16} />
                                 <span>Import Excel</span>
-                            </button>
-
-                            <button
-                                type="button"
-                                className="boq-btn-toolbar-template"
-                                onClick={() => setShowTemplateModal(true)}
-                            >
-                                <FileText size={16} />
-                                <span>Use Template</span>
                             </button>
 
                             <button
