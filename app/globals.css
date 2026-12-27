@@ -62017,3 +62017,9 @@ tbody tr:has(> td > .tes), tbody tr:has(> td > .tes):hover { background: transpa
     .costing-table-card { display: flex; flex-direction: column; min-height: calc(100vh - 353px); }
     .costing-table-card > :last-child { margin-top: auto; }
 }
+
+/* Figma #3: the overview fills the viewport instead of leaving a band under the cards */
+@media (min-width: 1101px) {
+    .fig-dashboard .fig-dashboard-left > .fig-analytics { flex: 1 0 auto; height: auto; }
+    .fig-dashboard .fig-dashboard-art { height: auto; min-height: 0; }
+}
