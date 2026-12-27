@@ -1784,3 +1784,6 @@
   outline: 2px solid #2563eb;
   outline-offset: 2px;
 }
+
+/* Figma #13: contact icon in the card header */
+.ld-lead-card-icon { border-radius: 50%; background: #EFF6FF; color: #64748B; }

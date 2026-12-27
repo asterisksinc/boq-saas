@@ -2,7 +2,7 @@
 
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Columns3, LayoutList, Mail, Phone, Plus, Search, SlidersHorizontal, X } from "lucide-react";
+import { Columns3, LayoutList, Mail, Phone, Plus, Search, SlidersHorizontal, X, Contact } from "lucide-react";
 import DashboardRail from "@/components/DashboardRail";
 import DashboardHeader from "@/components/DashboardHeader";
 import { LeadFormDrawer } from "@/components/leads/LeadDrawers";
@@ -460,7 +460,7 @@ function LeadBoard({
                                 onKeyDown={(e) => e.key === "Enter" && onOpen(lead)}
                             >
                                 <div className="ld-lead-card-project">
-                                    <span className="ld-lead-card-icon" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 30 30" fill="none" xmlns="http://www.w3.org/2000/svg"><rect width="30" height="30" rx="15" fill="#EFF6FF"/><path d="M10.3333 10.9167V19.0833H19.6666V12.0833H14.7583L13.5917 10.9167H10.3333ZM15.2416 10.9167H20.25C20.5721 10.9167 20.8333 11.1778 20.8333 11.5V19.6667C20.8333 19.9888 20.5721 20.25 20.25 20.25H9.74996C9.4278 20.25 9.16663 19.9888 9.16663 19.6667V10.3333C9.16663 10.0112 9.4278 9.75 9.74996 9.75H14.0749L15.2416 10.9167Z" fill="#64748B"/></svg></span>
+                                    <span className="ld-lead-card-icon" aria-hidden="true"><Contact size={14} /></span>
                                     <span className="ld-two-line ld-two-line--small">
                                         <strong>{lead.project?.name ?? "No project"}</strong>
                                         <span>{lead.project?.projectCode ?? ""}</span>
