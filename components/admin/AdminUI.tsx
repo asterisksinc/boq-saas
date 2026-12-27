@@ -1496,7 +1496,7 @@ function AdminFormModal({ title, onClose, children }: { title: string; onClose: 
         position: "fixed",
         inset: 0,
         zIndex: 90,
-        background: "rgba(15, 23, 42, 0.5)",
+        background: "var(--scrim)",
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
@@ -1507,7 +1507,7 @@ function AdminFormModal({ title, onClose, children }: { title: string; onClose: 
       aria-modal="true"
     >
       <div
-        className="admin-panel"
+        className="dialog-panel admin-panel"
         style={{ width: "100%", maxWidth: 460, padding: 24, display: "flex", flexDirection: "column", gap: 12 }}
         onClick={(e) => e.stopPropagation()}
       >

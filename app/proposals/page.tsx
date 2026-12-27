@@ -1,5 +1,6 @@
 "use client";
 
+import { InlineLoader } from "@/components/Preloader";
 import "./proposals-redesign.css";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -17,6 +18,7 @@ import {
     Plus,
     RotateCcw,
     Search,
+    SlidersHorizontal,
     Send,
     Trash2,
     X,
@@ -116,6 +118,7 @@ export default function ProposalsPage() {
     const [busyRowId, setBusyRowId] = useState<string | null>(null);
 
     // Filter, Search & Sort states
+    const [filtersOpen, setFiltersOpen] = useState(false);
     const [searchQuery, setSearchQuery] = useState("");
     const [debouncedSearch, setDebouncedSearch] = useState("");
     const [statusFilter, setStatusFilter] = useState("all");
@@ -463,14 +466,6 @@ export default function ProposalsPage() {
                                 <FileText size={16} />
                                 <span>Templates</span>
                             </button>
-                            <button
-                                type="button"
-                                className="btn-new-proposal"
-                                onClick={openNewProposal}
-                            >
-                                <Plus size={16} strokeWidth={2.5} />
-                                <span>Create Proposal</span>
-                            </button>
                         </div>
                     </div>
 
@@ -545,6 +540,26 @@ export default function ProposalsPage() {
                             />
                         </div>
 
+                        {/* Figma #129: search, filter and primary action share one row, as on Costing Library */}
+                        <button
+                            type="button"
+                            className={`proposals-filter-toggle ${filtersOpen || hasActiveFilters ? "is-active" : ""}`}
+                            aria-label="Filters"
+                            aria-expanded={filtersOpen}
+                            onClick={() => setFiltersOpen((open) => !open)}
+                        >
+                            <SlidersHorizontal size={18} aria-hidden="true" />
+                        </button>
+                            <button
+                                type="button"
+                                className="btn-new-proposal"
+                                onClick={openNewProposal}
+                            >
+                                <Plus size={16} strokeWidth={2.5} />
+                                <span>Create Proposal</span>
+                            </button>
+
+                        {filtersOpen && (
                         <div className="proposals-filter-controls">
                             <select
                                 className="proposals-filter-select"
@@ -658,6 +673,7 @@ export default function ProposalsPage() {
                                 </button>
                             )}
                         </div>
+                        )}
                     </section>
 
                     {/* Proposals & Quotations Listing Table */}
@@ -682,7 +698,7 @@ export default function ProposalsPage() {
                                     {loading ? (
                                         <tr>
                                             <td colSpan={10} className="proposals-table-loading">
-                                                Loading proposals and quotations...
+                                                <InlineLoader label="Loading proposals and quotations..." />
                                             </td>
                                         </tr>
                                     ) : proposals.length === 0 ? (
@@ -911,28 +927,10 @@ export default function ProposalsPage() {
                                                                           type="button"
                                                                           className="proposals-dropdown-item"
                                                                           role="menuitem"
-                                                                          onClick={() => void handleDownloadPdf(item)}
-                                                                      >
-                                                                          <Download size={14} />
-                                                                          <span>Download PDF</span>
-                                                                      </button>
-                                                                      <button
-                                                                          type="button"
-                                                                          className="proposals-dropdown-item"
-                                                                          role="menuitem"
                                                                           onClick={() => void handleDuplicate(item)}
                                                                       >
                                                                           <Copy size={14} />
-                                                                          <span>Duplicate</span>
-                                                                      </button>
-                                                                      <button
-                                                                          type="button"
-                                                                          className="proposals-dropdown-item"
-                                                                          role="menuitem"
-                                                                          onClick={() => void handleCreateRevision(item)}
-                                                                      >
-                                                                          <GitBranch size={14} />
-                                                                          <span>Create Revision</span>
+                                                                          <span>Duplicate Proposal</span>
                                                                       </button>
                                                                       {isDraft && (
                                                                           <button
@@ -989,6 +987,24 @@ export default function ProposalsPage() {
                                                                                   <span>Mark Rejected</span>
                                                                               </button>
                                                                           )}
+                                                                      <button
+                                                                          type="button"
+                                                                          className="proposals-dropdown-item"
+                                                                          role="menuitem"
+                                                                          onClick={() => void handleCreateRevision(item)}
+                                                                      >
+                                                                          <GitBranch size={14} />
+                                                                          <span>Create Revision</span>
+                                                                      </button>
+                                                                      <button
+                                                                          type="button"
+                                                                          className="proposals-dropdown-item"
+                                                                          role="menuitem"
+                                                                          onClick={() => void handleDownloadPdf(item)}
+                                                                      >
+                                                                          <Download size={14} />
+                                                                          <span>Download PDF</span>
+                                                                      </button>
                                                                       <button
                                                                           type="button"
                                                                           className="proposals-dropdown-item danger"
@@ -1307,8 +1323,9 @@ function ProposalTemplatesModal({
 
                 <div className="proposal-modal-inner-card">
                     {loading ? (
-                        <div style={{ padding: 24, textAlign: "center", fontSize: 13.5, color: "#64748B" }}>
-                            Loading workspace templates...
+                        <div style={{ padding: 24, display: "flex", justifyContent: "center", width: "100%", fontSize: 13.5, color: "#64748B" }}>
+                            {/* Figma #143: the spinner alone, no message */}
+                            <InlineLoader />
                         </div>
                     ) : loadError ? (
                         <div style={{ padding: 16, fontSize: 13.5, color: "#B91C1C" }}>{loadError}</div>

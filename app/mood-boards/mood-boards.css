@@ -783,7 +783,7 @@
   position: fixed;
   inset: 0;
   z-index: 100;
-  background: rgba(15, 23, 42, 0.55);
+  background: var(--scrim);
   backdrop-filter: blur(4px);
   display: flex;
   align-items: center;
@@ -1397,7 +1397,7 @@
   inset: 0;
   width: 100vw;
   height: 100vh;
-  background: rgba(0, 0, 0, 0.2);
+  background: var(--scrim);
   backdrop-filter: blur(7px);
   -webkit-backdrop-filter: blur(7px);
   z-index: 10050;
@@ -4127,7 +4127,7 @@
   inset: 0;
   width: 100vw;
   height: 100vh;
-  background: rgba(0, 0, 0, 0.2);
+  background: var(--scrim);
   backdrop-filter: blur(7px);
   -webkit-backdrop-filter: blur(7px);
   z-index: 1000;

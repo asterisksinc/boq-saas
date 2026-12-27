@@ -1,5 +1,6 @@
 "use client";
 
+import { Spinner } from "@/components/Preloader";
 import React, { useState, useMemo, useEffect, useRef } from "react";
 import {
     FolderPlus,
@@ -17,10 +18,18 @@ import {
     Loader2,
     CheckCircle2,
     AlertCircle,
+    ChevronUp,
+    FolderOpen,
 } from "lucide-react";
 import { type BoqListItem, formatFullIndianCurrency } from "@/lib/domain/boq-data";
 import { apiRequest, getApiErrorMessage } from "@/lib/api/client";
 import type { BoqItem, BoqSubcategory, BoqCategory } from "@/lib/types";
+import AddCategoriesModal from "@/components/boqs/AddCategoriesModal";
+import PickItemsDrawer from "@/components/boqs/PickItemsDrawer";
+import PickSubcategoriesModal from "@/components/boqs/PickSubcategoriesModal";
+import { getCostingCategories } from "@/lib/api/costing";
+import { itemCategories, pickedItemPayload, subcategoryOptions, type PickerCategory, type PickerItem } from "@/lib/boq/pickers";
+import InlineNumberCell from "@/components/boqs/InlineNumberCell";
 import ActionMenu from "@/components/ui/ActionMenu";
 
 interface BoqRoom {
@@ -34,6 +43,9 @@ interface BoqRoom {
 interface BoqRoomCategoryViewProps {
     activeBoq: BoqListItem;
     room: BoqRoom;
+    /** Every room in the BOQ, listed in the side panel */
+    rooms?: BoqRoom[];
+    onSelectRoom?: (roomId: string) => void;
     onBackToBoq: () => void;
     onBackToList: () => void;
     onRefreshBoq: () => Promise<void>;
@@ -61,6 +73,8 @@ function computeItemAmount(item: {
 export default function BoqRoomCategoryView({
     activeBoq,
     room,
+    rooms,
+    onSelectRoom,
     onBackToBoq,
     onBackToList,
     onRefreshBoq,
@@ -124,10 +138,12 @@ export default function BoqRoomCategoryView({
         return activeCategoryItems.reduce((acc, it) => acc + (Number(it.quantity) || 0), 0);
     }, [activeCategoryItems]);
 
+    // Side panel: the open room shows its categories and can be folded
+    const navRooms = rooms?.length ? rooms : [room];
+    const [roomFolded, setRoomFolded] = useState(false);
+
     // ── Modals State ──
     const [showAddCategoryModal, setShowAddCategoryModal] = useState(false);
-    const [newCategoryName, setNewCategoryName] = useState("");
-    const [newCategoryDesc, setNewCategoryDesc] = useState("");
 
     const [showEditCategoryModal, setShowEditCategoryModal] = useState(false);
     const [editCategoryName, setEditCategoryName] = useState("");
@@ -203,42 +219,31 @@ export default function BoqRoomCategoryView({
 
     // ──────────────── Category Handlers ────────────────
 
-    const handleCreateCategory = async (e: React.FormEvent) => {
-        e.preventDefault();
-        const trimmed = newCategoryName.trim();
-        if (!trimmed) {
-            setFeedbackError("Category name cannot be empty.");
-            return;
-        }
+    const openAddCategoryModal = () => {
+        setFeedbackError("");
+        setShowAddCategoryModal(true);
+    };
 
-        if (categories.some((c) => c.name.toLowerCase() === trimmed.toLowerCase())) {
-            setFeedbackError(`Category "${trimmed}" already exists in ${room.name}.`);
-            return;
-        }
-
+    const handleAddCategories = async (names: string[]) => {
         setLoadingAction(true);
         setFeedbackError("");
         try {
-            const data = await apiRequest<{ id?: string }>(`/api/v1/boqs/${activeBoq.id}/rooms/${room.id}/categories`, {
+            const data = await apiRequest<{ items?: { id: string; name: string }[] }>(`/api/v1/boqs/${activeBoq.id}/rooms/${room.id}/categories/bulk`, {
                 method: "POST",
-                body: JSON.stringify({
-                    name: trimmed,
-                    description: newCategoryDesc.trim() || undefined,
-                }),
+                body: JSON.stringify({ names }),
             });
 
-            setNewCategoryName("");
-            setNewCategoryDesc("");
             setShowAddCategoryModal(false);
-            setFeedbackSuccess(`Category "${trimmed}" created successfully.`);
+            setFeedbackSuccess(names.length === 1 ? `Category "${names[0]}" added.` : `${names.length} categories added.`);
             setTimeout(() => setFeedbackSuccess(""), 4000);
 
             await onRefreshBoq();
-            if (data?.id) {
-                setSelectedCategoryId(data.id);
+            const first = data?.items?.find((c) => c.name === names[0]);
+            if (first) {
+                setSelectedCategoryId(first.id);
             }
         } catch (err) {
-            setFeedbackError(getApiErrorMessage(err) || "Failed to create category.");
+            setFeedbackError(getApiErrorMessage(err) || "Failed to add categories.");
         } finally {
             setLoadingAction(false);
         }
@@ -300,6 +305,66 @@ export default function BoqRoomCategoryView({
             setFeedbackError(getApiErrorMessage(err) || "Failed to delete category.");
         } finally {
             setLoadingAction(false);
+        }
+    };
+
+    // ──────────────── Library pickers (figma #114, #115) ────────────────
+    const [costingCategories, setCostingCategories] = useState<PickerCategory[]>([]);
+    const [showSubcategoryPicker, setShowSubcategoryPicker] = useState(false);
+    /** null is closed; `sub` is the sub-category the items go under */
+    const [itemPicker, setItemPicker] = useState<{ sub: BoqSubcategory | null } | null>(null);
+
+    useEffect(() => {
+        let cancelled = false;
+        // seed: false, so opening a BOQ never writes default categories to the workspace
+        getCostingCategories({ pageSize: 100, seed: false })
+            .then((res) => { if (!cancelled) setCostingCategories((res?.items ?? []) as PickerCategory[]); })
+            .catch(() => undefined);
+        return () => { cancelled = true; };
+    }, []);
+
+    const subcategoryChoices = subcategoryOptions(costingCategories, activeCategory?.name ?? "", subcategories.map((s) => s.name));
+
+    const openCustomSubcategory = () => {
+        setShowSubcategoryPicker(false);
+        setNewSubcategoryName("");
+        setNewSubcategoryDesc("");
+        setFeedbackError("");
+        setShowAddSubcategoryModal(true);
+    };
+
+    // With nothing to tick, go straight to typing a name
+    const openSubcategoryPicker = () => {
+        if (!subcategoryChoices.length) return openCustomSubcategory();
+        setFeedbackError("");
+        setShowSubcategoryPicker(true);
+    };
+
+    const openAddItemModal = (sub: BoqSubcategory | null) => {
+        setFeedbackError("");
+        setItemPicker({ sub });
+    };
+
+    /** One request at a time through the existing endpoints; a failure says how many got in. */
+    const addPicked = async (path: string, bodies: object[], noun: string, close: () => void) => {
+        setLoadingAction(true);
+        setFeedbackError("");
+        let added = 0;
+        try {
+            for (const body of bodies) {
+                await apiRequest(path, { method: "POST", body: JSON.stringify(body) });
+                added += 1;
+            }
+            close();
+            setFeedbackSuccess(`${added} ${added === 1 ? noun : noun.replace(/y$/, "ie") + "s"} added.`);
+            setTimeout(() => setFeedbackSuccess(""), 4000);
+        } catch (err) {
+            // Close after a partial add, so retrying cannot add the same ones twice
+            if (added) close();
+            setFeedbackError(`${added} of ${bodies.length} ${noun.replace(/y$/, "ie")}s added. ${getApiErrorMessage(err) || ""}`.trim());
+        } finally {
+            setLoadingAction(false);
+            if (added) await onRefreshBoq();
         }
     };
 
@@ -411,7 +476,7 @@ export default function BoqRoomCategoryView({
 
     // ──────────────── Item Handlers ────────────────
 
-    const openAddItemModal = (subcat?: BoqSubcategory | null) => {
+    const openNewItemForm = (subcat?: BoqSubcategory | null) => {
         setTargetSubcategoryForAdd(subcat || null);
         setAddItemSubcatId(subcat?.id || "");
         setItemName("");
@@ -539,6 +604,41 @@ export default function BoqRoomCategoryView({
         }
     };
 
+    // Save one value typed straight into the table; the server leaves the rest alone
+    const saveItemField = async (itemId: string, patch: { quantity: number } | { rate: number }) => {
+        setFeedbackError("");
+        try {
+            await apiRequest(`/api/v1/boqs/${activeBoq.id}/items/${itemId}`, {
+                method: "PATCH",
+                body: JSON.stringify(patch),
+            });
+            await onRefreshBoq();
+        } catch (err) {
+            setFeedbackError(getApiErrorMessage(err) || "Failed to update item.");
+        }
+    };
+
+    const quantityCell = (item: BoqItem) => (
+        <InlineNumberCell
+            value={Number(item.quantity) || 0}
+            display={String(item.quantity)}
+            label={`Quantity of ${item.name}`}
+            onInvalid={setFeedbackError}
+            onSave={(quantity) => saveItemField(item.id, { quantity })}
+        />
+    );
+
+    const rateCell = (item: BoqItem) => (
+        <InlineNumberCell
+            value={Number(item.rate) || 0}
+            display={new Intl.NumberFormat("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Number(item.rate) || 0)}
+            label={`Rate of ${item.name}`}
+            allowZero
+            onInvalid={setFeedbackError}
+            onSave={(rate) => saveItemField(item.id, { rate })}
+        />
+    );
+
     const confirmDeleteItem = (item: BoqItem) => {
         setDeleteTarget({
             type: "item",
@@ -653,12 +753,7 @@ export default function BoqRoomCategoryView({
                     <button
                         type="button"
                         className="boq-btn-add-more-category"
-                        onClick={() => {
-                            setNewCategoryName("");
-                            setNewCategoryDesc("");
-                            setFeedbackError("");
-                            setShowAddCategoryModal(true);
-                        }}
+                        onClick={openAddCategoryModal}
                     >
                         <span>{categories.length === 0 ? "Add Categories" : "Add More Categories"}</span>
                         <Plus size={18} />
@@ -667,6 +762,41 @@ export default function BoqRoomCategoryView({
                     {/* Divider */}
                     <div className="boq-room-panel-divider" />
 
+                    {/* Rooms, with the open room's categories under it (figma #116, #120) */}
+                    <nav className="boq-room-nav" aria-label="Rooms and categories">
+                        {navRooms.map((navRoom) => {
+                            const isOpenRoom = navRoom.id === room.id;
+                            const expanded = isOpenRoom && !roomFolded;
+                            const roomItemCount = (navRoom.categories || []).reduce((n, c) => n + (c.items?.length || 0), 0);
+                            const RoomFolder = isOpenRoom ? FolderOpen : Folder;
+                            return (
+                                <div key={navRoom.id} className="boq-room-nav-group">
+                                    <div className="boq-room-nav-row">
+                                        <button
+                                            type="button"
+                                            className="boq-room-nav-toggle"
+                                            aria-expanded={expanded}
+                                            aria-current={isOpenRoom ? "true" : undefined}
+                                            onClick={() => (isOpenRoom ? setRoomFolded((f) => !f) : onSelectRoom?.(navRoom.id))}
+                                        >
+                                            {expanded ? <ChevronUp size={20} /> : <ChevronDown size={20} />}
+                                            <RoomFolder size={20} />
+                                            <span className="boq-room-nav-name">{navRoom.name}</span>
+                                        </button>
+                                        {isOpenRoom && (
+                                            <button
+                                                type="button"
+                                                className="boq-room-nav-add"
+                                                aria-label={`Add category to ${navRoom.name}`}
+                                                onClick={openAddCategoryModal}
+                                            >
+                                                <Plus size={20} />
+                                            </button>
+                                        )}
+                                        <span className="boq-room-category-item-badge">{roomItemCount}</span>
+                                    </div>
+                                    {expanded && (
+                    <>
                     {/* Category List (Frame 2147225387) */}
                     <div className="boq-room-category-list">
                         {categories.length === 0 ? (
@@ -701,14 +831,18 @@ export default function BoqRoomCategoryView({
                                             <Folder className="boq-room-category-item-icon" />
                                             <span className="boq-room-category-item-name">{cat.name}</span>
                                         </div>
-                                        <span className="boq-room-category-item-badge">
-                                            Item {itemCount}
-                                        </span>
+                                        <span className="boq-room-category-item-badge">{itemCount}</span>
                                     </div>
                                 );
                             })
                         )}
                     </div>
+                    </>
+                                    )}
+                                </div>
+                            );
+                        })}
+                    </nav>
                 </aside>
 
                 {/* ── Right Main Content Panel (Frame 2147225072) ── */}
@@ -743,12 +877,7 @@ export default function BoqRoomCategoryView({
                                     <button
                                         type="button"
                                         className="boq-btn-add-subcategory-primary project-create-continue-btn"
-                                        onClick={() => {
-                                            setNewSubcategoryName("");
-                                            setNewSubcategoryDesc("");
-                                            setFeedbackError("");
-                                            setShowAddSubcategoryModal(true);
-                                        }}
+                                        onClick={openSubcategoryPicker}
                                     >
                                         <Plus size={18} />
                                         <span>Add Subcategory</span>
@@ -873,11 +1002,7 @@ export default function BoqRoomCategoryView({
                                             type="button"
                                             className="boq-btn-add-subcategory-primary project-create-continue-btn"
                                             style={{ marginTop: "8px" }}
-                                            onClick={() => {
-                                                setNewSubcategoryName("");
-                                                setNewSubcategoryDesc("");
-                                                setShowAddSubcategoryModal(true);
-                                            }}
+                                            onClick={openSubcategoryPicker}
                                         >
                                             <Plus size={16} />
                                             <span>Add First Subcategory</span>
@@ -1017,13 +1142,8 @@ export default function BoqRoomCategoryView({
                                                                                         </div>
                                                                                     </td>
                                                                                     <td className="col-unit">{item.unit || "Nos"}</td>
-                                                                                    <td className="col-qty">{item.quantity}</td>
-                                                                                    <td className="col-rate">
-                                                                                        {new Intl.NumberFormat("en-IN", {
-                                                                                            minimumFractionDigits: 2,
-                                                                                            maximumFractionDigits: 2,
-                                                                                        }).format(Number(item.rate) || 0)}
-                                                                                    </td>
+                                                                                    <td className="col-qty">{quantityCell(item)}</td>
+                                                                                    <td className="col-rate">{rateCell(item)}</td>
                                                                                     <td className="col-waste">{item.waste_percent ?? (item as any).wastePercent ?? 0}%</td>
                                                                                     <td className="col-tax">{item.tax_percent ?? (item as any).taxPercent ?? 18}%</td>
                                                                                     <td className="col-amount">
@@ -1186,13 +1306,8 @@ export default function BoqRoomCategoryView({
                                                                             </div>
                                                                         </td>
                                                                         <td className="col-unit">{item.unit || "Nos"}</td>
-                                                                        <td className="col-qty">{item.quantity}</td>
-                                                                        <td className="col-rate">
-                                                                            {new Intl.NumberFormat("en-IN", {
-                                                                                minimumFractionDigits: 2,
-                                                                                maximumFractionDigits: 2,
-                                                                            }).format(Number(item.rate) || 0)}
-                                                                        </td>
+                                                                        <td className="col-qty">{quantityCell(item)}</td>
+                                                                        <td className="col-rate">{rateCell(item)}</td>
                                                                         <td className="col-waste">{item.waste_percent ?? (item as any).wastePercent ?? 0}%</td>
                                                                         <td className="col-tax">{item.tax_percent ?? (item as any).taxPercent ?? 18}%</td>
                                                                         <td className="col-amount">
@@ -1363,7 +1478,7 @@ export default function BoqRoomCategoryView({
                                 type="button"
                                 className="boq-btn-add-more-category"
                                 style={{ maxWidth: "240px", margin: "0 auto" }}
-                                onClick={() => setShowAddCategoryModal(true)}
+                                onClick={openAddCategoryModal}
                             >
                                 <Plus size={18} />
                                 <span>Add Category</span>
@@ -1375,73 +1490,16 @@ export default function BoqRoomCategoryView({
 
             {/* ── MODALS ── */}
 
-            {/* 1. Add Category Modal */}
+            {/* 1. Add Categories */}
             {showAddCategoryModal && (
-                <div className="boq-modal-backdrop" onClick={() => setShowAddCategoryModal(false)}>
-                    <div className="boq-create-modal boq-category-form-modal" onClick={(e) => e.stopPropagation()} style={{ maxWidth: "480px" }}>
-                        <div className="boq-create-header">
-                            <div>
-                                <h3 className="boq-category-form-title" style={{ margin: 0 }}>
-                                    Add More Categories
-                                </h3>
-                                <p style={{ margin: "4px 0 0", color: "#64748B" }}>
-                                    Create a new category for <strong>{room.name}</strong>
-                                </p>
-                            </div>
-                            <button
-                                type="button"
-                                className="boq-close-button"
-                                onClick={() => setShowAddCategoryModal(false)}
-                            >
-                                <X size={18} />
-                            </button>
-                        </div>
-
-                        <form onSubmit={handleCreateCategory} className="boq-category-form" style={{ marginTop: "16px" }}>
-                            <div className="boq-category-form-field" style={{ marginBottom: "14px" }}>
-                                <label className="boq-category-form-label">Category Name *</label>
-                                <input
-                                    type="text"
-                                    className="boq-category-form-control"
-                                    placeholder="e.g. Furniture, Electrical, Painting"
-                                    value={newCategoryName}
-                                    onChange={(e) => setNewCategoryName(e.target.value)}
-                                    autoFocus
-                                    required
-                                />
-                            </div>
-
-                            <div className="boq-category-form-field" style={{ marginBottom: "20px" }}>
-                                <label className="boq-category-form-label">Notes / Description (Optional)</label>
-                                <textarea
-                                    className="boq-category-form-control"
-                                    rows={2}
-                                    placeholder="Optional category description or notes"
-                                    value={newCategoryDesc}
-                                    onChange={(e) => setNewCategoryDesc(e.target.value)}
-                                />
-                            </div>
-
-                            <div style={{ display: "flex", justifyContent: "flex-end", gap: "10px" }}>
-                                <button
-                                    type="button"
-                                    className="project-create-cancel-btn"
-                                    onClick={() => setShowAddCategoryModal(false)}
-                                    disabled={loadingAction}
-                                >
-                                    Cancel
-                                </button>
-                                <button
-                                    type="submit"
-                                    className="project-create-continue-btn"
-                                    disabled={loadingAction || !newCategoryName.trim()}
-                                >
-                                    {loadingAction ? "Creating..." : "Create Category"}
-                                </button>
-                            </div>
-                        </form>
-                    </div>
-                </div>
+                <AddCategoriesModal
+                    roomName={room.name}
+                    existingNames={categories.map((c) => c.name)}
+                    saving={loadingAction}
+                    error={feedbackError}
+                    onClose={() => setShowAddCategoryModal(false)}
+                    onSubmit={handleAddCategories}
+                />
             )}
 
             {/* 2. Edit Category Modal */}
@@ -1557,7 +1615,9 @@ export default function BoqRoomCategoryView({
                                     className="project-create-continue-btn"
                                     disabled={loadingAction || !newSubcategoryName.trim()}
                                 >
-                                    {loadingAction ? "Adding..." : "Add Subcategory"}
+                                    {loadingAction ? (
+                                        <span className="boq-addcat-saving"><Spinner size={16} /> Adding...</span>
+                                    ) : "Add Subcategory"}
                                 </button>
                             </div>
                         </form>
@@ -1615,6 +1675,44 @@ export default function BoqRoomCategoryView({
                         </form>
                     </div>
                 </div>
+            )}
+
+            {showSubcategoryPicker && activeCategory && (
+                <PickSubcategoriesModal
+                    categoryName={activeCategory.name}
+                    options={subcategoryChoices}
+                    saving={loadingAction}
+                    error={feedbackError}
+                    onClose={() => setShowSubcategoryPicker(false)}
+                    onCustom={openCustomSubcategory}
+                    onSubmit={(names) => void addPicked(
+                        `/api/v1/boqs/${activeBoq.id}/categories/${activeCategory.id}/subcategories`,
+                        names.map((name) => ({ name })),
+                        "sub-category",
+                        () => setShowSubcategoryPicker(false),
+                    )}
+                />
+            )}
+
+            {itemPicker && activeCategory && (
+                <PickItemsDrawer
+                    categoryIds={itemCategories(costingCategories, activeCategory.name, itemPicker.sub?.name).map((c) => c.id)}
+                    context={`${activeCategory.name}${itemPicker.sub ? ` → ${itemPicker.sub.name}` : ""}`}
+                    saving={loadingAction}
+                    error={feedbackError}
+                    onClose={() => setItemPicker(null)}
+                    onNewItem={() => {
+                        const { sub } = itemPicker;
+                        setItemPicker(null);
+                        openNewItemForm(sub);
+                    }}
+                    onSubmit={(picked: PickerItem[]) => void addPicked(
+                        `/api/v1/boqs/${activeBoq.id}/categories/${activeCategory.id}/items`,
+                        picked.map((item) => pickedItemPayload(item, costingCategories, itemPicker.sub)),
+                        "item",
+                        () => setItemPicker(null),
+                    )}
+                />
             )}
 
             {/* 5. Add Item Modal (Contextual to Selected Subcategory) */}

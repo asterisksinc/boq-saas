@@ -1,5 +1,6 @@
 "use client";
 
+import { InlineLoader } from "@/components/Preloader";
 import { useEffect, useRef, useState } from "react";
 import { Crosshair, Loader2, MapPin, Search } from "lucide-react";
 import type { Map as MapLibreMap, Marker } from "maplibre-gl";
@@ -224,7 +225,7 @@ export default function ProjectLocationPicker({
                         <span>The map couldn&apos;t load. Fill in the address below.</span>
                     </div>
                 ) : !ready ? (
-                    <div className="project-location-fallback"><Loader2 size={20} className="spin" /> <span>Loading map…</span></div>
+                    <div className="project-location-fallback"><Loader2 size={20} className="spin" /> <InlineLoader label="Loading map…" /></div>
                 ) : null}
             </div>
             <p className="project-field-helper" role="status">

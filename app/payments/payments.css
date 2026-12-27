@@ -741,7 +741,7 @@
     display: flex;
     justify-content: flex-end;
     padding: 20px;
-    background: rgba(148, 163, 184, 0.35);
+    background: var(--scrim);
     backdrop-filter: blur(6px);
     box-sizing: border-box;
 }
@@ -1418,7 +1418,7 @@
     align-items: center;
     justify-content: center;
     padding: 20px;
-    background: rgba(15, 23, 42, 0.45);
+    background: var(--scrim);
     backdrop-filter: blur(4px);
     box-sizing: border-box;
 }

@@ -150,7 +150,7 @@ describe("Mood Board Creation Success & Download Experience — Figma Spec Verif
 
     it("matches Modal Overlay (Rectangle 69) styling", () => {
       expect(cssContent).toContain(".mb-success-modal-overlay");
-      expect(cssContent).toContain("rgba(0, 0, 0, 0.2)");
+      expect(cssContent).toContain("var(--scrim)");
       expect(cssContent).toContain("backdrop-filter: blur(7px)");
     });
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { InlineLoader } from "@/components/Preloader";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -330,8 +331,7 @@ export default function ClientCreateInvoicePage() {
 
                                             {loadingBoqs ? (
                                                 <div style={{ padding: "20px", textAlign: "center", color: "#64748b", fontSize: "13px" }}>
-                                                    <Loader2 className="animate-spin" size={18} style={{ margin: "0 auto 6px auto", color: "#2563EB" }} />
-                                                    Loading BOQs...
+                                                    <InlineLoader label="Loading BOQs..." />
                                                 </div>
                                             ) : filteredBoqs.length === 0 ? (
                                                 <div style={{ padding: "16px", textAlign: "center", color: "#94a3b8", fontSize: "13px" }}>

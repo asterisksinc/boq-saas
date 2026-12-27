@@ -715,7 +715,7 @@ export default function TemplateDocuments({
             position: "fixed",
             inset: 0,
             zIndex: 1000,
-            background: "rgba(15, 23, 42, 0.6)",
+            background: "var(--scrim)",
             backdropFilter: "blur(4px)",
             display: "flex",
             alignItems: "center",
@@ -724,7 +724,7 @@ export default function TemplateDocuments({
           }}
           onClick={() => setIsUploadModalOpen(false)}
         >
-          <div
+          <div className="dialog-panel"
             style={{
               width: "100%",
               maxWidth: 520,
@@ -962,7 +962,7 @@ export default function TemplateDocuments({
             position: "fixed",
             inset: 0,
             zIndex: 1000,
-            background: "rgba(15, 23, 42, 0.6)",
+            background: "var(--scrim)",
             backdropFilter: "blur(4px)",
             display: "flex",
             alignItems: "center",
@@ -971,7 +971,7 @@ export default function TemplateDocuments({
           }}
           onClick={() => setPreviewDoc(null)}
         >
-          <div
+          <div className="dialog-panel"
             style={{
               width: "100%",
               maxWidth: 580,
@@ -1126,7 +1126,7 @@ export default function TemplateDocuments({
             position: "fixed",
             inset: 0,
             zIndex: 1000,
-            background: "rgba(15, 23, 42, 0.6)",
+            background: "var(--scrim)",
             backdropFilter: "blur(4px)",
             display: "flex",
             alignItems: "center",
@@ -1135,7 +1135,7 @@ export default function TemplateDocuments({
           }}
           onClick={() => setEditingDoc(null)}
         >
-          <div
+          <div className="dialog-panel"
             style={{
               width: "100%",
               maxWidth: 480,

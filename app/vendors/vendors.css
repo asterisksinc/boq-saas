@@ -609,7 +609,7 @@
     display: grid;
     place-items: center;
     padding: 24px;
-    background: rgba(15, 23, 42, .45);
+    background: var(--scrim);
 }
 .vm-overlay--drawer { display: flex; justify-content: flex-end; align-items: stretch; padding: 0; overflow: hidden; }
 .vm-drawer { display: flex; flex-direction: column; width: min(420px, 100vw); height: 100%; max-height: 100vh; max-height: 100dvh; min-height: 0; animation: vm-drawer-in .2s ease-out; background: #fff; box-shadow: -12px 0 32px rgba(15, 23, 42, .15); }
@@ -1062,7 +1062,7 @@
 .vm-side-card .vm-trust li > svg.is-ok { color: #16a34a; }
 
 /* Secure Contact Access sheet */
-.vm-overlay--blur { background: rgba(148, 163, 184, .38); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.vm-overlay--blur { background: var(--scrim); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
 .vm-modal--sheet { width: min(590px, 100%); padding: 16px; border-radius: 12px; background: #eef1f5; box-shadow: 0 24px 60px rgba(15, 23, 42, .18); }
 .vm-modal--sheet .vm-modal-close { top: 20px; right: 20px; color: var(--vm-ink); }
 .vm-modal--sheet .vm-modal-close:hover { background: rgba(255, 255, 255, .6); color: var(--vm-ink); }

@@ -1062,7 +1062,7 @@
     position: fixed;
     inset: 0;
     z-index: 1000;
-    background: rgba(0, 0, 0, 0.2);
+    background: var(--scrim);
     backdrop-filter: blur(7px);
     -webkit-backdrop-filter: blur(7px);
     display: flex;
@@ -3230,3 +3230,28 @@
     font-size: 13px;
     color: #64748B;
 }
+
+/* Figma #159: notes and terms side by side, as in the designer's full-length screen */
+.create-notes-terms-row { width: 100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+
+/* The item table fits its column without scrolling: tight fixed columns, Description takes the rest */
+.create-invoice-col-form .create-items-table-head-extended,
+.create-invoice-col-form .create-items-table-row { gap: 4px; }
+.create-invoice-col-form .create-items-th { padding: 8px 2px !important; font-size: 11px; }
+.create-invoice-col-form .th-hsn, .create-invoice-col-form .cell-hsn { width: 56px; }
+.create-invoice-col-form .th-unit, .create-invoice-col-form .cell-unit { width: 62px; }
+.create-invoice-col-form .th-tax, .create-invoice-col-form .cell-tax { width: 54px; }
+.create-invoice-col-form .create-item-input { padding-left: 5px; padding-right: 5px; min-width: 0; text-overflow: ellipsis; }
+.create-invoice-col-form input[type="number"].create-item-input { appearance: textfield; -moz-appearance: textfield; }
+.create-invoice-col-form input[type="number"].create-item-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.create-invoice-col-form .btn-create-item-delete { width: 28px; }
+
+/* Figma #160/#161: totals close the form; the total and actions stay in reach at the bottom */
+.create-totals { margin: 0; display: flex; flex-direction: column; gap: 4px; width: 100%; font: 500 14px/1.2 'Urbanist', Inter, sans-serif; color: #64748B; }
+.create-totals > div { display: flex; justify-content: space-between; padding: 10px 12px; }
+.create-totals dd { margin: 0; color: #0F172A; }
+.create-totals .create-totals-grand { background: #E5EDFC; border-radius: 8px; font-weight: 600; color: #0F172A; }
+.create-invoice-actionbar { position: sticky; bottom: 16px; z-index: 20; box-sizing: border-box; width: 100%; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding: 12px 16px; background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 14px; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12); }
+.create-actionbar-total { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 0; background: none; border: none; cursor: pointer; font-family: 'Urbanist', Inter, sans-serif; }
+.create-actionbar-total span { font-size: 11px; font-weight: 600; color: #64748B; }
+.create-actionbar-total strong { font-size: 18px; font-weight: 700; color: #0F172A; }

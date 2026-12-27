@@ -1,9 +1,11 @@
 "use client";
 
+import { InlineLoader } from "@/components/Preloader";
 import Pagination from "@/components/ui/Pagination";
 import { Check, ChevronDown, MoreHorizontal, Plus, X, ArrowLeft, Home, User, MapPin, Calendar, Briefcase, Search, Minus, Info, RefreshCcw, Edit2, Trash2, Copy, UploadCloud, Layers } from "lucide-react";
 import TableEmptyState from "@/components/shared/TableEmptyState";
 import { ChangeEvent, CSSProperties, FormEvent, useEffect, useMemo, useRef, useState, useCallback } from "react";
+import { useDragEdgeScroll } from "@/components/useDragEdgeScroll";
 import { createPortal } from "react-dom";
 import DashboardRail from "@/components/DashboardRail";
 import { LeadFormDrawer } from "@/components/leads/LeadDrawers";
@@ -1094,8 +1096,7 @@ export default function ProjectsPage() {
             {loading ? (
               <div className="projects-table-card">
                 <div className="projects-state-box">
-                  <div className="projects-state-spinner" />
-                  <p>Loading projects…</p>
+                  <InlineLoader label="Loading projects…" />
                 </div>
               </div>
             ) : !projects.length ? (
@@ -1633,6 +1634,8 @@ function Board({
   const [dragOverCol, setDragOverCol] = useState<string | null>(null);
   const [dropBeforeId, setDropBeforeId] = useState<string | null>(null);
   const [cardOrder, setCardOrder] = useState<Record<string, string[]>>({});
+  const boardRef = useRef<HTMLDivElement>(null);
+  useDragEdgeScroll(boardRef, draggedId !== null);
 
   const boardStages = useMemo(() => {
     if (stages && stages.length > 0) {
@@ -1735,6 +1738,7 @@ function Board({
 
   return (
     <div
+      ref={boardRef}
       className="projects-kanban-board"
       role="region"
       aria-label="Projects workflow board"
@@ -2015,6 +2019,8 @@ function Menu({
   );
 }
 
+const PROJECT_TYPES = ["Residential", "Commercial", "Retail", "Hospitality", "Studio", "Institutional", "Other"];
+
 function EditProjectModal({
   project,
   onClose,
@@ -2226,13 +2232,7 @@ function EditProjectModal({
                   value={form.projectType}
                   onChange={(e) => change("projectType", e.target.value)}
                 >
-                  <option value="Residential">Residential</option>
-                  <option value="Commercial">Commercial</option>
-                  <option value="Retail">Retail</option>
-                  <option value="Hospitality">Hospitality</option>
-                  <option value="Studio">Studio</option>
-                  <option value="Institutional">Institutional</option>
-                  <option value="Other">Other</option>
+                  {PROJECT_TYPES.map((type) => <option key={type} value={type}>{type}</option>)}
                 </select>
                 <div className="project-edit-select-icon">
                   <ChevronDown size={18} />
@@ -4131,7 +4131,7 @@ function Create({
         <form onSubmit={handleUseTemplate} className="project-create-flow-form">
           <div className="project-create-panel">
             {loadingTemplates ? (
-              <div className="project-create-loading">Loading project templates…</div>
+              <div className="project-create-loading"><InlineLoader label="Loading project templates…" /></div>
             ) : templates.length === 0 ? (
               <div className="project-create-empty">
                 <p>No active project templates found in your workspace.</p>
@@ -4291,7 +4291,7 @@ function Create({
       >
         <div className="project-create-panel">
           {loadingExistingProjects ? (
-            <div className="project-create-loading">Loading projects…</div>
+            <div className="project-create-loading"><InlineLoader label="Loading projects…" /></div>
           ) : existingProjects.length === 0 ? (
             <div className="project-create-empty">
               <p>No existing projects found in this workspace.</p>
@@ -4654,6 +4654,21 @@ function Create({
                   <span className="project-field-helper">
                     Use a clear name that helps your team identify the project.
                   </span>
+                </div>
+
+                {/* Figma #20: the type is chosen while creating, not only when editing */}
+                <div className="project-field-group">
+                  <label className="project-field-label" htmlFor="project-type-select">
+                    Project Type
+                  </label>
+                  <select
+                    id="project-type-select"
+                    className="project-field-select"
+                    value={form.projectType}
+                    onChange={(e) => change("projectType", e.target.value)}
+                  >
+                    {PROJECT_TYPES.map((type) => <option key={type} value={type}>{type}</option>)}
+                  </select>
                 </div>
 
                 <div className="project-details-divider" />

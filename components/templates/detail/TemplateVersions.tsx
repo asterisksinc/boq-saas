@@ -1,5 +1,6 @@
 "use client";
 
+import { InlineLoader } from "@/components/Preloader";
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import {
   Search,
@@ -678,7 +679,7 @@ export default function TemplateVersions({
                     <tr>
                       <td colSpan={10} style={{ textAlign: "center", padding: "40px 16px" }}>
                         <div style={{ color: "#64748B", fontSize: 14 }}>
-                          Loading template revisions…
+                          <InlineLoader label="Loading template revisions…" />
                         </div>
                       </td>
                     </tr>
@@ -1073,7 +1074,7 @@ export default function TemplateVersions({
           style={{
             position: "fixed",
             inset: 0,
-            background: "rgba(15, 23, 42, 0.45)",
+            background: "var(--scrim)",
             backdropFilter: "blur(4px)",
             zIndex: 1000,
             display: "flex",
@@ -1083,7 +1084,7 @@ export default function TemplateVersions({
           }}
           onClick={() => setIsNewVersionModalOpen(false)}
         >
-          <div
+          <div className="dialog-panel"
             style={{
               width: "100%",
               maxWidth: 520,
@@ -1289,7 +1290,7 @@ export default function TemplateVersions({
           style={{
             position: "fixed",
             inset: 0,
-            background: "rgba(15, 23, 42, 0.45)",
+            background: "var(--scrim)",
             backdropFilter: "blur(4px)",
             zIndex: 1000,
             display: "flex",
@@ -1299,7 +1300,7 @@ export default function TemplateVersions({
           }}
           onClick={() => setIsCompareModalOpen(false)}
         >
-          <div
+          <div className="dialog-panel"
             style={{
               width: "100%",
               maxWidth: 780,

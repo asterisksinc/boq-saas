@@ -894,7 +894,7 @@
     left: 0;
     width: 100vw;
     height: 100vh;
-    background: rgba(0, 0, 0, 0.25);
+    background: var(--scrim);
     backdrop-filter: blur(4.25px);
     -webkit-backdrop-filter: blur(4.25px);
     z-index: 1000;
@@ -2054,7 +2054,7 @@
 .activities-task-drawer-backdrop {
     position: fixed;
     inset: 0;
-    background: rgba(0, 0, 0, 0.25);
+    background: var(--scrim);
     backdrop-filter: blur(4.25px);
     -webkit-backdrop-filter: blur(4.25px);
     z-index: 1000;
@@ -2492,7 +2492,7 @@
 .view-task-drawer-backdrop {
     position: fixed;
     inset: 0;
-    background: rgba(0, 0, 0, 0.25);
+    background: var(--scrim);
     backdrop-filter: blur(4.25px);
     -webkit-backdrop-filter: blur(4.25px);
     z-index: 1000;
@@ -3513,7 +3513,7 @@
 .view-approval-drawer-backdrop {
     position: fixed;
     inset: 0;
-    background: rgba(0, 0, 0, 0.25);
+    background: var(--scrim);
     backdrop-filter: blur(4.25px);
     -webkit-backdrop-filter: blur(4.25px);
     z-index: 9999;
@@ -4389,3 +4389,47 @@
 /* Figma #55: the stage pill must not run into Assigned To */
 .activities-tasks-table .col-stage, .tasks-table .col-stage { width: 160px; min-width: 160px; }
 .activities-tasks-table .col-project, .tasks-table .col-project { width: 16%; min-width: 130px; }
+
+/* Figma #56: the status pill is a dropdown */
+.activities-task-status-select {
+    border: 0;
+    font-family: inherit;
+    cursor: pointer;
+    max-width: 100%;
+    text-align-last: center;
+}
+
+/* Figma #47: kanban / list toggle and the stage list */
+.activities-stage-view-toggle { display: inline-flex; gap: 2px; padding: 4px; border-radius: 8px; background: #FFFFFF; }
+.activities-stage-view-toggle button,
+.activities-stage-list-actions button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: #475569;
+    cursor: pointer;
+}
+.activities-stage-view-toggle button.active { background: #EFF6FF; color: #2563EB; }
+.activities-stage-list-actions { display: flex; gap: 4px; }
+.activities-stage-list-actions button:hover:not(:disabled) { background: #F1F5F9; }
+.activities-stage-list-actions button.danger { color: #DC2626; }
+.activities-stage-list-actions button:disabled { opacity: 0.35; cursor: default; }
+.activities-stage-list-dot { display: inline-block; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%; }
+
+/* The task table's column rules would push the list's actions off screen */
+.activities-tasks-table.activities-stage-list { width: 100%; min-width: 0; table-layout: fixed; }
+.activities-tasks-table.activities-stage-list th:nth-child(1),
+.activities-tasks-table.activities-stage-list td:nth-child(1) { width: 90px; }
+.activities-tasks-table.activities-stage-list th:nth-child(2),
+.activities-tasks-table.activities-stage-list td:nth-child(2) { width: auto; }
+.activities-tasks-table.activities-stage-list th:nth-child(3),
+.activities-tasks-table.activities-stage-list td:nth-child(3),
+.activities-tasks-table.activities-stage-list th:nth-child(4),
+.activities-tasks-table.activities-stage-list td:nth-child(4) { width: 140px; }
+.activities-tasks-table.activities-stage-list th:nth-child(5),
+.activities-tasks-table.activities-stage-list td:nth-child(5) { width: 180px; text-align: left; }

@@ -124,7 +124,7 @@ describe("User Dashboard Documents Modals Redesign (Figma Parity)", () => {
         const css = readFileSync(cssPath, "utf-8");
 
         it("implements Figma backdrop styling with 7px blur and 0.2 dark tint", () => {
-            expect(css).toContain("background: rgba(0, 0, 0, 0.2);");
+            expect(css).toContain("background: var(--scrim);");
             expect(css).toContain("backdrop-filter: blur(7px);");
         });
 

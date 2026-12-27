@@ -336,7 +336,7 @@ export default function WorkflowRulesView({
             position: "fixed",
             inset: 0,
             zIndex: 1000,
-            background: "rgba(15, 23, 42, 0.6)",
+            background: "var(--scrim)",
             backdropFilter: "blur(4px)",
             display: "flex",
             alignItems: "center",
@@ -346,7 +346,7 @@ export default function WorkflowRulesView({
           onClick={() => setFlowDiagramRule(null)}
         >
           <div
-            className="view-rule-diagram-modal"
+            className="dialog-panel view-rule-diagram-modal"
             style={{
               width: "100%",
               maxWidth: "760px",

@@ -1593,6 +1593,57 @@
     box-sizing: border-box;
 }
 
+/* Room tree in the side panel (figma #116, #120; frame 642:11392) */
+.boq-room-nav,
+.boq-room-nav-group {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.boq-room-nav-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 24px;
+}
+
+.boq-room-nav-toggle,
+.boq-room-nav-add {
+    display: flex;
+    align-items: center;
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    color: #1C1B1F;
+}
+
+.boq-room-nav-toggle {
+    flex: 1;
+    min-width: 0;
+    gap: 12px;
+    font-family: 'Urbanist', sans-serif;
+    font-weight: 600;
+    font-size: 14px;
+    text-align: left;
+}
+
+.boq-room-nav-toggle svg {
+    flex-shrink: 0;
+}
+
+.boq-room-nav-name {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.boq-room-nav .boq-room-category-item-row {
+    padding-left: 32px;
+}
+
 .boq-room-category-item-row {
     box-sizing: border-box;
     display: flex;
@@ -2271,7 +2322,7 @@
    ========================================================================== */
 
 .boq-selection-backdrop {
-    background: rgba(0, 0, 0, 0.2);
+    background: var(--scrim);
     backdrop-filter: blur(7px);
     -webkit-backdrop-filter: blur(7px);
 }
@@ -3661,3 +3712,113 @@
 .boq-col-version-w, .boq-col-rooms-w, .boq-col-items-w { flex: 0.7 1 80px; }
 .boq-col-value-w, .boq-col-assigned-w { flex: 1.4 1 140px; }
 .boq-col-date-w, .boq-col-status-w { flex: 1 1 120px; }
+
+/* Figma #117: quantity and rate are edited in the table */
+.boq-inline-value,
+.boq-inline-input {
+    box-sizing: border-box;
+    font: inherit;
+    color: inherit;
+    text-align: right;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    background: transparent;
+    padding: 2px 6px;
+    margin-right: -7px;
+}
+
+.boq-inline-value { cursor: text; }
+.boq-inline-value:hover { border-color: #CBD5E1; background: #FFFFFF; }
+
+.boq-inline-input {
+    width: 100%;
+    max-width: 110px;
+    border-color: #2563EB;
+    background: #FFFFFF;
+}
+
+/* Figma #99-#104: Add Categories card (640:9440) */
+.boq-create-modal.boq-addcat-modal { max-width: 600px; width: 100%; max-height: 90vh; overflow-y: auto; padding: 24px; }
+.boq-addcat-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 20px; }
+.boq-addcat-header h3 { margin: 0; font-size: 18px; font-weight: 600; color: #0F172A; }
+.boq-addcat-header p { margin: 4px 0 0; font-size: 16px; color: #64748B; }
+.boq-addcat-error { margin: 0 0 12px; color: #B91C1C; font-size: 14px; }
+.boq-addcat-field { border: 0; margin: 0; padding: 0 16px; min-width: 0; }
+.boq-addcat-field legend { padding: 0; margin-bottom: 12px; font-size: 14px; color: #0F172A; }
+.boq-addcat-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+
+.boq-addcat-card {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 48px;
+    padding: 8px 14px;
+    border: 1px solid #E2E8F0;
+    border-radius: 8px;
+    background: #F8FAFC;
+    font: inherit;
+    font-size: 14px;
+    text-align: left;
+    color: #0F172A;
+    cursor: pointer;
+}
+
+.boq-addcat-card.checked { border-color: #2563EB; background: #E8F0FE; }
+.boq-addcat-card.added { opacity: 0.55; cursor: default; }
+.boq-addcat-card small { margin-left: auto; color: #64748B; }
+
+.boq-addcat-card input {
+    appearance: none;
+    flex: none;
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    border: 1px solid #CBD5E1;
+    border-radius: 50%;
+    background: #FFFFFF;
+}
+
+.boq-addcat-card input:checked { border: 6px solid #2563EB; }
+.boq-addcat-footer { display: flex; justify-content: flex-end; gap: 10px; margin-top: 24px; }
+.boq-addcat-back { margin-right: auto; border: 0; background: none; font: inherit; font-weight: 500; color: #0F172A; cursor: pointer; }
+
+@media (max-width: 560px) {
+    .boq-addcat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* Figma #105: the title field's chevron, and the saving state */
+.boq-addcat-title-wrap { position: relative; }
+.boq-addcat-title-wrap input { width: 100%; box-sizing: border-box; padding-right: 40px; }
+.boq-addcat-title-wrap input::-webkit-calendar-picker-indicator { opacity: 0; width: 24px; cursor: pointer; }
+.boq-addcat-title-wrap > svg { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); pointer-events: none; color: #0F172A; }
+.boq-addcat-saving { display: inline-flex; align-items: center; gap: 8px; }
+.boq-addcat-saving .boq-spinner-ring circle { stroke: #FFFFFF; }
+
+/* Category and subcategory dialog fields (sizes from frame 640:9481) */
+.boq-category-form-field { display: flex; flex-direction: column; gap: 8px; }
+.boq-category-form-label { display: block; font: 500 14px/1.2 'Urbanist', Inter, sans-serif; color: #0F172A; }
+.boq-category-form-control { box-sizing: border-box; width: 100%; height: 48px; padding: 14px 16px; border: 1px solid #E2E8F0; border-radius: 8px; background: #FFFFFF; font: 400 14px/1.2 'Urbanist', Inter, sans-serif; color: #0F172A; outline: none; }
+.boq-category-form-control::placeholder { color: #64748B; }
+.boq-category-form-control:focus { border-color: #2563EB; }
+form > .boq-category-form-label + .boq-addcat-title-wrap { margin-top: 8px; }
+
+/* Same title size as the other dialogs */
+.boq-category-form-modal .boq-category-form-title { font-size: 18px; font-weight: 600; line-height: 120%; letter-spacing: normal; }
+
+/* Figma #115 (frame 642:10022): the item picker drawer */
+.boq-picker-backdrop { position: fixed; inset: 0; z-index: 1000; display: flex; justify-content: flex-end; padding: 12px; background: var(--scrim); backdrop-filter: blur(7px); }
+.boq-picker-drawer { box-sizing: border-box; width: min(590px, 100%); height: 100%; display: flex; flex-direction: column; gap: 16px; padding: 16px; border-radius: 16px; background: #F8FAFC; font-family: 'Urbanist', Inter, sans-serif; }
+.boq-picker-header, .boq-picker-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.boq-picker-header h3 { margin: 0; font-size: 18px; font-weight: 600; color: #0F172A; }
+.boq-picker-header p { margin: 4px 0 0; font-size: 14px; color: #64748B; }
+.boq-picker-body { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 16px; padding: 16px; border-radius: 14px; background: #FFFFFF; }
+.boq-picker-toolbar { display: flex; gap: 16px; }
+.boq-picker-search { flex: 1; display: flex; align-items: center; gap: 10px; padding: 0 16px; height: 46px; border: 1px solid #E2E8F0; border-radius: 8px; color: #0F172A; }
+.boq-picker-search input { flex: 1; min-width: 0; border: none; outline: none; font: 400 14px 'Urbanist', Inter, sans-serif; }
+.boq-picker-new { display: inline-flex; align-items: center; gap: 8px; height: 46px; padding: 0 20px; border: none; border-radius: 6px; background: #2563EB; color: #FFFFFF; font: 600 14px 'Urbanist', Inter, sans-serif; cursor: pointer; }
+.boq-picker-list { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+.boq-picker-row { display: flex; align-items: center; gap: 14px; padding: 12px 14px; border: 1px solid #E2E8F0; border-radius: 12px; font-size: 14px; color: #0F172A; cursor: pointer; }
+.boq-picker-row.checked { border-color: #2563EB; }
+.boq-picker-name { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.boq-picker-name small { font-size: 14px; color: #64748B; }
+.boq-picker-empty { margin: auto; text-align: center; color: #64748B; font-size: 14px; }

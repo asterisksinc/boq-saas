@@ -1,11 +1,11 @@
 "use client";
 
+import { InlineLoader } from "@/components/Preloader";
 import {
     ArrowLeft,
     ChevronLeft,
     ChevronRight,
     ChevronUp,
-    FileText,
     MoreHorizontal,
     Plus,
     Search,
@@ -318,8 +318,7 @@ export default function BoqsPage() {
                         <div className="boq-content-surface-redesign">
                             {loading ? (
                                 <div className="boq-state-feedback-card" style={{ minHeight: "360px" }}>
-                                    <Loader2 size={32} className="animate-spin" color="#2563EB" />
-                                    <span style={{ fontSize: "15px", color: "#64748B" }}>Loading Bill of Quantities...</span>
+                                    <InlineLoader label="Loading Bill of Quantities..." />
                                 </div>
                             ) : boqRows.length === 0 ? (
                                 searchQuery ? (
@@ -590,7 +589,7 @@ export default function BoqsPage() {
                                 className={`boq-create-card-redesign ${createMode === "blank" ? "selected" : ""}`}
                                 onClick={() => setCreateMode("blank")}
                             >
-                                <div className="boq-card-icon-wrap"><FileText size={20} color={createMode === "blank" ? "#2563EB" : "#64748B"} /></div>
+                                <div className="boq-card-icon-wrap"><img src="/assets/proposal-from-scratch.svg" alt="" width={20} height={20} /></div>
                                 <div className="boq-card-text-group">
                                     <strong className="boq-card-title-text" style={{ color: createMode === "blank" ? "#2563EB" : "#0F172A" }}>Blank BOQ</strong>
                                     <small className="boq-card-subtitle-text">Start with an empty bill of quantities</small>
@@ -602,7 +601,7 @@ export default function BoqsPage() {
                                 className={`boq-create-card-redesign ${createMode === "template" ? "selected" : ""}`}
                                 onClick={() => setCreateMode("template")}
                             >
-                                <div className="boq-card-icon-wrap"><FileText size={20} color={createMode === "template" ? "#2563EB" : "#64748B"} /></div>
+                                <div className="boq-card-icon-wrap"><img src="/assets/proposal-from-template.svg" alt="" width={20} height={20} /></div>
                                 <div className="boq-card-text-group">
                                     <strong className="boq-card-title-text" style={{ color: createMode === "template" ? "#2563EB" : "#0F172A" }}>From Template</strong>
                                     <small className="boq-card-subtitle-text">Use a saved BOQ or room template</small>

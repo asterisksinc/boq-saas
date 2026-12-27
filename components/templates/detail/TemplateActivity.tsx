@@ -1,5 +1,6 @@
 "use client";
 
+import { InlineLoader } from "@/components/Preloader";
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -400,7 +401,7 @@ export default function TemplateActivity({ templateId }: TemplateActivityProps) 
           style={{ width: selectedActivity ? "calc(100% - 334px)" : "100%" }}
           data-testid="activity-timeline-container"
         >
-          {loading && <div className="td-act-loading">Loading template activity...</div>}
+          {loading && <div className="td-act-loading"><InlineLoader label="Loading template activity..." /></div>}
 
           {error && <div className="td-act-empty">{error}</div>}
 

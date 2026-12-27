@@ -1,5 +1,6 @@
 "use client";
 
+import { InlineLoader } from "@/components/Preloader";
 import { useEffect, useState } from "react";
 import { Eye, EyeOff, KeyRound, Loader2, Save } from "lucide-react";
 import { integrationsApi } from "@/lib/api/integrations";
@@ -49,7 +50,7 @@ export default function IntegrationCredentials({ showNotice }: { showNotice?: (m
 
   return <section className="intg-credentials-card" aria-labelledby="integration-credentials-title">
     <div className="intg-credentials-header"><div className="intg-credentials-icon"><KeyRound size={20} /></div><div><h2 id="integration-credentials-title">Your integration credentials</h2><p>Use your own Google, Meta, and WhatsApp keys. They are encrypted before being stored and are never shared with other workspace users.</p></div></div>
-    {loading ? <div className="intg-credentials-loading"><Loader2 size={18} className="animate-spin" /> Loading your credentials…</div> : <form onSubmit={save}>
+    {loading ? <div className="intg-credentials-loading"><InlineLoader label="Loading your credentials…" /></div> : <form onSubmit={save}>
       <div className="intg-credentials-grid">{fields.map((field) => <div className="intg-form-group" key={field.key}><label className="intg-form-label" htmlFor={`credential-${field.key}`}>{field.label}</label><div className="intg-credential-input"><input id={`credential-${field.key}`} className="intg-form-input" type={field.secret && !visible[field.key] ? "password" : "text"} placeholder={configured[field.key] ? "Saved — enter a new value to replace it" : field.placeholder} value={values[field.key]} onChange={(event) => setValues((current) => ({ ...current, [field.key]: event.target.value }))} autoComplete="new-password" />{field.secret && <button type="button" className="intg-credential-toggle" aria-label={visible[field.key] ? `Hide ${field.label}` : `Show ${field.label}`} onClick={() => setVisible((current) => ({ ...current, [field.key]: !current[field.key] }))}>{visible[field.key] ? <EyeOff size={16} /> : <Eye size={16} />}</button>}</div></div>)}</div>
       <div className="intg-credentials-footer"><span>Leave a saved field blank to keep its current value.</span><button type="submit" className="intg-btn intg-btn-primary" disabled={saving}><Save size={16} />{saving ? "Saving…" : "Save credentials"}</button></div>
     </form>}

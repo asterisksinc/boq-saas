@@ -261,7 +261,7 @@ describe("Documents Workspace Redesign — Figma Frame 2147225093 (New Folder Mo
     expect(content).toContain('workspace-doc-modal-close');
 
     expect(css).toContain(".workspace-doc-modal-backdrop");
-    expect(css).toContain("background: rgba(0, 0, 0, 0.2)");
+    expect(css).toContain("background: var(--scrim)");
     expect(css).toContain("backdrop-filter: blur(7px)");
     expect(css).toContain(".workspace-doc-modal-card");
     expect(css).toContain("width: 400px");

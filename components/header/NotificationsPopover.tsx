@@ -1,5 +1,6 @@
 "use client";
 
+import { InlineLoader } from "@/components/Preloader";
 import { useState, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { Check, CheckCheck, AlertCircle, Folder, FileText, Bell, Sparkles } from "lucide-react";
@@ -162,7 +163,7 @@ export default function NotificationsPopover({
             {/* Notifications List Card Container: Frame 2147225027 */}
             <div className="fig-notif-body">
                 {loading && notifications.length === 0 ? (
-                    <div className="fig-notif-empty">Loading notifications...</div>
+                    <div className="fig-notif-empty"><InlineLoader label="Loading notifications..." /></div>
                 ) : error ? (
                     <div className="fig-notif-empty text-red-500">{error}</div>
                 ) : filtered.length === 0 ? (

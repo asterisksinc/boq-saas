@@ -1,5 +1,7 @@
 "use client";
 
+import { createPortal } from "react-dom";
+import { InlineLoader } from "@/components/Preloader";
 import { useState, useEffect, useMemo } from "react";
 import { Plus, RefreshCw, Search } from "lucide-react";
 import { getCostingItems, deleteCostingItem, duplicateCostingItem, getCostingCategories } from "@/lib/api/costing";
@@ -16,9 +18,11 @@ import TableEmptyState from "@/components/shared/TableEmptyState";
 interface LibraryTabProps {
     isAddOpen?: boolean;
     setIsAddOpen?: (open: boolean) => void;
+    /** Where the page wants the search, filter and New Item controls */
+    toolbarSlot?: HTMLElement | null;
 }
 
-export default function LibraryTab({ isAddOpen, setIsAddOpen }: LibraryTabProps) {
+export default function LibraryTab({ isAddOpen, setIsAddOpen, toolbarSlot }: LibraryTabProps) {
     const [internalAddOpen, setInternalAddOpen] = useState(false);
     const showAddModal = isAddOpen !== undefined ? isAddOpen : internalAddOpen;
     const setShowAddModal = setIsAddOpen || setInternalAddOpen;
@@ -189,11 +193,9 @@ export default function LibraryTab({ isAddOpen, setIsAddOpen }: LibraryTabProps)
         value: c.id,
     }));
 
-    return (
-        <div style={{ position: "relative", display: "flex", flexDirection: "column", gap: "16px", width: "100%" }}>
-            {/* Toolbar: Search, Filter, + New Item (Frame 110) */}
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "12px", width: "100%" }}>
-                <div style={{ display: "flex", alignItems: "center", gap: "12px", flex: 1, minWidth: "280px", maxWidth: "600px" }}>
+    const toolbar = (
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "8px" }}>
+                <div style={{ display: "flex", alignItems: "center", gap: "12px", minWidth: 0 }}>
                     {/* Glassmorphic Search Box matching Figma Frame 76 */}
                     <div className="costing-search-box">
                         <div className="costing-search-icon-tile">
@@ -239,6 +241,12 @@ export default function LibraryTab({ isAddOpen, setIsAddOpen }: LibraryTabProps)
                     </button>
                 </div>
             </div>
+    );
+
+    return (
+        <div style={{ position: "relative", display: "flex", flexDirection: "column", gap: "16px", width: "100%" }}>
+            {/* Toolbar: Search, Filter, + New Item (Frame 110) */}
+            {toolbarSlot ? createPortal(toolbar, toolbarSlot) : toolbar}
 
             {error && (
                 <div style={{ padding: "14px 18px", background: "#FEF2F2", color: "#B91C1C", borderRadius: "8px", display: "flex", justifyContent: "space-between", alignItems: "center", border: "1px solid #FECACA", fontSize: "14px", fontFamily: "'Urbanist', sans-serif" }}>
@@ -272,8 +280,7 @@ export default function LibraryTab({ isAddOpen, setIsAddOpen }: LibraryTabProps)
                             {loading ? (
                                 <tr>
                                     <td colSpan={11} style={{ textAlign: "center", padding: "48px", color: "#64748B", fontFamily: "'Urbanist', sans-serif" }}>
-                                        <RefreshCw size={24} className="animate-spin" style={{ margin: "0 auto 10px", display: "block", color: "#2563EB" }} />
-                                        Loading costing library...
+                                        <InlineLoader label="Loading costing library..." />
                                     </td>
                                 </tr>
                             ) : filteredItems.length === 0 ? (

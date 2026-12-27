@@ -739,7 +739,7 @@
     display: flex;
     justify-content: flex-end;
     padding: 20px;
-    background: rgba(148, 163, 184, .35);
+    background: var(--scrim);
     backdrop-filter: blur(6px);
     box-sizing: border-box;
 }

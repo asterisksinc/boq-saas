@@ -12,6 +12,7 @@ import {
     type Lead, type LeadFilters, type LeadStage,
 } from "@/lib/api/leads";
 import BulkActionBar from "@/components/ui/BulkActionBar";
+import { useDragEdgeScroll } from "@/components/useDragEdgeScroll";
 import "./leads.css";
 
 type View = "list" | "board";
@@ -402,6 +403,8 @@ function LeadBoard({
 }) {
     const [dragId, setDragId] = useState<string | null>(null);
     const [over, setOver] = useState<{ stage: string; beforeId: string | null; afterId: string | null } | null>(null);
+    const boardRef = useRef<HTMLElement>(null);
+    useDragEdgeScroll(boardRef, dragId !== null);
     const columns = useMemo(() => LEAD_STAGES.map((stage) => ({
         ...stage,
         leads: items.filter((l) => l.stage === stage.value).sort((a, b) => a.sortOrder - b.sortOrder),
@@ -414,7 +417,7 @@ function LeadBoard({
     };
 
     return (
-        <section className="ld-board" aria-label="Leads board" aria-busy={loading}>
+        <section ref={boardRef} className="ld-board" aria-label="Leads board" aria-busy={loading}>
             {columns.map((column) => (
                 <div
                     key={column.value}

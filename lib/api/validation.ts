@@ -342,6 +342,7 @@ export const boqCategorySchema = z.object({
   description: z.string().trim().max(1000).nullable().optional(),
   subcategories: z.array(z.any()).optional(),
 }).strict();
+export const boqCategoryBulkSchema = z.object({ names: z.array(z.string().trim().min(1).max(120)).min(1).max(50) }).strict();
 export const boqSubcategorySchema = z.object({
   name: z.string().trim().min(1).max(120),
   description: z.string().trim().max(1000).nullable().optional(),
@@ -359,6 +360,8 @@ export const boqItemSchema = z.object({
   subcategoryId: z.string().trim().nullable().optional(),
   subcategoryName: z.string().trim().nullable().optional(),
 }).strict();
+// Updates must not inherit the create defaults: zod 4 applies them even inside .partial()
+export const boqItemPatchSchema = boqItemSchema.extend({ wastePercent: percent.optional(), taxPercent: percent.optional() }).partial().strict();
 export const boqTemplateSchema = z.object({
   name: z.string().trim().min(1).max(160),
   boqId: z.string().uuid().optional(),

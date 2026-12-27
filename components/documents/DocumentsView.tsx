@@ -1,5 +1,6 @@
 "use client";
 
+import { InlineLoader } from "@/components/Preloader";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { ChevronRight, Grid2X2, List, Search } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -301,8 +302,7 @@ export default function DocumentsView({ rail, isClient = false }: DocumentsViewP
                     <div className={`doc-table-card ${view === "grid" ? "grid-mode" : ""}`}>
                         {loading ? (
                             <div className="doc-loading-container">
-                                <div className="doc-spinner" />
-                                <p>Loading documents…</p>
+                                <InlineLoader label="Loading documents…" />
                             </div>
                         ) : activeFolder ? (
                             <DocumentList

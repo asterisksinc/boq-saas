@@ -22,6 +22,7 @@ import {
     Filter,
     Grid2X2,
     LayoutList,
+    Columns3,
     Loader2,
     FolderKanban,
     Eye,
@@ -69,6 +70,9 @@ import "./activities-redesign.css";
 import { toast } from "@/components/ui/Toast";
 import TableEmptyState from "@/components/shared/TableEmptyState";
 import ActionMenu from "@/components/ui/ActionMenu";
+import { approvalTrends } from "@/lib/activities/approvalTrends";
+import StageList from "@/components/activities/StageList";
+import type { ClientApprover } from "@/lib/activities/approvers";
 
 type ActivityStage = {
     id: string;
@@ -315,9 +319,31 @@ export default function ActivitiesPage() {
         }
     };
 
+    // Figma #67: clients can be approvers too
+    const [clientApprovers, setClientApprovers] = useState<ClientApprover[]>([]);
+    useEffect(() => {
+        apiRequest<{ items?: ClientApprover[] }>("/api/v1/activities/approvers")
+            .then(res => setClientApprovers(res?.items || []))
+            .catch(() => undefined);
+    }, []);
+
+    const approvalChanges = useMemo(() => approvalTrends(approvals), [approvals]);
+    const signed = (n: number) => (n > 0 ? `+${n}` : String(n));
+
     const approverOptions = useMemo(() => {
         return teamMembers.map(m => ({ id: m.id, name: m.name, role: m.role || "Team" }));
     }, [teamMembers]);
+
+    // The chosen project's clients come first
+    const approverGroups = useMemo(() => {
+        const asOption = (c: ClientApprover) => ({ id: c.userId || "", name: c.name, role: "Client" });
+        const onProject = (c: ClientApprover) => c.projectIds.includes(approvalForm.projectId);
+        return [
+            { label: "Clients on this project", options: clientApprovers.filter(onProject).map(asOption) },
+            { label: "Other clients", options: clientApprovers.filter(c => !onProject(c)).map(asOption) },
+            { label: "Team", options: approverOptions },
+        ].filter(group => group.options.length > 0);
+    }, [clientApprovers, approverOptions, approvalForm.projectId]);
 
     const handleApprovalFileSelect = (files: FileList | null) => {
         if (!files || files.length === 0) return;
@@ -1426,6 +1452,37 @@ export default function ActivitiesPage() {
         }
     };
 
+    // Figma #47: move a stage one place; every stage whose position changes is saved
+    const [stageLayout, setStageLayout] = useState<"board" | "list">("board");
+    const [movingStage, setMovingStage] = useState(false);
+    const moveStage = async (stageId: string, step: -1 | 1) => {
+        const from = stages.findIndex(s => s.id === stageId);
+        const to = from + step;
+        if (from < 0 || to < 0 || to >= stages.length) return;
+        const next = [...stages];
+        next.splice(to, 0, ...next.splice(from, 1));
+        setStages(next);
+        setMovingStage(true);
+        try {
+            for (const [index, stage] of next.entries()) {
+                const saved = (stage as ActivityStage & { sort_order?: number }).sort_order;
+                if (saved !== index) await updateActivityStage(stage.id, { sortOrder: index });
+            }
+        } catch (e) {
+            toast.error(getApiErrorMessage(e) || "Could not reorder stages");
+        }
+        // Reload either way, so the list shows what was actually saved
+        await loadStages();
+        setMovingStage(false);
+    };
+
+    const openEditStage = (stage: ActivityStage) => {
+        setEditStage(stage);
+        setStageForm({ name: stage.name, color: stage.color || "#2563eb", terminalType: stage.terminalType || "" });
+        setStageError("");
+        setCreateStage(true);
+    };
+
     const deleteStage = async (id: string) => {
         if (!confirm("Delete this stage? Tasks and approvals using it will be affected.")) return;
         try {
@@ -1455,7 +1512,7 @@ export default function ActivitiesPage() {
         }
     };
 
-    const handleUpdateTaskStatus = async (taskId: string, newStatus: "not_started" | "in_progress" | "completed" | "blocked") => {
+    const handleUpdateTaskStatus = async (taskId: string, newStatus: ActivityTask["status"]) => {
         try {
             if (!isUuid(taskId)) throw new Error("This task is not persisted.");
             await updateActivityTask(taskId, { status: newStatus });
@@ -1732,10 +1789,18 @@ export default function ActivitiesPage() {
                         {task.priority.toUpperCase()}
                     </span>
                 </td>
-                <td className="col-status">
-                    <span className={`activities-task-status-pill task-status-pill ${task.status.toLowerCase().replace(/_/g, "-")}`}>
-                        {task.status.replace(/_/g, " ").toUpperCase()}
-                    </span>
+                <td className="col-status" onClick={e => e.stopPropagation()}>
+                    {/* Figma #56: the status is changed from the pill itself */}
+                    <select
+                        className={`activities-task-status-pill activities-task-status-select task-status-pill ${task.status.toLowerCase().replace(/_/g, "-")}`}
+                        aria-label={`Status of ${task.name}`}
+                        value={task.status}
+                        onChange={e => void handleUpdateTaskStatus(task.id, e.target.value as ActivityTask["status"])}
+                    >
+                        {(["not_started", "in_progress", "blocked", "completed", "cancelled"] as const).map(status => (
+                            <option key={status} value={status}>{status.replace(/_/g, " ").toUpperCase()}</option>
+                        ))}
+                    </select>
                 </td>
                 <td className="col-updated">
                     <span className="activities-task-updated-text task-updated-text">{formatTableDate(task.updatedAt || task.createdAt)}</span>
@@ -3182,7 +3247,7 @@ export default function ActivitiesPage() {
                                         value={approvalForm.approverName || ""}
                                         onChange={e => {
                                             const val = e.target.value;
-                                            const found = approverOptions.find(a => a.name === val);
+                                            const found = approverGroups.flatMap(g => g.options).find(a => a.name === val);
                                             setApprovalForm(f => ({
                                                 ...f,
                                                 approverName: val,
@@ -3191,10 +3256,18 @@ export default function ActivitiesPage() {
                                         }}
                                     >
                                         <option value="">Select Approver</option>
-                                        {approverOptions.map(appr => (
-                                            <option key={appr.id || appr.name} value={appr.name}>
-                                                {appr.name}{appr.role ? ` (${appr.role})` : ""}
-                                            </option>
+                                        {/* A saved approver who is no longer listed stays selected */}
+                                        {approvalForm.approverName && !approverGroups.some(g => g.options.some(o => o.name === approvalForm.approverName)) && (
+                                            <option value={approvalForm.approverName}>{approvalForm.approverName}</option>
+                                        )}
+                                        {approverGroups.map(group => (
+                                            <optgroup key={group.label} label={group.label}>
+                                                {group.options.map(appr => (
+                                                    <option key={appr.id || appr.name} value={appr.name}>
+                                                        {appr.name}{group.label === "Team" && appr.role ? ` (${appr.role})` : ""}
+                                                    </option>
+                                                ))}
+                                            </optgroup>
                                         ))}
                                     </select>
                                 </div>
@@ -3357,6 +3430,15 @@ export default function ActivitiesPage() {
                                                 <X size={14} />
                                             </button>
                                         )}
+                                    </div>
+
+                                    <div className="activities-stage-view-toggle" role="group" aria-label="Stage view">
+                                        <button type="button" className={stageLayout === "board" ? "active" : ""} aria-pressed={stageLayout === "board"} aria-label="Kanban view" onClick={() => setStageLayout("board")}>
+                                            <Columns3 size={18} />
+                                        </button>
+                                        <button type="button" className={stageLayout === "list" ? "active" : ""} aria-pressed={stageLayout === "list"} aria-label="List view" onClick={() => setStageLayout("list")}>
+                                            <LayoutList size={18} />
+                                        </button>
                                     </div>
 
                                     <div style={{ position: "relative" }}>
@@ -3871,6 +3953,16 @@ export default function ActivitiesPage() {
                                         Clear search & filters
                                     </button>
                                 </div>
+                            ) : stageLayout === "list" ? (
+                                <StageList
+                                    stages={filteredStages}
+                                    projectCount={stage => getProjectsForStage(stage).length}
+                                    canReorder={filteredStages.length === stages.length}
+                                    busy={movingStage}
+                                    onMove={moveStage}
+                                    onEdit={openEditStage}
+                                    onDelete={id => void deleteStage(id)}
+                                />
                             ) : (
                                 <div className="activities-stages-outer-frame">
                                     <div className="activities-stages-board">
@@ -4396,33 +4488,33 @@ export default function ActivitiesPage() {
                                 <div className="activities-tasks-kpi-card tasks-kpi-card">
                                     <span className="activities-tasks-kpi-title tasks-kpi-title">Total Approvals</span>
                                     <span className="activities-tasks-kpi-value tasks-kpi-value">{approvalKpiStats.total}</span>
-                                    <span className="activities-tasks-kpi-trend tasks-kpi-trend positive">
-                                        <TrendingUp size={14} />
-                                        <span>13% vs last month</span>
+                                    <span className={`activities-tasks-kpi-trend tasks-kpi-trend ${approvalChanges.total < 0 ? "negative" : "positive"}`}>
+                                        {approvalChanges.total < 0 ? <TrendingDown size={14} /> : <TrendingUp size={14} />}
+                                        <span>{signed(approvalChanges.total)} new vs last month</span>
                                     </span>
                                 </div>
                                 <div className="activities-tasks-kpi-card tasks-kpi-card">
                                     <span className="activities-tasks-kpi-title tasks-kpi-title">Overdue</span>
                                     <span className="activities-tasks-kpi-value tasks-kpi-value">{approvalKpiStats.overdue}</span>
-                                    <span className="activities-tasks-kpi-trend tasks-kpi-trend negative">
-                                        <TrendingUp size={14} />
-                                        <span>24% vs last month</span>
+                                    <span className={`activities-tasks-kpi-trend tasks-kpi-trend ${approvalChanges.overdue > 0 ? "negative" : "positive"}`}>
+                                        {approvalChanges.overdue < 0 ? <TrendingDown size={14} /> : <TrendingUp size={14} />}
+                                        <span>{signed(approvalChanges.overdue)} missed vs last month</span>
                                     </span>
                                 </div>
                                 <div className="activities-tasks-kpi-card tasks-kpi-card">
                                     <span className="activities-tasks-kpi-title tasks-kpi-title">In-Review</span>
                                     <span className="activities-tasks-kpi-value tasks-kpi-value">{approvalKpiStats.inReview}</span>
-                                    <span className="activities-tasks-kpi-trend tasks-kpi-trend positive">
-                                        <TrendingUp size={14} />
-                                        <span>13% vs yesterday</span>
+                                    <span className={`activities-tasks-kpi-trend tasks-kpi-trend ${approvalChanges.inReview < 0 ? "negative" : "positive"}`}>
+                                        {approvalChanges.inReview < 0 ? <TrendingDown size={14} /> : <TrendingUp size={14} />}
+                                        <span>{signed(approvalChanges.inReview)} new vs yesterday</span>
                                     </span>
                                 </div>
                                 <div className="activities-tasks-kpi-card tasks-kpi-card">
                                     <span className="activities-tasks-kpi-title tasks-kpi-title">Approved</span>
                                     <span className="activities-tasks-kpi-value tasks-kpi-value">{approvalKpiStats.approved}</span>
-                                    <span className="activities-tasks-kpi-trend tasks-kpi-trend negative">
-                                        <TrendingDown size={14} />
-                                        <span>-1 vs last month</span>
+                                    <span className={`activities-tasks-kpi-trend tasks-kpi-trend ${approvalChanges.approved < 0 ? "negative" : "positive"}`}>
+                                        {approvalChanges.approved < 0 ? <TrendingDown size={14} /> : <TrendingUp size={14} />}
+                                        <span>{signed(approvalChanges.approved)} vs last month</span>
                                     </span>
                                 </div>
                             </div>

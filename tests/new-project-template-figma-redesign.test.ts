@@ -9,7 +9,7 @@ describe("New Project Template Figma Redesign Specs", () => {
   it("verifies outer modal container matches Figma Frame 2147225095 (590px width, blur 20.4px, 16px radius)", () => {
     // Backdrop
     expect(css).toContain(".new-template-modal-overlay");
-    expect(css).toMatch(/background:\s*rgba\(15,\s*23,\s*42,\s*0\.4\)/);
+    expect(css).toMatch(/background:\s*var\(--scrim\)/);
     expect(css).toMatch(/backdrop-filter:\s*blur\(4px\)/);
     expect(css).toMatch(/z-index:\s*1050/);
 

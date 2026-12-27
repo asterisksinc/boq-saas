@@ -32,7 +32,7 @@ export default function NewSubCategoryModal({
     useEffect(() => {
         if (isOpen) {
             setTitle("");
-            setParentId(initialParentId || (parentOptions[0]?.id ?? ""));
+            setParentId(initialParentId || "");
             setCode("");
             setError("");
         }
@@ -108,7 +108,7 @@ export default function NewSubCategoryModal({
                             New Sub-Category
                         </h2>
                         <div className="costing-modal-subtitle">
-                            Create a sub-category under a parent category
+                            Starting from: From Scratch
                         </div>
                     </div>
                     <button
@@ -151,7 +151,7 @@ export default function NewSubCategoryModal({
                         <input
                             id="subcat-title-input"
                             type="text"
-                            placeholder="Enter sub-category title"
+                            placeholder="Enter Title"
                             value={title}
                             onChange={(e) => setTitle(e.target.value)}
                             className="costing-form-input"
@@ -199,7 +199,7 @@ export default function NewSubCategoryModal({
                         <input
                             id="subcat-code-input"
                             type="text"
-                            placeholder="e.g. SUB-CAT-001 (auto-generated if empty)"
+                            placeholder="MAT-BRD-PLY (auto-generated if empty)"
                             value={code}
                             onChange={(e) => setCode(e.target.value)}
                             className="costing-form-input"

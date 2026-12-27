@@ -1,5 +1,8 @@
 "use client";
 
+import Preloader, { InlineLoader } from "@/components/Preloader";
+import { FolderFileIcon } from "@/components/documents/FolderFileIcon";
+import UploadQueue, { type UploadQueueItem } from "@/components/documents/UploadQueue";
 import {
   ArrowLeft,
   ChevronDown,
@@ -7,7 +10,7 @@ import {
   FileText,
   Grid2X2,
   LayoutList,
-  MoreHorizontal,
+  MoreHorizontal, MoreVertical,
   Plus,
   Search,
   Upload,
@@ -247,8 +250,8 @@ export default function ProjectPage() {
   const stagedFile = stagedFiles[0] ?? null;
   const [isUploading, setIsUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState("");
-  const [uploadPercent, setUploadPercent] = useState(0);
-  const [uploadCurrentFile, setUploadCurrentFile] = useState("");
+  const [uploadQueue, setUploadQueue] = useState<UploadQueueItem[]>([]);
+  const skippedUploadsRef = useRef(new Set<number>());
   const uploadXhrRef = useRef<XMLHttpRequest | null>(null);
   const uploadCancelledRef = useRef(false);
   const [uploadError, setUploadError] = useState("");
@@ -483,13 +486,14 @@ export default function ProjectPage() {
     if (!stagedFiles.length || !p || isUploading) return;
     setIsUploading(true);
     setUpload(false);
-    setUploadPercent(0);
-    setUploadCurrentFile("");
     uploadCancelledRef.current = false;
+    skippedUploadsRef.current = new Set();
+    setUploadQueue(stagedFiles.map((file) => ({ name: file.name, status: "waiting", percent: 0 })));
+    const setItem = (index: number, change: Partial<UploadQueueItem>) =>
+      setUploadQueue((prev) => prev.map((item, i) => (i === index ? { ...item, ...change } : item)));
     setUploadError("");
     let targetFolderId = uploadFolderId || folder?.id || (folders.length > 0 ? folders[0].id : "");
-    const totalBytes = stagedFiles.reduce((sum, file) => sum + file.size, 0);
-    let completedBytes = 0;
+    let finished = 0;
     const uploadedDocs: Doc[] = [];
 
     try {
@@ -516,8 +520,9 @@ export default function ProjectPage() {
 
       for (let i = 0; i < stagedFiles.length; i += 1) {
         if (uploadCancelledRef.current) throw new DOMException("Upload cancelled", "AbortError");
+        if (skippedUploadsRef.current.has(i)) continue;
         const file = stagedFiles[i];
-        setUploadCurrentFile(file.name);
+        setItem(i, { status: "uploading" });
         setUploadProgress(
           stagedFiles.length > 1
             ? `Uploading ${i + 1} of ${stagedFiles.length} (${file.name})...`
@@ -534,9 +539,8 @@ export default function ProjectPage() {
           xhr.open("POST", "/api/v1/documents/upload");
           xhr.withCredentials = true;
           xhr.upload.onprogress = (event) => {
-            if (!event.lengthComputable || totalBytes <= 0) return;
-            const currentFileProgress = file.size * (event.loaded / event.total);
-            setUploadPercent(Math.min(100, Math.round(((completedBytes + currentFileProgress) / totalBytes) * 100)));
+            if (!event.lengthComputable || event.total <= 0) return;
+            setItem(i, { percent: Math.min(100, Math.round((event.loaded / event.total) * 100)) });
           };
           xhr.onload = () => {
             uploadXhrRef.current = null;
@@ -555,11 +559,13 @@ export default function ProjectPage() {
           };
           xhr.send(d);
         }).catch((error: unknown) => {
+          // This one file was cancelled: carry on with the rest
+          if (skippedUploadsRef.current.has(i) && !uploadCancelledRef.current) return "skipped";
           if (error instanceof Error) throw error;
           throw new Error(`Failed to upload ${file.name}.`);
         });
-        completedBytes += file.size;
-        setUploadPercent(totalBytes > 0 ? Math.round((completedBytes / totalBytes) * 100) : 100);
+        if (payload === "skipped") continue;
+        finished = i + 1;
         if (!payload?.data) {
           const msg = `Failed to upload ${file.name}.`;
           setUploadError(msg);
@@ -582,10 +588,12 @@ export default function ProjectPage() {
           }
           return;
         }
+        setItem(i, { status: "done", percent: 100 });
         if (payload?.data) uploadedDocs.push(payload.data as Doc);
       }
 
-      showToast(
+      if (uploadedDocs.length === 0) toast.info("Upload cancelled.");
+      else showToast(
         uploadedDocs.length === 1
           ? "File uploaded successfully."
           : `${uploadedDocs.length} files uploaded successfully.`
@@ -596,7 +604,6 @@ export default function ProjectPage() {
       setUploadProgress("");
       setIsUploading(false);
       uploadXhrRef.current = null;
-      setUploadPercent(100);
 
       const uploadNavToken = openReqRef.current;
       const freshFolders = await load();
@@ -629,8 +636,6 @@ export default function ProjectPage() {
       if (uploadCancelledRef.current) {
         setIsUploading(false);
         setUploadProgress("");
-        setUploadCurrentFile("");
-        setUploadPercent(0);
         setStagedFiles([]);
         toast.info("Upload cancelled.");
         if (uploadedDocs.length > 0) {
@@ -642,6 +647,8 @@ export default function ProjectPage() {
       }
       const msg = error instanceof Error ? error.message : "File could not be uploaded. Please try again.";
       setUploadError(msg);
+      // Retrying sends only what is still wanted: not the finished or cancelled files
+      setStagedFiles((prev) => prev.filter((_, i) => i >= finished && !skippedUploadsRef.current.has(i)));
       setUpload(true);
       setIsUploading(false);
       uploadXhrRef.current = null;
@@ -654,7 +661,7 @@ export default function ProjectPage() {
     }
   };
 
-  if (!p) return <div className="workspace-loading">{error || "Loading project workspace…"}</div>;
+  if (!p) return error ? <div className="workspace-loading">{error}</div> : <Preloader />;
 
   return (
     <main className="fig-dashboard boq-dashboard workspace-ui">
@@ -768,28 +775,19 @@ export default function ProjectPage() {
       </div>
 
       {isUploading && (
-        <aside className="workspace-doc-upload-progress" role="status" aria-live="polite">
-          <div className="workspace-doc-upload-progress-header">
-            <strong>Uploading {stagedFiles.length} {stagedFiles.length === 1 ? "item" : "items"}</strong>
-            <button
-              type="button"
-              onClick={() => {
-                uploadCancelledRef.current = true;
-                uploadXhrRef.current?.abort();
-              }}
-              aria-label="Cancel upload"
-            >
-              Cancel
-            </button>
-          </div>
-          <div className="workspace-doc-upload-progress-copy">
-            <span>{uploadCurrentFile || uploadProgress || "Preparing upload…"}</span>
-            <span>{uploadPercent}%</span>
-          </div>
-          <div className="workspace-doc-upload-progress-track" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={uploadPercent}>
-            <span style={{ width: `${uploadPercent}%` }} />
-          </div>
-        </aside>
+        <UploadQueue
+          items={uploadQueue}
+          onCancel={(index) => {
+            skippedUploadsRef.current.add(index);
+            // Only the file in flight has a request to stop
+            if (uploadQueue[index]?.status === "uploading") uploadXhrRef.current?.abort();
+            setUploadQueue((prev) => prev.map((item, i) => (i === index ? { ...item, status: "cancelled" } : item)));
+          }}
+          onCancelAll={() => {
+            uploadCancelledRef.current = true;
+            uploadXhrRef.current?.abort();
+          }}
+        />
       )}
 
       {/* Figma Frame 2147225094 Upload Files Modal */}
@@ -2357,7 +2355,7 @@ function VersionHistoryDrawer({
 
           {loading ? (
             <div style={{ padding: "32px", textAlign: "center", color: "#64748B" }}>
-              Loading version history...
+              <InlineLoader label="Loading version history..." />
             </div>
           ) : revisions.length === 0 ? (
             <div style={{ padding: "32px", textAlign: "center", color: "#64748B" }}>
@@ -2994,7 +2992,7 @@ interface CategoryCostGroup {
   };
 
   if (loading) {
-    return <div className="blank">Loading costing data…</div>;
+    return <div className="blank"><InlineLoader label="Loading costing data…" /></div>;
   }
 
   return (
@@ -4499,7 +4497,7 @@ function Docs({
                       aria-haspopup="menu"
                       aria-expanded={activeMenuId === f.id}
                     >
-                      <MoreHorizontal size={22} aria-hidden="true" />
+                      <MoreVertical size={22} strokeWidth={2.5} aria-hidden="true" />
                     </button>
                     {activeMenuId === f.id && (
                       <ActionMenu>
@@ -4864,7 +4862,10 @@ function Docs({
               </button>
 
               <div className="workspace-doc-delete-badge" aria-hidden="true">
-                <Trash2 size={28} />
+                {/* Figma #181: solid bin */}
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M17 6H22V8H20V21C20 21.55 19.55 22 19 22H5C4.45 22 4 21.55 4 21V8H2V6H7V3C7 2.45 7.45 2 8 2H16C16.55 2 17 2.45 17 3V6ZM9 11V17H11V11H9ZM13 11V17H15V11H13ZM9 4V6H15V4H9Z" />
+                </svg>
               </div>
 
               <div className="workspace-doc-delete-copy">
@@ -4872,9 +4873,11 @@ function Docs({
                   Delete Folder?
                 </h4>
                 <p id="delete-folder-modal-desc" className="workspace-doc-delete-desc">
-                  {folderToDelete.itemCount === 0
-                    ? `This will permanently delete the empty folder “${folderToDelete.name}” (including any nested subfolders). This action cannot be undone.`
-                    : `This will permanently delete “${folderToDelete.name}” including all ${folderToDelete.itemCount === 1 ? "1 file" : `${folderToDelete.itemCount} files`} and any nested subfolders inside it. This action cannot be undone.`}
+                  {folderToDelete.itemCount === 0 ? (
+                    <>This will permanently delete the empty folder <strong>“{folderToDelete.name}”</strong> (including any nested subfolders). This action cannot be undone.</>
+                  ) : (
+                    <>This will permanently delete <strong>“{folderToDelete.name}”</strong> including all files inside this folder. This action cannot be undone.</>
+                  )}
                 </p>
               </div>
 
@@ -4885,9 +4888,8 @@ function Docs({
               )}
 
               <div className="workspace-doc-delete-file-card">
-                <div className="workspace-doc-delete-file-badge" aria-hidden="true">
-                  <FolderIcon size={20} />
-                </div>
+                {/* Figma #184: the open folder in a blue circle */}
+                <FolderFileIcon type="folder" />
                 <div className="workspace-doc-delete-folder-info">
                   <span className="workspace-doc-delete-folder-name" title={folderToDelete.name}>
                     {folderToDelete.name}
@@ -4904,7 +4906,7 @@ function Docs({
                   checked={deleteFolderConfirmed}
                   disabled={isDeletingFolder}
                   onChange={(e) => setDeleteFolderConfirmed(e.target.checked)}
-                  style={{ width: "20px", height: "20px", accentColor: "#EF4444", cursor: isDeletingFolder ? "not-allowed" : "pointer", flexShrink: 0 }}
+                  className="workspace-doc-delete-check"
                 />
                 <span>I understand this action cannot be undone</span>
               </label>
@@ -6135,7 +6137,7 @@ function Activity({ pId }: { pId: string }) {
     return acts.filter((a) => (a.category || a.type || "").toLowerCase() === filter.toLowerCase());
   }, [acts, filter]);
 
-  if (loading) return <div className="blank">Loading activity…</div>;
+  if (loading) return <div className="blank"><InlineLoader label="Loading activity…" /></div>;
 
   return (
     <section className="tab-panel activity">
@@ -6579,7 +6581,7 @@ function ReviewPendingModal({
 
       {loading ? (
         <div style={{ padding: "30px", textAlign: "center", color: "#64748b", fontSize: "12px" }}>
-          Loading pending actions…
+          <InlineLoader label="Loading pending actions…" />
         </div>
       ) : totalCount === 0 ? (
         <div style={{ padding: "32px 16px", textAlign: "center" }}>

@@ -5,6 +5,7 @@ import {
     Download,
     Eye,
     MoreHorizontal,
+    MoreVertical,
     Pencil,
     Trash2,
     Upload,
@@ -116,7 +117,7 @@ export default function DocumentList({
                     return (
                         <article
                             key={doc.id}
-                            className="doc-grid-card folder-grid-card"
+                            className="doc-grid-card folder-grid-card file-grid-card"
                             onClick={() => void viewDocument(doc)}
                             tabIndex={0}
                             role="gridcell"
@@ -130,11 +131,12 @@ export default function DocumentList({
                                     style={{ cursor: "pointer" }}
                                     title="View Document"
                                 >
-                                    <FolderFileIcon
-                                        type="file"
-                                        fileName={doc.name}
-                                        mimeType={doc.mimeType}
-                                    />
+                                    {/* Figma #72: one solid document glyph on every file card */}
+                                    <div className="doc-icon-circle file" aria-hidden="true">
+                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                                            <path d="M21 8V20.99C21 21.55 20.56 22 20.01 22H3.99C3.44 22 3 21.56 3 21.01V2.99C3 2.46 3.45 2 4 2H15L21 8ZM19 9H14V4H5V20H19V9ZM8 7H11V9H8V7ZM8 11H16V13H8V11ZM8 15H16V17H8V15Z" />
+                                        </svg>
+                                    </div>
                                 </div>
                                 <div style={{ position: "relative" }}>
                                     <button
@@ -148,7 +150,7 @@ export default function DocumentList({
                                         aria-haspopup="true"
                                         aria-expanded={isMenuOpen}
                                     >
-                                        <MoreHorizontal size={20} />
+                                        <MoreVertical size={22} strokeWidth={2.5} />
                                     </button>
 
                                     {isMenuOpen && (

@@ -251,7 +251,7 @@
     align-items: center;
     gap: 6px;
     font-family: 'Urbanist', sans-serif;
-    font-size: 18px;
+    font-size: 16px;
     line-height: 120%;
     color: #0F172A;
     min-width: 0;
@@ -264,7 +264,7 @@
     font-family: 'Urbanist', sans-serif;
     font-style: normal;
     font-weight: 500;
-    font-size: 18px;
+    font-size: 16px;
     line-height: 120%;
     color: #64748B;
     cursor: pointer;
@@ -287,7 +287,7 @@
     font-family: 'Urbanist', sans-serif;
     font-style: normal;
     font-weight: 600;
-    font-size: 18px;
+    font-size: 16px;
     line-height: 120%;
     color: #0F172A;
     overflow: hidden;
@@ -1141,7 +1141,7 @@
     align-items: center;
     justify-content: center;
     padding: 16px;
-    background: rgba(0, 0, 0, 0.2);
+    background: var(--scrim);
     backdrop-filter: blur(7px);
     -webkit-backdrop-filter: blur(7px);
     animation: docFadeIn 0.15s ease-out;
@@ -1911,3 +1911,8 @@
 
 /* Figma #70: one 16px gap between the folder banner and the file list */
 .documents-content > .doc-folder-summary-card { margin-bottom: 0; }
+
+/* Figma #75, #77: the designed file card (frame 640:9416) has no border and a regular-weight project name */
+.doc-grid-card.file-grid-card { padding: 19px; }
+.doc-grid-card.file-grid-card:not(:hover) { border-color: transparent; }
+.file-grid-card .doc-grid-meta { font-weight: 400; }

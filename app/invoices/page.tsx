@@ -1,5 +1,6 @@
 "use client";
 
+import { InlineLoader } from "@/components/Preloader";
 import {
     ArrowLeft,
     Calendar,
@@ -361,6 +362,9 @@ export default function InvoicesPage() {
         }
     }
 
+    // The create view's title lives in the app header (figma #160).
+    const createTitle: { title?: string } = showCreate ? { title: "Create New Invoice" } : {};
+
     return (
         <main className="fig-dashboard invoices-page">
             <div className="fig-dashboard-glow" />
@@ -368,6 +372,7 @@ export default function InvoicesPage() {
             <div className="fig-dashboard-main">
                 <DashboardHeader
                     title="Invoices"
+                    {...createTitle}
                     onNew={() => setShowCreate(true)}
                     onSearch={(value) => {
                         setSearch(value);
@@ -437,8 +442,7 @@ export default function InvoicesPage() {
                         <div className="invoices-table-card">
                             {loading && !page ? (
                                 <div className="invoices-loading-container">
-                                    <Loader2 size={24} className="animate-spin" />
-                                    <span>Loading invoices...</span>
+                                    <InlineLoader label="Loading invoices..." />
                                 </div>
                             ) : page && page.total === 0 && !search ? (
                                 <InvoiceEmpty
@@ -1177,7 +1181,7 @@ function ReferenceInvoicePaper({
                         <strong>₹{formatNumber(calcSubtotal)}</strong>
                     </div>
                     <div className="ref-totals-row">
-                        <span>Total Tax ({taxRate}%)</span>
+                        <span>{items.every((it) => (it.taxRate ?? taxRate) === (items[0]?.taxRate ?? taxRate)) ? `Total Tax (${items[0]?.taxRate ?? taxRate}%)` : "Total Tax"}</span>
                         <span style={{ display: "none" }}>GST (</span>
                         <strong>₹{formatNumber(calcTax)}</strong>
                     </div>
@@ -2457,6 +2461,19 @@ function CreateInvoiceView({
         }
     }
 
+    // Summed per line, the way save_invoice stores it.
+    const totals = (() => {
+        const lines = items.map((it) => {
+            const quantity = Number(it.quantity) > 0 ? Number(it.quantity) : 1;
+            const taxRate = Number(it.taxRate ?? 18);
+            const taxable = Math.round(quantity * Math.max(0, Number(it.rate) || 0) * 100) / 100;
+            return { taxRate, taxable, tax: Math.round((taxable * taxRate) / 100 * 100) / 100 };
+        });
+        const sum = (key: "taxable" | "tax") => Math.round(lines.reduce((total, line) => total + line[key], 0) * 100) / 100;
+        const rates = new Set(lines.map((line) => line.taxRate));
+        return { taxable: sum("taxable"), tax: sum("tax"), total: Math.round((sum("taxable") + sum("tax")) * 100) / 100, taxRate: rates.size === 1 ? lines[0].taxRate : null };
+    })();
+
     // Filtered BOQs for dropdown search
     const filteredBoqs = boqs.filter((b) => {
         if (!boqSearch.trim()) return true;
@@ -2473,47 +2490,6 @@ function CreateInvoiceView({
 
     return (
         <div className="create-invoice-container">
-            {/* Header Bar */}
-            <div className="create-invoice-header">
-                <div className="create-invoice-header-left">
-                    <button
-                        type="button"
-                        className="btn-create-back"
-                        onClick={onClose}
-                        aria-label="Back to Invoices"
-                    >
-                        <ArrowLeft size={22} />
-                    </button>
-                    <h3 className="create-invoice-header-title">Create New Invoice</h3>
-                </div>
-                <div className="create-invoice-header-actions">
-                    <button
-                        type="button"
-                        className="btn-create-action btn-create-cancel"
-                        onClick={onClose}
-                        disabled={saving}
-                    >
-                        Cancel
-                    </button>
-                    <button
-                        type="button"
-                        className="btn-create-action btn-create-draft"
-                        onClick={() => void handleSave("draft")}
-                        disabled={saving}
-                    >
-                        {saving ? "Saving..." : "Save as Draft"}
-                    </button>
-                    <button
-                        type="button"
-                        className="btn-create-action btn-create-submit"
-                        onClick={() => void handleSave("pending")}
-                        disabled={saving}
-                    >
-                        {saving ? "Creating..." : "Create Invoice"}
-                    </button>
-                </div>
-            </div>
-
             {error && (
                 <div className="create-form-error-banner" role="alert">
                     {error}
@@ -2535,7 +2511,7 @@ function CreateInvoiceView({
 
                                 <div className="create-field-group">
                                     <label className="create-field-label">
-                                        Select BOQ <span className="req-asterisk">*</span>
+                                        Select BOQ Version <span className="req-asterisk">*</span>
                                     </label>
                                     <div className="create-boq-dropdown-wrapper" ref={dropdownRef}>
                                         <button
@@ -2548,7 +2524,7 @@ function CreateInvoiceView({
                                                 {displayBoqTitle ? (
                                                     <span>{displayBoqTitle}</span>
                                                 ) : (
-                                                    <span className="create-boq-trigger-placeholder">Select BOQ</span>
+                                                    <span className="create-boq-trigger-placeholder">Select BOQ Version</span>
                                                 )}
                                             </div>
                                             <ChevronDown size={20} color="#0F172A" />
@@ -2570,7 +2546,7 @@ function CreateInvoiceView({
 
                                                 {boqLoading && (
                                                     <div style={{ padding: 10, fontSize: 13, color: "#64748B", textAlign: "center" }}>
-                                                        Loading BOQs...
+                                                        <InlineLoader label="Loading BOQs..." />
                                                     </div>
                                                 )}
 
@@ -2598,19 +2574,6 @@ function CreateInvoiceView({
                                                 />
                                             </div>
                                         )}
-                                    </div>
-                                </div>
-
-                                {/* The invoice number is generated on save; a custom one can be set from Edit Invoice */}
-                                <div className="form-row-2">
-                                    <div className="create-field-group">
-                                        <label className="create-field-label">Reference / PO Number</label>
-                                        <input
-                                            className="create-text-input"
-                                            placeholder="e.g. PO-2026-881"
-                                            value={reference}
-                                            onChange={(e) => setReference(e.target.value)}
-                                        />
                                     </div>
                                 </div>
 
@@ -2646,6 +2609,19 @@ function CreateInvoiceView({
                                     </div>
                                 </div>
 
+                                {/* The invoice number is generated on save; a custom one can be set from Edit Invoice */}
+                                <div className="form-row-2">
+                                    <div className="create-field-group">
+                                        <label className="create-field-label">Reference / PO Number</label>
+                                        <input
+                                            className="create-text-input"
+                                            placeholder="e.g. PO-2026-881"
+                                            value={reference}
+                                            onChange={(e) => setReference(e.target.value)}
+                                        />
+                                    </div>
+                                </div>
+
                                 {/* E-Way Bill Number */}
                                 <div className="create-field-group">
                                     <label className="create-field-label">E-Way Bill Number (Optional)</label>
@@ -2658,35 +2634,13 @@ function CreateInvoiceView({
                                 </div>
                             </div>
 
-                            <div className="form-subsection invoice-bank-details-subsection">
-                                <h5 className="form-subsection-title">Bank Details for This Invoice</h5>
-                                <p className="invoice-bank-details-hint">Pre-filled from Settings. Edit these fields to use different bank details for this invoice.</p>
-                                <div className="form-row-2">
-                                    <div className="create-field-group">
-                                        <label className="create-field-label" htmlFor="invoice-bank-name">Bank Name</label>
-                                        <input id="invoice-bank-name" className="create-text-input" placeholder="Bank name" value={invoiceBankDetails.bankName} onChange={(e) => setInvoiceBankDetails((prev) => ({ ...prev, bankName: e.target.value }))} />
-                                    </div>
-                                    <div className="create-field-group">
-                                        <label className="create-field-label" htmlFor="invoice-bank-holder">Account Holder</label>
-                                        <input id="invoice-bank-holder" className="create-text-input" placeholder="Account holder name" value={invoiceBankDetails.accountHolder} onChange={(e) => setInvoiceBankDetails((prev) => ({ ...prev, accountHolder: e.target.value }))} />
-                                    </div>
-                                </div>
-                                <div className="form-row-2">
-                                    <div className="create-field-group">
-                                        <label className="create-field-label" htmlFor="invoice-bank-account">Account Number</label>
-                                        <input id="invoice-bank-account" className="create-text-input" placeholder="Account number" value={invoiceBankDetails.accountNumber} onChange={(e) => setInvoiceBankDetails((prev) => ({ ...prev, accountNumber: e.target.value }))} />
-                                    </div>
-                                    <div className="create-field-group">
-                                        <label className="create-field-label" htmlFor="invoice-bank-ifsc">IFSC Code</label>
-                                        <input id="invoice-bank-ifsc" className="create-text-input" placeholder="IFSC code" value={invoiceBankDetails.ifscCode} onChange={(e) => setInvoiceBankDetails((prev) => ({ ...prev, ifscCode: e.target.value }))} />
-                                    </div>
-                                </div>
-                                <div className="create-field-group">
-                                    <label className="create-field-label" htmlFor="invoice-bank-branch">Branch (Optional)</label>
-                                    <input id="invoice-bank-branch" className="create-text-input" placeholder="Branch" value={invoiceBankDetails.branch} onChange={(e) => setInvoiceBankDetails((prev) => ({ ...prev, branch: e.target.value }))} />
-                                </div>
-                            </div>
+                        </div>
+                    </div>
 
+                    <div className="create-invoice-section-card">
+                        <h4 className="create-invoice-section-title">BILLING &amp; SHIPPING ADDRESS</h4>
+
+                        <div className="create-invoice-inner-card" style={{ display: "flex", flexDirection: "column", gap: 16 }}>
                             {/* Subsection B: Buyer / Bill To Information */}
                             <div className="form-subsection">
                                 <h5 className="form-subsection-title">Buyer / Bill To Information</h5>
@@ -2882,15 +2836,15 @@ function CreateInvoiceView({
 
                         <div className="create-items-card-inner">
                             <div className="create-items-table-head-extended">
-                                <div className="create-items-th" style={{ width: 30, textAlign: "center", flexShrink: 0 }}>#</div>
+                                <div className="create-items-th" style={{ width: 20, textAlign: "center", flexShrink: 0 }}>#</div>
                                 <div className="create-items-th" style={{ flex: 1, paddingLeft: 8 }}>DESCRIPTION</div>
                                 <div className="create-items-th th-hsn">HSN/SAC</div>
                                 <div className="create-items-th th-unit">UNIT</div>
-                                <div className="create-items-th" style={{ width: 65, textAlign: "center", flexShrink: 0 }}>QTY</div>
-                                <div className="create-items-th" style={{ width: 85, textAlign: "right", flexShrink: 0 }}>RATE</div>
+                                <div className="create-items-th" style={{ width: 44, textAlign: "center", flexShrink: 0 }}>QTY</div>
+                                <div className="create-items-th" style={{ width: 68, textAlign: "right", flexShrink: 0 }}>RATE</div>
                                 <div className="create-items-th th-tax">TAX %</div>
-                                <div className="create-items-th" style={{ width: 90, textAlign: "right", flexShrink: 0 }}>AMOUNT</div>
-                                <div className="create-items-th" style={{ width: 36, flexShrink: 0 }} />
+                                <div className="create-items-th" style={{ width: 88, textAlign: "right", flexShrink: 0 }}>AMOUNT</div>
+                                <div className="create-items-th" style={{ width: 28, flexShrink: 0 }} />
                             </div>
 
                             <div className="create-items-rows-container">
@@ -2901,13 +2855,13 @@ function CreateInvoiceView({
                                     return (
                                         <div className="create-item-row-item" key={idx}>
                                             <div className="create-items-table-row" style={{ alignItems: "center" }}>
-                                                <div style={{ width: 30, textAlign: "center", fontSize: 12, color: "#64748B", flexShrink: 0 }}>
+                                                <div style={{ width: 20, textAlign: "center", fontSize: 12, color: "#64748B", flexShrink: 0 }}>
                                                     {idx + 1}
                                                 </div>
                                                 <div className="create-input-cell cell-desc" style={{ flex: 1 }}>
                                                     <input
                                                         className="create-item-input"
-                                                        placeholder="Enter Description"
+                                                        placeholder="Enter Description" title={it.description}
                                                         value={it.description}
                                                         onChange={(e) => updateItem(idx, "description", e.target.value)}
                                                     />
@@ -2939,7 +2893,7 @@ function CreateInvoiceView({
                                                         <option value="OTHERS">OTHERS</option>
                                                     </select>
                                                 </div>
-                                                <div className="create-input-cell" style={{ width: 65, flexShrink: 0 }}>
+                                                <div className="create-input-cell" style={{ width: 44, flexShrink: 0 }}>
                                                     <input
                                                         type="number"
                                                         min={1}
@@ -2950,7 +2904,7 @@ function CreateInvoiceView({
                                                         onChange={(e) => updateItem(idx, "quantity", Number(e.target.value))}
                                                     />
                                                 </div>
-                                                <div className="create-input-cell" style={{ width: 85, flexShrink: 0 }}>
+                                                <div className="create-input-cell" style={{ width: 68, flexShrink: 0 }}>
                                                     <input
                                                         type="number"
                                                         min={0}
@@ -2976,10 +2930,10 @@ function CreateInvoiceView({
                                                         <option value={28}>28%</option>
                                                     </select>
                                                 </div>
-                                                <div className="create-input-cell" style={{ width: 90, textAlign: "right", fontWeight: 600, fontSize: 12, flexShrink: 0 }}>
+                                                <div className="create-input-cell" style={{ width: 88, textAlign: "right", fontWeight: 600, fontSize: 12, flexShrink: 0 }}>
                                                     ₹{formatNumber(rowAmount)}
                                                 </div>
-                                                <div className="create-input-cell" style={{ width: 36, textAlign: "center", flexShrink: 0 }}>
+                                                <div className="create-input-cell" style={{ width: 28, textAlign: "center", flexShrink: 0 }}>
                                                     <button
                                                         type="button"
                                                         className="btn-create-item-delete"
@@ -3007,6 +2961,7 @@ function CreateInvoiceView({
                         </div>
                     </div>
 
+                    <div className="create-notes-terms-row">
                     {/* Card 3: Additional Notes */}
                     <div className="create-invoice-section-card">
                         <h4 className="create-invoice-section-title">Additional Notes</h4>
@@ -3033,6 +2988,74 @@ function CreateInvoiceView({
                             />
                         </div>
                     </div>
+                    </div>
+
+                    {/* Card 5: Bank Details */}
+                    <div className="create-invoice-section-card">
+                        <div className="create-invoice-inner-card">
+                            <div className="form-subsection invoice-bank-details-subsection">
+                                <h5 className="form-subsection-title">Bank Details for This Invoice</h5>
+                                <p className="invoice-bank-details-hint">Pre-filled from Settings. Edit these fields to use different bank details for this invoice.</p>
+                                <div className="form-row-2">
+                                    <div className="create-field-group">
+                                        <label className="create-field-label" htmlFor="invoice-bank-name">Bank Name</label>
+                                        <input id="invoice-bank-name" className="create-text-input" placeholder="Bank name" value={invoiceBankDetails.bankName} onChange={(e) => setInvoiceBankDetails((prev) => ({ ...prev, bankName: e.target.value }))} />
+                                    </div>
+                                    <div className="create-field-group">
+                                        <label className="create-field-label" htmlFor="invoice-bank-holder">Account Holder</label>
+                                        <input id="invoice-bank-holder" className="create-text-input" placeholder="Account holder name" value={invoiceBankDetails.accountHolder} onChange={(e) => setInvoiceBankDetails((prev) => ({ ...prev, accountHolder: e.target.value }))} />
+                                    </div>
+                                </div>
+                                <div className="form-row-2">
+                                    <div className="create-field-group">
+                                        <label className="create-field-label" htmlFor="invoice-bank-account">Account Number</label>
+                                        <input id="invoice-bank-account" className="create-text-input" placeholder="Account number" value={invoiceBankDetails.accountNumber} onChange={(e) => setInvoiceBankDetails((prev) => ({ ...prev, accountNumber: e.target.value }))} />
+                                    </div>
+                                    <div className="create-field-group">
+                                        <label className="create-field-label" htmlFor="invoice-bank-ifsc">IFSC Code</label>
+                                        <input id="invoice-bank-ifsc" className="create-text-input" placeholder="IFSC code" value={invoiceBankDetails.ifscCode} onChange={(e) => setInvoiceBankDetails((prev) => ({ ...prev, ifscCode: e.target.value }))} />
+                                    </div>
+                                </div>
+                                <div className="create-field-group">
+                                    <label className="create-field-label" htmlFor="invoice-bank-branch">Branch (Optional)</label>
+                                    <input id="invoice-bank-branch" className="create-text-input" placeholder="Branch" value={invoiceBankDetails.branch} onChange={(e) => setInvoiceBankDetails((prev) => ({ ...prev, branch: e.target.value }))} />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Totals, linked to the bar below (figma #161) */}
+                    <div className="create-invoice-section-card" id="create-invoice-totals">
+                        <h4 className="create-invoice-section-title">TOTALS</h4>
+                        <dl className="create-totals">
+                            <div><dt>Taxable Amount</dt><dd>₹{formatNumber(totals.taxable)}</dd></div>
+                            <div><dt>{totals.taxRate === null ? "GST" : `GST @${totals.taxRate}%`}</dt><dd>₹{formatNumber(totals.tax)}</dd></div>
+                            <div className="create-totals-grand"><dt>Grand Total (incl. GST)</dt><dd>₹{formatNumber(totals.total)}</dd></div>
+                        </dl>
+                    </div>
+
+                    {/* Figma #160: the actions and total sit at the bottom, not in a top panel */}
+                    <div className="create-invoice-actionbar">
+                        <button
+                            type="button"
+                            className="create-actionbar-total"
+                            onClick={() => document.getElementById("create-invoice-totals")?.scrollIntoView({ behavior: "smooth", block: "center" })}
+                        >
+                            <span>TOTAL</span>
+                            <strong>₹{formatNumber(totals.total)}</strong>
+                        </button>
+                        <div className="create-invoice-header-actions">
+                            <button type="button" className="btn-create-action btn-create-cancel" onClick={onClose} disabled={saving}>
+                                Cancel
+                            </button>
+                            <button type="button" className="btn-create-action btn-create-draft" onClick={() => void handleSave("draft")} disabled={saving}>
+                                {saving ? "Saving..." : "Save as Draft"}
+                            </button>
+                            <button type="button" className="btn-create-action btn-create-submit" onClick={() => void handleSave("pending")} disabled={saving}>
+                                {saving ? "Creating..." : "Create Invoice"}
+                            </button>
+                        </div>
+                    </div>
                 </div>
 
                 {/* Right Column: Live Dynamic Preview Matching reference_2 invoice.pdf */}
@@ -3045,9 +3068,6 @@ function CreateInvoiceView({
                             </div>
                             <button type="button" className="btn-create-change-template" style={{ display: "none" }}>Change Template</button>
                             <span style={{ display: "none" }}>Total Amount</span>
-                            <span style={{ fontSize: 11, color: "#64748B", fontWeight: 600 }}>
-                                Live Preview
-                            </span>
                         </div>
 
                         <ReferenceInvoicePaper
@@ -3066,7 +3086,7 @@ function CreateInvoiceView({
                             shipToName={!sameAsBilling ? shipToName : clientName}
                             shipToAddress={!sameAsBilling ? (shipToAddress.line1.trim() ? shipToAddress : null) : (billingAddress.line1.trim() ? { ...billingAddress, gstin: buyerGstin } : null)}
                             items={items.map((it) => {
-                                const qty = Number(it.quantity) || 1;
+                                const qty = Number(it.quantity) > 0 ? Number(it.quantity) : 1;
                                 const rate = Number(it.rate) || 0;
                                 const taxable = Math.round(qty * rate * 100) / 100;
                                 const tax = Math.round((taxable * (it.taxRate ?? 18)) / 100 * 100) / 100;
@@ -3082,7 +3102,7 @@ function CreateInvoiceView({
                                     amount: Math.round((taxable + tax) * 100) / 100,
                                 };
                             })}
-                            taxRate={18}
+                            taxRate={totals.taxRate ?? 18}
                             currency={currency}
                             additionalNotes={additionalNotes}
                             termsAndConditions={termsAndConditions}

@@ -1,5 +1,6 @@
 "use client";
 
+import { InlineLoader } from "@/components/Preloader";
 import { use, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -129,7 +130,7 @@ export default function ClientInvoiceDetailPage({
                     <DashboardHeader title="Invoices" hideNew={true} />
                     <div style={{ textAlign: "center", padding: "100px 20px" }}>
                         <Loader2 className="animate-spin" size={36} color="#2563EB" style={{ margin: "0 auto 12px auto" }} />
-                        <div style={{ color: "#64748b", fontSize: "14px", fontFamily: "Urbanist, sans-serif" }}>Loading invoice details...</div>
+                        <div style={{ color: "#64748b", fontSize: "14px", fontFamily: "Urbanist, sans-serif" }}><InlineLoader label="Loading invoice details..." /></div>
                     </div>
                 </div>
             </main>

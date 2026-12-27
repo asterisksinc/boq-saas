@@ -1642,3 +1642,36 @@
     flex: none;
   }
 }
+
+/* Figma #180: one row per file */
+.workspace-doc-upload-list { list-style: none; margin: 0; padding: 0; max-height: 264px; overflow-y: auto; }
+.workspace-doc-upload-list li + li { margin-top: 12px; }
+.workspace-doc-upload-list .workspace-doc-upload-progress-copy { margin-bottom: 6px; justify-content: flex-start; }
+.workspace-doc-upload-list .workspace-doc-upload-progress-copy > span:first-child { flex: 1 1 auto; min-width: 0; color: inherit; font-weight: 400; }
+.workspace-doc-upload-list .workspace-doc-upload-progress-copy > span:nth-child(2) { flex: 0 0 auto; color: #2563EB; font-weight: 600; }
+.workspace-doc-upload-list button { display: inline-flex; flex: none; padding: 2px; border: 0; border-radius: 4px; background: transparent; color: #475569; cursor: pointer; }
+.workspace-doc-upload-list button:hover { background: #F1F5F9; }
+.workspace-doc-upload-list li.cancelled .workspace-doc-upload-progress-copy > span { color: #94A3B8; }
+
+/* Figma #181-#184: Delete Folder dialog, frame 672:1903 */
+.workspace-doc-modal-card.is-delete-modal .workspace-doc-delete-desc strong { font-weight: 600; color: #0F172A; }
+.workspace-doc-modal-card.is-delete-modal .workspace-doc-checkbox-wrap input[type="checkbox"].workspace-doc-delete-check {
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  margin: 2px;
+  border: 1px solid #EBEBEB;
+  border-radius: 4px;
+  background: #FFFFFF center / 12px no-repeat;
+}
+.workspace-doc-modal-card.is-delete-modal .workspace-doc-checkbox-wrap input[type="checkbox"].workspace-doc-delete-check:checked {
+  border-color: #EF4444;
+  background-color: #EF4444;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
+}
+/* The design keeps the confirm button solid red before the box is ticked */
+.workspace-doc-modal-card.is-delete-modal .workspace-doc-btn-danger:disabled { opacity: 1; background: #EF4444; cursor: not-allowed; }
+
+/* Figma #36: folder cards take the document card's surface (frame 640:9416) */
+.workspace-ui .documents .workspace-doc-grid .workspace-doc-grid-card.is-folder-card { padding: 20px; gap: 16px; min-height: 138px; border-radius: 6px; border: 1px solid rgba(226, 232, 240, 0.8); background: rgba(255, 255, 255, 0.6); box-shadow: none; }
+.workspace-ui .documents .workspace-doc-grid .workspace-doc-grid-card.is-folder-card:hover { background: #FFFFFF; border-color: rgba(37, 99, 235, 0.3); box-shadow: 0 8px 24px -4px rgba(15, 23, 42, 0.08); transform: translateY(-2px); }

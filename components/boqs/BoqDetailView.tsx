@@ -1,5 +1,6 @@
 "use client";
 
+import { InlineLoader } from "@/components/Preloader";
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import { createPortal } from "react-dom";
 import {
@@ -607,6 +608,8 @@ export default function BoqDetailView({ activeBoq, onBack, onMutated }: BoqDetai
                 key={selectedRoom.id}
                 activeBoq={activeBoq}
                 room={selectedRoom}
+                rooms={rooms}
+                onSelectRoom={setSelectedRoomId}
                 onBackToBoq={() => setSelectedRoomId(null)}
                 onBackToList={onBack}
                 onRefreshBoq={loadDetail}
@@ -911,7 +914,7 @@ export default function BoqDetailView({ activeBoq, onBack, onMutated }: BoqDetai
                                 {/* Table Body Rows */}
                                 {loading ? (
                                     <div style={{ textAlign: "center", padding: "40px 20px", color: "#64748B" }}>
-                                        Loading rooms & items…
+                                        <InlineLoader label="Loading rooms & items…" />
                                     </div>
                                 ) : filteredRooms.length === 0 ? (
                                     <div style={{ textAlign: "center", padding: "48px 20px" }}>

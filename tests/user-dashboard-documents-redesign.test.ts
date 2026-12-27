@@ -130,7 +130,7 @@ describe("User Dashboard Documents Redesign — Figma Specification Parity", () 
 
         // Skeletons and loading state
         expect(content).toContain("doc-loading-container");
-        expect(content).toContain("doc-spinner");
+        expect(content).toContain("<InlineLoader"); // the shared loader, Figma 673:9420
 
         // Toast notification system
         expect(content).toContain('from "@/components/ui/Toast"');

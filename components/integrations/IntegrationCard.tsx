@@ -1,9 +1,7 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
-import { Folder, Loader2, MoreVertical, Plus, Trash2 } from "lucide-react";
+import { ChevronRight, Loader2 } from "lucide-react";
 import { IntegrationDefinition, Integration, IntegrationProvider } from "@/lib/integrations/types";
-import ActionMenu from "@/components/ui/ActionMenu";
 
 interface Props {
     definition: IntegrationDefinition;
@@ -24,29 +22,8 @@ export default function IntegrationCard({
     actionLoading = false,
     disabled = false,
 }: Props) {
-    const [menuOpen, setMenuOpen] = useState(false);
-    const menuRef = useRef<HTMLDivElement>(null);
     const isConnected = integration?.status === "connected";
     const status = integration?.status || "not_connected";
-
-    // Close menu when clicking outside or pressing Escape
-    useEffect(() => {
-        if (!menuOpen) return;
-        const handleClickOutside = (e: MouseEvent) => {
-            if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
-                setMenuOpen(false);
-            }
-        };
-        const handleKeyDown = (e: KeyboardEvent) => {
-            if (e.key === "Escape") setMenuOpen(false);
-        };
-        document.addEventListener("mousedown", handleClickOutside);
-        document.addEventListener("keydown", handleKeyDown);
-        return () => {
-            document.removeEventListener("mousedown", handleClickOutside);
-            document.removeEventListener("keydown", handleKeyDown);
-        };
-    }, [menuOpen]);
 
     const getStatusText = () => {
         switch (status) {
@@ -74,34 +51,9 @@ export default function IntegrationCard({
         }
     };
 
-    const handleToggleMenu = (e: React.MouseEvent) => {
-        e.stopPropagation();
-        setMenuOpen((prev) => !prev);
-    };
-
-    const handleMenuDetails = (e: React.MouseEvent) => {
-        e.stopPropagation();
-        setMenuOpen(false);
-        onClick();
-    };
-
-    const handleMenuDisconnect = (e: React.MouseEvent) => {
-        e.stopPropagation();
-        setMenuOpen(false);
-        if (integration?.id) {
-            onDisconnect(integration.id, definition.title);
-        }
-    };
-
-    const handleMenuConnect = (e: React.MouseEvent) => {
-        e.stopPropagation();
-        setMenuOpen(false);
-        onConnect(definition.provider);
-    };
-
     return (
         <div
-            className={`intg-card${menuOpen ? " intg-card-menu-open" : ""}`}
+            className="intg-card"
             onClick={onClick}
             role="button"
             tabIndex={0}
@@ -127,56 +79,8 @@ export default function IntegrationCard({
                         </div>
                     </div>
 
-                    <div className="intg-more-wrapper" ref={menuRef} onClick={(e) => e.stopPropagation()}>
-                        <button
-                            type="button"
-                            className="intg-card-more-btn"
-                            aria-label={`Options for ${definition.title}`}
-                            aria-expanded={menuOpen}
-                            onClick={handleToggleMenu}
-                        >
-                            <MoreVertical size={18} />
-                        </button>
-
-                        {menuOpen && (
-                            <ActionMenu>
-                              <div className="intg-more-popover" role="menu">
-                                  <button
-                                      type="button"
-                                      className="intg-more-item"
-                                      role="menuitem"
-                                      onClick={handleMenuDetails}
-                                  >
-                                      <Folder size={16} />
-                                      <span>{isConnected ? "View Details" : "Open Setup"}</span>
-                                  </button>
-                                  {isConnected ? (
-                                      <button
-                                          type="button"
-                                          className="intg-more-item intg-more-item-danger"
-                                          role="menuitem"
-                                          onClick={handleMenuDisconnect}
-                                          disabled={disabled || actionLoading}
-                                      >
-                                          <Trash2 size={16} />
-                                          <span>Disconnect</span>
-                                      </button>
-                                  ) : (
-                                      <button
-                                          type="button"
-                                          className="intg-more-item"
-                                          role="menuitem"
-                                          onClick={handleMenuConnect}
-                                          disabled={disabled || actionLoading}
-                                      >
-                                          <Plus size={16} />
-                                          <span>Connect</span>
-                                      </button>
-                                  )}
-                              </div>
-                            </ActionMenu>
-                        )}
-                    </div>
+                    {/* Figma #166: the chevron opens the card, as clicking anywhere on it does */}
+                    <ChevronRight className="intg-card-chevron" size={24} aria-hidden="true" />
                 </div>
 
                 <p className="intg-card-desc">{definition.description}</p>

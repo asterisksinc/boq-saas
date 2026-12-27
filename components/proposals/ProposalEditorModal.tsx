@@ -1,5 +1,6 @@
 "use client";
 
+import { InlineLoader } from "@/components/Preloader";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -25,6 +26,7 @@ import {
 } from "lucide-react";
 import ContextualAddAction from "@/components/shared/ContextualAddAction";
 import { apiRequest, getApiErrorMessage } from "@/lib/api/client";
+import BoqMultiSelect from "@/components/proposals/BoqMultiSelect";
 import {
     createProposal,
     getProposal,
@@ -133,9 +135,7 @@ export default function ProposalEditorModal({
     const [projectName, setProjectName] = useState(initialTemplate ? `${initialTemplate.name} Proposal` : "");
     const [sourceId, setSourceId] = useState(initialTemplate?.id || initialBoqId || "");
     const [sourceLabel, setSourceLabel] = useState("");
-    const [internalNotes, setInternalNotes] = useState(
-        initialTemplate ? `Generated from template: ${initialTemplate.name}` : ""
-    );
+    const [internalNotes, setInternalNotes] = useState("");
     const [scopeItems, setScopeItems] = useState<string[]>([]);
     const [createdProposal, setCreatedProposal] = useState<Proposal | null>(null);
 
@@ -354,35 +354,44 @@ export default function ProposalEditorModal({
                 fetchedDetails.map((b) => `${b.boqNumber || "BOQ"} - ${b.version || "v1"}`).join(", ")
             );
 
-            setQuotation((prev) => ({
-                ...prev,
-                selectedBoqIds: cleanIds,
-                rooms: combinedRooms,
-                manualBaseValue: null,
-                gstPercent:
-                    typeof primary?.taxPercent === "number" && primary.taxPercent >= 0
-                        ? primary.taxPercent
-                        : prev.gstPercent,
-                client: {
-                    ...prev.client,
-                    clientName: resolvedClientName || prev.client.clientName,
-                    contactNumber: pd.contactNumber || pd.clientContact || matchingProj?.clientContact || prev.client.contactNumber,
-                    email: pd.email || pd.clientEmail || matchingProj?.clientEmail || prev.client.email,
-                    propertyName: prev.client.propertyName || resolvedProjName || prev.client.propertyName,
-                    configuration: pd.projectType || matchingProj?.projectType || prev.client.configuration,
-                    siteLocation: pd.location || matchingProj?.location || prev.client.siteLocation,
-                },
-                quote: {
-                    ...prev.quote,
-                    proposalTitle:
-                        prev.quote.proposalTitle && prev.quote.proposalTitle !== "Interior Works Quotation"
-                            ? prev.quote.proposalTitle
-                            : resolvedProjName
-                            ? `Interior Works - ${resolvedProjName}`
-                            : prev.quote.proposalTitle,
-                },
-                introGreeting: resolvedClientName ? `Dear ${resolvedClientName},` : prev.introGreeting,
-            }));
+            setQuotation((prev) => {
+                // Figma #135: rooms already here (typed in, or from a BOQ still picked) keep their edits
+                const kept = (prev.rooms || []).filter((r) => !r.sourceBoqId || cleanIds.includes(r.sourceBoqId));
+                const loaded = new Set(kept.map((r) => r.sourceBoqId));
+                const next = {
+                    ...prev,
+                    selectedBoqIds: cleanIds,
+                    rooms: [...kept, ...combinedRooms.filter((r) => !loaded.has(r.sourceBoqId))],
+                    manualBaseValue: null,
+                    gstPercent:
+                        typeof primary?.taxPercent === "number" && primary.taxPercent >= 0
+                            ? primary.taxPercent
+                            : prev.gstPercent,
+                    client: {
+                        ...prev.client,
+                        clientName: resolvedClientName || prev.client.clientName,
+                        contactNumber: pd.contactNumber || pd.clientContact || matchingProj?.clientContact || prev.client.contactNumber,
+                        email: pd.email || pd.clientEmail || matchingProj?.clientEmail || prev.client.email,
+                        propertyName: prev.client.propertyName || resolvedProjName || prev.client.propertyName,
+                        configuration: pd.projectType || matchingProj?.projectType || prev.client.configuration,
+                        siteLocation: pd.location || matchingProj?.location || prev.client.siteLocation,
+                    },
+                    quote: {
+                        ...prev.quote,
+                        proposalTitle:
+                            prev.quote.proposalTitle && prev.quote.proposalTitle !== "Interior Works Quotation"
+                                ? prev.quote.proposalTitle
+                                : resolvedProjName
+                                ? `Interior Works - ${resolvedProjName}`
+                                : prev.quote.proposalTitle,
+                    },
+                    introGreeting: resolvedClientName ? `Dear ${resolvedClientName},` : prev.introGreeting,
+                };
+                // Client, title and tax are filled from the first BOQ only, so later picks leave edits alone
+                return kept.some((r) => r.sourceBoqId)
+                    ? { ...prev, selectedBoqIds: next.selectedBoqIds, rooms: next.rooms }
+                    : next;
+            });
         } catch (err) {
             setError(getApiErrorMessage(err));
         } finally {
@@ -390,7 +399,30 @@ export default function ProposalEditorModal({
         }
     };
 
+    const pickBoqs = (ids: string[]) => {
+        if (ids.length === 0) {
+            setQuotation((prev) => ({ ...prev, selectedBoqIds: [], rooms: (prev.rooms || []).filter((r) => !r.sourceBoqId) }));
+            return;
+        }
+        // Tick the box at once; the rooms follow when they arrive
+        setQuotation((prev) => ({ ...prev, selectedBoqIds: ids }));
+        void loadRoomsFromBoqIds(ids);
+    };
+
+    // Figma #134: only the chosen project's BOQs; a custom project gets those with no project
+    const projectBoqs = boqs.filter((b) =>
+        isCustomProject ? !b.projectId : Boolean(projectId) && (b.projectId === projectId || (!b.projectId && b.projectName === projectName))
+    );
+
     const handleProjectSelect = (val: string) => {
+        if (val !== projectId) {
+            // Rooms from another project's BOQs do not belong in this proposal
+            setQuotation((prev) => ({
+                ...prev,
+                selectedBoqIds: [],
+                rooms: (prev.rooms || []).filter((r) => !r.sourceBoqId),
+            }));
+        }
         if (val === "__custom__") {
             setIsCustomProject(true);
             setProjectId("");
@@ -863,10 +895,7 @@ export default function ProposalEditorModal({
 
                         {initializing ? (
                             <div className="proposal-modal-inner-card" style={{ alignItems: "center", padding: 48 }}>
-                                <Loader2 size={28} className="spin" color="#2563EB" />
-                                <p style={{ margin: 0, color: "#64748B", fontSize: 14 }}>
-                                    Loading quotation data, projects, BOQs, and company defaults...
-                                </p>
+                                <InlineLoader label="Loading quotation data, projects, BOQs, and company defaults..." />
                             </div>
                         ) : (
                             <form id="proposal-create-form" onSubmit={handleSubmit} className="proposal-editor-scroll-area">
@@ -1342,48 +1371,14 @@ export default function ProposalEditorModal({
                                                         <FileText size={15} color="#2563EB" />
                                                         <span>Import / Combine BOQs (snapshot only — original BOQ stays unchanged):</span>
                                                     </div>
-                                                    <div className="proposal-boq-chips">
-                                                        {boqs.slice(0, 12).map((b) => {
-                                                            const checked = (quotation.selectedBoqIds || []).includes(b.id);
-                                                            return (
-                                                                <label
-                                                                    key={b.id}
-                                                                    className={`proposal-boq-chip ${checked ? "is-selected" : ""}`}
-                                                                >
-                                                                    <input
-                                                                        type="checkbox"
-                                                                        checked={checked}
-                                                                        onChange={(e) => {
-                                                                            const cur = quotation.selectedBoqIds || [];
-                                                                            const next = e.target.checked
-                                                                                ? [...cur, b.id]
-                                                                                : cur.filter((x) => x !== b.id);
-                                                                            setQuotation((prev) => ({
-                                                                                ...prev,
-                                                                                selectedBoqIds: next,
-                                                                            }));
-                                                                        }}
-                                                                    />
-                                                                    <span>{b.name}</span>
-                                                                </label>
-                                                            );
-                                                        })}
-                                                    </div>
-                                                    <button
-                                                        type="button"
-                                                        className="proposal-btn-sync-boq"
-                                                        disabled={loadingBoqRooms || (quotation.selectedBoqIds || []).length === 0}
-                                                        onClick={() => void loadRoomsFromBoqIds(quotation.selectedBoqIds || [])}
-                                                    >
-                                                        {loadingBoqRooms ? (
-                                                            <>
-                                                                <Loader2 size={14} className="spin" />
-                                                                <span>Syncing...</span>
-                                                            </>
-                                                        ) : (
-                                                            <span>Populate Room Summary from Selected BOQ(s)</span>
-                                                        )}
-                                                    </button>
+                                                    <BoqMultiSelect
+                                                        options={projectBoqs}
+                                                        selected={quotation.selectedBoqIds || []}
+                                                        disabled={loadingBoqRooms}
+                                                        emptyText={projectId || isCustomProject ? "This project has no BOQs." : "Select a project to see its BOQs."}
+                                                        onChange={pickBoqs}
+                                                    />
+                                                    {loadingBoqRooms && <p className="proposal-boq-empty" role="status">Adding rooms...</p>}
                                                 </div>
                                             )}
 
@@ -1611,44 +1606,47 @@ export default function ProposalEditorModal({
                                                     <span className="proposal-section-num">5</span>
                                                     <div>
                                                         <h3>Discount & Tax (Financial Summary)</h3>
-                                                        <p>Apply percentage, fixed, category-specific, or overall discounts and configure GST</p>
+                                                        <p>Apply a percentage or fixed discount and configure GST</p>
                                                     </div>
                                                 </div>
-                                                <div className="proposal-discount-mode-pills">
-                                                    <button
-                                                        type="button"
-                                                        className={quotation.discount.mode !== "category" ? "is-active" : ""}
-                                                        onClick={() =>
-                                                            setQuotation((prev) => ({
-                                                                ...prev,
-                                                                discount: { ...prev.discount, mode: "single" },
-                                                            }))
-                                                        }
-                                                    >
-                                                        Single Discount
-                                                    </button>
-                                                    <button
-                                                        type="button"
-                                                        className={quotation.discount.mode === "category" ? "is-active" : ""}
-                                                        onClick={() =>
-                                                            setQuotation((prev) => ({
-                                                                ...prev,
-                                                                discount: {
-                                                                    ...prev.discount,
-                                                                    mode: "category",
-                                                                    categoryDiscounts: prev.discount.categoryDiscounts || {
-                                                                        woodwork: { type: "percentage", value: 0 },
-                                                                        accessories: { type: "percentage", value: 0 },
-                                                                        services: { type: "percentage", value: 0 },
-                                                                        overall: { type: "percentage", value: 0 },
+                                                {/* Figma #137: offered only so an older category-wise proposal can switch back */}
+                                                {quotation.discount.mode === "category" && (
+                                                    <div className="proposal-discount-mode-pills">
+                                                        <button
+                                                            type="button"
+                                                            className={quotation.discount.mode !== "category" ? "is-active" : ""}
+                                                            onClick={() =>
+                                                                setQuotation((prev) => ({
+                                                                    ...prev,
+                                                                    discount: { ...prev.discount, mode: "single" },
+                                                                }))
+                                                            }
+                                                        >
+                                                            Single Discount
+                                                        </button>
+                                                        <button
+                                                            type="button"
+                                                            className={quotation.discount.mode === "category" ? "is-active" : ""}
+                                                            onClick={() =>
+                                                                setQuotation((prev) => ({
+                                                                    ...prev,
+                                                                    discount: {
+                                                                        ...prev.discount,
+                                                                        mode: "category",
+                                                                        categoryDiscounts: prev.discount.categoryDiscounts || {
+                                                                            woodwork: { type: "percentage", value: 0 },
+                                                                            accessories: { type: "percentage", value: 0 },
+                                                                            services: { type: "percentage", value: 0 },
+                                                                            overall: { type: "percentage", value: 0 },
+                                                                        },
                                                                     },
-                                                                },
-                                                            }))
-                                                        }
-                                                    >
-                                                        Category-Wise Discounts
-                                                    </button>
-                                                </div>
+                                                                }))
+                                                            }
+                                                        >
+                                                            Category-Wise Discounts
+                                                        </button>
+                                                    </div>
+                                                )}
                                             </div>
 
                                             <div className="proposal-financial-grid">
@@ -2112,7 +2110,7 @@ export default function ProposalEditorModal({
                                                     <span className="proposal-section-num">8</span>
                                                     <div>
                                                         <h3>Scope of Work</h3>
-                                                        <p>Scope notes printed on Page 2 plus internal quotation notes</p>
+                                                        <p>Scope notes printed on Page 2</p>
                                                     </div>
                                                 </div>
                                                 <button
@@ -2136,15 +2134,13 @@ export default function ProposalEditorModal({
                                                     }
                                                 />
                                             </div>
-                                            <div className="proposal-field" style={{ marginTop: 12 }}>
-                                                <label>Internal Notes (Private — not printed on client PDF)</label>
-                                                <textarea
-                                                    rows={2}
-                                                    placeholder="Internal estimator notes or reminder log..."
-                                                    value={internalNotes}
-                                                    onChange={(e) => setInternalNotes(e.target.value)}
-                                                />
-                                            </div>
+                                            {/* Figma #140 removed the input; notes saved earlier stay readable */}
+                                            {internalNotes.trim() && (
+                                                <div className="proposal-field" style={{ marginTop: 12 }}>
+                                                    <label>Internal Notes (saved earlier, not printed on the PDF)</label>
+                                                    <p style={{ margin: 0, whiteSpace: "pre-wrap", color: "#475569" }}>{internalNotes}</p>
+                                                </div>
+                                            )}
                                         </section>
 
                                         {/* SECTION 9: Terms and Conditions */}

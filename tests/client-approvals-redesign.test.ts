@@ -213,7 +213,7 @@ describe("Client Activities - Approvals Page Redesign (Figma CSS Quick Mock /* A
     describe("8. View Approval Detail Drawer Design System (Figma CSS Quick Mock /* Activities - Approvals - New Approval */)", () => {
         it("embeds .client-approval-drawer-backdrop with rgba(0, 0, 0, 0.25) and 4.25px blur", () => {
             expect(cssCode).toContain(".client-approval-drawer-backdrop");
-            expect(cssCode).toContain("background: rgba(0, 0, 0, 0.25)");
+            expect(cssCode).toContain("background: var(--scrim)");
             expect(cssCode).toContain("backdrop-filter: blur(4.25px)");
             expect(drawerCode).toContain('className="client-approval-drawer-backdrop"');
         });
