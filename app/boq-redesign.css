@@ -3623,3 +3623,13 @@
         transform: translateY(-50%) translateX(0);
     }
 }
+
+/* Figma #107: keep the empty-state button label white */
+.boq-empty-subcategories-box button span { color: inherit; font-size: inherit; }
+/* Figma #108: panels reach the bottom of the screen */
+.boq-room-two-column-layout { align-items: stretch; flex: 1 0 auto; }
+.boq-room-detail-shell { min-height: calc(100vh - 122px); }
+/* Figma #110: item count and value as chips */
+.boq-room-category-stats-banner { display: flex; align-items: center; gap: 8px; }
+/* Figma #111 */
+.boq-empty-subcategories-icon { color: #2563EB; }

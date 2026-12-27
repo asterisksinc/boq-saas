@@ -2,6 +2,7 @@
 
 import React, { useState, useMemo, useEffect, useRef } from "react";
 import {
+    FolderPlus,
     ChevronRight,
     ChevronLeft,
     ChevronDown,
@@ -720,9 +721,6 @@ export default function BoqRoomCategoryView({
                                     <h2 className="boq-room-category-heading-title">
                                         {activeCategory.name}
                                     </h2>
-                                    <p className="boq-room-category-heading-sub">
-                                        {room.name} • BOQ Section
-                                    </p>
                                 </div>
 
                                 {/* Category Actions: Edit, Add Subcategory, More */}
@@ -850,9 +848,14 @@ export default function BoqRoomCategoryView({
                             </div>
 
                             {/* Summary Stats Line */}
-                            <p className="boq-room-category-stats-banner">
-                                {totalCategoryItems} Items • {formatFullIndianCurrency(totalCategoryAmount)} illustrative Template Value
-                            </p>
+                            <div className="boq-room-category-stats-banner">
+                                <span className="boq-subcategory-count-pill">
+                                    {totalCategoryItems} {totalCategoryItems === 1 ? "Item" : "Items"}
+                                </span>
+                                <span className="boq-subcategory-subtotal-val">
+                                    {formatFullIndianCurrency(totalCategoryAmount)}
+                                </span>
+                            </div>
 
                             {/* Divider */}
                             <div className="boq-room-panel-divider" />
@@ -861,6 +864,7 @@ export default function BoqRoomCategoryView({
                             <div className="boq-subcategories-stack">
                                 {subcategories.length === 0 && (!activeCategory.unassignedItems || activeCategory.unassignedItems.length === 0) ? (
                                     <div className="boq-empty-subcategories-box">
+                                        <FolderPlus size={32} className="boq-empty-subcategories-icon" aria-hidden="true" />
                                         <p>No subcategories created in {activeCategory.name} yet</p>
                                         <span>
                                             Organize your items into subcategories (e.g., Wardrobes, Beds, Side Tables)
@@ -1259,6 +1263,8 @@ export default function BoqRoomCategoryView({
                                 )}
                             </div>
 
+                            {totalCategoryItems > 0 && (
+                            <>
                             {/* Category Subtotal / Summary Row (Figma Frame 63) */}
                             <div
                                 style={{
@@ -1342,6 +1348,8 @@ export default function BoqRoomCategoryView({
                                     </select>
                                 </div>
                             </div>
+                            </>
+                            )}
                         </>
                     ) : (
                         <div style={{ textAlign: "center", padding: "60px 20px", width: "100%", color: "#64748B" }}>
