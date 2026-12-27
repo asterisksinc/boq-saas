@@ -3210,3 +3210,13 @@
 .proposal-boq-select-list label:hover { background: #F1F5F9; }
 .proposal-boq-select-list input { width: auto; margin: 0; }
 .proposal-boq-empty { margin: 0; font-size: 13px; color: #64748B; }
+
+/* Figma #129: the header pattern of the Costing Library frame (657:11760) */
+.proposals-main-container .proposals-title-group h1 { font-size: 18px; font-weight: 600; line-height: 120%; }
+.proposals-main-container .proposals-title-group p { font-size: 16px; font-weight: 500; line-height: 120%; }
+.proposals-main-container .proposals-filter-bar { width: 100%; max-width: none; justify-content: flex-end; gap: 8px; padding: 0; background: none; border: 0; box-shadow: none; }
+.proposals-main-container .proposals-filter-search-wrap { flex: 0 1 288px; }
+.proposals-main-container .proposals-filter-search { height: 46px; }
+.proposals-filter-toggle { display: inline-flex; align-items: center; justify-content: center; width: 46px; height: 46px; border: 1px solid #E2E8F0; border-radius: 6px; background: #FFFFFF; color: #0F172A; cursor: pointer; }
+.proposals-filter-toggle.is-active { border-color: #2563EB; color: #2563EB; }
+.proposals-main-container .proposals-filter-controls { order: 1; flex-basis: 100%; justify-content: flex-end; }

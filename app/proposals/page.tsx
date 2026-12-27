@@ -18,6 +18,7 @@ import {
     Plus,
     RotateCcw,
     Search,
+    SlidersHorizontal,
     Send,
     Trash2,
     X,
@@ -117,6 +118,7 @@ export default function ProposalsPage() {
     const [busyRowId, setBusyRowId] = useState<string | null>(null);
 
     // Filter, Search & Sort states
+    const [filtersOpen, setFiltersOpen] = useState(false);
     const [searchQuery, setSearchQuery] = useState("");
     const [debouncedSearch, setDebouncedSearch] = useState("");
     const [statusFilter, setStatusFilter] = useState("all");
@@ -464,14 +466,6 @@ export default function ProposalsPage() {
                                 <FileText size={16} />
                                 <span>Templates</span>
                             </button>
-                            <button
-                                type="button"
-                                className="btn-new-proposal"
-                                onClick={openNewProposal}
-                            >
-                                <Plus size={16} strokeWidth={2.5} />
-                                <span>Create Proposal</span>
-                            </button>
                         </div>
                     </div>
 
@@ -546,6 +540,26 @@ export default function ProposalsPage() {
                             />
                         </div>
 
+                        {/* Figma #129: search, filter and primary action share one row, as on Costing Library */}
+                        <button
+                            type="button"
+                            className={`proposals-filter-toggle ${filtersOpen || hasActiveFilters ? "is-active" : ""}`}
+                            aria-label="Filters"
+                            aria-expanded={filtersOpen}
+                            onClick={() => setFiltersOpen((open) => !open)}
+                        >
+                            <SlidersHorizontal size={18} aria-hidden="true" />
+                        </button>
+                            <button
+                                type="button"
+                                className="btn-new-proposal"
+                                onClick={openNewProposal}
+                            >
+                                <Plus size={16} strokeWidth={2.5} />
+                                <span>Create Proposal</span>
+                            </button>
+
+                        {filtersOpen && (
                         <div className="proposals-filter-controls">
                             <select
                                 className="proposals-filter-select"
@@ -659,6 +673,7 @@ export default function ProposalsPage() {
                                 </button>
                             )}
                         </div>
+                        )}
                     </section>
 
                     {/* Proposals & Quotations Listing Table */}
