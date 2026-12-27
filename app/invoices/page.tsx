@@ -1,7 +1,6 @@
 "use client";
 
 import { InlineLoader } from "@/components/Preloader";
-import { boqBilling } from "@/lib/boq/billing";
 import {
     ArrowLeft,
     Calendar,
@@ -2241,7 +2240,6 @@ function CreateInvoiceView({
         // Fetch BOQ line items
         try {
             const detail = await apiRequest<{
-                markupPercent?: number;
                 rooms?: Array<{
                     name?: string;
                     categories?: Array<{
@@ -2259,22 +2257,21 @@ function CreateInvoiceView({
 
             if (detail) {
 
-                const boqItems = (detail.rooms ?? []).flatMap((r) =>
-                    (r.categories ?? []).flatMap((c) =>
-                        (c.items ?? [])
-                            .filter((it) => Number(it.quantity) > 0)
-                            .map((it) => ({ ...it, description: `${r.name ? `${r.name} - ` : ""}${it.name || it.description || "Work Item"}` })),
-                    ),
-                );
-                const { lines } = boqBilling(boqItems, detail.markupPercent);
-                const extracted: CreateLineItem[] = lines.map((line, i) => ({
-                    description: boqItems[i].description,
-                    hsnSacCode: boqItems[i].hsnCode || "",
-                    unit: boqItems[i].unit || "NOS",
-                    quantity: line.quantity,
-                    rate: line.billedRate,
-                    taxRate: line.taxRate,
-                }));
+                const extracted: CreateLineItem[] = [];
+                detail?.rooms?.forEach((r) => {
+                    r.categories?.forEach((c) => {
+                        c.items?.forEach((it) => {
+                            extracted.push({
+                                description: `${r.name ? `${r.name} - ` : ""}${it.name || it.description || "Work Item"}`,
+                                hsnSacCode: it.hsnCode || "",
+                                unit: it.unit || "NOS",
+                                quantity: Number(it.quantity) > 0 ? Number(it.quantity) : 1,
+                                rate: Number(it.rate) >= 0 ? Number(it.rate) : 0,
+                                taxRate: 18,
+                            });
+                        });
+                    });
+                });
 
                 if (extracted.length > 0) {
                     setItems(extracted);
@@ -2285,15 +2282,14 @@ function CreateInvoiceView({
             // Fall through to default item
         }
 
-        // No items to bill from. A BOQ's grand total already includes GST, so it is not
-        // copied into a taxable rate: the amount is left for the user to enter.
+        // Fallback item with grandTotal
         setItems([
             {
                 description: `${resolvedProject} - As per BOQ #${boq.boqNumber}`,
                 hsnSacCode: "",
                 unit: "LOT",
                 quantity: 1,
-                rate: 0,
+                rate: boq.grandTotal || boq.subtotal || 0,
                 taxRate: 18,
             },
         ]);
@@ -2363,7 +2359,7 @@ function CreateInvoiceView({
 
             const cleanItems = items
                 .map((it, idx) => {
-                    const qty = Number(it.quantity) > 0 ? Number(it.quantity) : 1;
+                    const qty = Math.max(1, Number(it.quantity) || 1);
                     const rate = Math.max(0, Number(it.rate) || 0);
                     const tRate = Number(it.taxRate ?? 18);
                     const taxable = Math.round(qty * rate * 100) / 100;
@@ -2448,8 +2444,7 @@ function CreateInvoiceView({
                         : undefined,
                     shipToName: resolvedShipToName,
                     shipToAddress: resolvedShipToAddress,
-                    // The header rate is the items' shared GST rate; tax itself is summed per item.
-                    taxRate: cleanItems.every((it) => it.taxRate === cleanItems[0].taxRate) ? cleanItems[0].taxRate : 18,
+                    taxRate: 18,
                     additionalNotes: additionalNotes.trim() || undefined,
                     termsAndConditions: termsAndConditions.trim() || undefined,
                     bankDetails: bankDetailsChanged ? invoiceBankPayload : undefined,
@@ -2933,7 +2928,6 @@ function CreateInvoiceView({
                                                         <option value={12}>12%</option>
                                                         <option value={18}>18%</option>
                                                         <option value={28}>28%</option>
-                                                        {[0, 5, 12, 18, 28].includes(it.taxRate ?? 18) ? null : <option value={it.taxRate}>{it.taxRate}%</option>}
                                                     </select>
                                                 </div>
                                                 <div className="create-input-cell" style={{ width: 88, textAlign: "right", fontWeight: 600, fontSize: 12, flexShrink: 0 }}>

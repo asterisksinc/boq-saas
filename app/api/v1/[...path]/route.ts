@@ -5,7 +5,6 @@ import * as XLSX from "xlsx";
 import JSZip from "jszip";
 import nodemailer from "nodemailer";
 import { generateInvoicePdf, type InvoicePdfData } from "@/lib/invoices/invoice-pdf-generator";
-import { boqBilling, DEFAULT_TAX_PERCENT } from "@/lib/boq/billing";
 import { generateProposalPdf } from "@/lib/proposals/proposal-pdf-generator";
 import { buildCompleteQuotationData, calculateQuotationFinancials } from "@/lib/proposals/calculations";
 import type { QuotationData } from "@/lib/proposals/types";
@@ -3186,7 +3185,7 @@ async function createClientInvoice(request: Request, supabase: SupabaseClient, i
 
   const { data: boq, error: boqErr } = await admin
     .from("boqs")
-    .select("id, project_id, boq_number, workspace_id, markup_percent")
+    .select("id, project_id, boq_number, workspace_id")
     .eq("id", boqId)
     .maybeSingle();
 
@@ -3203,7 +3202,7 @@ async function createClientInvoice(request: Request, supabase: SupabaseClient, i
       .maybeSingle(),
     admin
       .from("workspace_profiles")
-      .select("company_name, business_name, address")
+      .select("company_name, business_name, address, default_tax_rate")
       .eq("workspace_id", boq.workspace_id)
       .maybeSingle(),
   ]);
@@ -3215,25 +3214,29 @@ async function createClientInvoice(request: Request, supabase: SupabaseClient, i
   // Fetch rooms & items from BOQ
   const { data: rooms } = await admin
     .from("boq_rooms")
-    .select("id, name, boq_categories(id, name, boq_items(id, name, quantity, rate, waste_percent, tax_percent))")
+    .select("id, name, boq_categories(id, name, boq_items(id, name, quantity, rate, amount))")
     .eq("boq_id", boq.id);
 
-  const boqItems: any[] = [];
+  const items: Array<{ description: string; quantity: number; rate: number; amount: number }> = [];
   (rooms || []).forEach((r: any) => {
     (r.boq_categories || []).forEach((c: any) => {
       (c.boq_items || []).forEach((it: any) => {
-        // A line with no quantity bills nothing, and invoice_items requires quantity > 0.
-        if (Number(it.quantity) > 0) boqItems.push({ ...it, description: `${r.name ? `${r.name} - ` : ""}${it.name || "Work Item"}` });
+        items.push({
+          description: `${r.name ? `${r.name} - ` : ""}${it.name || "Work Item"}`,
+          quantity: Number(it.quantity || 1),
+          rate: Number(it.rate || 0),
+          amount: Number(it.amount || (it.quantity * it.rate)),
+        });
       });
     });
   });
 
-  // GST comes from each item, so a taxRate sent by the caller is ignored.
-  const billing = boqBilling(boqItems, boq.markup_percent);
-  const subtotal = billing.taxable;
-  const taxRate = billing.taxRate ?? DEFAULT_TAX_PERCENT;
-  const taxAmount = billing.tax;
-  const totalAmount = billing.total;
+  const subtotal = items.reduce((s, it) => s + it.amount, 0);
+
+  const requestedTax = Number(body.taxRate ?? (wsProf as any)?.default_tax_rate ?? 18);
+  const taxRate = Number.isFinite(requestedTax) && requestedTax >= 0 && requestedTax <= 100 ? requestedTax : 18;
+  const taxAmount = Math.round(subtotal * taxRate / 100);
+  const totalAmount = subtotal + taxAmount;
   const projWs = proj ? (Array.isArray((proj as any).workspaces) ? (proj as any).workspaces[0] : (proj as any).workspaces) : null;
 
   const { data: created, error: createErr } = await admin
@@ -3266,17 +3269,14 @@ async function createClientInvoice(request: Request, supabase: SupabaseClient, i
   }
 
   // Insert items
-  if (billing.lines.length > 0) {
-    const itemRows = billing.lines.map((line, idx) => ({
+  if (items.length > 0) {
+    const itemRows = items.slice(0, 50).map((it, idx) => ({
       invoice_id: created.id,
       workspace_id: boq.workspace_id,
       position: idx + 1,
-      description: boqItems[idx].description,
-      quantity: line.quantity,
-      rate: line.billedRate,
-      tax_rate: line.taxRate,
-      tax_amount: line.tax,
-      taxable_amount: line.taxable,
+      description: it.description,
+      quantity: it.quantity,
+      rate: it.rate,
     }));
     await admin.from("invoice_items").insert(itemRows);
   }
