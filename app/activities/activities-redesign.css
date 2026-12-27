@@ -4380,3 +4380,8 @@
         width: 100%;
     }
 }
+
+/* Figma #57, #58, #59: the View Task card scrolls under the cursor with no scrollbars */
+.view-task-drawer .view-task-inner-card { overflow-x: hidden; overflow-y: auto; scrollbar-width: none; }
+.view-task-drawer .view-task-inner-card::-webkit-scrollbar { display: none; }
+.view-task-inner-card > * { max-width: 100%; min-width: 0; box-sizing: border-box; }
