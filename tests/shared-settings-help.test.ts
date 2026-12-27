@@ -77,7 +77,7 @@ describe("Shared Settings Architecture & Component Reuse", () => {
         expect(code).toContain('className="fig-dashboard-main"');
         expect(code).toContain('className="settings-page-container"');
         expect(code).toContain('className="settings-body-wrap"');
-        expect(code).toContain('className={`notice-banner ${notice.type}`}');
+        expect(code).not.toContain("notice-banner");
     });
 
     it("verifies Client Settings page reuses SettingsLayout and SettingsNavigation with strict role isolation", () => {
@@ -159,7 +159,7 @@ describe("Shared Help & Support Architecture & Component Reuse", () => {
         expect(code).toContain('className="fig-dashboard-glow"');
         expect(code).toContain('className="fig-dashboard-main"');
         expect(code).toContain('className="help-content"');
-        expect(code).toContain('className={`notice-banner ${notice.type}`}');
+        expect(code).not.toContain("notice-banner");
     });
 
     it("verifies Client Help page reuses HelpSupportView and imports help-redesign.css", () => {
