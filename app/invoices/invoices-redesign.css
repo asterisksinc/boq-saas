@@ -3202,3 +3202,31 @@
 
 /* Figma #151: a field left alone in its row uses the full width */
 .form-row-2 > .create-field-group:only-child { grid-column: 1 / -1; }
+
+/* figma #157: the preview stays in view while the form scrolls */
+@media (min-width: 1101px) {
+    /* the page wrapper's overflow would otherwise trap the sticky card */
+    .invoices-page:has(.create-invoice-container) {
+        overflow-x: clip !important;
+        overflow-y: visible !important;
+    }
+
+    .create-preview-section-card {
+        position: sticky;
+        top: 16px;
+        max-height: calc(100vh - 32px);
+        overflow-y: auto;
+    }
+
+    /* the paper keeps its height and the card scrolls */
+    .create-preview-section-card > * {
+        flex-shrink: 0;
+    }
+}
+
+/* figma #158 */
+.create-preview-subtitle {
+    margin: 4px 0 0;
+    font-size: 13px;
+    color: #64748B;
+}

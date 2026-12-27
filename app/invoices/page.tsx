@@ -407,7 +407,7 @@ export default function InvoicesPage() {
                                 <h2>Invoices</h2>
                                 <p>
                                     {loading && !page
-                                        ? "Loading invoices..."
+                                        ? "\u00A0"
                                         : `${summary?.totalInvoices ?? page?.total ?? 0} Invoices | ${summary?.overdueCount ?? 0} overdue | ${formatCompact(summary?.outstanding ?? 0, currency)} outstanding`}
                                 </p>
                             </div>
@@ -541,18 +541,7 @@ export default function InvoicesPage() {
                                                                                   }}
                                                                               >
                                                                                   <Eye size={15} />
-                                                                                  <span>View Details</span>
-                                                                              </button>
-                                                                              <button
-                                                                                  type="button"
-                                                                                  className="inv-action-item"
-                                                                                  onClick={() => {
-                                                                                      setOpenMenuId(null);
-                                                                                      void handleDownloadPdf(invoice);
-                                                                                  }}
-                                                                              >
-                                                                                  <Download size={15} />
-                                                                                  <span>Download PDF</span>
+                                                                                  <span>View Invoice</span>
                                                                               </button>
                                                                               {["draft", "pending"].includes(invoice.status?.toLowerCase()) && (
                                                                                   <button
@@ -582,6 +571,17 @@ export default function InvoicesPage() {
                                                                                           <span>Record Payment</span>
                                                                                       </button>
                                                                                   )}
+                                                                              <button
+                                                                                  type="button"
+                                                                                  className="inv-action-item"
+                                                                                  onClick={() => {
+                                                                                      setOpenMenuId(null);
+                                                                                      void handleDownloadPdf(invoice);
+                                                                                  }}
+                                                                              >
+                                                                                  <Download size={15} />
+                                                                                  <span>Download PDF</span>
+                                                                              </button>
                                                                               {!["paid", "void"].includes(invoice.status?.toLowerCase()) && (
                                                                                   <button
                                                                                       type="button"
@@ -3039,7 +3039,10 @@ function CreateInvoiceView({
                 <div className="create-invoice-col-preview">
                     <div className="create-preview-section-card">
                         <div className="create-preview-header-bar">
-                            <h4 className="create-preview-title">INVOICE PREVIEW</h4>
+                            <div>
+                                <h4 className="create-preview-title">Invoice Preview</h4>
+                                <p className="create-preview-subtitle">This is how your invoice will appear to the client.</p>
+                            </div>
                             <button type="button" className="btn-create-change-template" style={{ display: "none" }}>Change Template</button>
                             <span style={{ display: "none" }}>Total Amount</span>
                             <span style={{ fontSize: 11, color: "#64748B", fontWeight: 600 }}>
