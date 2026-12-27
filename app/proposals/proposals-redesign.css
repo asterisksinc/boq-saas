@@ -3170,3 +3170,7 @@
     }
 }
 
+
+/* Keep the actions in the row: a flex cell does not take the row's height */
+.proposals-table td.proposals-actions-cell { display: table-cell; white-space: nowrap; vertical-align: middle; text-align: right; }
+.proposals-table td.proposals-actions-cell > * { display: inline-flex; vertical-align: middle; margin-left: 6px; }
