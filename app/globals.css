@@ -62111,3 +62111,13 @@ tbody tr:has(> td > .tes), tbody tr:has(> td > .tes):hover { background: transpa
     border: 1px solid var(--dialog-edge) !important;
     box-shadow: var(--dialog-shadow) !important;
 }
+
+/* Figma #63: an empty table is just illustration, message and button, with no column headings.
+   Card-sized empty states keep them. */
+table:has(> tbody .tes:not(.tes--small)) > thead,
+.costing-vendor-table-header:has(~ .tes),
+.po-boq-thead:has(~ .tes) { display: none !important; }
+/* Without headings the table needs no minimum width, so the message stays centred without scrolling. */
+table:has(> tbody .tes:not(.tes--small)),
+.po-boq-table:has(> .tes),
+.costing-vendor-table-scroll:has(> .tes) { min-width: 0 !important; width: 100% !important; }
