@@ -1,7 +1,6 @@
 import {
   ArrowRight,
   BarChart3,
-  Check,
   FileText,
   Globe2,
   Layers3,
@@ -12,35 +11,20 @@ import { MarketingFooter, MarketingNav } from "@/components/MarketingChrome";
 
 const plans = [
   {
-    name: "Standard",
-    description: "For companies getting their revenue operations off the ground.",
-    price: "Free",
-    features: ["Up to $5M in annual revenue", "Up to 100 active contracts", "24/7 AI Agent help", "All features of the Platform", "Community Help"],
+    name: "Pro",
+    description: "For teams of up to 10 users.",
+    price: "₹1,499",
+    yearly: "or ₹9,999 / year",
+    features: ["1–10 users"],
   },
   {
-    name: "Startup",
-    description: "For companies ready to operationalize revenue and reporting.",
-    price: "$100",
-    popular: true,
-    features: ["$5M–$20M in annual revenue", "Up to 500 active contracts", "24/7 AI Agent help", "All features of the Platform", "Community Help"],
+    name: "Enterprise",
+    description: "For teams of 10 to 30 users.",
+    price: "₹2,799",
+    yearly: "or ₹18,999 / year",
+    features: ["10–30 users", "₹999 / user / year"],
   },
 ];
-
-const comparison = [
-  ["Contract processing", true, true],
-  ["Automated billing & invoicing", true, true],
-  ["Collections & cash application", true, true],
-  ["Complex usage billing", false, true],
-  ["Reporting", true, true],
-  ["ASC 606 RevRec", true, true],
-  ["Advanced RevRec for complex usage", false, true],
-  ["QuickBooks Online", true, true],
-  ["Intuit Enterprise Suite", false, true],
-  ["Rillet", true, true],
-  ["NetSuite", false, true],
-  ["Sage Intacct", false, true],
-  ["Custom integrations", false, true],
-] as const;
 
 function Tag({ children }: { children: React.ReactNode }) {
   return <span className={styles.tag}><i />{children}</span>;
@@ -52,7 +36,7 @@ export default function PricingPage() {
     <section className={styles.hero}>
       <div className={styles.heroRail}>
         <div className={styles.heroCopy}><Tag>Oberion Billings</Tag><h1>Revenue Automation<br />Built for Modern Teams</h1><p>Oberion empowers finance teams with AI-native billing, collections, and revenue<br />operations workflows.</p></div>
-        <div className={styles.planGrid}>{plans.map(plan => <article className={`${styles.plan} ${plan.popular ? styles.popular : ""}`} key={plan.name}>{plan.popular && <span className={styles.popularLabel}><i />Most Popular Plan</span>}<div><h2><Sparkles />{plan.name}</h2><p>{plan.description}</p></div><div className={styles.planBody}><strong>{plan.price}</strong><small>/ month</small><ul>{plan.features.map(feature => <li key={feature}>{feature}</li>)}</ul></div><a href="#pricing-demo">{plan.popular ? "Get Started" : "Start free trial"}</a></article>)}</div>
+        <div className={styles.planGrid}>{plans.map(plan => <article className={styles.plan} key={plan.name}><div><h2><Sparkles />{plan.name}</h2><p>{plan.description}</p></div><div className={styles.planBody}><strong>{plan.price}</strong><small>/ month</small><p>{plan.yearly}</p><ul>{plan.features.map(feature => <li key={feature}>{feature}</li>)}</ul></div><a href="#pricing-demo">Get Started</a></article>)}</div>
         <div className={styles.pattern} />
       </div>
     </section>
@@ -62,8 +46,6 @@ export default function PricingPage() {
     <section className={styles.logoWall} aria-label="Trusted by modern teams"><div className={styles.logoGrid}>{["Mentropic", "Deep", "Betawise", "SourceAI", "Mentropic", "Deep", "Betawise", "SourceAI"].map((x, i) => <span key={`${x}-${i}`}>{x === "Deep" && <i />} {x}</span>)}</div></section>
 
     <section className={styles.productIntro}><div className={styles.contentRail}><div><Tag>Oberion Product</Tag><h2>Turn your schedule and<br />services into a clean booking<br />experience</h2></div><div className={styles.introFeatures}><MiniFeature icon={<Globe2 />} title="Offerings">A fast, seamless checkout that turns interest into bookings.</MiniFeature><MiniFeature icon={<Layers3 />} title="Schedules">View all upcoming classes and appointments in one place.</MiniFeature><MiniFeature icon={<FileText />} title="Management">Manage your clients, contacts, and plans from the Oberion dashboard.</MiniFeature></div></div></section>
-
-    <section className={styles.billing}><div className={styles.contentRail}><div className={styles.tableHead}><h2>Billing &amp; Collections</h2><span><i />Standard</span><span><i />Startup</span></div><div className={styles.tableBody}>{comparison.map(([name, standard, startup]) => <div className={styles.tableRow} key={name}><span>{name}</span><b>{standard && <Check />}</b><b>{startup && <Check />}</b></div>)}</div><div className={styles.billingNote}><span><BarChart3 /></span><p>Simple usage billing price + quantity is available at any tier.<br />Simple instances of NetSuite or Sage with no customizations may be eligible for Grow Tier pricing upon review.</p></div></div></section>
 
     <section className={styles.support}><div className={styles.contentRail}><div className={styles.sectionHeading}><Tag>Oberion Support</Tag><h2>Get answers in minutes,<br />not weeks, 24/7.</h2></div><div className={styles.supportGrid}><article><div className={styles.blackOrb} /><h3>24/7 Human support</h3><p>Our customer success and support teams ensure seamless onboarding, tailored training, and rapid responses whenever your team needs help.</p></article><article><div className={styles.supportArt} aria-hidden="true" /><h3>In-House support Team</h3><p>Oberion works closely with your team through onboarding, setup, and ongoing support to ensure a smooth and successful rollout.</p></article></div></div></section>
 
