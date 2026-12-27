@@ -728,7 +728,7 @@ export default function ClientBoqPage() {
                                         <span className="val">{formatMoney(selectedBoq.markupAmount)}</span>
                                     </div>
                                     <div className="client-boq-summary-row">
-                                        <span className="label">{selectedBoq.taxPercent == null ? "GST" : `GST (${selectedBoq.taxPercent}%)`}</span>
+                                        <span className="label">GST ({selectedBoq.taxPercent}%)</span>
                                         <span className="val">{formatMoney(selectedBoq.taxAmount)}</span>
                                     </div>
                                 </div>

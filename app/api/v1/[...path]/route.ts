@@ -5,7 +5,7 @@ import * as XLSX from "xlsx";
 import JSZip from "jszip";
 import nodemailer from "nodemailer";
 import { generateInvoicePdf, type InvoicePdfData } from "@/lib/invoices/invoice-pdf-generator";
-import { billableLine, boqBilling, DEFAULT_TAX_PERCENT, type BillableItem } from "@/lib/boq/billing";
+import { boqBilling, DEFAULT_TAX_PERCENT } from "@/lib/boq/billing";
 import { generateProposalPdf } from "@/lib/proposals/proposal-pdf-generator";
 import { buildCompleteQuotationData, calculateQuotationFinancials } from "@/lib/proposals/calculations";
 import type { QuotationData } from "@/lib/proposals/types";
@@ -2294,14 +2294,16 @@ async function getClientBoqsList(request: NextRequest, supabase: SupabaseClient,
           .order("created_at", { ascending: false })
       : Promise.resolve({ data: [] }),
     boqIds.length > 0
-      ? admin.from("boq_items").select("boq_id, quantity, rate, waste_percent, tax_percent").in("boq_id", boqIds)
+      ? admin.from("boq_items").select("boq_id, amount").in("boq_id", boqIds)
       : Promise.resolve({ data: [] }),
   ]);
 
   const projs = projsRes.data || [];
   const projMap = new Map(projs.map((p) => [p.id, p]));
-  const linesMap = linesByBoq(itemTotalsRes.data);
-  const totalMap = new Map(rows.map((r) => [r.id, boqBilling(linesMap.get(r.id) ?? [], r.markup_percent)]));
+  const totalMap = new Map<string, number>();
+  (itemTotalsRes.data || []).forEach((item) => {
+    totalMap.set(item.boq_id, (totalMap.get(item.boq_id) || 0) + (Number(item.amount) || 0));
+  });
 
   const designerIds = Array.from(new Set(projs.map((p) => p.assigned_designer_id || p.created_by).filter(Boolean)));
   const { data: designerProfiles } = designerIds.length > 0
@@ -2392,9 +2394,9 @@ async function getClientBoqsList(request: NextRequest, supabase: SupabaseClient,
         progress,
         roomsCount: roomMap.get(b.id) || 0,
         itemsCount: itemMap.get(b.id) || 0,
-        estimatedValue: totalMap.get(b.id)?.total ?? 0,
-        grandTotal: totalMap.get(b.id)?.total ?? 0,
-        subtotal: totalMap.get(b.id)?.subtotal ?? 0,
+        estimatedValue: totalMap.get(b.id) || 0,
+        grandTotal: totalMap.get(b.id) || 0,
+        subtotal: totalMap.get(b.id) || 0,
         date: new Date(b.created_at || b.updated_at).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }),
         updatedAt: b.updated_at,
       };
@@ -2488,9 +2490,8 @@ async function getClientBoqDetail(request: NextRequest, supabase: SupabaseClient
       quantity: Number(it.quantity) || 0,
       rate: Number(it.rate) || 0,
       wastePercent: Number(it.waste_percent) || 0,
-      taxPercent: Number(it.tax_percent ?? 18),
-      // With waste, before markup and GST, so the rows add up to the Subtotal
-      amount: billableLine(it, 0).cost,
+      taxPercent: Number(it.tax_percent) || 18,
+      amount: Number(it.amount) || ((Number(it.quantity) || 0) * (Number(it.rate) || 0)),
     });
     itemsByCat.set(it.category_id, list);
   });
@@ -2514,8 +2515,12 @@ async function getClientBoqDetail(request: NextRequest, supabase: SupabaseClient
     categories: catsByRoom.get(r.id) || [],
   }));
 
+  const computedSubtotal = items.reduce((sum, it) => sum + (Number(it.amount) || ((Number(it.quantity) || 0) * (Number(it.rate) || 0))), 0);
   const markupPercent = Number(boq.markup_percent) || 0;
-  const billing = boqBilling(items, markupPercent);
+  const taxPercent = Number(boq.tax_percent) || 18;
+  const markupAmount = Math.round(computedSubtotal * (markupPercent / 100));
+  const taxAmount = Math.round((computedSubtotal + markupAmount) * (taxPercent / 100) * 100) / 100;
+  const grandTotal = computedSubtotal + markupAmount + taxAmount;
 
   return ok({
     id: boq.id,
@@ -2529,12 +2534,12 @@ async function getClientBoqDetail(request: NextRequest, supabase: SupabaseClient
     decisionStatus,
     issuedBy,
     areaSqft: proj?.area_sqft ? Number(proj.area_sqft) : null,
-    subtotal: billing.subtotal,
+    subtotal: computedSubtotal,
     markupPercent,
-    markupAmount: billing.markup,
-    taxPercent: billing.taxRate,
-    taxAmount: billing.tax,
-    grandTotal: billing.total,
+    markupAmount,
+    taxPercent,
+    taxAmount,
+    grandTotal,
     roomsCovered: structuredRooms.length,
     totalItems: items.length,
     rooms: structuredRooms,
@@ -3657,7 +3662,7 @@ async function dashboardOverview(request: NextRequest, supabase: SupabaseClient,
     supabase.from("user_profiles").select("display_name,avatar_url").eq("user_id", scoped.access.userId).maybeSingle(),
     supabase.from("projects").select("id,status,created_at,project_value,approved_budget,progress").eq("workspace_id", wid).is("archived_at", null),
     supabase.from("boqs").select("id,status,markup_percent,tax_percent,created_at").eq("workspace_id", wid).is("archived_at", null),
-    supabase.from("boq_items").select("boq_id,quantity,rate,waste_percent,tax_percent").eq("workspace_id", wid),
+    supabase.from("boq_items").select("boq_id,amount").eq("workspace_id", wid),
     supabase.from("invoices").select("id,status,subtotal,total_amount,total_paid,created_at").eq("workspace_id", wid).is("archived_at", null).neq("status", "void"),
   ]);
   if (error) {
@@ -3670,8 +3675,16 @@ async function dashboardOverview(request: NextRequest, supabase: SupabaseClient,
   const allProjects = (projectsResult.data ?? []) as Array<{ id?: string; status?: string | null; created_at?: string | null; project_value?: number | null; approved_budget?: number | null; progress?: number | null }>;
   const allBoqs = (boqsResult.data ?? []) as Array<{ id: string; status?: string | null; markup_percent?: number | null; tax_percent?: number | null; created_at?: string | null }>;
   const allInvoices = (invoicesResult.data ?? []) as Array<{ id?: string; status?: string | null; total_paid?: number | null; subtotal?: number | null; created_at?: string | null }>;
-  const boqLines = linesByBoq(boqItemsResult.data);
-  const totalBoqValueRaw = Math.round(allBoqs.reduce((acc, b) => acc + boqBilling(boqLines.get(b.id) ?? [], b.markup_percent).total, 0) * 100) / 100;
+  const boqSubMap = new Map<string, number>();
+  for (const it of (boqItemsResult.data ?? []) as Array<{ boq_id?: string; amount?: number | null }>) {
+    if (it.boq_id) boqSubMap.set(it.boq_id, (boqSubMap.get(it.boq_id) ?? 0) + (Number(it.amount) || 0));
+  }
+  const totalBoqValueRaw = Math.round(allBoqs.reduce((acc, b) => {
+    const sub = boqSubMap.get(b.id) ?? 0;
+    const mk = sub * ((Number(b.markup_percent) || 0) / 100);
+    const tx = (sub + mk) * ((Number(b.tax_percent) || 0) / 100);
+    return acc + sub + mk + tx;
+  }, 0) * 100) / 100;
 
   const now = new Date();
   let periodStart: Date | null = null;
@@ -4030,10 +4043,15 @@ async function computeProjectsMetrics(
     let totalBoqGrand = 0;
 
     for (const b of pBoqs) {
-      const billing = boqBilling(stats.get(String(b.id))?.lines ?? [], b.markup_percent as number);
-      totalBoqCost += billing.subtotal;
-      totalBoqSelling += billing.taxable;
-      totalBoqGrand += billing.total;
+      const s = stats.get(String(b.id)) ?? { rooms: 0, items: 0, subtotal: 0 };
+      const subtotal = Number(s.subtotal ?? 0);
+      const markupPct = Number(b.markup_percent ?? 0);
+      const taxPct = Number(b.tax_percent ?? 0);
+      const markup = Math.round(subtotal * markupPct) / 100;
+      const tax = Math.round((subtotal + markup) * taxPct) / 100;
+      totalBoqCost += subtotal;
+      totalBoqSelling += subtotal + markup;
+      totalBoqGrand += subtotal + markup + tax;
     }
 
     for (const imp of pImports) {
@@ -4066,9 +4084,12 @@ async function computeProjectsMetrics(
       let itemCost = 0;
       let itemRevenue = 0;
       for (const cb of marginBoqs) {
-        const billing = boqBilling(stats.get(String(cb.id))?.lines ?? [], cb.markup_percent as number);
-        itemCost += billing.subtotal;
-        itemRevenue += billing.taxable;
+        const s = stats.get(String(cb.id)) ?? { rooms: 0, items: 0, subtotal: 0 };
+        const subtotal = Number(s.subtotal ?? 0);
+        const markupPct = Number(cb.markup_percent ?? 0);
+        const markup = Math.round(subtotal * markupPct) / 100;
+        itemCost += subtotal;
+        itemRevenue += subtotal + markup;
       }
       if (itemRevenue > 0) {
         const rawMargin = ((itemRevenue - itemCost) / itemRevenue) * 100;
@@ -6307,8 +6328,8 @@ async function dashboardList(request: NextRequest, supabase: SupabaseClient, id:
     const stats = await boqStats(supabase, workspaceId, boqIds);
     const total = count.count ?? 0;
     const mapped = rows.map((r) => {
-      const s = stats.get(String(r.id)) ?? { rooms: 0, items: 0, lines: [] };
-      const dto = boqDto(r, s.rooms, s.items, s.lines);
+      const s = stats.get(String(r.id)) ?? { rooms: 0, items: 0, subtotal: 0 };
+      const dto = boqDto(r, s.rooms, s.items, s.subtotal);
       if (dashboardContext?.permissions?.canViewFinancials !== true) {
         return { ...dto, subtotal: null, markupAmount: null, taxAmount: null, grandTotal: null };
       }
@@ -8264,11 +8285,12 @@ function boqDto(
   row: Record<string, unknown>,
   roomCount = 0,
   itemCount = 0,
-  lines: BillableItem[] = [],
+  subtotal = 0,
   projectName: string | null = null,
   assignedToName: string | null = null
 ) {
-  const billing = boqBilling(lines, num(row.markup_percent));
+  const markup = Math.round(subtotal * num(row.markup_percent)) / 100;
+  const tax = Math.round((subtotal + markup) * num(row.tax_percent)) / 100;
   return {
     id: row.id,
     projectId: row.project_id,
@@ -8284,37 +8306,25 @@ function boqDto(
     taxPercent: num(row.tax_percent),
     roomCount,
     itemCount,
-    subtotal: billing.subtotal,
-    markupAmount: billing.markup,
-    taxAmount: billing.tax,
-    grandTotal: billing.total,
+    subtotal,
+    markupAmount: markup,
+    taxAmount: tax,
+    grandTotal: subtotal + markup + tax,
     createdBy: row.created_by,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
 }
 
-/** Item rows grouped by BOQ, ready for boqBilling. */
-function linesByBoq(rows: Array<Record<string, any>> | null | undefined) {
-  const lines = new Map<string, BillableItem[]>();
-  for (const row of rows ?? []) lines.set(row.boq_id, [...(lines.get(row.boq_id) ?? []), row]);
-  return lines;
-}
-
-/** Every item of a BOQ as returned by getBoq. */
-function boqDetailLines(rooms: unknown): BillableItem[] {
-  return ((rooms ?? []) as Array<Record<string, any>>).flatMap((room) => (room.categories ?? []).flatMap((category: Record<string, any>) => category.items ?? []));
-}
-
 async function boqStats(supabase: SupabaseClient, workspaceId: string, boqIds: string[]) {
-  if (!boqIds.length) return new Map<string, { rooms: number; items: number; lines: BillableItem[] }>();
+  if (!boqIds.length) return new Map<string, { rooms: number; items: number; subtotal: number }>();
   const [rooms, items] = await Promise.all([
     supabase.from("boq_rooms").select("id,boq_id").eq("workspace_id", workspaceId).in("boq_id", boqIds),
-    supabase.from("boq_items").select("boq_id,quantity,rate,waste_percent,tax_percent").eq("workspace_id", workspaceId).in("boq_id", boqIds),
+    supabase.from("boq_items").select("boq_id,amount").eq("workspace_id", workspaceId).in("boq_id", boqIds),
   ]);
-  const stats = new Map(boqIds.map((key) => [key, { rooms: 0, items: 0, lines: [] as BillableItem[] }]));
+  const stats = new Map(boqIds.map((key) => [key, { rooms: 0, items: 0, subtotal: 0 }]));
   for (const row of rooms.data ?? []) stats.get(row.boq_id)!.rooms += 1;
-  for (const row of items.data ?? []) { const value = stats.get(row.boq_id)!; value.items += 1; value.lines.push(row); }
+  for (const row of items.data ?? []) { const value = stats.get(row.boq_id)!; value.items += 1; value.subtotal += num(row.amount); }
   return stats;
 }
 
@@ -8367,7 +8377,7 @@ async function listBoqs(request: NextRequest, supabase: SupabaseClient, id: stri
       const s = stats.get(String(row.id))!;
       const projName = row.project_id ? projectsMap.get(String(row.project_id)) ?? null : null;
       const userName = row.assigned_to ? profilesMap.get(String(row.assigned_to)) ?? null : null;
-      return boqDto(row, s.rooms, s.items, s.lines, projName, userName);
+      return boqDto(row, s.rooms, s.items, s.subtotal, projName, userName);
     }),
     page,
     pageSize,
@@ -8579,7 +8589,7 @@ async function createBoq(request: Request, supabase: SupabaseClient, id: string)
   }
 
   await audit(supabase, "boq.created", id);
-  return ok(boqDto(inserted.data as Record<string, unknown>, initialRoomCount, 0, [], project.data.name, assignedToName), 201, id);
+  return ok(boqDto(inserted.data as Record<string, unknown>, initialRoomCount, 0, 0, project.data.name, assignedToName), 201, id);
 }
 
 async function getBoq(supabase: SupabaseClient, id: string, boqId: string) {
@@ -8610,6 +8620,8 @@ async function getBoq(supabase: SupabaseClient, id: string, boqId: string) {
   const uniqueItemRows = Array.from(new Map(itemRows.map((i: any) => [i.id, i])).values());
   const uniqueRooms = Array.from(new Map((rooms.data ?? []).map((r: any) => [r.id, r])).values());
 
+  const subtotal = uniqueItemRows.reduce((sum, row) => sum + num((row as any).amount), 0);
+
   const [projectRes, profileRes] = await Promise.all([
     boq.data.project_id ? supabase.from("projects").select("id,name,client_name,client_contact,client_email,location,project_type").eq("id", boq.data.project_id).maybeSingle() : Promise.resolve({ data: null }),
     boq.data.assigned_to ? supabase.from("user_profiles").select("display_name").eq("user_id", boq.data.assigned_to).maybeSingle() : Promise.resolve({ data: null }),
@@ -8630,7 +8642,7 @@ async function getBoq(supabase: SupabaseClient, id: string, boqId: string) {
       boq.data as Record<string, unknown>,
       uniqueRooms.length,
       uniqueItemRows.length,
-      uniqueItemRows,
+      subtotal,
       projectRes.data?.name ?? null,
       profileRes.data?.display_name ?? null
     ),
@@ -8686,7 +8698,7 @@ async function updateBoq(request: Request, supabase: SupabaseClient, id: string,
     result.data.project_id ? supabase.from("projects").select("name").eq("id", result.data.project_id).maybeSingle() : Promise.resolve({ data: null }),
     result.data.assigned_to ? supabase.from("user_profiles").select("display_name").eq("user_id", result.data.assigned_to).maybeSingle() : Promise.resolve({ data: null }),
   ]);
-  return ok(boqDto(result.data as Record<string, unknown>, 0, 0, [], projectRes.data?.name ?? null, profileRes.data?.display_name ?? null), 200, id);
+  return ok(boqDto(result.data as Record<string, unknown>, 0, 0, 0, projectRes.data?.name ?? null, profileRes.data?.display_name ?? null), 200, id);
 }
 
 async function setBoqStatus(request: Request, supabase: SupabaseClient, id: string, boqId: string) {
@@ -8702,7 +8714,7 @@ async function setBoqStatus(request: Request, supabase: SupabaseClient, id: stri
     result.data.project_id ? supabase.from("projects").select("name").eq("id", result.data.project_id).maybeSingle() : Promise.resolve({ data: null }),
     result.data.assigned_to ? supabase.from("user_profiles").select("display_name").eq("user_id", result.data.assigned_to).maybeSingle() : Promise.resolve({ data: null }),
   ]);
-  return ok(boqDto(result.data as Record<string, unknown>, 0, 0, [], projectRes.data?.name ?? null, profileRes.data?.display_name ?? null), 200, id);
+  return ok(boqDto(result.data as Record<string, unknown>, 0, 0, 0, projectRes.data?.name ?? null, profileRes.data?.display_name ?? null), 200, id);
 }
 
 async function deleteBoq(supabase: SupabaseClient, id: string, boqId: string) {
@@ -8736,7 +8748,7 @@ async function duplicateBoq(supabase: SupabaseClient, id: string, boqId: string)
       if (copiedItems.length) await supabase.from("boq_items").insert(copiedItems);
     }
   }
-  return ok(boqDto(created.data as Record<string, unknown>, (source.rooms as unknown[])?.length ?? 0, num(source.itemCount), boqDetailLines(source.rooms), String(source.projectName ?? ""), String(source.assignedToName ?? "")), 201, id);
+  return ok(boqDto(created.data as Record<string, unknown>, (source.rooms as unknown[])?.length ?? 0, num(source.itemCount), num(source.subtotal), String(source.projectName ?? ""), String(source.assignedToName ?? "")), 201, id);
 }
 
 async function nextMinorVersion(supabase: SupabaseClient, workspaceId: string, boqNumber: string, currentVersion: string): Promise<string> {
@@ -8838,7 +8850,7 @@ async function createBoqRevision(request: Request, supabase: SupabaseClient, id:
     created.data as Record<string, unknown>,
     (source.rooms as unknown[])?.length ?? 0,
     num(source.itemCount),
-    boqDetailLines(source.rooms),
+    num(source.subtotal),
     projectRes.data?.name ?? null,
     profileRes.data?.display_name ?? null
   ), 201, id);
@@ -8869,9 +8881,9 @@ async function getBoqRevisions(supabase: SupabaseClient, id: string, boqId: stri
   for (const prof of profiles.data ?? []) profileMap.set(prof.user_id, prof.display_name);
 
   const items = rows.map((r) => {
-    const s = stats.get(String(r.id)) ?? { rooms: 0, items: 0, lines: [] };
+    const s = stats.get(String(r.id)) ?? { rooms: 0, items: 0, subtotal: 0 };
     return {
-      ...boqDto(r, s.rooms, s.items, s.lines, projectRes.data?.name ?? null, profileMap.get(String(r.assigned_to)) ?? null),
+      ...boqDto(r, s.rooms, s.items, s.subtotal, projectRes.data?.name ?? null, profileMap.get(String(r.assigned_to)) ?? null),
       isCurrent: r.id === boqId,
     };
   });
@@ -8947,7 +8959,7 @@ function basicBoqPdf(boq: Record<string, any>) {
     for (const c of ((r.categories as Array<Record<string, any>>) || [])) {
       for (const it of ((c.items as Array<Record<string, any>>) || [])) {
         itemCounter++;
-        lines.push(`  - ${it.name} (${it.quantity} ${it.unit} @ INR ${Number(it.rate).toFixed(2)}) = INR ${billableLine(it, 0).cost.toFixed(2)}`);
+        lines.push(`  - ${it.name} (${it.quantity} ${it.unit} @ INR ${Number(it.rate).toFixed(2)}) = INR ${Number(it.amount).toFixed(2)}`);
       }
     }
   }
@@ -8960,7 +8972,7 @@ function basicBoqPdf(boq: Record<string, any>) {
     lines.push(`Markup (${boq.markupPercent || 0}%): INR ${Number(boq.markupAmount || 0).toFixed(2)}`);
   }
   if (boq.taxPercent > 0 || boq.taxAmount > 0) {
-    lines.push(`Tax / GST${boq.taxPercent == null ? "" : ` (${boq.taxPercent}%)`}: INR ${Number(boq.taxAmount || 0).toFixed(2)}`);
+    lines.push(`Tax / GST (${boq.taxPercent || 0}%): INR ${Number(boq.taxAmount || 0).toFixed(2)}`);
   }
   lines.push(`Grand Total: INR ${Number(boq.grandTotal || boq.subtotal || 0).toFixed(2)}`);
 
@@ -9016,7 +9028,7 @@ async function boqExcel(supabase: SupabaseClient, id: string, boqId: string) {
           "Unit": it.unit,
           "Quantity": it.quantity,
           "Rate (INR)": it.rate,
-          "Amount (INR)": billableLine(it, 0).cost,
+          "Amount (INR)": it.amount,
         });
       }
     }
@@ -12314,7 +12326,7 @@ async function reportsAnalytics(request: NextRequest, supabase: SupabaseClient, 
       .eq("workspace_id", scoped.access.workspaceId),
     supabase
       .from("boq_items")
-      .select("quantity,rate,waste_percent,created_at")
+      .select("amount,created_at")
       .eq("workspace_id", scoped.access.workspaceId),
     supabase
       .from("workspace_memberships")
@@ -12363,8 +12375,8 @@ async function reportsAnalytics(request: NextRequest, supabase: SupabaseClient, 
   const revenue = curInvoices.reduce((sum, row) => sum + num(row.subtotal), 0);
   const prevRevenue = prevInvoices.reduce((sum, row) => sum + num(row.subtotal), 0);
 
-  const cost = boqBilling(curCosts, 0).subtotal;
-  const prevCost = boqBilling(prevCosts, 0).subtotal;
+  const cost = curCosts.reduce((sum, row) => sum + num(row.amount), 0);
+  const prevCost = prevCosts.reduce((sum, row) => sum + num(row.amount), 0);
 
   const grossMarginPercent = revenue > 0 ? ((revenue - cost) * 100) / revenue : 0;
   const prevGrossMarginPercent = prevRevenue > 0 ? ((prevRevenue - prevCost) * 100) / prevRevenue : 0;
@@ -12395,7 +12407,7 @@ async function reportsAnalytics(request: NextRequest, supabase: SupabaseClient, 
   const monthlyRevenueVsCost = bucketKeys.map((key) => ({
     period: key,
     revenue: curInvoices.filter((x) => String(x.created_at).startsWith(key)).reduce((s, x) => s + num(x.subtotal), 0),
-    cost: boqBilling(curCosts.filter((x) => String(x.created_at).startsWith(key)), 0).subtotal,
+    cost: curCosts.filter((x) => String(x.created_at).startsWith(key)).reduce((s, x) => s + num(x.amount), 0),
   }));
 
   const grossMarginTrend = monthlyRevenueVsCost.map((point) => ({

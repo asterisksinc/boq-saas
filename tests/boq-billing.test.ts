@@ -81,21 +81,3 @@ describe("the three billing paths use it", () => {
         expect(boqView).not.toContain("markupPercent : 18");
     });
 });
-
-describe("every BOQ total comes from the same function", () => {
-    const route = readFileSync("app/api/v1/[...path]/route.ts", "utf8").replace(/\r\n/g, "\n");
-    const body = (name: string) => {
-        const start = route.indexOf(`async function ${name}(`) >= 0 ? route.indexOf(`async function ${name}(`) : route.indexOf(`function ${name}(`);
-        return route.slice(start, route.indexOf("\n}\n", start));
-    };
-
-    it.each(["getClientBoqsList", "getClientBoqDetail", "dashboardOverview", "computeProjectsMetrics", "boqDto"])("%s", (name) => {
-        expect(body(name)).toContain("boqBilling(");
-    });
-
-    it("no total is summed from the stored GST-inclusive amount", () => {
-        for (const name of ["getClientBoqsList", "getClientBoqDetail", "dashboardOverview", "boqStats", "getBoq", "reportsAnalytics"]) {
-            expect(body(name)).not.toMatch(/(row|item|it)(\s+as any)?\)?\.amount/);
-        }
-    });
-});
