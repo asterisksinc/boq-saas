@@ -44,7 +44,7 @@ const links: TopLink[] = [
 const PRODUCT_ITEMS: MenuItem[] = [
   { label: "Platform Overview", href: "/product", icon: LayoutDashboard, text: "How every RVYO module connects, from lead to payment." },
   { label: "Client Portal", href: "/client-portal", icon: UserRound, text: "Give clients one place for approvals, documents and payments." },
-  { label: "Vendor Marketplace", href: "/vendor-marketplace", icon: Store, text: "Find, compare and work with trusted vendors." },
+  { label: "Vendor Marketplace", href: "/vendor-marketplace", icon: Store, text: "Find, compare and work with vendors." },
   { label: "Mood Boards", href: "/features/mood-boards", icon: Images, text: "Create and share client-ready mood boards in a few clicks." },
   { label: "Integrations", href: "/connect", icon: Blocks, text: "Razorpay, WhatsApp, Meta and Google Ads, email and more." },
 ];

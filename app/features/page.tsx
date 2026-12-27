@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import FaqList from "@/components/home/FaqList";
 import FeatureGrid from "@/components/home/FeatureGrid";
 import HomeNav from "@/components/home/HomeNav";
-import { CtaBand, IntegrationsSection, SiteFooter, Tag, TrustedLogos } from "@/components/home/MarketingBlocks";
+import { CtaBand, IntegrationsSection, SiteFooter, Tag } from "@/components/home/MarketingBlocks";
 import { FEATURES_FAQ } from "@/lib/marketing/features";
 import "../home.css";
 import "./features.css";
@@ -32,7 +32,6 @@ export default function FeaturesPage() {
         </div>
       </section>
 
-      <TrustedLogos>Trusted by interior design businesses</TrustedLogos>
 
       {/* Capability grid with group filters */}
       <section className="fx-capabilities rv-container" id="core-features">
