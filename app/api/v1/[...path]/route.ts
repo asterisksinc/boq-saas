@@ -93,6 +93,7 @@ import {
   boqCategorySchema,
   boqSubcategorySchema,
   boqItemSchema,
+  boqItemPatchSchema,
   boqTemplateSchema,
   boqTemplatePatchSchema,
   costingCategorySchema,
@@ -10809,7 +10810,8 @@ async function boqChild(request: Request, supabase: SupabaseClient, id: string, 
     return ok(result.data, 201, id);
   }
   if (request.method === "PATCH" && childId) {
-    const input = await parsed(request, config.schema.partial().strict().refine((v) => Object.keys(v).length > 0), id); if (input.response) return input.response;
+    const patchSchema = kind === "item" ? boqItemPatchSchema : config.schema.partial().strict();
+    const input = await parsed(request, patchSchema.refine((v) => Object.keys(v).length > 0), id); if (input.response) return input.response;
     const data = input.data as Record<string, unknown>;
     let values = data;
     if (kind === "item") {

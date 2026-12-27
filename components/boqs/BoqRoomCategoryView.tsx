@@ -23,6 +23,7 @@ import {
 import { type BoqListItem, formatFullIndianCurrency } from "@/lib/domain/boq-data";
 import { apiRequest, getApiErrorMessage } from "@/lib/api/client";
 import type { BoqItem, BoqSubcategory, BoqCategory } from "@/lib/types";
+import InlineNumberCell from "@/components/boqs/InlineNumberCell";
 import ActionMenu from "@/components/ui/ActionMenu";
 
 interface BoqRoom {
@@ -557,6 +558,41 @@ export default function BoqRoomCategoryView({
         }
     };
 
+    // Save one value typed straight into the table; the server leaves the rest alone
+    const saveItemField = async (itemId: string, patch: { quantity: number } | { rate: number }) => {
+        setFeedbackError("");
+        try {
+            await apiRequest(`/api/v1/boqs/${activeBoq.id}/items/${itemId}`, {
+                method: "PATCH",
+                body: JSON.stringify(patch),
+            });
+            await onRefreshBoq();
+        } catch (err) {
+            setFeedbackError(getApiErrorMessage(err) || "Failed to update item.");
+        }
+    };
+
+    const quantityCell = (item: BoqItem) => (
+        <InlineNumberCell
+            value={Number(item.quantity) || 0}
+            display={String(item.quantity)}
+            label={`Quantity of ${item.name}`}
+            onInvalid={setFeedbackError}
+            onSave={(quantity) => saveItemField(item.id, { quantity })}
+        />
+    );
+
+    const rateCell = (item: BoqItem) => (
+        <InlineNumberCell
+            value={Number(item.rate) || 0}
+            display={new Intl.NumberFormat("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Number(item.rate) || 0)}
+            label={`Rate of ${item.name}`}
+            allowZero
+            onInvalid={setFeedbackError}
+            onSave={(rate) => saveItemField(item.id, { rate })}
+        />
+    );
+
     const confirmDeleteItem = (item: BoqItem) => {
         setDeleteTarget({
             type: "item",
@@ -1069,13 +1105,8 @@ export default function BoqRoomCategoryView({
                                                                                         </div>
                                                                                     </td>
                                                                                     <td className="col-unit">{item.unit || "Nos"}</td>
-                                                                                    <td className="col-qty">{item.quantity}</td>
-                                                                                    <td className="col-rate">
-                                                                                        {new Intl.NumberFormat("en-IN", {
-                                                                                            minimumFractionDigits: 2,
-                                                                                            maximumFractionDigits: 2,
-                                                                                        }).format(Number(item.rate) || 0)}
-                                                                                    </td>
+                                                                                    <td className="col-qty">{quantityCell(item)}</td>
+                                                                                    <td className="col-rate">{rateCell(item)}</td>
                                                                                     <td className="col-waste">{item.waste_percent ?? (item as any).wastePercent ?? 0}%</td>
                                                                                     <td className="col-tax">{item.tax_percent ?? (item as any).taxPercent ?? 18}%</td>
                                                                                     <td className="col-amount">
@@ -1238,13 +1269,8 @@ export default function BoqRoomCategoryView({
                                                                             </div>
                                                                         </td>
                                                                         <td className="col-unit">{item.unit || "Nos"}</td>
-                                                                        <td className="col-qty">{item.quantity}</td>
-                                                                        <td className="col-rate">
-                                                                            {new Intl.NumberFormat("en-IN", {
-                                                                                minimumFractionDigits: 2,
-                                                                                maximumFractionDigits: 2,
-                                                                            }).format(Number(item.rate) || 0)}
-                                                                        </td>
+                                                                        <td className="col-qty">{quantityCell(item)}</td>
+                                                                        <td className="col-rate">{rateCell(item)}</td>
                                                                         <td className="col-waste">{item.waste_percent ?? (item as any).wastePercent ?? 0}%</td>
                                                                         <td className="col-tax">{item.tax_percent ?? (item as any).taxPercent ?? 18}%</td>
                                                                         <td className="col-amount">
