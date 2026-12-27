@@ -1097,7 +1097,7 @@ function ReferenceInvoicePaper({
                         {items.length} item{items.length === 1 ? "" : "s"} · {totalQty} qty
                     </span>
                     <span className="ref-in-words">
-                        <strong>In words:</strong> INR {amountInWords(calcTotal, currency)}
+                        <strong>In words:</strong> {amountInWords(calcTotal, currency)}
                     </span>
                     {invoiceBankDetails?.bankName && (
                         <span className="ref-bank-line">
