@@ -3385,10 +3385,6 @@
   background: #1D4ED8;
 }
 
-.td-add-structure-btn:active {
-  transform: translateY(1px);
-}
-
 /* ── Middle Column: BOQ Sections Panel (Figma Frame 2147225072) ── */
 .td-structure-center {
   box-sizing: border-box;
@@ -4047,10 +4043,6 @@
   background: #1D4ED8;
 }
 
-.td-inspector-save-btn:active:not(:disabled) {
-  transform: translateY(1px);
-}
-
 .td-inspector-save-btn:disabled {
   opacity: 0.6;
   cursor: not-allowed;
@@ -4536,10 +4528,6 @@
 
 .td-costing-add-btn:hover {
   background: #1D4ED8;
-}
-
-.td-costing-add-btn:active {
-  transform: translateY(1px);
 }
 
 /* ── Right Workspace Panel (Figma Frame 2147225072) ── */
@@ -5197,10 +5185,6 @@
   background: #1D4ED8;
 }
 
-.td-wf-btn-add:active {
-  transform: translateY(1px);
-}
-
 .td-wf-filter-popover {
   position: absolute;
   top: calc(100% + 8px);
@@ -5695,10 +5679,6 @@
 
 .td-wf-outline-sidebar .add-stage-btn:hover {
   background: #1D4ED8;
-}
-
-.td-wf-outline-sidebar .add-stage-btn:active {
-  transform: translateY(1px);
 }
 
 /* ── Middle Column: Center Stage Tasks Table (Frame 2147225072) ───────────── */
@@ -9695,10 +9675,6 @@
   background: #1D4ED8;
 }
 
-.td-doc-action-btn:active {
-  transform: translateY(1px);
-}
-
 /* Upload Button (Figma Buttons: 100x46px, #2563EB, Urbanist 14px 600) */
 .td-doc-upload-btn {
   box-sizing: border-box;
@@ -9725,10 +9701,6 @@
 
 .td-doc-upload-btn:hover {
   background: #1D4ED8;
-}
-
-.td-doc-upload-btn:active {
-  transform: translateY(1px);
 }
 
 /* ── Main Content Card (Figma Frame 2147225199 / Frame 93) ──────────────── */
@@ -11742,10 +11714,6 @@
 
 .td-ver-new-btn:hover {
   background: #1D4ED8;
-}
-
-.td-ver-new-btn:active {
-  transform: translateY(1px);
 }
 
 .td-ver-more-btn {

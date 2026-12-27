@@ -390,10 +390,6 @@
     box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
 }
 
-.btn-doc-new-folder:active {
-    transform: scale(0.98);
-}
-
 .btn-doc-new-folder svg {
     flex-shrink: 0;
 }

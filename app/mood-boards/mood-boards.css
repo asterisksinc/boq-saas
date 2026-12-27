@@ -1780,10 +1780,6 @@
   background: #1D4ED8;
 }
 
-.new-mb-btn-continue:active {
-  transform: scale(0.98);
-}
-
 /* Responsive adjustment for small screens */
 @media (max-width: 580px) {
   .new-mb-options-frame {
@@ -2869,10 +2865,6 @@
 
 .mb-action-btn-create:hover {
   background: #1D4ED8;
-}
-
-.mb-action-btn-create:active {
-  transform: scale(0.98);
 }
 
 /* Main Columns Grid (Frame 2147225223: 529px Left + 16px Gap + 781px Right = 1326px) */

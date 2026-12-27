@@ -145,10 +145,6 @@
     background: #1D4ED8;
 }
 
-.billing-btn-primary:active:not(:disabled) {
-    transform: scale(0.98);
-}
-
 .billing-btn-primary:disabled {
     opacity: 0.6;
     cursor: not-allowed;

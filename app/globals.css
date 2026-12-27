@@ -1584,7 +1584,6 @@ textarea {
     box-shadow: 0 10px 18px rgba(37, 99, 235, 0.2);
 }
 
-.primary-button:hover,
 .secondary-button:hover,
 .button-inline:hover,
 .auth-link-button:hover {
@@ -8635,10 +8634,6 @@ textarea {
 .projects-btn-primary:hover {
     background: #1D4ED8;
     box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
-}
-
-.projects-btn-primary:active {
-    transform: scale(0.98);
 }
 
 .projects-toolbar {
@@ -22749,7 +22744,6 @@ input[type="number"]::-webkit-outer-spin-button {
 
 .btn-primary:hover:not(:disabled) {
     background: #1e4dd8;
-    transform: translateY(-1px);
 }
 
 .btn-primary:disabled {
@@ -27606,10 +27600,6 @@ input[type="number"]::-webkit-outer-spin-button {
 
 .btn-profile-save:hover:not(:disabled) {
     background: #1D4ED8;
-}
-
-.btn-profile-save:active:not(:disabled) {
-    transform: translateY(1px);
 }
 
 .btn-profile-save:disabled {
@@ -40720,8 +40710,6 @@ input[type="number"]::-webkit-outer-spin-button {
     background: #1d4ed8;
     box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
 }
-
-.billing-btn-primary:active { transform: scale(0.97); }
 
 .billing-btn-primary:disabled {
     background: #94a3b8;
@@ -62152,3 +62140,49 @@ tbody tr:has(> td > .tes), tbody tr:has(> td > .tes):hover { background: transpa
 .text-slate-900 { color: #0f172a; }
 .hover\:text-blue-600:hover { color: #2563eb; }
 .hover\:bg-slate-50:hover { background-color: #f8fafc; }
+
+/* Primary buttons: 1px lift on hover, scale 0.98 on press, 120ms.
+ * One rule for every primary button class in the app: add a new class to this list.
+ * Uses `translate` and `scale`, so a button's own `transform` is left alone.
+ * The :root:root body prefix outranks the per-page stylesheets that load after this file. */
+:root:root body :is(
+    .activities-modal-save-btn, .activities-new-approval-btn, .activities-new-stage-btn, .activities-task-btn-submit, .activity-task-btn-submit,
+    .add-requirement-primary-btn, .add-stage-btn, .billing-btn-primary, .boq-btn-add-item-subcategory, .boq-btn-add-more-category,
+    .boq-btn-add-subcategory-primary, .boq-btn-add-tax, .boq-btn-add-unit, .boq-btn-create-continue-redesign, .boq-btn-create-revision-header,
+    .boq-btn-details-create-redesign, .boq-btn-generate-proposal-primary, .boq-btn-modal-submit, .boq-btn-new-boq-redesign, .boq-btn-primary,
+    .boq-btn-save-changes, .boq-btn-save-numbering, .boq-btn-toolbar-add-room, .boq-costing-add-item-btn, .boq-costing-save-btn,
+    .boq-detail-btn-action-save, .boq-detail-use-btn, .boq-modal-btn-submit, .boq-rules-btn-edit-primary, .boq-rules-btn-save, .boq-rules-create-btn,
+    .boq-rules-empty-btn, .boq-save-btn, .boq-struct-add-item-btn, .boq-struct-add-section-btn, .boq-struct-inspector-save-btn,
+    .boq-templates-new-btn, .boq-verinfo-primary-btn, .boq-versions-new-btn, .brand-save-btn, .bsb-btn-primary, .btn-action-primary,
+    .btn-additional-export, .btn-create-add-item, .btn-create-change-template, .btn-create-submit, .btn-cta-raise, .btn-doc-new-folder,
+    .btn-invoices-new, .btn-modal-submit, .btn-new-proposal, .btn-primary, .btn-profile-save, .btn-raise-ticket, .btn-raise-ticket-cta, .btn-save,
+    .btn-save-changes, .btn-submit, .costing-drawer-add-btn, .costing-modal-submit-btn, .costing-new-item-btn, .doc-modal-btn-primary,
+    .intg-btn-connect, .intg-btn-primary, .intg-custom-btn-primary, .intg-detail-btn-primary, .intg-editor-btn-add, .intg-new-form-btn,
+    .invoice-import-submit-btn, .ld-btn--primary, .ld-square-btn--primary, .material-card-select-btn, .mb-action-btn-create, .mb-btn-add-category,
+    .mb-btn-add-item, .mb-btn-primary, .mb-btn-save-draft-leave, .mb-btn-success-download, .mb-btn-template-use, .mb-cat-inline-save,
+    .mb-complete-btn-primary, .mp-addon-btn, .new-mb-btn-continue, .notif-retry-button, .ntm-btn-next, .onb-btn-continue, .onb-btn-dashboard,
+    .onb-project-card-btn, .org-btn-add-location, .org-btn-save, .pay-btn--primary, .pcm-btn-confirm, .pcm-pm-btn, .po-boq-btn-primary,
+    .po-btn-primary, .po-workspace-add-task-btn, .primary-button, .project-cover-browse-btn, .project-create-browse-btn, .project-create-continue-btn,
+    .project-edit-save-btn, .project-scratch-btn-continue, .project-scratch-btn-primary, .project-summary-edit-btn, .projects-btn-primary,
+    .proposal-btn-continue, .proposal-btn-create, .proposal-btn-download-pdf, .rep-custom-apply-btn, .rep-download-btn, .room-form-save-btn,
+    .room-quick-add-btn, .section-action-btn, .security-btn-primary, .security-modal-btn-save, .success-btn-workspace, .td-add-structure-btn,
+    .td-btn-continue, .td-btn-primary-wf, .td-btn-run-simulation, .td-costing-add-btn, .td-doc-action-btn, .td-doc-upload-btn, .td-inspector-save-btn,
+    .td-modal-btn-primary, .td-primary-use-btn, .td-rb-btn-primary, .td-tasks-empty-btn, .td-usage-primary-btn, .td-ver-new-btn,
+    .td-ver-side-btn-primary, .td-wf-btn-add, .td-wf-btn-add-task-empty, .template-btn-primary, .template-new-btn, .tes-btn,
+    .ticket-confirm-btn-savedraft, .ticket-drawer-btn-continue, .vm-btn--primary, .workspace-client-btn-primary, .workspace-doc-btn-new,
+    .workspace-doc-btn-submit, .workspace-payment-btn-record, .workspace-payment-drawer-btn-primary, .workspace-record-btn-submit
+) {
+    transition: translate 120ms ease, scale 120ms ease, background-color 120ms ease, border-color 120ms ease, color 120ms ease, box-shadow 120ms ease, opacity 120ms ease;
+
+    &:not(:disabled, [aria-disabled="true"]) {
+        @media (hover: hover) {
+            &:hover { translate: 0 -1px; }
+        }
+        &:active { translate: 0 0; scale: 0.98; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        translate: none !important;
+        scale: none !important;
+    }
+}
