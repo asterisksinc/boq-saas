@@ -3793,3 +3793,11 @@
 .boq-addcat-title-wrap > svg { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); pointer-events: none; color: #0F172A; }
 .boq-addcat-saving { display: inline-flex; align-items: center; gap: 8px; }
 .boq-addcat-saving .boq-spinner-ring circle { stroke: #FFFFFF; }
+
+/* Category and subcategory dialog fields (sizes from frame 640:9481) */
+.boq-category-form-field { display: flex; flex-direction: column; gap: 8px; }
+.boq-category-form-label { display: block; font: 500 14px/1.2 'Urbanist', Inter, sans-serif; color: #0F172A; }
+.boq-category-form-control { box-sizing: border-box; width: 100%; height: 48px; padding: 14px 16px; border: 1px solid #E2E8F0; border-radius: 8px; background: #FFFFFF; font: 400 14px/1.2 'Urbanist', Inter, sans-serif; color: #0F172A; outline: none; }
+.boq-category-form-control::placeholder { color: #64748B; }
+.boq-category-form-control:focus { border-color: #2563EB; }
+form > .boq-category-form-label + .boq-addcat-title-wrap { margin-top: 8px; }
