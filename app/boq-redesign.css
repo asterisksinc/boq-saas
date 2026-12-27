@@ -3633,3 +3633,8 @@
 .boq-room-category-stats-banner { display: flex; align-items: center; gap: 8px; }
 /* Figma #111 */
 .boq-empty-subcategories-icon { color: #2563EB; }
+
+/* Figma #95, #96: no scrollbars inside the room row menu */
+.boq-action-dropdown-menu { overflow-x: hidden; scrollbar-width: none; }
+.boq-action-dropdown-menu::-webkit-scrollbar { display: none; }
+.boq-action-dropdown-menu .boq-action-dropdown-item { width: 100%; flex-shrink: 0; }
