@@ -1,6 +1,6 @@
 # Dark mode: Phase 0 audit (2026-12-28)
 
-Branch `feature/dark-mode`, from `main` at `da6e8d7`. Baseline on this code: type check clean, build passes, **49 tests already failing**.
+Branch `feature/dark-mode`, from `main` at `da6e8d7`. Type check, build and tests were not re-run in this phase (no application code changed). The last run, on the branch just before it was merged, had a clean type check, a passing build and **49 tests already failing**.
 
 ## A. Stack
 
@@ -93,7 +93,7 @@ Limits: the module and token columns are rule-based guesses. 874 rows need a per
 |---|---|---|
 | Logos | `boq-logo-small.svg` (17 uses), `boq-logo-large.svg`, `home/rvyo-logo.png` | **No dark variant exists; needs brand files** |
 | Illustrations | About 40 SVGs with fixed dark, black or white fills | Token fills or supplied dark variants |
-| Placeholder brand logos | `public/figma/logo-*.svg` (Google, Amazon and others) | Check whether anything still uses them |
+| Placeholder brand logos | `public/figma/logo-*.svg` (Google, Amazon and others) | No reference found in `app/`, `components/` or `lib/`; no work needed unless they return |
 | Charts | dashboard, client dashboard, analytics, costing margins, integrations, template usage | Tokens plus non-colour cues |
 | Maps | `VendorMap.tsx`, `ProjectLocationPicker.tsx` | Dark style, attribution kept |
 | Signature pad | `DocumentSignModal.tsx` canvas | Stays light with dark ink |
