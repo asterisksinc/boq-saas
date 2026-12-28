@@ -1,6 +1,6 @@
 # Skill: theming in this codebase
 
-Status: draft. Token names are proposals until Phase 1 is approved.
+Status: tokens defined in `app/theme-tokens.css`; see `TOKENS.md`. Awaiting approval of Phase 1.
 
 ## Facts about the styling
 - Plain CSS files plus inline `style={{…}}` objects. No Tailwind, no CSS-in-JS, so `dark:` classes from generic guides do not apply.
@@ -8,9 +8,8 @@ Status: draft. Token names are proposals until Phase 1 is approved.
 - Many CSS and TSX files use CRLF line endings: preserve them.
 - About 90 test files read source text and assert literal colours. Changing a colour can fail a test that has nothing to do with behaviour.
 
-## Token names (proposed)
-`--bg-canvas`, `--surface-1|2|3`, `--overlay`, `--border-subtle|default|strong`, `--text-primary|secondary|tertiary|disabled|inverse`, `--link`, `--focus-ring`, `--brand`, `--accent`, `--success|warning|danger|info-bg|fg|border`, `--chart-cat-1…`, `--chart-seq-1…`, `--shadow-1|2|3`.
-The existing `--scrim`, `--dialog-edge` and `--dialog-shadow` move into this set.
+## Tokens
+Defined in `app/theme-tokens.css`, listed with conversion rules in `TOKENS.md`. The existing `--scrim`, `--dialog-edge` and `--dialog-shadow` move onto them in batch 1.
 
 ## Adding a themed component
 1. Use semantic tokens only; never a primitive or a literal.
@@ -22,7 +21,7 @@ The existing `--scrim`, `--dialog-edge` and `--dialog-shadow` move into this set
 - [ ] No new literal colours
 - [ ] Light screenshots unchanged
 - [ ] Hover, focus, active, selected, disabled, loading, empty, error, success and long content checked in both themes
-- [ ] Contrast script passes
+- [ ] `npm run check:contrast` passes
 - [ ] Focus ring visible in both themes
 - [ ] PDFs, emails and print output still light
 

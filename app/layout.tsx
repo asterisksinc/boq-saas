@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import "./theme-tokens.css";
 import "./globals.css";
 import "./templates-overview.css";
 import "./boq-structure-redesign.css";

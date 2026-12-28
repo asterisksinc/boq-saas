@@ -1,0 +1,210 @@
+/*
+ * Theme tokens. Documented in docs/dark-mode/TOKENS.md, checked by `npm run check:contrast`.
+ * Components use the semantic and component tokens, never a primitive.
+ * Light values are the colours the app already uses. Dark applies only under [data-theme="dark"],
+ * which nothing sets yet.
+ */
+
+/* 1. Primitives */
+:root {
+    --p-white: #ffffff;
+    --p-slate-50: #f8fafc;
+    --p-slate-100: #f1f5f9;
+    --p-slate-200: #e2e8f0;
+    --p-slate-300: #cbd5e1;
+    --p-slate-400: #94a3b8;
+    --p-slate-500: #64748b;
+    --p-slate-600: #475569;
+    --p-slate-900: #0f172a;
+
+    --p-ink-950: #0a1220;
+    --p-ink-900: #0f1b2e;
+    --p-ink-850: #14243b;
+    --p-ink-800: #1b2f4d;
+    --p-mist-100: #e6edf7;
+    --p-mist-300: #a8b6cc;
+    --p-mist-400: #8b9bb4;
+    --p-mist-500: #6b7c99;
+    --p-mist-600: #5b6a82;
+
+    --p-blue-50: #eff6ff;
+    --p-blue-200: #bfdbfe;
+    --p-blue-400: #60a5fa;
+    --p-blue-300: #93c5fd;
+    --p-blue-600: #2563eb;
+    --p-blue-700: #1d4ed8;
+
+    --p-green-50: #f0fdf4;
+    --p-green-200: #bbf7d0;
+    --p-green-400: #34d399;
+    --p-green-600: #16a34a;
+    --p-green-700: #15803d;
+
+    --p-amber-50: #fffbeb;
+    --p-amber-200: #fde68a;
+    --p-amber-400: #fbbf24;
+    --p-amber-600: #d97706;
+    --p-amber-700: #b45309;
+
+    --p-red-50: #fef2f2;
+    --p-red-200: #fecaca;
+    --p-red-400: #f87171;
+    --p-red-600: #dc2626;
+    --p-red-700: #b91c1c;
+}
+
+/* 2. Semantic, light */
+:root {
+    color-scheme: light;
+
+    --bg-canvas: var(--p-slate-50);
+    --surface-1: var(--p-white);
+    --surface-2: var(--p-slate-50);
+    --surface-3: var(--p-slate-100);
+    --overlay: rgba(255, 255, 255, 0.45);
+
+    --border-subtle: var(--p-slate-100);
+    --border-default: var(--p-slate-200);
+    --border-strong: var(--p-slate-300);
+
+    --text-primary: var(--p-slate-900);
+    --text-secondary: var(--p-slate-600);
+    --text-tertiary: var(--p-slate-500);
+    --text-disabled: var(--p-slate-400);
+    --text-inverse: var(--p-white);
+
+    --link: var(--p-blue-600);
+    --focus-ring: var(--p-blue-600);
+
+    --brand: var(--p-blue-600);
+    --brand-hover: var(--p-blue-700);
+    --on-brand: var(--p-white);
+    --brand-navy: var(--p-slate-900);
+    --on-brand-navy: var(--p-white);
+    --accent: var(--p-amber-600);
+    --accent-fg: var(--p-amber-700);
+
+    /* -solid: icons, dots, bars and fills. -fg: text on -bg or on a surface. */
+    --success-solid: var(--p-green-600);
+    --success-fg: var(--p-green-700);
+    --success-bg: var(--p-green-50);
+    --success-border: var(--p-green-200);
+    --warning-solid: var(--p-amber-600);
+    --warning-fg: var(--p-amber-700);
+    --warning-bg: var(--p-amber-50);
+    --warning-border: var(--p-amber-200);
+    --danger-solid: var(--p-red-600);
+    --danger-fg: var(--p-red-700);
+    --danger-bg: var(--p-red-50);
+    --danger-border: var(--p-red-200);
+    --info-solid: var(--p-blue-600);
+    --info-fg: var(--p-blue-700);
+    --info-bg: var(--p-blue-50);
+    --info-border: var(--p-blue-200);
+
+    /* Categorical: use in this order, never cycle. */
+    --chart-cat-1: #257de0;
+    --chart-cat-2: #f47230;
+    --chart-cat-3: #00b894;
+    --chart-cat-4: #f2a600;
+    --chart-cat-5: #ee7fac;
+    --chart-cat-6: #008a17;
+    --chart-cat-7: #6a4ce2;
+    --chart-cat-8: #ec4647;
+    /* Sequential: 1 is the smallest value, 5 the largest. */
+    --chart-seq-1: #bfdbfe;
+    --chart-seq-2: #93c5fd;
+    --chart-seq-3: #60a5fa;
+    --chart-seq-4: #2563eb;
+    --chart-seq-5: #1e3a8a;
+    --chart-grid: var(--p-slate-200);
+    --chart-axis: var(--p-slate-500);
+
+    --shadow-1: 0 1px 2px rgba(15, 23, 42, 0.05);
+    --shadow-2: 0 4px 12px rgba(15, 23, 42, 0.08);
+    --shadow-3: 0 24px 70px rgba(15, 23, 42, 0.12);
+}
+
+/* 2. Semantic, dark */
+:root[data-theme="dark"] {
+    color-scheme: dark;
+
+    --bg-canvas: var(--p-ink-950);
+    --surface-1: var(--p-ink-900);
+    --surface-2: var(--p-ink-850);
+    --surface-3: var(--p-ink-800);
+    --overlay: rgba(3, 7, 15, 0.64);
+
+    --border-subtle: rgba(230, 237, 247, 0.08);
+    --border-default: rgba(230, 237, 247, 0.14);
+    --border-strong: rgba(230, 237, 247, 0.24);
+
+    --text-primary: var(--p-mist-100);
+    --text-secondary: var(--p-mist-300);
+    --text-tertiary: var(--p-mist-400);
+    --text-disabled: var(--p-mist-600);
+    --text-inverse: var(--p-ink-950);
+
+    --link: var(--p-blue-300);
+    --focus-ring: var(--p-blue-400);
+
+    --brand: var(--p-blue-600);
+    --brand-hover: var(--p-blue-700);
+    --on-brand: var(--p-white);
+    --brand-navy: var(--p-ink-800);
+    --on-brand-navy: var(--p-mist-100);
+    --accent: var(--p-amber-400);
+    --accent-fg: var(--p-amber-400);
+
+    --success-solid: var(--p-green-400);
+    --success-fg: var(--p-green-400);
+    --success-bg: rgba(52, 211, 153, 0.12);
+    --success-border: rgba(52, 211, 153, 0.32);
+    --warning-solid: var(--p-amber-400);
+    --warning-fg: var(--p-amber-400);
+    --warning-bg: rgba(251, 191, 36, 0.12);
+    --warning-border: rgba(251, 191, 36, 0.32);
+    --danger-solid: var(--p-red-400);
+    --danger-fg: var(--p-red-400);
+    --danger-bg: rgba(248, 113, 113, 0.12);
+    --danger-border: rgba(248, 113, 113, 0.32);
+    --info-solid: var(--p-blue-400);
+    --info-fg: var(--p-blue-300);
+    --info-bg: rgba(96, 165, 250, 0.12);
+    --info-border: rgba(96, 165, 250, 0.32);
+
+    --chart-cat-1: #338ced;
+    --chart-cat-2: #e76624;
+    --chart-cat-3: #00a888;
+    --chart-cat-4: #d28e05;
+    --chart-cat-5: #e24d8b;
+    --chart-cat-6: #0aac23;
+    --chart-cat-7: #9887ef;
+    --chart-cat-8: #eb6263;
+    --chart-seq-1: #1e3a8a;
+    --chart-seq-2: #1d4ed8;
+    --chart-seq-3: #3b82f6;
+    --chart-seq-4: #93c5fd;
+    --chart-seq-5: #dbeafe;
+    --chart-grid: rgba(230, 237, 247, 0.1);
+    --chart-axis: var(--p-mist-400);
+
+    --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4);
+    --shadow-2: 0 4px 12px rgba(0, 0, 0, 0.45);
+    --shadow-3: 0 24px 70px rgba(0, 0, 0, 0.6);
+}
+
+/* 3. Component tokens */
+:root {
+    --input-bg: var(--surface-1);
+    --input-border: var(--border-strong);
+    --row-hover: var(--surface-2);
+    --row-selected: var(--info-bg);
+    --code-bg: var(--surface-3);
+    --code-fg: var(--text-primary);
+}
+
+:root[data-theme="dark"] {
+    --input-bg: var(--surface-2);
+    --input-border: var(--p-mist-500);
+}
