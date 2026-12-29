@@ -482,18 +482,17 @@
   display: flex;
   flex-direction: column;
   gap: 0;
-  margin-top: 8px;
   width: 100%;
 }
 
-/* Table Rows (Figma Frame 59: 56px height, 1px #EBEBEB divider) */
+/* Table Rows (69px apart, 1px #EBEBEB divider) */
 .workspace-ui .documents .workspace-doc-table-row {
   position: relative;
   display: grid;
   grid-template-columns: minmax(260px, 1fr) 180px 180px 160px 56px;
   align-items: center;
   gap: 0;
-  height: 56px;
+  height: 69px;
   padding: 0;
   background: transparent;
   border-bottom: 1px solid var(--border-neutral);
@@ -1675,3 +1674,8 @@
 /* Figma #36: folder cards take the document card's surface (frame 640:9416) */
 .workspace-ui .documents .workspace-doc-grid .workspace-doc-grid-card.is-folder-card { padding: 20px; gap: 16px; min-height: 138px; border-radius: 6px; border: 1px solid color-mix(in srgb, var(--line-base) 80%, transparent); background: color-mix(in srgb, var(--surface-1) 60%, transparent); box-shadow: none; }
 .workspace-ui .documents .workspace-doc-grid .workspace-doc-grid-card.is-folder-card:hover { background: var(--surface-1); border-color: color-mix(in srgb, var(--info-solid) 30%, transparent); box-shadow: 0 8px 24px -4px color-mix(in srgb, var(--shadow-ink) 8%, transparent); transform: translateY(-2px); }
+
+/* Toolbar sits one gap below the tabs */
+.workspace-ui .workspace-content.is-documents-tab > .po-tabs-row {
+  margin-bottom: 0;
+}

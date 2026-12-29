@@ -14,12 +14,13 @@ describe("Documents Workspace Redesign — Figma Reference 1 (Root View) Parity"
     expect(content).toContain("workspace-doc-container");
   });
 
-  it("verifies root toolbar matches Figma Reference 1 (Title, Search, View Toggle, Upload, New Folder)", () => {
+  it("verifies root toolbar matches Figma Reference 1 (Title, View Toggle, Upload, New Folder)", () => {
     const content = readFileSync(projectPagePath, "utf-8");
     expect(content).toContain('className="workspace-doc-title"');
     expect(content).toContain(">Documents</h3>");
-    expect(content).toContain('className="workspace-doc-search"');
-    expect(content).toContain('placeholder="Search..."');
+    // The root toolbar has no search box; an opened folder keeps its file search
+    expect(content).not.toContain('aria-label="Search folders"');
+    expect(content).toContain('aria-label="Search files"');
     expect(content).toContain('className="workspace-doc-view-toggle"');
     expect(content).toContain('title="List View"');
     expect(content).toContain('title="Grid View"');

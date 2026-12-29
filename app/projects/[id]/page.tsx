@@ -8,8 +8,6 @@ import {
   ChevronDown,
   Eye,
   FileText,
-  Grid2X2,
-  LayoutList,
   MoreHorizontal, MoreVertical,
   Plus,
   Search,
@@ -40,6 +38,9 @@ import {
   GitBranch,
   FileDown,
   Folder as FolderIcon,
+  FolderOpen,
+  LayoutGrid,
+  List,
   Image as ImageIcon,
   FileArchive,
   Loader2,
@@ -669,7 +670,7 @@ export default function ProjectPage() {
       <DashboardRail current="/projects" />
       <div className="fig-dashboard-main">
         <DashboardHeader title="Projects" />
-        <section className={`workspace-content${tab === "Documents" ? " is-documents-tab" : ""}`}>
+        <section className={`workspace-content${tab === "Documents" ? " is-documents-tab" : tab === "Expenses" ? " is-expenses-tab" : ""}`}>
           <div className="po-header workspace-title">
             <div className="po-header-left">
               <button className="po-back-btn" onClick={() => location.assign("/projects")} aria-label="Back to projects">
@@ -4168,24 +4169,11 @@ function Docs({
         <div className="workspace-doc-toolbar">
           <h3 className="workspace-doc-title">Documents</h3>
           <div className="workspace-doc-actions">
-            <div className="workspace-doc-search">
-              <div className="workspace-doc-search-icon-box">
-                <Search size={16} />
-              </div>
-              <input
-                type="text"
-                placeholder="Search..."
-                aria-label="Search folders"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-              />
-            </div>
             <button type="button" className="workspace-doc-btn-new" onClick={add} style={{ order: 3 }}>
               <Plus size={20} aria-hidden="true" />
               New Folder
             </button>
             <button type="button" className="workspace-doc-btn-upload" onClick={upload} style={{ order: 2 }}>
-              <Upload size={16} aria-hidden="true" />
               Upload
             </button>
             <div className="workspace-doc-view-toggle" style={{ order: 1 }} role="group" aria-label="View mode">
@@ -4197,7 +4185,7 @@ function Docs({
                 aria-label="List View"
                 aria-pressed={!grid}
               >
-                <LayoutList size={20} aria-hidden="true" />
+                <List size={20} aria-hidden="true" />
               </button>
               <button
                 type="button"
@@ -4207,7 +4195,7 @@ function Docs({
                 aria-label="Grid View"
                 aria-pressed={grid}
               >
-                <Grid2X2 size={20} aria-hidden="true" />
+                <LayoutGrid size={20} aria-hidden="true" />
               </button>
             </div>
           </div>
@@ -4244,7 +4232,7 @@ function Docs({
                 aria-label="List View"
                 aria-pressed={!grid}
               >
-                <LayoutList size={20} aria-hidden="true" />
+                <List size={20} aria-hidden="true" />
               </button>
               <button
                 type="button"
@@ -4254,7 +4242,7 @@ function Docs({
                 aria-label="Grid View"
                 aria-pressed={grid}
               >
-                <Grid2X2 size={20} aria-hidden="true" />
+                <LayoutGrid size={20} aria-hidden="true" />
               </button>
             </div>
             <button type="button" className="workspace-doc-btn-upload" onClick={upload}>
@@ -4401,7 +4389,7 @@ function Docs({
                   >
                     <div className="workspace-doc-col-name" role="cell">
                       <div className="workspace-doc-icon-folder" aria-hidden="true">
-                        <FolderIcon size={20} />
+                        <FolderOpen size={20} />
                       </div>
                       <span className="workspace-doc-name-text" title={f.name}>{f.name}</span>
                     </div>
@@ -4435,15 +4423,7 @@ function Docs({
                                 open(f);
                               }}
                             >
-                              <FolderIcon size={18} aria-hidden="true" /> Open Folder
-                            </button>
-                            <button
-                              type="button"
-                              className="workspace-doc-dropdown-item"
-                              role="menuitem"
-                              onClick={(e) => handleEditFolder(f, e)}
-                            >
-                              <Edit2 size={18} aria-hidden="true" /> Edit Folder
+                              <Eye size={18} aria-hidden="true" /> Open Folder
                             </button>
                             <button
                               type="button"
@@ -4482,7 +4462,7 @@ function Docs({
               >
                 <div className="workspace-doc-grid-top">
                   <div className="workspace-doc-icon-folder" aria-hidden="true">
-                    <FolderIcon size={20} />
+                    <FolderOpen size={20} />
                   </div>
                   <div className="workspace-doc-col-action" onClick={(e) => e.stopPropagation()}>
                     <button
@@ -4511,15 +4491,7 @@ function Docs({
                               open(f);
                             }}
                           >
-                            <FolderIcon size={18} aria-hidden="true" /> Open Folder
-                          </button>
-                          <button
-                            type="button"
-                            className="workspace-doc-dropdown-item"
-                            role="menuitem"
-                            onClick={(e) => handleEditFolder(f, e)}
-                          >
-                            <Edit2 size={18} aria-hidden="true" /> Edit Folder
+                            <Eye size={18} aria-hidden="true" /> Open Folder
                           </button>
                           <button
                             type="button"
