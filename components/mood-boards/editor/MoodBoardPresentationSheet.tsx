@@ -71,10 +71,10 @@ export default function MoodBoardPresentationSheet({
         boxSizing: "border-box",
         aspectRatio: "297 / 210",
         overflow: "hidden",
-        background: page.dark ? "#1C1C1C" : "#F4F3EF",
+        background: page.dark ? "var(--x-bg-1c1c1c)" : "var(--x-bg-f4f3ef)",
         borderRadius: 6,
-        boxShadow: "0 10px 30px rgba(15, 23, 42, 0.14)",
-        border: "1px solid rgba(15, 23, 42, 0.08)",
+        boxShadow: "0 10px 30px color-mix(in srgb, var(--shadow-ink) 14%, transparent)",
+        border: "1px solid color-mix(in srgb, var(--ink-tint) 8%, transparent)",
       }}
     >
       <style dangerouslySetInnerHTML={{ __html: css }} />

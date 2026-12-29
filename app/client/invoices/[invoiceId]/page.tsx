@@ -129,8 +129,8 @@ export default function ClientInvoiceDetailPage({
                 <div className="client-main-area">
                     <DashboardHeader title="Invoices" hideNew={true} />
                     <div style={{ textAlign: "center", padding: "100px 20px" }}>
-                        <Loader2 className="animate-spin" size={36} color="#2563EB" style={{ margin: "0 auto 12px auto" }} />
-                        <div style={{ color: "#64748b", fontSize: "14px", fontFamily: "Urbanist, sans-serif" }}><InlineLoader label="Loading invoice details..." /></div>
+                        <Loader2 className="animate-spin" size={36} color="var(--link)" style={{ margin: "0 auto 12px auto" }} />
+                        <div style={{ color: "var(--text-tertiary)", fontSize: "14px", fontFamily: "Urbanist, sans-serif" }}><InlineLoader label="Loading invoice details..." /></div>
                     </div>
                 </div>
             </main>
@@ -145,11 +145,11 @@ export default function ClientInvoiceDetailPage({
                 <div className="client-main-area">
                     <DashboardHeader title="Invoices" hideNew={true} />
                     <div className="client-surface-card" style={{ maxWidth: "500px", margin: "60px auto", padding: "32px", textAlign: "center" }}>
-                        <Receipt size={40} color="#94a3b8" style={{ margin: "0 auto 12px auto" }} />
-                        <h3 style={{ fontSize: "18px", fontWeight: 700, color: "#0f172a", marginBottom: "6px", fontFamily: "Urbanist, sans-serif" }}>
+                        <Receipt size={40} color="var(--text-muted)" style={{ margin: "0 auto 12px auto" }} />
+                        <h3 style={{ fontSize: "18px", fontWeight: 700, color: "var(--text-primary)", marginBottom: "6px", fontFamily: "Urbanist, sans-serif" }}>
                             Invoice Not Found
                         </h3>
-                        <p style={{ fontSize: "13px", color: "#64748b", marginBottom: "20px" }}>
+                        <p style={{ fontSize: "13px", color: "var(--text-tertiary)", marginBottom: "20px" }}>
                             {error || "The requested invoice could not be located or you lack permissions to view it."}
                         </p>
                         <button
@@ -260,7 +260,7 @@ export default function ClientInvoiceDetailPage({
                                             </div>
                                             <div className="client-invoice-kv-item">
                                                 <span className="client-invoice-kv-label">Email</span>
-                                                <span className="client-invoice-kv-value" style={{ fontWeight: 500, color: "#334155" }}>
+                                                <span className="client-invoice-kv-value" style={{ fontWeight: 500, color: "var(--text-body)" }}>
                                                     {invoice.clientEmail || "—"}
                                                 </span>
                                             </div>
@@ -272,7 +272,7 @@ export default function ClientInvoiceDetailPage({
                                             </div>
                                             <div className="client-invoice-kv-item">
                                                 <span className="client-invoice-kv-label">Billing Address</span>
-                                                <span className="client-invoice-kv-value" style={{ fontWeight: 400, color: "#475569", lineHeight: 1.5 }}>
+                                                <span className="client-invoice-kv-value" style={{ fontWeight: 400, color: "var(--text-secondary)", lineHeight: 1.5 }}>
                                                     {billingAddressText}
                                                 </span>
                                             </div>
@@ -483,34 +483,34 @@ export default function ClientInvoiceDetailPage({
             {payModalOpen && (
                 <div className="client-modal-backdrop">
                     <div className="client-modal-card" style={{ maxWidth: "480px" }}>
-                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px", paddingBottom: "12px", borderBottom: "1px solid rgba(226, 232, 240, 0.8)" }}>
-                            <h3 style={{ fontSize: "17px", fontWeight: 700, color: "#0f172a", margin: 0, fontFamily: "Urbanist, sans-serif" }}>
+                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px", paddingBottom: "12px", borderBottom: "1px solid color-mix(in srgb, var(--line-base) 80%, transparent)" }}>
+                            <h3 style={{ fontSize: "17px", fontWeight: 700, color: "var(--text-primary)", margin: 0, fontFamily: "Urbanist, sans-serif" }}>
                                 Pay Invoice {invoice.invoiceNumber}
                             </h3>
                             <button
                                 type="button"
                                 onClick={() => setPayModalOpen(false)}
-                                style={{ background: "none", border: "none", color: "#94a3b8", cursor: "pointer" }}
+                                style={{ background: "none", border: "none", color: "var(--text-muted)", cursor: "pointer" }}
                             >
                                 <X size={20} />
                             </button>
                         </div>
 
-                        <div style={{ padding: "14px", background: "rgba(248, 250, 252, 0.8)", borderRadius: "8px", border: "1px solid rgba(226, 232, 240, 0.8)", marginBottom: "18px" }}>
-                            <div style={{ fontSize: "12px", color: "#64748b" }}>Project</div>
-                            <div style={{ fontSize: "14px", fontWeight: 600, color: "#0f172a", marginTop: "2px" }}>
+                        <div style={{ padding: "14px", background: "color-mix(in srgb, var(--surface-2) 80%, transparent)", borderRadius: "8px", border: "1px solid color-mix(in srgb, var(--line-base) 80%, transparent)", marginBottom: "18px" }}>
+                            <div style={{ fontSize: "12px", color: "var(--text-tertiary)" }}>Project</div>
+                            <div style={{ fontSize: "14px", fontWeight: 600, color: "var(--text-primary)", marginTop: "2px" }}>
                                 {invoice.projectName}
                             </div>
-                            <div style={{ display: "flex", justifyContent: "space-between", marginTop: "10px", paddingTop: "10px", borderTop: "1px solid rgba(226, 232, 240, 0.8)" }}>
-                                <span style={{ fontSize: "13px", color: "#64748b" }}>Outstanding Balance:</span>
-                                <span style={{ fontSize: "17px", fontWeight: 700, color: "#2563eb", fontFamily: "Urbanist, sans-serif" }}>
+                            <div style={{ display: "flex", justifyContent: "space-between", marginTop: "10px", paddingTop: "10px", borderTop: "1px solid color-mix(in srgb, var(--line-base) 80%, transparent)" }}>
+                                <span style={{ fontSize: "13px", color: "var(--text-tertiary)" }}>Outstanding Balance:</span>
+                                <span style={{ fontSize: "17px", fontWeight: 700, color: "var(--link)", fontFamily: "Urbanist, sans-serif" }}>
                                     {formatMoney(invoice.outstanding, invoice.currency)}
                                 </span>
                             </div>
                         </div>
 
                         <div style={{ marginBottom: "20px" }}>
-                            <label style={{ fontSize: "13px", fontWeight: 700, color: "#334155", display: "block", marginBottom: "8px" }}>
+                            <label style={{ fontSize: "13px", fontWeight: 700, color: "var(--text-body)", display: "block", marginBottom: "8px" }}>
                                 Payment Method
                             </label>
                             <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
@@ -527,12 +527,12 @@ export default function ClientInvoiceDetailPage({
                                             gap: "10px",
                                             padding: "10px 14px",
                                             borderRadius: "8px",
-                                            border: paymentMethod === m.key ? "1.5px solid #2563eb" : "1px solid rgba(226, 232, 240, 0.8)",
-                                            background: paymentMethod === m.key ? "#eff6ff" : "rgba(255, 255, 255, 0.8)",
+                                            border: paymentMethod === m.key ? "1.5px solid var(--brand)" : "1px solid color-mix(in srgb, var(--line-base) 80%, transparent)",
+                                            background: paymentMethod === m.key ? "var(--info-bg)" : "color-mix(in srgb, var(--surface-1) 80%, transparent)",
                                             cursor: "pointer",
                                             fontSize: "13px",
                                             fontWeight: 500,
-                                            color: paymentMethod === m.key ? "#1d4ed8" : "#334155",
+                                            color: paymentMethod === m.key ? "var(--info-fg)" : "var(--text-body)",
                                         }}
                                     >
                                         <input
@@ -540,7 +540,7 @@ export default function ClientInvoiceDetailPage({
                                             name="paymentMethodDetail"
                                             checked={paymentMethod === m.key}
                                             onChange={() => setPaymentMethod(m.key as any)}
-                                            style={{ accentColor: "#2563eb" }}
+                                            style={{ accentColor: "var(--brand)" }}
                                         />
                                         <span>{m.label}</span>
                                     </label>
@@ -549,8 +549,8 @@ export default function ClientInvoiceDetailPage({
                         </div>
 
                         {paymentMethod === "bank_transfer" && invoice.bankDetails && (invoice.bankDetails.accountNumber || invoice.bankDetails.bankName) && (
-                            <div style={{ background: "rgba(248, 250, 252, 0.8)", borderRadius: "8px", border: "1px solid rgba(226, 232, 240, 0.8)", padding: "12px", marginBottom: "18px", fontSize: "12px", color: "#475569" }}>
-                                <div style={{ fontWeight: 600, color: "#0f172a", marginBottom: "4px" }}>Design Studio Beneficiary Account</div>
+                            <div style={{ background: "color-mix(in srgb, var(--surface-2) 80%, transparent)", borderRadius: "8px", border: "1px solid color-mix(in srgb, var(--line-base) 80%, transparent)", padding: "12px", marginBottom: "18px", fontSize: "12px", color: "var(--text-secondary)" }}>
+                                <div style={{ fontWeight: 600, color: "var(--text-primary)", marginBottom: "4px" }}>Design Studio Beneficiary Account</div>
                                 <div>Bank: <strong>{invoice.bankDetails.bankName || "—"}</strong></div>
                                 <div>Account #: <strong>{invoice.bankDetails.accountNumber || "—"}</strong></div>
                                 <div>IFSC Code: <strong>{invoice.bankDetails.ifscCode || "—"}</strong></div>
@@ -558,7 +558,7 @@ export default function ClientInvoiceDetailPage({
                         )}
 
                         {paySuccess ? (
-                            <div style={{ padding: "12px", background: "#f0fdf4", color: "#15803d", borderRadius: "8px", textAlign: "center", fontWeight: 600, fontSize: "14px" }}>
+                            <div style={{ padding: "12px", background: "var(--success-bg)", color: "var(--success-fg)", borderRadius: "8px", textAlign: "center", fontWeight: 600, fontSize: "14px" }}>
                                 ✓ Payment Confirmed &amp; Recorded in Database!
                             </div>
                         ) : (

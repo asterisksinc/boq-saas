@@ -14,7 +14,7 @@ export default function Page() {
           <div className="fig-dashboard-glow mood-boards-bg-glow" />
           <DashboardRail />
           <div className="fig-dashboard-main">
-            <div style={{ padding: 40, textAlign: "center", color: "#64748B" }}>
+            <div style={{ padding: 40, textAlign: "center", color: "var(--text-tertiary)" }}>
               <InlineLoader label="Loading mood boards…" />
             </div>
           </div>

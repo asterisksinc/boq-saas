@@ -84,7 +84,7 @@ export default function NewMoodBoardPage() {
           <div className="fig-dashboard-glow mood-boards-bg-glow" />
           <DashboardRail current="/mood-boards" />
           <div className="fig-dashboard-main">
-            <div style={{ padding: 60, textAlign: "center", color: "#64748B" }}>
+            <div style={{ padding: 60, textAlign: "center", color: "var(--text-tertiary)" }}>
               <InlineLoader label="Loading Mood Board Studio..." />
             </div>
           </div>

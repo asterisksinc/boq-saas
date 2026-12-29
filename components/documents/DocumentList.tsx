@@ -107,7 +107,7 @@ export default function DocumentList({
         return (
             <>
                 {downloadError && (
-                    <div role="alert" style={{ marginBottom: 12, padding: "10px 14px", borderRadius: 8, background: "#FEF2F2", border: "1px solid #FECACA", color: "#991B1B", fontSize: 13 }}>
+                    <div role="alert" style={{ marginBottom: 12, padding: "10px 14px", borderRadius: 8, background: "var(--danger-bg)", border: "1px solid var(--danger-border)", color: "var(--x-text-991b1b)", fontSize: 13 }}>
                         {downloadError}
                     </div>
                 )}
@@ -226,7 +226,7 @@ export default function DocumentList({
     return (
         <>
             {downloadError && (
-                <div role="alert" style={{ marginBottom: 12, padding: "10px 14px", borderRadius: 8, background: "#FEF2F2", border: "1px solid #FECACA", color: "#991B1B", fontSize: 13 }}>
+                <div role="alert" style={{ marginBottom: 12, padding: "10px 14px", borderRadius: 8, background: "var(--danger-bg)", border: "1px solid var(--danger-border)", color: "var(--x-text-991b1b)", fontSize: 13 }}>
                     {downloadError}
                 </div>
             )}

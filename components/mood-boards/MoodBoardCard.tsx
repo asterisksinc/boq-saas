@@ -55,8 +55,8 @@ export default function MoodBoardCard({
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              background: "#E2E8F0",
-              color: "#94A3B8",
+              background: "var(--fill-strong)",
+              color: "var(--text-muted)",
             }}
           >
             <ImageIcon size={36} />
@@ -98,13 +98,13 @@ export default function MoodBoardCard({
         <div className="mb-card-meta">
           <div className="mb-card-project" title="Project">
             <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
-              <Briefcase size={13} color="#64748B" />
+              <Briefcase size={13} color="var(--text-tertiary)" />
               <span>{moodBoard.projectName}</span>
             </span>
           </div>
           <div className="mb-card-client" title="Client">
             <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
-              <User size={13} color="#64748B" />
+              <User size={13} color="var(--text-tertiary)" />
               <span>
                 {moodBoard.clientName}
                 {moodBoard.clientSubtitle ? ` • ${moodBoard.clientSubtitle}` : ""}
