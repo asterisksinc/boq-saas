@@ -64,6 +64,7 @@ export default function BrandLivePreview({
 
             <div
                 className="brand-live-preview-card"
+                data-theme="light"
                 style={{
                     fontFamily: branding.font ? `"${branding.font}", sans-serif` : "inherit",
                     color: textColor,

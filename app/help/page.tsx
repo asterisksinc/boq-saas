@@ -55,19 +55,19 @@ import { toast } from "@/components/ui/Toast";
 import TableEmptyState from "@/components/shared/TableEmptyState";
 
 const priorityConfig: Record<string, { label: string; color: string; bg: string }> = {
-    low: { label: "Low", color: "#16a34a", bg: "#f0fdf4" },
-    normal: { label: "Normal", color: "#2563eb", bg: "#eff6ff" },
-    high: { label: "High", color: "#d97706", bg: "#fffbeb" },
-    urgent: { label: "Urgent", color: "#dc2626", bg: "#fef2f2" },
+    low: { label: "Low", color: "var(--success-solid)", bg: "var(--success-bg)" },
+    normal: { label: "Normal", color: "var(--link)", bg: "var(--info-bg)" },
+    high: { label: "High", color: "var(--warning-solid)", bg: "var(--warning-bg)" },
+    urgent: { label: "Urgent", color: "var(--danger-solid)", bg: "var(--danger-bg)" },
 };
 
 const statusConfig: Record<string, { label: string; color: string; bg: string }> = {
-    draft: { label: "Draft", color: "#64748b", bg: "#f8fafc" },
-    open: { label: "Open", color: "#2563eb", bg: "#eff6ff" },
-    in_progress: { label: "In Progress", color: "#7c3aed", bg: "#f5f3ff" },
-    waiting_on_user: { label: "Waiting on User", color: "#d97706", bg: "#fffbeb" },
-    resolved: { label: "Resolved", color: "#16a34a", bg: "#f0fdf4" },
-    closed: { label: "Closed", color: "#64748b", bg: "#f1f5f9" },
+    draft: { label: "Draft", color: "var(--text-tertiary)", bg: "var(--surface-2)" },
+    open: { label: "Open", color: "var(--link)", bg: "var(--info-bg)" },
+    in_progress: { label: "In Progress", color: "var(--x-text-7c3aed)", bg: "var(--x-bg-f5f3ff)" },
+    waiting_on_user: { label: "Waiting on User", color: "var(--warning-solid)", bg: "var(--warning-bg)" },
+    resolved: { label: "Resolved", color: "var(--success-solid)", bg: "var(--success-bg)" },
+    closed: { label: "Closed", color: "var(--text-tertiary)", bg: "var(--surface-3)" },
 };
 
 const formatDate = (iso?: string | null) => {
@@ -701,7 +701,7 @@ export default function HelpPage() {
                                             void loadTickets();
                                         }}
                                     >
-                                        <Ticket size={20} color="#0F172A" />
+                                        <Ticket size={20} color="var(--text-primary)" />
                                         <span>View My Ticket</span>
                                     </button>
                                     <button
@@ -709,7 +709,7 @@ export default function HelpPage() {
                                         className="btn-raise-ticket"
                                         onClick={() => handleOpenNewTicket()}
                                     >
-                                        <Plus size={20} color="#FFFFFF" />
+                                        <Plus size={20} color="var(--on-brand)" />
                                         <span>Raise a Ticket</span>
                                     </button>
                                 </div>
@@ -732,7 +732,7 @@ export default function HelpPage() {
                                         aria-label="Search questions, features, error messages, or topics"
                                     />
                                     {loadingHelp && searchQuery.trim() !== "" && (
-                                        <Loader2 size={16} className="spin" style={{ color: "#2563EB", marginRight: "4px" }} />
+                                        <Loader2 size={16} className="spin" style={{ color: "var(--link)", marginRight: "4px" }} />
                                     )}
                                     {searchQuery && (
                                         <button
@@ -765,11 +765,11 @@ export default function HelpPage() {
                                         <HelpSkeleton />
                                     ) : searchResults.length === 0 ? (
                                         <div className="empty-state" style={{ width: "100%", padding: "40px 20px" }}>
-                                            <Search size={44} style={{ color: "#64748B", opacity: 0.7 }} />
-                                            <h3 style={{ fontFamily: "Urbanist", fontWeight: 600, fontSize: "18px", color: "#0F172A", margin: "12px 0 6px" }}>
+                                            <Search size={44} style={{ color: "var(--text-tertiary)", opacity: 0.7 }} />
+                                            <h3 style={{ fontFamily: "Urbanist", fontWeight: 600, fontSize: "18px", color: "var(--text-primary)", margin: "12px 0 6px" }}>
                                                 No articles match your search
                                             </h3>
-                                            <p style={{ fontFamily: "Urbanist", fontSize: "14px", color: "#64748B", margin: "0 0 20px", maxWidth: "420px" }}>
+                                            <p style={{ fontFamily: "Urbanist", fontSize: "14px", color: "var(--text-tertiary)", margin: "0 0 20px", maxWidth: "420px" }}>
                                                 We couldn&apos;t find any articles matching &ldquo;{searchQuery}&rdquo;. Try using different keywords, browse by product area, or reach out to our support team.
                                             </p>
                                             <div style={{ display: "flex", gap: "12px", flexWrap: "wrap", justifyContent: "center" }}>
@@ -827,11 +827,11 @@ export default function HelpPage() {
                                             <HelpSkeleton />
                                         ) : helpError && popularArticles.length === 0 ? (
                                             <div className="empty-state" style={{ width: "100%", padding: "40px 20px" }}>
-                                                <AlertCircle size={40} style={{ color: "#EF4444" }} />
-                                                <h3 style={{ fontFamily: "Urbanist", fontWeight: 600, fontSize: "18px", color: "#0F172A", margin: "12px 0 6px" }}>
+                                                <AlertCircle size={40} style={{ color: "var(--danger-bright)" }} />
+                                                <h3 style={{ fontFamily: "Urbanist", fontWeight: 600, fontSize: "18px", color: "var(--text-primary)", margin: "12px 0 6px" }}>
                                                     Unable to load articles
                                                 </h3>
-                                                <p style={{ fontFamily: "Urbanist", fontSize: "14px", color: "#64748B", margin: "0 0 16px" }}>{helpError}</p>
+                                                <p style={{ fontFamily: "Urbanist", fontSize: "14px", color: "var(--text-tertiary)", margin: "0 0 16px" }}>{helpError}</p>
                                                 <button
                                                     type="button"
                                                     className="section-action-btn"
@@ -1012,11 +1012,11 @@ export default function HelpPage() {
                                 <HelpSkeleton />
                             ) : filteredArticles.length === 0 ? (
                                 <div className="empty-state" style={{ width: "100%", padding: "40px 20px" }}>
-                                    <FileText size={44} style={{ color: "#64748B", opacity: 0.7 }} />
-                                    <h3 style={{ fontFamily: "Urbanist", fontWeight: 600, fontSize: "18px", color: "#0F172A", margin: "12px 0 6px" }}>
+                                    <FileText size={44} style={{ color: "var(--text-tertiary)", opacity: 0.7 }} />
+                                    <h3 style={{ fontFamily: "Urbanist", fontWeight: 600, fontSize: "18px", color: "var(--text-primary)", margin: "12px 0 6px" }}>
                                         No articles found
                                     </h3>
-                                    <p style={{ fontFamily: "Urbanist", fontSize: "14px", color: "#64748B", margin: "0 0 20px" }}>
+                                    <p style={{ fontFamily: "Urbanist", fontSize: "14px", color: "var(--text-tertiary)", margin: "0 0 20px" }}>
                                         No articles match your current filter or search criteria.
                                     </p>
                                     <button
@@ -1092,7 +1092,7 @@ export default function HelpPage() {
                             {/* Card 3: Main Article Body Card */}
                             <div className="article-body-card">
                                 {loadingArticle ? (
-                                    <div style={{ padding: "32px 20px", textAlign: "center", color: "#64748B" }}>
+                                    <div style={{ padding: "32px 20px", textAlign: "center", color: "var(--text-tertiary)" }}>
                                         <InlineLoader label="Loading article details..." />
                                     </div>
                                 ) : (
@@ -1127,7 +1127,7 @@ export default function HelpPage() {
                                     </button>
                                 </div>
                                 {articleFeedbackGiven && (
-                                    <span style={{ fontSize: "13px", fontWeight: "600", color: "#16A34A" }}>
+                                    <span style={{ fontSize: "13px", fontWeight: "600", color: "var(--success-solid)" }}>
                                         ✓ Feedback recorded. Thank you!
                                     </span>
                                 )}
@@ -1166,7 +1166,7 @@ export default function HelpPage() {
                             <div className="tickets-header">
                                 <div>
                                     <h2>Support Tickets</h2>
-                                    <p style={{ color: "#64748B", fontSize: "14px", margin: "4px 0 0", fontFamily: "Urbanist" }}>
+                                    <p style={{ color: "var(--text-tertiary)", fontSize: "14px", margin: "4px 0 0", fontFamily: "Urbanist" }}>
                                         Track and manage your requests to our support team.
                                     </p>
                                 </div>
@@ -1197,11 +1197,11 @@ export default function HelpPage() {
                                 <HelpSkeleton />
                             ) : ticketsError ? (
                                 <div className="empty-state" style={{ width: "100%", padding: "40px 20px" }}>
-                                    <AlertCircle size={44} style={{ color: "#EF4444" }} />
-                                    <h3 style={{ fontFamily: "Urbanist", fontWeight: 600, fontSize: "18px", color: "#0F172A", margin: "12px 0 6px" }}>
+                                    <AlertCircle size={44} style={{ color: "var(--danger-bright)" }} />
+                                    <h3 style={{ fontFamily: "Urbanist", fontWeight: 600, fontSize: "18px", color: "var(--text-primary)", margin: "12px 0 6px" }}>
                                         Couldn&apos;t load tickets
                                     </h3>
-                                    <p style={{ fontFamily: "Urbanist", fontSize: "14px", color: "#64748B", margin: "0 0 16px" }}>{ticketsError}</p>
+                                    <p style={{ fontFamily: "Urbanist", fontSize: "14px", color: "var(--text-tertiary)", margin: "0 0 16px" }}>{ticketsError}</p>
                                     <button
                                         type="button"
                                         className="btn-view-ticket"
@@ -1261,8 +1261,8 @@ export default function HelpPage() {
                                                         <td>
                                                             <span className="ticket-number">{ticketNum}</span>
                                                         </td>
-                                                        <td style={{ fontWeight: "600", color: "#0F172A" }}>{ticket.subject}</td>
-                                                        <td style={{ color: "#475569" }}>{issueType}</td>
+                                                        <td style={{ fontWeight: "600", color: "var(--text-primary)" }}>{ticket.subject}</td>
+                                                        <td style={{ color: "var(--text-secondary)" }}>{issueType}</td>
                                                         <td>
                                                             <span
                                                                 className="priority-badge"
@@ -1285,7 +1285,7 @@ export default function HelpPage() {
                                                                 {statusConfig[status]?.label || status}
                                                             </span>
                                                         </td>
-                                                        <td style={{ fontSize: "12px", color: "#64748B" }}>
+                                                        <td style={{ fontSize: "12px", color: "var(--text-tertiary)" }}>
                                                             {formatDate(updated)}
                                                         </td>
                                                     </tr>
@@ -1314,11 +1314,11 @@ export default function HelpPage() {
 
                             <div
                                 style={{
-                                    background: "#FFFFFF",
+                                    background: "var(--surface-1)",
                                     borderRadius: "14px",
-                                    border: "1px solid #E2E8F0",
+                                    border: "1px solid var(--border-default)",
                                     padding: "24px",
-                                    boxShadow: "0px 0px 6px rgba(0, 0, 0, 0.06)",
+                                    boxShadow: "0px 0px 6px color-mix(in srgb, var(--shadow-black) 6%, transparent)",
                                     display: "flex",
                                     flexDirection: "column",
                                     gap: "20px",
@@ -1331,18 +1331,18 @@ export default function HelpPage() {
                                             alignItems: "center",
                                             justifyContent: "space-between",
                                             padding: "14px 18px",
-                                            background: "#EFF6FF",
-                                            border: "1px solid #BFDBFE",
+                                            background: "var(--info-bg)",
+                                            border: "1px solid var(--info-border)",
                                             borderRadius: "10px",
                                         }}
                                     >
                                         <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-                                            <Bookmark size={18} color="#2563EB" />
+                                            <Bookmark size={18} color="var(--link)" />
                                             <div>
-                                                <strong style={{ fontSize: "13.5px", color: "#1E40AF" }}>
+                                                <strong style={{ fontSize: "13.5px", color: "var(--info-deep)" }}>
                                                     This ticket is currently saved as a draft.
                                                 </strong>
-                                                <p style={{ margin: "2px 0 0", fontSize: "12px", color: "#3B82F6" }}>
+                                                <p style={{ margin: "2px 0 0", fontSize: "12px", color: "var(--x-text-3b82f6)" }}>
                                                     You can resume the 7-step wizard to finish and submit your ticket.
                                                 </p>
                                             </div>
@@ -1400,17 +1400,17 @@ export default function HelpPage() {
                                 </div>
 
                                 <div className="ticket-description">
-                                    <h4 style={{ margin: "0 0 8px", fontSize: "14px", fontWeight: "600", color: "#0F172A" }}>
+                                    <h4 style={{ margin: "0 0 8px", fontSize: "14px", fontWeight: "600", color: "var(--text-primary)" }}>
                                         Description
                                     </h4>
-                                    <p style={{ margin: 0, fontSize: "14px", color: "#475569", lineHeight: "1.6" }}>
+                                    <p style={{ margin: 0, fontSize: "14px", color: "var(--text-secondary)", lineHeight: "1.6" }}>
                                         {selectedTicket.description}
                                     </p>
                                 </div>
 
                                 {/* Status Update Buttons */}
-                                <div style={{ paddingTop: "14px", borderTop: "1px solid #F1F5F9" }}>
-                                    <label style={{ fontSize: "13px", fontWeight: "600", color: "#64748B", display: "block", marginBottom: "8px" }}>
+                                <div style={{ paddingTop: "14px", borderTop: "1px solid var(--border-subtle)" }}>
+                                    <label style={{ fontSize: "13px", fontWeight: "600", color: "var(--text-tertiary)", display: "block", marginBottom: "8px" }}>
                                         Update Ticket Status:
                                     </label>
                                     <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
@@ -1429,12 +1429,12 @@ export default function HelpPage() {
 
                                 {/* Conversation Thread */}
                                 <div className="ticket-messages">
-                                    <h4 style={{ margin: "10px 0 4px", fontSize: "15px", fontWeight: "600", color: "#0F172A" }}>
+                                    <h4 style={{ margin: "10px 0 4px", fontSize: "15px", fontWeight: "600", color: "var(--text-primary)" }}>
                                         Conversation History ({ticketMessages.length})
                                     </h4>
 
                                     {loadingMessages ? (
-                                        <div style={{ padding: "24px", textAlign: "center", color: "#64748B" }}>
+                                        <div style={{ padding: "24px", textAlign: "center", color: "var(--text-tertiary)" }}>
                                             <InlineLoader label="Loading messages..." />
                                         </div>
                                     ) : (
@@ -1453,7 +1453,7 @@ export default function HelpPage() {
                                                 </div>
                                             ))}
                                             {ticketMessages.length === 0 && (
-                                                <p style={{ color: "#64748B", fontSize: "13px", padding: "16px 0", margin: 0 }}>
+                                                <p style={{ color: "var(--text-tertiary)", fontSize: "13px", padding: "16px 0", margin: 0 }}>
                                                     No messages yet. Send a reply below.
                                                 </p>
                                             )}
@@ -1555,7 +1555,7 @@ function ArticleCard({ article, onSelect }: { article: HelpArticle; onSelect: ()
 
 function ArticleContentRenderer({ content, summary }: { content?: any; summary?: string | null }) {
     if (!content) {
-        return <p style={{ fontSize: "14px", color: "#475569", lineHeight: "1.6", margin: 0 }}>{summary || "No article content available."}</p>;
+        return <p style={{ fontSize: "14px", color: "var(--text-secondary)", lineHeight: "1.6", margin: 0 }}>{summary || "No article content available."}</p>;
     }
 
     // JSON structured format: { shortAnswer, sections: [{ heading, body, items }] }
@@ -1581,7 +1581,7 @@ function ArticleContentRenderer({ content, summary }: { content?: any; summary?:
         }
 
         if (content.body) {
-            return <p style={{ fontSize: "14px", color: "#475569", lineHeight: "1.6", whiteSpace: "pre-wrap", margin: 0 }}>{content.body}</p>;
+            return <p style={{ fontSize: "14px", color: "var(--text-secondary)", lineHeight: "1.6", whiteSpace: "pre-wrap", margin: 0 }}>{content.body}</p>;
         }
     }
 
@@ -1590,10 +1590,10 @@ function ArticleContentRenderer({ content, summary }: { content?: any; summary?:
         if (content.includes("<") && content.includes(">")) {
             return <div className="article-sections-flow" dangerouslySetInnerHTML={{ __html: content }} />;
         }
-        return <p style={{ fontSize: "14px", color: "#475569", lineHeight: "1.6", whiteSpace: "pre-wrap", margin: 0 }}>{content}</p>;
+        return <p style={{ fontSize: "14px", color: "var(--text-secondary)", lineHeight: "1.6", whiteSpace: "pre-wrap", margin: 0 }}>{content}</p>;
     }
 
-    return <p style={{ fontSize: "14px", color: "#475569", lineHeight: "1.6", margin: 0 }}>{summary || "No article content available."}</p>;
+    return <p style={{ fontSize: "14px", color: "var(--text-secondary)", lineHeight: "1.6", margin: 0 }}>{summary || "No article content available."}</p>;
 }
 
 // ── Skeleton Loaders ─────────────────────────────────────────────────────────
@@ -1605,9 +1605,9 @@ function HelpSkeleton() {
                 <div
                     key={i}
                     style={{
-                        background: "#FFFFFF",
+                        background: "var(--surface-1)",
                         borderRadius: "14px",
-                        boxShadow: "0px 0px 6px rgba(0, 0, 0, 0.06)",
+                        boxShadow: "0px 0px 6px color-mix(in srgb, var(--shadow-black) 6%, transparent)",
                         padding: "16px",
                         minHeight: "167px",
                         display: "flex",
@@ -1617,16 +1617,16 @@ function HelpSkeleton() {
                     }}
                 >
                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                        <div style={{ width: "40px", height: "40px", borderRadius: "6px", background: "#E4ECFB" }} />
-                        <div style={{ width: "60px", height: "14px", borderRadius: "4px", background: "#F1F5F9" }} />
+                        <div style={{ width: "40px", height: "40px", borderRadius: "6px", background: "var(--tint-blue-3)" }} />
+                        <div style={{ width: "60px", height: "14px", borderRadius: "4px", background: "var(--surface-3)" }} />
                     </div>
                     <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
-                        <div style={{ height: "16px", width: "70%", borderRadius: "4px", background: "#F1F5F9" }} />
-                        <div style={{ height: "12px", width: "95%", borderRadius: "4px", background: "#F8FAFC" }} />
+                        <div style={{ height: "16px", width: "70%", borderRadius: "4px", background: "var(--surface-3)" }} />
+                        <div style={{ height: "12px", width: "95%", borderRadius: "4px", background: "var(--surface-2)" }} />
                     </div>
                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                        <div style={{ height: "12px", width: "35%", borderRadius: "4px", background: "#F1F5F9" }} />
-                        <div style={{ height: "12px", width: "25%", borderRadius: "4px", background: "#F1F5F9" }} />
+                        <div style={{ height: "12px", width: "35%", borderRadius: "4px", background: "var(--surface-3)" }} />
+                        <div style={{ height: "12px", width: "25%", borderRadius: "4px", background: "var(--surface-3)" }} />
                     </div>
                 </div>
             ))}
@@ -1641,9 +1641,9 @@ function CategorySkeleton() {
                 <div
                     key={i}
                     style={{
-                        background: "#FFFFFF",
+                        background: "var(--surface-1)",
                         borderRadius: "14px",
-                        boxShadow: "0px 0px 6px rgba(0, 0, 0, 0.06)",
+                        boxShadow: "0px 0px 6px color-mix(in srgb, var(--shadow-black) 6%, transparent)",
                         padding: "16px",
                         minHeight: "111px",
                         display: "flex",
@@ -1651,11 +1651,11 @@ function CategorySkeleton() {
                         gap: "16px",
                     }}
                 >
-                    <div style={{ width: "40px", height: "40px", borderRadius: "6px", background: "#E4ECFB", flexShrink: 0 }} />
+                    <div style={{ width: "40px", height: "40px", borderRadius: "6px", background: "var(--tint-blue-3)", flexShrink: 0 }} />
                     <div style={{ display: "flex", flexDirection: "column", gap: "8px", flex: 1 }}>
-                        <div style={{ height: "16px", width: "55%", borderRadius: "4px", background: "#F1F5F9" }} />
-                        <div style={{ height: "12px", width: "85%", borderRadius: "4px", background: "#F8FAFC" }} />
-                        <div style={{ height: "12px", width: "30%", marginTop: "4px", borderRadius: "4px", background: "#E4ECFB" }} />
+                        <div style={{ height: "16px", width: "55%", borderRadius: "4px", background: "var(--surface-3)" }} />
+                        <div style={{ height: "12px", width: "85%", borderRadius: "4px", background: "var(--surface-2)" }} />
+                        <div style={{ height: "12px", width: "30%", marginTop: "4px", borderRadius: "4px", background: "var(--tint-blue-3)" }} />
                     </div>
                 </div>
             ))}

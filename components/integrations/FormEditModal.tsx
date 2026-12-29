@@ -171,7 +171,7 @@ export default function FormEditModal({ formId, onClose }: Props) {
                             )}
 
                             {fields.map((field, index) => (
-                                <div key={index} style={{ display: 'grid', gridTemplateColumns: '2fr 1fr auto auto', gap: '8px', alignItems: 'center', marginBottom: '8px', padding: '8px', background: '#f9fafb', borderRadius: '6px' }}>
+                                <div key={index} style={{ display: 'grid', gridTemplateColumns: '2fr 1fr auto auto', gap: '8px', alignItems: 'center', marginBottom: '8px', padding: '8px', background: 'var(--x-bg-f9fafb)', borderRadius: '6px' }}>
                                     <input
                                         className="intg-input"
                                         value={field.name}
@@ -191,7 +191,7 @@ export default function FormEditModal({ formId, onClose }: Props) {
                                         <input type="checkbox" checked={field.required} onChange={e => updateField(index, { required: e.target.checked })} />
                                         Req
                                     </label>
-                                    <button onClick={() => removeField(index)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#dc2626', padding: '4px' }}>
+                                    <button onClick={() => removeField(index)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--danger-solid)', padding: '4px' }}>
                                         <Trash2 size={14} />
                                     </button>
                                 </div>

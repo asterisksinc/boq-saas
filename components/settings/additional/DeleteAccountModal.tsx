@@ -66,8 +66,8 @@ export default function DeleteAccountModal({
                                 width: "36px",
                                 height: "36px",
                                 borderRadius: "8px",
-                                background: "#fef2f2",
-                                color: "#dc2626",
+                                background: "var(--danger-bg)",
+                                color: "var(--danger-solid)",
                                 display: "flex",
                                 alignItems: "center",
                                 justifyContent: "center",
@@ -76,7 +76,7 @@ export default function DeleteAccountModal({
                             <AlertTriangle size={20} />
                         </div>
                         <div>
-                            <h3 id="delete-account-title" className="security-modal-title" style={{ color: "#991b1b" }}>
+                            <h3 id="delete-account-title" className="security-modal-title" style={{ color: "var(--x-text-991b1b)" }}>
                                 Delete Account
                             </h3>
                             <p className="security-modal-subtitle">
@@ -100,11 +100,11 @@ export default function DeleteAccountModal({
                         {errorMessage && (
                             <div
                                 style={{
-                                    background: "#fef2f2",
-                                    border: "1px solid #fecaca",
+                                    background: "var(--danger-bg)",
+                                    border: "1px solid var(--danger-border)",
                                     borderRadius: "8px",
                                     padding: "12px 14px",
-                                    color: "#991b1b",
+                                    color: "var(--x-text-991b1b)",
                                     fontSize: "13px",
                                     lineHeight: "1.4",
                                 }}
@@ -114,18 +114,18 @@ export default function DeleteAccountModal({
                             </div>
                         )}
 
-                        <p style={{ fontSize: "13.5px", color: "#475569", margin: 0, lineHeight: 1.5 }}>
+                        <p style={{ fontSize: "13.5px", color: "var(--text-secondary)", margin: 0, lineHeight: 1.5 }}>
                             Deleting your account will immediately revoke all active sessions, delete your profile, and remove your workspace memberships.
                         </p>
 
                         <div
                             style={{
-                                background: "#fff7ed",
-                                border: "1px solid #ffedd5",
+                                background: "var(--x-bg-fff7ed)",
+                                border: "1px solid var(--x-border-ffedd5)",
                                 borderRadius: "8px",
                                 padding: "12px 14px",
                                 fontSize: "12.5px",
-                                color: "#9a3412",
+                                color: "var(--x-text-9a3412)",
                                 lineHeight: "1.4",
                             }}
                         >
@@ -135,9 +135,9 @@ export default function DeleteAccountModal({
                         <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
                             <label
                                 htmlFor="delete-confirm-input"
-                                style={{ fontSize: "12.5px", fontWeight: 600, color: "#334155" }}
+                                style={{ fontSize: "12.5px", fontWeight: 600, color: "var(--text-body)" }}
                             >
-                                Type <strong style={{ color: "#dc2626" }}>DELETE</strong> to confirm:
+                                Type <strong style={{ color: "var(--danger-solid)" }}>DELETE</strong> to confirm:
                             </label>
                             <input
                                 id="delete-confirm-input"

@@ -9,16 +9,16 @@ interface Props {
 }
 
 const CAMPAIGN_COLORS: Record<string, string> = {
-    'Search Campaign': '#2563EB',
-    'Display Campaign': '#24A967',
-    'YouTube Campaign': '#8C5DE9',
-    'Other Campaigns': '#FD9536',
-    'google_ads': '#2563EB',
-    'custom_website': '#24A967',
-    'meta_lead_ads': '#8C5DE9',
+    'Search Campaign': 'var(--link)',
+    'Display Campaign': 'var(--x-text-24a967)',
+    'YouTube Campaign': 'var(--x-text-8c5de9)',
+    'Other Campaigns': 'var(--x-text-fd9536)',
+    'google_ads': 'var(--link)',
+    'custom_website': 'var(--x-text-24a967)',
+    'meta_lead_ads': 'var(--x-text-8c5de9)',
 };
 
-const COLOR_PALETTE = ['#2563EB', '#24A967', '#8C5DE9', '#FD9536', '#3B82F6', '#10B981'];
+const COLOR_PALETTE = ['var(--link)', 'var(--x-text-24a967)', 'var(--x-text-8c5de9)', 'var(--x-text-fd9536)', 'var(--x-text-3b82f6)', 'var(--x-text-10b981)'];
 
 function formatDateLabel(dateStr: string): string {
     try {
@@ -183,8 +183,8 @@ export default function IntegrationAnalytics({ integrationId }: Props) {
                     <svg viewBox={`0 0 ${svgWidth} ${svgHeight}`} className="intg-svg-chart" preserveAspectRatio="none">
                         <defs>
                             <linearGradient id="leadAreaGradient" x1="0" y1="0" x2="0" y2="1">
-                                <stop offset="14.35%" stopColor="#2563EB" stopOpacity="0.2" />
-                                <stop offset="100%" stopColor="#2563EB" stopOpacity="0" />
+                                <stop offset="14.35%" stopColor="var(--link)" stopOpacity="0.2" />
+                                <stop offset="100%" stopColor="var(--link)" stopOpacity="0" />
                             </linearGradient>
                         </defs>
 
@@ -198,7 +198,7 @@ export default function IntegrationAnalytics({ integrationId }: Props) {
                                         y1={y}
                                         x2={svgWidth - paddingRight}
                                         y2={y}
-                                        stroke="#64748B"
+                                        stroke="var(--text-tertiary)"
                                         strokeWidth="1"
                                         strokeDasharray="4 4"
                                         strokeOpacity="0.2"
@@ -210,7 +210,7 @@ export default function IntegrationAnalytics({ integrationId }: Props) {
                                         fontSize="12"
                                         fontFamily="Urbanist, sans-serif"
                                         fontWeight="500"
-                                        fill="#64748B"
+                                        fill="var(--text-tertiary)"
                                     >
                                         {val}
                                     </text>
@@ -228,7 +228,7 @@ export default function IntegrationAnalytics({ integrationId }: Props) {
                             <path
                                 d={linePath}
                                 fill="none"
-                                stroke="#2563EB"
+                                stroke="var(--link)"
                                 strokeWidth="2"
                                 strokeLinecap="round"
                             />
@@ -244,8 +244,8 @@ export default function IntegrationAnalytics({ integrationId }: Props) {
                                         cx={cx}
                                         cy={cy}
                                         r="4"
-                                        fill="#FFFFFF"
-                                        stroke="#2563EB"
+                                        fill="var(--on-brand)"
+                                        stroke="var(--link)"
                                         strokeWidth="2"
                                         className="intg-chart-dot"
                                         onMouseEnter={() => setHoveredPoint({ date: d.date, count: d.count, x: cx, y: cy })}
@@ -307,7 +307,7 @@ export default function IntegrationAnalytics({ integrationId }: Props) {
                                 cy={donutCenter}
                                 r={donutRadius}
                                 fill="none"
-                                stroke="#F1F5F9"
+                                stroke="var(--border-subtle)"
                                 strokeWidth={donutStroke}
                             />
 

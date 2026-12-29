@@ -151,17 +151,17 @@ export default function TwoFactorManageModal({
                                     alignItems: "center",
                                     gap: 12,
                                     padding: "14px 16px",
-                                    background: "#f0fdf4",
-                                    border: "1px solid #bbf7d0",
+                                    background: "var(--success-bg)",
+                                    border: "1px solid var(--success-border)",
                                     borderRadius: 8,
                                 }}
                             >
-                                <ShieldCheck size={24} style={{ color: "#16a34a", flexShrink: 0 }} />
+                                <ShieldCheck size={24} style={{ color: "var(--success-solid)", flexShrink: 0 }} />
                                 <div>
-                                    <div style={{ fontSize: 13.5, fontWeight: 600, color: "#166534" }}>
+                                    <div style={{ fontSize: 13.5, fontWeight: 600, color: "var(--x-text-166534)" }}>
                                         Two-Factor Authentication is Active
                                     </div>
-                                    <div style={{ fontSize: 12.5, color: "#15803d" }}>
+                                    <div style={{ fontSize: 12.5, color: "var(--success-fg)" }}>
                                         Your account requires a code from your authenticator app on sign-in.
                                     </div>
                                 </div>
@@ -170,8 +170,8 @@ export default function TwoFactorManageModal({
                             {confirmDisable ? (
                                 <div
                                     style={{
-                                        background: "#fef2f2",
-                                        border: "1px solid #fecaca",
+                                        background: "var(--danger-bg)",
+                                        border: "1px solid var(--danger-border)",
                                         padding: 14,
                                         borderRadius: 8,
                                         display: "flex",
@@ -179,10 +179,10 @@ export default function TwoFactorManageModal({
                                         gap: 10,
                                     }}
                                 >
-                                    <div style={{ fontSize: 13, fontWeight: 600, color: "#991b1b" }}>
+                                    <div style={{ fontSize: 13, fontWeight: 600, color: "var(--x-text-991b1b)" }}>
                                         Are you sure you want to disable 2FA?
                                     </div>
-                                    <div style={{ fontSize: 12.5, color: "#b91c1c" }}>
+                                    <div style={{ fontSize: 12.5, color: "var(--danger-fg)" }}>
                                         Disabling 2FA makes your account less secure.
                                     </div>
                                     <div style={{ display: "flex", gap: 8, marginTop: 4 }}>
@@ -197,7 +197,7 @@ export default function TwoFactorManageModal({
                                         <button
                                             type="button"
                                             className="btn-modal-submit"
-                                            style={{ background: "#dc2626" }}
+                                            style={{ background: "var(--danger-fill)" }}
                                             onClick={handleDisable}
                                             disabled={submitting}
                                         >
@@ -219,16 +219,16 @@ export default function TwoFactorManageModal({
                         </div>
                     ) : loadingEnroll ? (
                         <div style={{ display: "flex", flexDirection: "column", alignItems: "center", padding: "30px 0", gap: 12 }}>
-                            <Loader2 size={28} className="spin" style={{ color: "#2563eb" }} />
-                            <span style={{ fontSize: 13, color: "#64748b" }}>Generating authenticator setup details...</span>
+                            <Loader2 size={28} className="spin" style={{ color: "var(--link)" }} />
+                            <span style={{ fontSize: 13, color: "var(--text-tertiary)" }}>Generating authenticator setup details...</span>
                         </div>
                     ) : (
                         <form onSubmit={handleVerify} style={{ display: "flex", flexDirection: "column", gap: 18 }}>
                             <div>
-                                <div style={{ fontSize: 13, fontWeight: 600, color: "#1e293b", marginBottom: 6 }}>
+                                <div style={{ fontSize: 13, fontWeight: 600, color: "var(--text-strong)", marginBottom: 6 }}>
                                     Step 1: Scan QR code or copy secret key
                                 </div>
-                                <p style={{ fontSize: 12.5, color: "#64748b", margin: "0 0 12px 0" }}>
+                                <p style={{ fontSize: 12.5, color: "var(--text-tertiary)", margin: "0 0 12px 0" }}>
                                     Use Google Authenticator, Microsoft Authenticator, or 1Password to scan this QR code:
                                 </p>
                                 {qrCode && (
@@ -236,10 +236,10 @@ export default function TwoFactorManageModal({
                                         style={{
                                             display: "flex",
                                             justifyContent: "center",
-                                            background: "#f8fafc",
+                                            background: "var(--surface-2)",
                                             padding: 16,
                                             borderRadius: 8,
-                                            border: "1px solid #e2e8f0",
+                                            border: "1px solid var(--border-default)",
                                             marginBottom: 12,
                                         }}
                                     >
@@ -251,27 +251,27 @@ export default function TwoFactorManageModal({
                                 )}
 
                                 {secret && (
-                                    <div style={{ display: "flex", alignItems: "center", gap: 8, background: "#f1f5f9", padding: "8px 12px", borderRadius: 6 }}>
-                                        <span style={{ fontSize: 12, color: "#475569", flex: 1, fontFamily: "monospace", wordBreak: "break-all" }}>
+                                    <div style={{ display: "flex", alignItems: "center", gap: 8, background: "var(--surface-3)", padding: "8px 12px", borderRadius: 6 }}>
+                                        <span style={{ fontSize: 12, color: "var(--text-secondary)", flex: 1, fontFamily: "monospace", wordBreak: "break-all" }}>
                                             {secret}
                                         </span>
                                         <button
                                             type="button"
                                             onClick={handleCopySecret}
                                             style={{
-                                                background: "#ffffff",
-                                                border: "1px solid #cbd5e1",
+                                                background: "var(--surface-1)",
+                                                border: "1px solid var(--border-strong)",
                                                 borderRadius: 4,
                                                 padding: "4px 8px",
                                                 cursor: "pointer",
                                                 fontSize: 11.5,
-                                                color: "#334155",
+                                                color: "var(--text-body)",
                                                 display: "inline-flex",
                                                 alignItems: "center",
                                                 gap: 4,
                                             }}
                                         >
-                                            {copied ? <Check size={12} style={{ color: "#16a34a" }} /> : <Copy size={12} />}
+                                            {copied ? <Check size={12} style={{ color: "var(--success-solid)" }} /> : <Copy size={12} />}
                                             <span>{copied ? "Copied" : "Copy"}</span>
                                         </button>
                                     </div>
@@ -279,7 +279,7 @@ export default function TwoFactorManageModal({
                             </div>
 
                             <div>
-                                <label htmlFor="two-factor-verify-code" style={{ fontSize: 13, fontWeight: 600, color: "#1e293b", display: "block", marginBottom: 6 }}>
+                                <label htmlFor="two-factor-verify-code" style={{ fontSize: 13, fontWeight: 600, color: "var(--text-strong)", display: "block", marginBottom: 6 }}>
                                     Step 2: Enter 6-digit confirmation code
                                 </label>
                                 <input
@@ -299,7 +299,7 @@ export default function TwoFactorManageModal({
                                 />
                             </div>
 
-                            <div className="password-modal-actions" style={{ borderTop: "1px solid #f1f5f9", paddingTop: 16, marginTop: 4 }}>
+                            <div className="password-modal-actions" style={{ borderTop: "1px solid var(--border-subtle)", paddingTop: 16, marginTop: 4 }}>
                                 <button
                                     type="button"
                                     className="btn-modal-cancel"

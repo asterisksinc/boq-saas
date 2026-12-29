@@ -107,7 +107,7 @@ export default function SettingsEditProfileModal({
                             className="form-input"
                             value={email || ""}
                             disabled
-                            style={{ opacity: 0.7, background: "#f8fafc", cursor: "not-allowed" }}
+                            style={{ opacity: 0.7, background: "var(--surface-2)", cursor: "not-allowed" }}
                         />
                         <span style={{ fontSize: "11px", color: "var(--fig-muted)", marginTop: "4px" }}>
                             Email cannot be changed directly from here.

@@ -39,12 +39,12 @@ import { toast } from "@/components/ui/Toast";
 const planOrder = ["starter", "professional", "business", "enterprise"];
 
 const statusConfig: Record<string, { label: string; color: string; bg: string }> = {
-    trial: { label: "Trial", color: "#16A34A", bg: "rgba(22, 163, 74, 0.12)" },
-    active: { label: "Active", color: "#16A34A", bg: "rgba(22, 163, 74, 0.12)" },
-    past_due: { label: "Past Due", color: "#DC2626", bg: "#FEF2F2" },
-    suspended: { label: "Suspended", color: "#DC2626", bg: "#FEF2F2" },
-    cancelled_at_period_end: { label: "Cancelling", color: "#D97706", bg: "#FEF3C7" },
-    cancelled: { label: "Cancelled", color: "#64748B", bg: "#F1F5F9" },
+    trial: { label: "Trial", color: "var(--success-solid)", bg: "color-mix(in srgb, var(--success-solid) 12%, transparent)" },
+    active: { label: "Active", color: "var(--success-solid)", bg: "color-mix(in srgb, var(--success-solid) 12%, transparent)" },
+    past_due: { label: "Past Due", color: "var(--danger-solid)", bg: "var(--danger-bg)" },
+    suspended: { label: "Suspended", color: "var(--danger-solid)", bg: "var(--danger-bg)" },
+    cancelled_at_period_end: { label: "Cancelling", color: "var(--warning-solid)", bg: "var(--x-bg-fef3c7)" },
+    cancelled: { label: "Cancelled", color: "var(--text-tertiary)", bg: "var(--surface-3)" },
 };
 
 const cardBrands = ["Visa", "Mastercard", "American Express", "Discover", "RuPay"];
@@ -493,8 +493,8 @@ export default function ManagePlanPage() {
                                 type="button"
                                 onClick={loadOverview}
                                 style={{
-                                    background: "#DC2626",
-                                    color: "#fff",
+                                    background: "var(--danger-fill)",
+                                    color: "var(--on-brand)",
                                     border: "none",
                                     borderRadius: 4,
                                     padding: "4px 12px",
@@ -510,7 +510,7 @@ export default function ManagePlanPage() {
 
                     {/* ── Section 1: YOUR CURRENT PLAN (Frame 2147225073) ── */}
                     {!canManageBilling && (
-                        <div className="billing-error-banner" role="status" style={{ background: "#F8FAFC", borderColor: "#CBD5E1", color: "#475569", marginBottom: 16 }}>
+                        <div className="billing-error-banner" role="status" style={{ background: "var(--surface-2)", borderColor: "var(--border-strong)", color: "var(--text-secondary)", marginBottom: 16 }}>
                             <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                                 <AlertCircle size={16} />
                                 <span>Only workspace owners and administrators can change subscription plans or payment methods.</span>
@@ -955,10 +955,10 @@ function PlanChangeSuccessModal({
             <div className="psm-modal">
                 <div className="psm-icon-wrap">
                     <svg width="68" height="68" viewBox="0 0 68 68" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <rect width="68" height="68" rx="34" fill="#16A34A" fillOpacity="0.12" />
+                        <rect width="68" height="68" rx="34" fill="var(--success-solid)" fillOpacity="0.12" />
                         <path
                             d="M33.9997 45.6654C40.4429 45.6654 45.6663 40.442 45.6663 33.9987C45.6663 27.5554 40.4429 22.332 33.9997 22.332C27.5563 22.332 22.333 27.5554 22.333 33.9987C22.333 40.442 27.5563 45.6654 33.9997 45.6654ZM40.3663 31.032L32.833 38.5653L27.9247 33.657L29.5746 32.0071L32.833 35.2655L38.7164 29.3821L40.3663 31.032Z"
-                            fill="#16A34A"
+                            fill="var(--success-solid)"
                         />
                     </svg>
                 </div>

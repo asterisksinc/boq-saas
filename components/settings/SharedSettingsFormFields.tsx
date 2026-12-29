@@ -43,7 +43,7 @@ export function Field({
         <div className={`form-field ${fullWidth ? "full-width" : ""} ${className}`.trim()}>
             <label>
                 {label}
-                {required && <span className="required" style={{ color: "#dc2626" }}> *</span>}
+                {required && <span className="required" style={{ color: "var(--danger-solid)" }}> *</span>}
             </label>
             {type === "checkbox" ? (
                 <label className="checkbox-label" style={{ display: "inline-flex", alignItems: "center", gap: "8px", cursor: disabled ? "not-allowed" : "pointer" }}>
@@ -98,7 +98,7 @@ export function Field({
                     disabled={disabled}
                 />
             )}
-            {hint && <span className="field-hint" style={{ fontSize: "12px", color: "#64748b", marginTop: "4px" }}>{hint}</span>}
+            {hint && <span className="field-hint" style={{ fontSize: "12px", color: "var(--text-tertiary)", marginTop: "4px" }}>{hint}</span>}
         </div>
     );
 }

@@ -842,7 +842,7 @@ function OnboardingContent() {
                                 {/* Success Badge (Outer: 82x82, Inner: 68x68) */}
                                 <div className="onb-success-badge-outer" aria-hidden="true">
                                     <div className="onb-success-badge-inner">
-                                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#22C55E" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--x-text-22c55e)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
                                             <polyline points="20 6 9 17 4 12" />
                                         </svg>
                                     </div>
@@ -862,7 +862,7 @@ function OnboardingContent() {
                                     <div className="onb-success-row">
                                         <div className="onb-success-row-left">
                                             <span className="onb-success-check-icon" aria-hidden="true">
-                                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#22C55E" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--x-text-22c55e)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                                                     <polyline points="20 6 9 17 4 12" />
                                                 </svg>
                                             </span>
@@ -877,7 +877,7 @@ function OnboardingContent() {
                                     <div className="onb-success-row">
                                         <div className="onb-success-row-left">
                                             <span className="onb-success-check-icon" aria-hidden="true">
-                                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#22C55E" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--x-text-22c55e)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                                                     <polyline points="20 6 9 17 4 12" />
                                                 </svg>
                                             </span>
@@ -892,7 +892,7 @@ function OnboardingContent() {
                                     <div className="onb-success-row">
                                         <div className="onb-success-row-left">
                                             <span className="onb-success-check-icon" aria-hidden="true">
-                                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#22C55E" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--x-text-22c55e)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                                                     <polyline points="20 6 9 17 4 12" />
                                                 </svg>
                                             </span>
@@ -907,7 +907,7 @@ function OnboardingContent() {
                                     <div className="onb-success-row">
                                         <div className="onb-success-row-left">
                                             <span className="onb-success-check-icon" aria-hidden="true">
-                                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#22C55E" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--x-text-22c55e)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                                                     <polyline points="20 6 9 17 4 12" />
                                                 </svg>
                                             </span>
@@ -926,7 +926,7 @@ function OnboardingContent() {
                                     <div className="onb-success-row">
                                         <div className="onb-success-row-left">
                                             <span className="onb-success-check-icon" aria-hidden="true">
-                                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#22C55E" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--x-text-22c55e)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                                                     <polyline points="20 6 9 17 4 12" />
                                                 </svg>
                                             </span>
@@ -941,7 +941,7 @@ function OnboardingContent() {
                                     <div className="onb-success-row">
                                         <div className="onb-success-row-left">
                                             <span className="onb-success-check-icon" aria-hidden="true">
-                                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#22C55E" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--x-text-22c55e)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                                                     <polyline points="20 6 9 17 4 12" />
                                                 </svg>
                                             </span>
@@ -956,13 +956,13 @@ function OnboardingContent() {
                                     <div className="onb-success-row">
                                         <div className="onb-success-row-left">
                                             <span className="onb-success-check-icon" aria-hidden="true">
-                                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#22C55E" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--x-text-22c55e)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                                                     <polyline points="20 6 9 17 4 12" />
                                                 </svg>
                                             </span>
                                             <span className="onb-success-label">Import Status</span>
                                         </div>
-                                        <span className="onb-success-value" style={{ color: "#16A34A", fontWeight: 600 }}>Completed</span>
+                                        <span className="onb-success-value" style={{ color: "var(--success-solid)", fontWeight: 600 }}>Completed</span>
                                     </div>
                                 </div>
 
@@ -991,7 +991,7 @@ function OnboardingContent() {
                                 {/* Success Badge (Outer: 82x82, Inner: 68x68) */}
                                 <div className="onb-success-badge-outer" aria-hidden="true">
                                     <div className="onb-success-badge-inner">
-                                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#22C55E" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--x-text-22c55e)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
                                             <polyline points="20 6 9 17 4 12" />
                                         </svg>
                                     </div>
@@ -1011,7 +1011,7 @@ function OnboardingContent() {
                                     <div className="onb-success-row">
                                         <div className="onb-success-row-left">
                                             <span className="onb-success-check-icon" aria-hidden="true">
-                                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#22C55E" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--x-text-22c55e)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                                                     <polyline points="20 6 9 17 4 12" />
                                                 </svg>
                                             </span>
@@ -1026,7 +1026,7 @@ function OnboardingContent() {
                                     <div className="onb-success-row">
                                         <div className="onb-success-row-left">
                                             <span className="onb-success-check-icon" aria-hidden="true">
-                                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#22C55E" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--x-text-22c55e)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                                                     <polyline points="20 6 9 17 4 12" />
                                                 </svg>
                                             </span>
@@ -1041,7 +1041,7 @@ function OnboardingContent() {
                                     <div className="onb-success-row">
                                         <div className="onb-success-row-left">
                                             <span className="onb-success-check-icon" aria-hidden="true">
-                                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#22C55E" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--x-text-22c55e)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                                                     <polyline points="20 6 9 17 4 12" />
                                                 </svg>
                                             </span>
@@ -1056,7 +1056,7 @@ function OnboardingContent() {
                                     <div className="onb-success-row">
                                         <div className="onb-success-row-left">
                                             <span className="onb-success-check-icon" aria-hidden="true">
-                                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#22C55E" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--x-text-22c55e)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                                                     <polyline points="20 6 9 17 4 12" />
                                                 </svg>
                                             </span>
@@ -1071,7 +1071,7 @@ function OnboardingContent() {
                                     <div className="onb-success-row">
                                         <div className="onb-success-row-left">
                                             <span className="onb-success-check-icon" aria-hidden="true">
-                                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#22C55E" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--x-text-22c55e)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                                                     <polyline points="20 6 9 17 4 12" />
                                                 </svg>
                                             </span>
@@ -1227,8 +1227,8 @@ function OnboardingContent() {
                                     <div className="onb-info-callout">
                                         <span className="onb-info-icon" aria-hidden="true">
                                             <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                <circle cx="10" cy="10" r="7.5" stroke="#64748B" strokeWidth="1.5" />
-                                                <path d="M10 9V14M10 6.5V7" stroke="#64748B" strokeWidth="1.5" strokeLinecap="round" />
+                                                <circle cx="10" cy="10" r="7.5" stroke="var(--text-tertiary)" strokeWidth="1.5" />
+                                                <path d="M10 9V14M10 6.5V7" stroke="var(--text-tertiary)" strokeWidth="1.5" strokeLinecap="round" />
                                             </svg>
                                         </span>
                                         <span className="onb-info-text">
@@ -1361,7 +1361,7 @@ function OnboardingContent() {
                                         {/* Card 1: Start From Scratch (Frame 2147225027) */}
                                         <div className="onb-project-card">
                                             <div className="onb-project-card-icon" aria-hidden="true">
-                                                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#2563EB" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--link)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                                                     <path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z" />
                                                     <line x1="12" y1="10" x2="12" y2="16" />
                                                     <line x1="9" y1="13" x2="15" y2="13" />
@@ -1386,7 +1386,7 @@ function OnboardingContent() {
                                         {/* Card 2: Import an existing BOQ (Frame 2147225032) */}
                                         <div className="onb-project-card">
                                             <div className="onb-project-card-icon" aria-hidden="true">
-                                                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#2563EB" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--link)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                                                     <path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242" />
                                                     <path d="M12 12v9" />
                                                     <path d="m16 16-4-4-4 4" />
@@ -1572,7 +1572,7 @@ function OnboardingContent() {
                                                     >
                                                         {/* Frame 2147225048: Upload Icon Badge (62x62px, 8px radius, border #2563EB) */}
                                                         <div className="onb-upload-icon-box" aria-hidden="true">
-                                                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2563EB" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--link)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                                                                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
                                                                 <polyline points="17 8 12 3 7 8" />
                                                                 <line x1="12" y1="3" x2="12" y2="15" />
@@ -1664,7 +1664,7 @@ function OnboardingContent() {
                                                         <div className="onb-import-preview-box">
                                                             <div className="onb-import-preview-heading">
                                                                 <span>Detected Spreadsheet Columns ({importColumns.length})</span>
-                                                                <span style={{ color: "#16A34A", fontSize: "12px", fontWeight: 500 }}>Ready to Import</span>
+                                                                <span style={{ color: "var(--success-solid)", fontSize: "12px", fontWeight: 500 }}>Ready to Import</span>
                                                             </div>
                                                             <div className="onb-import-columns-list">
                                                                 {importColumns.map((col, idx) => (
@@ -1679,7 +1679,7 @@ function OnboardingContent() {
                                                         {/* Processing / Status Notice */}
                                                         {isSubmitting && importStatusText && (
                                                             <div className="onb-import-status-banner" role="status">
-                                                                <span className="onb-status-dot" style={{ background: "#16A34A" }} />
+                                                                <span className="onb-status-dot" style={{ background: "var(--x-bg-16a34a)" }} />
                                                                 <span>{importStatusText}</span>
                                                             </div>
                                                         )}

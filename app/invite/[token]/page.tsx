@@ -21,12 +21,12 @@ export default function InviteRedirectPage() {
                 minHeight: "100vh",
                 alignItems: "center",
                 justifyContent: "center",
-                backgroundColor: "#F2F3F2",
+                backgroundColor: "var(--x-bg-f2f3f2)",
             }}
         >
             <div style={{ textAlign: "center" }}>
-                <Loader2 className="animate-spin" size={32} color="#2563EB" style={{ margin: "0 auto 12px auto" }} />
-                <p style={{ color: "#64748B", fontSize: "14px" }}>Redirecting to project invitation...</p>
+                <Loader2 className="animate-spin" size={32} color="var(--link)" style={{ margin: "0 auto 12px auto" }} />
+                <p style={{ color: "var(--text-tertiary)", fontSize: "14px" }}>Redirecting to project invitation...</p>
             </div>
         </div>
     );

@@ -126,8 +126,8 @@ export default function CreditsAutomationsPanel({ defaultChannel = "whatsapp" }:
             style={{
                 marginTop: 24,
                 padding: 20,
-                background: "#FFFFFF",
-                border: "1px solid #E2E8F0",
+                background: "var(--surface-1)",
+                border: "1px solid var(--border-default)",
                 borderRadius: 12,
                 display: "flex",
                 flexDirection: "column",
@@ -141,8 +141,8 @@ export default function CreditsAutomationsPanel({ defaultChannel = "whatsapp" }:
                             width: 38,
                             height: 38,
                             borderRadius: 10,
-                            background: "#EFF6FF",
-                            color: "#2563EB",
+                            background: "var(--info-bg)",
+                            color: "var(--link)",
                             display: "flex",
                             alignItems: "center",
                             justifyContent: "center",
@@ -151,10 +151,10 @@ export default function CreditsAutomationsPanel({ defaultChannel = "whatsapp" }:
                         <Coins size={20} />
                     </div>
                     <div>
-                        <h3 style={{ margin: 0, fontSize: 16, fontWeight: 600, color: "#0F172A" }}>
+                        <h3 style={{ margin: 0, fontSize: 16, fontWeight: 600, color: "var(--text-primary)" }}>
                             Automation Credits &amp; Message Deliveries
                         </h3>
-                        <p style={{ margin: "2px 0 0", fontSize: 13, color: "#64748B" }}>
+                        <p style={{ margin: "2px 0 0", fontSize: 13, color: "var(--text-tertiary)" }}>
                             Available balance: <strong>{loading ? "..." : credits?.balance ?? 0}</strong> credits
                         </p>
                     </div>
@@ -186,22 +186,22 @@ export default function CreditsAutomationsPanel({ defaultChannel = "whatsapp" }:
                         fontSize: 13,
                         background:
                             sendStatus.type === "success"
-                                ? "#ECFDF5"
+                                ? "var(--x-bg-ecfdf5)"
                                 : sendStatus.type === "credits"
-                                ? "#FEF3C7"
-                                : "#FEF2F2",
+                                ? "var(--x-bg-fef3c7)"
+                                : "var(--danger-bg)",
                         border:
                             sendStatus.type === "success"
-                                ? "1px solid #A7F3D0"
+                                ? "1px solid var(--x-border-a7f3d0)"
                                 : sendStatus.type === "credits"
-                                ? "1px solid #FDE68A"
-                                : "1px solid #FECACA",
+                                ? "1px solid var(--warning-border)"
+                                : "1px solid var(--danger-border)",
                         color:
                             sendStatus.type === "success"
-                                ? "#065F46"
+                                ? "var(--x-text-065f46)"
                                 : sendStatus.type === "credits"
-                                ? "#92400E"
-                                : "#991B1B",
+                                ? "var(--x-text-92400e)"
+                                : "var(--x-text-991b1b)",
                     }}
                 >
                     {sendStatus.message}
@@ -212,16 +212,16 @@ export default function CreditsAutomationsPanel({ defaultChannel = "whatsapp" }:
                 <form
                     onSubmit={handleSendAutomation}
                     style={{
-                        border: "1px solid #E2E8F0",
+                        border: "1px solid var(--border-default)",
                         borderRadius: 10,
                         padding: 16,
                         display: "flex",
                         flexDirection: "column",
                         gap: 10,
-                        background: "#F8FAFC",
+                        background: "var(--surface-2)",
                     }}
                 >
-                    <div style={{ fontSize: 14, fontWeight: 600, color: "#0F172A", display: "flex", alignItems: "center", gap: 6 }}>
+                    <div style={{ fontSize: 14, fontWeight: 600, color: "var(--text-primary)", display: "flex", alignItems: "center", gap: 6 }}>
                         {channel === "whatsapp" ? <MessageSquare size={16} /> : <Mail size={16} />}
                         Send Automation Message (1 credit)
                     </div>
@@ -271,16 +271,16 @@ export default function CreditsAutomationsPanel({ defaultChannel = "whatsapp" }:
                     <form
                         onSubmit={handleGrantCredits}
                         style={{
-                            border: "1px solid #E2E8F0",
+                            border: "1px solid var(--border-default)",
                             borderRadius: 10,
                             padding: 16,
                             display: "flex",
                             flexDirection: "column",
                             gap: 10,
-                            background: "#F8FAFC",
+                            background: "var(--surface-2)",
                         }}
                     >
-                        <div style={{ fontSize: 14, fontWeight: 600, color: "#0F172A", display: "flex", alignItems: "center", gap: 6 }}>
+                        <div style={{ fontSize: 14, fontWeight: 600, color: "var(--text-primary)", display: "flex", alignItems: "center", gap: 6 }}>
                             <PlusCircle size={16} />
                             Grant Workspace Credits (Admin)
                         </div>
@@ -310,13 +310,13 @@ export default function CreditsAutomationsPanel({ defaultChannel = "whatsapp" }:
 
             {deliveries.length > 0 && (
                 <div>
-                    <div style={{ fontSize: 13, fontWeight: 600, color: "#334155", marginBottom: 8 }}>
+                    <div style={{ fontSize: 13, fontWeight: 600, color: "var(--text-body)", marginBottom: 8 }}>
                         Recent Automation Deliveries ({deliveries.length})
                     </div>
                     <div style={{ overflowX: "auto" }}>
                         <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 12 }}>
                             <thead>
-                                <tr style={{ borderBottom: "1px solid #E2E8F0", color: "#64748B", textAlign: "left" }}>
+                                <tr style={{ borderBottom: "1px solid var(--border-default)", color: "var(--text-tertiary)", textAlign: "left" }}>
                                     <th style={{ padding: "6px 8px" }}>Channel</th>
                                     <th style={{ padding: "6px 8px" }}>Recipient</th>
                                     <th style={{ padding: "6px 8px" }}>Status</th>
@@ -326,12 +326,12 @@ export default function CreditsAutomationsPanel({ defaultChannel = "whatsapp" }:
                             </thead>
                             <tbody>
                                 {deliveries.slice(0, 8).map((item) => (
-                                    <tr key={item.id} style={{ borderBottom: "1px solid #F1F5F9", color: "#0F172A" }}>
+                                    <tr key={item.id} style={{ borderBottom: "1px solid var(--border-subtle)", color: "var(--text-primary)" }}>
                                         <td style={{ padding: "6px 8px", textTransform: "capitalize" }}>{item.channel}</td>
                                         <td style={{ padding: "6px 8px" }}>{item.recipient}</td>
                                         <td style={{ padding: "6px 8px", textTransform: "capitalize" }}>{item.status}</td>
                                         <td style={{ padding: "6px 8px" }}>{item.credits}</td>
-                                        <td style={{ padding: "6px 8px", color: "#64748B" }}>
+                                        <td style={{ padding: "6px 8px", color: "var(--text-tertiary)" }}>
                                             {new Date(item.created_at).toLocaleString()}
                                         </td>
                                     </tr>

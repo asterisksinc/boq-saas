@@ -38,7 +38,7 @@ export default function DeleteConfirmModal({
         <div className="boq-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="delete-dialog-title">
             <div className="boq-modal-container" style={{ maxWidth: "420px" }}>
                 <div className="boq-modal-header">
-                    <h3 id="delete-dialog-title" className="boq-modal-title" style={{ color: "#b91c1c" }}>
+                    <h3 id="delete-dialog-title" className="boq-modal-title" style={{ color: "var(--danger-fg)" }}>
                         {title}
                     </h3>
                     <button
@@ -53,11 +53,11 @@ export default function DeleteConfirmModal({
                 </div>
 
                 <div className="boq-modal-body">
-                    <p style={{ margin: 0, color: "#475569", fontSize: "13.5px", lineHeight: "1.5" }}>
-                        Are you sure you want to delete <strong style={{ color: "#0f172a" }}>{itemName}</strong>?
+                    <p style={{ margin: 0, color: "var(--text-secondary)", fontSize: "13.5px", lineHeight: "1.5" }}>
+                        Are you sure you want to delete <strong style={{ color: "var(--text-primary)" }}>{itemName}</strong>?
                     </p>
                     {description && (
-                        <p style={{ margin: "8px 0 0", color: "#64748b", fontSize: "12.5px", lineHeight: "1.4" }}>
+                        <p style={{ margin: "8px 0 0", color: "var(--text-tertiary)", fontSize: "12.5px", lineHeight: "1.4" }}>
                             {description}
                         </p>
                     )}
