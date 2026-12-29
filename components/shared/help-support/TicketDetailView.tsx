@@ -48,11 +48,11 @@ export function TicketDetailView({
 
             <div
                 style={{
-                    background: "#FFFFFF",
+                    background: "var(--surface-1)",
                     borderRadius: "14px",
-                    border: "1px solid #E2E8F0",
+                    border: "1px solid var(--border-default)",
                     padding: "24px",
-                    boxShadow: "0px 0px 6px rgba(0, 0, 0, 0.06)",
+                    boxShadow: "0px 0px 6px color-mix(in srgb, var(--shadow-black) 6%, transparent)",
                     display: "flex",
                     flexDirection: "column",
                     gap: "20px",
@@ -65,18 +65,18 @@ export function TicketDetailView({
                             alignItems: "center",
                             justifyContent: "space-between",
                             padding: "14px 18px",
-                            background: "#EFF6FF",
-                            border: "1px solid #BFDBFE",
+                            background: "var(--info-bg)",
+                            border: "1px solid var(--info-border)",
                             borderRadius: "10px",
                         }}
                     >
                         <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-                            <Bookmark size={18} color="#2563EB" />
+                            <Bookmark size={18} color="var(--link)" />
                             <div>
-                                <strong style={{ fontSize: "13.5px", color: "#1E40AF" }}>
+                                <strong style={{ fontSize: "13.5px", color: "var(--info-deep)" }}>
                                     This ticket is currently saved as a draft.
                                 </strong>
-                                <p style={{ margin: "2px 0 0", fontSize: "12px", color: "#3B82F6" }}>
+                                <p style={{ margin: "2px 0 0", fontSize: "12px", color: "var(--x-text-3b82f6)" }}>
                                     You can resume the 7-step wizard to finish and submit your ticket.
                                 </p>
                             </div>
@@ -132,17 +132,17 @@ export function TicketDetailView({
                 </div>
 
                 <div className="ticket-description">
-                    <h4 style={{ margin: "0 0 8px", fontSize: "14px", fontWeight: "600", color: "#0F172A" }}>
+                    <h4 style={{ margin: "0 0 8px", fontSize: "14px", fontWeight: "600", color: "var(--text-primary)" }}>
                         Description
                     </h4>
-                    <p style={{ margin: 0, fontSize: "14px", color: "#475569", lineHeight: "1.6" }}>
+                    <p style={{ margin: 0, fontSize: "14px", color: "var(--text-secondary)", lineHeight: "1.6" }}>
                         {ticket.description}
                     </p>
                 </div>
 
                 {/* Status Update Buttons */}
-                <div style={{ paddingTop: "14px", borderTop: "1px solid #F1F5F9" }}>
-                    <label style={{ fontSize: "13px", fontWeight: "600", color: "#64748B", display: "block", marginBottom: "8px" }}>
+                <div style={{ paddingTop: "14px", borderTop: "1px solid var(--border-subtle)" }}>
+                    <label style={{ fontSize: "13px", fontWeight: "600", color: "var(--text-tertiary)", display: "block", marginBottom: "8px" }}>
                         Update Ticket Status:
                     </label>
                     <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
@@ -161,12 +161,12 @@ export function TicketDetailView({
 
                 {/* Conversation Thread */}
                 <div className="ticket-messages">
-                    <h4 style={{ margin: "10px 0 4px", fontSize: "15px", fontWeight: "600", color: "#0F172A" }}>
+                    <h4 style={{ margin: "10px 0 4px", fontSize: "15px", fontWeight: "600", color: "var(--text-primary)" }}>
                         Conversation History ({messages.length})
                     </h4>
 
                     {loadingMessages ? (
-                        <div style={{ padding: "24px", textAlign: "center", color: "#64748B" }}>
+                        <div style={{ padding: "24px", textAlign: "center", color: "var(--text-tertiary)" }}>
                             <InlineLoader label="Loading messages..." />
                         </div>
                     ) : (
@@ -185,7 +185,7 @@ export function TicketDetailView({
                                 </div>
                             ))}
                             {messages.length === 0 && (
-                                <p style={{ color: "#64748B", fontSize: "13px", padding: "16px 0", margin: 0 }}>
+                                <p style={{ color: "var(--text-tertiary)", fontSize: "13px", padding: "16px 0", margin: 0 }}>
                                     No messages yet. Send a reply below.
                                 </p>
                             )}

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import { useOptionalAuth } from "@/components/AuthProvider";
 import { getUserPreferences } from "@/lib/api/auth";
 import {
@@ -27,6 +28,7 @@ export const useTheme = () => useContext(ThemeContext);
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
     const userId = useOptionalAuth()?.user?.id;
+    const pathname = usePathname();
     const [preference, setState] = useState<ThemePreference>("system");
     const [resolved, setResolved] = useState<ResolvedTheme>("light");
     const current = useRef<ThemePreference>("system");
@@ -53,6 +55,11 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
         apply(readStoredPreference(window));
         return watchTheme(window, () => current.current, apply);
     }, [apply]);
+
+    // Moving between the light-only website and the app can change the theme without a reload.
+    useEffect(() => {
+        if (DARK_ENABLED) apply(current.current);
+    }, [pathname, apply]);
 
     // The account wins over this device, unless the person changes the theme while it is loading.
     useEffect(() => {

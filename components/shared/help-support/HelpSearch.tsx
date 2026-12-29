@@ -39,7 +39,7 @@ export function HelpSearch({
                     aria-label={placeholder}
                 />
                 {loading && value.trim() !== "" && (
-                    <Loader2 size={16} className="spin" style={{ color: "#2563EB", marginRight: "4px" }} />
+                    <Loader2 size={16} className="spin" style={{ color: "var(--link)", marginRight: "4px" }} />
                 )}
                 {value && (
                     <button

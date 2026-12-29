@@ -18,12 +18,12 @@
     --p-slate-900: #0f172a;
 
     --p-ink-950: #0a1220;
-    --p-ink-900: #0f1b2e;
-    --p-ink-850: #14243b;
-    --p-ink-800: #1b2f4d;
+    --p-ink-900: #132139;
+    --p-ink-850: #182945;
+    --p-ink-800: #1f3454;
     --p-mist-100: #e6edf7;
     --p-mist-300: #a8b6cc;
-    --p-mist-400: #8b9bb4;
+    --p-mist-400: #99a9c0;
     --p-mist-500: #6b7c99;
     --p-mist-600: #5b6a82;
 
@@ -53,8 +53,9 @@
     --p-red-700: #b91c1c;
 }
 
-/* 2. Semantic, light */
-:root {
+/* 2. Semantic, light. The attribute also makes a light area inside a dark page, for document previews. */
+:root,
+[data-theme="light"] {
     color-scheme: light;
 
     --bg-canvas: var(--p-slate-50);
@@ -95,6 +96,18 @@
     --danger-bright: #ef4444;
     --danger-badge: #ef4444;
     --danger-fill: #dc2626;
+    /* Bases for see-through colours: color-mix(in srgb, var(--ink-tint) 6%, transparent). */
+    --knob: #ffffff;
+    --glass-edge: #ffffff;
+    --line-base: #e2e8f0;
+    --line-base-strong: #cbd5e1;
+    --ink-tint: #0f172a;
+    --black-tint: #000000;
+    --scrim-ink: #0f172a;
+    --scrim-black: #000000;
+    --shadow-ink: #0f172a;
+    --shadow-black: #000000;
+    --stage-lift: 0%;
 
     --link: var(--p-blue-600);
     --focus-ring: var(--p-blue-600);
@@ -148,99 +161,113 @@
     --shadow-3: 0 24px 70px rgba(15, 23, 42, 0.12);
 }
 
-/* 2. Semantic, dark */
-:root[data-theme="dark"] {
-    color-scheme: dark;
+/* 2. Semantic, dark (screen only, so print stays light) */
+@media screen {
+    :root[data-theme="dark"] {
+        color-scheme: dark;
 
-    --bg-canvas: var(--p-ink-950);
-    --surface-1: var(--p-ink-900);
-    --surface-2: var(--p-ink-850);
-    --surface-3: var(--p-ink-800);
-    --overlay: rgba(3, 7, 15, 0.64);
+        --bg-canvas: var(--p-ink-950);
+        --surface-1: var(--p-ink-900);
+        --surface-2: var(--p-ink-850);
+        --surface-3: var(--p-ink-800);
+        --overlay: rgba(3, 7, 15, 0.64);
 
-    --border-subtle: rgba(230, 237, 247, 0.08);
-    --border-default: rgba(230, 237, 247, 0.14);
-    --border-strong: rgba(230, 237, 247, 0.24);
+        --border-subtle: rgba(230, 237, 247, 0.08);
+        --border-default: rgba(230, 237, 247, 0.14);
+        --border-strong: rgba(230, 237, 247, 0.24);
 
-    --text-primary: var(--p-mist-100);
-    --text-secondary: var(--p-mist-300);
-    --text-tertiary: var(--p-mist-400);
-    --text-disabled: var(--p-mist-600);
-    --text-inverse: var(--p-ink-950);
-    --text-strong: #dbe4f0;
-    --text-strongest: #e6edf7;
-    --text-body: #c6d2e4;
-    --text-neutral: #c6d2e4;
-    --text-muted: #8b9bb4;
-    --text-faint: #6b7c99;
-    --fill-strong: #24395c;
-    --fill-stronger: #33496e;
-    --fill-muted: #5b6a82;
-    --fill-inverse: #24395c;
-    --border-emphasis: #6b7c99;
-    --border-neutral: rgba(230, 237, 247, 0.14);
-    --border-soft: rgba(230, 237, 247, 0.1);
-    --tint-blue-1: rgba(96, 165, 250, 0.08);
-    --tint-blue-2: rgba(96, 165, 250, 0.12);
-    --tint-blue-3: rgba(96, 165, 250, 0.18);
-    --info-bg-strong: rgba(96, 165, 250, 0.22);
-    --danger-bg-strong: rgba(248, 113, 113, 0.2);
-    --info-deep: #bfdbfe;
-    --danger-bright: #f87171;
-    --danger-badge: #dc2626;
-    --danger-fill: #dc2626;
+        --text-primary: var(--p-mist-100);
+        --text-secondary: var(--p-mist-300);
+        --text-tertiary: var(--p-mist-400);
+        --text-disabled: var(--p-mist-600);
+        --text-inverse: var(--p-ink-950);
+        --text-strong: #dbe4f0;
+        --text-strongest: #e6edf7;
+        --text-body: #c6d2e4;
+        --text-neutral: #c6d2e4;
+        --text-muted: #99a9c0;
+        --text-faint: #8696b0;
+        --fill-strong: #24395c;
+        --fill-stronger: #33496e;
+        --fill-muted: #5b6a82;
+        --fill-inverse: #24395c;
+        --border-emphasis: #6b7c99;
+        --border-neutral: rgba(230, 237, 247, 0.14);
+        --border-soft: rgba(230, 237, 247, 0.1);
+        --tint-blue-1: rgba(96, 165, 250, 0.08);
+        --tint-blue-2: rgba(96, 165, 250, 0.12);
+        --tint-blue-3: rgba(96, 165, 250, 0.12);
+        --info-bg-strong: rgba(96, 165, 250, 0.22);
+        --danger-bg-strong: rgba(248, 113, 113, 0.2);
+        --info-deep: #bfdbfe;
+        --danger-bright: #f87171;
+        --danger-badge: #dc2626;
+        --danger-fill: #dc2626;
+        --knob: #e6edf7;
+        --glass-edge: rgba(230, 237, 247, 0.3);
+        --line-base: #33496e;
+        --line-base-strong: #3d5580;
+        --ink-tint: #e6edf7;
+        --black-tint: #e6edf7;
+        --scrim-ink: #03070f;
+        --scrim-black: #000000;
+        --shadow-ink: #000000;
+        --shadow-black: #000000;
+        --stage-lift: 45%;
 
-    --link: var(--p-blue-300);
-    --focus-ring: var(--p-blue-400);
+        --link: var(--p-blue-300);
+        --focus-ring: var(--p-blue-400);
 
-    --brand: var(--p-blue-600);
-    --brand-hover: var(--p-blue-700);
-    --on-brand: var(--p-white);
-    --brand-navy: var(--p-ink-800);
-    --on-brand-navy: var(--p-mist-100);
-    --accent: var(--p-amber-400);
-    --accent-fg: var(--p-amber-400);
+        --brand: var(--p-blue-600);
+        --brand-hover: var(--p-blue-700);
+        --on-brand: var(--p-white);
+        --brand-navy: var(--p-ink-800);
+        --on-brand-navy: var(--p-mist-100);
+        --accent: var(--p-amber-400);
+        --accent-fg: var(--p-amber-400);
 
-    --success-solid: var(--p-green-400);
-    --success-fg: var(--p-green-400);
-    --success-bg: rgba(52, 211, 153, 0.12);
-    --success-border: rgba(52, 211, 153, 0.32);
-    --warning-solid: var(--p-amber-400);
-    --warning-fg: var(--p-amber-400);
-    --warning-bg: rgba(251, 191, 36, 0.12);
-    --warning-border: rgba(251, 191, 36, 0.32);
-    --danger-solid: var(--p-red-400);
-    --danger-fg: var(--p-red-400);
-    --danger-bg: rgba(248, 113, 113, 0.12);
-    --danger-border: rgba(248, 113, 113, 0.32);
-    --info-solid: var(--p-blue-400);
-    --info-fg: var(--p-blue-300);
-    --info-bg: rgba(96, 165, 250, 0.12);
-    --info-border: rgba(96, 165, 250, 0.32);
+        --success-solid: var(--p-green-400);
+        --success-fg: var(--p-green-400);
+        --success-bg: rgba(52, 211, 153, 0.12);
+        --success-border: rgba(52, 211, 153, 0.32);
+        --warning-solid: var(--p-amber-400);
+        --warning-fg: var(--p-amber-400);
+        --warning-bg: rgba(251, 191, 36, 0.12);
+        --warning-border: rgba(251, 191, 36, 0.32);
+        --danger-solid: var(--p-red-400);
+        --danger-fg: var(--p-red-400);
+        --danger-bg: rgba(248, 113, 113, 0.12);
+        --danger-border: rgba(248, 113, 113, 0.32);
+        --info-solid: var(--p-blue-400);
+        --info-fg: var(--p-blue-300);
+        --info-bg: rgba(96, 165, 250, 0.12);
+        --info-border: rgba(96, 165, 250, 0.32);
 
-    --chart-cat-1: #338ced;
-    --chart-cat-2: #e76624;
-    --chart-cat-3: #00a888;
-    --chart-cat-4: #d28e05;
-    --chart-cat-5: #e24d8b;
-    --chart-cat-6: #0aac23;
-    --chart-cat-7: #9887ef;
-    --chart-cat-8: #eb6263;
-    --chart-seq-1: #1e3a8a;
-    --chart-seq-2: #1d4ed8;
-    --chart-seq-3: #3b82f6;
-    --chart-seq-4: #93c5fd;
-    --chart-seq-5: #dbeafe;
-    --chart-grid: rgba(230, 237, 247, 0.1);
-    --chart-axis: var(--p-mist-400);
+        --chart-cat-1: #338ced;
+        --chart-cat-2: #e76624;
+        --chart-cat-3: #00a888;
+        --chart-cat-4: #d28e05;
+        --chart-cat-5: #e24d8b;
+        --chart-cat-6: #0aac23;
+        --chart-cat-7: #9887ef;
+        --chart-cat-8: #eb6263;
+        --chart-seq-1: #1e3a8a;
+        --chart-seq-2: #1d4ed8;
+        --chart-seq-3: #3b82f6;
+        --chart-seq-4: #93c5fd;
+        --chart-seq-5: #dbeafe;
+        --chart-grid: rgba(230, 237, 247, 0.1);
+        --chart-axis: var(--p-mist-400);
 
-    --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4);
-    --shadow-2: 0 4px 12px rgba(0, 0, 0, 0.45);
-    --shadow-3: 0 24px 70px rgba(0, 0, 0, 0.6);
+        --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4);
+        --shadow-2: 0 4px 12px rgba(0, 0, 0, 0.45);
+        --shadow-3: 0 24px 70px rgba(0, 0, 0, 0.6);
+    }
 }
 
 /* 3. Component tokens */
-:root {
+:root,
+[data-theme="light"] {
     --input-bg: var(--surface-1);
     --input-border: var(--border-strong);
     --row-hover: var(--surface-2);
@@ -249,9 +276,11 @@
     --code-fg: var(--text-primary);
 }
 
-:root[data-theme="dark"] {
-    --input-bg: var(--surface-2);
-    --input-border: var(--p-mist-500);
+@media screen {
+    :root[data-theme="dark"] {
+        --input-bg: var(--surface-2);
+        --input-border: var(--p-mist-500);
+    }
 }
 
 /* Added for a moment when the person changes theme, so loading never animates. */
@@ -274,11 +303,65 @@
 }
 
 /* Sidebar and search icons are image files with fixed grey fills; the logos are left alone. */
-:root[data-theme="dark"] :is(.fig-side-rail, .fig-side-menu, .fig-dashboard-header) img[src^="/assets/dashboard/"]:not([src$="dashboard-search.svg"]) {
+:root[data-theme="dark"] :is(.fig-side-rail, .fig-side-menu, .fig-dashboard-header, .fig-dashboard-menu, .fig-dashboard-tools, .fig-empty-icon-wrap) img[src^="/assets/dashboard/"]:not([src$="dashboard-search.svg"]) {
     filter: brightness(0) invert(0.75);
 }
 
 /* The search icon has its own white tile, so dark uses a second file. */
 :root[data-theme="dark"] .fig-dashboard-search img {
     content: url("/assets/dashboard/dashboard-search-dark.svg");
+}
+
+/* Map tiles: flip lightness, keep hues. Markers and controls are separate elements and are not affected. */
+:root[data-theme="dark"] .maplibregl-canvas {
+    filter: invert(0.92) hue-rotate(180deg) saturate(0.7);
+}
+
+/* Browser autofill paints a pale background; keep the field colours. */
+:root[data-theme="dark"] :is(input, textarea, select):-webkit-autofill {
+    -webkit-text-fill-color: var(--text-primary);
+    box-shadow: inset 0 0 0 100px var(--input-bg);
+    caret-color: var(--text-primary);
+}
+
+:root[data-theme="dark"] ::selection {
+    background: rgba(96, 165, 250, 0.35);
+}
+
+/* Single-colour icon files with a fixed dark fill. */
+:root[data-theme="dark"] img:is([src*="/assets/business-"], [src*="/assets/projects/"]:not([src$="menu-delete.svg"]), [src$="/assets/dropdown.svg"], [src$="/assets/globe.svg"], [src$="/assets/password-visibility.svg"], [src$="/assets/setup-account.svg"], [src$="/assets/proposal-duplicate.svg"], [src*="/assets/proposal-from-"]) {
+    filter: brightness(0) invert(0.75);
+}
+
+/* Blue line icons on a pale circle. */
+:root[data-theme="dark"] img:is([src$="/assets/check-email.svg"], [src$="/assets/forgot-password-lock.svg"], [src$="/assets/password-reset-key.svg"]) {
+    filter: invert(0.88) hue-rotate(180deg);
+}
+
+/* Page shells use a raised grey in light. In dark the page must be the darkest layer, below its cards. */
+:root[data-theme="dark"] :is(.fig-dashboard, .auth-shell, .client-auth-shell, .client-redesign-shell) {
+    background-color: var(--bg-canvas) !important;
+}
+
+/* The logo is one fixed dark blue and there is no supplied dark version, so give it a light tile. */
+:root[data-theme="dark"] img[src$="/assets/boq-logo-small.svg"] {
+    background: #ffffff;
+    border-radius: 4px;
+}
+
+/* These text buttons rely on the browser's default button colour. */
+:root[data-theme="dark"] button.auth-link {
+    background-color: transparent;
+    border-color: transparent;
+}
+
+/* Fields that never set a placeholder colour get the browser's dim grey. */
+:where(:root[data-theme="dark"]) ::placeholder {
+    color: var(--text-muted);
+    opacity: 1;
+}
+
+/* Status rings on the overview use a pale outline that disappears on dark. */
+:root[data-theme="dark"] .fig-status-ring {
+    border-color: var(--text-muted);
 }

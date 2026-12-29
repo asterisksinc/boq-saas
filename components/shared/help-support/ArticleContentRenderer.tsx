@@ -9,7 +9,7 @@ export interface ArticleContentRendererProps {
 
 export function ArticleContentRenderer({ content, summary }: ArticleContentRendererProps) {
     if (!content) {
-        return <p style={{ fontSize: "14px", color: "#475569", lineHeight: "1.6", margin: 0 }}>{summary || "No article content available."}</p>;
+        return <p style={{ fontSize: "14px", color: "var(--text-secondary)", lineHeight: "1.6", margin: 0 }}>{summary || "No article content available."}</p>;
     }
 
     // JSON structured format: { shortAnswer, sections: [{ heading, body, items }] }
@@ -35,7 +35,7 @@ export function ArticleContentRenderer({ content, summary }: ArticleContentRende
         }
 
         if (content.body) {
-            return <p style={{ fontSize: "14px", color: "#475569", lineHeight: "1.6", whiteSpace: "pre-wrap", margin: 0 }}>{content.body}</p>;
+            return <p style={{ fontSize: "14px", color: "var(--text-secondary)", lineHeight: "1.6", whiteSpace: "pre-wrap", margin: 0 }}>{content.body}</p>;
         }
     }
 
@@ -44,10 +44,10 @@ export function ArticleContentRenderer({ content, summary }: ArticleContentRende
         if (content.includes("<") && content.includes(">")) {
             return <div className="article-sections-flow" dangerouslySetInnerHTML={{ __html: content }} />;
         }
-        return <p style={{ fontSize: "14px", color: "#475569", lineHeight: "1.6", whiteSpace: "pre-wrap", margin: 0 }}>{content}</p>;
+        return <p style={{ fontSize: "14px", color: "var(--text-secondary)", lineHeight: "1.6", whiteSpace: "pre-wrap", margin: 0 }}>{content}</p>;
     }
 
-    return <p style={{ fontSize: "14px", color: "#475569", lineHeight: "1.6", margin: 0 }}>{summary || "No article content available."}</p>;
+    return <p style={{ fontSize: "14px", color: "var(--text-secondary)", lineHeight: "1.6", margin: 0 }}>{summary || "No article content available."}</p>;
 }
 
 export default ArticleContentRenderer;
