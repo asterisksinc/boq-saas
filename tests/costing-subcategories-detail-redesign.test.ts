@@ -52,8 +52,8 @@ describe("Costing Categories → Category Detail → Sub Categories Redesign (Fi
     it("supports initialTab prop in CategoryDetail and active Sub Categories tab highlighting", () => {
       expect(detailContent).toContain("initialTab?: SubTab");
       expect(detailContent).toContain('const [activeTab, setActiveTab] = useState<SubTab>(initialTab');
-      expect(cssContent).toMatch(/\.costing-subtab-btn\.is-active\s*\{[^}]*background:\s*#EFF6FF;/);
-      expect(cssContent).toMatch(/\.costing-subtab-btn\.is-active\s*\{[^}]*color:\s*#2563EB;/);
+      expect(cssContent).toMatch(/\.costing-subtab-btn\.is-active\s*\{[^}]*background:\s*var\(--info-bg\);/);
+      expect(cssContent).toMatch(/\.costing-subtab-btn\.is-active\s*\{[^}]*color:\s*var\(--link\);/);
     });
 
     it("renders search box with icon tile, 46px height, search input, and clear button", () => {
@@ -79,14 +79,14 @@ describe("Costing Categories → Category Detail → Sub Categories Redesign (Fi
       expect(detailContent).toContain("Sub-Category");
       expect(cssContent).toMatch(/\.costing-import-excel-btn\s*\{[^}]*height:\s*46px;/);
       expect(cssContent).toMatch(/\.costing-new-item-btn[\s\S]*?\{[^}]*height:\s*46px;/);
-      expect(cssContent).toMatch(/\.costing-new-item-btn[\s\S]*?\{[^}]*background:\s*#2563EB;/);
+      expect(cssContent).toMatch(/\.costing-new-item-btn[\s\S]*?\{[^}]*background:\s*var\(--brand\);/);
     });
   });
 
   describe("Requirement 4: Sub Categories Table Specifications (Frame 2147225069)", () => {
     it("renders 36px #E4ECFB header with SUB-CATEGORY CODE matching Figma column spec", () => {
       expect(cssContent).toMatch(/\.costing-categories-th-row\s*\{[^}]*height:\s*36px;/);
-      expect(cssContent).toMatch(/\.costing-categories-th-row\s*\{[^}]*background:\s*#E4ECFB;/);
+      expect(cssContent).toMatch(/\.costing-categories-th-row\s*\{[^}]*background:\s*var\(--tint-blue-3\);/);
       expect(detailContent).toContain("SUB-CATEGORY NAME");
       expect(detailContent).toContain("SUB-CATEGORY CODE");
       expect(detailContent).toContain("ITEMS");
@@ -98,7 +98,7 @@ describe("Costing Categories → Category Detail → Sub Categories Redesign (Fi
 
     it("renders 56px table rows with #EBEBEB borders, hover states, status pills, and action menu", () => {
       expect(cssContent).toMatch(/\.costing-categories-tr\s*\{[^}]*height:\s*56px;/);
-      expect(cssContent).toMatch(/\.costing-categories-tr\s*\{[^}]*border-bottom:\s*1px solid #EBEBEB;/);
+      expect(cssContent).toMatch(/\.costing-categories-tr\s*\{[^}]*border-bottom:\s*1px solid var\(--border-neutral\);/);
       expect(detailContent).toContain('className="costing-categories-tr"');
       expect(detailContent).toContain('className={`costing-status-pill');
       expect(detailContent).toContain('<CostingMoreMenu');

@@ -25,16 +25,16 @@ describe("Costing Analysis - Cost Overview Redesign (Figma CSS Accurate)", () =>
     it("uses scoped costing-page-shell and applies Figma atmospheric linear gradient", () => {
       expect(pageContent).toContain('import "./costing-redesign.css"');
       expect(cssContent).toContain(".costing-page-shell");
-      expect(cssContent).toContain("background: linear-gradient(180deg, var(--brand) -371.16%, rgba(37, 99, 235, 0) 100%)");
+      expect(cssContent).toContain("background: linear-gradient(180deg, var(--brand) -371.16%, color-mix(in srgb, var(--info-solid) 0%, transparent) 100%)");
       expect(cssContent).toContain("opacity: 0.5");
     });
 
     it("maintains consistent Urbanist font and Figma color tokens", () => {
-      expect(cssContent).toContain("#2563EB"); // Primary blue
-      expect(cssContent).toContain("#0F172A"); // Dark text
-      expect(cssContent).toContain("#64748B"); // Secondary slate text
-      expect(cssContent).toContain("#E4ECFB"); // Track background
-      expect(cssContent).toContain("#EFF6FF"); // Active blue tint
+      expect(cssContent).toContain("var(--link)"); // Primary blue
+      expect(cssContent).toContain("var(--text-primary)"); // Dark text
+      expect(cssContent).toContain("var(--text-tertiary)"); // Secondary slate text
+      expect(cssContent).toContain("var(--tint-blue-3)"); // Track background
+      expect(cssContent).toContain("var(--info-bg)"); // Active blue tint
       expect(cssContent).toContain("Urbanist"); // Primary font
     });
   });
@@ -93,14 +93,14 @@ describe("Costing Analysis - Cost Overview Redesign (Figma CSS Accurate)", () =>
     it("defines 4px slim progress indicator and 114px card height in CSS", () => {
       expect(cssContent).toContain(".costing-kpi-card");
       expect(cssContent).toContain("min-height: 114px;");
-      expect(cssContent).toContain("background: rgba(255, 255, 255, 0.6);");
+      expect(cssContent).toContain("background: color-mix(in srgb, var(--surface-1) 60%, transparent);");
       expect(cssContent).toContain("border-radius: 6px;");
       expect(cssContent).toContain("padding: 20px;");
       expect(cssContent).toContain(".costing-kpi-track");
       expect(cssContent).toContain("height: 4px;");
-      expect(cssContent).toContain("background: #E4ECFB;");
+      expect(cssContent).toContain("background: var(--tint-blue-3);");
       expect(cssContent).toContain(".costing-kpi-fill");
-      expect(cssContent).toContain("background: #2563EB;");
+      expect(cssContent).toContain("background: var(--brand);");
     });
   });
 
@@ -115,9 +115,9 @@ describe("Costing Analysis - Cost Overview Redesign (Figma CSS Accurate)", () =>
 
     it("applies 1px solid #D7DFEA border-bottom and 2px #0F172A active underline in CSS", () => {
       expect(cssContent).toContain(".costing-analysis-subnav");
-      expect(cssContent).toContain("border-bottom: 1px solid #D7DFEA;");
+      expect(cssContent).toContain("border-bottom: 1px solid var(--x-border-d7dfea);");
       expect(cssContent).toContain(".costing-analysis-tab-btn.is-active::after");
-      expect(cssContent).toContain("background: #0F172A;");
+      expect(cssContent).toContain("background: var(--brand-navy);");
       expect(cssContent).toContain("height: 2px;");
     });
   });
@@ -144,9 +144,9 @@ describe("Costing Analysis - Cost Overview Redesign (Figma CSS Accurate)", () =>
       expect(cssContent).toContain(".costing-bar");
       expect(cssContent).toContain("border-radius: 4px 4px 0px 0px;");
       expect(cssContent).toContain(".costing-bar.is-budget");
-      expect(cssContent).toContain("background: #DAE0E6;");
+      expect(cssContent).toContain("background: var(--x-bg-dae0e6);");
       expect(cssContent).toContain(".costing-bar.is-actual");
-      expect(cssContent).toContain("background: #2563EB;");
+      expect(cssContent).toContain("background: var(--brand);");
     });
   });
 
@@ -164,10 +164,10 @@ describe("Costing Analysis - Cost Overview Redesign (Figma CSS Accurate)", () =>
     it("defines 6px height with 9999px fully rounded ends in CSS", () => {
       expect(cssContent).toContain(".costing-utilization-track");
       expect(cssContent).toContain("height: 6px;");
-      expect(cssContent).toContain("background: #E4ECFB;");
+      expect(cssContent).toContain("background: var(--tint-blue-3);");
       expect(cssContent).toContain("border-radius: 9999px;");
       expect(cssContent).toContain(".costing-utilization-fill");
-      expect(cssContent).toContain("background: #2563EB;");
+      expect(cssContent).toContain("background: var(--brand);");
       expect(cssContent).toContain("border-radius: 9999px;");
     });
   });
@@ -185,7 +185,7 @@ describe("Costing Analysis - Cost Overview Redesign (Figma CSS Accurate)", () =>
 
     it("defines 1px divider (#DCE1E6) and 16px client price typography in CSS", () => {
       expect(cssContent).toContain(".costing-markup-divider");
-      expect(cssContent).toContain("background: #DCE1E6;");
+      expect(cssContent).toContain("background: var(--x-bg-dce1e6);");
       expect(cssContent).toContain("height: 1px;");
       expect(cssContent).toContain(".costing-markup-total-label");
       expect(cssContent).toContain("font-size: 16px;");

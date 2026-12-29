@@ -43,11 +43,11 @@ describe("Templates - Project Templates - Template Detail - Versions Figma Redes
     expect(css).toMatch(/\.td-ver-title\s*\{[^}]*font-family:\s*'Urbanist'/);
     expect(css).toMatch(/\.td-ver-title\s*\{[^}]*font-size:\s*18px/);
     expect(css).toMatch(/\.td-ver-title\s*\{[^}]*font-weight:\s*600/);
-    expect(css).toMatch(/\.td-ver-title\s*\{[^}]*color:\s*#0F172A/);
+    expect(css).toMatch(/\.td-ver-title\s*\{[^}]*color:\s*var\(--text-primary\)/);
 
     expect(css).toMatch(/\.td-ver-subtitle\s*\{[^}]*font-family:\s*'Urbanist'/);
     expect(css).toMatch(/\.td-ver-subtitle\s*\{[^}]*font-size:\s*14px/);
-    expect(css).toMatch(/\.td-ver-subtitle\s*\{[^}]*color:\s*#64748B/);
+    expect(css).toMatch(/\.td-ver-subtitle\s*\{[^}]*color:\s*var\(--text-tertiary\)/);
 
     // Search Box (Frame 76)
     expect(css).toMatch(/\.td-ver-search-box\s*\{[^}]*width:\s*260px/);
@@ -59,7 +59,7 @@ describe("Templates - Project Templates - Template Detail - Versions Figma Redes
     expect(css).toMatch(/\.td-ver-filter-btn\s*\{[^}]*height:\s*46px/);
     expect(css).toMatch(/\.td-ver-filter-btn\s*\{[^}]*border-radius:\s*6px/);
     expect(css).toMatch(/\.td-ver-new-btn\s*\{[^}]*height:\s*46px/);
-    expect(css).toMatch(/\.td-ver-new-btn\s*\{[^}]*background:\s*#2563EB/);
+    expect(css).toMatch(/\.td-ver-new-btn\s*\{[^}]*background:\s*var\(--brand\)/);
     expect(css).toMatch(/\.td-ver-new-btn\s*\{[^}]*border-radius:\s*6px/);
     expect(css).toMatch(/\.td-ver-more-btn\s*\{[^}]*width:\s*48px/);
     expect(css).toMatch(/\.td-ver-more-btn\s*\{[^}]*height:\s*46px/);
@@ -76,14 +76,14 @@ describe("Templates - Project Templates - Template Detail - Versions Figma Redes
   it("2. Verifies Top 4 KPI Summary Cards (Figma Frame 2147225138)", () => {
     // 4-column KPI grid
     expect(css).toMatch(/\.td-ver-kpi-row\s*\{[^}]*grid-template-columns:\s*repeat\(4,\s*1fr\)/);
-    expect(css).toMatch(/\.td-ver-kpi-card\s*\{[^}]*background:\s*rgba\(255,\s*255,\s*255,\s*0\.6\)/);
+    expect(css).toMatch(/\.td-ver-kpi-card\s*\{[^}]*background:\s*color-mix\(in srgb, var\(--surface-1\) 60%, transparent\)/);
     expect(css).toMatch(/\.td-ver-kpi-card\s*\{[^}]*border-radius:\s*6px/);
 
     // Values typography
     expect(css).toMatch(/\.td-ver-kpi-val\s*\{[^}]*font-family:\s*'Urbanist'/);
     expect(css).toMatch(/\.td-ver-kpi-val\s*\{[^}]*font-size:\s*24px/);
     expect(css).toMatch(/\.td-ver-kpi-val\s*\{[^}]*font-weight:\s*400/);
-    expect(css).toMatch(/\.td-ver-kpi-val\s*\{[^}]*color:\s*#0F172A/);
+    expect(css).toMatch(/\.td-ver-kpi-val\s*\{[^}]*color:\s*var\(--text-primary\)/);
 
     // Labels & subtext present in JSX
     expect(templateVersionsCode).toContain("Total Versions");
@@ -101,8 +101,8 @@ describe("Templates - Project Templates - Template Detail - Versions Figma Redes
     expect(css).toMatch(/\.td-ver-segmented-control\s*\{[^}]*border-radius:\s*6px/);
 
     // Tab buttons & active state
-    expect(css).toMatch(/\.td-ver-seg-btn\.active\s*\{[^}]*background:\s*#EFF6FF/);
-    expect(css).toMatch(/\.td-ver-seg-btn\.active\s*\{[^}]*color:\s*#2563EB/);
+    expect(css).toMatch(/\.td-ver-seg-btn\.active\s*\{[^}]*background:\s*var\(--info-bg\)/);
+    expect(css).toMatch(/\.td-ver-seg-btn\.active\s*\{[^}]*color:\s*var\(--link\)/);
 
     // My Changes Checkbox
     expect(css).toMatch(/\.td-ver-mychanges-label\s*\{[^}]*display:\s*flex/);
@@ -115,17 +115,17 @@ describe("Templates - Project Templates - Template Detail - Versions Figma Redes
 
   it("4. Verifies Versions Table Card & Header (Figma Frame 2147225085 & Frame 57)", () => {
     // Table card styling
-    expect(css).toMatch(/\.td-ver-table-card\s*\{[^}]*background:\s*rgba\(255,\s*255,\s*255,\s*0\.6\)/);
+    expect(css).toMatch(/\.td-ver-table-card\s*\{[^}]*background:\s*color-mix\(in srgb, var\(--surface-1\) 60%, transparent\)/);
     expect(css).toMatch(/\.td-ver-table-card\s*\{[^}]*border-radius:\s*6px/);
 
     // Inner table container
-    expect(css).toMatch(/\.td-ver-table-container\s*\{[^}]*background:\s*#F9FBFD/);
+    expect(css).toMatch(/\.td-ver-table-container\s*\{[^}]*background:\s*var\(--x-bg-f9fbfd\)/);
     expect(css).toMatch(/\.td-ver-table-container\s*\{[^}]*border-radius:\s*8px/);
 
     // Table Header (#E4ECFB, 36px height, uppercase)
-    expect(css).toMatch(/\.td-ver-table\s+thead\s+tr\s*\{[^}]*background:\s*#E4ECFB/);
+    expect(css).toMatch(/\.td-ver-table\s+thead\s+tr\s*\{[^}]*background:\s*var\(--tint-blue-3\)/);
     expect(css).toMatch(/\.td-ver-table\s+thead\s+tr\s*\{[^}]*height:\s*36px/);
-    expect(css).toMatch(/\.td-ver-table\s+th\s*\{[^}]*color:\s*#64748B/);
+    expect(css).toMatch(/\.td-ver-table\s+th\s*\{[^}]*color:\s*var\(--text-tertiary\)/);
     expect(css).toMatch(/\.td-ver-table\s+th\s*\{[^}]*text-transform:\s*uppercase/);
 
     // All 10 columns declared in JSX
@@ -144,10 +144,10 @@ describe("Templates - Project Templates - Template Detail - Versions Figma Redes
   it("5. Verifies Table Rows, Selected Row, Badges, and Pill Typography (Figma Frames 59, 60, etc.)", () => {
     // Row height 56px and border #EBEBEB
     expect(css).toMatch(/\.td-ver-table\s+tbody\s+tr\s*\{[^}]*height:\s*56px/);
-    expect(css).toMatch(/\.td-ver-table\s+tbody\s+tr\s*\{[^}]*border-bottom:\s*1px\s+solid\s+#EBEBEB/);
+    expect(css).toMatch(/\.td-ver-table\s+tbody\s+tr\s*\{[^}]*border-bottom:\s*1px\s+solid\s+var\(--border-neutral\)/);
 
     // Selected row highlight (Frame 60 in Figma Screen 2)
-    expect(css).toMatch(/\.td-ver-table\s+tbody\s+tr\.selected\s*\{[^}]*background:\s*rgba\(37,\s*99,\s*235,\s*0\.05\)/);
+    expect(css).toMatch(/\.td-ver-table\s+tbody\s+tr\.selected\s*\{[^}]*background:\s*color-mix\(in srgb, var\(--info-solid\) 5%, transparent\)/);
     expect(css).toMatch(/\.td-ver-table\s+tbody\s+tr\.selected\s*\{[^}]*border-radius:\s*8px/);
 
     // Status pill badge
@@ -168,7 +168,7 @@ describe("Templates - Project Templates - Template Detail - Versions Figma Redes
     // Side panel container
     expect(css).toMatch(/\.td-ver-side-panel\s*\{[^}]*width:\s*320px/);
     expect(css).toMatch(/\.td-ver-side-panel\s*\{[^}]*border-radius:\s*12px/);
-    expect(css).toMatch(/\.td-ver-side-panel\s*\{[^}]*background:\s*#FFFFFF/);
+    expect(css).toMatch(/\.td-ver-side-panel\s*\{[^}]*background:\s*var\(--surface-1\)/);
 
     // Side panel components in JSX
     expect(templateVersionsCode).toContain("td-ver-side-panel");
@@ -183,8 +183,8 @@ describe("Templates - Project Templates - Template Detail - Versions Figma Redes
 
   it("7. Verifies Bottom Pagination (Figma Frame 2147225166)", () => {
     expect(css).toMatch(/\.td-ver-pagination-row\s*\{[^}]*display:\s*flex/);
-    expect(css).toMatch(/\.td-ver-pagination-btn\.active\s*\{[^}]*background:\s*#E4ECFB/);
-    expect(css).toMatch(/\.td-ver-pagination-btn\.active\s*\{[^}]*color:\s*#2563EB/);
+    expect(css).toMatch(/\.td-ver-pagination-btn\.active\s*\{[^}]*background:\s*var\(--tint-blue-3\)/);
+    expect(css).toMatch(/\.td-ver-pagination-btn\.active\s*\{[^}]*color:\s*var\(--link\)/);
 
     expect(templateVersionsCode).toContain("Total Versions:");
     expect(templateVersionsCode).toContain("Show per Page:");

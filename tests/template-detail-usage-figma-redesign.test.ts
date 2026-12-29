@@ -43,7 +43,7 @@ describe("Templates - Project Templates - Template Detail - Usage Figma Redesign
     expect(css).toMatch(/\.td-usage-title\s*\{[^}]*font-family:\s*'Urbanist'/);
     expect(css).toMatch(/\.td-usage-title\s*\{[^}]*font-size:\s*18px/);
     expect(css).toMatch(/\.td-usage-title\s*\{[^}]*font-weight:\s*600/);
-    expect(css).toMatch(/\.td-usage-title\s*\{[^}]*color:\s*#0F172A/);
+    expect(css).toMatch(/\.td-usage-title\s*\{[^}]*color:\s*var\(--text-primary\)/);
 
     // Search Box (Frame 76)
     expect(css).toMatch(/\.td-usage-search-box\s*\{[^}]*width:\s*260px/);
@@ -69,14 +69,14 @@ describe("Templates - Project Templates - Template Detail - Usage Figma Redesign
   it("2. Verifies Top 4 KPI Summary Cards (Figma Frame 2147225138)", () => {
     // 4-column KPI grid
     expect(css).toMatch(/\.td-usage-kpi-row\s*\{[^}]*grid-template-columns:\s*repeat\(4,\s*1fr\)/);
-    expect(css).toMatch(/\.td-usage-kpi-card\s*\{[^}]*background:\s*rgba\(255,\s*255,\s*255,\s*0\.6\)/);
+    expect(css).toMatch(/\.td-usage-kpi-card\s*\{[^}]*background:\s*color-mix\(in srgb, var\(--surface-1\) 60%, transparent\)/);
     expect(css).toMatch(/\.td-usage-kpi-card\s*\{[^}]*border-radius:\s*6px/);
 
     // Values typography
     expect(css).toMatch(/\.td-usage-kpi-val\s*\{[^}]*font-family:\s*'Urbanist'/);
     expect(css).toMatch(/\.td-usage-kpi-val\s*\{[^}]*font-size:\s*24px/);
     expect(css).toMatch(/\.td-usage-kpi-val\s*\{[^}]*font-weight:\s*400/);
-    expect(css).toMatch(/\.td-usage-kpi-val\s*\{[^}]*color:\s*#0F172A/);
+    expect(css).toMatch(/\.td-usage-kpi-val\s*\{[^}]*color:\s*var\(--text-primary\)/);
 
     // Labels & subtext present in JSX
     expect(templateUsageCode).toContain("Projects Created");
@@ -135,13 +135,13 @@ describe("Templates - Project Templates - Template Detail - Usage Figma Redesign
 
   it("5. Verifies Projects Created Table Card & Header (Figma Frame 2147225085 & Frame 57)", () => {
     // Table card styling
-    expect(css).toMatch(/\.td-usage-table-card\s*\{[^}]*background:\s*rgba\(255,\s*255,\s*255,\s*0\.6\)/);
+    expect(css).toMatch(/\.td-usage-table-card\s*\{[^}]*background:\s*color-mix\(in srgb, var\(--surface-1\) 60%, transparent\)/);
     expect(css).toMatch(/\.td-usage-table-card\s*\{[^}]*border-radius:\s*6px/);
 
     // Table Header (#E4ECFB, 36px height, uppercase)
-    expect(css).toMatch(/\.td-usage-table\s+thead\s+tr\s*\{[^}]*background:\s*#E4ECFB/);
+    expect(css).toMatch(/\.td-usage-table\s+thead\s+tr\s*\{[^}]*background:\s*var\(--tint-blue-3\)/);
     expect(css).toMatch(/\.td-usage-table\s+thead\s+tr\s*\{[^}]*height:\s*36px/);
-    expect(css).toMatch(/\.td-usage-table\s+th\s*\{[^}]*color:\s*#64748B/);
+    expect(css).toMatch(/\.td-usage-table\s+th\s*\{[^}]*color:\s*var\(--text-tertiary\)/);
     expect(css).toMatch(/\.td-usage-table\s+th\s*\{[^}]*text-transform:\s*uppercase/);
 
     // All 11 columns declared in JSX
@@ -160,7 +160,7 @@ describe("Templates - Project Templates - Template Detail - Usage Figma Redesign
   it("6. Verifies Table Rows, Badges, and Pill Typography (Figma Frames 59, 83, 81, 82, 84, 85)", () => {
     // Row height 56px and border #EBEBEB
     expect(css).toMatch(/\.td-usage-table\s+tbody\s+tr\s*\{[^}]*height:\s*56px/);
-    expect(css).toMatch(/\.td-usage-table\s+tbody\s+tr\s*\{[^}]*border-bottom:\s*1px\s+solid\s+#EBEBEB/);
+    expect(css).toMatch(/\.td-usage-table\s+tbody\s+tr\s*\{[^}]*border-bottom:\s*1px\s+solid\s+var\(--border-neutral\)/);
 
     // Version pill badge
     expect(css).toMatch(/\.td-usage-pill-version\s*\{[^}]*border-radius:\s*9999px/);

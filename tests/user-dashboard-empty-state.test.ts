@@ -18,8 +18,8 @@ describe("User Dashboard Figma Empty State & Architecture", () => {
     it("verifies Urbanist font import in globals.css", () => {
         const cssContent = readFileSync(cssPath, "utf-8");
         expect(cssContent).toContain("family=Urbanist");
-        expect(cssContent).toContain("--fig-ink: #0f172a;");
-        expect(cssContent).toContain("--fig-muted: #64748b;");
+        expect(cssContent).toContain("--fig-ink: var(--text-primary);");
+        expect(cssContent).toContain("--fig-muted: var(--text-tertiary);");
     });
 
     it("verifies DashboardRail matches Figma navigation specifications", () => {
@@ -166,7 +166,7 @@ describe("User Dashboard Figma Empty State & Architecture", () => {
         expect(cssContent).toContain("height: 145.5px;");
         expect(cssContent).toContain(".fig-quick-actions button {");
         expect(cssContent).toContain("height: 72.5px;");
-        expect(cssContent).toContain("background: rgba(37, 99, 235, 0.12);");
+        expect(cssContent).toContain("background: color-mix(in srgb, var(--info-solid) 12%, transparent);");
     });
 
     it("verifies Right-Side Decorative Panel features all 4 blurred ellipses including purple glow", () => {
@@ -185,7 +185,7 @@ describe("User Dashboard Figma Empty State & Architecture", () => {
         expect(cssContent).toContain(".fig-dashboard-art em {");
         expect(cssContent).toContain("width: 172px;");
         expect(cssContent).toContain("height: 172px;");
-        expect(cssContent).toContain("background: #a855f7;");
+        expect(cssContent).toContain("background: var(--x-bg-a855f7);");
         expect(cssContent).toContain("filter: blur(100px);");
     });
 
@@ -256,7 +256,7 @@ describe("User Dashboard Figma Empty State & Architecture", () => {
 
         // Active state and underline
         expect(cssContent).toContain(".fig-time-tabs button.active");
-        expect(cssContent).toContain("color: #0f172a;");
+        expect(cssContent).toContain("color: var(--text-primary);");
         expect(cssContent).toContain(".fig-time-tabs button.active .tab-underline {");
         expect(cssContent).toContain("opacity: 1;");
 

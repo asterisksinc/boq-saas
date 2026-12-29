@@ -1,8 +1,8 @@
 import vm from "node:vm";
 import { describe, expect, it } from "vitest";
-import { applyTheme, readStoredPreference, resolveTheme, storePreference, THEME_HEAD_SCRIPT, THEME_STORAGE_KEY, watchTheme } from "@/lib/theme";
+import { applyTheme, isLightOnly, readStoredPreference, resolveTheme, storePreference, THEME_HEAD_SCRIPT, THEME_STORAGE_KEY, watchTheme } from "@/lib/theme";
 
-function fakeWindow({ stored, systemDark = false, storageThrows = false }: { stored?: string; systemDark?: boolean; storageThrows?: boolean } = {}) {
+function fakeWindow({ stored, systemDark = false, storageThrows = false, pathname = "/dashboard" }: { pathname?: string; stored?: string; systemDark?: boolean; storageThrows?: boolean } = {}) {
   const attributes: Record<string, string> = {};
   const store = new Map(stored === undefined ? [] : [[THEME_STORAGE_KEY, stored]]);
   const metas: Array<{ name?: string; content?: string }> = [];
@@ -13,6 +13,7 @@ function fakeWindow({ stored, systemDark = false, storageThrows = false }: { sto
     removeEventListener: () => { delete listeners.media; },
   };
   const window = {
+    location: { pathname },
     matchMedia: () => media,
     localStorage: {
       getItem: (key: string) => { if (storageThrows) throw new Error("blocked"); return store.get(key) ?? null; },
@@ -33,7 +34,7 @@ function fakeWindow({ stored, systemDark = false, storageThrows = false }: { sto
 function runHeadScript(options: Parameters<typeof fakeWindow>[0]) {
   const fake = fakeWindow(options);
   const w = fake.window as unknown as Record<string, unknown>;
-  vm.runInNewContext(THEME_HEAD_SCRIPT, { localStorage: w.localStorage, matchMedia: w.matchMedia, document: w.document });
+  vm.runInNewContext(THEME_HEAD_SCRIPT, { localStorage: w.localStorage, matchMedia: w.matchMedia, document: w.document, location: w.location });
   return fake;
 }
 
@@ -91,5 +92,18 @@ describe("watching for changes", () => {
     expect(seen).toEqual(["dark"]);
     expect(fake.listeners.storage).toBeUndefined();
     expect(fake.listeners.media).toBeUndefined();
+  });
+});
+
+describe("light-only pages", () => {
+  it.each(["/", "/pricing", "/blog/a-post", "/admin", "/admin/users"])("%s stays light even when dark is chosen", (pathname) => {
+    const fake = runHeadScript({ stored: "dark", systemDark: true, pathname });
+    expect(fake.attributes["data-theme"]).toBe("light");
+    expect(applyTheme(fake.window, "dark")).toBe("light");
+  });
+
+  it.each(["/projects", "/templates/boq", "/login", "/help", "/client/dashboard", "/integrations"])("%s follows the choice", (pathname) => {
+    expect(isLightOnly(pathname)).toBe(false);
+    expect(runHeadScript({ stored: "dark", pathname }).attributes["data-theme"]).toBe("dark");
   });
 });

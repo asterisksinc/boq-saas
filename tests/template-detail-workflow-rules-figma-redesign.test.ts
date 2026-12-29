@@ -64,7 +64,7 @@ describe("Templates - Project Templates - Template Detail - Workflow - Rules & V
     expect(css).toMatch(/\.td-wf-rules-kpi-grid\s*\{[^}]*gap:\s*8px/);
 
     // Card styling
-    expect(css).toMatch(/\.td-wf-rules-kpi-card\s*\{[^}]*background:\s*rgba\(255,\s*255,\s*255,\s*0\.6\)/);
+    expect(css).toMatch(/\.td-wf-rules-kpi-card\s*\{[^}]*background:\s*color-mix\(in srgb, var\(--surface-1\) 60%, transparent\)/);
     expect(css).toMatch(/\.td-wf-rules-kpi-card\s*\{[^}]*border-radius:\s*6px/);
     expect(css).toMatch(/\.td-wf-rules-kpi-card\s*\{[^}]*height:\s*116px/);
 
@@ -85,10 +85,10 @@ describe("Templates - Project Templates - Template Detail - Workflow - Rules & V
     expect(css).toMatch(/\.td-rule-cat-bar\s*\{[^}]*gap:\s*6px/);
 
     // Active button styling
-    expect(css).toMatch(/\.td-rule-cat-btn\.active\s*\{[^}]*background:\s*#EFF6FF/);
-    expect(css).toMatch(/\.td-rule-cat-btn\.active\s+\.cat-btn-label\s*\{[^}]*color:\s*#2563EB/);
-    expect(css).toMatch(/\.td-rule-cat-btn\.active\s+\.cat-btn-badge\s*\{[^}]*background:\s*#FFFFFF/);
-    expect(css).toMatch(/\.td-rule-cat-btn\.active\s+\.cat-btn-badge\s*\{[^}]*color:\s*#2563EB/);
+    expect(css).toMatch(/\.td-rule-cat-btn\.active\s*\{[^}]*background:\s*var\(--info-bg\)/);
+    expect(css).toMatch(/\.td-rule-cat-btn\.active\s+\.cat-btn-label\s*\{[^}]*color:\s*var\(--link\)/);
+    expect(css).toMatch(/\.td-rule-cat-btn\.active\s+\.cat-btn-badge\s*\{[^}]*background:\s*var\(--surface-1\)/);
+    expect(css).toMatch(/\.td-rule-cat-btn\.active\s+\.cat-btn-badge\s*\{[^}]*color:\s*var\(--link\)/);
 
     // Categories in component
     expect(catTabsCode).toContain("All Rules");
@@ -103,13 +103,13 @@ describe("Templates - Project Templates - Template Detail - Workflow - Rules & V
 
   it("3. Verifies 10-Column Rules Data Table (Figma Frame 2147225085 & Frame 57)", () => {
     // Header styling
-    expect(css).toMatch(/\.td-wf-rules-datatable\s+thead\s+tr\s*\{[^}]*background:\s*#E4ECFB/);
+    expect(css).toMatch(/\.td-wf-rules-datatable\s+thead\s+tr\s*\{[^}]*background:\s*var\(--tint-blue-3\)/);
     expect(css).toMatch(/\.td-wf-rules-datatable\s+thead\s+tr\s*\{[^}]*height:\s*36px/);
-    expect(css).toMatch(/\.td-wf-rules-datatable\s+th\s*\{[^}]*color:\s*#64748B/);
+    expect(css).toMatch(/\.td-wf-rules-datatable\s+th\s*\{[^}]*color:\s*var\(--text-tertiary\)/);
 
     // Row styling
     expect(css).toMatch(/\.td-wf-rules-datatable\s+tbody\s+tr\s*\{[^}]*height:\s*56px/);
-    expect(css).toMatch(/\.td-wf-rules-datatable\s+tbody\s+tr\s*\{[^}]*border-bottom:\s*1px\s+solid\s+#EBEBEB/);
+    expect(css).toMatch(/\.td-wf-rules-datatable\s+tbody\s+tr\s*\{[^}]*border-bottom:\s*1px\s+solid\s+var\(--border-neutral\)/);
 
     // Table Columns in JSX
     expect(dataTableCode).toContain("RULE NAME");
@@ -121,9 +121,9 @@ describe("Templates - Project Templates - Template Detail - Workflow - Rules & V
     expect(dataTableCode).toContain("LAST UPDATED");
 
     // Status pill & dash
-    expect(css).toMatch(/\.td-rule-status-pill\s*\{[^}]*background:\s*rgba\(83,\s*58,\s*253,\s*0\.1\)/);
-    expect(css).toMatch(/\.td-rule-status-pill\s*\{[^}]*color:\s*#533AFD/);
-    expect(css).toMatch(/\.td-rule-status-dash\s*\{[^}]*color:\s*#64748B/);
+    expect(css).toMatch(/\.td-rule-status-pill\s*\{[^}]*background:\s*color-mix\(in srgb, var\(--x-text-533afd\) 10%, transparent\)/);
+    expect(css).toMatch(/\.td-rule-status-pill\s*\{[^}]*color:\s*var\(--x-text-533afd\)/);
+    expect(css).toMatch(/\.td-rule-status-dash\s*\{[^}]*color:\s*var\(--text-tertiary\)/);
 
     // Priority pill styles
     expect(css).toMatch(/\.td-rule-priority-pill\.pri-critical/);
@@ -150,21 +150,21 @@ describe("Templates - Project Templates - Template Detail - Workflow - Rules & V
     expect(css).toMatch(/\.td-wf-view-rule-panel\s*\{[^}]*width:\s*310px/);
     expect(css).toMatch(/\.td-wf-view-rule-panel\s*\{[^}]*padding:\s*20px/);
     expect(css).toMatch(/\.td-wf-view-rule-panel\s*\{[^}]*gap:\s*24px/);
-    expect(css).toMatch(/\.td-wf-view-rule-panel\s*\{[^}]*background:\s*rgba\(255,\s*255,\s*255,\s*0\.6\)/);
+    expect(css).toMatch(/\.td-wf-view-rule-panel\s*\{[^}]*background:\s*color-mix\(in srgb, var\(--surface-1\) 60%, transparent\)/);
     expect(css).toMatch(/\.td-wf-view-rule-panel\s*\{[^}]*border-radius:\s*6px/);
 
     // Header typography
     expect(css).toMatch(/\.view-rule-title\s*\{[^}]*font-family:\s*'Urbanist'/);
     expect(css).toMatch(/\.view-rule-title\s*\{[^}]*font-weight:\s*600/);
     expect(css).toMatch(/\.view-rule-title\s*\{[^}]*font-size:\s*14px/);
-    expect(css).toMatch(/\.view-rule-title\s*\{[^}]*color:\s*#64748B/);
+    expect(css).toMatch(/\.view-rule-title\s*\{[^}]*color:\s*var\(--text-tertiary\)/);
     expect(css).toMatch(/\.view-rule-title\s*\{[^}]*text-transform:\s*uppercase/);
 
     // Description & Dividers
     expect(css).toMatch(/\.view-rule-desc\s*\{[^}]*font-family:\s*'Urbanist'/);
     expect(css).toMatch(/\.view-rule-desc\s*\{[^}]*font-size:\s*12px/);
     expect(css).toMatch(/\.view-rule-divider\s*\{[^}]*height:\s*1px/);
-    expect(css).toMatch(/\.view-rule-divider\s*\{[^}]*background:\s*#EBEBEB/);
+    expect(css).toMatch(/\.view-rule-divider\s*\{[^}]*background:\s*var\(--x-bg-ebebeb\)/);
 
     // 3 Dividers in side panel JSX
     const dividerCount = (sidePanelCode.match(/view-rule-divider/g) || []).length;
@@ -183,7 +183,7 @@ describe("Templates - Project Templates - Template Detail - Workflow - Rules & V
 
     // View Rule Flow button
     expect(css).toMatch(/\.view-rule-btn-flow\s*\{[^}]*height:\s*49px/);
-    expect(css).toMatch(/\.view-rule-btn-flow\s*\{[^}]*background:\s*#FFFFFF/);
+    expect(css).toMatch(/\.view-rule-btn-flow\s*\{[^}]*background:\s*var\(--surface-1\)/);
     expect(sidePanelCode).toContain("view-rule-btn-flow");
     expect(sidePanelCode).toContain("View Rule Flow");
   });

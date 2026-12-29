@@ -157,7 +157,7 @@ describe("Mood Board Creation Success & Download Experience — Figma Spec Verif
     it("matches Main Modal Container (Frame 2147225094) dimensions and background", () => {
       expect(cssContent).toContain(".mb-success-modal-container");
       expect(cssContent).toContain("width: 590px");
-      expect(cssContent).toContain("background: rgba(255, 255, 255, 0.6)");
+      expect(cssContent).toContain("background: color-mix(in srgb, var(--surface-1) 60%, transparent)");
       expect(cssContent).toContain("border-radius: 16px");
       expect(modalContent).toContain("mb-success-modal-container");
     });
@@ -168,11 +168,11 @@ describe("Mood Board Creation Success & Download Experience — Figma Spec Verif
       expect(cssContent).toContain(".mb-success-modal-title");
       expect(cssContent).toContain("font-size: 18px");
       expect(cssContent).toContain("font-weight: 600");
-      expect(cssContent).toContain("color: #0F172A");
+      expect(cssContent).toContain("color: var(--text-primary)");
       expect(cssContent).toContain(".mb-success-modal-subtitle");
       expect(cssContent).toContain("font-size: 16px");
       expect(cssContent).toContain("font-weight: 500");
-      expect(cssContent).toContain("color: #64748B");
+      expect(cssContent).toContain("color: var(--text-tertiary)");
       expect(modalContent).toContain("mb-success-close-btn");
     });
 
@@ -180,13 +180,13 @@ describe("Mood Board Creation Success & Download Experience — Figma Spec Verif
       expect(cssContent).toContain(".mb-success-circle-outer");
       expect(cssContent).toContain("width: 82px");
       expect(cssContent).toContain("height: 82px");
-      expect(cssContent).toContain("border: 2px solid rgba(34, 197, 94, 0.3)");
+      expect(cssContent).toContain("border: 2px solid color-mix(in srgb, var(--x-border-22c55e) 30%, transparent)");
 
       expect(cssContent).toContain(".mb-success-circle-inner");
       expect(cssContent).toContain("width: 68px");
       expect(cssContent).toContain("height: 68px");
-      expect(cssContent).toContain("background: rgba(34, 197, 94, 0.2)");
-      expect(cssContent).toContain("border: 2px solid #22C55E");
+      expect(cssContent).toContain("background: color-mix(in srgb, var(--x-text-22c55e) 20%, transparent)");
+      expect(cssContent).toContain("border: 2px solid var(--x-border-22c55e)");
 
       expect(modalContent).toContain("mb-success-check-svg");
     });
@@ -197,18 +197,18 @@ describe("Mood Board Creation Success & Download Experience — Figma Spec Verif
       expect(cssContent).toContain(".mb-success-heading");
       expect(cssContent).toContain("font-size: 20px");
       expect(cssContent).toContain("font-weight: 600");
-      expect(cssContent).toContain("color: #0F172A");
+      expect(cssContent).toContain("color: var(--text-primary)");
       expect(cssContent).toContain(".mb-success-message");
       expect(cssContent).toContain("font-size: 16px");
       expect(cssContent).toContain("font-weight: 500");
-      expect(cssContent).toContain("color: #475569");
+      expect(cssContent).toContain("color: var(--text-secondary)");
     });
 
     it("matches Information Card (Frame 2147225027 nested) with dynamic fields", () => {
       expect(cssContent).toContain(".mb-success-info-card");
-      expect(cssContent).toContain("background: #F2F3F2");
+      expect(cssContent).toContain("background: var(--x-bg-f2f3f2)");
       expect(cssContent).toContain("border-radius: 20px");
-      expect(cssContent).toContain("border: 1px solid #E2E8F0");
+      expect(cssContent).toContain("border: 1px solid var(--border-default)");
 
       // Verifies field labels
       expect(modalContent).toContain("Client Name");
@@ -233,13 +233,13 @@ describe("Mood Board Creation Success & Download Experience — Figma Spec Verif
       expect(cssContent).toContain(".mb-success-footer");
       expect(cssContent).toContain(".mb-btn-success-back");
       expect(cssContent).toContain("min-width: 59px");
-      expect(cssContent).toContain("background: #FFFFFF");
-      expect(cssContent).toContain("border: 1px solid #E2E8F0");
+      expect(cssContent).toContain("background: var(--surface-1)");
+      expect(cssContent).toContain("border: 1px solid var(--border-default)");
 
       expect(cssContent).toContain(".mb-btn-success-download");
       expect(cssContent).toContain("min-width: 169px");
-      expect(cssContent).toContain("background: #2563EB");
-      expect(cssContent).toContain("color: #FFFFFF");
+      expect(cssContent).toContain("background: var(--brand)");
+      expect(cssContent).toContain("color: var(--on-brand)");
 
       expect(modalContent).toContain("Download Moodboard");
       expect(modalContent).toContain("Back");

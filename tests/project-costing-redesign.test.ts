@@ -13,7 +13,7 @@ describe("Project Costing Tab Redesign (Figma CSS Accurate)", () => {
     it("defines the .po-costing-* CSS classes for container, summary, and section panels", () => {
       expect(cssContent).toContain(".po-costing-container");
       expect(cssContent).toContain(".po-costing-summary-panel");
-      expect(cssContent).toContain("background: rgba(255, 255, 255, 0.6)");
+      expect(cssContent).toContain("background: color-mix(in srgb, var(--surface-1) 60%, transparent)");
       expect(cssContent).toContain(".po-costing-kpi-grid");
       expect(cssContent).toContain("grid-template-columns: repeat(4, 1fr)");
     });
@@ -32,27 +32,27 @@ describe("Project Costing Tab Redesign (Figma CSS Accurate)", () => {
       expect(cssContent).toContain(".po-costing-section-title");
       expect(cssContent).toContain("text-transform: uppercase");
       expect(cssContent).toContain(".po-costing-export-btn");
-      expect(cssContent).toContain("border: 1px solid #E2E8F0");
+      expect(cssContent).toContain("border: 1px solid var(--border-default)");
       expect(cssContent).toContain("height: 46px");
     });
 
     it("defines 6-column comparison table with #E4ECFB header and 56px rows", () => {
       expect(cssContent).toContain(".po-costing-table-header");
-      expect(cssContent).toContain("background: #E4ECFB");
+      expect(cssContent).toContain("background: var(--tint-blue-3)");
       expect(cssContent).toContain(".po-costing-table-row");
       expect(cssContent).toContain("height: 56px");
       expect(cssContent).toContain(".po-costing-row-divider");
-      expect(cssContent).toContain("background: #EBEBEB");
+      expect(cssContent).toContain("background: var(--x-bg-ebebeb)");
     });
 
     it("defines status pill badges for ON TRACK, OVER BUDGET, and AT RISK", () => {
       expect(cssContent).toContain(".po-costing-badge-on-track");
-      expect(cssContent).toContain("rgba(22, 163, 74, 0.12)");
-      expect(cssContent).toContain("#16A34A");
+      expect(cssContent).toContain("color-mix(in srgb, var(--success-solid) 12%, transparent)");
+      expect(cssContent).toContain("var(--success-solid)");
 
       expect(cssContent).toContain(".po-costing-badge-over-budget");
-      expect(cssContent).toContain("rgba(217, 119, 6, 0.12)");
-      expect(cssContent).toContain("#D97706");
+      expect(cssContent).toContain("color-mix(in srgb, var(--warning-solid) 12%, transparent)");
+      expect(cssContent).toContain("var(--warning-solid)");
 
       expect(cssContent).toContain(".po-costing-badge-at-risk");
     });

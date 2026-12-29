@@ -27,8 +27,8 @@ describe("User Dashboard Documents Redesign — Figma Specification Parity", () 
         const css = readFileSync(cssPath, "utf-8");
 
         // Page background and blue glow overlay
-        expect(css).toContain("#F1F5F9");
-        expect(css).toContain("linear-gradient(180deg, #2563EB -371.16%, rgba(37, 99, 235, 0) 100%)");
+        expect(css).toContain("var(--surface-3)");
+        expect(css).toContain("linear-gradient(180deg, var(--brand) -371.16%, color-mix(in srgb, var(--info-solid) 0%, transparent) 100%)");
         expect(css).toContain("opacity: 0.5");
 
         // Font family
@@ -37,8 +37,8 @@ describe("User Dashboard Documents Redesign — Figma Specification Parity", () 
         // Module Toolbar (Frame 2147225067)
         expect(css).toContain(".doc-toolbar-row");
         expect(css).toContain(".doc-search-box");
-        expect(css).toContain("rgba(255, 255, 255, 0.36)");
-        expect(css).toContain("rgba(255, 255, 255, 0.32)");
+        expect(css).toContain("color-mix(in srgb, var(--surface-1) 36%, transparent)");
+        expect(css).toContain("color-mix(in srgb, var(--glass-edge) 32%, transparent)");
         expect(css).toContain("blur(20.4px)");
         expect(css).toContain("border-radius: 8px");
         expect(css).toContain(".doc-search-icon-box");
@@ -50,55 +50,55 @@ describe("User Dashboard Documents Redesign — Figma Specification Parity", () 
         expect(css).toContain(".doc-view-toggle");
         expect(css).toContain("width: 86px");
         expect(css).toContain("height: 46px");
-        expect(css).toContain("border: 1px solid #E2E8F0");
+        expect(css).toContain("border: 1px solid var(--border-default)");
         expect(css).toContain(".doc-view-btn.active");
-        expect(css).toContain("background: #EFF6FF");
-        expect(css).toContain("color: #2563EB");
+        expect(css).toContain("background: var(--info-bg)");
+        expect(css).toContain("color: var(--link)");
 
         // Subbar (Frame 2147225066)
         expect(css).toContain(".doc-subbar-row");
         expect(css).toContain(".btn-doc-upload");
         expect(css).toContain(".btn-doc-new-folder");
-        expect(css).toContain("background: #2563EB");
+        expect(css).toContain("background: var(--brand)");
 
         // Table surface card (Frame 2147225139)
         expect(css).toContain(".doc-table-card");
-        expect(css).toContain("rgba(255, 255, 255, 0.6)");
+        expect(css).toContain("color-mix(in srgb, var(--surface-1) 60%, transparent)");
         expect(css).toContain("border-radius: 6px");
 
         // Table Header (Frame 57)
         expect(css).toContain(".doc-table-header");
-        expect(css).toContain("background: #E4ECFB");
+        expect(css).toContain("background: var(--tint-blue-3)");
         expect(css).toContain("height: 36px");
         expect(css).toContain("border-radius: 8px");
         expect(css).toContain("text-transform: uppercase");
-        expect(css).toContain("color: #64748B");
+        expect(css).toContain("color: var(--text-tertiary)");
 
         // Table Row & Divider (Frame 59 & Rectangle 30)
         expect(css).toContain(".doc-table-row");
         expect(css).toContain("height: 56px");
         expect(css).toContain(".doc-row-divider");
-        expect(css).toContain("background: #EBEBEB");
+        expect(css).toContain("background: var(--x-bg-ebebeb)");
         expect(css).toContain("height: 1px");
 
         // Circular folder/file icon treatment (Frame 75 in table cell)
         expect(css).toContain(".doc-icon-circle");
         expect(css).toContain("width: 40px");
         expect(css).toContain("height: 40px");
-        expect(css).toContain("background: #E4ECFB");
+        expect(css).toContain("background: var(--tint-blue-3)");
         expect(css).toContain("border-radius: 48px");
-        expect(css).toContain("color: #2563EB");
+        expect(css).toContain("color: var(--link)");
 
         // Dropdown menu popover (Sent Status more options)
         expect(css).toContain(".doc-menu-popover");
         expect(css).toContain("width: 156px");
-        expect(css).toContain("background: #FFFFFF");
-        expect(css).toContain("border: 1px solid #EBEBEB");
-        expect(css).toContain("box-shadow: 0px 16px 32px -12px rgba(14, 18, 27, 0.1)");
+        expect(css).toContain("background: var(--surface-1)");
+        expect(css).toContain("border: 1px solid var(--border-neutral)");
+        expect(css).toContain("box-shadow: 0px 16px 32px -12px color-mix(in srgb, var(--x-bg-0e121b) 10%, transparent)");
         expect(css).toContain("border-radius: 16px");
         expect(css).toContain(".doc-menu-item");
         expect(css).toContain(".doc-menu-item.danger");
-        expect(css).toContain("#EF4444");
+        expect(css).toContain("var(--danger-bright)");
 
         // Toast notification
         expect(css).not.toContain(".doc-toast");
@@ -200,8 +200,8 @@ describe("User Dashboard Documents Redesign — Figma Specification Parity", () 
         expect(content).toContain('width="40"');
         expect(content).toContain('height="40"');
         expect(content).toContain('rx="20"');
-        expect(content).toContain('fill="#E4ECFB"');
-        expect(content).toContain('fill="#2563EB"');
+        expect(content).toContain('fill="var(--tint-blue-3)"');
+        expect(content).toContain('fill="var(--link)"');
 
         // Multi-format support
         expect(content).toContain("pdf");

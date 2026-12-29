@@ -141,7 +141,7 @@ describe("User Dashboard → Integrations Figma Redesign", () => {
 
             expect(integrationsCss).toContain(".intg-kpi-card {");
             expect(integrationsCss).toContain("min-height: 116px;");
-            expect(integrationsCss).toContain("background: rgba(255, 255, 255, 0.6);");
+            expect(integrationsCss).toContain("background: color-mix(in srgb, var(--surface-1) 60%, transparent);");
             expect(integrationsCss).toContain("backdrop-filter: blur(20.4px);");
             expect(integrationsCss).toContain("border-radius: 6px;");
             expect(integrationsCss).toContain("padding: 20px;");
@@ -149,16 +149,16 @@ describe("User Dashboard → Integrations Figma Redesign", () => {
 
         it("verifies exact metric value color tokens matching Figma reference", () => {
             expect(integrationsCss).toContain(".intg-val-active {");
-            expect(integrationsCss).toContain("color: #0F172A;");
+            expect(integrationsCss).toContain("color: var(--text-primary);");
 
             expect(integrationsCss).toContain(".intg-val-captured {");
-            expect(integrationsCss).toContain("color: #16A34A;");
+            expect(integrationsCss).toContain("color: var(--success-solid);");
 
             expect(integrationsCss).toContain(".intg-val-today {");
-            expect(integrationsCss).toContain("color: #D97706;");
+            expect(integrationsCss).toContain("color: var(--warning-solid);");
 
             expect(integrationsCss).toContain(".intg-val-failed {");
-            expect(integrationsCss).toContain("color: #EF4444;");
+            expect(integrationsCss).toContain("color: var(--danger-bright);");
         });
 
         it("verifies 3-column card grid (Frame 2147225430) and card proportions", () => {
@@ -168,7 +168,7 @@ describe("User Dashboard → Integrations Figma Redesign", () => {
 
             expect(integrationsCss).toContain(".intg-card {");
             expect(integrationsCss).toContain("min-height: 190px;");
-            expect(integrationsCss).toContain("background: rgba(255, 255, 255, 0.6);");
+            expect(integrationsCss).toContain("background: color-mix(in srgb, var(--surface-1) 60%, transparent);");
             expect(integrationsCss).toContain("border-radius: 6px;");
             expect(integrationsCss).toContain("padding: 20px;");
             expect(integrationsCss).toContain("gap: 12px;");
@@ -178,7 +178,7 @@ describe("User Dashboard → Integrations Figma Redesign", () => {
             expect(integrationsCss).toContain(".intg-icon-wrapper {");
             expect(integrationsCss).toContain("width: 46px;");
             expect(integrationsCss).toContain("height: 46px;");
-            expect(integrationsCss).toContain("background: #FFFFFF;");
+            expect(integrationsCss).toContain("background: var(--surface-1);");
             expect(integrationsCss).toContain("border-radius: 8px;");
             expect(integrationsCss).toContain("padding: 10px;");
         });
@@ -190,21 +190,21 @@ describe("User Dashboard → Integrations Figma Redesign", () => {
             expect(integrationsCss).toContain("font-size: 14px;");
 
             expect(integrationsCss).toContain(".intg-btn.intg-btn-connect {");
-            expect(integrationsCss).toContain("background: #2563EB;");
-            expect(integrationsCss).toContain("color: #FFFFFF;");
+            expect(integrationsCss).toContain("background: var(--brand);");
+            expect(integrationsCss).toContain("color: var(--on-brand);");
 
             expect(integrationsCss).toContain(".intg-btn.intg-btn-disconnect {");
-            expect(integrationsCss).toContain("background: #FFFFFF;");
-            expect(integrationsCss).toContain("border: 1px solid #EBEBEB;");
-            expect(integrationsCss).toContain("color: #0F172A;");
+            expect(integrationsCss).toContain("background: var(--surface-1);");
+            expect(integrationsCss).toContain("border: 1px solid var(--border-neutral);");
+            expect(integrationsCss).toContain("color: var(--text-primary);");
         });
 
         it("verifies dropdown popover (Frame Sent Status more options) specifications", () => {
             expect(integrationsCss).toContain(".intg-more-popover {");
             expect(integrationsCss).toContain("width: 156px;");
             expect(integrationsCss).toContain("border-radius: 16px;");
-            expect(integrationsCss).toContain("border: 1px solid #EBEBEB;");
-            expect(integrationsCss).toContain("box-shadow: 0px 16px 32px -12px rgba(14, 18, 27, 0.1);");
+            expect(integrationsCss).toContain("border: 1px solid var(--border-neutral);");
+            expect(integrationsCss).toContain("box-shadow: 0px 16px 32px -12px color-mix(in srgb, var(--x-bg-0e121b) 10%, transparent);");
 
             expect(integrationsCss).toContain(".intg-more-item {");
             expect(integrationsCss).toContain("width: 140px;");

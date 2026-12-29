@@ -46,8 +46,8 @@ describe("Settings Overview Redesign — Figma Precision & Dynamic Data", () => 
         expect(navTsx).toContain('"additional"');
 
         // Nav bar container tokens: white, 1px border #e2e8f0, border-radius 6px, padding 6px, gap 6px, height 46px
-        expect(globalsCss).toMatch(/\.settings-nav-bar\s*\{[^}]*background:\s*#ffffff;/);
-        expect(globalsCss).toMatch(/\.settings-nav-bar\s*\{[^}]*border:\s*1px solid #e2e8f0;/);
+        expect(globalsCss).toMatch(/\.settings-nav-bar\s*\{[^}]*background:\s*var\(--surface-1\);/);
+        expect(globalsCss).toMatch(/\.settings-nav-bar\s*\{[^}]*border:\s*1px solid var\(--border-default\);/);
         expect(globalsCss).toMatch(/\.settings-nav-bar\s*\{[^}]*border-radius:\s*6px;/);
         expect(globalsCss).toMatch(/\.settings-nav-bar\s*\{[^}]*padding:\s*6px;/);
         expect(globalsCss).toMatch(/\.settings-nav-bar\s*\{[^}]*gap:\s*6px;/);
@@ -59,11 +59,11 @@ describe("Settings Overview Redesign — Figma Precision & Dynamic Data", () => 
         expect(globalsCss).toMatch(/\.settings-nav-tab\s*\{[^}]*border-radius:\s*4px;/);
         expect(globalsCss).toMatch(/\.settings-nav-tab\s*\{[^}]*font-size:\s*14px;/);
         expect(globalsCss).toMatch(/\.settings-nav-tab\s*\{[^}]*font-weight:\s*600;/);
-        expect(globalsCss).toMatch(/\.settings-nav-tab\s*\{[^}]*color:\s*#64748b;/);
+        expect(globalsCss).toMatch(/\.settings-nav-tab\s*\{[^}]*color:\s*var\(--text-tertiary\);/);
 
         // Active tab: background #eff6ff, color #2563eb
-        expect(globalsCss).toMatch(/\.settings-nav-tab\.is-active\s*\{[^}]*background:\s*#eff6ff;/);
-        expect(globalsCss).toMatch(/\.settings-nav-tab\.is-active\s*\{[^}]*color:\s*#2563eb;/);
+        expect(globalsCss).toMatch(/\.settings-nav-tab\.is-active\s*\{[^}]*background:\s*var\(--info-bg\);/);
+        expect(globalsCss).toMatch(/\.settings-nav-tab\.is-active\s*\{[^}]*color:\s*var\(--link\);/);
     });
 
     it("verifies Overview layout container gap matches Figma Frame 2147225520", () => {
@@ -76,7 +76,7 @@ describe("Settings Overview Redesign — Figma Precision & Dynamic Data", () => 
 
     it("verifies Profile Summary Card matches Figma Frame 93", () => {
         // Card styling: padding 20px, gap 12px, min-height 117px, background rgba(255, 255, 255, 0.6), border-radius 6px
-        expect(globalsCss).toMatch(/\.settings-profile-card\s*\{[^}]*background:\s*rgba\(255,\s*255,\s*255,\s*0\.6\);/);
+        expect(globalsCss).toMatch(/\.settings-profile-card\s*\{[^}]*background:\s*color-mix\(in srgb, var\(--surface-1\) 60%, transparent\);/);
         expect(globalsCss).toMatch(/\.settings-profile-card\s*\{[^}]*border-radius:\s*6px;/);
         expect(globalsCss).toMatch(/\.settings-profile-card\s*\{[^}]*padding:\s*20px;/);
         expect(globalsCss).toMatch(/\.settings-profile-card\s*\{[^}]*gap:\s*12px;/);
@@ -90,28 +90,28 @@ describe("Settings Overview Redesign — Figma Precision & Dynamic Data", () => 
         // Typography: name 18px 500 #0f172a, subtitle 14px 500 #64748b
         expect(globalsCss).toMatch(/\.settings-profile-name\s*\{[^}]*font-size:\s*18px;/);
         expect(globalsCss).toMatch(/\.settings-profile-name\s*\{[^}]*font-weight:\s*500;/);
-        expect(globalsCss).toMatch(/\.settings-profile-name\s*\{[^}]*color:\s*#0f172a;/);
+        expect(globalsCss).toMatch(/\.settings-profile-name\s*\{[^}]*color:\s*var\(--text-primary\);/);
 
         expect(globalsCss).toMatch(/\.settings-profile-subtitle\s*\{[^}]*font-size:\s*14px;/);
         expect(globalsCss).toMatch(/\.settings-profile-subtitle\s*\{[^}]*font-weight:\s*500;/);
-        expect(globalsCss).toMatch(/\.settings-profile-subtitle\s*\{[^}]*color:\s*#64748b;/);
+        expect(globalsCss).toMatch(/\.settings-profile-subtitle\s*\{[^}]*color:\s*var\(--text-tertiary\);/);
 
         // Edit Profile Button: 99x34px, border 1px #e2e8f0, radius 6px, font-size 14px, weight 600
         expect(globalsCss).toMatch(/\.settings-btn-edit-profile\s*\{[^}]*width:\s*99px;/);
         expect(globalsCss).toMatch(/\.settings-btn-edit-profile\s*\{[^}]*height:\s*34px;/);
-        expect(globalsCss).toMatch(/\.settings-btn-edit-profile\s*\{[^}]*border:\s*1px solid #e2e8f0;/);
+        expect(globalsCss).toMatch(/\.settings-btn-edit-profile\s*\{[^}]*border:\s*1px solid var\(--border-default\);/);
         expect(globalsCss).toMatch(/\.settings-btn-edit-profile\s*\{[^}]*border-radius:\s*6px;/);
         expect(globalsCss).toMatch(/\.settings-btn-edit-profile\s*\{[^}]*font-size:\s*14px;/);
         expect(globalsCss).toMatch(/\.settings-btn-edit-profile\s*\{[^}]*font-weight:\s*600;/);
 
         // Progress bar: track #dbebff, fill #2563eb, height 8px, fully rounded, percent 14px 500 #0f172a
-        expect(globalsCss).toMatch(/\.settings-profile-progress-track\s*\{[^}]*background:\s*#dbebff;/);
+        expect(globalsCss).toMatch(/\.settings-profile-progress-track\s*\{[^}]*background:\s*var\(--x-bg-dbebff\);/);
         expect(globalsCss).toMatch(/\.settings-profile-progress-track\s*\{[^}]*height:\s*8px;/);
-        expect(globalsCss).toMatch(/\.settings-profile-progress-fill\s*\{[^}]*background:\s*#2563eb;/);
+        expect(globalsCss).toMatch(/\.settings-profile-progress-fill\s*\{[^}]*background:\s*var\(--brand\);/);
         expect(globalsCss).toMatch(/\.settings-profile-progress-fill\s*\{[^}]*height:\s*8px;/);
         expect(globalsCss).toMatch(/\.settings-profile-progress-percent\s*\{[^}]*font-size:\s*14px;/);
         expect(globalsCss).toMatch(/\.settings-profile-progress-percent\s*\{[^}]*font-weight:\s*500;/);
-        expect(globalsCss).toMatch(/\.settings-profile-progress-percent\s*\{[^}]*color:\s*#0f172a;/);
+        expect(globalsCss).toMatch(/\.settings-profile-progress-percent\s*\{[^}]*color:\s*var\(--text-primary\);/);
 
         // Modal integration
         expect(profileHeaderTsx).toContain("SettingsEditProfileModal");
@@ -126,16 +126,16 @@ describe("Settings Overview Redesign — Figma Precision & Dynamic Data", () => 
         expect(globalsCss).toMatch(/\.settings-kpi-card\s*\{[^}]*height:\s*94px;/);
         expect(globalsCss).toMatch(/\.settings-kpi-card\s*\{[^}]*padding:\s*20px;/);
         expect(globalsCss).toMatch(/\.settings-kpi-card\s*\{[^}]*gap:\s*8px;/);
-        expect(globalsCss).toMatch(/\.settings-kpi-card\s*\{[^}]*background:\s*rgba\(255,\s*255,\s*255,\s*0\.6\);/);
+        expect(globalsCss).toMatch(/\.settings-kpi-card\s*\{[^}]*background:\s*color-mix\(in srgb, var\(--surface-1\) 60%, transparent\);/);
         expect(globalsCss).toMatch(/\.settings-kpi-card\s*\{[^}]*border-radius:\s*6px;/);
 
         // Label 14px 500 #64748b; Value 24px 500 #0f172a
         expect(globalsCss).toMatch(/\.settings-kpi-label\s*\{[^}]*font-size:\s*14px;/);
         expect(globalsCss).toMatch(/\.settings-kpi-label\s*\{[^}]*font-weight:\s*500;/);
-        expect(globalsCss).toMatch(/\.settings-kpi-label\s*\{[^}]*color:\s*#64748b;/);
+        expect(globalsCss).toMatch(/\.settings-kpi-label\s*\{[^}]*color:\s*var\(--text-tertiary\);/);
         expect(globalsCss).toMatch(/\.settings-kpi-value\s*\{[^}]*font-size:\s*24px;/);
         expect(globalsCss).toMatch(/\.settings-kpi-value\s*\{[^}]*font-weight:\s*500;/);
-        expect(globalsCss).toMatch(/\.settings-kpi-value\s*\{[^}]*color:\s*#0f172a;/);
+        expect(globalsCss).toMatch(/\.settings-kpi-value\s*\{[^}]*color:\s*var\(--text-primary\);/);
 
         // Usage cards component has Projects, BOQS, and Storage
         expect(usageCardsTsx).toContain("Projects");
@@ -148,13 +148,13 @@ describe("Settings Overview Redesign — Figma Precision & Dynamic Data", () => 
         expect(globalsCss).toMatch(/\.settings-config-card\s*\{[^}]*padding:\s*20px;/);
         expect(globalsCss).toMatch(/\.settings-config-card\s*\{[^}]*gap:\s*20px;/);
         expect(globalsCss).toMatch(/\.settings-config-card\s*\{[^}]*min-height:\s*303px;/);
-        expect(globalsCss).toMatch(/\.settings-config-card\s*\{[^}]*background:\s*rgba\(255,\s*255,\s*255,\s*0\.6\);/);
+        expect(globalsCss).toMatch(/\.settings-config-card\s*\{[^}]*background:\s*color-mix\(in srgb, var\(--surface-1\) 60%, transparent\);/);
         expect(globalsCss).toMatch(/\.settings-config-card\s*\{[^}]*border-radius:\s*6px;/);
 
         // Heading: font-size 14px, weight 600, color #0f172a
         expect(globalsCss).toMatch(/\.settings-section-heading\s*\{[^}]*font-size:\s*14px;/);
         expect(globalsCss).toMatch(/\.settings-section-heading\s*\{[^}]*font-weight:\s*600;/);
-        expect(globalsCss).toMatch(/\.settings-section-heading\s*\{[^}]*color:\s*#0f172a;/);
+        expect(globalsCss).toMatch(/\.settings-section-heading\s*\{[^}]*color:\s*var\(--text-primary\);/);
         expect(configHealthTsx).toContain("Configuration Health");
 
         // Grid: 4 columns repeat(4, 1fr), gap 8px
@@ -165,15 +165,15 @@ describe("Settings Overview Redesign — Figma Precision & Dynamic Data", () => 
         expect(globalsCss).toMatch(/\.settings-health-card\s*\{[^}]*height:\s*109px;/);
         expect(globalsCss).toMatch(/\.settings-health-card\s*\{[^}]*padding:\s*12px;/);
         expect(globalsCss).toMatch(/\.settings-health-card\s*\{[^}]*gap:\s*12px;/);
-        expect(globalsCss).toMatch(/\.settings-health-card\s*\{[^}]*background:\s*rgba\(255,\s*255,\s*255,\s*0\.8\);/);
+        expect(globalsCss).toMatch(/\.settings-health-card\s*\{[^}]*background:\s*color-mix\(in srgb, var\(--surface-1\) 80%, transparent\);/);
         expect(globalsCss).toMatch(/\.settings-health-card\s*\{[^}]*border-radius:\s*6px;/);
 
         // Icon box: 38x38px, background #eff6ff, radius 8px, color #2563eb
         expect(globalsCss).toMatch(/\.settings-health-icon-box\s*\{[^}]*width:\s*38px;/);
         expect(globalsCss).toMatch(/\.settings-health-icon-box\s*\{[^}]*height:\s*38px;/);
-        expect(globalsCss).toMatch(/\.settings-health-icon-box\s*\{[^}]*background:\s*#eff6ff;/);
+        expect(globalsCss).toMatch(/\.settings-health-icon-box\s*\{[^}]*background:\s*var\(--info-bg\);/);
         expect(globalsCss).toMatch(/\.settings-health-icon-box\s*\{[^}]*border-radius:\s*8px;/);
-        expect(globalsCss).toMatch(/\.settings-health-icon-box\s*\{[^}]*color:\s*#2563eb;/);
+        expect(globalsCss).toMatch(/\.settings-health-icon-box\s*\{[^}]*color:\s*var\(--link\);/);
 
         // Status badge: height 18px, padding 2px 6px, radius 9999px, 12px 500
         expect(globalsCss).toMatch(/\.settings-health-badge\s*\{[^}]*height:\s*18px;/);
@@ -182,26 +182,26 @@ describe("Settings Overview Redesign — Figma Precision & Dynamic Data", () => 
         expect(globalsCss).toMatch(/\.settings-health-badge\s*\{[^}]*font-weight:\s*500;/);
 
         // Badges colors: DONE rgba(22, 163, 74, 0.12) / #16a34a, WARNING rgba(217, 119, 6, 0.12) / #d97706
-        expect(globalsCss).toMatch(/\.settings-health-badge\.badge-done\s*\{[^}]*background:\s*rgba\(22,\s*163,\s*74,\s*0\.12\);/);
-        expect(globalsCss).toMatch(/\.settings-health-badge\.badge-done\s*\{[^}]*color:\s*#16a34a;/);
-        expect(globalsCss).toMatch(/\.settings-health-badge\.badge-warning\s*\{[^}]*background:\s*rgba\(217,\s*119,\s*6,\s*0\.12\);/);
-        expect(globalsCss).toMatch(/\.settings-health-badge\.badge-warning\s*\{[^}]*color:\s*#d97706;/);
+        expect(globalsCss).toMatch(/\.settings-health-badge\.badge-done\s*\{[^}]*background:\s*color-mix\(in srgb, var\(--success-solid\) 12%, transparent\);/);
+        expect(globalsCss).toMatch(/\.settings-health-badge\.badge-done\s*\{[^}]*color:\s*var\(--success-solid\);/);
+        expect(globalsCss).toMatch(/\.settings-health-badge\.badge-warning\s*\{[^}]*background:\s*color-mix\(in srgb, var\(--warning-solid\) 12%, transparent\);/);
+        expect(globalsCss).toMatch(/\.settings-health-badge\.badge-warning\s*\{[^}]*color:\s*var\(--warning-solid\);/);
 
         // Typography: title 14px 500 #0f172a, subtitle 12px 400 #64748b
         expect(globalsCss).toMatch(/\.settings-health-card-title\s*\{[^}]*font-size:\s*14px;/);
         expect(globalsCss).toMatch(/\.settings-health-card-title\s*\{[^}]*font-weight:\s*500;/);
-        expect(globalsCss).toMatch(/\.settings-health-card-title\s*\{[^}]*color:\s*#0f172a;/);
+        expect(globalsCss).toMatch(/\.settings-health-card-title\s*\{[^}]*color:\s*var\(--text-primary\);/);
         expect(globalsCss).toMatch(/\.settings-health-card-subtitle\s*\{[^}]*font-size:\s*12px;/);
         expect(globalsCss).toMatch(/\.settings-health-card-subtitle\s*\{[^}]*font-weight:\s*400;/);
-        expect(globalsCss).toMatch(/\.settings-health-card-subtitle\s*\{[^}]*color:\s*#64748b;/);
+        expect(globalsCss).toMatch(/\.settings-health-card-subtitle\s*\{[^}]*color:\s*var\(--text-tertiary\);/);
 
         // Action button: 34x34px, background #ffffff, border 1px #e2e8f0, radius 6px, color #0f172a
         expect(globalsCss).toMatch(/\.settings-health-action-btn\s*\{[^}]*width:\s*34px;/);
         expect(globalsCss).toMatch(/\.settings-health-action-btn\s*\{[^}]*height:\s*34px;/);
-        expect(globalsCss).toMatch(/\.settings-health-action-btn\s*\{[^}]*background:\s*#ffffff;/);
-        expect(globalsCss).toMatch(/\.settings-health-action-btn\s*\{[^}]*border:\s*1px solid #e2e8f0;/);
+        expect(globalsCss).toMatch(/\.settings-health-action-btn\s*\{[^}]*background:\s*var\(--surface-1\);/);
+        expect(globalsCss).toMatch(/\.settings-health-action-btn\s*\{[^}]*border:\s*1px solid var\(--border-default\);/);
         expect(globalsCss).toMatch(/\.settings-health-action-btn\s*\{[^}]*border-radius:\s*6px;/);
-        expect(globalsCss).toMatch(/\.settings-health-action-btn\s*\{[^}]*color:\s*#0f172a;/);
+        expect(globalsCss).toMatch(/\.settings-health-action-btn\s*\{[^}]*color:\s*var\(--text-primary\);/);
 
         // Interactive click wiring
         expect(healthCardTsx).toContain("onClick={handleClick}");
@@ -213,7 +213,7 @@ describe("Settings Overview Redesign — Figma Precision & Dynamic Data", () => 
         expect(globalsCss).toMatch(/\.settings-recent-card\s*\{[^}]*padding:\s*20px;/);
         expect(globalsCss).toMatch(/\.settings-recent-card\s*\{[^}]*gap:\s*20px;/);
         expect(globalsCss).toMatch(/\.settings-recent-card\s*\{[^}]*min-height:\s*352px;/);
-        expect(globalsCss).toMatch(/\.settings-recent-card\s*\{[^}]*background:\s*rgba\(255,\s*255,\s*255,\s*0\.6\);/);
+        expect(globalsCss).toMatch(/\.settings-recent-card\s*\{[^}]*background:\s*color-mix\(in srgb, var\(--surface-1\) 60%, transparent\);/);
         expect(globalsCss).toMatch(/\.settings-recent-card\s*\{[^}]*border-radius:\s*6px;/);
 
         // Heading: "Recent Changes"
@@ -226,25 +226,25 @@ describe("Settings Overview Redesign — Figma Precision & Dynamic Data", () => 
         // Avatar: 32x32px, background #eff6ff, text #2563eb, 12px 600, circular
         expect(globalsCss).toMatch(/\.settings-recent-avatar\s*\{[^}]*width:\s*32px;/);
         expect(globalsCss).toMatch(/\.settings-recent-avatar\s*\{[^}]*height:\s*32px;/);
-        expect(globalsCss).toMatch(/\.settings-recent-avatar\s*\{[^}]*background:\s*#eff6ff;/);
-        expect(globalsCss).toMatch(/\.settings-recent-avatar\s*\{[^}]*color:\s*#2563eb;/);
+        expect(globalsCss).toMatch(/\.settings-recent-avatar\s*\{[^}]*background:\s*var\(--info-bg\);/);
+        expect(globalsCss).toMatch(/\.settings-recent-avatar\s*\{[^}]*color:\s*var\(--link\);/);
         expect(globalsCss).toMatch(/\.settings-recent-avatar\s*\{[^}]*font-size:\s*12px;/);
         expect(globalsCss).toMatch(/\.settings-recent-avatar\s*\{[^}]*font-weight:\s*600;/);
 
         // Typography: actor 14px 500 #171717, desc 12px 400 #525866, time 12px 400 #525866
         expect(globalsCss).toMatch(/\.settings-recent-actor\s*\{[^}]*font-size:\s*14px;/);
         expect(globalsCss).toMatch(/\.settings-recent-actor\s*\{[^}]*font-weight:\s*500;/);
-        expect(globalsCss).toMatch(/\.settings-recent-actor\s*\{[^}]*color:\s*#171717;/);
+        expect(globalsCss).toMatch(/\.settings-recent-actor\s*\{[^}]*color:\s*var\(--x-text-171717\);/);
         expect(globalsCss).toMatch(/\.settings-recent-desc\s*\{[^}]*font-size:\s*12px;/);
         expect(globalsCss).toMatch(/\.settings-recent-desc\s*\{[^}]*font-weight:\s*400;/);
-        expect(globalsCss).toMatch(/\.settings-recent-desc\s*\{[^}]*color:\s*#525866;/);
+        expect(globalsCss).toMatch(/\.settings-recent-desc\s*\{[^}]*color:\s*var\(--x-text-525866\);/);
         expect(globalsCss).toMatch(/\.settings-recent-time\s*\{[^}]*font-size:\s*12px;/);
         expect(globalsCss).toMatch(/\.settings-recent-time\s*\{[^}]*font-weight:\s*400;/);
-        expect(globalsCss).toMatch(/\.settings-recent-time\s*\{[^}]*color:\s*#525866;/);
+        expect(globalsCss).toMatch(/\.settings-recent-time\s*\{[^}]*color:\s*var\(--x-text-525866\);/);
 
         // Divider: height 1px, background #ebebeb
         expect(globalsCss).toMatch(/\.settings-recent-divider\s*\{[^}]*height:\s*1px;/);
-        expect(globalsCss).toMatch(/\.settings-recent-divider\s*\{[^}]*background:\s*#ebebeb;/);
+        expect(globalsCss).toMatch(/\.settings-recent-divider\s*\{[^}]*background:\s*var\(--x-bg-ebebeb\);/);
     });
 
     it("verifies dynamic data adapter transforms live backend data accurately", () => {

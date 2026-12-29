@@ -35,7 +35,7 @@ describe("Mood Board Creation Flow & Figma Specification Verification", () => {
     it("verifies modal container (Frame 2147225092) matches Figma 590px width and translucent blur background", () => {
       expect(css).toContain(".new-mb-modal-container");
       expect(css).toContain("width: min(590px, calc(100vw - 32px))");
-      expect(css).toContain("background: rgba(255, 255, 255, 0.6)");
+      expect(css).toContain("background: color-mix(in srgb, var(--surface-1) 60%, transparent)");
       expect(css).toContain("backdrop-filter: blur(14px)");
       expect(css).toContain("border-radius: 16px");
     });
@@ -43,38 +43,38 @@ describe("Mood Board Creation Flow & Figma Specification Verification", () => {
     it("verifies header typography matches Figma Urbanist 18px 600 and 16px 500", () => {
       expect(css).toContain(".new-mb-title");
       expect(css).toContain("font-size: 18px");
-      expect(css).toContain("color: #0F172A");
+      expect(css).toContain("color: var(--text-primary)");
 
       expect(css).toContain(".new-mb-subtitle");
       expect(css).toContain("font-size: 16px");
-      expect(css).toContain("color: #64748B");
+      expect(css).toContain("color: var(--text-tertiary)");
     });
 
     it("verifies options frame (Frame 2147225091) background #FFFFFF and border-radius 14px", () => {
       expect(css).toContain(".new-mb-options-frame");
-      expect(css).toContain("background: #FFFFFF");
+      expect(css).toContain("background: var(--surface-1)");
       expect(css).toContain("border-radius: 14px");
     });
 
     it("verifies Option 1 selected state matches Figma border 1px solid #2563EB and 0px 0px 10px rgba(37, 99, 235, 0.25)", () => {
       expect(css).toContain(".new-mb-option-card.selected");
-      expect(css).toContain("border: 1px solid #2563EB");
-      expect(css).toContain("box-shadow: 0px 0px 10px rgba(37, 99, 235, 0.25)");
+      expect(css).toContain("border: 1px solid var(--brand)");
+      expect(css).toContain("box-shadow: 0px 0px 10px color-mix(in srgb, var(--brand) 25%, transparent)");
     });
 
     it("verifies Option 2 unselected state has border: 1px solid #E2E8F0", () => {
       expect(css).toContain(".new-mb-option-card");
-      expect(css).toContain("border: 1px solid #E2E8F0");
+      expect(css).toContain("border: 1px solid var(--border-default)");
     });
 
     it("verifies footer buttons (Frame 2147225069) Cancel (#FFFFFF / #0F172A) and Continue (#2563EB / #FFFFFF)", () => {
       expect(css).toContain(".new-mb-btn-cancel");
-      expect(css).toContain("background: #FFFFFF");
-      expect(css).toContain("color: #0F172A");
+      expect(css).toContain("background: var(--surface-1)");
+      expect(css).toContain("color: var(--text-primary)");
 
       expect(css).toContain(".new-mb-btn-continue");
-      expect(css).toContain("background: #2563EB");
-      expect(css).toContain("color: #FFFFFF");
+      expect(css).toContain("background: var(--brand)");
+      expect(css).toContain("color: var(--on-brand)");
     });
   });
 

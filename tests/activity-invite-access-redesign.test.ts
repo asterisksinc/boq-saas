@@ -15,7 +15,7 @@ describe("Project Workspace: Activity Log, Invite Client & Manage Client Access 
     it("renders outer glassmorphism container (.workspace-activity-container) with 6px radius and 20px padding", () => {
       expect(pageContent).toContain('className="workspace-activity-container"');
       expect(cssContent).toContain(".workspace-activity-container");
-      expect(cssContent).toContain("rgba(255, 255, 255, 0.6)");
+      expect(cssContent).toContain("color-mix(in srgb, var(--surface-1) 60%, transparent)");
       expect(cssContent).toContain("border-radius: 6px");
       expect(cssContent).toContain("padding: 20px");
     });
@@ -24,8 +24,8 @@ describe("Project Workspace: Activity Log, Invite Client & Manage Client Access 
       expect(pageContent).toContain('className="workspace-activity-card"');
       expect(cssContent).toContain(".workspace-activity-card");
       expect(cssContent).toContain("border-radius: 14px");
-      expect(cssContent).toContain("background: #FFFFFF");
-      expect(cssContent).toContain("box-shadow: 0px 0px 6px rgba(0, 0, 0, 0.06)");
+      expect(cssContent).toContain("background: var(--surface-1)");
+      expect(cssContent).toContain("box-shadow: 0px 0px 6px color-mix(in srgb, var(--shadow-black) 6%, transparent)");
     });
 
     it("structures each activity row with 32px user avatar (Ellipse 21) and initials", () => {
@@ -45,8 +45,8 @@ describe("Project Workspace: Activity Log, Invite Client & Manage Client Access 
       expect(cssContent).toContain(".workspace-activity-author");
       expect(cssContent).toContain(".workspace-activity-verb");
       expect(cssContent).toContain(".workspace-activity-target");
-      expect(cssContent).toContain("color: #0F172A");
-      expect(cssContent).toContain("color: #64748B");
+      expect(cssContent).toContain("color: var(--text-primary)");
+      expect(cssContent).toContain("color: var(--text-tertiary)");
     });
 
     it("renders Line 2 with relative timestamp (Urbanist 12px 500 #64748B), dot separator, and category tag", () => {
@@ -61,7 +61,7 @@ describe("Project Workspace: Activity Log, Invite Client & Manage Client Access 
     it("includes #EBEBEB divider (Rectangle 71) between activity rows", () => {
       expect(pageContent).toContain("workspace-activity-divider");
       expect(cssContent).toContain(".workspace-activity-divider");
-      expect(cssContent).toContain("background: #EBEBEB");
+      expect(cssContent).toContain("background: var(--x-bg-ebebeb)");
       expect(cssContent).toContain("height: 1px");
     });
 
@@ -69,7 +69,7 @@ describe("Project Workspace: Activity Log, Invite Client & Manage Client Access 
       expect(pageContent).toContain("workspace-activity-filters");
       expect(pageContent).toContain("workspace-activity-filter-btn");
       expect(cssContent).toContain(".workspace-activity-filter-btn.active");
-      expect(cssContent).toContain("color: #2563EB");
+      expect(cssContent).toContain("color: var(--link)");
     });
   });
 
@@ -80,7 +80,7 @@ describe("Project Workspace: Activity Log, Invite Client & Manage Client Access 
       expect(cssContent).toContain(".workspace-client-modal-card");
       expect(cssContent).toContain("width: 590px");
       expect(cssContent).toContain("border-radius: 16px");
-      expect(cssContent).toContain("background: rgba(255, 255, 255, 0.6)");
+      expect(cssContent).toContain("background: color-mix(in srgb, var(--surface-1) 60%, transparent)");
     });
 
     it("renders project metadata banner (Frame 2147225360) with project ID and name", () => {
@@ -90,8 +90,8 @@ describe("Project Workspace: Activity Log, Invite Client & Manage Client Access 
       expect(pageContent).toContain(">ID<");
       expect(pageContent).toContain(">PROJECT<");
       expect(cssContent).toContain(".workspace-client-meta-banner");
-      expect(cssContent).toContain("background: rgba(226, 232, 240, 0.2)");
-      expect(cssContent).toContain("border: 1px solid #E2E8F0");
+      expect(cssContent).toContain("background: color-mix(in srgb, var(--x-bg-e2e8f0) 20%, transparent)");
+      expect(cssContent).toContain("border: 1px solid var(--border-default)");
     });
 
     it("renders 2-column input grid for Client Name and Client Email (48px height, 8px radius)", () => {
@@ -117,7 +117,7 @@ describe("Project Workspace: Activity Log, Invite Client & Manage Client Access 
       expect(pageContent).toContain("workspace-client-btn-primary");
       expect(pageContent).toContain("Send Invitation");
       expect(cssContent).toContain(".workspace-client-btn-primary");
-      expect(cssContent).toContain("background: #2563EB");
+      expect(cssContent).toContain("background: var(--brand)");
       expect(cssContent).toContain("border-radius: 6px");
     });
   });
@@ -132,7 +132,7 @@ describe("Project Workspace: Activity Log, Invite Client & Manage Client Access 
       expect(pageContent).toContain("workspace-client-btn-revoke");
       expect(pageContent).toContain("Revoke Access");
       expect(cssContent).toContain(".workspace-client-btn-revoke");
-      expect(cssContent).toContain("color: #D90606");
+      expect(cssContent).toContain("color: var(--x-text-d90606)");
     });
 
     it("renders Save & Send Updates primary button (#2563EB) in footer action group", () => {

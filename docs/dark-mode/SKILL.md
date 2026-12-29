@@ -1,6 +1,6 @@
 # Skill: theming in this codebase
 
-Status: tokens defined in `app/theme-tokens.css`; see `TOKENS.md`. Awaiting approval of Phase 1.
+Status: all app screens converted, behind `NEXT_PUBLIC_DARK_MODE=1`. Tokens are listed in `TOKENS.md`.
 
 ## Facts about the styling
 - Plain CSS files plus inline `style={{…}}` objects. No Tailwind, no CSS-in-JS, so `dark:` classes from generic guides do not apply.
@@ -9,7 +9,7 @@ Status: tokens defined in `app/theme-tokens.css`; see `TOKENS.md`. Awaiting appr
 - About 90 test files read source text and assert literal colours. Changing a colour can fail a test that has nothing to do with behaviour.
 
 ## Tokens
-Defined in `app/theme-tokens.css`, listed with conversion rules in `TOKENS.md`. The existing `--scrim`, `--dialog-edge` and `--dialog-shadow` move onto them in batch 1.
+Defined in `app/theme-tokens.css`, listed with conversion rules in `TOKENS.md`. One-off shades are in `app/theme-tokens-exact.css`.
 
 ## Adding a themed component
 1. Use semantic tokens only; never a primitive or a literal.

@@ -46,7 +46,7 @@ describe("BOQ Template Detail → Usage Tab Figma Redesign Verification", () => 
     expect(css).toContain(".boq-usage-title");
     expect(css).toContain(".boq-usage-desc");
     expect(css).toContain(".boq-usage-search-box");
-    expect(css).toContain("rgba(255, 255, 255, 0.36)");
+    expect(css).toContain("color-mix(in srgb, var(--surface-1) 36%, transparent)");
     expect(css).toContain("backdrop-filter: blur(20.4px)");
     expect(css).toContain("width: 260px");
     expect(css).toContain("height: 46px");
@@ -65,7 +65,7 @@ describe("BOQ Template Detail → Usage Tab Figma Redesign Verification", () => 
     const css = fs.readFileSync(cssPath, "utf-8");
     expect(css).toContain(".boq-usage-kpi-grid");
     expect(css).toContain(".boq-usage-kpi-card");
-    expect(css).toContain("background: rgba(255, 255, 255, 0.6)");
+    expect(css).toContain("background: color-mix(in srgb, var(--surface-1) 60%, transparent)");
     expect(css).toContain("height: 116px");
     expect(css).toContain("padding: 20px");
     expect(css).toContain(".boq-usage-kpi-label");
@@ -76,11 +76,11 @@ describe("BOQ Template Detail → Usage Tab Figma Redesign Verification", () => 
   it("6. Verifies CSS specifications for Main Table Panel & Header (Frame 2147225069 & Frame 57)", () => {
     const css = fs.readFileSync(cssPath, "utf-8");
     expect(css).toContain(".boq-usage-main-panel");
-    expect(css).toContain("background: rgba(255, 255, 255, 0.6)");
+    expect(css).toContain("background: color-mix(in srgb, var(--surface-1) 60%, transparent)");
     expect(css).toContain("width: 992.5px");
     expect(css).toContain("min-height: 495px");
     expect(css).toContain(".boq-usage-thead-row");
-    expect(css).toContain("background: #E4ECFB"); // Header background
+    expect(css).toContain("background: var(--tint-blue-3)"); // Header background
     expect(css).toContain("height: 36px");
     expect(css).toContain(".boq-usage-th-project");
     expect(css).toContain(".boq-usage-th-type");
@@ -96,7 +96,7 @@ describe("BOQ Template Detail → Usage Tab Figma Redesign Verification", () => 
     const css = fs.readFileSync(cssPath, "utf-8");
     expect(css).toContain(".boq-usage-row");
     expect(css).toContain("height: 56px");
-    expect(css).toContain("border-bottom: 1px solid #EBEBEB");
+    expect(css).toContain("border-bottom: 1px solid var(--border-neutral)");
     expect(css).toContain(".boq-usage-badge.project");
     expect(css).toContain(".boq-usage-badge.estimate");
     expect(css).toContain(".boq-usage-badge.boq");
@@ -109,7 +109,7 @@ describe("BOQ Template Detail → Usage Tab Figma Redesign Verification", () => 
     expect(css).toContain("height: 32px");
     expect(css).toContain(".boq-usage-pagination");
     expect(css).toContain(".boq-usage-page-btn.active");
-    expect(css).toContain("background: #E4ECFB");
+    expect(css).toContain("background: var(--tint-blue-3)");
     expect(css).toContain(".boq-usage-per-page-select");
   });
 
@@ -123,7 +123,7 @@ describe("BOQ Template Detail → Usage Tab Figma Redesign Verification", () => 
     expect(css).toContain("width: 124px");
     expect(css).toContain("height: 124px");
     expect(css).toContain(".boq-usage-view-versions-link");
-    expect(css).toContain("color: #2563EB");
+    expect(css).toContain("color: var(--link)");
     expect(css).toContain(".boq-usage-type-card");
     expect(css).toContain("min-height: 217px");
     expect(css).toContain(".boq-usage-type-bar-track");

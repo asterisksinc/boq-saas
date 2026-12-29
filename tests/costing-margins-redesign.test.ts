@@ -26,19 +26,19 @@ describe("Costing Margins Redesign (Figma CSS Accurate)", () => {
     it("uses scoped costing-page-shell and applies Figma atmospheric linear gradient", () => {
       expect(pageContent).toContain('import "./costing-redesign.css"');
       expect(cssContent).toContain(".costing-page-shell");
-      expect(cssContent).toContain("background: linear-gradient(180deg, var(--brand) -371.16%, rgba(37, 99, 235, 0) 100%)");
+      expect(cssContent).toContain("background: linear-gradient(180deg, var(--brand) -371.16%, color-mix(in srgb, var(--info-solid) 0%, transparent) 100%)");
       expect(cssContent).toContain("opacity: 0.5");
     });
 
     it("maintains Urbanist typography and Figma color tokens", () => {
-      expect(cssContent).toContain("#2563EB"); // Primary blue
-      expect(cssContent).toContain("#0F172A"); // Dark text
-      expect(cssContent).toContain("#64748B"); // Slate text
-      expect(cssContent).toContain("#E4ECFB"); // Table header background
-      expect(cssContent).toContain("#16A34A"); // Positive green
-      expect(cssContent).toContain("#CE0045"); // Negative red indicator
-      expect(cssContent).toContain("#DC2626"); // Critical red
-      expect(cssContent).toContain("#EBEBEB"); // Divider line
+      expect(cssContent).toContain("var(--link)"); // Primary blue
+      expect(cssContent).toContain("var(--text-primary)"); // Dark text
+      expect(cssContent).toContain("var(--text-tertiary)"); // Slate text
+      expect(cssContent).toContain("var(--tint-blue-3)"); // Table header background
+      expect(cssContent).toContain("var(--success-solid)"); // Positive green
+      expect(cssContent).toContain("var(--x-text-ce0045)"); // Negative red indicator
+      expect(cssContent).toContain("var(--danger-solid)"); // Critical red
+      expect(cssContent).toContain("var(--border-neutral)"); // Divider line
     });
   });
 
@@ -67,7 +67,7 @@ describe("Costing Margins Redesign (Figma CSS Accurate)", () => {
 
     it("renders four KPI cards with glass styling and 20px padding", () => {
       expect(cssContent).toContain(".costing-margins-kpi-card {");
-      expect(cssContent).toContain("background: rgba(255, 255, 255, 0.6);");
+      expect(cssContent).toContain("background: color-mix(in srgb, var(--surface-1) 60%, transparent);");
       expect(cssContent).toContain("border-radius: 6px;");
       expect(cssContent).toContain("padding: 20px;");
       expect(cssContent).toContain("gap: 8px;");
@@ -113,9 +113,9 @@ describe("Costing Margins Redesign (Figma CSS Accurate)", () => {
       expect(tabContent).toContain("costing-trend-x-axis");
       expect(tabContent).toContain("costing-trend-tooltip");
       expect(cssContent).toContain(".costing-legend-badge-current {");
-      expect(cssContent).toContain("background: #2563EB;");
+      expect(cssContent).toContain("background: var(--brand);");
       expect(cssContent).toContain(".costing-trend-tooltip {");
-      expect(cssContent).toContain("background: #010101;");
+      expect(cssContent).toContain("background: var(--x-bg-010101);");
     });
 
     it("Panel B: renders Margin by Category with 147px x 8px progress track and delta", () => {
@@ -126,7 +126,7 @@ describe("Costing Margins Redesign (Figma CSS Accurate)", () => {
       expect(cssContent).toContain(".costing-catmargin-track {");
       expect(cssContent).toContain("width: 147px;");
       expect(cssContent).toContain("height: 8px;");
-      expect(cssContent).toContain("background: #E2E8F0;");
+      expect(cssContent).toContain("background: var(--fill-strong);");
     });
 
     it("Panel C: renders Low Margin Items summary list with 32x32 thumb and status badges", () => {
@@ -136,9 +136,9 @@ describe("Costing Margins Redesign (Figma CSS Accurate)", () => {
       expect(cssContent).toContain("width: 32px;");
       expect(cssContent).toContain("height: 32px;");
       expect(cssContent).toContain(".costing-lowmargin-badge.is-critical");
-      expect(cssContent).toContain("color: #DC2626;");
+      expect(cssContent).toContain("color: var(--danger-solid);");
       expect(cssContent).toContain(".costing-lowmargin-badge.is-active");
-      expect(cssContent).toContain("color: #16A34A;");
+      expect(cssContent).toContain("color: var(--success-solid);");
     });
   });
 
@@ -160,7 +160,7 @@ describe("Costing Margins Redesign (Figma CSS Accurate)", () => {
       expect(tabContent).toContain(">PRIMARY IMPACT</th>");
       expect(cssContent).toContain(".costing-impact-table-header {");
       expect(cssContent).toContain("height: 36px;");
-      expect(cssContent).toContain("background: #E4ECFB;");
+      expect(cssContent).toContain("background: var(--tint-blue-3);");
       expect(cssContent).toContain(".costing-col-impact-driver {");
       expect(cssContent).toContain("width: 200px;");
       expect(cssContent).toContain(".costing-col-impact-val {");

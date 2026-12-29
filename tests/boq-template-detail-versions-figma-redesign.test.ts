@@ -46,7 +46,7 @@ describe("BOQ Template Detail → Versions Tab Figma Redesign Verification", () 
     expect(css).toContain(".boq-versions-title");
     expect(css).toContain(".boq-versions-desc");
     expect(css).toContain(".boq-versions-search-box");
-    expect(css).toContain("rgba(255, 255, 255, 0.36)");
+    expect(css).toContain("color-mix(in srgb, var(--surface-1) 36%, transparent)");
     expect(css).toContain("backdrop-filter: blur(20.4px)");
     expect(css).toContain("width: 260px");
     expect(css).toContain("height: 46px");
@@ -57,7 +57,7 @@ describe("BOQ Template Detail → Versions Tab Figma Redesign Verification", () 
     expect(css).toContain("width: 102px");
     expect(css).toContain(".boq-versions-new-btn");
     expect(css).toContain("width: 132px");
-    expect(css).toContain("background: #2563EB");
+    expect(css).toContain("background: var(--brand)");
     expect(css).toContain(".boq-versions-icon-btn");
     expect(css).toContain("width: 48px");
   });
@@ -66,7 +66,7 @@ describe("BOQ Template Detail → Versions Tab Figma Redesign Verification", () 
     const css = fs.readFileSync(cssPath, "utf-8");
     expect(css).toContain(".boq-versions-kpi-grid");
     expect(css).toContain(".boq-versions-kpi-card");
-    expect(css).toContain("background: rgba(255, 255, 255, 0.6)");
+    expect(css).toContain("background: color-mix(in srgb, var(--surface-1) 60%, transparent)");
     expect(css).toContain("height: 116px");
     expect(css).toContain("padding: 20px");
     expect(css).toContain("gap: 8px");
@@ -83,27 +83,27 @@ describe("BOQ Template Detail → Versions Tab Figma Redesign Verification", () 
     expect(css).toContain("height: 46px");
     expect(css).toContain(".boq-versions-tab-pill");
     expect(css).toContain(".boq-versions-tab-pill.active");
-    expect(css).toContain("background: #EFF6FF");
-    expect(css).toContain("color: #2563EB");
+    expect(css).toContain("background: var(--info-bg)");
+    expect(css).toContain("color: var(--link)");
     expect(css).toContain(".boq-versions-mychanges-toggle");
   });
 
   it("7. Verifies CSS specifications for Full-Width Table Card & Inner Table Surface (Frame 2147225085 / 2147225072)", () => {
     const css = fs.readFileSync(cssPath, "utf-8");
     expect(css).toContain(".boq-versions-history-card");
-    expect(css).toContain("background: rgba(255, 255, 255, 0.6)");
+    expect(css).toContain("background: color-mix(in srgb, var(--surface-1) 60%, transparent)");
     expect(css).toContain("max-width: 1326px");
     expect(css).toContain("min-height: 548px");
     expect(css).toContain("padding: 20px");
     expect(css).toContain("border-radius: 6px");
-    expect(css).toContain("background: #F9FBFD"); // Inner table surface
+    expect(css).toContain("background: var(--x-bg-f9fbfd)"); // Inner table surface
   });
 
   it("8. Verifies CSS specifications for Table Header (Frame 57: #E4ECFB, 36px high, radius 8px, 10 columns)", () => {
     const css = fs.readFileSync(cssPath, "utf-8");
     expect(css).toContain(".boq-versions-thead");
     expect(css).toContain("height: 36px");
-    expect(css).toContain("background: #E4ECFB");
+    expect(css).toContain("background: var(--tint-blue-3)");
     expect(css).toContain("border-radius: 8px");
     expect(css).toContain(".boq-vcol-version { width: 86px; }");
     expect(css).toContain(".boq-vcol-status { width: 162px; }");
@@ -121,22 +121,22 @@ describe("BOQ Template Detail → Versions Tab Figma Redesign Verification", () 
     const css = fs.readFileSync(cssPath, "utf-8");
     expect(css).toContain(".boq-versions-row");
     expect(css).toContain("height: 56px");
-    expect(css).toContain("border-bottom: 1px solid #EBEBEB");
-    expect(css).toContain("background: rgba(37, 99, 235, 0.05)");
+    expect(css).toContain("border-bottom: 1px solid var(--border-neutral)");
+    expect(css).toContain("background: color-mix(in srgb, var(--info-solid) 5%, transparent)");
     expect(css).toContain(".boq-ver-badge");
     expect(css).toContain("border-radius: 9999px");
     expect(css).toContain(".boq-ver-badge.published");
-    expect(css).toContain("rgba(22, 163, 74, 0.12)");
+    expect(css).toContain("color-mix(in srgb, var(--success-solid) 12%, transparent)");
     expect(css).toContain(".boq-ver-badge.draft");
-    expect(css).toContain("rgba(37, 99, 235, 0.12)");
+    expect(css).toContain("color-mix(in srgb, var(--info-solid) 12%, transparent)");
     expect(css).toContain(".boq-ver-badge.superseded");
-    expect(css).toContain("rgba(250, 176, 0, 0.1)");
+    expect(css).toContain("color-mix(in srgb, var(--x-text-fab000) 10%, transparent)");
     expect(css).toContain(".boq-ver-badge.archived");
-    expect(css).toContain("rgba(100, 116, 139, 0.12)");
+    expect(css).toContain("color-mix(in srgb, var(--text-tertiary) 12%, transparent)");
     expect(css).toContain(".boq-ver-changes-pill.high");
-    expect(css).toContain("rgba(220, 38, 38, 0.1)");
+    expect(css).toContain("color-mix(in srgb, var(--danger-solid) 10%, transparent)");
     expect(css).toContain(".boq-ver-changes-pill.medium");
-    expect(css).toContain("rgba(250, 176, 0, 0.1)");
+    expect(css).toContain("color-mix(in srgb, var(--x-text-fab000) 10%, transparent)");
   });
 
   it("10. Verifies CSS specifications for Footer & Pagination (Frame 2147225166)", () => {
@@ -147,10 +147,10 @@ describe("BOQ Template Detail → Versions Tab Figma Redesign Verification", () 
     expect(css).toContain(".boq-versions-page-btn");
     expect(css).toContain("width: 34px");
     expect(css).toContain("height: 34px");
-    expect(css).toContain("border: 1px solid #EBEBEB");
-    expect(css).toContain("background: #E4ECFB");
-    expect(css).toContain("border: 1px solid #2563EB");
-    expect(css).toContain("color: #2563EB");
+    expect(css).toContain("border: 1px solid var(--border-neutral)");
+    expect(css).toContain("background: var(--tint-blue-3)");
+    expect(css).toContain("border: 1px solid var(--brand)");
+    expect(css).toContain("color: var(--link)");
     expect(css).toContain(".boq-versions-per-page");
     expect(css).toContain(".boq-versions-select");
     expect(css).toContain("width: 83px");
@@ -164,9 +164,9 @@ describe("BOQ Template Detail → Versions Tab Figma Redesign Verification", () 
     expect(css).toContain(".boq-versions-card");
     expect(css).toContain(".boq-versions-kv-list");
     expect(css).toContain(".boq-versions-timeline-dot");
-    expect(css).toContain("background: #16A34A");
+    expect(css).toContain("background: var(--x-bg-16a34a)");
     expect(css).toContain(".boq-versions-timeline-dot.purple");
-    expect(css).toContain("background: #533AFD");
+    expect(css).toContain("background: var(--x-bg-533afd)");
     expect(css).toContain(".boq-versions-detail-btn");
   });
 

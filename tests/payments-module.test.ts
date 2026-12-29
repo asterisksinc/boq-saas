@@ -458,9 +458,9 @@ describe("Payments Module — Sidebar, Domain Logic, UI Parity & Export/Import",
                 expect(table).toContain(col);
             }
 
-            expect(css).toContain("--pay-blue: #2563eb;");
-            expect(css).toContain("--pay-head: #e4ecfb;");
-            expect(css).toContain("--pay-divider: #ebebeb;");
+            expect(css).toContain("--pay-blue: var(--link);");
+            expect(css).toContain("--pay-head: var(--tint-blue-3);");
+            expect(css).toContain("--pay-divider: var(--border-neutral);");
             expect(css).toContain("height: 56px;");
             expect(css).toContain("height: 36px;");
             expect(importModal).toContain("Unable to reach the workspace backend.");

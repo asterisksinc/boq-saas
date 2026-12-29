@@ -90,8 +90,8 @@ describe("Redesigned Proposals & Quotations Module UI", () => {
 
   it("preserves Figma design tokens and adds responsive styles for filters, editor sections, and PDF preview", () => {
     expect(cssSrc).toContain("'Urbanist'");
-    expect(cssSrc).toContain("#2563EB");
-    expect(cssSrc).toContain("#EBEBEB");
+    expect(cssSrc).toContain("var(--link)");
+    expect(cssSrc).toContain("var(--border-neutral)");
     expect(cssSrc).toContain(".proposals-filter-bar");
     expect(cssSrc).toContain(".proposal-editor-wide-modal");
     expect(cssSrc).toContain(".proposal-room-editor-table");

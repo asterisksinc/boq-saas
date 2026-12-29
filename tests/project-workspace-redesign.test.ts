@@ -13,7 +13,7 @@ describe("Project Workspace Tab Redesign (Figma CSS Accurate)", () => {
     it("defines the .po-workspace-* container and translucent 5-summary KPI panel", () => {
       expect(cssContent).toContain(".po-workspace-container");
       expect(cssContent).toContain(".po-workspace-summary-panel");
-      expect(cssContent).toContain("background: rgba(255, 255, 255, 0.6)");
+      expect(cssContent).toContain("background: color-mix(in srgb, var(--surface-1) 60%, transparent)");
       expect(cssContent).toContain(".po-workspace-kpi-grid");
       expect(cssContent).toContain("grid-template-columns: repeat(5, 1fr)");
     });
@@ -21,13 +21,13 @@ describe("Project Workspace Tab Redesign (Figma CSS Accurate)", () => {
     it("defines KPI summary card styles with 14px radius, 32px values, 12px labels, and #D90606 alert color", () => {
       expect(cssContent).toContain(".po-workspace-kpi-card");
       expect(cssContent).toContain("border-radius: 14px");
-      expect(cssContent).toContain("box-shadow: 0px 0px 6px rgba(0, 0, 0, 0.06)");
+      expect(cssContent).toContain("box-shadow: 0px 0px 6px color-mix(in srgb, var(--shadow-black) 6%, transparent)");
       expect(cssContent).toContain(".po-workspace-kpi-label");
       expect(cssContent).toContain("font-size: 12px");
       expect(cssContent).toContain(".po-workspace-kpi-value");
       expect(cssContent).toContain("font-size: 32px");
       expect(cssContent).toContain(".po-workspace-kpi-value.danger");
-      expect(cssContent).toContain("#D90606");
+      expect(cssContent).toContain("var(--x-text-d90606)");
     });
 
     it("defines two-column main layout with 16px gap and translucent panel containers", () => {
@@ -42,21 +42,21 @@ describe("Project Workspace Tab Redesign (Figma CSS Accurate)", () => {
       expect(cssContent).toContain(".po-stage-card");
       expect(cssContent).toContain(".po-stage-dot");
       expect(cssContent).toContain(".po-stage-dot.done");
-      expect(cssContent).toContain("#16A34A");
+      expect(cssContent).toContain("var(--success-solid)");
       expect(cssContent).toContain(".po-stage-dot.in-progress");
-      expect(cssContent).toContain("#A37D16");
+      expect(cssContent).toContain("var(--x-bg-a37d16)");
       expect(cssContent).toContain(".po-stage-dot.upcoming");
-      expect(cssContent).toContain("#ECEEF1");
+      expect(cssContent).toContain("var(--x-bg-eceef1)");
 
       expect(cssContent).toContain(".po-stage-name.is-completed");
       expect(cssContent).toContain("text-decoration-line: line-through");
 
       expect(cssContent).toContain(".po-stage-badge.done");
-      expect(cssContent).toContain("rgba(22, 163, 74, 0.12)");
+      expect(cssContent).toContain("color-mix(in srgb, var(--success-solid) 12%, transparent)");
       expect(cssContent).toContain(".po-stage-badge.in-progress");
-      expect(cssContent).toContain("rgba(163, 125, 22, 0.12)");
+      expect(cssContent).toContain("color-mix(in srgb, var(--x-text-a37d16) 12%, transparent)");
       expect(cssContent).toContain(".po-stage-badge.upcoming");
-      expect(cssContent).toContain("rgba(100, 116, 139, 0.12)");
+      expect(cssContent).toContain("color-mix(in srgb, var(--text-tertiary) 12%, transparent)");
       expect(cssContent).toContain(".po-stage-date");
     });
 
@@ -65,18 +65,18 @@ describe("Project Workspace Tab Redesign (Figma CSS Accurate)", () => {
       expect(cssContent).toContain(".po-workspace-filter-group");
       expect(cssContent).toContain(".po-workspace-filter-btn");
       expect(cssContent).toContain(".po-workspace-filter-btn.is-active");
-      expect(cssContent).toContain("background: #EFF6FF");
-      expect(cssContent).toContain("color: #2563EB");
+      expect(cssContent).toContain("background: var(--info-bg)");
+      expect(cssContent).toContain("color: var(--link)");
 
       expect(cssContent).toContain(".po-workspace-add-task-btn");
-      expect(cssContent).toContain("background: #2563EB");
+      expect(cssContent).toContain("background: var(--brand)");
       expect(cssContent).toContain("border-radius: 6px");
     });
 
     it("defines Task Card styling with check button, metadata items, priority badges, and overdue alert", () => {
       expect(cssContent).toContain(".po-task-card");
       expect(cssContent).toContain(".po-task-card.is-overdue");
-      expect(cssContent).toContain("border-left: 3px solid #DC2626");
+      expect(cssContent).toContain("border-left: 3px solid var(--x-border-dc2626)");
       expect(cssContent).toContain(".po-task-check-btn");
       expect(cssContent).toContain(".po-task-check-btn.is-completed");
       expect(cssContent).toContain(".po-task-title");

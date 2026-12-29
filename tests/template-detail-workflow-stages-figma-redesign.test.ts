@@ -78,7 +78,7 @@ describe("Project Template Detail → Workflow → Stages Figma Redesign Verific
     // CSS dimensions for controls
     expect(css).toMatch(/\.td-workflow-search-box\s*\{[^}]*width:\s*260px/);
     expect(css).toMatch(/\.td-workflow-search-box\s*\{[^}]*height:\s*46px/);
-    expect(css).toMatch(/\.td-wf-btn-add\s*\{[^}]*background:\s*#2563EB/);
+    expect(css).toMatch(/\.td-wf-btn-add\s*\{[^}]*background:\s*var\(--brand\)/);
     expect(css).toMatch(/\.td-wf-btn-add\s*\{[^}]*height:\s*46px/);
   });
 
@@ -91,7 +91,7 @@ describe("Project Template Detail → Workflow → Stages Figma Redesign Verific
     expect(workflowParentCode).toContain('"Rules"');
 
     // Active bottom border indicator in CSS
-    expect(css).toMatch(/\.td-wf-subtab\.active::after\s*\{[^}]*background:\s*#2563EB/);
+    expect(css).toMatch(/\.td-wf-subtab\.active::after\s*\{[^}]*background:\s*var\(--brand\)/);
     expect(css).toMatch(/\.td-wf-subtab\.active::after\s*\{[^}]*height:\s*3px/);
   });
 
@@ -130,8 +130,8 @@ describe("Project Template Detail → Workflow → Stages Figma Redesign Verific
 
     // Selected stage styling in CSS
     expect(css).toMatch(/\.td-wf-outline-sidebar\s*\{[^}]*backdrop-filter:\s*blur\(20\.4px\)/);
-    expect(css).toMatch(/\.td-wf-outline-sidebar\s*\.stage-row\.selected\s*\{[^}]*background:\s*#EFF6FF/);
-    expect(css).toMatch(/\.td-wf-outline-sidebar\s*\.stage-row\.selected\s*\{[^}]*color:\s*#2563EB/);
+    expect(css).toMatch(/\.td-wf-outline-sidebar\s*\.stage-row\.selected\s*\{[^}]*background:\s*var\(--info-bg\)/);
+    expect(css).toMatch(/\.td-wf-outline-sidebar\s*\.stage-row\.selected\s*\{[^}]*color:\s*var\(--link\)/);
   });
 
   it("6. Verifies Center Column: Tasks Table (10 Columns, #E4ECFB Header, 56px Rows)", () => {
@@ -146,12 +146,12 @@ describe("Project Template Detail → Workflow → Stages Figma Redesign Verific
     expect(stagesViewCode).toContain("RATE STATUS");
 
     // Table header background #E4ECFB & 36px height in CSS
-    expect(css).toMatch(/\.td-wf-tasks-table\s*thead\s*\{[^}]*background:\s*#E4ECFB/);
+    expect(css).toMatch(/\.td-wf-tasks-table\s*thead\s*\{[^}]*background:\s*var\(--tint-blue-3\)/);
     expect(css).toMatch(/\.td-wf-tasks-table\s*thead\s*\{[^}]*height:\s*36px/);
 
     // Table body rows: 56px height
     expect(css).toMatch(/\.td-wf-tasks-table\s*tbody\s*tr\s*\{[^}]*height:\s*56px/);
-    expect(css).toMatch(/\.td-wf-tasks-table\s*tbody\s*tr\s*\{[^}]*border-bottom:\s*1px\s*solid\s*#EBEBEB/);
+    expect(css).toMatch(/\.td-wf-tasks-table\s*tbody\s*tr\s*\{[^}]*border-bottom:\s*1px\s*solid\s*var\(--border-neutral\)/);
 
     // Pagination row
     expect(stagesViewCode).toContain("target-table-pagination-row");

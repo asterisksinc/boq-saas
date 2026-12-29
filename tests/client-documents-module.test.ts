@@ -54,8 +54,8 @@ describe("Client Documents Module — Visual & Interaction Parity (Screenshots 1
         const content = readFileSync(iconPath, "utf-8");
         expect(content).toContain('width="40"');
         expect(content).toContain('height="40"');
-        expect(content).toContain('fill="#E4ECFB"');
-        expect(content).toContain('fill="#2563EB"');
+        expect(content).toContain('fill="var(--tint-blue-3)"');
+        expect(content).toContain('fill="var(--link)"');
     });
 
     it("verifies FolderList contains table headers, grid view, and 3-dot menu matching design reference", () => {

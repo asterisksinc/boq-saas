@@ -43,8 +43,8 @@ describe("Documents Workspace Redesign — Figma Reference 1 (Root View) Parity"
 
     const css = readFileSync(cssPath, "utf-8");
     expect(css).toContain(".workspace-doc-icon-folder");
-    expect(css).toContain("background: #E4ECFB");
-    expect(css).toContain("color: #2563EB");
+    expect(css).toContain("background: var(--tint-blue-3)");
+    expect(css).toContain("color: var(--link)");
   });
 
   it("verifies folder 3-dots More menu provides Open Folder, Excel export, PDF export, and Delete Folder", () => {
@@ -87,10 +87,10 @@ describe("Documents Workspace Redesign — Figma Reference 2 (Opened Folder View
     const css = readFileSync(cssPath, "utf-8");
     expect(css).toContain(".workspace-doc-summary-card");
     expect(css).toContain("min-height: 82px");
-    expect(css).toContain("border: 1px solid #2563EB");
+    expect(css).toContain("border: 1px solid var(--brand)");
     expect(css).toContain("border-radius: 12px");
     expect(css).toContain(".workspace-doc-summary-badge");
-    expect(css).toContain("background: #2563EB");
+    expect(css).toContain("background: var(--brand)");
   });
 
   it("verifies document table headers match Figma Reference 2: NAME, PROJECT, SIZE, MODIFIED", () => {
@@ -106,8 +106,8 @@ describe("Documents Workspace Redesign — Figma Reference 2 (Opened Folder View
 
     const css = readFileSync(cssPath, "utf-8");
     expect(css).toContain(".workspace-doc-icon-file");
-    expect(css).toContain("background: #F2F3F2");
-    expect(css).toContain("color: #64748B");
+    expect(css).toContain("background: var(--x-bg-f2f3f2)");
+    expect(css).toContain("color: var(--text-tertiary)");
   });
 
   it("verifies document row displays Approved badge and 3-dots menu with View and Delete", () => {
@@ -151,7 +151,7 @@ describe("Documents Workspace Redesign — Mandatory Business Rules Enforcement"
     expect(docCss).toContain("grid-template-columns: repeat(4, minmax(0, 1fr))");
     expect(docCss).toContain("gap: 8px");
     expect(docCss).toContain("min-height: 138px");
-    expect(docCss).toContain("background: rgba(255, 255, 255, 0.6)");
+    expect(docCss).toContain("background: color-mix(in srgb, var(--surface-1) 60%, transparent)");
   });
 
   it("Rule A: ensures backend listDocuments checks approvedOnly parameter and resolves authoritative approvals", () => {
@@ -217,19 +217,19 @@ describe("Documents Workspace Redesign — CSS Specification & Tokens", () => {
   it("verifies floating dropdown menu styles (156px min-width, 16px radius, #FFFFFF, shadow)", () => {
     expect(css).toContain(".workspace-doc-dropdown");
     expect(css).toContain("min-width: 156px");
-    expect(css).toContain("background: #FFFFFF");
+    expect(css).toContain("background: var(--surface-1)");
     expect(css).toContain("border-radius: 16px");
     expect(css).toContain("z-index: 60");
-    expect(css).toContain("box-shadow: 0px 16px 32px -12px rgba(14, 18, 27, 0.1)");
+    expect(css).toContain("box-shadow: 0px 16px 32px -12px color-mix(in srgb, var(--x-bg-0e121b) 10%, transparent)");
   });
 
   it("verifies table header pills with #E4ECFB background and 56px rows with #EBEBEB divider", () => {
     expect(css).toContain(".workspace-doc-table-head > div");
-    expect(css).toContain("background: #E4ECFB");
+    expect(css).toContain("background: var(--tint-blue-3)");
     expect(css).toContain("height: 36px");
     expect(css).toContain("border-radius: 4px");
     expect(css).toContain(".workspace-doc-table-row");
-    expect(css).toContain("border-bottom: 1px solid #EBEBEB");
+    expect(css).toContain("border-bottom: 1px solid var(--border-neutral)");
   });
 
   it("verifies grid view layout and card styling", () => {
@@ -266,7 +266,7 @@ describe("Documents Workspace Redesign — Figma Frame 2147225093 (New Folder Mo
     expect(css).toContain(".workspace-doc-modal-card");
     expect(css).toContain("width: 400px");
     expect(css).toContain("border-radius: 16px");
-    expect(css).toContain("background: rgba(255, 255, 255, 0.6)");
+    expect(css).toContain("background: color-mix(in srgb, var(--surface-1) 60%, transparent)");
   });
 
   it("verifies inner panel with 368px width, 14px radius, Folder Name * label, and 48px input", () => {
@@ -277,11 +277,11 @@ describe("Documents Workspace Redesign — Figma Frame 2147225093 (New Folder Mo
     expect(content).toContain('workspace-doc-modal-input');
 
     expect(css).toContain(".workspace-doc-modal-panel");
-    expect(css).toContain("background: #FFFFFF");
+    expect(css).toContain("background: var(--surface-1)");
     expect(css).toContain("border-radius: 14px");
     expect(css).toContain(".workspace-doc-modal-input");
     expect(css).toContain("height: 48px");
-    expect(css).toContain("border: 1px solid #E2E8F0");
+    expect(css).toContain("border: 1px solid var(--border-default)");
     expect(css).toContain("border-radius: 8px");
   });
 
@@ -295,11 +295,11 @@ describe("Documents Workspace Redesign — Figma Frame 2147225093 (New Folder Mo
     expect(css).toContain(".workspace-doc-btn-cancel");
     expect(css).toContain("height: 46px");
     expect(css).toContain("min-width: 71px");
-    expect(css).toContain("background: #FFFFFF");
+    expect(css).toContain("background: var(--surface-1)");
     expect(css).toContain(".workspace-doc-btn-submit");
     expect(css).toContain("height: 46px");
     expect(css).toContain("min-width: 113px");
-    expect(css).toContain("background: #2563EB");
+    expect(css).toContain("background: var(--brand)");
   });
 });
 
@@ -323,13 +323,13 @@ describe("Documents Workspace Redesign — Figma Frame 2147225094 (Upload Files 
     expect(content).toContain('or click to browse your computer');
 
     expect(css).toContain(".workspace-doc-dropzone");
-    expect(css).toContain("background: #F2F3F2");
-    expect(css).toContain("border: 1px dashed #E2E8F0");
+    expect(css).toContain("background: var(--x-bg-f2f3f2)");
+    expect(css).toContain("border: 1px dashed var(--border-default)");
     expect(css).toContain("border-radius: 12px");
     expect(css).toContain(".workspace-doc-dropzone-badge");
     expect(css).toContain("width: 42px");
     expect(css).toContain("height: 42px");
-    expect(css).toContain("background: #E2E4E2");
+    expect(css).toContain("background: var(--x-bg-e2e4e2)");
   });
 
   it("verifies Save & Upload button (122x46px #2563EB with disabled opacity 0.6)", () => {
@@ -356,8 +356,8 @@ describe("Documents Workspace Redesign — Figma Frame 2147225027 (Delete Confir
     expect(css).toContain(".workspace-doc-delete-badge");
     expect(css).toContain("width: 68px");
     expect(css).toContain("height: 68px");
-    expect(css).toContain("background: #FEF2F2");
-    expect(css).toContain("color: #EF4444");
+    expect(css).toContain("background: var(--danger-bg)");
+    expect(css).toContain("color: var(--danger-bright)");
   });
 
   it("verifies 336x70px file summary card with 40px #F2F3F2 file badge and size", () => {
@@ -366,13 +366,13 @@ describe("Documents Workspace Redesign — Figma Frame 2147225027 (Delete Confir
 
     expect(css).toContain(".workspace-doc-delete-file-card");
     expect(css).toContain("height: 70px");
-    expect(css).toContain("background: #FFFFFF");
-    expect(css).toContain("border: 1px solid #EBEBEB");
+    expect(css).toContain("background: var(--surface-1)");
+    expect(css).toContain("border: 1px solid var(--border-neutral)");
     expect(css).toContain("border-radius: 12px");
     expect(css).toContain(".workspace-doc-delete-file-badge");
     expect(css).toContain("width: 40px");
     expect(css).toContain("height: 40px");
-    expect(css).toContain("background: #F2F3F2");
+    expect(css).toContain("background: var(--x-bg-f2f3f2)");
   });
 
   it("verifies checkbox confirmation 'I understand this action cannot be undone'", () => {
@@ -387,8 +387,8 @@ describe("Documents Workspace Redesign — Figma Frame 2147225027 (Delete Confir
     expect(content).toContain('workspace-doc-btn-danger');
 
     expect(css).toContain(".workspace-doc-btn-danger");
-    expect(css).toContain("background: #EF4444");
-    expect(css).toContain("color: #FFFFFF");
+    expect(css).toContain("background: var(--danger-badge)");
+    expect(css).toContain("color: var(--on-brand)");
     expect(css).toContain("height: 46px");
   });
 

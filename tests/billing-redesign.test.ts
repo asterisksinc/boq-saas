@@ -14,22 +14,22 @@ describe("User Dashboard → Billing Redesign (Figma CSS Alignment)", () => {
         const css = readFileSync(cssPath, "utf8");
 
         // Primary colors and backgrounds
-        expect(css).toContain("#F1F5F9"); // Main canvas background
-        expect(css).toContain("#2563EB"); // Primary blue
-        expect(css).toContain("#0F172A"); // Primary dark text
-        expect(css).toContain("#64748B"); // Secondary muted text
-        expect(css).toContain("#E4ECFB"); // Light blue accent icon background
-        expect(css).toContain("#E2E8F0"); // Border color
-        expect(css).toContain("#EBEBEB"); // Divider color
-        expect(css).toContain("#2A344C"); // Dark card divider
+        expect(css).toContain("var(--surface-3)"); // Main canvas background
+        expect(css).toContain("var(--link)"); // Primary blue
+        expect(css).toContain("var(--text-primary)"); // Primary dark text
+        expect(css).toContain("var(--text-tertiary)"); // Secondary muted text
+        expect(css).toContain("var(--tint-blue-3)"); // Light blue accent icon background
+        expect(css).toContain("var(--border-default)"); // Border color
+        expect(css).toContain("var(--border-neutral)"); // Divider color
+        expect(css).toContain("var(--x-bg-2a344c)"); // Dark card divider
 
         // Typography
         expect(css).toContain("'Urbanist'");
 
         // Figma specific gradients and opacities
-        expect(css).toContain("linear-gradient(180deg, #2563EB -371.16%, rgba(37, 99, 235, 0) 100%)");
-        expect(css).toContain("rgba(255, 255, 255, 0.6)");
-        expect(css).toContain("0px 0px 6px rgba(0, 0, 0, 0.06)");
+        expect(css).toContain("linear-gradient(180deg, var(--brand) -371.16%, color-mix(in srgb, var(--info-solid) 0%, transparent) 100%)");
+        expect(css).toContain("color-mix(in srgb, var(--surface-1) 60%, transparent)");
+        expect(css).toContain("0px 0px 6px color-mix(in srgb, var(--shadow-black) 6%, transparent)");
 
         // Standard dimensions
         expect(css).toContain("height: 46px"); // Button height

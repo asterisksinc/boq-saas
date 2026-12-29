@@ -25,19 +25,19 @@ describe("Templates Overview Figma Redesign Specs", () => {
     expect(css).toMatch(/border-radius:\s*8px/);
     // New Template button
     expect(css).toContain(".template-new-btn");
-    expect(css).toMatch(/background:\s*#2563EB/);
+    expect(css).toMatch(/background:\s*var\(--brand\)/);
     expect(css).toMatch(/height:\s*46px/);
     // Import Excel button
     expect(css).toContain(".template-import-btn");
-    expect(css).toMatch(/background:\s*#FFFFFF/);
-    expect(css).toMatch(/border:\s*1px solid #E2E8F0/);
+    expect(css).toMatch(/background:\s*var\(--surface-1\)/);
+    expect(css).toMatch(/border:\s*1px solid var\(--border-default\)/);
   });
 
   it("verifies horizontal category navigation tabs match Figma specifications", () => {
     expect(css).toContain(".template-category-tabs-bar");
     expect(css).toContain(".template-category-tab");
-    expect(css).toMatch(/\.template-category-tab\.active\s*\{[^}]*background:\s*#EFF6FF/);
-    expect(css).toMatch(/\.template-category-tab\.active\s*\{[^}]*color:\s*#2563EB/);
+    expect(css).toMatch(/\.template-category-tab\.active\s*\{[^}]*background:\s*var\(--info-bg\)/);
+    expect(css).toMatch(/\.template-category-tab\.active\s*\{[^}]*color:\s*var\(--link\)/);
     // Check all 5 tabs exist in page.tsx
     for (const tabName of ["Overview", "Project Templates", "BOQ Templates", "Document Templates", "Archived"]) {
       expect(pageTsx).toContain(tabName);
@@ -46,7 +46,7 @@ describe("Templates Overview Figma Redesign Specs", () => {
 
   it("verifies Recently Used Templates container and card grid match Figma Frame 2147225128", () => {
     expect(css).toContain(".templates-recent-section");
-    expect(css).toMatch(/background:\s*rgba\(255,\s*255,\s*255,\s*0\.6\)/);
+    expect(css).toMatch(/background:\s*color-mix\(in srgb, var\(--surface-1\) 60%, transparent\)/);
     expect(css).toMatch(/padding:\s*20px/);
     expect(css).toMatch(/border-radius:\s*6px/);
 
@@ -60,34 +60,34 @@ describe("Templates Overview Figma Redesign Specs", () => {
     expect(css).toMatch(/border-radius:\s*2px/);
 
     expect(css).toContain(".template-fig-badge.badge-project");
-    expect(css).toMatch(/background:\s*rgba\(22,\s*163,\s*74,\s*0\.12\)/);
-    expect(css).toMatch(/color:\s*#16A34A/);
+    expect(css).toMatch(/background:\s*color-mix\(in srgb, var\(--success-solid\) 12%, transparent\)/);
+    expect(css).toMatch(/color:\s*var\(--success-solid\)/);
 
     expect(css).toContain(".template-fig-badge.badge-boq");
-    expect(css).toMatch(/background:\s*rgba\(83,\s*58,\s*253,\s*0\.1\)/);
-    expect(css).toMatch(/color:\s*#533AFD/);
+    expect(css).toMatch(/background:\s*color-mix\(in srgb, var\(--x-text-533afd\) 10%, transparent\)/);
+    expect(css).toMatch(/color:\s*var\(--x-text-533afd\)/);
 
     expect(css).toContain(".template-fig-divider");
-    expect(css).toMatch(/background:\s*#EBEBEB/);
+    expect(css).toMatch(/background:\s*var\(--x-bg-ebebeb\)/);
   });
 
   it("verifies Templates by Type section and summary cards match Figma Frame 2147225071", () => {
     expect(css).toContain(".templates-by-type-section");
-    expect(css).toMatch(/background:\s*rgba\(255,\s*255,\s*255,\s*0\.6\)/);
+    expect(css).toMatch(/background:\s*color-mix\(in srgb, var\(--surface-1\) 60%, transparent\)/);
 
     expect(css).toContain(".templates-summary-grid");
     expect(css).toMatch(/grid-template-columns:\s*repeat\(4,\s*minmax\(0,\s*1fr\)\)/);
     expect(css).toMatch(/gap:\s*20px/);
 
     expect(css).toContain(".template-summary-card");
-    expect(css).toMatch(/box-shadow:\s*0px 0px 6px rgba\(0,\s*0,\s*0,\s*0\.06\)/);
-    expect(css).toMatch(/border:\s*1px solid #E2E8F0/);
+    expect(css).toMatch(/box-shadow:\s*0px 0px 6px color-mix\(in srgb, var\(--shadow-black\) 6%, transparent\)/);
+    expect(css).toMatch(/border:\s*1px solid var\(--border-default\)/);
     expect(css).toMatch(/min-height:\s*132px/);
     expect(css).toMatch(/padding:\s*16px/);
 
     expect(css).toContain(".template-summary-count");
     expect(css).toMatch(/font-size:\s*32px/);
-    expect(css).toMatch(/color:\s*#0F172A/);
+    expect(css).toMatch(/color:\s*var\(--text-primary\)/);
   });
 
   it("verifies page.tsx sets default tab to overview and exposes dynamic data bindings", () => {

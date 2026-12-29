@@ -56,10 +56,10 @@ describe("Reports & Analytics Redesign Verification", () => {
 
     it("verifies stylesheet follows Figma reference design system and classes", () => {
         expect(stylesheet).toContain(".analytics-page");
-        expect(stylesheet).toContain("#F1F5F9");
-        expect(stylesheet).toContain("#2563EB");
-        expect(stylesheet).toContain("#E4ECFB");
-        expect(stylesheet).toContain("#EFF6FF");
+        expect(stylesheet).toContain("var(--surface-3)");
+        expect(stylesheet).toContain("var(--link)");
+        expect(stylesheet).toContain("var(--tint-blue-3)");
+        expect(stylesheet).toContain("var(--info-bg)");
         expect(stylesheet).toContain(".rep-kpi-grid");
         expect(stylesheet).toContain(".rep-segmented-bar");
         expect(stylesheet).toContain(".rep-badge-repeat");

@@ -11,7 +11,7 @@ describe("Project BOQs Tab Redesign & Figma CSS Accuracy", () => {
     expect(cssContent).toContain(".po-boq-count");
     expect(cssContent).toContain("font-family: 'Urbanist'");
     expect(cssContent).toContain("font-size: 16px");
-    expect(cssContent).toContain("color: #64748B");
+    expect(cssContent).toContain("color: var(--text-tertiary)");
   });
 
   it("verifies action buttons: Import Excel and New BOQ matching Figma specs", () => {
@@ -19,16 +19,16 @@ describe("Project BOQs Tab Redesign & Figma CSS Accuracy", () => {
     expect(pageContent).toContain("Import Excel");
     expect(pageContent).toContain("setImportModalOpen(true)");
     expect(cssContent).toContain(".po-boq-btn-import");
-    expect(cssContent).toContain("background: #FFFFFF");
-    expect(cssContent).toContain("border: 1px solid #E2E8F0");
-    expect(cssContent).toContain("color: #0F172A");
+    expect(cssContent).toContain("background: var(--surface-1)");
+    expect(cssContent).toContain("border: 1px solid var(--border-default)");
+    expect(cssContent).toContain("color: var(--text-primary)");
 
     // New BOQ button
     expect(pageContent).toContain("New BOQ");
     expect(pageContent).toContain("setNewBoqModalOpen(true)");
     expect(cssContent).toContain(".po-boq-btn-primary");
-    expect(cssContent).toContain("background: #2563EB");
-    expect(cssContent).toContain("color: #FFFFFF");
+    expect(cssContent).toContain("background: var(--brand)");
+    expect(cssContent).toContain("color: var(--on-brand)");
   });
 
   it("verifies 10-column table layout with #E4ECFB header matching Figma CSS", () => {
@@ -44,9 +44,9 @@ describe("Project BOQs Tab Redesign & Figma CSS Accuracy", () => {
 
     // CSS Table Card & Header styling
     expect(cssContent).toContain(".po-boq-table-card");
-    expect(cssContent).toContain("background: rgba(255, 255, 255, 0.6)");
+    expect(cssContent).toContain("background: color-mix(in srgb, var(--surface-1) 60%, transparent)");
     expect(cssContent).toContain(".po-boq-thead");
-    expect(cssContent).toContain("background: #E4ECFB");
+    expect(cssContent).toContain("background: var(--tint-blue-3)");
     expect(cssContent).toContain("height: 36px");
     expect(cssContent).toContain("border-radius: 8px");
   });
@@ -54,14 +54,14 @@ describe("Project BOQs Tab Redesign & Figma CSS Accuracy", () => {
   it("verifies table row styling with 56px height and #EBEBEB divider", () => {
     expect(cssContent).toContain(".po-boq-row");
     expect(cssContent).toContain("min-height: 56px");
-    expect(cssContent).toContain("border-bottom: 1px solid #EBEBEB");
+    expect(cssContent).toContain("border-bottom: 1px solid var(--border-neutral)");
     expect(cssContent).toContain(".po-boq-status-badge");
     expect(cssContent).toContain(".po-boq-status-draft");
-    expect(cssContent).toContain("rgba(100, 116, 139, 0.12)");
+    expect(cssContent).toContain("color-mix(in srgb, var(--text-tertiary) 12%, transparent)");
     expect(cssContent).toContain(".po-boq-status-approved");
-    expect(cssContent).toContain("rgba(22, 163, 74, 0.12)");
+    expect(cssContent).toContain("color-mix(in srgb, var(--success-solid) 12%, transparent)");
     expect(cssContent).toContain(".po-boq-status-review");
-    expect(cssContent).toContain("rgba(217, 119, 6, 0.12)");
+    expect(cssContent).toContain("color-mix(in srgb, var(--warning-solid) 12%, transparent)");
   });
 
   it("verifies Indian compact currency formatting matches Figma values (Cr and L)", () => {

@@ -11,17 +11,17 @@ describe("Create Project from Scratch - Step 2: Room Setup Redesign", () => {
 
   describe("Figma Visual Alignment & CSS Tokens", () => {
     it("defines the primary color, font tokens, and light table header in globals.css", () => {
-      expect(cssContent).toContain("#2563EB"); // Primary blue
-      expect(cssContent).toContain("#0F172A"); // Main dark text
-      expect(cssContent).toContain("#64748B"); // Secondary text
-      expect(cssContent).toContain("#E2E8F0"); // Border color
-      expect(cssContent).toContain("#E4ECFB"); // Light table header background
+      expect(cssContent).toContain("var(--link)"); // Primary blue
+      expect(cssContent).toContain("var(--text-primary)"); // Main dark text
+      expect(cssContent).toContain("var(--text-tertiary)"); // Secondary text
+      expect(cssContent).toContain("var(--border-default)"); // Border color
+      expect(cssContent).toContain("var(--tint-blue-3)"); // Light table header background
       expect(cssContent).toContain("Urbanist"); // Heading and metadata font
       expect(cssContent).toContain("Inter"); // Form and table font
     });
 
     it("has the gradient background overlay matching Figma Rectangle 14", () => {
-      expect(cssContent).toContain("linear-gradient(180deg, #2563EB -371.16%, rgba(37, 99, 235, 0) 100%)");
+      expect(cssContent).toContain("linear-gradient(180deg, var(--brand) -371.16%, color-mix(in srgb, var(--info-solid) 0%, transparent) 100%)");
       expect(cssContent).toContain(".project-scratch-gradient");
     });
 

@@ -33,13 +33,13 @@ describe("Costing Library Redesign (Figma CSS Accurate)", () => {
     });
 
     it("defines exact Figma colors and fonts", () => {
-      expect(cssContent).toContain("#2563EB"); // Primary blue
-      expect(cssContent).toContain("#0F172A"); // Primary text
-      expect(cssContent).toContain("#64748B"); // Secondary text
-      expect(cssContent).toContain("#E4ECFB"); // Header background
-      expect(cssContent).toContain("#EFF6FF"); // Selected tab background
-      expect(cssContent).toContain("#EBEBEB"); // Divider
-      expect(cssContent).toContain("#16A34A"); // Success green
+      expect(cssContent).toContain("var(--link)"); // Primary blue
+      expect(cssContent).toContain("var(--text-primary)"); // Primary text
+      expect(cssContent).toContain("var(--text-tertiary)"); // Secondary text
+      expect(cssContent).toContain("var(--tint-blue-3)"); // Header background
+      expect(cssContent).toContain("var(--info-bg)"); // Selected tab background
+      expect(cssContent).toContain("var(--border-neutral)"); // Divider
+      expect(cssContent).toContain("var(--success-solid)"); // Success green
       expect(cssContent).toContain("Urbanist"); // Base font
     });
   });
@@ -142,7 +142,7 @@ describe("Costing Library Redesign (Figma CSS Accurate)", () => {
       expect(moreMenuContent).toContain("Edit Item");
       expect(moreMenuContent).toContain("Duplicate Item");
       expect(moreMenuContent).toContain("Delete Item");
-      expect(moreMenuContent).toContain("#DC2626");
+      expect(moreMenuContent).toContain("var(--danger-solid)");
       expect(moreMenuContent).toContain("166px");
     });
   });

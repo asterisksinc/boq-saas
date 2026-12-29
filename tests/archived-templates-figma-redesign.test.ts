@@ -16,20 +16,20 @@ describe("Archived Templates Figma Redesign Verification", () => {
 
     // Frame 2147225069 - Surface container
     expect(css).toContain(".archived-content-card");
-    expect(css).toContain("rgba(255, 255, 255, 0.6)");
+    expect(css).toContain("color-mix(in srgb, var(--surface-1) 60%, transparent)");
     expect(css).toContain("backdrop-filter: blur(8px)");
     expect(css).toContain("border-radius: 6px");
 
     // Frame 57 - Table header
     expect(css).toContain(".archived-table-header-row");
-    expect(css).toContain("background: #E4ECFB");
+    expect(css).toContain("background: var(--tint-blue-3)");
     expect(css).toContain("height: 36px");
     expect(css).toContain("border-radius: 8px");
     expect(css).toContain("text-transform: uppercase");
 
     // Frame 59, 60 - Table rows
     expect(css).toContain(".archived-table-row");
-    expect(css).toContain("border-bottom: 1px solid #EBEBEB");
+    expect(css).toContain("border-bottom: 1px solid var(--border-neutral)");
 
     // Column dimensions from Figma
     expect(css).toContain(".col-name");
@@ -51,18 +51,18 @@ describe("Archived Templates Figma Redesign Verification", () => {
 
     // Type pills: Frame 2147225014 in Figma
     expect(css).toContain(".archived-type-pill.type-boq");
-    expect(css).toContain("rgba(37, 99, 235, 0.12)");
-    expect(css).toContain("#0085FF");
+    expect(css).toContain("color-mix(in srgb, var(--info-solid) 12%, transparent)");
+    expect(css).toContain("var(--x-text-0085ff)");
 
     expect(css).toContain(".archived-type-pill.type-project");
-    expect(css).toContain("rgba(83, 58, 253, 0.1)");
-    expect(css).toContain("#533AFD");
+    expect(css).toContain("color-mix(in srgb, var(--x-text-533afd) 10%, transparent)");
+    expect(css).toContain("var(--x-text-533afd)");
 
     // Frame 76 - Toolbar Search Box (324px x 46px, glassmorphic)
     expect(css).toContain(".archived-search-box");
     expect(css).toContain("width: 324px");
     expect(css).toContain("height: 46px");
-    expect(css).toContain("rgba(255, 255, 255, 0.36)");
+    expect(css).toContain("color-mix(in srgb, var(--surface-1) 36%, transparent)");
     expect(css).toContain("backdrop-filter: blur(20.4px)");
     expect(css).toContain("border-radius: 8px");
 
@@ -76,17 +76,17 @@ describe("Archived Templates Figma Redesign Verification", () => {
     expect(css).toContain(".archived-filter-btn");
     expect(css).toContain("width: 102px");
     expect(css).toContain("height: 46px");
-    expect(css).toContain("border: 1px solid #E2E8F0");
+    expect(css).toContain("border: 1px solid var(--border-default)");
     expect(css).toContain("border-radius: 6px");
 
     // View toggle: Buttons (86px x 46px)
     expect(css).toContain(".archived-view-toggle-wrap");
     expect(css).toContain("width: 86px");
     expect(css).toContain("height: 46px");
-    expect(css).toContain("border: 1px solid #E2E8F0");
+    expect(css).toContain("border: 1px solid var(--border-default)");
     expect(css).toContain(".archived-view-btn.active");
-    expect(css).toContain("background: #EFF6FF");
-    expect(css).toContain("color: #2563EB");
+    expect(css).toContain("background: var(--info-bg)");
+    expect(css).toContain("color: var(--link)");
 
     // Pagination bar: Frame 2147225166 in Figma
     expect(css).toContain(".archived-pagination-bar");
@@ -96,8 +96,8 @@ describe("Archived Templates Figma Redesign Verification", () => {
     expect(css).toContain("width: 34px");
     expect(css).toContain("height: 34px");
     expect(css).toContain(".archived-page-num-btn.active");
-    expect(css).toContain("background: #E4ECFB");
-    expect(css).toContain("border: 1px solid #2563EB");
+    expect(css).toContain("background: var(--tint-blue-3)");
+    expect(css).toContain("border: 1px solid var(--brand)");
   });
 
   it("2. Verifies ArchivedTemplatesView implements all 8 Figma table columns and row details", () => {

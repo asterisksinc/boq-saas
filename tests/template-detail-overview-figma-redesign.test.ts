@@ -30,7 +30,7 @@ describe("Project Template Detail → Overview Figma Redesign Verification", () 
   it("2. Verifies Back Navigation link matches Figma Frame 2147225070", () => {
     // Frame 2147225070: Urbanist 16px 500 #475569 with back arrow
     expect(css).toMatch(/\.td-back-link\s*\{[^}]*font-size:\s*16px/);
-    expect(css).toMatch(/\.td-back-link\s*\{[^}]*color:\s*#475569/);
+    expect(css).toMatch(/\.td-back-link\s*\{[^}]*color:\s*var\(--text-secondary\)/);
     expect(css).toMatch(/\.td-back-link\s*\{[^}]*display:\s*inline-flex/);
 
     expect(detailPageCode).toContain('className="td-back-link"');
@@ -39,13 +39,13 @@ describe("Project Template Detail → Overview Figma Redesign Verification", () 
 
   it("3. Verifies Outer Translucent Panel and Inner White Card tokens", () => {
     // Outer panel: rgba(255, 255, 255, 0.6), border-radius: 6px, padding: 20px, gap: 20px
-    expect(css).toMatch(/\.td-outer-panel\s*\{[^}]*background:\s*rgba\(255,\s*255,\s*255,\s*0\.6\)/);
+    expect(css).toMatch(/\.td-outer-panel\s*\{[^}]*background:\s*color-mix\(in srgb, var\(--surface-1\) 60%, transparent\)/);
     expect(css).toMatch(/\.td-outer-panel\s*\{[^}]*border-radius:\s*6px/);
     expect(css).toMatch(/\.td-outer-panel\s*\{[^}]*padding:\s*20px/);
 
     // Inner card: #FFFFFF, box-shadow: 0px 0px 6px rgba(0, 0, 0, 0.06), border-radius: 14px, padding: 16px
-    expect(css).toMatch(/\.td-inner-card\s*\{[^}]*background:\s*#FFFFFF/);
-    expect(css).toMatch(/\.td-inner-card\s*\{[^}]*box-shadow:\s*0px 0px 6px rgba\(0,\s*0,\s*0,\s*0\.06\)/);
+    expect(css).toMatch(/\.td-inner-card\s*\{[^}]*background:\s*var\(--surface-1\)/);
+    expect(css).toMatch(/\.td-inner-card\s*\{[^}]*box-shadow:\s*0px 0px 6px color-mix\(in srgb, var\(--shadow-black\) 6%, transparent\)/);
     expect(css).toMatch(/\.td-inner-card\s*\{[^}]*border-radius:\s*14px/);
     expect(css).toMatch(/\.td-inner-card\s*\{[^}]*padding:\s*16px/);
   });
@@ -73,7 +73,7 @@ describe("Project Template Detail → Overview Figma Redesign Verification", () 
     expect(infoCardCode).toContain("Type");
 
     // Tag chip styling
-    expect(css).toMatch(/\.td-tag-chip\s*\{[^}]*background:\s*rgba\(100,\s*116,\s*139,\s*0\.12\)/);
+    expect(css).toMatch(/\.td-tag-chip\s*\{[^}]*background:\s*color-mix\(in srgb, var\(--text-tertiary\) 12%, transparent\)/);
     expect(css).toMatch(/\.td-tag-chip\s*\{[^}]*border-radius:\s*9999px/);
 
     // Metadata Row 3: Description
@@ -83,22 +83,22 @@ describe("Project Template Detail → Overview Figma Redesign Verification", () 
 
   it("5. Verifies Template Detail Tabs and Action controls (Tabbing)", () => {
     // Left pill nav: #FFFFFF, border: 1px solid #E2E8F0, border-radius: 6px, padding: 6px
-    expect(css).toMatch(/\.td-tabs-pill-nav\s*\{[^}]*background:\s*#FFFFFF/);
-    expect(css).toMatch(/\.td-tabs-pill-nav\s*\{[^}]*border:\s*1px solid #E2E8F0/);
+    expect(css).toMatch(/\.td-tabs-pill-nav\s*\{[^}]*background:\s*var\(--surface-1\)/);
+    expect(css).toMatch(/\.td-tabs-pill-nav\s*\{[^}]*border:\s*1px solid var\(--border-default\)/);
     expect(css).toMatch(/\.td-tabs-pill-nav\s*\{[^}]*border-radius:\s*6px/);
     expect(css).toMatch(/\.td-tabs-pill-nav\s*\{[^}]*min-height:\s*46px/);
 
     // Active tab styling: #EFF6FF background, #2563EB text
-    expect(css).toMatch(/\.td-tab-pill-btn\.active\s*\{[^}]*background:\s*#EFF6FF/);
-    expect(css).toMatch(/\.td-tab-pill-btn\.active\s*\{[^}]*color:\s*#2563EB/);
+    expect(css).toMatch(/\.td-tab-pill-btn\.active\s*\{[^}]*background:\s*var\(--info-bg\)/);
+    expect(css).toMatch(/\.td-tab-pill-btn\.active\s*\{[^}]*color:\s*var\(--link\)/);
 
     // Inactive tab styling: #475569
-    expect(css).toMatch(/\.td-tab-pill-btn\s*\{[^}]*color:\s*#475569/);
+    expect(css).toMatch(/\.td-tab-pill-btn\s*\{[^}]*color:\s*var\(--text-secondary\)/);
 
     // Action buttons: Duplicate, Edit (48x46), Use Template (115x46 #2563EB)
     expect(css).toMatch(/\.td-action-icon-btn\s*\{[^}]*width:\s*48px/);
     expect(css).toMatch(/\.td-action-icon-btn\s*\{[^}]*height:\s*46px/);
-    expect(css).toMatch(/\.td-primary-use-btn\s*\{[^}]*background:\s*#2563EB/);
+    expect(css).toMatch(/\.td-primary-use-btn\s*\{[^}]*background:\s*var\(--brand\)/);
     expect(css).toMatch(/\.td-primary-use-btn\s*\{[^}]*height:\s*46px/);
 
     expect(tabsCode).toContain("Use Template");
@@ -146,10 +146,10 @@ describe("Project Template Detail → Overview Figma Redesign Verification", () 
     expect(overviewCode).toContain("ROOMS (");
     expect(overviewCode).toContain("BOQ SECTIONS");
     expect(overviewCode).toContain("ITEMS");
-    expect(css).toMatch(/\.td-structure-table-header\s*\{[^}]*background:\s*#E4ECFB/);
+    expect(css).toMatch(/\.td-structure-table-header\s*\{[^}]*background:\s*var\(--tint-blue-3\)/);
     expect(css).toMatch(/\.td-structure-table-header\s*\{[^}]*height:\s*36px/);
     expect(css).toMatch(/\.td-structure-table-row\s*\{[^}]*height:\s*56px/);
-    expect(css).toMatch(/\.td-structure-table-row\s*\{[^}]*border-bottom:\s*1px solid #EBEBEB/);
+    expect(css).toMatch(/\.td-structure-table-row\s*\{[^}]*border-bottom:\s*1px solid var\(--border-neutral\)/);
 
     // Card 2: Status & Governance
     expect(overviewCode).toContain("STATUS &amp; GOVERNANCE");
@@ -158,8 +158,8 @@ describe("Project Template Detail → Overview Figma Redesign Verification", () 
     expect(overviewCode).toContain("Next Review");
     expect(overviewCode).toContain("Template Health");
     expect(overviewCode).toContain("HEALTHY");
-    expect(css).toMatch(/\.td-health-pill\s*\{[^}]*background:\s*rgba\(22,\s*163,\s*74,\s*0\.12\)/);
-    expect(css).toMatch(/\.td-health-pill\s*\{[^}]*color:\s*#16A34A/);
+    expect(css).toMatch(/\.td-health-pill\s*\{[^}]*background:\s*color-mix\(in srgb, var\(--success-solid\) 12%, transparent\)/);
+    expect(css).toMatch(/\.td-health-pill\s*\{[^}]*color:\s*var\(--success-solid\)/);
 
     // Card 3: Usage Summary
     expect(overviewCode).toContain("USAGE SUMMARY");
@@ -167,7 +167,7 @@ describe("Project Template Detail → Overview Figma Redesign Verification", () 
     expect(overviewCode).toContain("Projects Created");
     expect(overviewCode).toContain("Last Used");
     expect(overviewCode).toContain("View Usage Analytics");
-    expect(css).toMatch(/\.td-view-analytics-btn\s*\{[^}]*color:\s*#2563EB/);
+    expect(css).toMatch(/\.td-view-analytics-btn\s*\{[^}]*color:\s*var\(--link\)/);
   });
 
   it("8. Verifies Dynamic Binding and Responsive Breakpoints", () => {

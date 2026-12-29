@@ -17,12 +17,12 @@ describe("Settings - Organization Redesign (Figma Pixel-Perfect Specifications)"
         // Sub-navigation container (258px width, rgba(255,255,255,0.6), border-radius: 6px)
         expect(globalsCss).toContain(".org-subnav-card");
         expect(globalsCss).toMatch(/\.org-subnav-card\s*\{[^}]*width:\s*258px/);
-        expect(globalsCss).toMatch(/\.org-subnav-card\s*\{[^}]*background:\s*rgba\(255,\s*255,\s*255,\s*0\.6\)/);
+        expect(globalsCss).toMatch(/\.org-subnav-card\s*\{[^}]*background:\s*color-mix\(in srgb, var\(--surface-1\) 60%, transparent\)/);
         expect(globalsCss).toMatch(/\.org-subnav-card\s*\{[^}]*border-radius:\s*6px/);
 
         // Header: SELECT MENU
         expect(subNavCode).toContain("SELECT MENU");
-        expect(globalsCss).toMatch(/\.org-subnav-header\s*\{[^}]*color:\s*#64748B/);
+        expect(globalsCss).toMatch(/\.org-subnav-header\s*\{[^}]*color:\s*var\(--text-tertiary\)/);
         expect(globalsCss).toMatch(/\.org-subnav-header\s*\{[^}]*text-transform:\s*uppercase/);
 
         // 4 sub-nav items
@@ -33,8 +33,8 @@ describe("Settings - Organization Redesign (Figma Pixel-Perfect Specifications)"
 
         // Sub-nav item dimensions & active state
         expect(globalsCss).toMatch(/\.org-subnav-item\s*\{[^}]*height:\s*36px/);
-        expect(globalsCss).toMatch(/\.org-subnav-item\.is-active\s*\{[^}]*border:\s*1px solid #2563EB/);
-        expect(globalsCss).toMatch(/\.org-subnav-item\.is-active\s*\{[^}]*color:\s*#2563EB/);
+        expect(globalsCss).toMatch(/\.org-subnav-item\.is-active\s*\{[^}]*border:\s*1px solid var\(--brand\)/);
+        expect(globalsCss).toMatch(/\.org-subnav-item\.is-active\s*\{[^}]*color:\s*var\(--link\)/);
 
         // Chevron icon is 18px
         expect(subNavCode).toContain("<ChevronRight size={18}");
@@ -45,7 +45,7 @@ describe("Settings - Organization Redesign (Figma Pixel-Perfect Specifications)"
         expect(globalsCss).toMatch(/\.org-content-area\s*\{[^}]*max-width:\s*1060px/);
 
         // Content card: rgba(255,255,255,0.6), border-radius: 6px, padding: 20px
-        expect(globalsCss).toMatch(/\.org-content-card\s*\{[^}]*background:\s*rgba\(255,\s*255,\s*255,\s*0\.6\)/);
+        expect(globalsCss).toMatch(/\.org-content-card\s*\{[^}]*background:\s*color-mix\(in srgb, var\(--surface-1\) 60%, transparent\)/);
         expect(globalsCss).toMatch(/\.org-content-card\s*\{[^}]*border-radius:\s*6px/);
         expect(globalsCss).toMatch(/\.org-content-card\s*\{[^}]*padding:\s*20px/);
 
@@ -55,14 +55,14 @@ describe("Settings - Organization Redesign (Figma Pixel-Perfect Specifications)"
 
         // Input & Select dimensions (48px height, #E2E8F0 border, 8px radius, #0F172A text)
         expect(globalsCss).toMatch(/\.org-input,\s*\.org-select\s*\{[^}]*height:\s*48px/);
-        expect(globalsCss).toMatch(/\.org-input,\s*\.org-select\s*\{[^}]*border:\s*1px solid #E2E8F0/);
+        expect(globalsCss).toMatch(/\.org-input,\s*\.org-select\s*\{[^}]*border:\s*1px solid var\(--border-default\)/);
         expect(globalsCss).toMatch(/\.org-input,\s*\.org-select\s*\{[^}]*border-radius:\s*8px/);
-        expect(globalsCss).toMatch(/\.org-input,\s*\.org-select\s*\{[^}]*color:\s*#0F172A/);
+        expect(globalsCss).toMatch(/\.org-input,\s*\.org-select\s*\{[^}]*color:\s*var\(--text-primary\)/);
 
         // Save Changes button (119px width, 46px height, #2563EB, 6px radius)
         expect(globalsCss).toMatch(/\.org-btn-save\s*\{[^}]*width:\s*119px/);
         expect(globalsCss).toMatch(/\.org-btn-save\s*\{[^}]*height:\s*46px/);
-        expect(globalsCss).toMatch(/\.org-btn-save\s*\{[^}]*background:\s*#2563EB/);
+        expect(globalsCss).toMatch(/\.org-btn-save\s*\{[^}]*background:\s*var\(--brand\)/);
         expect(globalsCss).toMatch(/\.org-btn-save\s*\{[^}]*border-radius:\s*6px/);
     });
 
@@ -145,7 +145,7 @@ describe("Settings - Organization Redesign (Figma Pixel-Perfect Specifications)"
         // Toggle Switch specifications (40x22px, #2563EB, 16px thumb, radius 9999px)
         expect(globalsCss).toMatch(/\.org-toggle-switch\s*\{[^}]*width:\s*40px/);
         expect(globalsCss).toMatch(/\.org-toggle-switch\s*\{[^}]*height:\s*22px/);
-        expect(globalsCss).toMatch(/\.org-toggle-switch\.is-checked\s*\{[^}]*background-color:\s*#2563EB/);
+        expect(globalsCss).toMatch(/\.org-toggle-switch\.is-checked\s*\{[^}]*background-color:\s*var\(--brand\)/);
         expect(globalsCss).toMatch(/\.org-toggle-thumb\s*\{[^}]*width:\s*16px/);
         expect(globalsCss).toMatch(/\.org-toggle-thumb\s*\{[^}]*height:\s*16px/);
     });
@@ -156,18 +156,18 @@ describe("Settings - Organization Redesign (Figma Pixel-Perfect Specifications)"
         expect(locationsCode).toContain("Add Location");
         expect(globalsCss).toMatch(/\.org-btn-add-location\s*\{[^}]*width:\s*133px/);
         expect(globalsCss).toMatch(/\.org-btn-add-location\s*\{[^}]*height:\s*38px/);
-        expect(globalsCss).toMatch(/\.org-btn-add-location\s*\{[^}]*background:\s*#2563EB/);
+        expect(globalsCss).toMatch(/\.org-btn-add-location\s*\{[^}]*background:\s*var\(--brand\)/);
 
         // Location card row (min-height: 82px, rgba(255,255,255,0.6), border 1px #E2E8F0, radius 6px)
         expect(globalsCss).toMatch(/\.org-location-row\s*\{[^}]*min-height:\s*82px/);
-        expect(globalsCss).toMatch(/\.org-location-row\s*\{[^}]*background:\s*rgba\(255,\s*255,\s*255,\s*0\.6\)/);
-        expect(globalsCss).toMatch(/\.org-location-row\s*\{[^}]*border:\s*1px solid #E2E8F0/);
+        expect(globalsCss).toMatch(/\.org-location-row\s*\{[^}]*background:\s*color-mix\(in srgb, var\(--surface-1\) 60%, transparent\)/);
+        expect(globalsCss).toMatch(/\.org-location-row\s*\{[^}]*border:\s*1px solid var\(--border-default\)/);
         expect(globalsCss).toMatch(/\.org-location-row\s*\{[^}]*border-radius:\s*6px/);
 
         // DEFAULT badge
         expect(locationsCode).toContain("DEFAULT");
-        expect(globalsCss).toMatch(/\.org-loc-default-badge\s*\{[^}]*background:\s*rgba\(37,\s*99,\s*235,\s*0\.12\)/);
-        expect(globalsCss).toMatch(/\.org-loc-default-badge\s*\{[^}]*color:\s*#2563EB/);
+        expect(globalsCss).toMatch(/\.org-loc-default-badge\s*\{[^}]*background:\s*color-mix\(in srgb, var\(--info-solid\) 12%, transparent\)/);
+        expect(globalsCss).toMatch(/\.org-loc-default-badge\s*\{[^}]*color:\s*var\(--link\)/);
         expect(globalsCss).toMatch(/\.org-loc-default-badge\s*\{[^}]*border-radius:\s*9999px/);
 
         // Action Buttons: Edit (56x34px), Set Default (103x34px), Delete (73x34px, #DC2626)
@@ -175,7 +175,7 @@ describe("Settings - Organization Redesign (Figma Pixel-Perfect Specifications)"
         expect(globalsCss).toMatch(/\.org-loc-btn-neutral\s*\{[^}]*height:\s*34px/);
         expect(globalsCss).toMatch(/\.org-loc-btn-default\s*\{[^}]*width:\s*103px/);
         expect(globalsCss).toMatch(/\.org-loc-btn-delete\s*\{[^}]*width:\s*73px/);
-        expect(globalsCss).toMatch(/\.org-loc-btn-delete\s*\{[^}]*color:\s*#DC2626/);
+        expect(globalsCss).toMatch(/\.org-loc-btn-delete\s*\{[^}]*color:\s*var\(--danger-solid\)/);
 
         // Modals
         expect(locModalCode).toContain("Add Location");

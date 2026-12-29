@@ -136,15 +136,15 @@ describe("Mood Board Management — Architecture, Navigation & Figma Design Veri
   describe("3. Figma Visual Styling Specifications (Section 15)", () => {
     it("verifies CSS contains required design tokens, background, and translucent surfaces", () => {
       const css = readFileSync(cssPath, "utf-8");
-      expect(css).toContain("--mb-bg: #F1F5F9");
-      expect(css).toContain("--mb-primary: #2563EB");
-      expect(css).toContain("--mb-heading: #0F172A");
-      expect(css).toContain("--mb-secondary: #64748B");
-      expect(css).toContain("--mb-header-cell: #E4ECFB");
-      expect(css).toContain("--mb-divider: #EBEBEB");
+      expect(css).toContain("--mb-bg: var(--surface-3)");
+      expect(css).toContain("--mb-primary: var(--link)");
+      expect(css).toContain("--mb-heading: var(--text-primary)");
+      expect(css).toContain("--mb-secondary: var(--text-tertiary)");
+      expect(css).toContain("--mb-header-cell: var(--tint-blue-3)");
+      expect(css).toContain("--mb-divider: var(--border-neutral)");
 
       // Ambient top gradient
-      expect(css).toContain("linear-gradient(180deg, rgba(37, 99, 235, 0.12), rgba(37, 99, 235, 0))");
+      expect(css).toContain("linear-gradient(180deg, color-mix(in srgb, var(--info-solid) 12%, transparent), color-mix(in srgb, var(--info-solid) 0%, transparent))");
 
       // Table surface
       expect(css).toContain(".mood-board-table-surface");

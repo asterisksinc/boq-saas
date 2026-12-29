@@ -92,7 +92,7 @@ describe("Project Documents — File Deletion Modal, Backend Consistency & Secur
 
     it("defines #F2F3F2 file badge, 20px checkbox, long-name wrap protection, and viewport scroll safety in CSS", () => {
       expect(docsCss).toContain(".is-file-badge");
-      expect(docsCss).toContain("background: #F2F3F2");
+      expect(docsCss).toContain("background: var(--x-bg-f2f3f2)");
       expect(docsCss).toContain("max-height: calc(100dvh - 32px)");
       expect(docsCss).toContain("overflow-wrap: anywhere");
       expect(docsCss).toContain("width: 20px");
