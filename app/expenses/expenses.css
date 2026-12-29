@@ -80,9 +80,14 @@
 .pe-kpi-value.is-red { color: var(--danger-solid); }
 .pe-kpi-value.is-amber { color: var(--warning-solid); }
 .pe-kpi-sub { color: var(--ld-muted); font-size: 12px; }
-.pe-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-.pe-head h3 { margin: 0; color: var(--ld-slate); font-size: 16px; font-weight: 500; }
 .pe-head-actions { display: flex; gap: 16px; }
+.workspace-content.is-expenses-tab > .po-tabs-row { margin-bottom: 0; }
+/* Tabs give up some width so the actions stay on their row */
+@media (min-width: 1200px) {
+    .workspace-content.is-expenses-tab > .po-tabs-row { flex-wrap: nowrap; }
+    .workspace-content.is-expenses-tab > .po-tabs-row > .po-tabs-container { min-width: 0; }
+    .workspace-content.is-expenses-tab > .po-tabs-row .po-tab-btn { flex: 0 1 130px; min-width: max-content; padding-inline: 10px; }
+}
 
 @media (max-width: 1100px) { .pe-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
