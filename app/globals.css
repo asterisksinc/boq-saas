@@ -5313,7 +5313,7 @@ textarea {
 /* Frame 2147225560: Tags & BOQs */
 .kanban-card-meta-row {
     display: flex;
-    flex-direction: row;
+    flex-flow: row wrap;
     align-items: center;
     gap: 8px;
     width: 100%;
@@ -5321,6 +5321,8 @@ textarea {
 
 .kanban-card-pill {
     box-sizing: border-box;
+    flex: none;
+    white-space: nowrap;
     display: inline-flex;
     align-items: center;
     justify-content: center;

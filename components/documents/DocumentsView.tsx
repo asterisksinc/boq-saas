@@ -46,8 +46,10 @@ export default function DocumentsView({ rail, isClient = false }: DocumentsViewP
 
     // Modal state
     const [modal, setModal] = useState<
-        "folder" | "upload" | "rename-folder" | "rename-document" | "delete-folder" | "delete-document" | null
+        "folder" | "rename-folder" | "rename-document" | "delete-folder" | "delete-document" | null
     >(null);
+    // Kept apart from the other dialogs so an upload carries on while they are used
+    const [uploadOpen, setUploadOpen] = useState(false);
     const [menuId, setMenuId] = useState<string | null>(null);
     const [targetDocument, setTargetDocument] = useState<DocumentItem | null>(null);
     const [targetFolder, setTargetFolder] = useState<FolderItem | null>(null);
@@ -161,7 +163,7 @@ export default function DocumentsView({ rail, isClient = false }: DocumentsViewP
                 {/* Global Dashboard Header */}
                 <DashboardHeader
                     title="Documents"
-                    onNew={() => setModal(activeFolder ? "upload" : "folder")}
+                    onNew={() => (activeFolder ? setUploadOpen(true) : setModal("folder"))}
                     onSearch={(query) => setSearch(query)}
                 />
 
@@ -256,7 +258,7 @@ export default function DocumentsView({ rail, isClient = false }: DocumentsViewP
                             <button
                                 type="button"
                                 className="btn-doc-upload"
-                                onClick={() => setModal("upload")}
+                                onClick={() => setUploadOpen(true)}
                             >
                                 Upload
                             </button>
@@ -320,7 +322,7 @@ export default function DocumentsView({ rail, isClient = false }: DocumentsViewP
                                     setModal("delete-document");
                                     setMenuId(null);
                                 }}
-                                onUpload={() => setModal("upload")}
+                                onUpload={() => setUploadOpen(true)}
                                 searchQuery={search}
                             />
                         ) : (
@@ -360,13 +362,13 @@ export default function DocumentsView({ rail, isClient = false }: DocumentsViewP
                     />
                 )}
 
-                {modal === "upload" && (
+                {uploadOpen && (
                     <UploadModal
                         folders={activeFolder ? [activeFolder] : folders}
                         selectedFolder={activeFolder}
-                        onClose={() => setModal(null)}
+                        onClose={() => setUploadOpen(false)}
                         onUploaded={(count) => {
-                            setModal(null);
+                            setUploadOpen(false);
                             showToast(`${count} ${count === 1 ? "file" : "files"} uploaded successfully`);
                             void loadFoldersAndDocs(activeFolder?.id ?? null);
                         }}

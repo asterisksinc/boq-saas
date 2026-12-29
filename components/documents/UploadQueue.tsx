@@ -1,6 +1,7 @@
 "use client";
 
 import { Check, X } from "lucide-react";
+import "./upload-queue.css";
 
 export interface UploadQueueItem {
     name: string;

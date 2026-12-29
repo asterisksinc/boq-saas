@@ -140,6 +140,9 @@ describe("BOQ Details Page Redesign & In-Context Proposal Generation", () => {
 
         it("includes the primary Generate Proposal button and hides Compare Vendors", () => {
             expect(detailContent).toContain("boq-btn-generate-proposal-primary");
+            // Generate BOQ saves a version and does not replace Generate Proposal
+            expect(detailContent).toContain("Generate BOQ");
+            expect(detailContent).toContain("createBoqRevision(activeBoq.id)");
             expect(detailContent).toContain("Generate Proposal");
             expect(detailContent).toContain("boq-btn-compare-vendors-secondary");
             expect(cssContent).toContain(".boq-btn-compare-vendors-secondary {");

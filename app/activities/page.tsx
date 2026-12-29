@@ -63,6 +63,7 @@ import {
 } from "@/lib/api/auth";
 import { resolveProjectCanonicalStage } from "@/lib/domain/project-stages";
 import { apiRequest, getApiErrorMessage } from "@/lib/api/client";
+import { getWorkspaceUsers } from "@/lib/api/auth";
 import DashboardRail from "@/components/DashboardRail";
 import DashboardHeader from "@/components/DashboardHeader";
 import BulkActionBar from "@/components/ui/BulkActionBar";
@@ -73,6 +74,8 @@ import ActionMenu from "@/components/ui/ActionMenu";
 import { approvalTrends } from "@/lib/activities/approvalTrends";
 import StageList from "@/components/activities/StageList";
 import type { ClientApprover } from "@/lib/activities/approvers";
+
+const UUID_PATTERN = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
 type ActivityStage = {
     id: string;
@@ -269,6 +272,8 @@ export default function ActivitiesPage() {
     const [sendingTaskComment, setSendingTaskComment] = useState(false);
 
     const [teamMembers, setTeamMembers] = useState<TeamMember[]>([]);
+    /** Names of everyone in the workspace by ID, for display only */
+    const [memberNames, setMemberNames] = useState<Record<string, string>>({});
     const [taskAttachments, setTaskAttachments] = useState<Array<{ name: string; size: number; type: string }>>([]);
     const [isDragging, setIsDragging] = useState(false);
     const fileInputRef = useRef<HTMLInputElement>(null);
@@ -600,6 +605,20 @@ export default function ActivitiesPage() {
         } catch { }
     }, []);
 
+    const loadMemberNames = useCallback(async () => {
+        try {
+            const { items } = await getWorkspaceUsers();
+            const names: Record<string, string> = {};
+            for (const user of items || []) {
+                const name = user.displayName || user.email;
+                if (!name) continue;
+                names[user.id] = name;
+                names[user.userId] = name;
+            }
+            setMemberNames(names);
+        } catch { }
+    }, []);
+
     useEffect(() => {
         loadStages();
         loadProjects();
@@ -607,7 +626,8 @@ export default function ActivitiesPage() {
         loadApprovals();
         loadStagesForForms();
         loadUserProfile();
-    }, [loadStages, loadProjects, loadTasks, loadApprovals, loadStagesForForms, loadUserProfile]);
+        loadMemberNames();
+    }, [loadStages, loadProjects, loadTasks, loadApprovals, loadStagesForForms, loadUserProfile, loadMemberNames]);
 
     useEffect(() => {
         const handleProjectsUpdated = () => {
@@ -793,22 +813,24 @@ export default function ActivitiesPage() {
         return stage ? stage.name : "Design";
     };
 
+    // Figma #55: always a person's name, never their ID
     const getAssigneeName = useCallback((task: ActivityTask): string => {
-        if (task.assignedTo) {
-            const found = teamMembers.find(m => m.id === task.assignedTo || m.name.toLowerCase() === task.assignedTo?.toLowerCase());
-            if (found) return found.name;
-            return task.assignedTo;
-        }
-        if (task.ownerId) {
-            const found = teamMembers.find(m => m.id === task.ownerId || m.name.toLowerCase() === task.ownerId?.toLowerCase());
-            if (found) return found.name;
-            return task.ownerId;
-        }
-        return "—";
-    }, [teamMembers]);
+        const person = task.assignedTo || task.ownerId;
+        if (!person) return "Unassigned";
+        const found = teamMembers.find(m => m.id === person || m.name.toLowerCase() === person.toLowerCase());
+        if (found) return found.name;
+        return memberNames[person] || (UUID_PATTERN.test(person) ? "Unassigned" : person);
+    }, [teamMembers, memberNames]);
+
+    // The real name, or "Unknown": never a stand-in person
+    const getRequesterName = (approval: ActivityApproval): string =>
+        approval.requesterName
+        || teamMembers.find(m => m.id === approval.requestedBy)?.name.replace(" (You)", "")
+        || memberNames[approval.requestedBy]
+        || "Unknown";
 
     const getAssigneeInitials = (name?: string | null): string => {
-        if (!name || name === "-" || name === "—" || name === "Unassigned") return "—";
+        if (!name || name === "-" || name === "—" || name === "Unassigned" || name === "Unknown") return "—";
         const parts = name.trim().split(/\s+/);
         if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
         return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
@@ -1763,7 +1785,7 @@ export default function ActivitiesPage() {
                     </div>
                 </td>
                 <td className="col-stage">
-                    <span className="activities-task-stage-pill task-stage-pill" style={stageStyle}>
+                    <span className="activities-task-stage-pill task-stage-pill" style={stageStyle} title={stageName}>
                         {(stageName || "—").toUpperCase()}
                     </span>
                 </td>
@@ -1916,7 +1938,7 @@ export default function ActivitiesPage() {
         const stageStyle = getStagePillStyle(stageName);
         const approverName = approval.approverName || "—";
         const approverRole = approval.approverRole || "Client";
-        const requesterName = approval.requesterName || teamMembers.find(m => m.id === approval.requestedBy)?.name?.replace(" (You)", "") || "Ananya Rao";
+        const requesterName = getRequesterName(approval);
         const requesterInitials = getAssigneeInitials(requesterName);
         const dueInfo = getApprovalDueSubtext(approval);
 
@@ -1934,13 +1956,13 @@ export default function ActivitiesPage() {
                     </div>
                 </td>
                 <td className="col-approval-stage">
-                    <span className="activities-approval-stage-pill" style={stageStyle}>
+                    <span className="activities-approval-stage-pill" style={stageStyle} title={stageName}>
                         {(stageName || "—").toUpperCase()}
                     </span>
                 </td>
                 <td className="col-approval-approver">
                     <div className="activities-approval-approver-cell">
-                        <span className="activities-approval-approver-name">{approverName}</span>
+                        <span className="activities-approval-approver-name" title={approverName}>{approverName}</span>
                         <span className="activities-approval-approver-role">{approverRole}</span>
                     </div>
                 </td>
@@ -1952,7 +1974,7 @@ export default function ActivitiesPage() {
                 <td className="col-approval-duedate">
                     <div className="activities-approval-due-cell">
                         <span className="activities-approval-due-date">{approval.dueDate ? formatTableDate(approval.dueDate) : "—"}</span>
-                        <span className={`activities-approval-due-subtext ${dueInfo.className}`}>{dueInfo.text}</span>
+                        <span className={`activities-approval-due-subtext ${dueInfo.className}`} title={dueInfo.text}>{dueInfo.text}</span>
                     </div>
                 </td>
                 <td className="col-approval-requester">
@@ -2415,7 +2437,7 @@ export default function ActivitiesPage() {
         const projectName = approvalDetail.project?.name || getProjectName(approvalDetail.projectId);
         const stageName = approvalDetail.stage?.name || getStageName(approvalDetail.stageId);
         const approverName = approvalDetail.approverName || "—";
-        const requesterName = approvalDetail.requesterName || "—";
+        const requesterName = getRequesterName(approvalDetail);
         const requestedDateFormatted = formatTableDate(approvalDetail.requestedAt || approvalDetail.createdAt);
         const dueInfo = getApprovalDueSubtext(approvalDetail);
 

@@ -4433,3 +4433,24 @@
 .activities-tasks-table.activities-stage-list td:nth-child(4) { width: 140px; }
 .activities-tasks-table.activities-stage-list th:nth-child(5),
 .activities-tasks-table.activities-stage-list td:nth-child(5) { width: 180px; text-align: left; }
+
+/* Figma #55: long stage and person names are cut with "…" inside their own column */
+.activities-tasks-table .col-stage .activities-task-stage-pill { display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; vertical-align: middle; }
+.activities-task-assignee-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+
+/* "NOT STARTED" and its arrow fit in the status dropdown */
+.activities-tasks-table .col-status, .tasks-table .col-status { width: 148px; min-width: 148px; }
+.activities-tasks-table .col-updated, .tasks-table .col-updated { width: 112px; min-width: 112px; }
+
+/* Approvals: names line up with their heading, and stage, status and due text stay in their columns */
+.activities-tasks-table.activities-approvals-table th:first-child,
+.activities-tasks-table.activities-approvals-table td.col-approval-name { padding-left: 12px; text-align: left; }
+.activities-tasks-table.activities-approvals-table { min-width: 1240px; }
+.activities-approvals-table .activities-approval-stage-pill { display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; vertical-align: middle; }
+.activities-approvals-table .col-approval-status { width: 14%; }
+.activities-approvals-table .col-approval-name { width: 20%; }
+.activities-approvals-table .col-approval-project { width: 14%; }
+.activities-approvals-table .col-approval-duedate { width: 14%; }
+.activities-approval-due-subtext { overflow: hidden; text-overflow: ellipsis; }
+.activities-new-approval-btn { padding-inline: 12px; }
+.activities-new-approval-btn svg { flex: none; }

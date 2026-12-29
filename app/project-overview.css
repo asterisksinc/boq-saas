@@ -2857,8 +2857,19 @@
   margin-bottom: 0;
 }
 .po-boq-tab {
-  min-height: calc(100vh - 230px);
+  min-height: calc(100vh - 240px);
 }
 .po-boq-tab > .po-boq-count {
   margin-top: auto;
+}
+/* Tabs give up some width so the BOQ actions stay on their row */
+@media (min-width: 1400px) {
+  .workspace-content.is-boqs-tab > .po-tabs-row { flex-wrap: nowrap; }
+  .workspace-content.is-boqs-tab > .po-tabs-row > .po-tabs-container { min-width: 0; }
+  .workspace-content.is-boqs-tab > .po-tabs-row > #po-tab-actions { flex: none; }
+  .workspace-content.is-boqs-tab > .po-tabs-row .po-tab-btn { flex: 0 1 130px; min-width: max-content; padding-inline: 10px; }
+}
+/* Below that the actions take a second row: keep the count on screen */
+@media (max-width: 1399px) {
+  .po-boq-tab { min-height: calc(100vh - 300px); }
 }

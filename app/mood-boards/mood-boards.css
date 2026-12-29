@@ -8366,3 +8366,19 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Preview header: page label and badge stay whole, long project and board names are cut with "…" */
+.mood-boards-page .mb-preview-canvas-header { gap: 20px; }
+.mood-boards-page .mb-preview-header-meta { flex: 0 0 auto; max-width: 60%; min-width: 0; }
+.mood-boards-page .mb-preview-category-tag-row { min-width: 0; }
+.mood-boards-page .mb-theme-badge { flex: none; white-space: nowrap; }
+.mood-boards-page .mb-preview-canvas-header .mb-preview-header-actions-group { flex: 0 1 auto; flex-wrap: nowrap; min-width: 0; }
+.mood-boards-page .mb-preview-canvas-header .mb-preview-sub-breadcrumb { min-width: 0; }
+.mood-boards-page .mb-preview-canvas-header :is(.mb-active-cat-name, .mb-preview-proj-name, .mb-preview-board-name) {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mood-boards-page .mb-preview-canvas-header .mb-preview-proj-name { flex: 0 0 auto; max-width: 45%; }
+.mood-boards-page .mb-preview-canvas-header .mb-preview-sep { flex: none; }
