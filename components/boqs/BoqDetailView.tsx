@@ -39,6 +39,9 @@ import AddRoomDrawer, { type NewRoom } from "@/components/boqs/AddRoomDrawer";
 import BoqTemplatesDrawer from "@/components/boqs/BoqTemplatesDrawer";
 import { toast } from "@/components/ui/Toast";
 
+/** Hidden until saving a version is reliable. Set to true to bring the Generate BOQ button back. */
+const SHOW_GENERATE_BOQ: boolean = false;
+
 interface BoqDetailViewProps {
     activeBoq: BoqListItem;
     onBack: () => void;
@@ -1176,14 +1179,16 @@ export default function BoqDetailView({ activeBoq, onBack, onMutated }: BoqDetai
                         >
                             Generate Proposal
                         </button>
-                        <button
-                            type="button"
-                            className="boq-btn-generate-boq"
-                            onClick={() => void handleGenerateBoq()}
-                            disabled={loading || generatingBoq}
-                        >
-                            {generatingBoq ? "Generating…" : "Generate BOQ"}
-                        </button>
+                        {SHOW_GENERATE_BOQ && (
+                            <button
+                                type="button"
+                                className="boq-btn-generate-boq"
+                                onClick={() => void handleGenerateBoq()}
+                                disabled={loading || generatingBoq}
+                            >
+                                {generatingBoq ? "Generating…" : "Generate BOQ"}
+                            </button>
+                        )}
                     </div>
 
                     {/* Compare Vendors (Figma: display none) */}

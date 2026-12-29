@@ -142,6 +142,9 @@ describe("BOQ Details Page Redesign & In-Context Proposal Generation", () => {
             expect(detailContent).toContain("boq-btn-generate-proposal-primary");
             // Generate BOQ saves a version and does not replace Generate Proposal
             expect(detailContent).toContain("Generate BOQ");
+            // Hidden until version saving is fixed
+            expect(detailContent).toContain("const SHOW_GENERATE_BOQ: boolean = false;");
+            expect(detailContent).toContain("{SHOW_GENERATE_BOQ && (");
             expect(detailContent).toContain("createBoqRevision(activeBoq.id)");
             expect(detailContent).toContain("Generate Proposal");
             expect(detailContent).toContain("boq-btn-compare-vendors-secondary");
