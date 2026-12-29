@@ -22,7 +22,7 @@ export default function GrossMarginTrendChart({ data }: GrossMarginTrendChartPro
                     <h3 className="rep-card-title">Gross Margin Trend (%)</h3>
                 </div>
                 <div className="rep-inner-card" style={{ display: "flex", alignItems: "center", justifyContent: "center" }}>
-                    <div style={{ color: "#64748B", fontSize: "14px" }}>No margin trend data available for this period.</div>
+                    <div style={{ color: "var(--text-tertiary)", fontSize: "14px" }}>No margin trend data available for this period.</div>
                 </div>
             </div>
         );
@@ -89,10 +89,10 @@ export default function GrossMarginTrendChart({ data }: GrossMarginTrendChartPro
                     <div style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", justifyContent: "space-between", pointerEvents: "none" }}>
                         {yTicks.map((tick, i) => (
                             <div key={i} style={{ display: "flex", alignItems: "center", gap: "12px", width: "100%", height: "14px" }}>
-                                <span style={{ width: "32px", fontSize: "12px", color: "#0F172A", textAlign: "right", flexShrink: 0, fontWeight: 500 }}>
+                                <span style={{ width: "32px", fontSize: "12px", color: "var(--text-primary)", textAlign: "right", flexShrink: 0, fontWeight: 500 }}>
                                     {Math.round(tick)}%
                                 </span>
-                                <div style={{ flex: 1, borderTop: "1px dashed #EBEBEB" }} />
+                                <div style={{ flex: 1, borderTop: "1px dashed var(--border-neutral)" }} />
                             </div>
                         ))}
                     </div>
@@ -116,7 +116,7 @@ export default function GrossMarginTrendChart({ data }: GrossMarginTrendChartPro
                             <path
                                 d={pathD}
                                 fill="none"
-                                stroke="#2563EB"
+                                stroke="var(--link)"
                                 strokeWidth="2.5"
                                 strokeLinecap="round"
                                 strokeLinejoin="round"
@@ -128,8 +128,8 @@ export default function GrossMarginTrendChart({ data }: GrossMarginTrendChartPro
                                         cx={p.x}
                                         cy={p.y}
                                         r={hoveredIndex === idx ? 6 : 4}
-                                        fill="#2563EB"
-                                        stroke="#FFFFFF"
+                                        fill="var(--link)"
+                                        stroke="var(--on-brand)"
                                         strokeWidth={hoveredIndex === idx ? 2.5 : 2}
                                         style={{ cursor: "pointer", transition: "r 0.15s ease" }}
                                         onMouseEnter={() => setHoveredIndex(idx)}
@@ -163,7 +163,7 @@ export default function GrossMarginTrendChart({ data }: GrossMarginTrendChartPro
                             alignItems: "center",
                             fontSize: "12px",
                             fontWeight: 500,
-                            color: "#64748B",
+                            color: "var(--text-tertiary)",
                         }}
                     >
                         {data.map((item, index) => (
@@ -171,7 +171,7 @@ export default function GrossMarginTrendChart({ data }: GrossMarginTrendChartPro
                                 key={item.period || index}
                                 style={{
                                     textAlign: "center",
-                                    color: hoveredIndex === index ? "#0F172A" : "#64748B",
+                                    color: hoveredIndex === index ? "var(--text-primary)" : "var(--text-tertiary)",
                                     fontWeight: hoveredIndex === index ? 700 : 500,
                                 }}
                             >
@@ -190,7 +190,7 @@ export default function GrossMarginTrendChart({ data }: GrossMarginTrendChartPro
                             }}
                         >
                             <div style={{ fontWeight: 600 }}>{hoveredPoint.period}</div>
-                            <div style={{ color: "#38BDF8" }}>Gross Margin: {hoveredPoint.val.toFixed(1)}%</div>
+                            <div style={{ color: "var(--x-text-38bdf8)" }}>Gross Margin: {hoveredPoint.val.toFixed(1)}%</div>
                         </div>
                     )}
                 </div>

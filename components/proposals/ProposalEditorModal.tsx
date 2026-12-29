@@ -1103,7 +1103,7 @@ export default function ProposalEditorModal({
                                                                 </option>
                                                             ))}
                                                         </select>
-                                                        {loadingBoqRooms && <Loader2 size={16} className="spin" color="#2563EB" />}
+                                                        {loadingBoqRooms && <Loader2 size={16} className="spin" color="var(--link)" />}
                                                     </div>
                                                 </div>
                                             )}
@@ -1368,7 +1368,7 @@ export default function ProposalEditorModal({
                                             {boqs.length > 0 && (
                                                 <div className="proposal-boq-picker-bar">
                                                     <div className="proposal-boq-picker-label">
-                                                        <FileText size={15} color="#2563EB" />
+                                                        <FileText size={15} color="var(--link)" />
                                                         <span>Import / Combine BOQs (snapshot only — original BOQ stays unchanged):</span>
                                                     </div>
                                                     <BoqMultiSelect
@@ -1526,7 +1526,7 @@ export default function ProposalEditorModal({
                                                                                                         onChange={() => toggleRoomItem(rIdx, iIdx)}
                                                                                                     />
                                                                                                     <span>{it.name}</span>
-                                                                                                    <small style={{ color: "#64748B" }}>
+                                                                                                    <small style={{ color: "var(--text-tertiary)" }}>
                                                                                                         ({it.category})
                                                                                                     </small>
                                                                                                 </label>
@@ -2012,7 +2012,7 @@ export default function ProposalEditorModal({
                                                         <p>Reused from Organization settings; displayed alongside Payment Schedule on Page 2</p>
                                                     </div>
                                                 </div>
-                                                <Landmark size={18} color="#64748B" />
+                                                <Landmark size={18} color="var(--text-tertiary)" />
                                             </div>
 
                                             <div className="proposal-grid-3">
@@ -2138,7 +2138,7 @@ export default function ProposalEditorModal({
                                             {internalNotes.trim() && (
                                                 <div className="proposal-field" style={{ marginTop: 12 }}>
                                                     <label>Internal Notes (saved earlier, not printed on the PDF)</label>
-                                                    <p style={{ margin: 0, whiteSpace: "pre-wrap", color: "#475569" }}>{internalNotes}</p>
+                                                    <p style={{ margin: 0, whiteSpace: "pre-wrap", color: "var(--text-secondary)" }}>{internalNotes}</p>
                                                 </div>
                                             )}
                                         </section>
@@ -2265,7 +2265,7 @@ export default function ProposalEditorModal({
                                             </div>
                                             {quotation.signature.companySignatureUrl && (
                                                 <div className="proposal-sig-preview-chip">
-                                                    <ShieldCheck size={14} color="#16A34A" />
+                                                    <ShieldCheck size={14} color="var(--success-solid)" />
                                                     <span>Company branding signature will be included automatically.</span>
                                                 </div>
                                             )}

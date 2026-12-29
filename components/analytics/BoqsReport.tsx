@@ -56,7 +56,7 @@ export default function BoqsReport({ data }: BoqsReportProps) {
 
                 <div className="rep-kpi-card">
                     <span className="rep-kpi-label">In Review</span>
-                    <span className="rep-kpi-value" style={{ color: "#D97706" }}>{byStatus.in_review}</span>
+                    <span className="rep-kpi-value" style={{ color: "var(--warning-solid)" }}>{byStatus.in_review}</span>
                     <div className="rep-kpi-trend neutral">
                         <Clock size={14} />
                         <span>Pending approval</span>
@@ -82,10 +82,10 @@ export default function BoqsReport({ data }: BoqsReportProps) {
                     </div>
                     <div className="rep-inner-card" style={{ gap: "12px", minHeight: "auto" }}>
                         {[
-                            { label: "Approved", count: byStatus.approved, color: "#16A34A", icon: CheckCircle },
-                            { label: "In Review", count: byStatus.in_review, color: "#D97706", icon: Clock },
-                            { label: "Draft", count: byStatus.draft, color: "#2563EB", icon: FileEdit },
-                            { label: "Archived", count: byStatus.archived, color: "#64748B", icon: Archive },
+                            { label: "Approved", count: byStatus.approved, color: "var(--success-solid)", icon: CheckCircle },
+                            { label: "In Review", count: byStatus.in_review, color: "var(--warning-solid)", icon: Clock },
+                            { label: "Draft", count: byStatus.draft, color: "var(--link)", icon: FileEdit },
+                            { label: "Archived", count: byStatus.archived, color: "var(--text-tertiary)", icon: Archive },
                         ].map((item) => (
                             <div
                                 key={item.label}
@@ -94,12 +94,12 @@ export default function BoqsReport({ data }: BoqsReportProps) {
                                     justifyContent: "space-between",
                                     alignItems: "center",
                                     padding: "8px 0",
-                                    borderBottom: "1px solid #F1F5F9",
+                                    borderBottom: "1px solid var(--border-subtle)",
                                 }}
                             >
                                 <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
                                     <span style={{ width: "10px", height: "10px", borderRadius: "2px", background: item.color }} />
-                                    <span style={{ fontSize: "14px", fontWeight: 500, color: "#0F172A" }}>{item.label}</span>
+                                    <span style={{ fontSize: "14px", fontWeight: 500, color: "var(--text-primary)" }}>{item.label}</span>
                                 </div>
                                 <span style={{ fontSize: "14px", fontWeight: 600, color: item.color }}>{item.count}</span>
                             </div>
@@ -114,7 +114,7 @@ export default function BoqsReport({ data }: BoqsReportProps) {
                     </div>
                     <div className="rep-inner-card" style={{ gap: "12px", minHeight: "auto" }}>
                         {(boqSummary?.byVersion || []).length === 0 ? (
-                            <div style={{ color: "#64748B", fontSize: "14px", padding: "12px 0" }}>No version records available.</div>
+                            <div style={{ color: "var(--text-tertiary)", fontSize: "14px", padding: "12px 0" }}>No version records available.</div>
                         ) : (
                             (boqSummary?.byVersion || []).map((ver) => (
                                 <div
@@ -124,14 +124,14 @@ export default function BoqsReport({ data }: BoqsReportProps) {
                                         justifyContent: "space-between",
                                         alignItems: "center",
                                         padding: "8px 0",
-                                        borderBottom: "1px solid #F1F5F9",
+                                        borderBottom: "1px solid var(--border-subtle)",
                                     }}
                                 >
                                     <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                                        <span style={{ width: "10px", height: "10px", borderRadius: "2px", background: "#2563EB" }} />
-                                        <span style={{ fontSize: "14px", fontWeight: 500, color: "#0F172A" }}>Version {ver.version}</span>
+                                        <span style={{ width: "10px", height: "10px", borderRadius: "2px", background: "var(--brand)" }} />
+                                        <span style={{ fontSize: "14px", fontWeight: 500, color: "var(--text-primary)" }}>Version {ver.version}</span>
                                     </div>
-                                    <span style={{ fontSize: "14px", fontWeight: 600, color: "#0F172A" }}>{ver.count}</span>
+                                    <span style={{ fontSize: "14px", fontWeight: 600, color: "var(--text-primary)" }}>{ver.count}</span>
                                 </div>
                             ))
                         )}
@@ -144,7 +144,7 @@ export default function BoqsReport({ data }: BoqsReportProps) {
                 <div className="rep-table-search-row">
                     <h3 className="rep-card-title">Bill of Quantities Records</h3>
                     <div className="rep-table-search-input">
-                        <Search size={14} color="#64748B" />
+                        <Search size={14} color="var(--text-tertiary)" />
                         <input
                             type="text"
                             placeholder="Search by BOQ number, version..."
@@ -176,11 +176,11 @@ export default function BoqsReport({ data }: BoqsReportProps) {
                             <tbody>
                                 {filteredBoqs.map((boq) => (
                                     <tr key={boq.id} className="rep-tbody-row">
-                                        <td style={{ fontWeight: 600, color: "#2563EB" }}>
+                                        <td style={{ fontWeight: 600, color: "var(--link)" }}>
                                             {boq.boqNumber}
                                         </td>
                                         <td className="text-center">
-                                            <span style={{ background: "#F1F5F9", padding: "2px 8px", borderRadius: "4px", fontSize: "12px", fontWeight: 600 }}>
+                                            <span style={{ background: "var(--surface-3)", padding: "2px 8px", borderRadius: "4px", fontSize: "12px", fontWeight: 600 }}>
                                                 {boq.version}
                                             </span>
                                         </td>

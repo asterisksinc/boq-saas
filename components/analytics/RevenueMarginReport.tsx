@@ -166,7 +166,7 @@ export default function RevenueMarginReport({ data }: RevenueMarginReportProps) 
                                             <td className="text-right">{margin ? `${margin}%` : "—"}</td>
                                             <td className="text-center">
                                                 <div style={{ display: "inline-flex", alignItems: "center", gap: "4px" }} className="rep-rating-cell">
-                                                    <Star size={14} fill="#D97706" color="#D97706" />
+                                                    <Star size={14} fill="var(--warning-solid)" color="var(--warning-solid)" />
                                                     <span>{rating.toFixed(1)}</span>
                                                 </div>
                                             </td>

@@ -72,7 +72,7 @@ export default function ClientAnalysisReport({ data }: ClientAnalysisReportProps
                 <div className="rep-table-search-row">
                     <h3 className="rep-card-title">Client Portfolio & Repeat Analysis</h3>
                     <div className="rep-table-search-input">
-                        <Search size={14} color="#64748B" />
+                        <Search size={14} color="var(--text-tertiary)" />
                         <input
                             type="text"
                             placeholder="Search by client name..."

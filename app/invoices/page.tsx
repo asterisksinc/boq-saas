@@ -429,7 +429,7 @@ export default function InvoicesPage() {
                                     className="btn-invoices-new"
                                     onClick={() => setShowCreate(true)}
                                 >
-                                    <Plus size={20} color="#FFFFFF" />
+                                    <Plus size={20} color="var(--on-brand)" />
                                     <span>New Invoices</span>
                                 </button>
                             </div>
@@ -1033,7 +1033,7 @@ function ReferenceInvoicePaper({
                                 )}
                             </>
                         ) : (
-                            <span className="ref-meta-cell-val" style={{ color: "#64748B", fontStyle: "italic" }}>
+                            <span className="ref-meta-cell-val" style={{ color: "var(--text-tertiary)", fontStyle: "italic" }}>
                                 Same as billing address
                             </span>
                         )}
@@ -1065,13 +1065,13 @@ function ReferenceInvoicePaper({
                             const amt = it.amount ?? taxable + tax;
                             return (
                                 <tr key={idx}>
-                                    <td style={{ textAlign: "center", color: "#64748B" }}>{idx + 1}</td>
+                                    <td style={{ textAlign: "center", color: "var(--text-tertiary)" }}>{idx + 1}</td>
                                     <td>
                                         <p className="ref-desc-title">
                                             {it.description.trim() || `Execution Item ${idx + 1}`}
                                         </p>
                                     </td>
-                                    <td style={{ textAlign: "center", color: "#64748B" }}>
+                                    <td style={{ textAlign: "center", color: "var(--text-tertiary)" }}>
                                         {it.hsnSacCode || "-"}
                                     </td>
                                     <td style={{ textAlign: "right" }}>
@@ -1083,7 +1083,7 @@ function ReferenceInvoicePaper({
                                     <td style={{ textAlign: "right" }}>
                                         ₹{formatNumber(taxable)}
                                     </td>
-                                    <td style={{ textAlign: "right", fontWeight: 700, color: "#0F172A" }}>
+                                    <td style={{ textAlign: "right", fontWeight: 700, color: "var(--text-primary)" }}>
                                         ₹{formatNumber(amt)}
                                     </td>
                                 </tr>
@@ -1141,17 +1141,17 @@ function ReferenceInvoicePaper({
                                                     y={r}
                                                     width={1}
                                                     height={1}
-                                                    fill="#0F172A"
+                                                    fill="var(--text-primary)"
                                                 />
                                             ) : null
                                         )
                                     )}
                                 </svg>
                                 <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
-                                    <span style={{ fontSize: 10, fontWeight: 700, color: "#0F172A" }}>
+                                    <span style={{ fontSize: 10, fontWeight: 700, color: "var(--text-primary)" }}>
                                         Scan to Pay via UPI
                                     </span>
-                                    <span style={{ fontSize: 9.5, color: "#64748B" }}>
+                                    <span style={{ fontSize: 9.5, color: "var(--text-tertiary)" }}>
                                         {organizationDetails.bankDetails?.upiId}
                                     </span>
                                 </div>
@@ -1160,11 +1160,11 @@ function ReferenceInvoicePaper({
                             <div
                                 style={{
                                     padding: "4px 8px",
-                                    background: "#F8FAFC",
-                                    border: "1px dashed #CBD5E1",
+                                    background: "var(--surface-2)",
+                                    border: "1px dashed var(--border-strong)",
                                     borderRadius: 4,
                                     fontSize: 10,
-                                    color: "#64748B",
+                                    color: "var(--text-tertiary)",
                                 }}
                             >
                                 Payment mode: Bank Transfer (NEFT / RTGS / IMPS)
@@ -1502,11 +1502,11 @@ function RecordPaymentModal({
                         <X size={18} />
                     </button>
                 </div>
-                <div style={{ marginBottom: 16, padding: "10px 14px", background: "#f1f5f9", borderRadius: 8, fontSize: 13 }}>
-                    <span style={{ color: "#64748b" }}>Invoice: </span>
+                <div style={{ marginBottom: 16, padding: "10px 14px", background: "var(--surface-3)", borderRadius: 8, fontSize: 13 }}>
+                    <span style={{ color: "var(--text-tertiary)" }}>Invoice: </span>
                     <strong>{invoice.invoiceNumber}</strong>
-                    <span style={{ marginLeft: 16, color: "#64748b" }}>Outstanding: </span>
-                    <strong style={{ color: "#2563eb" }}>{formatCompact(outstanding, currency)}</strong>
+                    <span style={{ marginLeft: 16, color: "var(--text-tertiary)" }}>Outstanding: </span>
+                    <strong style={{ color: "var(--link)" }}>{formatCompact(outstanding, currency)}</strong>
                 </div>
 
                 {error && <div className="preview-toast error">{error}</div>}
@@ -1881,7 +1881,7 @@ function EditInvoiceModal({
                     </div>
 
                     <div style={{ marginTop: 14 }}>
-                        <label style={{ fontSize: 12, fontWeight: 700, color: "#334155" }}>Line Items</label>
+                        <label style={{ fontSize: 12, fontWeight: 700, color: "var(--text-body)" }}>Line Items</label>
                         <table className="edit-items-table">
                             <thead>
                                 <tr>
@@ -1957,18 +1957,18 @@ function EditInvoiceModal({
                     </div>
 
                     <div style={{ marginTop: 14 }}>
-                        <label style={{ fontSize: 12, fontWeight: 700, color: "#334155" }}>Terms & Conditions</label>
+                        <label style={{ fontSize: 12, fontWeight: 700, color: "var(--text-body)" }}>Terms & Conditions</label>
                         <textarea
                             rows={3}
                             placeholder="Numbered terms and conditions..."
                             value={termsAndConditions}
                             onChange={(e) => setTermsAndConditions(e.target.value)}
-                            style={{ width: "100%", padding: 8, borderRadius: 6, border: "1px solid #e2e8f0", fontSize: 13, marginTop: 4, boxSizing: "border-box" }}
+                            style={{ width: "100%", padding: 8, borderRadius: 6, border: "1px solid var(--border-default)", fontSize: 13, marginTop: 4, boxSizing: "border-box" }}
                         />
                     </div>
 
-                    <div style={{ marginTop: 18, borderTop: "1px solid #e2e8f0", paddingTop: 14 }}>
-                        <label style={{ fontSize: 12, fontWeight: 700, color: "#334155" }}>Bank Details</label>
+                    <div style={{ marginTop: 18, borderTop: "1px solid var(--border-default)", paddingTop: 14 }}>
+                        <label style={{ fontSize: 12, fontWeight: 700, color: "var(--text-body)" }}>Bank Details</label>
                         <div className="submodal-row" style={{ marginTop: 8 }}>
                             <div className="submodal-form-group">
                                 <label>Bank Name</label>
@@ -2520,20 +2520,20 @@ function CreateInvoiceView({
                                             onClick={() => setDropdownOpen((prev) => !prev)}
                                         >
                                             <div className="create-boq-trigger-left">
-                                                <Search size={20} color="#475569" />
+                                                <Search size={20} color="var(--text-secondary)" />
                                                 {displayBoqTitle ? (
                                                     <span>{displayBoqTitle}</span>
                                                 ) : (
                                                     <span className="create-boq-trigger-placeholder">Select BOQ Version</span>
                                                 )}
                                             </div>
-                                            <ChevronDown size={20} color="#0F172A" />
+                                            <ChevronDown size={20} color="var(--text-primary)" />
                                         </button>
 
                                         {dropdownOpen && (
                                             <div className="create-boq-menu">
                                                 <div className="create-boq-search-box">
-                                                    <Search size={14} color="#64748B" />
+                                                    <Search size={14} color="var(--text-tertiary)" />
                                                     <input
                                                         autoFocus
                                                         className="create-boq-search-input"
@@ -2545,13 +2545,13 @@ function CreateInvoiceView({
                                                 </div>
 
                                                 {boqLoading && (
-                                                    <div style={{ padding: 10, fontSize: 13, color: "#64748B", textAlign: "center" }}>
+                                                    <div style={{ padding: 10, fontSize: 13, color: "var(--text-tertiary)", textAlign: "center" }}>
                                                         <InlineLoader label="Loading BOQs..." />
                                                     </div>
                                                 )}
 
                                                 {!boqLoading && filteredBoqs.length === 0 && (
-                                                    <div style={{ padding: 10, fontSize: 13, color: "#94a3b8", textAlign: "center" }}>
+                                                    <div style={{ padding: 10, fontSize: 13, color: "var(--text-muted)", textAlign: "center" }}>
                                                         No matching approved BOQs found
                                                     </div>
                                                 )}
@@ -2590,7 +2590,7 @@ function CreateInvoiceView({
                                                 value={issueDate}
                                                 onChange={(e) => setIssueDate(e.target.value)}
                                             />
-                                            <Calendar size={20} color="#0F172A" style={{ pointerEvents: "none", flexShrink: 0 }} />
+                                            <Calendar size={20} color="var(--text-primary)" style={{ pointerEvents: "none", flexShrink: 0 }} />
                                         </div>
                                     </div>
                                     <div className="create-field-group">
@@ -2604,7 +2604,7 @@ function CreateInvoiceView({
                                                 value={dueDate}
                                                 onChange={(e) => setDueDate(e.target.value)}
                                             />
-                                            <Calendar size={20} color="#0F172A" style={{ pointerEvents: "none", flexShrink: 0 }} />
+                                            <Calendar size={20} color="var(--text-primary)" style={{ pointerEvents: "none", flexShrink: 0 }} />
                                         </div>
                                     </div>
                                 </div>
@@ -2823,7 +2823,7 @@ function CreateInvoiceView({
                                         />
                                     </div>
                                 </div>
-                                <span style={{ fontSize: 11, color: "#64748B" }}>
+                                <span style={{ fontSize: 11, color: "var(--text-tertiary)" }}>
                                     Will display as: <strong>{placeOfSupply || "State"}{placeOfSupplyCode ? ` (${placeOfSupplyCode})` : ""}</strong> on invoice.
                                 </span>
                             </div>
@@ -2855,7 +2855,7 @@ function CreateInvoiceView({
                                     return (
                                         <div className="create-item-row-item" key={idx}>
                                             <div className="create-items-table-row" style={{ alignItems: "center" }}>
-                                                <div style={{ width: 20, textAlign: "center", fontSize: 12, color: "#64748B", flexShrink: 0 }}>
+                                                <div style={{ width: 20, textAlign: "center", fontSize: 12, color: "var(--text-tertiary)", flexShrink: 0 }}>
                                                     {idx + 1}
                                                 </div>
                                                 <div className="create-input-cell cell-desc" style={{ flex: 1 }}>

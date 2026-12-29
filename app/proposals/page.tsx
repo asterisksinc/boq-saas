@@ -964,7 +964,7 @@ export default function ProposalsPage() {
                                                                                       )
                                                                                   }
                                                                               >
-                                                                                  <CheckCircle2 size={14} color="#16A34A" />
+                                                                                  <CheckCircle2 size={14} color="var(--success-solid)" />
                                                                                   <span>Mark Accepted</span>
                                                                               </button>
                                                                           )}
@@ -983,7 +983,7 @@ export default function ProposalsPage() {
                                                                                       )
                                                                                   }
                                                                               >
-                                                                                  <XCircle size={14} color="#DC2626" />
+                                                                                  <XCircle size={14} color="var(--danger-solid)" />
                                                                                   <span>Mark Rejected</span>
                                                                               </button>
                                                                           )}
@@ -1219,7 +1219,7 @@ export default function ProposalsPage() {
                             </button>
                         </div>
                         <div className="proposal-modal-inner-card" style={{ padding: 16 }}>
-                            <p style={{ margin: 0, fontSize: 13.5, color: "#475569", lineHeight: 1.55 }}>
+                            <p style={{ margin: 0, fontSize: 13.5, color: "var(--text-secondary)", lineHeight: 1.55 }}>
                                 This proposal will be removed from your active list while preserving linked BOQ and
                                 project records.
                             </p>
@@ -1323,14 +1323,14 @@ function ProposalTemplatesModal({
 
                 <div className="proposal-modal-inner-card">
                     {loading ? (
-                        <div style={{ padding: 24, display: "flex", justifyContent: "center", width: "100%", fontSize: 13.5, color: "#64748B" }}>
+                        <div style={{ padding: 24, display: "flex", justifyContent: "center", width: "100%", fontSize: 13.5, color: "var(--text-tertiary)" }}>
                             {/* Figma #143: the spinner alone, no message */}
                             <InlineLoader />
                         </div>
                     ) : loadError ? (
-                        <div style={{ padding: 16, fontSize: 13.5, color: "#B91C1C" }}>{loadError}</div>
+                        <div style={{ padding: 16, fontSize: 13.5, color: "var(--danger-fg)" }}>{loadError}</div>
                     ) : templates.length === 0 ? (
-                        <div style={{ padding: 24, textAlign: "center", fontSize: 13.5, color: "#64748B" }}>
+                        <div style={{ padding: 24, textAlign: "center", fontSize: 13.5, color: "var(--text-tertiary)" }}>
                             No published project templates found yet. Create a project template or start a proposal from a BOQ.
                         </div>
                     ) : (
@@ -1343,7 +1343,7 @@ function ProposalTemplatesModal({
                                     onClick={() => onSelectTemplate(tmpl)}
                                 >
                                     <div className="proposal-option-icon">
-                                        <FileText size={20} color="#2563EB" />
+                                        <FileText size={20} color="var(--link)" />
                                     </div>
                                     <div className="proposal-option-text">
                                         <h3 className="proposal-option-title">{tmpl.name}</h3>
