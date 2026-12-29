@@ -29,7 +29,7 @@
   font-weight: 600;
   font-size: 18px;
   line-height: 120%;
-  color: #0F172A;
+  color: var(--text-primary);
   margin: 0;
 }
 
@@ -39,7 +39,7 @@
   font-weight: 400;
   font-size: 14px;
   line-height: 120%;
-  color: #64748B;
+  color: var(--text-tertiary);
   margin: 0;
 }
 
@@ -61,13 +61,13 @@
   font-weight: 500;
   font-size: 12px;
   line-height: 120%;
-  color: #64748B;
+  color: var(--text-tertiary);
 }
 
 .boq-struct-divider-line {
   width: 18px;
   height: 0px;
-  border: 1px solid #475569;
+  border: 1px solid var(--x-border-475569);
   transform: rotate(90deg);
   opacity: 0.5;
 }
@@ -86,7 +86,7 @@
   font-weight: 500;
   font-size: 12px;
   line-height: 120%;
-  color: #0F172A;
+  color: var(--text-primary);
   transition: opacity 0.15s ease;
 }
 
@@ -121,9 +121,9 @@
   flex: 1 1 0;
   min-width: 180px;
   height: 116px;
-  background: rgba(255, 255, 255, 0.6);
+  background: color-mix(in srgb, var(--surface-1) 60%, transparent);
   backdrop-filter: blur(8px);
-  border: 1px solid rgba(255, 255, 255, 0.4);
+  border: 1px solid color-mix(in srgb, var(--glass-edge) 40%, transparent);
   border-radius: 6px;
   box-sizing: border-box;
   justify-content: space-between;
@@ -135,7 +135,7 @@
   font-weight: 500;
   font-size: 14px;
   line-height: 120%;
-  color: #64748B;
+  color: var(--text-tertiary);
 }
 
 .boq-struct-metric-val {
@@ -144,15 +144,15 @@
   font-weight: 400;
   font-size: 24px;
   line-height: 120%;
-  color: #0F172A;
+  color: var(--text-primary);
 }
 
 .boq-struct-metric-val.green {
-  color: #16A34A;
+  color: var(--success-solid);
 }
 
 .boq-struct-metric-val.blue {
-  color: #2563EB;
+  color: var(--link);
 }
 
 .boq-struct-metric-sub {
@@ -161,7 +161,7 @@
   font-weight: 500;
   font-size: 12px;
   line-height: 120%;
-  color: #64748B;
+  color: var(--text-tertiary);
 }
 
 /* Main Structure Container (Figma Frame 2147225084) */
@@ -192,9 +192,9 @@
   width: 310px;
   min-width: 310px;
   min-height: 789px;
-  background: rgba(255, 255, 255, 0.6);
+  background: color-mix(in srgb, var(--surface-1) 60%, transparent);
   backdrop-filter: blur(8px);
-  border: 1px solid rgba(255, 255, 255, 0.4);
+  border: 1px solid color-mix(in srgb, var(--glass-edge) 40%, transparent);
   border-radius: 6px;
   box-sizing: border-box;
 }
@@ -213,7 +213,7 @@
   font-weight: 600;
   font-size: 14px;
   line-height: 120%;
-  color: #64748B;
+  color: var(--text-tertiary);
   text-transform: uppercase;
   letter-spacing: 0.04em;
   margin: 0;
@@ -229,8 +229,8 @@
   gap: 8px;
   width: 100%;
   height: 46px;
-  background: #F0F4F9;
-  border: 1px solid rgba(255, 255, 255, 0.32);
+  background: var(--x-bg-f0f4f9);
+  border: 1px solid color-mix(in srgb, var(--glass-edge) 32%, transparent);
   backdrop-filter: blur(20.4px);
   border-radius: 8px;
 }
@@ -243,7 +243,7 @@
   width: 36px;
   height: 36px;
   min-width: 36px;
-  background: #FFFFFF;
+  background: var(--surface-1);
   border-radius: 6px;
 }
 
@@ -256,18 +256,18 @@
   font-weight: 400;
   font-size: 14px;
   line-height: 120%;
-  color: #0F172A;
+  color: var(--text-primary);
   width: 100%;
 }
 
 .boq-struct-search-input::placeholder {
-  color: #64748B;
+  color: var(--text-tertiary);
 }
 
 .boq-struct-divider {
   width: 100%;
   height: 1px;
-  background: #EBEBEB;
+  background: var(--x-bg-ebebeb);
   border: none;
   margin: 0;
 }
@@ -288,7 +288,7 @@
   width: 4px;
 }
 .boq-struct-tree-list::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
+  background: var(--fill-stronger);
   border-radius: 4px;
 }
 
@@ -316,11 +316,11 @@
 }
 
 .boq-struct-section-row:hover {
-  background: rgba(100, 116, 139, 0.08);
+  background: color-mix(in srgb, var(--text-tertiary) 8%, transparent);
 }
 
 .boq-struct-section-row.active {
-  background: #EFF6FF;
+  background: var(--info-bg);
 }
 
 .boq-struct-section-left {
@@ -335,7 +335,7 @@
   width: 16px;
   height: 16px;
   min-width: 16px;
-  color: #1C1B1F;
+  color: var(--x-text-1c1b1f);
   transition: transform 0.2s ease;
 }
 
@@ -347,7 +347,7 @@
   width: 18px;
   height: 18px;
   min-width: 18px;
-  color: #1C1B1F;
+  color: var(--x-text-1c1b1f);
 }
 
 .boq-struct-section-name {
@@ -356,7 +356,7 @@
   font-weight: 600;
   font-size: 14px;
   line-height: 120%;
-  color: #1C1B1F;
+  color: var(--x-text-1c1b1f);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -377,14 +377,14 @@
   padding: 2px 6px;
   min-width: 24px;
   height: 24px;
-  background: rgba(100, 116, 139, 0.12);
+  background: color-mix(in srgb, var(--text-tertiary) 12%, transparent);
   border-radius: 4px;
   font-family: 'Urbanist', -apple-system, BlinkMacSystemFont, sans-serif;
   font-style: normal;
   font-weight: 500;
   font-size: 12px;
   line-height: 120%;
-  color: #64748B;
+  color: var(--text-tertiary);
   box-sizing: border-box;
 }
 
@@ -396,14 +396,14 @@
   padding: 2px 6px;
   min-width: 51px;
   height: 24px;
-  background: rgba(100, 116, 139, 0.12);
+  background: color-mix(in srgb, var(--text-tertiary) 12%, transparent);
   border-radius: 4px;
   font-family: 'Urbanist', -apple-system, BlinkMacSystemFont, sans-serif;
   font-style: normal;
   font-weight: 500;
   font-size: 12px;
   line-height: 120%;
-  color: #64748B;
+  color: var(--text-tertiary);
   box-sizing: border-box;
 }
 
@@ -434,11 +434,11 @@
 }
 
 .boq-struct-subcat-row:hover {
-  background: rgba(100, 116, 139, 0.08);
+  background: color-mix(in srgb, var(--text-tertiary) 8%, transparent);
 }
 
 .boq-struct-subcat-row.active {
-  background: #EFF6FF;
+  background: var(--info-bg);
 }
 
 .boq-struct-subcat-left {
@@ -453,23 +453,23 @@
   width: 16px;
   height: 16px;
   min-width: 16px;
-  color: #B8B9B9;
+  color: var(--x-text-b8b9b9);
   cursor: grab;
 }
 
 .boq-struct-subcat-row.active .boq-struct-drag-handle {
-  color: rgba(37, 99, 235, 0.5);
+  color: color-mix(in srgb, var(--link) 50%, transparent);
 }
 
 .boq-struct-subcat-icon {
   width: 16px;
   height: 16px;
   min-width: 16px;
-  color: #64748B;
+  color: var(--text-tertiary);
 }
 
 .boq-struct-subcat-row.active .boq-struct-subcat-icon {
-  color: #2563EB;
+  color: var(--link);
 }
 
 .boq-struct-subcat-name {
@@ -478,14 +478,14 @@
   font-weight: 600;
   font-size: 14px;
   line-height: 120%;
-  color: #64748B;
+  color: var(--text-tertiary);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .boq-struct-subcat-row.active .boq-struct-subcat-name {
-  color: #2563EB;
+  color: var(--link);
 }
 
 /* Add BOQ Section CTA Button */
@@ -498,7 +498,7 @@
   gap: 6px;
   width: 100%;
   height: 46px;
-  background: #2563EB;
+  background: var(--brand);
   border-radius: 6px;
   border: none;
   font-family: 'Urbanist', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -506,14 +506,14 @@
   font-weight: 600;
   font-size: 14px;
   line-height: 120%;
-  color: #FFFFFF;
+  color: var(--on-brand);
   cursor: pointer;
   margin-top: auto;
   transition: background 0.15s ease;
 }
 
 .boq-struct-add-section-btn:hover {
-  background: #1D4ED8;
+  background: var(--brand-hover);
 }
 
 /* =========================================================================
@@ -528,9 +528,9 @@
   flex: 1 1 0;
   min-width: 0;
   min-height: 789px;
-  background: rgba(255, 255, 255, 0.6);
+  background: color-mix(in srgb, var(--surface-1) 60%, transparent);
   backdrop-filter: blur(8px);
-  border: 1px solid rgba(255, 255, 255, 0.4);
+  border: 1px solid color-mix(in srgb, var(--glass-edge) 40%, transparent);
   border-radius: 6px;
   box-sizing: border-box;
 }
@@ -569,12 +569,12 @@
   font-weight: 600;
   font-size: 14px;
   line-height: 120%;
-  color: #1C1B1F;
+  color: var(--x-text-1c1b1f);
   text-transform: uppercase;
 }
 
 .boq-struct-crumb-arrow {
-  color: #1C1B1F;
+  color: var(--x-text-1c1b1f);
   width: 16px;
   height: 16px;
 }
@@ -585,7 +585,7 @@
   font-weight: 400;
   font-size: 14px;
   line-height: 120%;
-  color: #64748B;
+  color: var(--text-tertiary);
   text-transform: uppercase;
 }
 
@@ -595,7 +595,7 @@
   font-weight: 500;
   font-size: 14px;
   line-height: 120%;
-  color: #64748B;
+  color: var(--text-tertiary);
 }
 
 /* Action Buttons (Figma Frame 2147225265) */
@@ -615,7 +615,7 @@
   padding: 10px 14px;
   gap: 6px;
   height: 38px;
-  background: #2563EB;
+  background: var(--brand);
   border-radius: 6px;
   border: none;
   font-family: 'Urbanist', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -623,13 +623,13 @@
   font-weight: 600;
   font-size: 14px;
   line-height: 120%;
-  color: #FFFFFF;
+  color: var(--on-brand);
   cursor: pointer;
   transition: background 0.15s ease;
 }
 
 .boq-struct-add-item-btn:hover {
-  background: #1D4ED8;
+  background: var(--brand-hover);
 }
 
 .boq-struct-square-btn {
@@ -639,17 +639,17 @@
   align-items: center;
   width: 38px;
   height: 38px;
-  background: #FFFFFF;
-  border: 1px solid #E2E8F0;
+  background: var(--surface-1);
+  border: 1px solid var(--border-default);
   border-radius: 6px;
-  color: #1C1B1F;
+  color: var(--x-text-1c1b1f);
   cursor: pointer;
   transition: background 0.15s ease, border-color 0.15s ease;
 }
 
 .boq-struct-square-btn:hover {
-  background: #F8FAFC;
-  border-color: #CBD5E1;
+  background: var(--surface-2);
+  border-color: var(--border-strong);
 }
 
 /* =========================================================================
@@ -662,7 +662,7 @@
   padding: 0px;
   gap: 8px;
   width: 100%;
-  background: #F9FBFD;
+  background: var(--x-bg-f9fbfd);
   border-radius: 8px;
   overflow-x: auto;
   box-sizing: border-box;
@@ -672,7 +672,7 @@
   height: 6px;
 }
 .boq-struct-table-wrapper::-webkit-scrollbar-thumb {
-  background: #E2E8F0;
+  background: var(--fill-strong);
   border-radius: 999px;
 }
 
@@ -686,7 +686,7 @@
 /* Table Header Row (Figma Frame 57) */
 .boq-struct-thead-tr {
   height: 36px;
-  background: #E4ECFB;
+  background: var(--tint-blue-3);
   border-radius: 8px;
 }
 
@@ -698,7 +698,7 @@
   font-size: 13px;
   line-height: 120%;
   text-transform: uppercase;
-  color: #64748B;
+  color: var(--text-tertiary);
   text-align: left;
   white-space: nowrap;
   box-sizing: border-box;
@@ -724,17 +724,17 @@
 /* Table Body Rows (Figma Frame 59-66) */
 .boq-struct-tbody-tr {
   height: 56px;
-  border-bottom: 1px solid #EBEBEB;
-  background: #FFFFFF;
+  border-bottom: 1px solid var(--border-neutral);
+  background: var(--surface-1);
   transition: background 0.15s ease;
 }
 
 .boq-struct-tbody-tr:hover {
-  background: #F8FAFC;
+  background: var(--surface-2);
 }
 
 .boq-struct-tbody-tr.selected {
-  background: #EFF6FF;
+  background: var(--info-bg);
 }
 
 .boq-struct-td {
@@ -743,7 +743,7 @@
   font-style: normal;
   font-size: 14px;
   line-height: 120%;
-  color: #0F172A;
+  color: var(--text-primary);
   vertical-align: middle;
   box-sizing: border-box;
 }
@@ -759,13 +759,13 @@
 .boq-struct-td-drag {
   width: 32px;
   text-align: center;
-  color: #B8B9B9;
+  color: var(--x-text-b8b9b9);
   cursor: grab;
 }
 
 .boq-struct-td-num {
   width: 32px;
-  color: #64748B;
+  color: var(--text-tertiary);
   font-weight: 400;
   text-align: center;
 }
@@ -773,7 +773,7 @@
 .boq-struct-td-code {
   width: 79px;
   font-weight: 500;
-  color: #0F172A;
+  color: var(--text-primary);
   white-space: nowrap;
 }
 
@@ -783,55 +783,55 @@
 
 .boq-struct-item-name {
   font-weight: 500;
-  color: #0F172A;
+  color: var(--text-primary);
   margin-bottom: 2px;
 }
 
 .boq-struct-item-desc {
   font-weight: 400;
   font-size: 13px;
-  color: #64748B;
+  color: var(--text-tertiary);
 }
 
 .boq-struct-td-unit {
   width: 85px;
-  color: #64748B;
+  color: var(--text-tertiary);
 }
 
 .boq-struct-td-qty {
   width: 52px;
-  color: #64748B;
+  color: var(--text-tertiary);
   font-weight: 500;
 }
 
 .boq-struct-td-basis {
   width: 145px;
   text-align: center;
-  color: #0F172A;
+  color: var(--text-primary);
   font-weight: 500;
   font-size: 13px;
 }
 
 .boq-struct-td-rate {
   width: 100px;
-  color: #0F172A;
+  color: var(--text-primary);
   font-weight: 500;
 }
 
 .boq-struct-td-waste {
   width: 114px;
-  color: #64748B;
+  color: var(--text-tertiary);
 }
 
 .boq-struct-td-tax {
   width: 100px;
-  color: #64748B;
+  color: var(--text-tertiary);
 }
 
 .boq-struct-td-amount {
   width: 132px;
   font-weight: 600;
-  color: #16A34A; /* Exact Figma green */
+  color: var(--success-solid); /* Exact Figma green */
   font-size: 14px;
 }
 
@@ -855,25 +855,25 @@
 }
 
 .boq-struct-status-badge.mapped {
-  background: rgba(22, 163, 74, 0.12);
-  color: #16A34A;
+  background: color-mix(in srgb, var(--success-solid) 12%, transparent);
+  color: var(--success-solid);
 }
 
 .boq-struct-status-badge.outdated {
-  background: rgba(250, 176, 0, 0.1);
-  color: #D97706; /* High readability amber */
+  background: color-mix(in srgb, var(--x-text-fab000) 10%, transparent);
+  color: var(--warning-solid); /* High readability amber */
 }
 
 .boq-struct-status-badge.missing {
-  background: rgba(220, 38, 38, 0.1);
-  color: #DC2626;
+  background: color-mix(in srgb, var(--danger-solid) 10%, transparent);
+  color: var(--danger-solid);
 }
 
 .boq-struct-more-btn {
   background: transparent;
   border: none;
   cursor: pointer;
-  color: #64748B;
+  color: var(--text-tertiary);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -884,14 +884,14 @@
 }
 
 .boq-struct-more-btn:hover {
-  background: #F1F5F9;
-  color: #0F172A;
+  background: var(--surface-3);
+  color: var(--text-primary);
 }
 
 /* Table Total Row (Figma Frame 63) */
 .boq-struct-total-tr {
   height: 36px;
-  background: #E4ECFB;
+  background: var(--tint-blue-3);
   border-radius: 8px;
   font-family: 'Urbanist', -apple-system, BlinkMacSystemFont, sans-serif;
   font-style: normal;
@@ -899,7 +899,7 @@
   font-size: 14px;
   line-height: 120%;
   text-transform: uppercase;
-  color: #0F172A;
+  color: var(--text-primary);
 }
 
 .boq-struct-total-tr td {
@@ -920,7 +920,7 @@
 .boq-struct-scroll-bar-indicator {
   width: 58px;
   height: 6px;
-  background: #E2E8F0;
+  background: var(--fill-strong);
   border-radius: 999px;
   margin: 4px auto;
 }
@@ -945,7 +945,7 @@
   font-weight: 600;
   font-size: 14px;
   line-height: 120%;
-  color: #0F172A;
+  color: var(--text-primary);
 }
 
 .boq-struct-page-buttons {
@@ -963,29 +963,29 @@
   align-items: center;
   width: 34px;
   height: 34px;
-  border: 1px solid #EBEBEB;
-  background: #FFFFFF;
+  border: 1px solid var(--border-neutral);
+  background: var(--surface-1);
   border-radius: 6px;
   font-family: 'Urbanist', -apple-system, BlinkMacSystemFont, sans-serif;
   font-style: normal;
   font-weight: 600;
   font-size: 14px;
   line-height: 120%;
-  color: #64748B;
+  color: var(--text-tertiary);
   cursor: pointer;
   transition: all 0.15s ease;
 }
 
 .boq-struct-page-btn:hover:not(:disabled) {
-  background: #F8FAFC;
-  border-color: #CBD5E1;
-  color: #0F172A;
+  background: var(--surface-2);
+  border-color: var(--border-strong);
+  color: var(--text-primary);
 }
 
 .boq-struct-page-btn.active {
-  background: #E4ECFB;
-  border: 1px solid #2563EB;
-  color: #2563EB;
+  background: var(--tint-blue-3);
+  border: 1px solid var(--brand);
+  color: var(--link);
 }
 
 .boq-struct-page-btn:disabled {
@@ -1003,7 +1003,7 @@
   font-weight: 600;
   font-size: 14px;
   line-height: 120%;
-  color: #0F172A;
+  color: var(--text-primary);
 }
 
 .boq-struct-per-page-select-box {
@@ -1013,13 +1013,13 @@
   align-items: center;
   padding: 4px 8px;
   height: 34px;
-  border: 1px solid #EBEBEB;
-  background: #FFFFFF;
+  border: 1px solid var(--border-neutral);
+  background: var(--surface-1);
   border-radius: 6px;
   font-family: 'Urbanist', -apple-system, BlinkMacSystemFont, sans-serif;
   font-weight: 600;
   font-size: 14px;
-  color: #64748B;
+  color: var(--text-tertiary);
   cursor: pointer;
   outline: none;
 }
@@ -1037,9 +1037,9 @@
   min-width: 310px;
   max-width: 310px;
   min-height: 789px;
-  background: rgba(255, 255, 255, 0.6);
+  background: color-mix(in srgb, var(--surface-1) 60%, transparent);
   backdrop-filter: blur(8px);
-  border: 1px solid rgba(255, 255, 255, 0.4);
+  border: 1px solid color-mix(in srgb, var(--glass-edge) 40%, transparent);
   border-radius: 6px;
   box-sizing: border-box;
   flex: none;
@@ -1077,7 +1077,7 @@
   font-weight: 600;
   font-size: 14px;
   line-height: 120%;
-  color: #64748B;
+  color: var(--text-tertiary);
   text-transform: uppercase;
   letter-spacing: 0.04em;
   margin: 0;
@@ -1093,13 +1093,13 @@
   border: none;
   padding: 0;
   cursor: pointer;
-  color: #1C1B1F;
+  color: var(--x-text-1c1b1f);
   border-radius: 4px;
   transition: background 0.15s ease;
 }
 
 .boq-struct-inspector-close-btn:hover {
-  background: rgba(100, 116, 139, 0.12);
+  background: color-mix(in srgb, var(--text-tertiary) 12%, transparent);
 }
 
 /* Identity Row (Frame 2147225227) */
@@ -1134,7 +1134,7 @@
   font-weight: 400;
   font-size: 10px;
   line-height: 120%;
-  color: #64748B;
+  color: var(--text-tertiary);
 }
 
 .boq-struct-inspector-name {
@@ -1143,7 +1143,7 @@
   font-weight: 600;
   font-size: 14px;
   line-height: 120%;
-  color: #0F172A;
+  color: var(--text-primary);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1156,7 +1156,7 @@
   font-weight: 400;
   font-size: 14px;
   line-height: 120%;
-  color: #64748B;
+  color: var(--text-tertiary);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1172,25 +1172,25 @@
   gap: 6px;
   min-width: 58px;
   height: 18px;
-  background: rgba(22, 163, 74, 0.12);
+  background: color-mix(in srgb, var(--success-solid) 12%, transparent);
   border-radius: 9999px;
   font-family: 'Urbanist', -apple-system, BlinkMacSystemFont, sans-serif;
   font-style: normal;
   font-weight: 500;
   font-size: 12px;
   line-height: 120%;
-  color: #16A34A;
+  color: var(--success-solid);
   flex: none;
 }
 
 .boq-struct-inspector-status-badge.outdated {
-  background: rgba(234, 179, 8, 0.12);
-  color: #CA8A04;
+  background: color-mix(in srgb, var(--x-text-eab308) 12%, transparent);
+  color: var(--x-text-ca8a04);
 }
 
 .boq-struct-inspector-status-badge.missing {
-  background: rgba(220, 38, 38, 0.12);
-  color: #DC2626;
+  background: color-mix(in srgb, var(--danger-solid) 12%, transparent);
+  color: var(--danger-solid);
 }
 
 /* Tabbing (Tabbing / Frame 2147225196) */
@@ -1202,7 +1202,7 @@
   padding: 0px;
   width: 100%;
   height: 48px;
-  border-bottom: 1px solid #EBEBEB;
+  border-bottom: 1px solid var(--border-neutral);
   flex: none;
   order: 2;
   align-self: stretch;
@@ -1214,7 +1214,7 @@
 }
 
 .boq-struct-inspector-tabs-wrap::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
+  background: var(--fill-stronger);
 }
 
 .boq-struct-inspector-tab-btn {
@@ -1237,18 +1237,18 @@
   font-size: 14px;
   line-height: 150%;
   letter-spacing: -0.02em;
-  color: #0F172A;
+  color: var(--text-primary);
   white-space: nowrap;
   transition: all 0.15s ease;
 }
 
 .boq-struct-inspector-tab-btn:hover {
-  color: #2563EB;
+  color: var(--link);
 }
 
 .boq-struct-inspector-tab-btn.active {
-  border-bottom: 3px solid #2563EB;
-  color: #2563EB;
+  border-bottom: 3px solid var(--brand);
+  color: var(--link);
   font-weight: 600;
 }
 
@@ -1279,7 +1279,7 @@
   font-weight: 500;
   font-size: 12px;
   line-height: 120%;
-  color: #64748B;
+  color: var(--text-tertiary);
   white-space: nowrap;
   flex-shrink: 0;
   padding-top: 1px;
@@ -1290,7 +1290,7 @@
   font-weight: 500;
   font-size: 14px;
   line-height: 120%;
-  color: #0F172A;
+  color: var(--text-primary);
   text-align: right;
   word-break: break-word;
   max-width: 160px;
@@ -1302,19 +1302,19 @@
   justify-content: center;
   align-items: center;
   padding: 2px 6px;
-  background: rgba(22, 163, 74, 0.12);
+  background: color-mix(in srgb, var(--success-solid) 12%, transparent);
   border-radius: 9999px;
   font-family: 'Urbanist', -apple-system, BlinkMacSystemFont, sans-serif;
   font-weight: 500;
   font-size: 12px;
   line-height: 120%;
-  color: #16A34A;
+  color: var(--success-solid);
 }
 
 .boq-struct-inspector-divider {
   width: 100%;
   height: 1px;
-  background: #EBEBEB;
+  background: var(--x-bg-ebebeb);
   border: none;
   margin: 6px 0;
   align-self: stretch;
@@ -1344,22 +1344,22 @@
   padding: 14px;
   width: 127px;
   height: 46px;
-  background: #FFFFFF;
-  border: 1px solid #E2E8F0;
-  box-shadow: 0px 0px 6px rgba(0, 0, 0, 0.06);
+  background: var(--surface-1);
+  border: 1px solid var(--border-default);
+  box-shadow: 0px 0px 6px color-mix(in srgb, var(--shadow-black) 6%, transparent);
   border-radius: 6px;
   font-family: 'Urbanist', -apple-system, BlinkMacSystemFont, sans-serif;
   font-style: normal;
   font-weight: 600;
   font-size: 14px;
   line-height: 120%;
-  color: #0F172A;
+  color: var(--text-primary);
   cursor: pointer;
   transition: all 0.15s ease;
 }
 
 .boq-struct-inspector-duplicate-btn:hover {
-  background: #F8FAFC;
+  background: var(--surface-2);
 }
 
 .boq-struct-inspector-remove-btn {
@@ -1371,21 +1371,21 @@
   padding: 14px;
   width: 127px;
   height: 46px;
-  background: rgba(220, 38, 38, 0.1);
-  border: 1px solid rgba(220, 38, 38, 0.2);
+  background: color-mix(in srgb, var(--danger-solid) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--danger-solid) 20%, transparent);
   border-radius: 6px;
   font-family: 'Urbanist', -apple-system, BlinkMacSystemFont, sans-serif;
   font-style: normal;
   font-weight: 600;
   font-size: 14px;
   line-height: 120%;
-  color: #DC2626;
+  color: var(--danger-solid);
   cursor: pointer;
   transition: all 0.15s ease;
 }
 
 .boq-struct-inspector-remove-btn:hover {
-  background: rgba(220, 38, 38, 0.16);
+  background: color-mix(in srgb, var(--danger-solid) 16%, transparent);
 }
 
 .boq-struct-inspector-save-btn {
@@ -1397,7 +1397,7 @@
   padding: 14px;
   width: 100%;
   height: 46px;
-  background: #2563EB;
+  background: var(--brand);
   border-radius: 6px;
   border: none;
   font-family: 'Urbanist', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -1405,7 +1405,7 @@
   font-weight: 600;
   font-size: 14px;
   line-height: 120%;
-  color: #FFFFFF;
+  color: var(--on-brand);
   cursor: pointer;
   align-self: stretch;
   flex: none;
@@ -1414,5 +1414,5 @@
 }
 
 .boq-struct-inspector-save-btn:hover {
-  background: #1D4ED8;
+  background: var(--brand-hover);
 }

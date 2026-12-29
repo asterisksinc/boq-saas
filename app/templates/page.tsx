@@ -1304,7 +1304,7 @@ function TemplatesContent() {
                   </div>
                 ) : (
                   <div className="templates-empty-state">
-                    <LayoutGrid size={36} color="#94A3B8" />
+                    <LayoutGrid size={36} color="var(--text-muted)" />
                     <h3>No recently used templates</h3>
                     <p>{query ? "No templates match your search." : "Create your first template or import one from Excel to get started."}</p>
                   </div>

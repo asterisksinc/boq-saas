@@ -116,7 +116,7 @@ export default function CostsPage() {
                                     <div className="costing-toolbar-group">
                                         <div className="costing-search-box">
                                             <div className="costing-search-icon-tile">
-                                                <Search size={16} color="#475569" />
+                                                <Search size={16} color="var(--text-secondary)" />
                                             </div>
                                             <input
                                                 placeholder="Search category by name…"

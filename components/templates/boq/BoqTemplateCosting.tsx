@@ -417,7 +417,7 @@ export default function BoqTemplateCosting({
                   }).format(new Date(template.updatedAt))
                 : "08 Aug 2026, 13:12"}
             </span>
-            <Info size={16} color="#64748B" style={{ cursor: "pointer" }} />
+            <Info size={16} color="var(--text-tertiary)" style={{ cursor: "pointer" }} />
           </div>
 
           <div className="boq-costing-divider-line" />
@@ -428,7 +428,7 @@ export default function BoqTemplateCosting({
             onClick={handleRefreshClick}
             disabled={isRefreshing}
           >
-            <RefreshCw size={14} className={isRefreshing ? "boq-spin" : ""} color="#1C1B1F" />
+            <RefreshCw size={14} className={isRefreshing ? "boq-spin" : ""} color="var(--x-text-1c1b1f)" />
             <span>Refresh</span>
           </button>
         </div>
@@ -478,7 +478,7 @@ export default function BoqTemplateCosting({
             <div className="boq-costing-title-group">
               <div className="boq-costing-title-row">
                 <h3 className="boq-costing-title-text">COSTING ITEMS</h3>
-                <Info size={16} color="#1C1B1F" style={{ cursor: "pointer" }} />
+                <Info size={16} color="var(--x-text-1c1b1f)" style={{ cursor: "pointer" }} />
               </div>
               <div className="boq-costing-subtitle-text">
                 {statusStats.total} Items • {statusStats.mapped} Mapped • {statusStats.review} Outdated • {statusStats.unmapped} Unmapped
@@ -488,7 +488,7 @@ export default function BoqTemplateCosting({
             <div className="boq-costing-actions-group">
               <div className="boq-costing-search-box">
                 <div className="boq-costing-search-icon-box">
-                  <Search size={16} color="#475569" />
+                  <Search size={16} color="var(--text-secondary)" />
                 </div>
                 <input
                   type="text"
@@ -561,7 +561,7 @@ export default function BoqTemplateCosting({
                       style={{
                         textAlign: "center",
                         padding: "48px 16px",
-                        color: "#64748B",
+                        color: "var(--text-tertiary)",
                         fontFamily: "Urbanist, sans-serif",
                       }}
                     >
@@ -669,7 +669,7 @@ export default function BoqTemplateCosting({
                               </div>
                             </>
                           ) : (
-                            <span style={{ color: "#64748B" }}>-</span>
+                            <span style={{ color: "var(--text-tertiary)" }}>-</span>
                           )}
                         </td>
 
@@ -712,13 +712,13 @@ export default function BoqTemplateCosting({
                                     position: "absolute",
                                     right: 0,
                                     top: "100%",
-                                    background: "#FFFFFF",
-                                    boxShadow: "0 4px 16px rgba(0,0,0,0.12)",
+                                    background: "var(--surface-1)",
+                                    boxShadow: "0 4px 16px color-mix(in srgb, var(--shadow-black) 12%, transparent)",
                                     borderRadius: 6,
                                     padding: 4,
                                     zIndex: 100,
                                     minWidth: 150,
-                                    border: "1px solid #E2E8F0",
+                                    border: "1px solid var(--border-default)",
                                   }}
                                 >
                                   <button
@@ -738,7 +738,7 @@ export default function BoqTemplateCosting({
                                       border: "none",
                                       textAlign: "left",
                                       cursor: "pointer",
-                                      color: "#0F172A",
+                                      color: "var(--text-primary)",
                                     }}
                                   >
                                     <Info size={14} /> View Inspector
@@ -760,7 +760,7 @@ export default function BoqTemplateCosting({
                                       border: "none",
                                       textAlign: "left",
                                       cursor: "pointer",
-                                      color: "#0F172A",
+                                      color: "var(--text-primary)",
                                     }}
                                   >
                                     <Copy size={14} /> Duplicate
@@ -782,7 +782,7 @@ export default function BoqTemplateCosting({
                                       border: "none",
                                       textAlign: "left",
                                       cursor: "pointer",
-                                      color: "#0F172A",
+                                      color: "var(--text-primary)",
                                     }}
                                   >
                                     <Edit3 size={14} /> Adjust Rate
@@ -804,7 +804,7 @@ export default function BoqTemplateCosting({
                                       border: "none",
                                       textAlign: "left",
                                       cursor: "pointer",
-                                      color: "#DC2626",
+                                      color: "var(--danger-solid)",
                                     }}
                                   >
                                     <Trash2 size={14} /> Delete
@@ -918,7 +918,7 @@ export default function BoqTemplateCosting({
                   onClick={() => handleToggleAccordion("general")}
                 >
                   <div className="boq-costing-accordion-header-left">
-                    <Settings size={18} color="#1C1B1F" />
+                    <Settings size={18} color="var(--x-text-1c1b1f)" />
                     <span className="boq-costing-accordion-title">General</span>
                   </div>
                   {openAccordions.general ? (
@@ -961,7 +961,7 @@ export default function BoqTemplateCosting({
                   onClick={() => handleToggleAccordion("measurement")}
                 >
                   <div className="boq-costing-accordion-header-left">
-                    <Maximize2 size={18} color="#1C1B1F" />
+                    <Maximize2 size={18} color="var(--x-text-1c1b1f)" />
                     <span className="boq-costing-accordion-title">Measurement &amp; Quantity</span>
                   </div>
                   {openAccordions.measurement ? (
@@ -1006,7 +1006,7 @@ export default function BoqTemplateCosting({
                   onClick={() => handleToggleAccordion("rateSource")}
                 >
                   <div className="boq-costing-accordion-header-left">
-                    <DollarSign size={18} color="#1C1B1F" />
+                    <DollarSign size={18} color="var(--x-text-1c1b1f)" />
                     <span className="boq-costing-accordion-title">Rate Source</span>
                   </div>
                   {openAccordions.rateSource ? (
@@ -1040,10 +1040,10 @@ export default function BoqTemplateCosting({
                         style={{
                           color:
                             selectedItem.variancePercent === null
-                              ? "#64748B"
+                              ? "var(--text-tertiary)"
                               : selectedItem.variancePercent >= 0
-                              ? "#2563EB"
-                              : "#DC2626",
+                              ? "var(--link)"
+                              : "var(--danger-solid)",
                         }}
                       >
                         {selectedItem.variancePercent !== null
@@ -1069,7 +1069,7 @@ export default function BoqTemplateCosting({
                   onClick={() => handleToggleAccordion("tax")}
                 >
                   <div className="boq-costing-accordion-header-left">
-                    <Percent size={18} color="#1C1B1F" />
+                    <Percent size={18} color="var(--x-text-1c1b1f)" />
                     <span className="boq-costing-accordion-title">Tax</span>
                   </div>
                   {openAccordions.tax ? (
@@ -1086,7 +1086,7 @@ export default function BoqTemplateCosting({
                     </div>
                     <div className="boq-costing-field-row">
                       <span className="boq-costing-field-label">Landed Rate</span>
-                      <span className="boq-costing-field-val" style={{ color: "#16A34A" }}>
+                      <span className="boq-costing-field-val" style={{ color: "var(--success-solid)" }}>
                         {selectedItem.currentRate !== null
                           ? `₹${formatRate(
                               Number(selectedItem.currentRate) *
@@ -1107,7 +1107,7 @@ export default function BoqTemplateCosting({
                   onClick={() => handleToggleAccordion("history")}
                 >
                   <div className="boq-costing-accordion-header-left">
-                    <History size={18} color="#1C1B1F" />
+                    <History size={18} color="var(--x-text-1c1b1f)" />
                     <span className="boq-costing-accordion-title">Rate History &amp; Audit</span>
                   </div>
                   {openAccordions.history ? (

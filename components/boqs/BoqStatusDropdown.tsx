@@ -87,7 +87,7 @@ export default function BoqStatusDropdown({ value, onChange }: BoqStatusDropdown
                 title="Change status"
             >
                 <span>{value}</span>
-                <ChevronDown size={14} color="#64748B" />
+                <ChevronDown size={14} color="var(--text-tertiary)" />
             </button>
             {isOpen && position && typeof document !== "undefined" && createPortal(
                 <div

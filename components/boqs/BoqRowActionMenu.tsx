@@ -110,7 +110,7 @@ export default function BoqRowActionMenu({
                 aria-expanded={isOpen}
                 onClick={handleToggle}
             >
-                <MoreHorizontal size={20} color="#64748B" />
+                <MoreHorizontal size={20} color="var(--text-tertiary)" />
             </button>
 
             {isOpen &&
@@ -128,9 +128,9 @@ export default function BoqRowActionMenu({
                             width: "166px",
                             height: "188px",
                             zIndex: 99999,
-                            background: "#FFFFFF",
-                            border: "1px solid #EBEBEB",
-                            boxShadow: "0px 16px 32px -12px rgba(14, 18, 27, 0.1)",
+                            background: "var(--surface-1)",
+                            border: "1px solid var(--border-neutral)",
+                            boxShadow: "0px 16px 32px -12px color-mix(in srgb, var(--x-bg-0e121b) 10%, transparent)",
                             borderRadius: "16px",
                             padding: "8px",
                             display: "flex",
@@ -150,7 +150,7 @@ export default function BoqRowActionMenu({
                                 onOpenEditor();
                             }}
                         >
-                            <Edit2 size={16} color="#64748B" />
+                            <Edit2 size={16} color="var(--text-tertiary)" />
                             <span>Open Editor</span>
                         </button>
                         <button
@@ -163,7 +163,7 @@ export default function BoqRowActionMenu({
                                 onDuplicate();
                             }}
                         >
-                            <Copy size={16} color="#64748B" />
+                            <Copy size={16} color="var(--text-tertiary)" />
                             <span>Duplicate BOQ</span>
                         </button>
                         <button
@@ -176,7 +176,7 @@ export default function BoqRowActionMenu({
                                 onExportPdf();
                             }}
                         >
-                            <FileDown size={16} color="#64748B" />
+                            <FileDown size={16} color="var(--text-tertiary)" />
                             <span>Export as PDF</span>
                         </button>
                         <button
@@ -189,7 +189,7 @@ export default function BoqRowActionMenu({
                                 onExportExcel();
                             }}
                         >
-                            <FileSpreadsheet size={16} color="#64748B" />
+                            <FileSpreadsheet size={16} color="var(--text-tertiary)" />
                             <span>Export as Excel</span>
                         </button>
                         {onCreateRevision && (
@@ -203,7 +203,7 @@ export default function BoqRowActionMenu({
                                     onCreateRevision();
                                 }}
                             >
-                                <Plus size={16} color="#64748B" />
+                                <Plus size={16} color="var(--text-tertiary)" />
                                 <span>Create Revision</span>
                             </button>
                         )}
@@ -218,7 +218,7 @@ export default function BoqRowActionMenu({
                                     onViewHistory();
                                 }}
                             >
-                                <History size={16} color="#64748B" />
+                                <History size={16} color="var(--text-tertiary)" />
                                 <span>Version History</span>
                             </button>
                         )}

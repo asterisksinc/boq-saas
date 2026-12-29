@@ -378,10 +378,10 @@ export default function BoqTemplateUsage({
     }
     // Baseline distribution from Figma export
     return [
-      { version: `${template?.version || "v2.4"} (Current)`, count: 11, percent: 61, color: "#2563EB" },
-      { version: "v2.3", count: 4, percent: 22, color: "#16A34A" },
-      { version: "v2.2", count: 2, percent: 11, color: "#FAB000" },
-      { version: "v2.1 & below", count: 1, percent: 6, color: "#64748B" },
+      { version: `${template?.version || "v2.4"} (Current)`, count: 11, percent: 61, color: "var(--link)" },
+      { version: "v2.3", count: 4, percent: 22, color: "var(--success-solid)" },
+      { version: "v2.2", count: 2, percent: 11, color: "var(--x-text-fab000)" },
+      { version: "v2.1 & below", count: 1, percent: 6, color: "var(--text-tertiary)" },
     ];
   }, [template]);
 
@@ -392,10 +392,10 @@ export default function BoqTemplateUsage({
     }
     // Baseline breakdown from Figma export
     return [
-      { type: "Projects", count: 11, percent: 61, color: "#2563EB" },
-      { type: "Estimates", count: 3, percent: 17, color: "#533AFD" },
-      { type: "BOQs", count: 2, percent: 11, color: "#16A34A" },
-      { type: "Quotations", count: 2, percent: 11, color: "#FAB000" },
+      { type: "Projects", count: 11, percent: 61, color: "var(--link)" },
+      { type: "Estimates", count: 3, percent: 17, color: "var(--x-text-533afd)" },
+      { type: "BOQs", count: 2, percent: 11, color: "var(--success-solid)" },
+      { type: "Quotations", count: 2, percent: 11, color: "var(--x-text-fab000)" },
     ];
   }, [template]);
 
@@ -674,8 +674,8 @@ export default function BoqTemplateUsage({
                   <button
                     type="button"
                     style={{
-                      background: "#2563EB",
-                      color: "#FFFFFF",
+                      background: "var(--brand)",
+                      color: "var(--on-brand)",
                       border: "none",
                       borderRadius: 6,
                       padding: "6px 14px",
@@ -717,7 +717,7 @@ export default function BoqTemplateUsage({
                   onClick={() => handleExport("xlsx")}
                 >
                   <span style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                    <FileSpreadsheet size={16} color="#16A34A" /> Excel (.xlsx)
+                    <FileSpreadsheet size={16} color="var(--success-solid)" /> Excel (.xlsx)
                   </span>
                 </button>
                 <button
@@ -726,7 +726,7 @@ export default function BoqTemplateUsage({
                   onClick={() => handleExport("csv")}
                 >
                   <span style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                    <FileText size={16} color="#2563EB" /> CSV (.csv)
+                    <FileText size={16} color="var(--link)" /> CSV (.csv)
                   </span>
                 </button>
                 <button
@@ -735,7 +735,7 @@ export default function BoqTemplateUsage({
                   onClick={() => handleExport("json")}
                 >
                   <span style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                    <Code2 size={16} color="#FAB000" /> JSON (.json)
+                    <Code2 size={16} color="var(--x-text-fab000)" /> JSON (.json)
                   </span>
                 </button>
               </div>
@@ -1061,7 +1061,7 @@ export default function BoqTemplateUsage({
                     cy="21"
                     r="15.91549430918954"
                     fill="none"
-                    stroke="#E2E8F0"
+                    stroke="var(--border-default)"
                     strokeWidth="4.5"
                   />
                   {versionAdaptationData.reduce(
@@ -1187,11 +1187,11 @@ export default function BoqTemplateUsage({
         >
           <div className="dialog-panel"
             style={{
-              background: "#FFFFFF",
+              background: "var(--surface-1)",
               borderRadius: 12,
               padding: 24,
               width: 360,
-              boxShadow: "0 20px 25px -5px rgba(0, 0, 0, 0.1)",
+              boxShadow: "0 20px 25px -5px color-mix(in srgb, var(--shadow-black) 10%, transparent)",
               display: "flex",
               flexDirection: "column",
               gap: 16,
@@ -1205,7 +1205,7 @@ export default function BoqTemplateUsage({
                 alignItems: "center",
               }}
             >
-              <h4 style={{ margin: 0, fontSize: 16, fontWeight: 600, color: "#0F172A" }}>
+              <h4 style={{ margin: 0, fontSize: 16, fontWeight: 600, color: "var(--text-primary)" }}>
                 Select Custom Date Range
               </h4>
               <button
@@ -1213,13 +1213,13 @@ export default function BoqTemplateUsage({
                 style={{ background: "transparent", border: "none", cursor: "pointer" }}
                 onClick={() => setIsCustomDateOpen(false)}
               >
-                <X size={18} color="#64748B" />
+                <X size={18} color="var(--text-tertiary)" />
               </button>
             </div>
 
             <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
               <div>
-                <label style={{ fontSize: 12, fontWeight: 600, color: "#64748B", textTransform: "uppercase" }}>
+                <label style={{ fontSize: 12, fontWeight: 600, color: "var(--text-tertiary)", textTransform: "uppercase" }}>
                   From Date
                 </label>
                 <input
@@ -1228,7 +1228,7 @@ export default function BoqTemplateUsage({
                     width: "100%",
                     height: 38,
                     borderRadius: 6,
-                    border: "1px solid #CBD5E1",
+                    border: "1px solid var(--border-strong)",
                     padding: "0 10px",
                     marginTop: 4,
                   }}
@@ -1238,7 +1238,7 @@ export default function BoqTemplateUsage({
               </div>
 
               <div>
-                <label style={{ fontSize: 12, fontWeight: 600, color: "#64748B", textTransform: "uppercase" }}>
+                <label style={{ fontSize: 12, fontWeight: 600, color: "var(--text-tertiary)", textTransform: "uppercase" }}>
                   To Date
                 </label>
                 <input
@@ -1247,7 +1247,7 @@ export default function BoqTemplateUsage({
                     width: "100%",
                     height: 38,
                     borderRadius: 6,
-                    border: "1px solid #CBD5E1",
+                    border: "1px solid var(--border-strong)",
                     padding: "0 10px",
                     marginTop: 4,
                   }}
@@ -1262,9 +1262,9 @@ export default function BoqTemplateUsage({
                 type="button"
                 style={{
                   padding: "8px 14px",
-                  border: "1px solid #CBD5E1",
+                  border: "1px solid var(--border-strong)",
                   borderRadius: 6,
-                  background: "#FFFFFF",
+                  background: "var(--surface-1)",
                   cursor: "pointer",
                 }}
                 onClick={() => setIsCustomDateOpen(false)}
@@ -1277,8 +1277,8 @@ export default function BoqTemplateUsage({
                   padding: "8px 16px",
                   border: "none",
                   borderRadius: 6,
-                  background: "#2563EB",
-                  color: "#FFFFFF",
+                  background: "var(--brand)",
+                  color: "var(--on-brand)",
                   fontWeight: 600,
                   cursor: "pointer",
                 }}

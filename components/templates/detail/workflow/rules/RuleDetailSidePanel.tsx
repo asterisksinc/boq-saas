@@ -74,7 +74,7 @@ export default function RuleDetailSidePanel({
           display: "flex",
           width: "100%",
           gap: "4px",
-          background: "rgba(241, 245, 249, 0.7)",
+          background: "color-mix(in srgb, var(--x-bg-f1f5f9) 70%, transparent)",
           padding: "3px",
           borderRadius: "6px",
         }}
@@ -89,11 +89,11 @@ export default function RuleDetailSidePanel({
               padding: "4px 8px",
               fontSize: "12px",
               fontWeight: activeTab === tab ? 600 : 500,
-              color: activeTab === tab ? "#2563EB" : "#64748B",
-              background: activeTab === tab ? "#FFFFFF" : "transparent",
+              color: activeTab === tab ? "var(--link)" : "var(--text-tertiary)",
+              background: activeTab === tab ? "var(--surface-1)" : "transparent",
               border: "none",
               borderRadius: "4px",
-              boxShadow: activeTab === tab ? "0 1px 2px rgba(0,0,0,0.06)" : "none",
+              boxShadow: activeTab === tab ? "0 1px 2px color-mix(in srgb, var(--shadow-black) 6%, transparent)" : "none",
               cursor: "pointer",
               transition: "all 0.15s ease",
             }}
@@ -121,8 +121,8 @@ export default function RuleDetailSidePanel({
                   borderRadius: "9999px",
                   fontSize: "12px",
                   fontWeight: 600,
-                  background: statusUpper === "ACTIVE" ? "rgba(22, 163, 74, 0.1)" : "rgba(100, 116, 139, 0.1)",
-                  color: statusUpper === "ACTIVE" ? "#16A34A" : "#64748B",
+                  background: statusUpper === "ACTIVE" ? "color-mix(in srgb, var(--success-solid) 10%, transparent)" : "color-mix(in srgb, var(--text-tertiary) 10%, transparent)",
+                  color: statusUpper === "ACTIVE" ? "var(--success-solid)" : "var(--text-tertiary)",
                   textTransform: "uppercase",
                 }}
               >
@@ -135,7 +135,7 @@ export default function RuleDetailSidePanel({
           <div className="view-rule-field-row">
             <span className="field-lbl">Conditions</span>
             <div className="field-val-col">
-              <span className="val-main" style={{ color: "#2563EB" }}>
+              <span className="val-main" style={{ color: "var(--link)" }}>
                 {conditionFormula || "Budget > ₹50,00,000"}
               </span>
             </div>
@@ -209,15 +209,15 @@ export default function RuleDetailSidePanel({
       {/* ── Tab: Conditions Breakdown ─────────────────────────────────────── */}
       {activeTab === "Conditions" && (
         <div style={{ display: "flex", flexDirection: "column", gap: "12px", width: "100%" }}>
-          <div style={{ fontSize: 12, fontWeight: 600, color: "#64748B" }}>
+          <div style={{ fontSize: 12, fontWeight: 600, color: "var(--text-tertiary)" }}>
             Conjunction: {rule.conditions.conjunction}
           </div>
           {rule.conditions.conditions.map((cond, idx) => (
             <div
               key={cond.id || idx}
               style={{
-                background: "#FFFFFF",
-                border: "1px solid #E2E8F0",
+                background: "var(--surface-1)",
+                border: "1px solid var(--border-default)",
                 borderRadius: "6px",
                 padding: "8px 12px",
                 display: "flex",
@@ -225,8 +225,8 @@ export default function RuleDetailSidePanel({
                 gap: "4px",
               }}
             >
-              <div style={{ fontSize: 12, fontWeight: 600, color: "#0F172A" }}>{cond.field}</div>
-              <div style={{ fontSize: 12, color: "#2563EB" }}>
+              <div style={{ fontSize: 12, fontWeight: 600, color: "var(--text-primary)" }}>{cond.field}</div>
+              <div style={{ fontSize: 12, color: "var(--link)" }}>
                 {cond.operator}{" "}
                 {typeof cond.value === "number" && cond.field.toLowerCase().includes("value")
                   ? `₹${cond.value.toLocaleString("en-IN")}`
@@ -237,11 +237,11 @@ export default function RuleDetailSidePanel({
           <div
             style={{
               fontSize: 12,
-              color: "#475569",
-              background: "#F8FAFC",
+              color: "var(--text-secondary)",
+              background: "var(--surface-2)",
               padding: "8px",
               borderRadius: "4px",
-              borderLeft: "3px solid #2563EB",
+              borderLeft: "3px solid var(--brand)",
             }}
           >
             Formula: {conditionFormula}
@@ -256,8 +256,8 @@ export default function RuleDetailSidePanel({
             <div
               key={act.id || idx}
               style={{
-                background: "#FFFFFF",
-                border: "1px solid #E2E8F0",
+                background: "var(--surface-1)",
+                border: "1px solid var(--border-default)",
                 borderRadius: "6px",
                 padding: "10px",
                 display: "flex",
@@ -270,8 +270,8 @@ export default function RuleDetailSidePanel({
                   width: 20,
                   height: 20,
                   borderRadius: "50%",
-                  background: "#EFF6FF",
-                  color: "#2563EB",
+                  background: "var(--info-bg)",
+                  color: "var(--link)",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
@@ -283,9 +283,9 @@ export default function RuleDetailSidePanel({
                 {idx + 1}
               </div>
               <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ fontSize: 13, fontWeight: 600, color: "#0F172A" }}>{act.title}</div>
+                <div style={{ fontSize: 13, fontWeight: 600, color: "var(--text-primary)" }}>{act.title}</div>
                 {act.target && (
-                  <div style={{ fontSize: 12, color: "#64748B", marginTop: 2 }}>{act.target}</div>
+                  <div style={{ fontSize: 12, color: "var(--text-tertiary)", marginTop: 2 }}>{act.target}</div>
                 )}
               </div>
               {act.badge && (

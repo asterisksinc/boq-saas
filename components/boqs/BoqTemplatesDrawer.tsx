@@ -100,7 +100,7 @@ export default function BoqTemplatesDrawer({
                         onClick={onClose}
                         aria-label="Close templates drawer"
                     >
-                        <X size={20} color="#0F172A" />
+                        <X size={20} color="var(--text-primary)" />
                     </button>
                 </div>
 
@@ -109,7 +109,7 @@ export default function BoqTemplatesDrawer({
                     {/* Search & New Template Row (Figma Frame 2147225122) */}
                     <div className="boq-templates-drawer-search-row">
                         <div className="boq-templates-search-input-wrap">
-                            <Search size={18} color="#0F172A" className="boq-search-icon" />
+                            <Search size={18} color="var(--text-primary)" className="boq-search-icon" />
                             <input
                                 type="text"
                                 placeholder="Select..."
@@ -131,14 +131,14 @@ export default function BoqTemplatesDrawer({
                             }}
                         >
                             <span>New Template</span>
-                            <Plus size={18} color="#FFFFFF" />
+                            <Plus size={18} color="var(--on-brand)" />
                         </button>
                     </div>
 
                     {/* Templates List (Figma Frame 2147225123) */}
                     <div className="boq-templates-drawer-list">
                         {filteredTemplates.length === 0 ? (
-                            <div className="boq-templates-empty" style={{ textAlign: "center", padding: "32px", color: "#64748B" }}>
+                            <div className="boq-templates-empty" style={{ textAlign: "center", padding: "32px", color: "var(--text-tertiary)" }}>
                                 <p>No templates found.</p>
                             </div>
                         ) : (
@@ -197,7 +197,7 @@ export default function BoqTemplatesDrawer({
                                                 onClick={(e) => toggleExpand(template.id, e)}
                                                 aria-label={isExpanded ? "Collapse" : "Expand"}
                                             >
-                                                {isExpanded ? <ChevronUp size={18} color="#0F172A" /> : <ChevronDown size={18} color="#0F172A" />}
+                                                {isExpanded ? <ChevronUp size={18} color="var(--text-primary)" /> : <ChevronDown size={18} color="var(--text-primary)" />}
                                             </button>
                                             <div
                                                 className="boq-template-card-main-info"

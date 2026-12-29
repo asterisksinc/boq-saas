@@ -322,10 +322,10 @@ export default function TemplateUsage({
   const statusDist = stats
     ? stats.statusDistribution
     : [
-        { status: "active", label: "Active", count: 0, percent: 0, color: "#16A34A" },
-        { status: "completed", label: "Completed", count: 0, percent: 0, color: "#2563EB" },
-        { status: "on_hold", label: "On-Hold", count: 0, percent: 0, color: "#FAB000" },
-        { status: "cancelled", label: "Cancelled", count: 0, percent: 0, color: "#DC2626" },
+        { status: "active", label: "Active", count: 0, percent: 0, color: "var(--success-solid)" },
+        { status: "completed", label: "Completed", count: 0, percent: 0, color: "var(--link)" },
+        { status: "on_hold", label: "On-Hold", count: 0, percent: 0, color: "var(--x-text-fab000)" },
+        { status: "cancelled", label: "Cancelled", count: 0, percent: 0, color: "var(--danger-solid)" },
       ];
 
   const totalStatusProjects = statusDist.reduce((acc, cur) => acc + cur.count, 0);
@@ -730,7 +730,7 @@ export default function TemplateUsage({
                   cx="40"
                   cy="40"
                   r="34"
-                  stroke="#E2E8F0"
+                  stroke="var(--border-default)"
                   strokeWidth="8"
                   fill="transparent"
                 />
@@ -738,7 +738,7 @@ export default function TemplateUsage({
                   cx="40"
                   cy="40"
                   r="34"
-                  stroke="#16A34A"
+                  stroke="var(--success-solid)"
                   strokeWidth="8"
                   strokeDasharray={`${2 * Math.PI * 34}`}
                   strokeDashoffset={`${2 * Math.PI * 34 * (1 - reusabilityScore / 100)}`}
@@ -863,7 +863,7 @@ export default function TemplateUsage({
                   cx="70"
                   cy="70"
                   r="52"
-                  stroke="#16A34A"
+                  stroke="var(--success-solid)"
                   strokeWidth="16"
                   strokeDasharray={`${2 * Math.PI * 52 * 0.74} ${2 * Math.PI * 52 * 0.26}`}
                   strokeDashoffset="0"
@@ -873,7 +873,7 @@ export default function TemplateUsage({
                   cx="70"
                   cy="70"
                   r="52"
-                  stroke="#2563EB"
+                  stroke="var(--link)"
                   strokeWidth="16"
                   strokeDasharray={`${2 * Math.PI * 52 * 0.21} ${2 * Math.PI * 52 * 0.79}`}
                   strokeDashoffset={`${-2 * Math.PI * 52 * 0.74}`}
@@ -883,7 +883,7 @@ export default function TemplateUsage({
                   cx="70"
                   cy="70"
                   r="52"
-                  stroke="#FAB000"
+                  stroke="var(--x-text-fab000)"
                   strokeWidth="16"
                   strokeDasharray={`${2 * Math.PI * 52 * 0.05} ${2 * Math.PI * 52 * 0.95}`}
                   strokeDashoffset={`${-2 * Math.PI * 52 * 0.95}`}
@@ -948,7 +948,7 @@ export default function TemplateUsage({
 
             <div className="td-usage-version-alert">
               <div className="td-usage-version-alert-left">
-                <AlertTriangle size={16} color="#FAB000" />
+                <AlertTriangle size={16} color="var(--x-text-fab000)" />
                 <span>
                   {olderVersionsCount} Active projects are on older version templates.
                 </span>
@@ -991,7 +991,7 @@ export default function TemplateUsage({
           </div>
         ) : error ? (
           <div className="td-usage-empty-state">
-            <AlertTriangle size={36} color="#DC2626" />
+            <AlertTriangle size={36} color="var(--danger-solid)" />
             <h4 className="td-usage-empty-title">Error Loading Projects</h4>
             <p className="td-usage-empty-desc">{error}</p>
             <button
@@ -1007,7 +1007,7 @@ export default function TemplateUsage({
           <div className="td-usage-empty-state">
             {hasActiveFilters ? (
               <>
-                <Search size={36} color="#64748B" />
+                <Search size={36} color="var(--text-tertiary)" />
                 <h4 className="td-usage-empty-title">No Matching Projects Found</h4>
                 <p className="td-usage-empty-desc">
                   No projects match your current filter and date criteria. Try adjusting your query or reset the filters.
@@ -1022,7 +1022,7 @@ export default function TemplateUsage({
               </>
             ) : (
               <>
-                <FolderPlus size={36} color="#2563EB" />
+                <FolderPlus size={36} color="var(--link)" />
                 <h4 className="td-usage-empty-title">No Projects Created Yet</h4>
                 <p className="td-usage-empty-desc">
                   This template hasn&apos;t been used to create any projects yet. Use this template to create a new project.
@@ -1155,7 +1155,7 @@ export default function TemplateUsage({
 
                       {/* Usage Source */}
                       <td>
-                        <span className="td-usage-date-val" style={{ color: "#64748B" }}>
+                        <span className="td-usage-date-val" style={{ color: "var(--text-tertiary)" }}>
                           {item.usageSource}
                         </span>
                       </td>
@@ -1212,7 +1212,7 @@ export default function TemplateUsage({
                     const hasGap = prev && p - prev > 1;
                     return (
                       <React.Fragment key={p}>
-                        {hasGap && <span style={{ padding: "0 4px", color: "#64748B" }}>...</span>}
+                        {hasGap && <span style={{ padding: "0 4px", color: "var(--text-tertiary)" }}>...</span>}
                         <button
                           type="button"
                           className={`td-usage-pagination-btn ${page === p ? "active" : ""}`}

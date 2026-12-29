@@ -169,7 +169,7 @@ export default function TemplateDetailPage() {
                 Unable to load template
               </h3>
               <p
-                style={{ fontSize: 13, color: "#64748b", margin: "0 0 16px 0" }}
+                style={{ fontSize: 13, color: "var(--text-tertiary)", margin: "0 0 16px 0" }}
               >
                 {error}
               </p>

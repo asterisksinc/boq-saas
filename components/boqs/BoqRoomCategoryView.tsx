@@ -708,10 +708,10 @@ export default function BoqRoomCategoryView({
                 <div
                     style={{
                         padding: "10px 14px",
-                        background: "#fef2f2",
-                        border: "1px solid #fecaca",
+                        background: "var(--danger-bg)",
+                        border: "1px solid var(--danger-border)",
                         borderRadius: "6px",
-                        color: "#991b1b",
+                        color: "var(--x-text-991b1b)",
                         fontSize: "14px",
                         display: "flex",
                         alignItems: "center",
@@ -727,10 +727,10 @@ export default function BoqRoomCategoryView({
                 <div
                     style={{
                         padding: "10px 14px",
-                        background: "#f0fdf4",
-                        border: "1px solid #bbf7d0",
+                        background: "var(--success-bg)",
+                        border: "1px solid var(--success-border)",
                         borderRadius: "6px",
-                        color: "#166534",
+                        color: "var(--x-text-166534)",
                         fontSize: "14px",
                         display: "flex",
                         alignItems: "center",
@@ -800,7 +800,7 @@ export default function BoqRoomCategoryView({
                     {/* Category List (Frame 2147225387) */}
                     <div className="boq-room-category-list">
                         {categories.length === 0 ? (
-                            <div style={{ color: "#64748B", fontSize: "14px", padding: "12px 0" }}>
+                            <div style={{ color: "var(--text-tertiary)", fontSize: "14px", padding: "12px 0" }}>
                                 <p style={{ margin: "0 0 6px", fontWeight: 600 }}>No categories yet</p>
                                 <span style={{ fontSize: "13px" }}>
                                     Click "Add Categories" to create one.
@@ -870,7 +870,7 @@ export default function BoqRoomCategoryView({
                                             setShowEditCategoryModal(true);
                                         }}
                                     >
-                                        <Edit2 size={18} color="#1C1B1F" />
+                                        <Edit2 size={18} color="var(--x-text-1c1b1f)" />
                                     </button>
 
                                     {/* Prominent Add Subcategory Primary Button */}
@@ -898,7 +898,7 @@ export default function BoqRoomCategoryView({
                                                 setOpenCategoryMenu(!openCategoryMenu);
                                             }}
                                         >
-                                            <MoreVertical size={18} color="#1C1B1F" />
+                                            <MoreVertical size={18} color="var(--x-text-1c1b1f)" />
                                         </button>
 
                                         {openCategoryMenu && (
@@ -910,10 +910,10 @@ export default function BoqRoomCategoryView({
                                                       top: `${categoryMenuPosition.top}px`,
                                                       left: `${categoryMenuPosition.left}px`,
                                                       width: "160px",
-                                                      background: "#FFFFFF",
-                                                      border: "1px solid #E2E8F0",
+                                                      background: "var(--surface-1)",
+                                                      border: "1px solid var(--border-default)",
                                                       borderRadius: "8px",
-                                                      boxShadow: "0 10px 25px -5px rgba(0,0,0,0.1)",
+                                                      boxShadow: "0 10px 25px -5px color-mix(in srgb, var(--shadow-black) 10%, transparent)",
                                                       padding: "6px",
                                                       zIndex: 100,
                                                       display: "flex",
@@ -934,7 +934,7 @@ export default function BoqRoomCategoryView({
                                                           borderRadius: "4px",
                                                           fontSize: "13px",
                                                           fontFamily: "Urbanist, sans-serif",
-                                                          color: "#0F172A",
+                                                          color: "var(--text-primary)",
                                                           cursor: "pointer",
                                                           textAlign: "left",
                                                       }}
@@ -944,7 +944,7 @@ export default function BoqRoomCategoryView({
                                                           setShowEditCategoryModal(true);
                                                       }}
                                                   >
-                                                      <Edit2 size={14} color="#64748B" />
+                                                      <Edit2 size={14} color="var(--text-tertiary)" />
                                                       <span>Rename Category</span>
                                                   </button>
                                                   <button
@@ -960,13 +960,13 @@ export default function BoqRoomCategoryView({
                                                           borderRadius: "4px",
                                                           fontSize: "13px",
                                                           fontFamily: "Urbanist, sans-serif",
-                                                          color: "#DC2626",
+                                                          color: "var(--danger-solid)",
                                                           cursor: "pointer",
                                                           textAlign: "left",
                                                       }}
                                                       onClick={confirmDeleteCategory}
                                                   >
-                                                      <Trash2 size={14} color="#DC2626" />
+                                                      <Trash2 size={14} color="var(--danger-solid)" />
                                                       <span>Delete Category</span>
                                                   </button>
                                               </div>
@@ -1176,10 +1176,10 @@ export default function BoqRoomCategoryView({
                                                                                                       top: `${itemMenuPosition.top}px`,
                                                                                                       left: `${itemMenuPosition.left}px`,
                                                                                                       width: "140px",
-                                                                                                      background: "#FFFFFF",
-                                                                                                      border: "1px solid #E2E8F0",
+                                                                                                      background: "var(--surface-1)",
+                                                                                                      border: "1px solid var(--border-default)",
                                                                                                       borderRadius: "8px",
-                                                                                                      boxShadow: "0 10px 25px -5px rgba(0,0,0,0.1)",
+                                                                                                      boxShadow: "0 10px 25px -5px color-mix(in srgb, var(--shadow-black) 10%, transparent)",
                                                                                                       padding: "6px",
                                                                                                       zIndex: 100,
                                                                                                       display: "flex",
@@ -1202,7 +1202,7 @@ export default function BoqRoomCategoryView({
                                                                                                           borderRadius: "4px",
                                                                                                           fontSize: "13px",
                                                                                                           fontFamily: "Urbanist, sans-serif",
-                                                                                                          color: "#0F172A",
+                                                                                                          color: "var(--text-primary)",
                                                                                                           cursor: "pointer",
                                                                                                           textAlign: "left",
                                                                                                       }}
@@ -1211,7 +1211,7 @@ export default function BoqRoomCategoryView({
                                                                                                           openEditItemModal(item);
                                                                                                       }}
                                                                                                   >
-                                                                                                      <Edit2 size={14} color="#64748B" />
+                                                                                                      <Edit2 size={14} color="var(--text-tertiary)" />
                                                                                                       <span>Edit Item</span>
                                                                                                   </button>
                                                                                                   <button
@@ -1227,13 +1227,13 @@ export default function BoqRoomCategoryView({
                                                                                                           borderRadius: "4px",
                                                                                                           fontSize: "13px",
                                                                                                           fontFamily: "Urbanist, sans-serif",
-                                                                                                          color: "#DC2626",
+                                                                                                          color: "var(--danger-solid)",
                                                                                                           cursor: "pointer",
                                                                                                           textAlign: "left",
                                                                                                       }}
                                                                                                       onClick={() => confirmDeleteItem(item)}
                                                                                                   >
-                                                                                                      <Trash2 size={14} color="#DC2626" />
+                                                                                                      <Trash2 size={14} color="var(--danger-solid)" />
                                                                                                       <span>Remove Item</span>
                                                                                                   </button>
                                                                                               </div>
@@ -1254,13 +1254,13 @@ export default function BoqRoomCategoryView({
 
                                         {/* Backward compatibility: Direct category items without a subcategory */}
                                         {activeCategory.unassignedItems && activeCategory.unassignedItems.length > 0 && (
-                                            <div className="boq-subcategory-card" style={{ borderColor: "#CBD5E1" }}>
-                                                <div className="boq-subcategory-header-bar" style={{ background: "#F1F5F9" }}>
+                                            <div className="boq-subcategory-card" style={{ borderColor: "var(--border-strong)" }}>
+                                                <div className="boq-subcategory-header-bar" style={{ background: "var(--surface-3)" }}>
                                                     <div className="boq-subcategory-header-left">
-                                                        <h4 className="boq-subcategory-title-text" style={{ color: "#475569" }}>
+                                                        <h4 className="boq-subcategory-title-text" style={{ color: "var(--text-secondary)" }}>
                                                             General / Direct Items
                                                         </h4>
-                                                        <span className="boq-subcategory-count-pill" style={{ background: "#E2E8F0", color: "#475569" }}>
+                                                        <span className="boq-subcategory-count-pill" style={{ background: "var(--fill-strong)", color: "var(--text-secondary)" }}>
                                                             {activeCategory.unassignedItems.length} Items
                                                         </span>
                                                     </div>
@@ -1338,8 +1338,8 @@ export default function BoqRoomCategoryView({
                                                                                           top: `${itemMenuPosition.top}px`,
                                                                                           left: `${itemMenuPosition.left}px`,
                                                                                           width: "140px",
-                                                                                          background: "#FFFFFF",
-                                                                                          border: "1px solid #E2E8F0",
+                                                                                          background: "var(--surface-1)",
+                                                                                          border: "1px solid var(--border-default)",
                                                                                           borderRadius: "8px",
                                                                                           padding: "6px",
                                                                                           zIndex: 100,
@@ -1357,7 +1357,7 @@ export default function BoqRoomCategoryView({
                                                                                       </button>
                                                                                       <button
                                                                                           type="button"
-                                                                                          style={{ width: "100%", padding: "6px", border: "none", background: "none", color: "#DC2626", textAlign: "left", cursor: "pointer" }}
+                                                                                          style={{ width: "100%", padding: "6px", border: "none", background: "none", color: "var(--danger-solid)", textAlign: "left", cursor: "pointer" }}
                                                                                           onClick={() => confirmDeleteItem(item)}
                                                                                       >
                                                                                           Remove Item
@@ -1385,7 +1385,7 @@ export default function BoqRoomCategoryView({
                                 style={{
                                     width: "100%",
                                     height: "36px",
-                                    background: "#E4ECFB",
+                                    background: "var(--tint-blue-3)",
                                     borderRadius: "8px",
                                     display: "flex",
                                     alignItems: "center",
@@ -1395,7 +1395,7 @@ export default function BoqRoomCategoryView({
                                     fontFamily: "Urbanist, sans-serif",
                                     fontWeight: 600,
                                     fontSize: "14px",
-                                    color: "#0F172A",
+                                    color: "var(--text-primary)",
                                     marginTop: "8px",
                                 }}
                             >
@@ -1467,8 +1467,8 @@ export default function BoqRoomCategoryView({
                             )}
                         </>
                     ) : (
-                        <div style={{ textAlign: "center", padding: "60px 20px", width: "100%", color: "#64748B" }}>
-                            <p style={{ fontSize: "16px", fontWeight: 600, color: "#0F172A" }}>
+                        <div style={{ textAlign: "center", padding: "60px 20px", width: "100%", color: "var(--text-tertiary)" }}>
+                            <p style={{ fontSize: "16px", fontWeight: 600, color: "var(--text-primary)" }}>
                                 No category selected
                             </p>
                             <p style={{ fontSize: "14px", margin: "4px 0 16px" }}>
@@ -1507,7 +1507,7 @@ export default function BoqRoomCategoryView({
                 <div className="boq-modal-backdrop" onClick={() => setShowEditCategoryModal(false)}>
                     <div className="boq-create-modal" onClick={(e) => e.stopPropagation()} style={{ maxWidth: "440px" }}>
                         <div className="boq-create-header">
-                            <h3 style={{ margin: 0, fontSize: "18px", fontWeight: 700, color: "#0F172A" }}>
+                            <h3 style={{ margin: 0, fontSize: "18px", fontWeight: 700, color: "var(--text-primary)" }}>
                                 Rename Category
                             </h3>
                             <button
@@ -1563,7 +1563,7 @@ export default function BoqRoomCategoryView({
                                 <h3 className="boq-category-form-title" style={{ margin: 0 }}>
                                     Add Subcategory
                                 </h3>
-                                <p style={{ margin: "4px 0 0", color: "#64748B" }}>
+                                <p style={{ margin: "4px 0 0", color: "var(--text-tertiary)" }}>
                                     Parent: <strong>{room.name} → {activeCategory.name}</strong>
                                 </p>
                             </div>
@@ -1630,7 +1630,7 @@ export default function BoqRoomCategoryView({
                 <div className="boq-modal-backdrop" onClick={() => setShowEditSubcategoryModal(false)}>
                     <div className="boq-create-modal" onClick={(e) => e.stopPropagation()} style={{ maxWidth: "440px" }}>
                         <div className="boq-create-header">
-                            <h3 style={{ margin: 0, fontSize: "18px", fontWeight: 700, color: "#0F172A" }}>
+                            <h3 style={{ margin: 0, fontSize: "18px", fontWeight: 700, color: "var(--text-primary)" }}>
                                 Rename Subcategory
                             </h3>
                             <button
@@ -1721,10 +1721,10 @@ export default function BoqRoomCategoryView({
                     <div className="boq-create-modal boq-costing-form-modal" onClick={(e) => e.stopPropagation()} style={{ maxWidth: "540px" }}>
                         <div className="boq-create-header">
                             <div>
-                                <h3 style={{ margin: 0, fontSize: "18px", fontWeight: 700, color: "#0F172A" }}>
+                                <h3 style={{ margin: 0, fontSize: "18px", fontWeight: 700, color: "var(--text-primary)" }}>
                                     Add New Item
                                 </h3>
-                                <p style={{ margin: "4px 0 0", fontSize: "13px", color: "#64748B" }}>
+                                <p style={{ margin: "4px 0 0", fontSize: "13px", color: "var(--text-tertiary)" }}>
                                     Context: <strong>{room.name} → {activeCategory.name}</strong>
                                     {targetSubcategoryForAdd ? ` → ${targetSubcategoryForAdd.name}` : ""}
                                 </p>
@@ -1856,8 +1856,8 @@ export default function BoqRoomCategoryView({
                             <div
                                 style={{
                                     padding: "10px 14px",
-                                    background: "#F8FAFC",
-                                    border: "1px solid #E2E8F0",
+                                    background: "var(--surface-2)",
+                                    border: "1px solid var(--border-default)",
                                     borderRadius: "6px",
                                     marginBottom: "20px",
                                     display: "flex",
@@ -1865,10 +1865,10 @@ export default function BoqRoomCategoryView({
                                     alignItems: "center",
                                 }}
                             >
-                                <span style={{ fontSize: "13px", color: "#64748B", fontWeight: 500 }}>
+                                <span style={{ fontSize: "13px", color: "var(--text-tertiary)", fontWeight: 500 }}>
                                     Estimated Amount (Qty × Rate + Waste + Tax):
                                 </span>
-                                <strong style={{ fontSize: "16px", color: "#16A34A" }}>
+                                <strong style={{ fontSize: "16px", color: "var(--success-solid)" }}>
                                     {formatFullIndianCurrency(liveItemAmount)}
                                 </strong>
                             </div>
@@ -1901,10 +1901,10 @@ export default function BoqRoomCategoryView({
                     <div className="boq-create-modal" onClick={(e) => e.stopPropagation()} style={{ maxWidth: "540px" }}>
                         <div className="boq-create-header">
                             <div>
-                                <h3 style={{ margin: 0, fontSize: "18px", fontWeight: 700, color: "#0F172A" }}>
+                                <h3 style={{ margin: 0, fontSize: "18px", fontWeight: 700, color: "var(--text-primary)" }}>
                                     Edit Item
                                 </h3>
-                                <p style={{ margin: "4px 0 0", fontSize: "13px", color: "#64748B" }}>
+                                <p style={{ margin: "4px 0 0", fontSize: "13px", color: "var(--text-tertiary)" }}>
                                     Update details for <strong>{editingItem.name}</strong>
                                 </p>
                             </div>
@@ -2029,8 +2029,8 @@ export default function BoqRoomCategoryView({
                             <div
                                 style={{
                                     padding: "10px 14px",
-                                    background: "#F8FAFC",
-                                    border: "1px solid #E2E8F0",
+                                    background: "var(--surface-2)",
+                                    border: "1px solid var(--border-default)",
                                     borderRadius: "6px",
                                     marginBottom: "20px",
                                     display: "flex",
@@ -2038,10 +2038,10 @@ export default function BoqRoomCategoryView({
                                     alignItems: "center",
                                 }}
                             >
-                                <span style={{ fontSize: "13px", color: "#64748B", fontWeight: 500 }}>
+                                <span style={{ fontSize: "13px", color: "var(--text-tertiary)", fontWeight: 500 }}>
                                     Estimated Amount (Qty × Rate + Waste + Tax):
                                 </span>
-                                <strong style={{ fontSize: "16px", color: "#16A34A" }}>
+                                <strong style={{ fontSize: "16px", color: "var(--success-solid)" }}>
                                     {formatFullIndianCurrency(liveItemAmount)}
                                 </strong>
                             </div>
@@ -2073,7 +2073,7 @@ export default function BoqRoomCategoryView({
                 <div className="boq-modal-backdrop" onClick={() => setDeleteTarget(null)}>
                     <div className="boq-create-modal" onClick={(e) => e.stopPropagation()} style={{ maxWidth: "440px" }}>
                         <div className="boq-create-header">
-                            <h3 style={{ margin: 0, fontSize: "18px", fontWeight: 700, color: "#DC2626" }}>
+                            <h3 style={{ margin: 0, fontSize: "18px", fontWeight: 700, color: "var(--danger-solid)" }}>
                                 Delete {deleteTarget.type === "category" ? "Category" : deleteTarget.type === "subcategory" ? "Subcategory" : "Item"}
                             </h3>
                             <button
@@ -2085,16 +2085,16 @@ export default function BoqRoomCategoryView({
                             </button>
                         </div>
 
-                        <div style={{ marginTop: "14px", color: "#334155", fontSize: "14px", lineHeight: "150%" }}>
+                        <div style={{ marginTop: "14px", color: "var(--text-body)", fontSize: "14px", lineHeight: "150%" }}>
                             <p style={{ margin: "0 0 10px" }}>
                                 Are you sure you want to delete <strong>"{deleteTarget.name}"</strong>?
                             </p>
                             {deleteTarget.count !== undefined && deleteTarget.count > 0 && (
-                                <p style={{ margin: "0 0 10px", color: "#B91C1C", background: "#FEF2F2", padding: "8px 12px", borderRadius: "6px" }}>
+                                <p style={{ margin: "0 0 10px", color: "var(--danger-fg)", background: "var(--danger-bg)", padding: "8px 12px", borderRadius: "6px" }}>
                                     Warning: This will also permanently delete all {deleteTarget.count} items contained inside it!
                                 </p>
                             )}
-                            <p style={{ margin: 0, color: "#64748B", fontSize: "13px" }}>
+                            <p style={{ margin: 0, color: "var(--text-tertiary)", fontSize: "13px" }}>
                                 This action cannot be undone.
                             </p>
                         </div>
@@ -2113,8 +2113,8 @@ export default function BoqRoomCategoryView({
                                 style={{
                                     height: "38px",
                                     padding: "0 16px",
-                                    background: "#DC2626",
-                                    color: "#FFFFFF",
+                                    background: "var(--danger-fill)",
+                                    color: "var(--on-brand)",
                                     border: "none",
                                     borderRadius: "6px",
                                     fontWeight: 600,

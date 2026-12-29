@@ -127,9 +127,9 @@ export default function NewSubCategoryModal({
                         <div
                             style={{
                                 width: "100%",
-                                background: "#FEF2F2",
-                                border: "1px solid #FECACA",
-                                color: "#B91C1C",
+                                background: "var(--danger-bg)",
+                                border: "1px solid var(--danger-border)",
+                                color: "var(--danger-fg)",
                                 padding: "10px 14px",
                                 borderRadius: "8px",
                                 fontSize: "13px",

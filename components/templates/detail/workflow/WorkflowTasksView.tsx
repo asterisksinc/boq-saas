@@ -984,7 +984,7 @@ export default function WorkflowTasksView({
           >
             <div className="td-modal-header">
               <div className="title-wrap">
-                <Trash2 size={16} className="title-icon" style={{ color: "#DC2626" }} />
+                <Trash2 size={16} className="title-icon" style={{ color: "var(--danger-solid)" }} />
                 <h3 className="title">Delete Task</h3>
               </div>
               <button
@@ -996,7 +996,7 @@ export default function WorkflowTasksView({
               </button>
             </div>
             <div className="td-modal-body">
-              <p style={{ fontFamily: "Urbanist, sans-serif", fontSize: "14px", color: "#64748B", margin: 0 }}>
+              <p style={{ fontFamily: "Urbanist, sans-serif", fontSize: "14px", color: "var(--text-tertiary)", margin: 0 }}>
                 Are you sure you want to remove this workflow task? This action cannot be undone.
               </p>
             </div>
@@ -1012,8 +1012,8 @@ export default function WorkflowTasksView({
                 type="button"
                 className="td-btn-danger"
                 style={{
-                  background: "#DC2626",
-                  color: "#FFFFFF",
+                  background: "var(--danger-fill)",
+                  color: "var(--on-brand)",
                   border: "none",
                   borderRadius: "6px",
                   padding: "0 16px",

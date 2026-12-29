@@ -500,7 +500,7 @@ export default function BoqTemplateStructure({
                   }).format(new Date(template.updatedAt))
                 : "08 Aug 2026, 13:12"}
             </span>
-            <Info size={16} color="#64748B" style={{ cursor: "pointer" }} />
+            <Info size={16} color="var(--text-tertiary)" style={{ cursor: "pointer" }} />
           </div>
 
           <div className="boq-struct-divider-line" />
@@ -511,7 +511,7 @@ export default function BoqTemplateStructure({
             onClick={handleRefreshClick}
             disabled={isRefreshing}
           >
-            <RefreshCw size={14} className={isRefreshing ? "boq-spin" : ""} color="#1C1B1F" />
+            <RefreshCw size={14} className={isRefreshing ? "boq-spin" : ""} color="var(--x-text-1c1b1f)" />
             <span>Refresh</span>
           </button>
         </div>
@@ -570,7 +570,7 @@ export default function BoqTemplateStructure({
           {/* Search Box */}
           <div className="boq-struct-search-box">
             <div className="boq-struct-search-icon-box">
-              <Search size={16} color="#475569" />
+              <Search size={16} color="var(--text-secondary)" />
             </div>
             <input
               type="text"
@@ -752,7 +752,7 @@ export default function BoqTemplateStructure({
                       style={{
                         textAlign: "center",
                         padding: "48px 16px",
-                        color: "#64748B",
+                        color: "var(--text-tertiary)",
                         fontFamily: "Urbanist, sans-serif",
                       }}
                     >
@@ -764,8 +764,8 @@ export default function BoqTemplateStructure({
                         onClick={onAddItem}
                         style={{
                           marginTop: 12,
-                          background: "#2563EB",
-                          color: "#FFF",
+                          background: "var(--brand)",
+                          color: "var(--on-brand)",
                           border: "none",
                           padding: "8px 16px",
                           borderRadius: 6,
@@ -881,13 +881,13 @@ export default function BoqTemplateStructure({
                                     position: "absolute",
                                     right: 0,
                                     top: "100%",
-                                    background: "#FFFFFF",
-                                    boxShadow: "0 4px 16px rgba(0,0,0,0.12)",
+                                    background: "var(--surface-1)",
+                                    boxShadow: "0 4px 16px color-mix(in srgb, var(--shadow-black) 12%, transparent)",
                                     borderRadius: 6,
                                     padding: 4,
                                     zIndex: 100,
                                     minWidth: 140,
-                                    border: "1px solid #E2E8F0",
+                                    border: "1px solid var(--border-default)",
                                   }}
                                 >
                                   <button
@@ -907,7 +907,7 @@ export default function BoqTemplateStructure({
                                       border: "none",
                                       textAlign: "left",
                                       cursor: "pointer",
-                                      color: "#0F172A",
+                                      color: "var(--text-primary)",
                                     }}
                                   >
                                     <Info size={14} /> View Inspector
@@ -929,7 +929,7 @@ export default function BoqTemplateStructure({
                                       border: "none",
                                       textAlign: "left",
                                       cursor: "pointer",
-                                      color: "#0F172A",
+                                      color: "var(--text-primary)",
                                     }}
                                   >
                                     <Edit3 size={14} /> Edit Item
@@ -951,7 +951,7 @@ export default function BoqTemplateStructure({
                                       border: "none",
                                       textAlign: "left",
                                       cursor: "pointer",
-                                      color: "#0F172A",
+                                      color: "var(--text-primary)",
                                     }}
                                   >
                                     <Copy size={14} /> Duplicate
@@ -973,7 +973,7 @@ export default function BoqTemplateStructure({
                                       border: "none",
                                       textAlign: "left",
                                       cursor: "pointer",
-                                      color: "#DC2626",
+                                      color: "var(--danger-solid)",
                                     }}
                                   >
                                     <Trash2 size={14} /> Delete
@@ -1248,7 +1248,7 @@ export default function BoqTemplateStructure({
                     <span className="boq-struct-inspector-field-label">Total Line Amount</span>
                     <span
                       className="boq-struct-inspector-field-val"
-                      style={{ color: "#16A34A", fontWeight: 600 }}
+                      style={{ color: "var(--success-solid)", fontWeight: 600 }}
                     >
                       ₹
                       {formatCurrency(

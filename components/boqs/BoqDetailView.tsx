@@ -814,7 +814,7 @@ export default function BoqDetailView({ activeBoq, onBack, onMutated }: BoqDetai
                                     <button
                                         type="button"
                                         onClick={() => setSearchQuery("")}
-                                        style={{ background: "none", border: "none", color: "#94a3b8", cursor: "pointer" }}
+                                        style={{ background: "none", border: "none", color: "var(--text-muted)", cursor: "pointer" }}
                                     >
                                         <X size={14} />
                                     </button>
@@ -848,12 +848,12 @@ export default function BoqDetailView({ activeBoq, onBack, onMutated }: BoqDetai
                                 display: "flex",
                                 gap: "8px",
                                 padding: "12px 16px",
-                                background: "#FFFFFF",
+                                background: "var(--surface-1)",
                                 borderRadius: "8px",
-                                border: "1px solid #CBD5E1",
+                                border: "1px solid var(--border-strong)",
                                 width: "100%",
                                 boxSizing: "border-box",
-                                boxShadow: "0 2px 4px rgba(0, 0, 0, 0.03)",
+                                boxShadow: "0 2px 4px color-mix(in srgb, var(--shadow-black) 3%, transparent)",
                             }}
                         >
                             <input
@@ -865,7 +865,7 @@ export default function BoqDetailView({ activeBoq, onBack, onMutated }: BoqDetai
                                 style={{
                                     flex: 1,
                                     padding: "8px 12px",
-                                    border: "1px solid #D1D5DB",
+                                    border: "1px solid var(--x-border-d1d5db)",
                                     borderRadius: "6px",
                                     fontSize: "14px",
                                     outline: "none",
@@ -913,15 +913,15 @@ export default function BoqDetailView({ activeBoq, onBack, onMutated }: BoqDetai
 
                                 {/* Table Body Rows */}
                                 {loading ? (
-                                    <div style={{ textAlign: "center", padding: "40px 20px", color: "#64748B" }}>
+                                    <div style={{ textAlign: "center", padding: "40px 20px", color: "var(--text-tertiary)" }}>
                                         <InlineLoader label="Loading rooms & items…" />
                                     </div>
                                 ) : filteredRooms.length === 0 ? (
                                     <div style={{ textAlign: "center", padding: "48px 20px" }}>
-                                        <p style={{ color: "#0F172A", fontWeight: 600, fontSize: "16px", margin: "0 0 6px" }}>
+                                        <p style={{ color: "var(--text-primary)", fontWeight: 600, fontSize: "16px", margin: "0 0 6px" }}>
                                             {rooms.length === 0 ? "No rooms in this BOQ yet." : "No rooms match your search query."}
                                         </p>
-                                        <p style={{ color: "#64748B", fontSize: "14px", margin: "0 0 16px" }}>
+                                        <p style={{ color: "var(--text-tertiary)", fontSize: "14px", margin: "0 0 16px" }}>
                                             {rooms.length === 0
                                                 ? "Click 'Add Room' or 'Import Excel' to start populating rooms and quantities."
                                                 : "Try searching with a different room name or line item."}
@@ -1078,7 +1078,7 @@ export default function BoqDetailView({ activeBoq, onBack, onMutated }: BoqDetai
                                                             <button
                                                                 type="button"
                                                                 className="boq-action-dropdown-item"
-                                                                style={{ color: "#DC2626" }}
+                                                                style={{ color: "var(--danger-solid)" }}
                                                                 onClick={() => {
                                                                     setOpenRowMenuId(null);
                                                                     void handleDeleteRoom(room.id);
@@ -1178,20 +1178,20 @@ export default function BoqDetailView({ activeBoq, onBack, onMutated }: BoqDetai
                     <div
                         className="boq-items-modal"
                         onClick={(e) => e.stopPropagation()}
-                        style={{ maxWidth: "680px", width: "95%", background: "#FFFFFF", borderRadius: "10px", padding: "20px" }}
+                        style={{ maxWidth: "680px", width: "95%", background: "var(--surface-1)", borderRadius: "10px", padding: "20px" }}
                     >
                         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px" }}>
                             <div>
-                                <h3 style={{ fontSize: "18px", fontWeight: 700, margin: 0, color: "#0F172A" }}>
+                                <h3 style={{ fontSize: "18px", fontWeight: 700, margin: 0, color: "var(--text-primary)" }}>
                                     {selectedRoomForItems.name} — Items & Specs
                                 </h3>
-                                <p style={{ color: "#64748B", fontSize: "13px", margin: "4px 0 0" }}>
+                                <p style={{ color: "var(--text-tertiary)", fontSize: "13px", margin: "4px 0 0" }}>
                                     Manage line items, specifications, units, quantities, and rates for this room.
                                 </p>
                             </div>
                             <button
                                 type="button"
-                                style={{ background: "none", border: "none", cursor: "pointer", color: "#64748B" }}
+                                style={{ background: "none", border: "none", cursor: "pointer", color: "var(--text-tertiary)" }}
                                 onClick={() => setSelectedRoomForItems(null)}
                             >
                                 <X size={20} />
@@ -1199,29 +1199,29 @@ export default function BoqDetailView({ activeBoq, onBack, onMutated }: BoqDetai
                         </div>
 
                         {/* Existing items table */}
-                        <div style={{ maxHeight: "260px", overflowY: "auto", border: "1px solid #E2E8F0", borderRadius: "8px", marginBottom: "18px" }}>
+                        <div style={{ maxHeight: "260px", overflowY: "auto", border: "1px solid var(--border-default)", borderRadius: "8px", marginBottom: "18px" }}>
                             {((selectedRoomForItems.categories || []).flatMap((c: any) => c.items || [])).length === 0 ? (
-                                <div style={{ padding: "24px", textAlign: "center", color: "#94A3B8" }}>
+                                <div style={{ padding: "24px", textAlign: "center", color: "var(--text-muted)" }}>
                                     No items in this room yet. Add your first item below.
                                 </div>
                             ) : (
                                 <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "13px" }}>
                                     <thead>
-                                        <tr style={{ background: "#F8FAFC", textAlign: "left", borderBottom: "1px solid #E2E8F0" }}>
-                                            <th style={{ padding: "8px 12px", color: "#475569" }}>Item Name</th>
-                                            <th style={{ padding: "8px 12px", color: "#475569" }}>Specification</th>
-                                            <th style={{ padding: "8px 12px", color: "#475569" }}>Unit</th>
-                                            <th style={{ padding: "8px 12px", color: "#475569" }}>Qty</th>
-                                            <th style={{ padding: "8px 12px", color: "#475569" }}>Rate</th>
-                                            <th style={{ padding: "8px 12px", color: "#475569" }}>Amount</th>
+                                        <tr style={{ background: "var(--surface-2)", textAlign: "left", borderBottom: "1px solid var(--border-default)" }}>
+                                            <th style={{ padding: "8px 12px", color: "var(--text-secondary)" }}>Item Name</th>
+                                            <th style={{ padding: "8px 12px", color: "var(--text-secondary)" }}>Specification</th>
+                                            <th style={{ padding: "8px 12px", color: "var(--text-secondary)" }}>Unit</th>
+                                            <th style={{ padding: "8px 12px", color: "var(--text-secondary)" }}>Qty</th>
+                                            <th style={{ padding: "8px 12px", color: "var(--text-secondary)" }}>Rate</th>
+                                            <th style={{ padding: "8px 12px", color: "var(--text-secondary)" }}>Amount</th>
                                             <th style={{ padding: "8px 12px", textAlign: "center" }}>Action</th>
                                         </tr>
                                     </thead>
                                     <tbody>
                                         {(selectedRoomForItems.categories || []).flatMap((c: any) => c.items || []).map((it: any) => (
-                                            <tr key={it.id} style={{ borderBottom: "1px solid #F1F5F9" }}>
+                                            <tr key={it.id} style={{ borderBottom: "1px solid var(--border-subtle)" }}>
                                                 <td style={{ padding: "8px 12px", fontWeight: 600 }}>{it.name}</td>
-                                                <td style={{ padding: "8px 12px", color: "#64748B" }}>{it.description || "-"}</td>
+                                                <td style={{ padding: "8px 12px", color: "var(--text-tertiary)" }}>{it.description || "-"}</td>
                                                 <td style={{ padding: "8px 12px" }}>{it.unit}</td>
                                                 <td style={{ padding: "8px 12px" }}>{it.quantity}</td>
                                                 <td style={{ padding: "8px 12px" }}>{formatFullIndianCurrency(it.rate)}</td>
@@ -1229,7 +1229,7 @@ export default function BoqDetailView({ activeBoq, onBack, onMutated }: BoqDetai
                                                 <td style={{ padding: "8px 12px", textAlign: "center" }}>
                                                     <button
                                                         type="button"
-                                                        style={{ background: "transparent", border: "none", color: "#EF4444", cursor: "pointer", padding: "4px" }}
+                                                        style={{ background: "transparent", border: "none", color: "var(--danger-bright)", cursor: "pointer", padding: "4px" }}
                                                         onClick={() => handleDeleteItem(it.id)}
                                                         title="Delete item"
                                                     >
@@ -1244,37 +1244,37 @@ export default function BoqDetailView({ activeBoq, onBack, onMutated }: BoqDetai
                         </div>
 
                         {/* Add new item form */}
-                        <div style={{ background: "#F8FAFC", padding: "16px", borderRadius: "8px", border: "1px solid #E2E8F0" }}>
-                            <strong style={{ fontSize: "14px", color: "#0F172A", display: "block", marginBottom: "12px" }}>
+                        <div style={{ background: "var(--surface-2)", padding: "16px", borderRadius: "8px", border: "1px solid var(--border-default)" }}>
+                            <strong style={{ fontSize: "14px", color: "var(--text-primary)", display: "block", marginBottom: "12px" }}>
                                 + Add New Item to {selectedRoomForItems.name}
                             </strong>
                             <div style={{ display: "grid", gridTemplateColumns: "2fr 2fr 1fr 1fr 1.2fr", gap: "10px", marginBottom: "12px" }}>
                                 <div>
-                                    <label style={{ display: "block", fontSize: "12px", color: "#64748B", marginBottom: "4px" }}>Item Name</label>
+                                    <label style={{ display: "block", fontSize: "12px", color: "var(--text-tertiary)", marginBottom: "4px" }}>Item Name</label>
                                     <input
                                         type="text"
                                         placeholder="e.g. King Bed"
                                         value={itemName}
                                         onChange={(e) => setItemName(e.target.value)}
-                                        style={{ width: "100%", padding: "7px 10px", border: "1px solid #CBD5E1", borderRadius: "6px", fontSize: "13px" }}
+                                        style={{ width: "100%", padding: "7px 10px", border: "1px solid var(--border-strong)", borderRadius: "6px", fontSize: "13px" }}
                                     />
                                 </div>
                                 <div>
-                                    <label style={{ display: "block", fontSize: "12px", color: "#64748B", marginBottom: "4px" }}>Specification</label>
+                                    <label style={{ display: "block", fontSize: "12px", color: "var(--text-tertiary)", marginBottom: "4px" }}>Specification</label>
                                     <input
                                         type="text"
                                         placeholder="e.g. Custom, 6×6.5ft"
                                         value={itemSpec}
                                         onChange={(e) => setItemSpec(e.target.value)}
-                                        style={{ width: "100%", padding: "7px 10px", border: "1px solid #CBD5E1", borderRadius: "6px", fontSize: "13px" }}
+                                        style={{ width: "100%", padding: "7px 10px", border: "1px solid var(--border-strong)", borderRadius: "6px", fontSize: "13px" }}
                                     />
                                 </div>
                                 <div>
-                                    <label style={{ display: "block", fontSize: "12px", color: "#64748B", marginBottom: "4px" }}>Unit</label>
+                                    <label style={{ display: "block", fontSize: "12px", color: "var(--text-tertiary)", marginBottom: "4px" }}>Unit</label>
                                     <select
                                         value={itemUnit}
                                         onChange={(e) => setItemUnit(e.target.value)}
-                                        style={{ width: "100%", padding: "7px 6px", border: "1px solid #CBD5E1", borderRadius: "6px", fontSize: "13px" }}
+                                        style={{ width: "100%", padding: "7px 6px", border: "1px solid var(--border-strong)", borderRadius: "6px", fontSize: "13px" }}
                                     >
                                         <option value="No">No</option>
                                         <option value="Set">Set</option>
@@ -1284,23 +1284,23 @@ export default function BoqDetailView({ activeBoq, onBack, onMutated }: BoqDetai
                                     </select>
                                 </div>
                                 <div>
-                                    <label style={{ display: "block", fontSize: "12px", color: "#64748B", marginBottom: "4px" }}>Qty</label>
+                                    <label style={{ display: "block", fontSize: "12px", color: "var(--text-tertiary)", marginBottom: "4px" }}>Qty</label>
                                     <input
                                         type="number"
                                         min="1"
                                         value={itemQty}
                                         onChange={(e) => setItemQty(e.target.value)}
-                                        style={{ width: "100%", padding: "7px 6px", border: "1px solid #CBD5E1", borderRadius: "6px", fontSize: "13px" }}
+                                        style={{ width: "100%", padding: "7px 6px", border: "1px solid var(--border-strong)", borderRadius: "6px", fontSize: "13px" }}
                                     />
                                 </div>
                                 <div>
-                                    <label style={{ display: "block", fontSize: "12px", color: "#64748B", marginBottom: "4px" }}>Rate (₹)</label>
+                                    <label style={{ display: "block", fontSize: "12px", color: "var(--text-tertiary)", marginBottom: "4px" }}>Rate (₹)</label>
                                     <input
                                         type="number"
                                         min="0"
                                         value={itemRate}
                                         onChange={(e) => setItemRate(e.target.value)}
-                                        style={{ width: "100%", padding: "7px 8px", border: "1px solid #CBD5E1", borderRadius: "6px", fontSize: "13px" }}
+                                        style={{ width: "100%", padding: "7px 8px", border: "1px solid var(--border-strong)", borderRadius: "6px", fontSize: "13px" }}
                                     />
                                 </div>
                             </div>
@@ -1325,18 +1325,18 @@ export default function BoqDetailView({ activeBoq, onBack, onMutated }: BoqDetai
                     <div
                         className="boq-items-modal"
                         onClick={(e) => e.stopPropagation()}
-                        style={{ maxWidth: "560px", width: "95%", background: "#FFFFFF", borderRadius: "10px", padding: "24px" }}
+                        style={{ maxWidth: "560px", width: "95%", background: "var(--surface-1)", borderRadius: "10px", padding: "24px" }}
                     >
                         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px" }}>
                             <div>
-                                <h3 style={{ fontSize: "18px", fontWeight: 700, margin: 0, color: "#0F172A" }}>Import Excel Spreadsheet</h3>
-                                <p style={{ color: "#64748B", fontSize: "13px", margin: "4px 0 0" }}>
+                                <h3 style={{ fontSize: "18px", fontWeight: 700, margin: 0, color: "var(--text-primary)" }}>Import Excel Spreadsheet</h3>
+                                <p style={{ color: "var(--text-tertiary)", fontSize: "13px", margin: "4px 0 0" }}>
                                     Upload an Excel (.xlsx / .xls) file or load pre-configured design rooms.
                                 </p>
                             </div>
                             <button
                                 type="button"
-                                style={{ background: "none", border: "none", cursor: "pointer", color: "#64748B" }}
+                                style={{ background: "none", border: "none", cursor: "pointer", color: "var(--text-tertiary)" }}
                                 onClick={() => setShowImportModal(false)}
                             >
                                 <X size={20} />
@@ -1346,21 +1346,21 @@ export default function BoqDetailView({ activeBoq, onBack, onMutated }: BoqDetai
                         {/* File Upload Box */}
                         <div
                             style={{
-                                border: "2px dashed #CBD5E1",
+                                border: "2px dashed var(--border-strong)",
                                 borderRadius: "12px",
                                 padding: "28px 20px",
                                 textAlign: "center",
-                                background: "#F8FAFC",
+                                background: "var(--surface-2)",
                                 cursor: "pointer",
                                 marginBottom: "16px",
                             }}
                             onClick={() => fileInputRef.current?.click()}
                         >
-                            <FileSpreadsheet size={36} color="#2563EB" style={{ margin: "0 auto 10px" }} />
-                            <strong style={{ display: "block", color: "#0F172A", fontSize: "15px" }}>
+                            <FileSpreadsheet size={36} color="var(--link)" style={{ margin: "0 auto 10px" }} />
+                            <strong style={{ display: "block", color: "var(--text-primary)", fontSize: "15px" }}>
                                 {importingExcel ? "Processing spreadsheet…" : "Click to select Excel file"}
                             </strong>
-                            <span style={{ color: "#64748B", fontSize: "13px" }}>Supports .xlsx, .xls, .csv with Room, Item, Qty, Rate</span>
+                            <span style={{ color: "var(--text-tertiary)", fontSize: "13px" }}>Supports .xlsx, .xls, .csv with Room, Item, Qty, Rate</span>
                             <input
                                 ref={fileInputRef}
                                 type="file"
@@ -1371,18 +1371,18 @@ export default function BoqDetailView({ activeBoq, onBack, onMutated }: BoqDetai
                         </div>
 
                         <div style={{ textAlign: "center", margin: "16px 0 8px", position: "relative" }}>
-                            <span style={{ background: "#FFFFFF", padding: "0 10px", color: "#94A3B8", fontSize: "12px", fontWeight: 600 }}>
+                            <span style={{ background: "var(--surface-1)", padding: "0 10px", color: "var(--text-muted)", fontSize: "12px", fontWeight: 600 }}>
                                 OR ONE-CLICK PRESET
                             </span>
                         </div>
 
-                        <div style={{ background: "#EFF6FF", border: "1px solid #BFDBFE", borderRadius: "10px", padding: "14px 16px", marginBottom: "16px" }}>
+                        <div style={{ background: "var(--info-bg)", border: "1px solid var(--info-border)", borderRadius: "10px", padding: "14px 16px", marginBottom: "16px" }}>
                             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                                 <div>
-                                    <strong style={{ color: "#1E40AF", fontSize: "14px", display: "block" }}>
+                                    <strong style={{ color: "var(--info-deep)", fontSize: "14px", display: "block" }}>
                                         8-Room Reference Interior Package
                                     </strong>
-                                    <span style={{ color: "#3B82F6", fontSize: "12px" }}>
+                                    <span style={{ color: "var(--x-text-3b82f6)", fontSize: "12px" }}>
                                         Includes Master Bed, Bed 2/3, Living, Dining, Kitchen, Study, Guest Bed
                                     </span>
                                 </div>
@@ -1426,13 +1426,13 @@ export default function BoqDetailView({ activeBoq, onBack, onMutated }: BoqDetai
                     <div
                         className="boq-items-modal"
                         onClick={(e) => e.stopPropagation()}
-                        style={{ maxWidth: "420px", width: "95%", background: "#FFFFFF", borderRadius: "10px", padding: "20px" }}
+                        style={{ maxWidth: "420px", width: "95%", background: "var(--surface-1)", borderRadius: "10px", padding: "20px" }}
                     >
                         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "14px" }}>
-                            <h3 style={{ fontSize: "16px", fontWeight: 700, margin: 0, color: "#0F172A" }}>Rename Room</h3>
+                            <h3 style={{ fontSize: "16px", fontWeight: 700, margin: 0, color: "var(--text-primary)" }}>Rename Room</h3>
                             <button
                                 type="button"
-                                style={{ background: "none", border: "none", cursor: "pointer", color: "#64748B" }}
+                                style={{ background: "none", border: "none", cursor: "pointer", color: "var(--text-tertiary)" }}
                                 onClick={() => setEditingRoomId(null)}
                             >
                                 <X size={18} />
@@ -1447,7 +1447,7 @@ export default function BoqDetailView({ activeBoq, onBack, onMutated }: BoqDetai
                                 width: "100%",
                                 boxSizing: "border-box",
                                 padding: "8px 12px",
-                                border: "1px solid #CBD5E1",
+                                border: "1px solid var(--border-strong)",
                                 borderRadius: "6px",
                                 fontSize: "14px",
                                 marginBottom: "14px",

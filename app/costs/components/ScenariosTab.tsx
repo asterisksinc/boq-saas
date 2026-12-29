@@ -221,13 +221,13 @@ export default function ScenariosTab({
                 <div
                     style={{
                         padding: "14px 18px",
-                        background: "#FEF2F2",
-                        color: "#B91C1C",
+                        background: "var(--danger-bg)",
+                        color: "var(--danger-fg)",
                         borderRadius: "8px",
                         display: "flex",
                         justifyContent: "space-between",
                         alignItems: "center",
-                        border: "1px solid #FECACA",
+                        border: "1px solid var(--danger-border)",
                         fontFamily: "'Urbanist', sans-serif",
                         fontSize: "14px",
                     }}
@@ -239,7 +239,7 @@ export default function ScenariosTab({
                         style={{
                             background: "none",
                             border: "none",
-                            color: "#B91C1C",
+                            color: "var(--danger-fg)",
                             cursor: "pointer",
                             display: "flex",
                             alignItems: "center",
@@ -311,18 +311,18 @@ export default function ScenariosTab({
                         <tbody>
                             {loading ? (
                                 <tr>
-                                    <td colSpan={11} style={{ textAlign: "center", padding: "48px 16px", color: "#64748B" }}>
+                                    <td colSpan={11} style={{ textAlign: "center", padding: "48px 16px", color: "var(--text-tertiary)" }}>
                                         <InlineLoader label="Loading scenarios..." />
                                     </td>
                                 </tr>
                             ) : filteredScenarios.length === 0 ? (
                                 <tr>
-                                    <td colSpan={11} style={{ textAlign: "center", padding: "48px 24px", color: "#64748B" }}>
+                                    <td colSpan={11} style={{ textAlign: "center", padding: "48px 24px", color: "var(--text-tertiary)" }}>
                                         <div
                                             style={{
                                                 fontSize: "16px",
                                                 fontWeight: 600,
-                                                color: "#0F172A",
+                                                color: "var(--text-primary)",
                                                 marginBottom: "6px",
                                                 fontFamily: "'Urbanist', sans-serif",
                                             }}
@@ -333,7 +333,7 @@ export default function ScenariosTab({
                                             style={{
                                                 margin: "0 0 16px 0",
                                                 fontSize: "13.5px",
-                                                color: "#64748B",
+                                                color: "var(--text-tertiary)",
                                                 fontFamily: "'Urbanist', sans-serif",
                                             }}
                                         >
@@ -520,11 +520,11 @@ export default function ScenariosTab({
                 >
                     <div className="dialog-panel"
                         style={{
-                            background: "#ffffff",
+                            background: "var(--surface-1)",
                             borderRadius: "16px",
                             width: "100%",
                             maxWidth: "520px",
-                            boxShadow: "0 20px 25px -5px rgba(0, 0, 0, 0.1)",
+                            boxShadow: "0 20px 25px -5px color-mix(in srgb, var(--shadow-black) 10%, transparent)",
                             overflow: "hidden",
                             display: "flex",
                             flexDirection: "column",
@@ -533,7 +533,7 @@ export default function ScenariosTab({
                         <div
                             style={{
                                 padding: "20px 24px",
-                                borderBottom: "1px solid #f1f5f9",
+                                borderBottom: "1px solid var(--border-subtle)",
                                 display: "flex",
                                 alignItems: "center",
                                 justifyContent: "space-between",
@@ -545,7 +545,7 @@ export default function ScenariosTab({
                                         margin: 0,
                                         fontSize: "18px",
                                         fontWeight: 700,
-                                        color: "#0f172a",
+                                        color: "var(--text-primary)",
                                         fontFamily: "'Urbanist', sans-serif",
                                     }}
                                 >
@@ -555,7 +555,7 @@ export default function ScenariosTab({
                                     style={{
                                         margin: "4px 0 0 0",
                                         fontSize: "13px",
-                                        color: "#64748b",
+                                        color: "var(--text-tertiary)",
                                         fontFamily: "'Urbanist', sans-serif",
                                     }}
                                 >
@@ -570,7 +570,7 @@ export default function ScenariosTab({
                                     border: "none",
                                     padding: "4px",
                                     cursor: "pointer",
-                                    color: "#94a3b8",
+                                    color: "var(--text-muted)",
                                 }}
                             >
                                 <X size={18} />
@@ -589,9 +589,9 @@ export default function ScenariosTab({
                             {modalError && (
                                 <div
                                     style={{
-                                        background: "#fef2f2",
-                                        border: "1px solid #fecaca",
-                                        color: "#b91c1c",
+                                        background: "var(--danger-bg)",
+                                        border: "1px solid var(--danger-border)",
+                                        color: "var(--danger-fg)",
                                         padding: "10px 14px",
                                         borderRadius: "8px",
                                         fontSize: "13px",
@@ -608,12 +608,12 @@ export default function ScenariosTab({
                                         display: "block",
                                         fontSize: "13px",
                                         fontWeight: 600,
-                                        color: "#334155",
+                                        color: "var(--text-body)",
                                         marginBottom: "6px",
                                         fontFamily: "'Urbanist', sans-serif",
                                     }}
                                 >
-                                    Scenario Title <span style={{ color: "#ef4444" }}>*</span>
+                                    Scenario Title <span style={{ color: "var(--danger-bright)" }}>*</span>
                                 </label>
                                 <input
                                     type="text"
@@ -624,7 +624,7 @@ export default function ScenariosTab({
                                         width: "100%",
                                         padding: "10px 14px",
                                         borderRadius: "8px",
-                                        border: "1px solid #cbd5e1",
+                                        border: "1px solid var(--border-strong)",
                                         fontSize: "14px",
                                         outline: "none",
                                         boxSizing: "border-box",
@@ -640,7 +640,7 @@ export default function ScenariosTab({
                                         display: "block",
                                         fontSize: "13px",
                                         fontWeight: 600,
-                                        color: "#334155",
+                                        color: "var(--text-body)",
                                         marginBottom: "6px",
                                         fontFamily: "'Urbanist', sans-serif",
                                     }}
@@ -654,10 +654,10 @@ export default function ScenariosTab({
                                         width: "100%",
                                         padding: "10px 14px",
                                         borderRadius: "8px",
-                                        border: "1px solid #cbd5e1",
+                                        border: "1px solid var(--border-strong)",
                                         fontSize: "14px",
                                         outline: "none",
-                                        backgroundColor: "#fff",
+                                        backgroundColor: "var(--surface-1)",
                                         boxSizing: "border-box",
                                         fontFamily: "'Urbanist', sans-serif",
                                     }}
@@ -684,7 +684,7 @@ export default function ScenariosTab({
                                         display: "block",
                                         fontSize: "13px",
                                         fontWeight: 600,
-                                        color: "#334155",
+                                        color: "var(--text-body)",
                                         marginBottom: "6px",
                                         fontFamily: "'Urbanist', sans-serif",
                                     }}
@@ -698,10 +698,10 @@ export default function ScenariosTab({
                                         width: "100%",
                                         padding: "10px 14px",
                                         borderRadius: "8px",
-                                        border: "1px solid #cbd5e1",
+                                        border: "1px solid var(--border-strong)",
                                         fontSize: "14px",
                                         outline: "none",
-                                        backgroundColor: "#fff",
+                                        backgroundColor: "var(--surface-1)",
                                         boxSizing: "border-box",
                                         fontFamily: "'Urbanist', sans-serif",
                                     }}
@@ -723,9 +723,9 @@ export default function ScenariosTab({
                                     style={{
                                         padding: "10px 18px",
                                         borderRadius: "8px",
-                                        border: "1px solid #cbd5e1",
-                                        background: "#fff",
-                                        color: "#475569",
+                                        border: "1px solid var(--border-strong)",
+                                        background: "var(--surface-1)",
+                                        color: "var(--text-secondary)",
                                         fontSize: "14px",
                                         fontWeight: 500,
                                         cursor: "pointer",
@@ -741,8 +741,8 @@ export default function ScenariosTab({
                                         padding: "10px 22px",
                                         borderRadius: "8px",
                                         border: "none",
-                                        background: "#2563eb",
-                                        color: "#fff",
+                                        background: "var(--brand)",
+                                        color: "var(--on-brand)",
                                         fontSize: "14px",
                                         fontWeight: 600,
                                         cursor: isSubmitting ? "not-allowed" : "pointer",

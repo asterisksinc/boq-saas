@@ -109,28 +109,28 @@ export default function CostingMoreMenu({
   if (onView) {
     defaultActions.push({
       label: `View ${entityName}`,
-      icon: <Eye size={18} color="#64748B" />,
+      icon: <Eye size={18} color="var(--text-tertiary)" />,
       onClick: onView,
     });
   }
   if (onEdit) {
     defaultActions.push({
       label: "Edit Item",
-      icon: <Edit2 size={18} color="#64748B" />,
+      icon: <Edit2 size={18} color="var(--text-tertiary)" />,
       onClick: onEdit,
     });
   }
   if (onDuplicate) {
     defaultActions.push({
       label: "Duplicate Item",
-      icon: <Copy size={18} color="#64748B" />,
+      icon: <Copy size={18} color="var(--text-tertiary)" />,
       onClick: onDuplicate,
     });
   }
   if (onDelete) {
     defaultActions.push({
       label: "Delete Item",
-      icon: <Trash2 size={18} color="#DC2626" />,
+      icon: <Trash2 size={18} color="var(--danger-solid)" />,
       onClick: onDelete,
       danger: true,
     });
@@ -150,7 +150,7 @@ export default function CostingMoreMenu({
           background: "transparent",
           border: "none",
           cursor: "pointer",
-          color: "#64748B",
+          color: "var(--text-tertiary)",
           padding: "6px",
           borderRadius: "6px",
           display: "inline-flex",
@@ -162,11 +162,11 @@ export default function CostingMoreMenu({
           height: "32px",
         }}
         onMouseEnter={(e) => {
-          e.currentTarget.style.color = "#0F172A";
-          e.currentTarget.style.background = "#E4ECFB";
+          e.currentTarget.style.color = "var(--text-primary)";
+          e.currentTarget.style.background = "var(--tint-blue-3)";
         }}
         onMouseLeave={(e) => {
-          e.currentTarget.style.color = "#64748B";
+          e.currentTarget.style.color = "var(--text-tertiary)";
           e.currentTarget.style.background = "transparent";
         }}
         title="More actions"
@@ -187,10 +187,10 @@ export default function CostingMoreMenu({
               left: `${pos.left}px`,
               zIndex: 99999,
               width: "166px",
-              background: "#FFFFFF",
-              border: "1px solid #EBEBEB",
+              background: "var(--surface-1)",
+              border: "1px solid var(--border-neutral)",
               borderRadius: "16px",
-              boxShadow: "0px 16px 32px -12px rgba(14, 18, 27, 0.1)",
+              boxShadow: "0px 16px 32px -12px color-mix(in srgb, var(--x-bg-0e121b) 10%, transparent)",
               padding: "8px",
               display: "flex",
               flexDirection: "column",
@@ -220,7 +220,7 @@ export default function CostingMoreMenu({
                   alignItems: "center",
                   gap: "8px",
                   cursor: act.disabled ? "not-allowed" : "pointer",
-                  color: act.danger ? "#DC2626" : "#64748B",
+                  color: act.danger ? "var(--danger-solid)" : "var(--text-tertiary)",
                   fontFamily: "'Urbanist', sans-serif",
                   fontStyle: "normal",
                   fontWeight: 500,
@@ -232,7 +232,7 @@ export default function CostingMoreMenu({
                 }}
                 onMouseEnter={(e) => {
                   if (!act.disabled) {
-                    e.currentTarget.style.background = act.danger ? "rgba(220, 38, 38, 0.08)" : "#EFF6FF";
+                    e.currentTarget.style.background = act.danger ? "color-mix(in srgb, var(--danger-solid) 8%, transparent)" : "var(--info-bg)";
                   }
                 }}
                 onMouseLeave={(e) => {

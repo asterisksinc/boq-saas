@@ -141,8 +141,8 @@ export default function CostingFilterPopover({
           width: showLabel ? "auto" : "46px",
           padding: showLabel ? "13px 20px" : "0",
           height: "46px",
-          background: activeCount > 0 ? "#EFF6FF" : "#FFFFFF",
-          border: `1px solid ${activeCount > 0 ? "#2563EB" : "#E2E8F0"}`,
+          background: activeCount > 0 ? "var(--info-bg)" : "var(--surface-1)",
+          border: `1px solid ${activeCount > 0 ? "var(--brand)" : "var(--border-default)"}`,
           borderRadius: "6px",
           cursor: "pointer",
           position: "relative",
@@ -151,12 +151,12 @@ export default function CostingFilterPopover({
           fontFamily: "'Inter', sans-serif",
           fontWeight: 500,
           fontSize: "14px",
-          color: activeCount > 0 ? "#2563EB" : "#0F172A",
+          color: activeCount > 0 ? "var(--link)" : "var(--text-primary)",
         }}
         title="Filter"
         aria-label="Filter"
       >
-        <SlidersHorizontal size={18} color={activeCount > 0 ? "#2563EB" : "#0F172A"} />
+        <SlidersHorizontal size={18} color={activeCount > 0 ? "var(--link)" : "var(--text-primary)"} />
         {showLabel && <span>Filter</span>}
         {activeCount > 0 && (
           <span
@@ -164,8 +164,8 @@ export default function CostingFilterPopover({
               position: "absolute",
               top: "-4px",
               right: "-4px",
-              background: "#2563EB",
-              color: "#ffffff",
+              background: "var(--brand)",
+              color: "var(--on-brand)",
               fontSize: "10px",
               fontWeight: 700,
               padding: "1px 5px",
@@ -188,10 +188,10 @@ export default function CostingFilterPopover({
               top: `${pos.top}px`,
               left: `${pos.left}px`,
               zIndex: 99999,
-              background: "#ffffff",
-              border: "1px solid #e2e8f0",
+              background: "var(--surface-1)",
+              border: "1px solid var(--border-default)",
               borderRadius: "10px",
-              boxShadow: "0 10px 25px -5px rgba(0, 0, 0, 0.12), 0 8px 10px -6px rgba(0, 0, 0, 0.08)",
+              boxShadow: "0 10px 25px -5px color-mix(in srgb, var(--shadow-black) 12%, transparent), 0 8px 10px -6px color-mix(in srgb, var(--shadow-black) 8%, transparent)",
               padding: "16px",
               width: "250px",
               animation: "fadeIn 0.1s ease-out",
@@ -203,11 +203,11 @@ export default function CostingFilterPopover({
                 justifyContent: "space-between",
                 alignItems: "center",
                 marginBottom: "12px",
-                borderBottom: "1px solid #f1f5f9",
+                borderBottom: "1px solid var(--border-subtle)",
                 paddingBottom: "8px",
               }}
             >
-              <span style={{ fontSize: "13px", fontWeight: 700, color: "#1e293b" }}>{title}</span>
+              <span style={{ fontSize: "13px", fontWeight: 700, color: "var(--text-strong)" }}>{title}</span>
               {activeCount > 0 && (
                 <button
                   type="button"
@@ -215,7 +215,7 @@ export default function CostingFilterPopover({
                   style={{
                     background: "none",
                     border: "none",
-                    color: "#2563eb",
+                    color: "var(--link)",
                     fontSize: "12px",
                     fontWeight: 600,
                     cursor: "pointer",
@@ -237,7 +237,7 @@ export default function CostingFilterPopover({
                     fontWeight: 700,
                     textTransform: "uppercase",
                     letterSpacing: "0.05em",
-                    color: "#64748b",
+                    color: "var(--text-tertiary)",
                     marginBottom: "6px",
                   }}
                 >
@@ -262,8 +262,8 @@ export default function CostingFilterPopover({
                           padding: "6px 8px",
                           borderRadius: "6px",
                           border: "none",
-                          background: isSelected ? "#eff6ff" : "transparent",
-                          color: isSelected ? "#2563eb" : "#334155",
+                          background: isSelected ? "var(--info-bg)" : "transparent",
+                          color: isSelected ? "var(--link)" : "var(--text-body)",
                           fontSize: "12.5px",
                           fontWeight: isSelected ? 600 : 400,
                           cursor: "pointer",
@@ -271,7 +271,7 @@ export default function CostingFilterPopover({
                         }}
                       >
                         <span>{opt.label}</span>
-                        {isSelected && <Check size={14} color="#2563eb" />}
+                        {isSelected && <Check size={14} color="var(--link)" />}
                       </button>
                     );
                   })}
@@ -289,7 +289,7 @@ export default function CostingFilterPopover({
                     fontWeight: 700,
                     textTransform: "uppercase",
                     letterSpacing: "0.05em",
-                    color: "#64748b",
+                    color: "var(--text-tertiary)",
                     marginBottom: "6px",
                   }}
                 >
@@ -305,11 +305,11 @@ export default function CostingFilterPopover({
                     width: "100%",
                     padding: "6px 8px",
                     borderRadius: "6px",
-                    border: "1px solid #d1d5db",
+                    border: "1px solid var(--x-border-d1d5db)",
                     fontSize: "12.5px",
-                    color: "#1e293b",
+                    color: "var(--text-strong)",
                     outline: "none",
-                    background: "#ffffff",
+                    background: "var(--surface-1)",
                   }}
                 >
                   <option value="all">All Projects</option>
@@ -332,7 +332,7 @@ export default function CostingFilterPopover({
                     fontWeight: 700,
                     textTransform: "uppercase",
                     letterSpacing: "0.05em",
-                    color: "#64748b",
+                    color: "var(--text-tertiary)",
                     marginBottom: "6px",
                   }}
                 >
@@ -348,11 +348,11 @@ export default function CostingFilterPopover({
                     width: "100%",
                     padding: "6px 8px",
                     borderRadius: "6px",
-                    border: "1px solid #d1d5db",
+                    border: "1px solid var(--x-border-d1d5db)",
                     fontSize: "12.5px",
-                    color: "#1e293b",
+                    color: "var(--text-strong)",
                     outline: "none",
-                    background: "#ffffff",
+                    background: "var(--surface-1)",
                   }}
                 >
                   <option value="all">All Categories</option>
@@ -370,8 +370,8 @@ export default function CostingFilterPopover({
                 type="button"
                 onClick={() => setIsOpen(false)}
                 style={{
-                  background: "#2563eb",
-                  color: "#ffffff",
+                  background: "var(--brand)",
+                  color: "var(--on-brand)",
                   border: "none",
                   padding: "6px 14px",
                   borderRadius: "6px",
