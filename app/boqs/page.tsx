@@ -263,7 +263,7 @@ export default function BoqsPage() {
             <DashboardRail />
 
             <div className="fig-dashboard-main">
-                <DashboardHeader title="BOQ" onSearch={handleSearch} onNew={() => setShowCreateModal(true)} />
+                <DashboardHeader title="BOQ" titleSlotId={screen !== "list" && activeBoq ? "boq-header-breadcrumb" : undefined} onSearch={handleSearch} onNew={() => setShowCreateModal(true)} />
 
                 {screen === "list" ? (
                     <section className="boq-page-shell-redesign">

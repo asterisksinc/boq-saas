@@ -18,6 +18,8 @@ interface DashboardHeaderProps {
     title?: string;
     /** Optional line under the title (e.g. Vendor Marketplace). */
     subtitle?: string;
+    /** Leaves an empty element with this id in place of the title, for a page to fill (e.g. with a breadcrumb). */
+    titleSlotId?: string;
     /** Page-level actions rendered before the notifications bell. */
     actions?: ReactNode;
     /** Hide the global search box (pages with their own primary search). */
@@ -35,6 +37,7 @@ type ActiveOverlay = "none" | "search" | "new" | "notifications";
 export default function DashboardHeader({
     title = "Overview",
     subtitle,
+    titleSlotId,
     actions,
     hideSearch = false,
     onNew,
@@ -245,7 +248,9 @@ export default function DashboardHeader({
 
     return (
         <header ref={headerRef} className={`fig-dashboard-header${subtitle ? " has-subtitle" : ""}`}>
-            {subtitle ? (
+            {titleSlotId ? (
+                <div id={titleSlotId} className="fig-dashboard-header-slot" />
+            ) : subtitle ? (
                 <div className="fig-dashboard-header-titles">
                     <h1>{title}</h1>
                     <p>{subtitle}</p>

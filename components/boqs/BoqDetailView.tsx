@@ -33,6 +33,7 @@ import { uploadBoqImport } from "@/lib/api/boqs";
 import BoqRoomCategoryView from "@/components/boqs/BoqRoomCategoryView";
 import BoqGenerateProposalModal from "@/components/boqs/BoqGenerateProposalModal";
 import BoqVersionHistoryModal from "@/components/boqs/BoqVersionHistoryModal";
+import AddRoomDrawer, { type NewRoom } from "@/components/boqs/AddRoomDrawer";
 import BoqTemplatesDrawer from "@/components/boqs/BoqTemplatesDrawer";
 import { toast } from "@/components/ui/Toast";
 
@@ -63,8 +64,9 @@ function getRoomPresentation(room: any) {
     const spec = firstItem?.description || (itemCount > 0 ? "Standard Spec" : "-");
     const unit = firstItem?.unit || (itemCount > 0 ? "No" : "-");
 
-    let displayDesc = "-";
-    let fullTooltip = "";
+    // Rooms without items show their own description, such as the dimensions
+    let displayDesc = room.description || "-";
+    let fullTooltip = room.description || "";
     if (allItems.length > 0) {
         const itemNames = allItems.map((i: any) => i.name).filter(Boolean);
         displayDesc = itemNames.slice(0, 2).join(", ");
@@ -90,6 +92,10 @@ export default function BoqDetailView({ activeBoq, onBack, onMutated }: BoqDetai
     const [actionError, setActionError] = useState("");
     const [searchQuery, setSearchQuery] = useState("");
 
+    // The breadcrumb takes the place of the page title in the header
+    const [headerSlot, setHeaderSlot] = useState<HTMLElement | null>(null);
+    useEffect(() => { setHeaderSlot(document.getElementById("boq-header-breadcrumb")); }, []);
+
     // Navigation & Drilldown
     const [moreOpen, setMoreOpen] = useState(false);
     const moreRef = useRef<HTMLDivElement>(null);
@@ -109,7 +115,6 @@ export default function BoqDetailView({ activeBoq, onBack, onMutated }: BoqDetai
     const [showTemplateModal, setShowTemplateModal] = useState(false);
     const [showHistoryModal, setShowHistoryModal] = useState(false);
     const [addingRoom, setAddingRoom] = useState(false);
-    const [newRoomName, setNewRoomName] = useState("");
     const [selectedRoomForItems, setSelectedRoomForItems] = useState<any | null>(null);
     const [openRowMenuId, setOpenRowMenuId] = useState<string | null>(null);
     const [rowMenuPosition, setRowMenuPosition] = useState({
@@ -300,21 +305,31 @@ export default function BoqDetailView({ activeBoq, onBack, onMutated }: BoqDetai
         }
     };
 
-    const handleAddRoom = async (customName?: string) => {
-        const nameToUse = customName || newRoomName;
-        if (!nameToUse.trim()) return;
+    const handleAddRoom = async (input: NewRoom): Promise<string | null> => {
+        let room: { id?: string };
         try {
-            await apiRequest(`/api/v1/boqs/${activeBoq.id}/rooms`, {
+            room = await apiRequest<{ id?: string }>(`/api/v1/boqs/${activeBoq.id}/rooms`, {
                 method: "POST",
-                body: JSON.stringify({ name: nameToUse.trim() }),
+                body: JSON.stringify({ name: input.name, ...(input.description ? { description: input.description } : {}) }),
             });
-            setNewRoomName("");
-            setAddingRoom(false);
-            toast.success(`Room "${nameToUse.trim()}" added successfully`);
-            void loadDetail();
         } catch (err) {
-            toast.error(getApiErrorMessage(err) || "Failed to add room");
+            return getApiErrorMessage(err) || "Failed to add room";
         }
+        // The room is saved from here on, so a category failure must not invite a second Add
+        try {
+            if (input.category) {
+                await apiRequest(`/api/v1/boqs/${activeBoq.id}/rooms/${room.id}/categories/bulk`, {
+                    method: "POST",
+                    body: JSON.stringify({ names: [input.category] }),
+                });
+            }
+            toast.success(`Room "${input.name}" added successfully`);
+        } catch {
+            toast.error(`Room "${input.name}" was added, but its category was not. Open the room to add it.`);
+        }
+        setAddingRoom(false);
+        void loadDetail();
+        return null;
     };
 
     const handleEditRoom = async (roomId: string) => {
@@ -613,13 +628,15 @@ export default function BoqDetailView({ activeBoq, onBack, onMutated }: BoqDetai
                 onBackToBoq={() => setSelectedRoomId(null)}
                 onBackToList={onBack}
                 onRefreshBoq={loadDetail}
+                headerSlot={headerSlot}
             />
         );
     }
 
     return (
         <section className="boq-detail-shell-redesign">
-            {/* Breadcrumb (Frame 240) */}
+            {/* Breadcrumb (Frame 240), shown in the page header */}
+            {headerSlot && createPortal(
             <nav className="boq-detail-breadcrumb-redesign" aria-label="Breadcrumb">
                 <button
                     type="button"
@@ -632,8 +649,8 @@ export default function BoqDetailView({ activeBoq, onBack, onMutated }: BoqDetai
                     <ChevronRight size={18} />
                 </div>
                 <span className="boq-breadcrumb-current-id">{activeBoq.boqNumber}</span>
-
-            </nav>
+            </nav>,
+            headerSlot)}
 
             {/* Header Row: Identity (Left) & Actions (Right) (Frame 2147225066) */}
             <div className="boq-detail-identity-row-redesign">
@@ -841,57 +858,12 @@ export default function BoqDetailView({ activeBoq, onBack, onMutated }: BoqDetai
                         </div>
                     </div>
 
-                    {/* Inline Add Room form */}
                     {addingRoom && (
-                        <div
-                            style={{
-                                display: "flex",
-                                gap: "8px",
-                                padding: "12px 16px",
-                                background: "var(--surface-1)",
-                                borderRadius: "8px",
-                                border: "1px solid var(--border-strong)",
-                                width: "100%",
-                                boxSizing: "border-box",
-                                boxShadow: "0 2px 4px color-mix(in srgb, var(--shadow-black) 3%, transparent)",
-                            }}
-                        >
-                            <input
-                                type="text"
-                                placeholder="Room name (e.g. Master Bedroom, Living Room, Kitchen...)"
-                                value={newRoomName}
-                                onChange={(e) => setNewRoomName(e.target.value)}
-                                onKeyDown={(e) => e.key === "Enter" && handleAddRoom()}
-                                style={{
-                                    flex: 1,
-                                    padding: "8px 12px",
-                                    border: "1px solid var(--x-border-d1d5db)",
-                                    borderRadius: "6px",
-                                    fontSize: "14px",
-                                    outline: "none",
-                                }}
-                                autoFocus
-                            />
-                            <button
-                                type="button"
-                                className="boq-btn-toolbar-add-room"
-                                onClick={() => handleAddRoom()}
-                                style={{ height: "38px", padding: "8px 18px" }}
-                            >
-                                Add
-                            </button>
-                            <button
-                                type="button"
-                                className="boq-btn-toolbar-import"
-                                onClick={() => {
-                                    setAddingRoom(false);
-                                    setNewRoomName("");
-                                }}
-                                style={{ height: "38px", padding: "8px 16px" }}
-                            >
-                                Cancel
-                            </button>
-                        </div>
+                        <AddRoomDrawer
+                            existingNames={rooms.map((r) => r.name)}
+                            onClose={() => setAddingRoom(false)}
+                            onSubmit={handleAddRoom}
+                        />
                     )}
 
                     {/* Rooms Table Surface (Frame 2147225072) */}

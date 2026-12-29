@@ -1214,6 +1214,9 @@
     -webkit-box-orient: vertical;
     overflow: hidden;
     line-height: 125%;
+    height: auto;
+    padding-block: 0;
+    align-self: center;
 }
 
 .boq-room-row-action-btn {
@@ -3822,3 +3825,12 @@ form > .boq-category-form-label + .boq-addcat-title-wrap { margin-top: 8px; }
 .boq-picker-name { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
 .boq-picker-name small { font-size: 14px; color: var(--text-tertiary); }
 .boq-picker-empty { margin: auto; text-align: center; color: var(--text-tertiary); font-size: 14px; }
+
+/* Figma #98: Add Room form on the right */
+.boq-add-room-form, .boq-add-room-dimensions { display: flex; flex-direction: column; gap: 16px; }
+.boq-add-room-sides { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.boq-add-room-totals { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0; }
+.boq-add-room-totals > div { min-width: 0; padding: 14px 16px; border-radius: 8px; background: var(--info-bg); }
+.boq-add-room-totals dt { color: var(--text-tertiary); font-size: 14px; font-weight: 500; }
+.boq-add-room-totals dd { margin: 6px 0 0; color: var(--text-primary); font-size: 20px; font-weight: 600; overflow-wrap: anywhere; }
+.boq-add-room-totals dd span { color: var(--text-tertiary); font-size: 14px; font-weight: 500; }

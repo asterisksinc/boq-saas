@@ -1,5 +1,6 @@
 "use client";
 
+import { createPortal } from "react-dom";
 import { Spinner } from "@/components/Preloader";
 import React, { useState, useMemo, useEffect, useRef } from "react";
 import {
@@ -49,6 +50,8 @@ interface BoqRoomCategoryViewProps {
     onBackToBoq: () => void;
     onBackToList: () => void;
     onRefreshBoq: () => Promise<void>;
+    /** Where the page header shows the breadcrumb */
+    headerSlot: HTMLElement | null;
 }
 
 // Calculate total item price based on rate, qty, waste %, tax %
@@ -78,6 +81,7 @@ export default function BoqRoomCategoryView({
     onBackToBoq,
     onBackToList,
     onRefreshBoq,
+    headerSlot,
 }: BoqRoomCategoryViewProps) {
     const categories = useMemo(() => room.categories || [], [room.categories]);
 
@@ -682,7 +686,8 @@ export default function BoqRoomCategoryView({
             {/* Ambient blue gradient matching Figma Rectangle 14 */}
             <div className="boq-room-gradient-ambient" aria-hidden="true" />
 
-            {/* Breadcrumb Navigation (Frame 240) */}
+            {/* Breadcrumb Navigation (Frame 240), shown in the page header */}
+            {headerSlot && createPortal(
             <nav className="boq-room-breadcrumb-redesign" aria-label="Breadcrumb">
                 <button
                     type="button"
@@ -701,7 +706,8 @@ export default function BoqRoomCategoryView({
                 </button>
                 <ChevronRight size={18} className="boq-room-breadcrumb-sep" />
                 <span className="boq-room-breadcrumb-active">{room.name}</span>
-            </nav>
+            </nav>,
+            headerSlot)}
 
             {/* Notifications */}
             {feedbackError && (
