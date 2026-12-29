@@ -358,6 +358,15 @@ const projectStatusColor = (status: string) => {
   return colors[status.toLowerCase().replace(/\s+/g, "_")] || "var(--text-secondary)";
 };
 
+/** One look for a stage or status in the list, card and board views. */
+const badgeColors = (color: string, text = color) => ({
+  color: text,
+  backgroundColor: `color-mix(in srgb, ${color} 10%, var(--surface-1))`,
+  borderColor: `color-mix(in srgb, ${color} 30%, var(--surface-1))`,
+});
+
+const statusBadgeColors = (status?: string | null) => badgeColors(projectStatusColor(status || "planning"));
+
 const formatTimeline = (start?: string | null, end?: string | null) => {
   if (!start && !end) return "—";
   const fmt = (d: string) => {
@@ -1406,12 +1415,12 @@ function Table({
                   </td>
                   <td className="cell-type">{p.projectType || "—"}</td>
                   <td className="cell-stage" onClick={(e) => e.stopPropagation()}>
-                    <select aria-label={`Change ${p.name} stage`} style={{ color: liftStage(stageColor), backgroundColor: `color-mix(in srgb, ${stageColor} 10%, var(--surface-1))`, borderColor: `color-mix(in srgb, ${stageColor} 30%, var(--surface-1))` }} value={resolveProjectCanonicalStage(p, stageList)?.id || p.currentStageId || p.stageId || displayStage} onChange={(e) => { void onMoveWorkflow(p.id, e.target.value); }}>
+                    <select aria-label={`Change ${p.name} stage`} style={badgeColors(stageColor, liftStage(stageColor))} value={resolveProjectCanonicalStage(p, stageList)?.id || p.currentStageId || p.stageId || displayStage} onChange={(e) => { void onMoveWorkflow(p.id, e.target.value); }}>
                       {(stageList.length ? stageList : DEFAULT_PROJECT_STAGES).map((stage: any) => <option key={stage.id || stage.name} value={stage.id || stage.name}>{stage.name}</option>)}
                     </select>
                   </td>
                   <td className="cell-status" onClick={(e) => e.stopPropagation()}>
-                    <select aria-label={`Change ${p.name} status`} style={{ color: projectStatusColor(p.status || "planning"), backgroundColor: `color-mix(in srgb, ${projectStatusColor(p.status || "planning")} 10%, var(--surface-1))`, borderColor: `color-mix(in srgb, ${projectStatusColor(p.status || "planning")} 30%, var(--surface-1))` }} value={p.status || "planning"} onChange={(e) => { onChangeStatus(p, e.target.value); }}>
+                    <select aria-label={`Change ${p.name} status`} style={statusBadgeColors(p.status)} value={p.status || "planning"} onChange={(e) => { onChangeStatus(p, e.target.value); }}>
                       {["planning", "active", "in_progress", "on_hold", "completed"].map((item) => <option key={item} value={item}>{label(item)}</option>)}
                     </select>
                   </td>
@@ -1510,7 +1519,7 @@ function Grid({
                 <p className="project-card-code">{getProjectDisplayCode(p, idx)}</p>
               </div>
               <div className="project-card-header-right" onClick={(e) => e.stopPropagation()}>
-                <span className={`project-status-badge status-${(p.status || "").toLowerCase().replace(/\s+/g, "_")}`}>
+                <span className={`project-status-badge status-${(p.status || "").toLowerCase().replace(/\s+/g, "_")}`} style={statusBadgeColors(p.status)}>
                   {label(p.status)}
                 </span>
                 <button
@@ -1571,11 +1580,7 @@ function Grid({
                   <span className="project-card-label">Stage</span>
                   <span
                     className="project-stage-badge"
-                    style={{
-                      backgroundColor: `${stageColor}18`,
-                      color: liftStage(stageColor),
-                      borderColor: `${stageColor}30`,
-                    }}
+                    style={badgeColors(stageColor, liftStage(stageColor))}
                   >
                     {displayStage}
                   </span>
@@ -1768,10 +1773,11 @@ function Board({
                 <span
                   style={{
                     display: "inline-block",
-                    width: "8px",
-                    height: "8px",
+                    width: "10px",
+                    height: "10px",
+                    flexShrink: 0,
                     borderRadius: "50%",
-                    backgroundColor: col.color,
+                    backgroundColor: liftStage(getStageColor(col.title)),
                   }}
                 />
                 <h3 className="kanban-column-title">{col.label}</h3>
@@ -1806,7 +1812,6 @@ function Board({
                 colProjects.map((p, idx) => {
                   const isBeingDragged = draggedId === p.id;
                   const pct = Math.min(100, Math.max(0, p.progress || 0));
-                  const progressColor = col.color || (pct >= 100 ? "var(--x-bg-16a34a)" : pct >= 50 ? "var(--brand)" : "var(--x-bg-f59e0b)");
                   const designerName = resolveDesignerDisplay(p.leadDesigner || p.designer, p.companyName || summary?.companyName);
                   const st = (p.status || "planning").toLowerCase().replace(/\s+/g, "_");
 
@@ -1839,7 +1844,7 @@ function Board({
                           {getProjectDisplayCode(p, idx)}
                         </span>
                         <div className="kanban-card-top-right" onClick={(e) => e.stopPropagation()}>
-                          <span className={`kanban-card-status status-${st}`}>
+                          <span className={`kanban-card-status status-${st}`} style={statusBadgeColors(p.status)}>
                             {label(p.status || "planning")}
                           </span>
                           <button
@@ -1862,13 +1867,7 @@ function Board({
                         <div style={{ display: "flex", alignItems: "center", gap: "6px", marginBottom: "4px" }}>
                           <span
                             className="project-stage-badge"
-                            style={{
-                              backgroundColor: `${col.color}15`,
-                              color: liftStage(col.color),
-                              borderColor: `${col.color}35`,
-                              fontSize: "10px",
-                              padding: "1px 6px",
-                            }}
+                            style={badgeColors(getStageColor(col.title), liftStage(getStageColor(col.title)))}
                           >
                             {col.title}
                           </span>
@@ -1895,14 +1894,9 @@ function Board({
                         <span className="kanban-card-boqs">
                           {formatIndianCurrency(p.boqValue)}
                         </span>
-                        {(
-                          <>
-                            <span className="kanban-card-dot">·</span>
-                            <span className="kanban-card-pill" style={{ color: "var(--text-primary)", fontWeight: 600 }}>
-                              Margin: {p.margin ?? 0}%
-                            </span>
-                          </>
-                        )}
+                        <span className="kanban-card-pill" style={{ color: "var(--text-primary)", fontWeight: 600 }}>
+                          Margin: {p.margin ?? 0}%
+                        </span>
                       </div>
 
                       <div className="kanban-card-progress-section">
@@ -1916,7 +1910,7 @@ function Board({
                           <div className="kanban-card-progress-track">
                             <div
                               className="kanban-card-progress-fill"
-                              style={{ width: `${pct}%`, background: progressColor, transition: "width 0.4s ease" }}
+                              style={{ width: `${pct}%`, background: liftStage(getStageColor(col.title)), transition: "width 0.4s ease" }}
                             />
                           </div>
                           <span className="kanban-card-progress-pct">{pct}%</span>

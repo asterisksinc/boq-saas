@@ -1,0 +1,82 @@
+.workspace-doc-upload-progress {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 1200;
+  width: min(392px, calc(100vw - 32px));
+  padding: 14px 16px 16px;
+  background: var(--surface-1);
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  box-shadow: 0 12px 32px color-mix(in srgb, var(--shadow-ink) 20%, transparent);
+  color: var(--text-body);
+  font-family: Inter, sans-serif;
+}
+
+.workspace-doc-upload-progress-header,
+.workspace-doc-upload-progress-copy {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.workspace-doc-upload-progress-header {
+  margin: -14px -16px 12px;
+  padding: 13px 16px;
+  border-radius: 8px 8px 0 0;
+  background: var(--x-bg-303030);
+  color: var(--on-brand);
+  font-size: 14px;
+}
+
+.workspace-doc-upload-progress-header button {
+  border: 0;
+  padding: 4px 0 4px 8px;
+  background: transparent;
+  color: var(--on-brand);
+  font: inherit;
+  cursor: pointer;
+}
+
+.workspace-doc-upload-progress-copy {
+  margin-bottom: 10px;
+  font-size: 13px;
+}
+
+.workspace-doc-upload-progress-copy span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.workspace-doc-upload-progress-copy span:last-child {
+  flex: 0 0 auto;
+  color: var(--link);
+  font-weight: 600;
+}
+
+.workspace-doc-upload-progress-track {
+  height: 5px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--fill-strong);
+}
+
+.workspace-doc-upload-progress-track span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--brand);
+  transition: width 120ms linear;
+}
+
+/* Figma #180: one row per file */
+.workspace-doc-upload-list { list-style: none; margin: 0; padding: 0; max-height: 264px; overflow-y: auto; }
+.workspace-doc-upload-list li + li { margin-top: 12px; }
+.workspace-doc-upload-list .workspace-doc-upload-progress-copy { margin-bottom: 6px; justify-content: flex-start; }
+.workspace-doc-upload-list .workspace-doc-upload-progress-copy > span:first-child { flex: 1 1 auto; min-width: 0; color: inherit; font-weight: 400; }
+.workspace-doc-upload-list .workspace-doc-upload-progress-copy > span:nth-child(2) { flex: 0 0 auto; color: var(--link); font-weight: 600; }
+.workspace-doc-upload-list button { display: inline-flex; flex: none; padding: 2px; border: 0; border-radius: 4px; background: transparent; color: var(--text-secondary); cursor: pointer; }
+.workspace-doc-upload-list button:hover { background: var(--surface-3); }
+.workspace-doc-upload-list li.cancelled .workspace-doc-upload-progress-copy > span { color: var(--text-muted); }

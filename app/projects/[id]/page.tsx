@@ -670,7 +670,7 @@ export default function ProjectPage() {
       <DashboardRail current="/projects" />
       <div className="fig-dashboard-main">
         <DashboardHeader title="Projects" />
-        <section className={`workspace-content${tab === "Documents" ? " is-documents-tab" : tab === "Expenses" ? " is-expenses-tab" : ""}`}>
+        <section className={`workspace-content${tab === "Documents" ? " is-documents-tab" : tab === "Expenses" ? " is-expenses-tab" : tab === "BOQs" ? " is-boqs-tab" : ""}`}>
           <div className="po-header workspace-title">
             <div className="po-header-left">
               <button className="po-back-btn" onClick={() => location.assign("/projects")} aria-label="Back to projects">
@@ -4306,7 +4306,7 @@ function Docs({
                       <FolderIcon size={15} /> Open Folder
                     </button>
                     <button className="workspace-doc-dropdown-item" onClick={(e) => handleEditFolder(folder, e)}>
-                      <Edit2 size={15} /> Edit Folder
+                      <Edit2 size={15} /> Rename
                     </button>
                     <div className="workspace-doc-dropdown-sep" />
                     <button className="workspace-doc-dropdown-item danger" onClick={(e) => handleDeleteFolder(folder, e)}>
@@ -4427,6 +4427,14 @@ function Docs({
                             </button>
                             <button
                               type="button"
+                              className="workspace-doc-dropdown-item"
+                              role="menuitem"
+                              onClick={(e) => handleEditFolder(f, e)}
+                            >
+                              <Edit2 size={18} aria-hidden="true" /> Rename
+                            </button>
+                            <button
+                              type="button"
                               className="workspace-doc-dropdown-item danger"
                               role="menuitem"
                               onClick={(e) => handleDeleteFolder(f, e)}
@@ -4492,6 +4500,14 @@ function Docs({
                             }}
                           >
                             <Eye size={18} aria-hidden="true" /> Open Folder
+                          </button>
+                          <button
+                            type="button"
+                            className="workspace-doc-dropdown-item"
+                            role="menuitem"
+                            onClick={(e) => handleEditFolder(f, e)}
+                          >
+                            <Edit2 size={18} aria-hidden="true" /> Rename
                           </button>
                           <button
                             type="button"
@@ -4913,11 +4929,12 @@ function Docs({
         </div>
       )}
 
-      {folderToEdit && (
+      {/* On the page body: the Documents section restyles every button inside it */}
+      {folderToEdit && createPortal(
         <div className="workspace-doc-modal-backdrop" onClick={() => !isSavingFolderEdit && setFolderToEdit(null)}>
           <div className="workspace-doc-modal-card" role="dialog" aria-modal="true" aria-labelledby="edit-folder-modal-heading" onClick={(e) => e.stopPropagation()}>
             <div className="workspace-doc-modal-header">
-              <h3 id="edit-folder-modal-heading" className="workspace-doc-modal-title">Edit Folder</h3>
+              <h3 id="edit-folder-modal-heading" className="workspace-doc-modal-title">Rename Folder</h3>
               <button type="button" className="workspace-doc-modal-close" disabled={isSavingFolderEdit} onClick={() => setFolderToEdit(null)} aria-label="Close modal">
                 <X size={18} />
               </button>
@@ -4942,7 +4959,8 @@ function Docs({
               </button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </section>
   );

@@ -23,3 +23,18 @@ export function describeRoom(sides: RoomSides, unit: RoomUnit): string {
         volume ? `Volume ${volume.toLocaleString("en-IN")} cu.${unit}` : "",
     ].filter(Boolean).join(" · ");
 }
+
+type Side = string | number | null | undefined;
+
+/** "12 × 10 × 9 ft" as length × width × height, with "-" for a missing side. Empty when nothing was measured. */
+export function formatDimensions(length: Side, width: Side, height: Side, unit: string | null | undefined): string {
+    const sides = [length, width, height].map((value) => side(String(value ?? "")));
+    return sides.some(Boolean) ? `${sides.map((value) => value || "-").join(" × ")} ${unit || "ft"}` : "";
+}
+
+/** Reads back what describeRoom wrote. Any other text is a note, not dimensions, and gives "". */
+export function dimensionsFromDescription(description: string | null | undefined): string {
+    const n = "(\\d+(?:\\.\\d+)?)";
+    const match = new RegExp(`^(?:L ${n})?(?:(?:^| × )W ${n})?(?:(?:^| × )H ${n})? (ft|m)(?: · |$)`).exec(description ?? "");
+    return match ? formatDimensions(match[1], match[2], match[3], match[4]) : "";
+}

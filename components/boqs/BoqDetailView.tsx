@@ -29,13 +29,18 @@ import {
     formatFullIndianCurrency,
 } from "@/lib/domain/boq-data";
 import { apiDownloadBlob, apiRequest, getApiErrorMessage } from "@/lib/api/client";
-import { uploadBoqImport } from "@/lib/api/boqs";
+import { createBoqRevision, uploadBoqImport } from "@/lib/api/boqs";
 import BoqRoomCategoryView from "@/components/boqs/BoqRoomCategoryView";
 import BoqGenerateProposalModal from "@/components/boqs/BoqGenerateProposalModal";
 import BoqVersionHistoryModal from "@/components/boqs/BoqVersionHistoryModal";
+import BoqPreviewModal from "@/components/boqs/BoqPreviewModal";
+import { dimensionsFromDescription, formatDimensions } from "@/lib/boq/roomDimensions";
 import AddRoomDrawer, { type NewRoom } from "@/components/boqs/AddRoomDrawer";
 import BoqTemplatesDrawer from "@/components/boqs/BoqTemplatesDrawer";
 import { toast } from "@/components/ui/Toast";
+
+/** Hidden until saving a version is reliable. Set to true to bring the Generate BOQ button back. */
+const SHOW_GENERATE_BOQ: boolean = false;
 
 interface BoqDetailViewProps {
     activeBoq: BoqListItem;
@@ -114,7 +119,11 @@ export default function BoqDetailView({ activeBoq, onBack, onMutated }: BoqDetai
     const [showImportModal, setShowImportModal] = useState(false);
     const [showTemplateModal, setShowTemplateModal] = useState(false);
     const [showHistoryModal, setShowHistoryModal] = useState(false);
+    const [showPreview, setShowPreview] = useState(false);
+    const [projectDimensions, setProjectDimensions] = useState<Record<string, string>>({});
     const [addingRoom, setAddingRoom] = useState(false);
+    const [generatingBoq, setGeneratingBoq] = useState(false);
+    const generatingRef = useRef(false);
     const [selectedRoomForItems, setSelectedRoomForItems] = useState<any | null>(null);
     const [openRowMenuId, setOpenRowMenuId] = useState<string | null>(null);
     const [rowMenuPosition, setRowMenuPosition] = useState({
@@ -269,6 +278,25 @@ export default function BoqDetailView({ activeBoq, onBack, onMutated }: BoqDetai
         void loadDetail();
     }, [activeBoq.id]);
 
+    // Figma #97: a BOQ copies its project's rooms by name but not their dimensions, so those are read from the project
+    const projectId = boqData?.projectId || activeBoq.projectId;
+    useEffect(() => {
+        setProjectDimensions({});
+        if (!projectId) return;
+        let cancelled = false;
+        apiRequest<{ items?: any[] }>(`/api/v1/projects/${projectId}/rooms`)
+            .then((res) => {
+                if (cancelled) return;
+                setProjectDimensions(Object.fromEntries((res?.items || []).map((r) => [String(r.name).trim(), formatDimensions(r.length, r.width, r.height, r.unit)])));
+            })
+            .catch(() => undefined); // The BOQ still works without them; the column shows "-"
+        return () => { cancelled = true; };
+    }, [projectId]);
+
+    // Dimensions typed in this BOQ's Add Room form come first
+    const dimensionsOf = (room: any): string =>
+        dimensionsFromDescription(room.description) || projectDimensions[String(room.name).trim()] || "";
+
     const handleDuplicateRoom = async (roomId: string) => {
         try {
             await apiRequest(`/api/v1/boqs/${activeBoq.id}/rooms/${roomId}/duplicate`, {
@@ -330,6 +358,23 @@ export default function BoqDetailView({ activeBoq, onBack, onMutated }: BoqDetai
         setAddingRoom(false);
         void loadDetail();
         return null;
+    };
+
+    // Figma #92, #194: saves the BOQ as its next version; the one on screen stays open and unchanged
+    const handleGenerateBoq = async () => {
+        // A ref, because two fast clicks can both run before the button is disabled
+        if (generatingRef.current) return;
+        generatingRef.current = true;
+        setGeneratingBoq(true);
+        try {
+            const saved = await createBoqRevision(activeBoq.id);
+            toast.success(`BOQ generated. Version ${saved.version} saved.`);
+        } catch (err) {
+            toast.error(getApiErrorMessage(err) || "BOQ could not be generated.");
+        } finally {
+            generatingRef.current = false;
+            setGeneratingBoq(false);
+        }
     };
 
     const handleEditRoom = async (roomId: string) => {
@@ -750,6 +795,15 @@ export default function BoqDetailView({ activeBoq, onBack, onMutated }: BoqDetai
                     <button
                         type="button"
                         className="boq-detail-btn-action-ghost"
+                        onClick={() => setShowPreview(true)}
+                        disabled={loading || !boqData}
+                    >
+                        <Eye size={15} />
+                        Preview BOQ
+                    </button>
+                    <button
+                        type="button"
+                        className="boq-detail-btn-action-ghost"
                         onClick={async () => {
                             try {
                                 const blob = await apiDownloadBlob(`/api/v1/boqs/${activeBoq.id}/pdf`);
@@ -868,12 +922,13 @@ export default function BoqDetailView({ activeBoq, onBack, onMutated }: BoqDetai
 
                     {/* Rooms Table Surface (Frame 2147225072) */}
                     <div className="boq-rooms-table-surface">
-                        <div className="boq-rooms-table-scrollable">
+                        <div className="boq-rooms-table-scrollable" tabIndex={0} role="region" aria-label="Rooms table">
                             <div className="boq-rooms-table-inner">
                                 {/* Table Header (Frame 57) */}
                                 <div className="boq-rooms-thead-row">
                                     <div className="boq-rooms-th-cell boq-room-col-idx">#</div>
                                     <div className="boq-rooms-th-cell boq-room-col-name">ROOM</div>
+                                    <div className="boq-rooms-th-cell boq-room-col-dim">DIMENSIONS</div>
                                     <div className="boq-rooms-th-cell boq-room-col-category">CATEGORY</div>
                                     <div className="boq-rooms-th-cell boq-room-col-spec">SPEC</div>
                                     <div className="boq-rooms-th-cell boq-room-col-unit">UNIT</div>
@@ -928,6 +983,7 @@ export default function BoqDetailView({ activeBoq, onBack, onMutated }: BoqDetai
                                 ) : (
                                     filteredRooms.map((room, idx) => {
                                         const pres = getRoomPresentation(room);
+                                        const dimensions = dimensionsOf(room);
 
                                         return (
                                             <div
@@ -941,6 +997,7 @@ export default function BoqDetailView({ activeBoq, onBack, onMutated }: BoqDetai
                                                 <div className="boq-rooms-td-cell boq-room-col-name room-name">
                                                     {room.name}
                                                 </div>
+                                                <div className="boq-rooms-td-cell boq-room-col-dim" title={dimensions ? `Length × width × height: ${dimensions}` : undefined}>{dimensions || "-"}</div>
                                                 <div className="boq-rooms-td-cell boq-room-col-category category-count">
                                                     {pres.categoryCount}
                                                 </div>
@@ -1113,14 +1170,26 @@ export default function BoqDetailView({ activeBoq, onBack, onMutated }: BoqDetai
                         </div>
                     </div>
 
-                    {/* Generate Proposal CTA Button */}
-                    <button
-                        type="button"
-                        className="boq-btn-generate-proposal-primary"
-                        onClick={() => setShowProposalModal(true)}
-                    >
-                        Generate Proposal
-                    </button>
+                    <div className="boq-summary-actions">
+                        {/* Generate Proposal CTA Button */}
+                        <button
+                            type="button"
+                            className="boq-btn-generate-proposal-primary"
+                            onClick={() => setShowProposalModal(true)}
+                        >
+                            Generate Proposal
+                        </button>
+                        {SHOW_GENERATE_BOQ && (
+                            <button
+                                type="button"
+                                className="boq-btn-generate-boq"
+                                onClick={() => void handleGenerateBoq()}
+                                disabled={loading || generatingBoq}
+                            >
+                                {generatingBoq ? "Generating…" : "Generate BOQ"}
+                            </button>
+                        )}
+                    </div>
 
                     {/* Compare Vendors (Figma: display none) */}
                     <button type="button" className="boq-btn-compare-vendors-secondary">
@@ -1128,6 +1197,26 @@ export default function BoqDetailView({ activeBoq, onBack, onMutated }: BoqDetai
                     </button>
                 </aside>
             </div>
+
+            {showPreview && (
+                <BoqPreviewModal
+                    boqNumber={activeBoq.boqNumber}
+                    projectName={boqData?.projectName || activeBoq.projectName || ""}
+                    version={boqData?.version || activeBoq.version || "v1"}
+                    status={currentStatus}
+                    rooms={rooms}
+                    dimensionsOf={dimensionsOf}
+                    totals={{
+                        subtotal: computedSubtotal,
+                        markupPercent: effectiveMarkupPercent,
+                        markup: computedMarkup,
+                        taxPercent: effectiveTaxPercent,
+                        tax: computedTax,
+                        grandTotal: computedGrandTotal,
+                    }}
+                    onClose={() => setShowPreview(false)}
+                />
+            )}
 
             {/* In-Context Generate Proposal Modal (Does NOT redirect to proposals menu!) */}
             {showProposalModal && (
