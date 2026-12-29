@@ -42,6 +42,12 @@ for (const status of ["success", "warning", "danger", "info"]) {
     add(`--${status}-fg`, `--${status}-bg`, 4.5);
     add(`--${status}-solid`, "--surface-1", 3);
 }
+for (const bg of ["--surface-1", "--surface-2"]) {
+    for (const fg of ["--text-strong", "--text-strongest", "--text-body", "--text-neutral", "--text-muted"]) add(fg, bg, 4.5);
+}
+add("--info-deep", "--info-bg", 4.5);
+add("--on-brand", "--danger-fill", 4.5);
+add("--on-brand", "--danger-badge", 4.5);
 add("--on-brand", "--brand", 4.5);
 add("--on-brand", "--brand-hover", 4.5);
 add("--on-brand-navy", "--brand-navy", 4.5);
@@ -62,6 +68,7 @@ for (let i = 1; i <= 8; i++) add(`--chart-cat-${i}`, "--surface-1", 3);
 // Chart colours 2-5 must therefore always carry a direct label or a table view.
 const KNOWN_LIGHT = new Set([
     "--text-tertiary|--surface-3",
+    "--text-muted|--surface-1", "--text-muted|--surface-2", "--on-brand|--danger-badge",
     "--input-border|--input-bg", "--input-border|--surface-1",
     "--chart-cat-2|--surface-1", "--chart-cat-3|--surface-1", "--chart-cat-4|--surface-1", "--chart-cat-5|--surface-1",
 ]);

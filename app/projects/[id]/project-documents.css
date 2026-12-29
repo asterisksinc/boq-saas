@@ -699,8 +699,8 @@
 }
 
 .workspace-ui .documents .tes-btn {
-  background: #2563EB;
-  color: #FFFFFF;
+  background: var(--brand);
+  color: var(--on-brand);
   height: 46px;
   padding: 0 16px;
   border-radius: 6px;
@@ -710,7 +710,7 @@
 }
 
 .workspace-ui .documents .tes-btn:hover {
-  background: #1D4ED8;
+  background: var(--brand-hover);
 }
 
 /* Grid View renders directly on canvas (Figma Frame 2147225174: 1326px, 8px gap, 4 cols) */
@@ -724,7 +724,7 @@
 
 .workspace-ui .documents .workspace-doc-surface.is-grid:has(.tes) {
   padding: 20px;
-  background: rgba(255, 255, 255, 0.6);
+  background: color-mix(in srgb, var(--surface-1) 60%, transparent);
   border-radius: 6px;
   min-height: 485px;
 }

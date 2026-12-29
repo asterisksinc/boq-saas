@@ -1,4 +1,5 @@
 import { type SupabaseClient } from "@supabase/supabase-js";
+import { DEFAULT_PREFERENCE } from "@/lib/theme";
 import { NextResponse, type NextRequest } from "next/server";
 import { createHash, randomUUID, randomBytes } from "node:crypto";
 import * as XLSX from "xlsx";
@@ -645,7 +646,7 @@ async function preferences(request: Request, supabase: SupabaseClient, id: strin
       date_format: prefRow.date_format || userPreferencesFromMeta.dateFormat || "DD/MM/YYYY",
       currencyDisplay: prefRow.currency_display || userPreferencesFromMeta.currencyDisplay || "INR",
       currency_display: prefRow.currency_display || userPreferencesFromMeta.currencyDisplay || "INR",
-      theme: userPreferencesFromMeta.theme || "light",
+      theme: userPreferencesFromMeta.theme || DEFAULT_PREFERENCE,
       density: userPreferencesFromMeta.density || "comfortable",
       landingPage: userPreferencesFromMeta.landingPage || "dashboard",
       landing_page: userPreferencesFromMeta.landingPage || "dashboard",
@@ -724,7 +725,7 @@ async function preferences(request: Request, supabase: SupabaseClient, id: strin
     date_format: dbRow.date_format || updatedPreferences.dateFormat || "DD/MM/YYYY",
     currencyDisplay: dbRow.currency_display || updatedPreferences.currencyDisplay || "INR",
     currency_display: dbRow.currency_display || updatedPreferences.currencyDisplay || "INR",
-    theme: updatedPreferences.theme || "light",
+    theme: updatedPreferences.theme || DEFAULT_PREFERENCE,
     density: updatedPreferences.density || "comfortable",
     landingPage: updatedPreferences.landingPage || "dashboard",
     landing_page: updatedPreferences.landingPage || "dashboard",
@@ -15750,7 +15751,7 @@ async function settingsApi(request: Request, supabase: SupabaseClient, id: strin
         locale: (userPref.data as any)?.locale ?? userPrefMeta.locale ?? "en-IN",
         dateFormat: (userPref.data as any)?.date_format ?? userPrefMeta.dateFormat ?? "DD/MM/YYYY",
         currencyDisplay: (userPref.data as any)?.currency_display ?? userPrefMeta.currencyDisplay ?? workspaceRow.data?.currency ?? "INR",
-        theme: userPrefMeta.theme ?? "light",
+        theme: userPrefMeta.theme ?? DEFAULT_PREFERENCE,
         density: userPrefMeta.density ?? "comfortable",
         landingPage: userPrefMeta.landingPage ?? "dashboard",
         projectView: userPrefMeta.projectView ?? "table",

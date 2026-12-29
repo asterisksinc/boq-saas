@@ -25,7 +25,7 @@ describe("Costing Scenarios Redesign (Figma CSS Accurate)", () => {
     it("uses scoped costing-page-shell and applies Figma atmospheric linear gradient", () => {
       expect(pageContent).toContain('import "./costing-redesign.css"');
       expect(cssContent).toContain(".costing-page-shell");
-      expect(cssContent).toContain("background: linear-gradient(180deg, #2563eb -371.16%, rgba(37, 99, 235, 0) 100%)");
+      expect(cssContent).toContain("background: linear-gradient(180deg, var(--brand) -371.16%, rgba(37, 99, 235, 0) 100%)");
       expect(cssContent).toContain("opacity: 0.5");
     });
 

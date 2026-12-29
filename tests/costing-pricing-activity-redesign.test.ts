@@ -19,7 +19,7 @@ describe("Costing Categories → Category Detail → Pricing Defaults & Activity
 
     it("verifies clean background #F1F5F9 without blue wash", () => {
       expect(pageContent).toContain('className="fig-dashboard costing-dashboard"');
-      expect(cssContent).toMatch(/\.fig-dashboard\.costing-dashboard\s*\{[^}]*background:\s*#F1F5F9\s*!important;/);
+      expect(cssContent).toMatch(/\.fig-dashboard\.costing-dashboard\s*\{[^}]*background:\s*var\(--surface-3\)\s*!important;/);
     });
 
     it("renders shared 4 metric cards across all sub-tabs", () => {

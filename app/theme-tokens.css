@@ -2,7 +2,7 @@
  * Theme tokens. Documented in docs/dark-mode/TOKENS.md, checked by `npm run check:contrast`.
  * Components use the semantic and component tokens, never a primitive.
  * Light values are the colours the app already uses. Dark applies only under [data-theme="dark"],
- * which nothing sets yet.
+ * which lib/theme.ts sets when NEXT_PUBLIC_DARK_MODE is 1.
  */
 
 /* 1. Primitives */
@@ -72,6 +72,29 @@
     --text-tertiary: var(--p-slate-500);
     --text-disabled: var(--p-slate-400);
     --text-inverse: var(--p-white);
+    /* Exact shades the screens already use, so converting them changes nothing in light. */
+    --text-strong: #1e293b;
+    --text-strongest: #111827;
+    --text-body: #334155;
+    --text-neutral: #404040;
+    --text-muted: #94a3b8;
+    --text-faint: #cbd5e1;
+    --fill-strong: #e2e8f0;
+    --fill-stronger: #cbd5e1;
+    --fill-muted: #94a3b8;
+    --fill-inverse: #1e293b;
+    --border-emphasis: #94a3b8;
+    --border-neutral: #ebebeb;
+    --border-soft: #edf2f7;
+    --tint-blue-1: #f2f6ff;
+    --tint-blue-2: #eff4ff;
+    --tint-blue-3: #e4ecfb;
+    --info-bg-strong: #dbeafe;
+    --danger-bg-strong: #fee2e2;
+    --info-deep: #1e40af;
+    --danger-bright: #ef4444;
+    --danger-badge: #ef4444;
+    --danger-fill: #dc2626;
 
     --link: var(--p-blue-600);
     --focus-ring: var(--p-blue-600);
@@ -144,6 +167,28 @@
     --text-tertiary: var(--p-mist-400);
     --text-disabled: var(--p-mist-600);
     --text-inverse: var(--p-ink-950);
+    --text-strong: #dbe4f0;
+    --text-strongest: #e6edf7;
+    --text-body: #c6d2e4;
+    --text-neutral: #c6d2e4;
+    --text-muted: #8b9bb4;
+    --text-faint: #6b7c99;
+    --fill-strong: #24395c;
+    --fill-stronger: #33496e;
+    --fill-muted: #5b6a82;
+    --fill-inverse: #24395c;
+    --border-emphasis: #6b7c99;
+    --border-neutral: rgba(230, 237, 247, 0.14);
+    --border-soft: rgba(230, 237, 247, 0.1);
+    --tint-blue-1: rgba(96, 165, 250, 0.08);
+    --tint-blue-2: rgba(96, 165, 250, 0.12);
+    --tint-blue-3: rgba(96, 165, 250, 0.18);
+    --info-bg-strong: rgba(96, 165, 250, 0.22);
+    --danger-bg-strong: rgba(248, 113, 113, 0.2);
+    --info-deep: #bfdbfe;
+    --danger-bright: #f87171;
+    --danger-badge: #dc2626;
+    --danger-fill: #dc2626;
 
     --link: var(--p-blue-300);
     --focus-ring: var(--p-blue-400);
@@ -207,4 +252,33 @@
 :root[data-theme="dark"] {
     --input-bg: var(--surface-2);
     --input-border: var(--p-mist-500);
+}
+
+/* Added for a moment when the person changes theme, so loading never animates. */
+:root.theme-changing,
+:root.theme-changing * {
+    transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    :root.theme-changing,
+    :root.theme-changing * {
+        transition: none !important;
+    }
+}
+
+/* Page base. Screens not yet converted keep their own colours. */
+:root[data-theme="dark"] body {
+    background: var(--bg-canvas);
+    color: var(--text-primary);
+}
+
+/* Sidebar and search icons are image files with fixed grey fills; the logos are left alone. */
+:root[data-theme="dark"] :is(.fig-side-rail, .fig-side-menu, .fig-dashboard-header) img[src^="/assets/dashboard/"]:not([src$="dashboard-search.svg"]) {
+    filter: brightness(0) invert(0.75);
+}
+
+/* The search icon has its own white tile, so dark uses a second file. */
+:root[data-theme="dark"] .fig-dashboard-search img {
+    content: url("/assets/dashboard/dashboard-search-dark.svg");
 }

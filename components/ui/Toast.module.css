@@ -18,8 +18,8 @@
     box-sizing: border-box;
     padding: 12px 14px;
     border-radius: 8px;
-    background: #0f172a;
-    color: #fff;
+    background: var(--brand-navy);
+    color: var(--on-brand);
     font: 500 14px/1.4 'Urbanist', Inter, sans-serif;
     box-shadow: 0 12px 32px rgba(15, 23, 42, 0.25);
     pointer-events: auto;

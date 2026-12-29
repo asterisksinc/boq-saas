@@ -39,7 +39,7 @@ describe("Costing Categories → Category Detail → Sub Categories Redesign (Fi
 
     it("sets .fig-dashboard.costing-dashboard background to #F1F5F9 in costing-redesign.css", () => {
       expect(cssContent).toContain(".fig-dashboard.costing-dashboard");
-      expect(cssContent).toMatch(/\.fig-dashboard\.costing-dashboard\s*\{[^}]*background:\s*#F1F5F9\s*!important;/);
+      expect(cssContent).toMatch(/\.fig-dashboard\.costing-dashboard\s*\{[^}]*background:\s*var\(--surface-3\)\s*!important;/);
     });
 
     it("maintains subtle atmospheric top glow gradient", () => {

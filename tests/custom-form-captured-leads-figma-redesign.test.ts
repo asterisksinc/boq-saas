@@ -212,7 +212,7 @@ describe("User Dashboard → Custom Form Details & Captured Leads Figma Redesign
             expect(sharedPaginationCss).toContain(".total");
             expect(sharedPaginationCss).toContain("font-size: 14px;");
             expect(sharedPaginationCss).toContain("font-weight: 600;");
-            expect(sharedPaginationCss).toContain("color: #0f172a;");
+            expect(sharedPaginationCss).toContain("color: var(--text-primary);");
         });
 
         it("renders 34x34px pagination buttons with active page in #E4ECFB and #2563EB border (Frame 2147225165)", () => {
@@ -224,13 +224,13 @@ describe("User Dashboard → Custom Form Details & Captured Leads Figma Redesign
             expect(sharedPaginationCss).toContain(".page {");
             expect(sharedPaginationCss).toContain("width: 34px;");
             expect(sharedPaginationCss).toContain("height: 34px;");
-            expect(sharedPaginationCss).toContain("border: 1px solid #ebebeb;");
+            expect(sharedPaginationCss).toContain("border: 1px solid var(--border-neutral);");
             expect(sharedPaginationCss).toContain("border-radius: 6px;");
 
             expect(sharedPaginationCss).toContain(".page.current");
-            expect(sharedPaginationCss).toContain("background: #e4ecfb;");
-            expect(sharedPaginationCss).toContain("border-color: #2563eb;");
-            expect(sharedPaginationCss).toContain("color: #2563eb;");
+            expect(sharedPaginationCss).toContain("background: var(--tint-blue-3);");
+            expect(sharedPaginationCss).toContain("border-color: var(--brand);");
+            expect(sharedPaginationCss).toContain("color: var(--link);");
         });
 
         it("renders Show per Page selector with 10, 25, 50 options (Frame 2147225167)", () => {
@@ -240,7 +240,7 @@ describe("User Dashboard → Custom Form Details & Captured Leads Figma Redesign
 
             expect(sharedPaginationCss).toContain(".select {");
             expect(sharedPaginationCss).toContain("height: 34px;");
-            expect(sharedPaginationCss).toContain("border: 1px solid #ebebeb;");
+            expect(sharedPaginationCss).toContain("border: 1px solid var(--border-neutral);");
             expect(sharedPaginationCss).toContain("border-radius: 6px;");
         });
     });
