@@ -17,7 +17,7 @@ describe("Client Invitation Screen — Figma Specifications & Functional Verific
 
     describe("1. Page Viewport & Master Composition", () => {
         it("defines two-panel responsive layout with #F2F3F2 background and 16px margins", () => {
-            expect(cssContent).toMatch(/\.client-auth-shell\s*\{[^}]*background:\s*#f2f3f2/i);
+            expect(cssContent).toMatch(/\.client-auth-shell\s*\{[^}]*background:\s*var\(--x-bg-f2f3f2\)/i);
             expect(cssContent).toMatch(/\.client-auth-shell\s*\{[^}]*padding:\s*16px/i);
             expect(cssContent).toMatch(/\.client-auth-shell\s*\{[^}]*gap:\s*16px/i);
             expect(cssContent).toMatch(/\.client-auth-shell\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*599px\)\s*minmax\(0,\s*793px\)/i);
@@ -52,7 +52,7 @@ describe("Client Invitation Screen — Figma Specifications & Functional Verific
             expect(cssContent).toContain(".client-glow-ellipse-3");
             expect(cssContent).toMatch(/\.client-glow-ellipse-3\s*\{[^}]*width:\s*1900px/i);
             expect(cssContent).toMatch(/\.client-glow-ellipse-3\s*\{[^}]*height:\s*1838px/i);
-            expect(cssContent).toMatch(/\.client-glow-ellipse-3\s*\{[^}]*background:\s*#2563eb/i);
+            expect(cssContent).toMatch(/\.client-glow-ellipse-3\s*\{[^}]*background:\s*var\(--brand\)/i);
             expect(cssContent).toMatch(/\.client-glow-ellipse-3\s*\{[^}]*filter:\s*blur\(92px\)/i);
             expect(cssContent).toMatch(/\.client-glow-ellipse-3\s*\{[^}]*bottom:\s*-586px/i);
 
@@ -60,14 +60,14 @@ describe("Client Invitation Screen — Figma Specifications & Functional Verific
             expect(cssContent).toContain(".client-glow-ellipse-2");
             expect(cssContent).toMatch(/\.client-glow-ellipse-2\s*\{[^}]*width:\s*1402px/i);
             expect(cssContent).toMatch(/\.client-glow-ellipse-2\s*\{[^}]*height:\s*1307px/i);
-            expect(cssContent).toMatch(/\.client-glow-ellipse-2\s*\{[^}]*background:\s*#60a5fa/i);
+            expect(cssContent).toMatch(/\.client-glow-ellipse-2\s*\{[^}]*background:\s*var\(--x-bg-60a5fa\)/i);
             expect(cssContent).toMatch(/\.client-glow-ellipse-2\s*\{[^}]*filter:\s*blur\(92px\)/i);
 
             // Ellipse 1
             expect(cssContent).toContain(".client-glow-ellipse-1");
             expect(cssContent).toMatch(/\.client-glow-ellipse-1\s*\{[^}]*width:\s*1020px/i);
             expect(cssContent).toMatch(/\.client-glow-ellipse-1\s*\{[^}]*height:\s*1094px/i);
-            expect(cssContent).toMatch(/\.client-glow-ellipse-1\s*\{[^}]*background:\s*#f8fafc/i);
+            expect(cssContent).toMatch(/\.client-glow-ellipse-1\s*\{[^}]*background:\s*var\(--surface-2\)/i);
             expect(cssContent).toMatch(/\.client-glow-ellipse-1\s*\{[^}]*filter:\s*blur\(92px\)/i);
         });
 
@@ -79,7 +79,7 @@ describe("Client Invitation Screen — Figma Specifications & Functional Verific
         it("renders logo tile matching Figma Frame 16 (92x92px, #365EFB, 16px radius)", () => {
             expect(cssContent).toMatch(/\.client-branding-logo-box\s*\{[^}]*width:\s*92px/i);
             expect(cssContent).toMatch(/\.client-branding-logo-box\s*\{[^}]*height:\s*92px/i);
-            expect(cssContent).toMatch(/\.client-branding-logo-box\s*\{[^}]*background:\s*#365efb/i);
+            expect(cssContent).toMatch(/\.client-branding-logo-box\s*\{[^}]*background:\s*var\(--x-bg-365efb\)/i);
             expect(cssContent).toMatch(/\.client-branding-logo-box\s*\{[^}]*border-radius:\s*16px/i);
             expect(layoutContent).toContain("/assets/boq-logo-large.svg");
         });
@@ -88,12 +88,12 @@ describe("Client Invitation Screen — Figma Specifications & Functional Verific
             expect(cssContent).toMatch(/\.client-branding-title\s*\{[^}]*font-weight:\s*600/i);
             expect(cssContent).toMatch(/\.client-branding-title\s*\{[^}]*font-size:\s*28px/i);
             expect(cssContent).toMatch(/\.client-branding-title\s*\{[^}]*line-height:\s*120%/i);
-            expect(cssContent).toMatch(/\.client-branding-title\s*\{[^}]*color:\s*#1a1d1b/i);
+            expect(cssContent).toMatch(/\.client-branding-title\s*\{[^}]*color:\s*var\(--x-text-1a1d1b\)/i);
 
             expect(cssContent).toMatch(/\.client-branding-copy\s*\{[^}]*font-weight:\s*500/i);
             expect(cssContent).toMatch(/\.client-branding-copy\s*\{[^}]*font-size:\s*14px/i);
             expect(cssContent).toMatch(/\.client-branding-copy\s*\{[^}]*line-height:\s*140%/i);
-            expect(cssContent).toMatch(/\.client-branding-copy\s*\{[^}]*color:\s*#475569/i);
+            expect(cssContent).toMatch(/\.client-branding-copy\s*\{[^}]*color:\s*var\(--text-secondary\)/i);
 
             expect(layoutContent).toContain("One Platform for Every Commercial Decision");
             expect(layoutContent.replace(/\s+/g, " ")).toContain(
@@ -105,7 +105,7 @@ describe("Client Invitation Screen — Figma Specifications & Functional Verific
             expect(cssContent).toMatch(/\.client-branding-dots\s*\{[^}]*gap:\s*8px/i);
             expect(cssContent).toMatch(/\.client-branding-dots span\s*\{[^}]*width:\s*6px/i);
             expect(cssContent).toMatch(/\.client-branding-dots span\s*\{[^}]*height:\s*6px/i);
-            expect(cssContent).toMatch(/\.client-branding-dots span\s*\{[^}]*background:\s*#365efb/i);
+            expect(cssContent).toMatch(/\.client-branding-dots span\s*\{[^}]*background:\s*var\(--x-bg-365efb\)/i);
             expect(cssContent).toMatch(/\.client-branding-dots span\s*\{[^}]*opacity:\s*0\.2/i);
             expect(cssContent).toMatch(/\.client-branding-dots span\.active\s*\{[^}]*opacity:\s*1/i);
         });
@@ -115,7 +115,7 @@ describe("Client Invitation Screen — Figma Specifications & Functional Verific
         it("defines right panel with 793px max-width, 868px height, #FFFFFF background, 20px radius, and 102px 172px 24px padding", () => {
             expect(cssContent).toMatch(/\.client-content-panel\s*\{[^}]*max-width:\s*793px/i);
             expect(cssContent).toMatch(/\.client-content-panel\s*\{[^}]*height:\s*868px/i);
-            expect(cssContent).toMatch(/\.client-content-panel\s*\{[^}]*background:\s*#ffffff/i);
+            expect(cssContent).toMatch(/\.client-content-panel\s*\{[^}]*background:\s*var\(--surface-1\)/i);
             expect(cssContent).toMatch(/\.client-content-panel\s*\{[^}]*border-radius:\s*20px/i);
             expect(cssContent).toMatch(/\.client-content-panel\s*\{[^}]*padding:\s*102px\s+172px\s+24px/i);
         });
@@ -139,7 +139,7 @@ describe("Client Invitation Screen — Figma Specifications & Functional Verific
             expect(cssContent).toMatch(/\.client-invite-eyebrow\s*\{[^}]*font-weight:\s*700/i);
             expect(cssContent).toMatch(/\.client-invite-eyebrow\s*\{[^}]*font-size:\s*16px/i);
             expect(cssContent).toMatch(/\.client-invite-eyebrow\s*\{[^}]*line-height:\s*20px/i);
-            expect(cssContent).toMatch(/\.client-invite-eyebrow\s*\{[^}]*color:\s*#2563eb/i);
+            expect(cssContent).toMatch(/\.client-invite-eyebrow\s*\{[^}]*color:\s*var\(--link\)/i);
         });
 
         it("styles dynamic invitation heading matching Figma (Inter 600 28px/36px letter-spacing -0.005em #0F172A)", () => {
@@ -148,14 +148,14 @@ describe("Client Invitation Screen — Figma Specifications & Functional Verific
             expect(cssContent).toMatch(/\.client-invite-heading\s*\{[^}]*font-size:\s*28px/i);
             expect(cssContent).toMatch(/\.client-invite-heading\s*\{[^}]*line-height:\s*36px/i);
             expect(cssContent).toMatch(/\.client-invite-heading\s*\{[^}]*letter-spacing:\s*-0\.005em/i);
-            expect(cssContent).toMatch(/\.client-invite-heading\s*\{[^}]*color:\s*#0f172a/i);
+            expect(cssContent).toMatch(/\.client-invite-heading\s*\{[^}]*color:\s*var\(--text-primary\)/i);
         });
 
         it("styles dynamic invitation description matching Figma (Inter 500 18px/28px #475569)", () => {
             expect(cssContent).toMatch(/\.client-invite-description\s*\{[^}]*font-weight:\s*500/i);
             expect(cssContent).toMatch(/\.client-invite-description\s*\{[^}]*font-size:\s*18px/i);
             expect(cssContent).toMatch(/\.client-invite-description\s*\{[^}]*line-height:\s*28px/i);
-            expect(cssContent).toMatch(/\.client-invite-description\s*\{[^}]*color:\s*#475569/i);
+            expect(cssContent).toMatch(/\.client-invite-description\s*\{[^}]*color:\s*var\(--text-secondary\)/i);
             expect(pageContent).toContain("has invited you to collaborate on this project");
         });
     });
@@ -164,23 +164,23 @@ describe("Client Invitation Screen — Figma Specifications & Functional Verific
         it("styles primary 'Accept Invitation' button (height 48px, background #2563EB, radius 6px, Inter 500 14px/20px #FFFFFF)", () => {
             expect(pageContent).toContain("Accept Invitation");
             expect(cssContent).toMatch(/\.client-invite-btn-primary\s*\{[^}]*height:\s*48px/i);
-            expect(cssContent).toMatch(/\.client-invite-btn-primary\s*\{[^}]*background:\s*#2563eb/i);
+            expect(cssContent).toMatch(/\.client-invite-btn-primary\s*\{[^}]*background:\s*var\(--brand\)/i);
             expect(cssContent).toMatch(/\.client-invite-btn-primary\s*\{[^}]*border-radius:\s*6px/i);
             expect(cssContent).toMatch(/\.client-invite-btn-primary\s*\{[^}]*font-weight:\s*500/i);
             expect(cssContent).toMatch(/\.client-invite-btn-primary\s*\{[^}]*font-size:\s*14px/i);
             expect(cssContent).toMatch(/\.client-invite-btn-primary\s*\{[^}]*line-height:\s*20px/i);
-            expect(cssContent).toMatch(/\.client-invite-btn-primary\s*\{[^}]*color:\s*#ffffff/i);
+            expect(cssContent).toMatch(/\.client-invite-btn-primary\s*\{[^}]*color:\s*var\(--on-brand\)/i);
         });
 
         it("styles secondary 'Sign In' button (height 48px, border 1px solid #E2E8F0, radius 6px, Inter 500 14px/20px #0F172A)", () => {
             expect(pageContent).toContain("Sign In");
             expect(cssContent).toMatch(/\.client-invite-btn-secondary\s*\{[^}]*height:\s*48px/i);
-            expect(cssContent).toMatch(/\.client-invite-btn-secondary\s*\{[^}]*border:\s*1px solid #e2e8f0/i);
+            expect(cssContent).toMatch(/\.client-invite-btn-secondary\s*\{[^}]*border:\s*1px solid var\(--border-default\)/i);
             expect(cssContent).toMatch(/\.client-invite-btn-secondary\s*\{[^}]*border-radius:\s*6px/i);
             expect(cssContent).toMatch(/\.client-invite-btn-secondary\s*\{[^}]*font-weight:\s*500/i);
             expect(cssContent).toMatch(/\.client-invite-btn-secondary\s*\{[^}]*font-size:\s*14px/i);
             expect(cssContent).toMatch(/\.client-invite-btn-secondary\s*\{[^}]*line-height:\s*20px/i);
-            expect(cssContent).toMatch(/\.client-invite-btn-secondary\s*\{[^}]*color:\s*#0f172a/i);
+            expect(cssContent).toMatch(/\.client-invite-btn-secondary\s*\{[^}]*color:\s*var\(--text-primary\)/i);
         });
 
         it("sets 16px gap between primary and secondary buttons", () => {
@@ -192,7 +192,7 @@ describe("Client Invitation Screen — Figma Specifications & Functional Verific
         it("renders 1px divider (#E2E8F0) and footer container with 24px gap", () => {
             expect(cssContent).toMatch(/\.client-footer-wrap\s*\{[^}]*gap:\s*24px/i);
             expect(cssContent).toMatch(/\.client-divider\s*\{[^}]*height:\s*1px/i);
-            expect(cssContent).toMatch(/\.client-divider\s*\{[^}]*background:\s*#e2e8f0/i);
+            expect(cssContent).toMatch(/\.client-divider\s*\{[^}]*background:\s*var\(--fill-strong\)/i);
         });
 
         it("renders copyright text '2026 BOQ. All Rights Reserved.' (Inter 400 12px/16px #475569)", () => {
@@ -200,7 +200,7 @@ describe("Client Invitation Screen — Figma Specifications & Functional Verific
             expect(cssContent).toMatch(/\.client-footer-copy\s*\{[^}]*font-weight:\s*400/i);
             expect(cssContent).toMatch(/\.client-footer-copy\s*\{[^}]*font-size:\s*12px/i);
             expect(cssContent).toMatch(/\.client-footer-copy\s*\{[^}]*line-height:\s*16px/i);
-            expect(cssContent).toMatch(/\.client-footer-copy\s*\{[^}]*color:\s*#475569/i);
+            expect(cssContent).toMatch(/\.client-footer-copy\s*\{[^}]*color:\s*var\(--text-secondary\)/i);
         });
 
         it("renders Privacy Policy and Terms of Service links with 16px gap (Inter 500 12px/16px #475569)", () => {
@@ -210,7 +210,7 @@ describe("Client Invitation Screen — Figma Specifications & Functional Verific
             expect(cssContent).toMatch(/\.client-footer-links a\s*\{[^}]*font-weight:\s*500/i);
             expect(cssContent).toMatch(/\.client-footer-links a\s*\{[^}]*font-size:\s*12px/i);
             expect(cssContent).toMatch(/\.client-footer-links a\s*\{[^}]*line-height:\s*16px/i);
-            expect(cssContent).toMatch(/\.client-footer-links a\s*\{[^}]*color:\s*#475569/i);
+            expect(cssContent).toMatch(/\.client-footer-links a\s*\{[^}]*color:\s*var\(--text-secondary\)/i);
         });
     });
 

@@ -252,7 +252,7 @@ describe("Settings BOQ & Costing - Pricing, Revision, and Approval Redesign", ()
       expect(cssContent).toContain(".boq-btn-save-changes");
       expect(cssContent).toContain("width: 119px");
       expect(cssContent).toContain("height: 46px");
-      expect(cssContent).toContain("background: #2563EB");
+      expect(cssContent).toContain("background: var(--brand)");
       expect(cssContent).toContain("border-radius: 6px");
     });
   });

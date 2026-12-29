@@ -140,28 +140,28 @@ export default function RateStatusDropdown({
       case "active":
       case "approved":
         return {
-          bg: "rgba(22, 163, 74, 0.12)",
-          color: "#16A34A",
+          bg: "color-mix(in srgb, var(--success-solid) 12%, transparent)",
+          color: "var(--success-solid)",
           label: "APPROVED",
         };
       case "draft":
       case "pending":
         return {
-          bg: "rgba(100, 116, 139, 0.12)",
-          color: "#64748B",
+          bg: "color-mix(in srgb, var(--text-tertiary) 12%, transparent)",
+          color: "var(--text-tertiary)",
           label: "DRAFT",
         };
       case "expired":
       case "inactive":
         return {
-          bg: "rgba(220, 38, 38, 0.12)",
-          color: "#DC2626",
+          bg: "color-mix(in srgb, var(--danger-solid) 12%, transparent)",
+          color: "var(--danger-solid)",
           label: "EXPIRED",
         };
       default:
         return {
-          bg: "rgba(100, 116, 139, 0.12)",
-          color: "#64748B",
+          bg: "color-mix(in srgb, var(--text-tertiary) 12%, transparent)",
+          color: "var(--text-tertiary)",
           label: norm.toUpperCase(),
         };
     }
@@ -218,10 +218,10 @@ export default function RateStatusDropdown({
               top: `${menuPos.top}px`,
               left: `${menuPos.left}px`,
               zIndex: 99999,
-              background: "#ffffff",
-              border: "1px solid #EBEBEB",
+              background: "var(--surface-1)",
+              border: "1px solid var(--border-neutral)",
               borderRadius: "10px",
-              boxShadow: "0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.08)",
+              boxShadow: "0 10px 25px -5px color-mix(in srgb, var(--shadow-black) 10%, transparent), 0 8px 10px -6px color-mix(in srgb, var(--shadow-black) 8%, transparent)",
               padding: "4px",
               minWidth: "130px",
               animation: "fadeIn 0.1s ease-out",
@@ -242,18 +242,18 @@ export default function RateStatusDropdown({
                     justifyContent: "space-between",
                     gap: "8px",
                     padding: "6px 8px",
-                    background: isSelected ? "#F1F5F9" : "transparent",
+                    background: isSelected ? "var(--surface-3)" : "transparent",
                     border: "none",
                     borderRadius: "6px",
                     cursor: "pointer",
                     fontSize: "12px",
                     fontFamily: "'Urbanist', sans-serif",
-                    color: "#0F172A",
+                    color: "var(--text-primary)",
                     textAlign: "left",
                     transition: "background 0.15s",
                   }}
                   onMouseEnter={(e) => {
-                    if (!isSelected) e.currentTarget.style.background = "#F8FAFC";
+                    if (!isSelected) e.currentTarget.style.background = "var(--surface-2)";
                   }}
                   onMouseLeave={(e) => {
                     if (!isSelected) e.currentTarget.style.background = "transparent";
@@ -273,7 +273,7 @@ export default function RateStatusDropdown({
                       {optStyle.label}
                     </span>
                   </span>
-                  {isSelected && <Check size={13} color="#2563EB" />}
+                  {isSelected && <Check size={13} color="var(--link)" />}
                 </button>
               );
             })}

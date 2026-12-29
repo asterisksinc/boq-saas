@@ -37,7 +37,7 @@ describe("Settings BOQ & Costing — Numbering & Tax Rules Redesign (Figma Trans
         expect(cssContent).toContain(".boq-btn-save-numbering");
         expect(cssContent).toContain("width: 119px;");
         expect(cssContent).toContain("height: 46px;");
-        expect(cssContent).toContain("background: #2563EB;");
+        expect(cssContent).toContain("background: var(--brand);");
     });
 
     it("2. Numbering Grid: 3 rows of 2 columns (500px each) & Frame 95 Live Preview box tokens", () => {
@@ -53,23 +53,23 @@ describe("Settings BOQ & Costing — Numbering & Tax Rules Redesign (Figma Trans
         // Inputs: height 48px, padding 14px 16px, border 1px solid #E2E8F0, radius 8px
         expect(cssContent).toContain(".boq-numbering-input");
         expect(cssContent).toContain("height: 48px;");
-        expect(cssContent).toContain("border: 1px solid #E2E8F0;");
+        expect(cssContent).toContain("border: 1px solid var(--border-default);");
         expect(cssContent).toContain("border-radius: 8px;");
 
         // Frame 95 Live Preview Box: 500px x 73px, padding 16px 20px, #E4ECFB, 1px solid #2563EB, radius 6px
         expect(cssContent).toContain(".boq-live-preview-box");
-        expect(cssContent).toContain("background: #E4ECFB;");
-        expect(cssContent).toContain("border: 1px solid #2563EB;");
+        expect(cssContent).toContain("background: var(--tint-blue-3);");
+        expect(cssContent).toContain("border: 1px solid var(--brand);");
         expect(cssContent).toContain("border-radius: 6px;");
         expect(cssContent).toContain("padding: 16px 20px;");
 
         // Live Preview typography: 12px 500 #64748B label, 16px 500 #0F172A value
         expect(cssContent).toContain(".boq-live-preview-label");
         expect(cssContent).toContain("font-size: 12px;");
-        expect(cssContent).toContain("color: #64748B;");
+        expect(cssContent).toContain("color: var(--text-tertiary);");
         expect(cssContent).toContain(".boq-live-preview-value");
         expect(cssContent).toContain("font-size: 16px;");
-        expect(cssContent).toContain("color: #0F172A;");
+        expect(cssContent).toContain("color: var(--text-primary);");
     });
 
     it("3. Live Numbering Preview generation correctly formats preview string matching Figma snapshot", () => {
@@ -104,7 +104,7 @@ describe("Settings BOQ & Costing — Numbering & Tax Rules Redesign (Figma Trans
         // Table Header Frame 57: height 36px, background #E4ECFB, border-radius 8px
         expect(cssContent).toContain(".boq-table-header-row");
         expect(cssContent).toContain("height: 36px;");
-        expect(cssContent).toContain("background: #E4ECFB;");
+        expect(cssContent).toContain("background: var(--tint-blue-3);");
 
         // Column widths exact arithmetic sum: 220 + 198.67 + 198.67 + 198.67 + 140 + 64 = 1020px
         expect(cssContent).toContain(".boq-tax-th-name");
@@ -133,7 +133,7 @@ describe("Settings BOQ & Costing — Numbering & Tax Rules Redesign (Figma Trans
         expect(cssContent).toContain(".boq-tax-modal-inner");
         expect(cssContent).toContain("width: 558px;");
         expect(cssContent).toContain("height: 232px;");
-        expect(cssContent).toContain("background: #FFFFFF;");
+        expect(cssContent).toContain("background: var(--surface-1);");
         expect(cssContent).toContain("border-radius: 14px;");
 
         // 2-column row: 526px x 73px, gap 16px, 255px per column
@@ -155,7 +155,7 @@ describe("Settings BOQ & Costing — Numbering & Tax Rules Redesign (Figma Trans
         expect(cssContent).toContain(".boq-tax-modal-btn-submit");
         expect(cssContent).toContain("width: 85px;");
         expect(cssContent).toContain("height: 46px;");
-        expect(cssContent).toContain("background: #2563EB;");
+        expect(cssContent).toContain("background: var(--brand);");
 
         // Modal Height Arithmetic: 16 (pad top) + 24 (hdr) + 16 (gap) + 232 (card) + 16 (gap) + 46 (ftr) + 16 (pad btm) = 366px
         const modalTotal = 16 + 24 + 16 + 232 + 16 + 46 + 16;

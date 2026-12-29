@@ -81,24 +81,24 @@ describe("Figma CSS Redesign - Settings Integrations & Notifications", () => {
             expect(globalsCss).toContain("height: 190px;");
             expect(globalsCss).toContain("padding: 20px;");
             expect(globalsCss).toContain("gap: 12px;");
-            expect(globalsCss).toContain("background: rgba(255, 255, 255, 0.6);");
+            expect(globalsCss).toContain("background: color-mix(in srgb, var(--surface-1) 60%, transparent);");
             expect(globalsCss).toContain("border-radius: 6px;");
 
             // Icon container: 46px x 46px, radius 8px, padding 10px, background #FFFFFF
             expect(globalsCss).toContain(".intg-icon-wrapper {");
             expect(globalsCss).toContain("width: 46px;");
             expect(globalsCss).toContain("height: 46px;");
-            expect(globalsCss).toContain("background: #FFFFFF;");
+            expect(globalsCss).toContain("background: var(--surface-1);");
             expect(globalsCss).toContain("border-radius: 8px;");
             expect(globalsCss).toContain("padding: 10px;");
 
             // Button: height 46px, background #FFFFFF, border 1px solid #EBEBEB, radius 6px
             expect(globalsCss).toContain(".intg-btn {");
             expect(globalsCss).toContain("height: 46px;");
-            expect(globalsCss).toContain("border: 1px solid #EBEBEB;");
+            expect(globalsCss).toContain("border: 1px solid var(--border-neutral);");
             expect(globalsCss).toContain("border-radius: 6px;");
             expect(globalsCss).toContain("font-size: 14px;");
-            expect(globalsCss).toContain("color: #0F172A;");
+            expect(globalsCss).toContain("color: var(--text-primary);");
         });
 
         it("verifies IntegrationCard component structure matches Figma layout", () => {
@@ -157,7 +157,7 @@ describe("Figma CSS Redesign - Settings Integrations & Notifications", () => {
             expect(globalsCss).toContain("min-height: 561px;");
             expect(globalsCss).toContain("padding: 20px;");
             expect(globalsCss).toContain("gap: 20px;");
-            expect(globalsCss).toContain("background: rgba(255, 255, 255, 0.6);");
+            expect(globalsCss).toContain("background: color-mix(in srgb, var(--surface-1) 60%, transparent);");
             expect(globalsCss).toContain("border-radius: 6px;");
 
             // Inner table: 1286px width (1326 - 40)
@@ -166,23 +166,23 @@ describe("Figma CSS Redesign - Settings Integrations & Notifications", () => {
 
             // Header row: 36px height, background #E4ECFB, radius 8px
             expect(globalsCss).toContain(".notif-matrix-header-row {");
-            expect(globalsCss).toContain("background: #E4ECFB;");
+            expect(globalsCss).toContain("background: var(--tint-blue-3);");
             expect(globalsCss).toContain("height: 36px;");
 
             // Col 1 (Notification): width 460px
             expect(globalsCss).toContain(".notif-col-name {");
             expect(globalsCss).toContain("width: 460px;");
-            expect(globalsCss).toContain("color: #64748B;");
+            expect(globalsCss).toContain("color: var(--text-tertiary);");
 
             // Col 2-5 (Channels): width 206.5px
             expect(globalsCss).toContain(".notif-col-channel {");
             expect(globalsCss).toContain("width: 206.5px;");
-            expect(globalsCss).toContain("color: #64748B;");
+            expect(globalsCss).toContain("color: var(--text-tertiary);");
 
             // Row height 56px and divider #EBEBEB
             expect(globalsCss).toContain(".notif-matrix-row {");
             expect(globalsCss).toContain("height: 56px;");
-            expect(globalsCss).toContain("border-bottom: 1px solid #EBEBEB;");
+            expect(globalsCss).toContain("border-bottom: 1px solid var(--border-neutral);");
 
             // Column width summation check: 460 + 4 * 206.5 = 1286 exact
             const col1 = 460;
@@ -196,15 +196,15 @@ describe("Figma CSS Redesign - Settings Integrations & Notifications", () => {
             expect(globalsCss).toContain("width: 40px;");
             expect(globalsCss).toContain("height: 22px;");
             expect(globalsCss).toContain("border-radius: 77.5px;");
-            expect(globalsCss).toContain("background-color: #CBD5E1;");
+            expect(globalsCss).toContain("background-color: var(--fill-stronger);");
             expect(globalsCss).toContain("padding: 3px;");
-            expect(globalsCss).toContain("background-color: #2563EB;");
+            expect(globalsCss).toContain("background-color: var(--brand);");
 
             // Thumb: 16px x 16px, radius 77.5px, translateX(18px) when checked
             expect(globalsCss).toContain(".notif-switch-thumb {");
             expect(globalsCss).toContain("width: 16px;");
             expect(globalsCss).toContain("height: 16px;");
-            expect(globalsCss).toContain("background-color: #FFFFFF;");
+            expect(globalsCss).toContain("background-color: var(--surface-1);");
             expect(globalsCss).toContain("border-radius: 77.5px;");
             expect(globalsCss).toContain("transform: translateX(18px);");
         });

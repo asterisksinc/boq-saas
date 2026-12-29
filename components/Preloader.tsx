@@ -4,8 +4,8 @@ import "./preloader.css";
 export function Spinner({ size }: { size: number }) {
     return (
         <svg className="boq-spinner-ring" width={size} height={size} viewBox="0 0 70 70" fill="none" aria-hidden="true">
-            <circle cx="35" cy="35" r="32" stroke="#2563EB" strokeOpacity="0.12" strokeWidth="6" />
-            <circle cx="35" cy="35" r="32" stroke="#2563EB" strokeWidth="6" strokeLinecap="round" strokeDasharray="72.6 201" transform="rotate(-90 35 35)" />
+            <circle cx="35" cy="35" r="32" stroke="var(--link)" strokeOpacity="0.12" strokeWidth="6" />
+            <circle cx="35" cy="35" r="32" stroke="var(--link)" strokeWidth="6" strokeLinecap="round" strokeDasharray="72.6 201" transform="rotate(-90 35 35)" />
         </svg>
     );
 }

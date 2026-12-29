@@ -199,7 +199,7 @@ export default function LibraryTab({ isAddOpen, setIsAddOpen, toolbarSlot }: Lib
                     {/* Glassmorphic Search Box matching Figma Frame 76 */}
                     <div className="costing-search-box">
                         <div className="costing-search-icon-tile">
-                            <Search size={16} color="#475569" />
+                            <Search size={16} color="var(--text-secondary)" />
                         </div>
                         <input
                             placeholder="Search category by name…"
@@ -249,9 +249,9 @@ export default function LibraryTab({ isAddOpen, setIsAddOpen, toolbarSlot }: Lib
             {toolbarSlot ? createPortal(toolbar, toolbarSlot) : toolbar}
 
             {error && (
-                <div style={{ padding: "14px 18px", background: "#FEF2F2", color: "#B91C1C", borderRadius: "8px", display: "flex", justifyContent: "space-between", alignItems: "center", border: "1px solid #FECACA", fontSize: "14px", fontFamily: "'Urbanist', sans-serif" }}>
+                <div style={{ padding: "14px 18px", background: "var(--danger-bg)", color: "var(--danger-fg)", borderRadius: "8px", display: "flex", justifyContent: "space-between", alignItems: "center", border: "1px solid var(--danger-border)", fontSize: "14px", fontFamily: "'Urbanist', sans-serif" }}>
                     <span>{error}</span>
-                    <button onClick={loadData} style={{ background: "none", border: "none", color: "#B91C1C", cursor: "pointer", display: "flex", alignItems: "center", gap: "6px", fontWeight: 600 }}>
+                    <button onClick={loadData} style={{ background: "none", border: "none", color: "var(--danger-fg)", cursor: "pointer", display: "flex", alignItems: "center", gap: "6px", fontWeight: 600 }}>
                         <RefreshCw size={14} /> Retry
                     </button>
                 </div>
@@ -279,7 +279,7 @@ export default function LibraryTab({ isAddOpen, setIsAddOpen, toolbarSlot }: Lib
                         <tbody>
                             {loading ? (
                                 <tr>
-                                    <td colSpan={11} style={{ textAlign: "center", padding: "48px", color: "#64748B", fontFamily: "'Urbanist', sans-serif" }}>
+                                    <td colSpan={11} style={{ textAlign: "center", padding: "48px", color: "var(--text-tertiary)", fontFamily: "'Urbanist', sans-serif" }}>
                                         <InlineLoader label="Loading costing library..." />
                                     </td>
                                 </tr>
@@ -358,9 +358,9 @@ export default function LibraryTab({ isAddOpen, setIsAddOpen, toolbarSlot }: Lib
                                                     className="costing-type-pill"
                                                     style={
                                                         typeName === "DRAFT" || typeName === "PENDING"
-                                                            ? { background: "rgba(100, 116, 139, 0.12)", color: "#64748B" }
+                                                            ? { background: "color-mix(in srgb, var(--text-tertiary) 12%, transparent)", color: "var(--text-tertiary)" }
                                                             : typeName === "EXPIRED"
-                                                            ? { background: "rgba(220, 38, 38, 0.12)", color: "#DC2626" }
+                                                            ? { background: "color-mix(in srgb, var(--danger-solid) 12%, transparent)", color: "var(--danger-solid)" }
                                                             : undefined
                                                     }
                                                 >

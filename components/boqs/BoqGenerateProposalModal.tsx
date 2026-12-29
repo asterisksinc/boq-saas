@@ -522,7 +522,7 @@ export default function BoqGenerateProposalModal({
                                         4. Scope, Terms &amp; Signatures
                                     </button>
                                 </div>
-                                <span style={{ fontSize: 12.5, fontWeight: 700, color: "#1D4ED8" }}>
+                                <span style={{ fontSize: 12.5, fontWeight: 700, color: "var(--info-fg)" }}>
                                     Grand Total: {formatIndianRupee(financials.grandTotal, false)}
                                 </span>
                             </div>
@@ -547,7 +547,7 @@ export default function BoqGenerateProposalModal({
                                 <div className="proposal-editor-scroll-area">
                                     {initializing ? (
                                         <div className="proposal-pdf-loading-state" style={{ padding: 48 }}>
-                                            <Loader2 size={26} className="spin" color="#2563EB" />
+                                            <Loader2 size={26} className="spin" color="var(--link)" />
                                             <span>Mapping BOQ rooms and loading company defaults...</span>
                                         </div>
                                     ) : (
@@ -986,7 +986,7 @@ export default function BoqGenerateProposalModal({
                                                                                                 <span>{row.items.length}</span>
                                                                                             </button>
                                                                                         ) : (
-                                                                                            <span style={{ color: "#94A3B8" }}>—</span>
+                                                                                            <span style={{ color: "var(--text-muted)" }}>—</span>
                                                                                         )}
                                                                                     </td>
                                                                                 </tr>
@@ -1890,7 +1890,7 @@ export default function BoqGenerateProposalModal({
 
                             <div className="proposal-modal-inner-card proposal-success-card">
                                 <div className="proposal-success-icon-badge">
-                                    <CheckCircle2 size={34} color="#16A34A" />
+                                    <CheckCircle2 size={34} color="var(--success-solid)" />
                                 </div>
                                 <h3 className="proposal-success-title">
                                     {createdProposal?.quotationNumber || createdProposal?.proposalCode}

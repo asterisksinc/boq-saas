@@ -41,7 +41,7 @@ describe("User Dashboard → Google Ads Lead Form Assets Figma Redesign", () => 
             expect(detailCode).toContain("router.push('/integrations')");
 
             expect(cssCode).toContain(".intg-detail-back-btn {");
-            expect(cssCode).toContain("color: #475569;");
+            expect(cssCode).toContain("color: var(--text-secondary);");
             expect(cssCode).toContain("font-size: 16px;");
             expect(cssCode).toContain("font-weight: 500;");
         });
@@ -53,7 +53,7 @@ describe("User Dashboard → Google Ads Lead Form Assets Figma Redesign", () => 
             expect(cssCode).toContain(".intg-detail-icon-wrap {");
             expect(cssCode).toContain("width: 54px;");
             expect(cssCode).toContain("height: 54px;");
-            expect(cssCode).toContain("background: #FFFFFF;");
+            expect(cssCode).toContain("background: var(--surface-1);");
             expect(cssCode).toContain("border-radius: 8px;");
             expect(cssCode).toContain("padding: 14px;");
         });
@@ -65,21 +65,21 @@ describe("User Dashboard → Google Ads Lead Form Assets Figma Redesign", () => 
             expect(cssCode).toContain(".intg-detail-title {");
             expect(cssCode).toContain("font-size: 24px;");
             expect(cssCode).toContain("font-weight: 500;");
-            expect(cssCode).toContain("color: #0F172A;");
+            expect(cssCode).toContain("color: var(--text-primary);");
 
             expect(cssCode).toContain(".intg-detail-status-pill {");
             expect(cssCode).toContain("border-radius: 9999px;");
             expect(cssCode).toContain("font-size: 12px;");
             expect(cssCode).toContain(".intg-detail-status-connected {");
-            expect(cssCode).toContain("background: rgba(22, 163, 74, 0.12);");
-            expect(cssCode).toContain("color: #16A34A;");
+            expect(cssCode).toContain("background: color-mix(in srgb, var(--success-solid) 12%, transparent);");
+            expect(cssCode).toContain("color: var(--success-solid);");
         });
 
         it("verifies subtitle matches Figma description", () => {
             expect(detailCode).toContain("Receive leads from Google Ads lead form assets in your workspace.");
             expect(cssCode).toContain(".intg-detail-subtitle {");
             expect(cssCode).toContain("font-size: 16px;");
-            expect(cssCode).toContain("color: #64748B;");
+            expect(cssCode).toContain("color: var(--text-tertiary);");
         });
 
         it("verifies dynamic last-sync indicator (Frame 2147225428) with 8px dot and relative timestamp", () => {
@@ -92,7 +92,7 @@ describe("User Dashboard → Google Ads Lead Form Assets Figma Redesign", () => 
             expect(cssCode).toContain("height: 8px;");
             expect(cssCode).toContain("border-radius: 50%;");
             expect(cssCode).toContain(".intg-detail-sync-connected {");
-            expect(cssCode).toContain("background: #16A34A;");
+            expect(cssCode).toContain("background: var(--x-bg-16a34a);");
         });
 
         it("verifies 163x46px Pause Integration button with toggle action to resume", () => {
@@ -104,9 +104,9 @@ describe("User Dashboard → Google Ads Lead Form Assets Figma Redesign", () => 
             expect(cssCode).toContain(".intg-detail-btn-pause {");
             expect(cssCode).toContain("height: 46px;");
             expect(cssCode).toContain("min-width: 163px;");
-            expect(cssCode).toContain("background: #FFFFFF;");
+            expect(cssCode).toContain("background: var(--surface-1);");
             expect(cssCode).toContain("border-radius: 6px;");
-            expect(cssCode).toContain("color: #0F172A;");
+            expect(cssCode).toContain("color: var(--text-primary);");
             expect(cssCode).toContain("font-weight: 600;");
         });
     });
@@ -121,7 +121,7 @@ describe("User Dashboard → Google Ads Lead Form Assets Figma Redesign", () => 
             expect(cssCode).toContain(".intg-detail-kpi-card {");
             expect(cssCode).toContain("min-height: 120px;");
             expect(cssCode).toContain("height: 120px;");
-            expect(cssCode).toContain("background: rgba(255, 255, 255, 0.6);");
+            expect(cssCode).toContain("background: color-mix(in srgb, var(--surface-1) 60%, transparent);");
             expect(cssCode).toContain("backdrop-filter: blur(20.4px);");
             expect(cssCode).toContain("border-radius: 6px;");
             expect(cssCode).toContain("padding: 20px;");
@@ -172,13 +172,13 @@ describe("User Dashboard → Google Ads Lead Form Assets Figma Redesign", () => 
             expect(cssCode).toContain(".intg-select-wrapper {");
             expect(cssCode).toContain("width: 111px;");
             expect(cssCode).toContain("height: 38px;");
-            expect(cssCode).toContain("border: 1px solid #E2E8F0;");
+            expect(cssCode).toContain("border: 1px solid var(--border-default);");
             expect(cssCode).toContain("border-radius: 8px;");
         });
 
         it("verifies SVG Line/Area chart with #2563EB gradient fill and dashed gridlines", () => {
             expect(analyticsCode).toContain("leadAreaGradient");
-            expect(analyticsCode).toContain("#2563EB");
+            expect(analyticsCode).toContain("var(--link)");
             expect(analyticsCode).toContain("strokeDasharray=\"4 4\"");
 
             expect(cssCode).toContain(".intg-svg-chart {");
@@ -198,10 +198,10 @@ describe("User Dashboard → Google Ads Lead Form Assets Figma Redesign", () => 
         });
 
         it("verifies authentic campaign color palette from Figma", () => {
-            expect(analyticsCode).toContain("'#2563EB'"); // Search Campaign
-            expect(analyticsCode).toContain("'#24A967'"); // Display Campaign
-            expect(analyticsCode).toContain("'#8C5DE9'"); // YouTube Campaign
-            expect(analyticsCode).toContain("'#FD9536'"); // Other Campaigns
+            expect(analyticsCode).toContain("'var(--link)'"); // Search Campaign
+            expect(analyticsCode).toContain("'var(--x-text-24a967)'"); // Display Campaign
+            expect(analyticsCode).toContain("'var(--x-text-8c5de9)'"); // YouTube Campaign
+            expect(analyticsCode).toContain("'var(--x-text-fd9536)'"); // Other Campaigns
 
             expect(cssCode).toContain(".intg-legend-color-box {");
             expect(cssCode).toContain("width: 12px;");
@@ -216,12 +216,12 @@ describe("User Dashboard → Google Ads Lead Form Assets Figma Redesign", () => 
             expect(recentTableCode).toContain("intg-figma-header-row");
 
             expect(cssCode).toContain(".intg-figma-header-row {");
-            expect(cssCode).toContain("background: #E4ECFB;");
+            expect(cssCode).toContain("background: var(--tint-blue-3);");
             expect(cssCode).toContain("height: 36px;");
 
             expect(cssCode).toContain(".intg-th {");
             expect(cssCode).toContain("text-transform: uppercase;");
-            expect(cssCode).toContain("color: #64748B;");
+            expect(cssCode).toContain("color: var(--text-tertiary);");
         });
 
         it("verifies all 7 exact column headers specified in Figma", () => {
@@ -239,10 +239,10 @@ describe("User Dashboard → Google Ads Lead Form Assets Figma Redesign", () => 
             expect(cssCode).toContain(".intg-figma-row {");
             expect(cssCode).toContain("height: 56px;");
             expect(cssCode).toContain(".intg-td {");
-            expect(cssCode).toContain("border-bottom: 1px solid #EBEBEB;");
+            expect(cssCode).toContain("border-bottom: 1px solid var(--border-neutral);");
 
             expect(cssCode).toContain(".intg-link-action {");
-            expect(cssCode).toContain("color: #2563EB;");
+            expect(cssCode).toContain("color: var(--link);");
         });
 
         it("verifies ACTIVE and PAUSED status pill styling", () => {
@@ -251,12 +251,12 @@ describe("User Dashboard → Google Ads Lead Form Assets Figma Redesign", () => 
             expect(formsTableCode).toContain("intg-pill-paused");
 
             expect(cssCode).toContain(".intg-pill-active {");
-            expect(cssCode).toContain("background: rgba(22, 163, 74, 0.12);");
-            expect(cssCode).toContain("color: #16A34A;");
+            expect(cssCode).toContain("background: color-mix(in srgb, var(--success-solid) 12%, transparent);");
+            expect(cssCode).toContain("color: var(--success-solid);");
 
             expect(cssCode).toContain(".intg-pill-paused {");
-            expect(cssCode).toContain("background: rgba(217, 119, 6, 0.12);");
-            expect(cssCode).toContain("color: #D97706;");
+            expect(cssCode).toContain("background: color-mix(in srgb, var(--warning-solid) 12%, transparent);");
+            expect(cssCode).toContain("color: var(--warning-solid);");
         });
     });
 

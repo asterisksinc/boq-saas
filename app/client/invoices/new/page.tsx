@@ -287,18 +287,18 @@ export default function ClientCreateInvoicePage() {
                                         }}
                                     >
                                         <div style={{ display: "flex", alignItems: "center", gap: "10px", flex: 1, minWidth: 0 }}>
-                                            <Search size={16} color="#94a3b8" />
+                                            <Search size={16} color="var(--text-muted)" />
                                             {selectedBoq ? (
-                                                <span style={{ fontSize: "14px", fontWeight: 600, color: "#0f172a", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                                                <span style={{ fontSize: "14px", fontWeight: 600, color: "var(--text-primary)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                                                     {selectedBoq.boqNumber} - {selectedBoq.projectName} ({formatCompactMoney(selectedBoq.grandTotal)})
                                                 </span>
                                             ) : (
-                                                <span style={{ fontSize: "14px", color: "#94a3b8" }}>
+                                                <span style={{ fontSize: "14px", color: "var(--text-muted)" }}>
                                                     Select BOQ
                                                 </span>
                                             )}
                                         </div>
-                                        <ChevronDown size={16} color="#64748b" style={{ transform: boqDropdownOpen ? "rotate(180deg)" : "none", transition: "transform 0.15s ease" }} />
+                                        <ChevronDown size={16} color="var(--text-tertiary)" style={{ transform: boqDropdownOpen ? "rotate(180deg)" : "none", transition: "transform 0.15s ease" }} />
                                     </div>
 
                                     {/* Dropdown list */}
@@ -310,14 +310,14 @@ export default function ClientCreateInvoicePage() {
                                                 top: "calc(100% + 4px)",
                                                 left: 0,
                                                 right: 0,
-                                                boxShadow: "0 10px 25px -5px rgba(0,0,0,0.12)",
+                                                boxShadow: "0 10px 25px -5px color-mix(in srgb, var(--shadow-black) 12%, transparent)",
                                                 zIndex: 30,
                                                 maxHeight: "260px",
                                                 overflowY: "auto",
                                                 borderRadius: "8px",
                                             }}
                                         >
-                                            <div style={{ padding: "8px", borderBottom: "1px solid #f1f5f9" }}>
+                                            <div style={{ padding: "8px", borderBottom: "1px solid var(--border-subtle)" }}>
                                                 <input
                                                     type="text"
                                                     placeholder="Search by BOQ number or project..."
@@ -330,11 +330,11 @@ export default function ClientCreateInvoicePage() {
                                             </div>
 
                                             {loadingBoqs ? (
-                                                <div style={{ padding: "20px", textAlign: "center", color: "#64748b", fontSize: "13px" }}>
+                                                <div style={{ padding: "20px", textAlign: "center", color: "var(--text-tertiary)", fontSize: "13px" }}>
                                                     <InlineLoader label="Loading BOQs..." />
                                                 </div>
                                             ) : filteredBoqs.length === 0 ? (
-                                                <div style={{ padding: "16px", textAlign: "center", color: "#94a3b8", fontSize: "13px" }}>
+                                                <div style={{ padding: "16px", textAlign: "center", color: "var(--text-muted)", fontSize: "13px" }}>
                                                     No matching BOQs found
                                                 </div>
                                             ) : (
@@ -344,24 +344,24 @@ export default function ClientCreateInvoicePage() {
                                                         onClick={() => handleSelectBoq(b)}
                                                         style={{
                                                             padding: "10px 14px",
-                                                            borderBottom: "1px solid #f8fafc",
+                                                            borderBottom: "1px solid var(--x-border-f8fafc)",
                                                             cursor: "pointer",
                                                             display: "flex",
                                                             alignItems: "center",
                                                             justifyContent: "space-between",
-                                                            background: selectedBoq?.id === b.id ? "#eff6ff" : "transparent",
+                                                            background: selectedBoq?.id === b.id ? "var(--info-bg)" : "transparent",
                                                             transition: "background 0.15s ease",
                                                         }}
                                                     >
                                                         <div>
-                                                            <div style={{ fontSize: "13px", fontWeight: 600, color: "#0f172a" }}>
+                                                            <div style={{ fontSize: "13px", fontWeight: 600, color: "var(--text-primary)" }}>
                                                                 {b.boqNumber} - {b.projectName}
                                                             </div>
-                                                            <div style={{ fontSize: "12px", color: "#64748b", marginTop: "2px" }}>
+                                                            <div style={{ fontSize: "12px", color: "var(--text-tertiary)", marginTop: "2px" }}>
                                                                 Status: {b.status} · {b.itemsCount || 0} items
                                                             </div>
                                                         </div>
-                                                        <div style={{ fontSize: "13px", fontWeight: 700, color: "#2563eb" }}>
+                                                        <div style={{ fontSize: "13px", fontWeight: 700, color: "var(--link)" }}>
                                                             {formatCompactMoney(b.grandTotal)}
                                                         </div>
                                                     </div>
@@ -386,14 +386,14 @@ export default function ClientCreateInvoicePage() {
                                                     border: "none",
                                                     outline: "none",
                                                     fontSize: "13px",
-                                                    color: "#0f172a",
+                                                    color: "var(--text-primary)",
                                                     width: "100%",
                                                     background: "transparent",
                                                     cursor: "pointer",
                                                     fontFamily: "Urbanist, sans-serif",
                                                 }}
                                             />
-                                            <Calendar size={16} color="#64748b" style={{ flexShrink: 0, pointerEvents: "none" }} />
+                                            <Calendar size={16} color="var(--text-tertiary)" style={{ flexShrink: 0, pointerEvents: "none" }} />
                                         </div>
                                     </div>
 
@@ -410,14 +410,14 @@ export default function ClientCreateInvoicePage() {
                                                     border: "none",
                                                     outline: "none",
                                                     fontSize: "13px",
-                                                    color: "#0f172a",
+                                                    color: "var(--text-primary)",
                                                     width: "100%",
                                                     background: "transparent",
                                                     cursor: "pointer",
                                                     fontFamily: "Urbanist, sans-serif",
                                                 }}
                                             />
-                                            <Calendar size={16} color="#64748b" style={{ flexShrink: 0, pointerEvents: "none" }} />
+                                            <Calendar size={16} color="var(--text-tertiary)" style={{ flexShrink: 0, pointerEvents: "none" }} />
                                         </div>
                                     </div>
                                 </div>
@@ -432,8 +432,8 @@ export default function ClientCreateInvoicePage() {
 
                             <div className="client-invoice-inner-card" style={{ minHeight: "440px" }}>
                                 {loadingDetail ? (
-                                    <div style={{ margin: "auto", textAlign: "center", padding: "40px 0", color: "#64748b" }}>
-                                        <Loader2 className="animate-spin" size={28} color="#2563eb" style={{ margin: "0 auto 10px auto" }} />
+                                    <div style={{ margin: "auto", textAlign: "center", padding: "40px 0", color: "var(--text-tertiary)" }}>
+                                        <Loader2 className="animate-spin" size={28} color="var(--link)" style={{ margin: "0 auto 10px auto" }} />
                                         <div style={{ fontSize: "14px", fontWeight: 500 }}>Generating invoice preview...</div>
                                     </div>
                                 ) : !selectedBoq ? (
@@ -443,7 +443,7 @@ export default function ClientCreateInvoicePage() {
                                             margin: "auto",
                                             textAlign: "center",
                                             padding: "60px 20px",
-                                            color: "#94a3b8",
+                                            color: "var(--text-muted)",
                                         }}
                                     >
                                         <div
@@ -451,20 +451,20 @@ export default function ClientCreateInvoicePage() {
                                                 width: "56px",
                                                 height: "56px",
                                                 borderRadius: "12px",
-                                                background: "rgba(241, 245, 249, 0.8)",
+                                                background: "color-mix(in srgb, var(--x-bg-f1f5f9) 80%, transparent)",
                                                 display: "flex",
                                                 alignItems: "center",
                                                 justifyContent: "center",
                                                 margin: "0 auto 14px auto",
-                                                color: "#94a3b8",
+                                                color: "var(--text-muted)",
                                             }}
                                         >
                                             <FileText size={28} />
                                         </div>
-                                        <h4 style={{ fontSize: "16px", fontWeight: 700, color: "#334155", margin: "0 0 6px 0", fontFamily: "Urbanist, sans-serif" }}>
+                                        <h4 style={{ fontSize: "16px", fontWeight: 700, color: "var(--text-body)", margin: "0 0 6px 0", fontFamily: "Urbanist, sans-serif" }}>
                                             No BOQ Selected
                                         </h4>
-                                        <p style={{ fontSize: "13px", color: "#64748b", margin: 0, maxWidth: "260px" }}>
+                                        <p style={{ fontSize: "13px", color: "var(--text-tertiary)", margin: 0, maxWidth: "260px" }}>
                                             Select a BOQ and set dates on the left to preview your invoice here.
                                         </p>
                                     </div>
@@ -478,24 +478,24 @@ export default function ClientCreateInvoicePage() {
                                                 justifyContent: "space-between",
                                                 alignItems: "flex-start",
                                                 paddingBottom: "16px",
-                                                borderBottom: "1px solid rgba(226, 232, 240, 0.8)",
+                                                borderBottom: "1px solid color-mix(in srgb, var(--line-base) 80%, transparent)",
                                             }}
                                         >
                                             <div>
-                                                <div style={{ fontSize: "11px", fontWeight: 700, color: "#2563eb", textTransform: "uppercase", letterSpacing: "0.06em" }}>
+                                                <div style={{ fontSize: "11px", fontWeight: 700, color: "var(--link)", textTransform: "uppercase", letterSpacing: "0.06em" }}>
                                                     TAX INVOICE (DRAFT)
                                                 </div>
-                                                <div style={{ fontSize: "18px", fontWeight: 700, color: "#0f172a", marginTop: "4px", fontFamily: "Urbanist, sans-serif" }}>
+                                                <div style={{ fontSize: "18px", fontWeight: 700, color: "var(--text-primary)", marginTop: "4px", fontFamily: "Urbanist, sans-serif" }}>
                                                     {invoiceCodeDisplay}
                                                 </div>
-                                                <div style={{ fontSize: "13px", color: "#64748b", marginTop: "2px" }}>
+                                                <div style={{ fontSize: "13px", color: "var(--text-tertiary)", marginTop: "2px" }}>
                                                     Ref BOQ: <strong>{selectedBoq.boqNumber}</strong>
                                                 </div>
                                             </div>
 
                                             <div style={{ textAlign: "right" }}>
-                                                <div style={{ fontSize: "12px", color: "#64748b" }}>Total Payable</div>
-                                                <div style={{ fontSize: "22px", fontWeight: 700, color: "#2563eb", marginTop: "2px", fontFamily: "Urbanist, sans-serif" }}>
+                                                <div style={{ fontSize: "12px", color: "var(--text-tertiary)" }}>Total Payable</div>
+                                                <div style={{ fontSize: "22px", fontWeight: 700, color: "var(--link)", marginTop: "2px", fontFamily: "Urbanist, sans-serif" }}>
                                                     {formatFullMoney(previewTotal)}
                                                 </div>
                                             </div>
@@ -507,33 +507,33 @@ export default function ClientCreateInvoicePage() {
                                                 display: "grid",
                                                 gridTemplateColumns: "1fr 1fr",
                                                 gap: "12px",
-                                                background: "rgba(248, 250, 252, 0.8)",
+                                                background: "color-mix(in srgb, var(--surface-2) 80%, transparent)",
                                                 borderRadius: "8px",
                                                 padding: "12px 14px",
-                                                border: "1px solid rgba(226, 232, 240, 0.6)",
+                                                border: "1px solid color-mix(in srgb, var(--line-base) 60%, transparent)",
                                             }}
                                         >
                                             <div>
-                                                <div style={{ fontSize: "11px", color: "#64748b", textTransform: "uppercase", fontWeight: 600 }}>Project</div>
-                                                <div style={{ fontSize: "13px", fontWeight: 600, color: "#0f172a", marginTop: "2px" }}>
+                                                <div style={{ fontSize: "11px", color: "var(--text-tertiary)", textTransform: "uppercase", fontWeight: 600 }}>Project</div>
+                                                <div style={{ fontSize: "13px", fontWeight: 600, color: "var(--text-primary)", marginTop: "2px" }}>
                                                     {selectedBoq.projectName}
                                                 </div>
                                             </div>
                                             <div>
-                                                <div style={{ fontSize: "11px", color: "#64748b", textTransform: "uppercase", fontWeight: 600 }}>Issue Date</div>
-                                                <div style={{ fontSize: "13px", fontWeight: 600, color: "#0f172a", marginTop: "2px" }}>
+                                                <div style={{ fontSize: "11px", color: "var(--text-tertiary)", textTransform: "uppercase", fontWeight: 600 }}>Issue Date</div>
+                                                <div style={{ fontSize: "13px", fontWeight: 600, color: "var(--text-primary)", marginTop: "2px" }}>
                                                     {formatDate(issueDate)}
                                                 </div>
                                             </div>
                                             <div>
-                                                <div style={{ fontSize: "11px", color: "#64748b", textTransform: "uppercase", fontWeight: 600 }}>Due Date</div>
-                                                <div style={{ fontSize: "13px", fontWeight: 600, color: "#0f172a", marginTop: "2px" }}>
+                                                <div style={{ fontSize: "11px", color: "var(--text-tertiary)", textTransform: "uppercase", fontWeight: 600 }}>Due Date</div>
+                                                <div style={{ fontSize: "13px", fontWeight: 600, color: "var(--text-primary)", marginTop: "2px" }}>
                                                     {formatDate(dueDate)}
                                                 </div>
                                             </div>
                                             <div>
-                                                <div style={{ fontSize: "11px", color: "#64748b", textTransform: "uppercase", fontWeight: 600 }}>Status</div>
-                                                <div style={{ fontSize: "13px", fontWeight: 700, color: "#b45309", marginTop: "2px" }}>
+                                                <div style={{ fontSize: "11px", color: "var(--text-tertiary)", textTransform: "uppercase", fontWeight: 600 }}>Status</div>
+                                                <div style={{ fontSize: "13px", fontWeight: 700, color: "var(--warning-fg)", marginTop: "2px" }}>
                                                     Pending Payment
                                                 </div>
                                             </div>
@@ -553,37 +553,37 @@ export default function ClientCreateInvoicePage() {
                                                 <tbody>
                                                     {previewItems.slice(0, 6).map((item, idx) => (
                                                         <tr key={idx}>
-                                                            <td style={{ color: "#0f172a", fontWeight: 500 }}>
+                                                            <td style={{ color: "var(--text-primary)", fontWeight: 500 }}>
                                                                 {item.description}
                                                             </td>
-                                                            <td style={{ textAlign: "center", color: "#64748b" }}>
+                                                            <td style={{ textAlign: "center", color: "var(--text-tertiary)" }}>
                                                                 {item.quantity} {item.unit}
                                                             </td>
-                                                            <td style={{ textAlign: "right", color: "#64748b" }}>
+                                                            <td style={{ textAlign: "right", color: "var(--text-tertiary)" }}>
                                                                 {formatCompactMoney(item.rate)}
                                                             </td>
-                                                            <td style={{ textAlign: "right", fontWeight: 600, color: "#0f172a" }}>
+                                                            <td style={{ textAlign: "right", fontWeight: 600, color: "var(--text-primary)" }}>
                                                                 {formatCompactMoney(item.amount)}
                                                             </td>
                                                         </tr>
                                                     ))}
                                                     {previewItems.length > 6 && (
                                                         <tr>
-                                                            <td colSpan={4} style={{ padding: "8px 10px", fontSize: "12px", color: "#64748b", fontStyle: "italic", textAlign: "center" }}>
+                                                            <td colSpan={4} style={{ padding: "8px 10px", fontSize: "12px", color: "var(--text-tertiary)", fontStyle: "italic", textAlign: "center" }}>
                                                                 + {previewItems.length - 6} additional line items from BOQ...
                                                             </td>
                                                         </tr>
                                                     )}
                                                     {previewItems.length === 0 && (
                                                         <tr>
-                                                            <td style={{ color: "#0f172a" }}>
+                                                            <td style={{ color: "var(--text-primary)" }}>
                                                                 Full BOQ Execution Milestone
                                                             </td>
-                                                            <td style={{ textAlign: "center", color: "#64748b" }}>1</td>
-                                                            <td style={{ textAlign: "right", color: "#64748b" }}>
+                                                            <td style={{ textAlign: "center", color: "var(--text-tertiary)" }}>1</td>
+                                                            <td style={{ textAlign: "right", color: "var(--text-tertiary)" }}>
                                                                 {formatCompactMoney(previewSubtotal)}
                                                             </td>
-                                                            <td style={{ textAlign: "right", fontWeight: 600, color: "#0f172a" }}>
+                                                            <td style={{ textAlign: "right", fontWeight: 600, color: "var(--text-primary)" }}>
                                                                 {formatCompactMoney(previewSubtotal)}
                                                             </td>
                                                         </tr>
@@ -623,7 +623,7 @@ export default function ClientCreateInvoicePage() {
                         <div
                             style={{
                                 padding: "20px 24px",
-                                borderBottom: "1px solid rgba(226, 232, 240, 0.8)",
+                                borderBottom: "1px solid color-mix(in srgb, var(--line-base) 80%, transparent)",
                                 display: "flex",
                                 alignItems: "center",
                                 justifyContent: "space-between",
@@ -635,8 +635,8 @@ export default function ClientCreateInvoicePage() {
                                         width: "36px",
                                         height: "36px",
                                         borderRadius: "8px",
-                                        background: "#eff6ff",
-                                        color: "#2563eb",
+                                        background: "var(--info-bg)",
+                                        color: "var(--link)",
                                         display: "flex",
                                         alignItems: "center",
                                         justifyContent: "center",
@@ -645,10 +645,10 @@ export default function ClientCreateInvoicePage() {
                                     <Receipt size={18} />
                                 </div>
                                 <div>
-                                    <h3 style={{ fontSize: "16px", fontWeight: 700, color: "#0f172a", margin: 0, fontFamily: "Urbanist, sans-serif" }}>
+                                    <h3 style={{ fontSize: "16px", fontWeight: 700, color: "var(--text-primary)", margin: 0, fontFamily: "Urbanist, sans-serif" }}>
                                         Complete Payment
                                     </h3>
-                                    <div style={{ fontSize: "12px", color: "#64748b" }}>
+                                    <div style={{ fontSize: "12px", color: "var(--text-tertiary)" }}>
                                         Invoice {createdInvoiceNumber} created successfully
                                     </div>
                                 </div>
@@ -659,7 +659,7 @@ export default function ClientCreateInvoicePage() {
                                     setPayModalOpen(false);
                                     router.push(`/client/invoices/${createdInvoiceId}`);
                                 }}
-                                style={{ background: "none", border: "none", cursor: "pointer", color: "#94a3b8" }}
+                                style={{ background: "none", border: "none", cursor: "pointer", color: "var(--text-muted)" }}
                             >
                                 <X size={20} />
                             </button>
@@ -668,11 +668,11 @@ export default function ClientCreateInvoicePage() {
                         <div style={{ padding: "24px" }}>
                             {paySuccess ? (
                                 <div style={{ textAlign: "center", padding: "24px 0" }}>
-                                    <CheckCircle2 size={48} color="#16a34a" style={{ margin: "0 auto 12px auto" }} />
-                                    <h4 style={{ fontSize: "18px", fontWeight: 700, color: "#0f172a", margin: "0 0 6px 0", fontFamily: "Urbanist, sans-serif" }}>
+                                    <CheckCircle2 size={48} color="var(--success-solid)" style={{ margin: "0 auto 12px auto" }} />
+                                    <h4 style={{ fontSize: "18px", fontWeight: 700, color: "var(--text-primary)", margin: "0 0 6px 0", fontFamily: "Urbanist, sans-serif" }}>
                                         Payment Successful!
                                     </h4>
-                                    <p style={{ fontSize: "13px", color: "#64748b", margin: 0 }}>
+                                    <p style={{ fontSize: "13px", color: "var(--text-tertiary)", margin: 0 }}>
                                         Receipt confirmed for {formatFullMoney(createdInvoiceTotal)}. Redirecting...
                                     </p>
                                 </div>
@@ -680,21 +680,21 @@ export default function ClientCreateInvoicePage() {
                                 <div>
                                     <div
                                         style={{
-                                            background: "rgba(248, 250, 252, 0.8)",
+                                            background: "color-mix(in srgb, var(--surface-2) 80%, transparent)",
                                             borderRadius: "10px",
                                             padding: "16px",
                                             marginBottom: "20px",
-                                            border: "1px solid rgba(226, 232, 240, 0.8)",
+                                            border: "1px solid color-mix(in srgb, var(--line-base) 80%, transparent)",
                                         }}
                                     >
-                                        <div style={{ fontSize: "12px", color: "#64748b" }}>Total Amount to Pay</div>
-                                        <div style={{ fontSize: "24px", fontWeight: 800, color: "#0f172a", marginTop: "4px", fontFamily: "Urbanist, sans-serif" }}>
+                                        <div style={{ fontSize: "12px", color: "var(--text-tertiary)" }}>Total Amount to Pay</div>
+                                        <div style={{ fontSize: "24px", fontWeight: 800, color: "var(--text-primary)", marginTop: "4px", fontFamily: "Urbanist, sans-serif" }}>
                                             {formatFullMoney(createdInvoiceTotal)}
                                         </div>
                                     </div>
 
                                     <div style={{ marginBottom: "20px" }}>
-                                        <label style={{ display: "block", fontSize: "12px", fontWeight: 700, color: "#475569", marginBottom: "8px", textTransform: "uppercase" }}>
+                                        <label style={{ display: "block", fontSize: "12px", fontWeight: 700, color: "var(--text-secondary)", marginBottom: "8px", textTransform: "uppercase" }}>
                                             Select Payment Channel
                                         </label>
                                         <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
@@ -712,8 +712,8 @@ export default function ClientCreateInvoicePage() {
                                                         gap: "12px",
                                                         padding: "12px 14px",
                                                         borderRadius: "8px",
-                                                        border: paymentMethod === method.id ? "1.5px solid #2563eb" : "1px solid rgba(226, 232, 240, 0.8)",
-                                                        backgroundColor: paymentMethod === method.id ? "#eff6ff" : "rgba(255, 255, 255, 0.8)",
+                                                        border: paymentMethod === method.id ? "1.5px solid var(--brand)" : "1px solid color-mix(in srgb, var(--line-base) 80%, transparent)",
+                                                        backgroundColor: paymentMethod === method.id ? "var(--info-bg)" : "color-mix(in srgb, var(--surface-1) 80%, transparent)",
                                                         cursor: "pointer",
                                                     }}
                                                 >
@@ -722,11 +722,11 @@ export default function ClientCreateInvoicePage() {
                                                         name="payment_method"
                                                         checked={paymentMethod === method.id}
                                                         onChange={() => {}}
-                                                        style={{ accentColor: "#2563eb" }}
+                                                        style={{ accentColor: "var(--brand)" }}
                                                     />
                                                     <div>
-                                                        <div style={{ fontSize: "13px", fontWeight: 600, color: "#0f172a" }}>{method.label}</div>
-                                                        <div style={{ fontSize: "11px", color: "#64748b" }}>{method.note}</div>
+                                                        <div style={{ fontSize: "13px", fontWeight: 600, color: "var(--text-primary)" }}>{method.label}</div>
+                                                        <div style={{ fontSize: "11px", color: "var(--text-tertiary)" }}>{method.note}</div>
                                                     </div>
                                                 </label>
                                             ))}

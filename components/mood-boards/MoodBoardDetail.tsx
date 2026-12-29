@@ -300,7 +300,7 @@ export default function MoodBoardDetail({ id, rail }: MoodBoardDetailProps) {
         {rail}
         <div className="fig-dashboard-main">
           <DashboardHeader title="Mood Board" />
-          <div style={{ padding: 60, textAlign: "center", color: "#64748B" }}>
+          <div style={{ padding: 60, textAlign: "center", color: "var(--text-tertiary)" }}>
             <InlineLoader label="Loading mood board workspace..." />
           </div>
         </div>
@@ -316,10 +316,10 @@ export default function MoodBoardDetail({ id, rail }: MoodBoardDetailProps) {
         <div className="fig-dashboard-main">
           <DashboardHeader title="Mood Board" />
           <div style={{ padding: 60, textAlign: "center" }} role="alert">
-            <h2 style={{ fontSize: 20, color: "#B91C1C", marginBottom: 8 }}>
+            <h2 style={{ fontSize: 20, color: "var(--danger-fg)", marginBottom: 8 }}>
               Unable to Load Mood Board
             </h2>
-            <p style={{ color: "#64748B", marginBottom: 20 }}>{loadError}</p>
+            <p style={{ color: "var(--text-tertiary)", marginBottom: 20 }}>{loadError}</p>
             <div style={{ display: "flex", gap: 12, justifyContent: "center" }}>
               <button type="button" className="mb-btn mb-btn-primary" onClick={() => void loadData()}>
                 Retry
@@ -343,10 +343,10 @@ export default function MoodBoardDetail({ id, rail }: MoodBoardDetailProps) {
         <div className="fig-dashboard-main">
           <DashboardHeader title="Mood Board" />
           <div style={{ padding: 60, textAlign: "center" }}>
-            <h2 style={{ fontSize: 20, color: "#0F172A", marginBottom: 8 }}>
+            <h2 style={{ fontSize: 20, color: "var(--text-primary)", marginBottom: 8 }}>
               Mood Board Not Found
             </h2>
-            <p style={{ color: "#64748B", marginBottom: 20 }}>
+            <p style={{ color: "var(--text-tertiary)", marginBottom: 20 }}>
               The requested mood board may have been deleted or the URL is invalid.
             </p>
             <Link href="/mood-boards" className="mb-btn mb-btn-primary">
@@ -411,12 +411,12 @@ export default function MoodBoardDetail({ id, rail }: MoodBoardDetailProps) {
 
                 <div className="mb-detail-submeta">
                   <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
-                    <Briefcase size={14} color="#64748B" />
+                    <Briefcase size={14} color="var(--text-tertiary)" />
                     <span>Project: <strong>{moodBoard.projectName}</strong></span>
                   </span>
                   <span>•</span>
                   <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
-                    <User size={14} color="#64748B" />
+                    <User size={14} color="var(--text-tertiary)" />
                     <span>
                       Client: <strong>{moodBoard.clientName}</strong>
                       {moodBoard.clientSubtitle ? ` (${moodBoard.clientSubtitle})` : ""}
@@ -549,7 +549,7 @@ export default function MoodBoardDetail({ id, rail }: MoodBoardDetailProps) {
             </div>
 
             {moodBoard.description && (
-              <p style={{ margin: 0, fontSize: 14, color: "#475569", lineHeight: 1.5 }}>
+              <p style={{ margin: 0, fontSize: 14, color: "var(--text-secondary)", lineHeight: 1.5 }}>
                 {moodBoard.description}
               </p>
             )}
@@ -587,7 +587,7 @@ export default function MoodBoardDetail({ id, rail }: MoodBoardDetailProps) {
                   >
                     <ChevronLeft size={14} /> Prev
                   </button>
-                  <span style={{ fontSize: 12, fontWeight: 600, color: "#374151" }}>
+                  <span style={{ fontSize: 12, fontWeight: 600, color: "var(--x-text-374151)" }}>
                     {formatPageBadge(safePageIndex + 1)} / {presentationPages.length}
                   </span>
                   <button
@@ -630,7 +630,7 @@ export default function MoodBoardDetail({ id, rail }: MoodBoardDetailProps) {
                       </div>
                       <div className="mb-detail-thumb-label">
                         <span>{pg.label}</span>
-                        <span style={{ color: "#6B7280", fontWeight: 500 }}>
+                        <span style={{ color: "var(--x-text-6b7280)", fontWeight: 500 }}>
                           {formatPageBadge(pg.pageNumber)}
                         </span>
                       </div>
@@ -646,18 +646,18 @@ export default function MoodBoardDetail({ id, rail }: MoodBoardDetailProps) {
                     justifyContent: "space-between",
                     alignItems: "center",
                     paddingBottom: 16,
-                    borderBottom: "1px solid #EBEBEB",
+                    borderBottom: "1px solid var(--border-neutral)",
                   }}
                 >
                   <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                    <ImageIcon size={18} color="#2563EB" />
-                    <h3 style={{ margin: 0, fontSize: 16, fontWeight: 600, color: "#0F172A" }}>
+                    <ImageIcon size={18} color="var(--link)" />
+                    <h3 style={{ margin: 0, fontSize: 16, fontWeight: 600, color: "var(--text-primary)" }}>
                       Workspace Images
                     </h3>
                     <span
                       style={{
-                        background: "#EFF6FF",
-                        color: "#2563EB",
+                        background: "var(--info-bg)",
+                        color: "var(--link)",
                         fontSize: 12,
                         fontWeight: 600,
                         padding: "2px 8px",

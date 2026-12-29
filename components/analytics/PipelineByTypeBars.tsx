@@ -14,16 +14,16 @@ interface PipelineByTypeBarsProps {
 }
 
 const TYPE_COLORS: Record<string, string> = {
-    residential: "#2563EB",
-    commercial: "#FF0000",
-    retail: "#000000",
-    hospitality: "#11AAE3",
-    studio: "#6B82EC",
-    industrial: "#F59E0B",
-    other: "#94A3B8",
+    residential: "var(--link)",
+    commercial: "var(--x-text-ff0000)",
+    retail: "var(--x-text-000000)",
+    hospitality: "var(--x-text-11aae3)",
+    studio: "var(--x-text-6b82ec)",
+    industrial: "var(--x-text-f59e0b)",
+    other: "var(--text-muted)",
 };
 
-const FALLBACK_PALETTE = ["#2563EB", "#FF0000", "#000000", "#11AAE3", "#6B82EC", "#F59E0B", "#10B981", "#8B5CF6"];
+const FALLBACK_PALETTE = ["var(--link)", "var(--x-text-ff0000)", "var(--x-text-000000)", "var(--x-text-11aae3)", "var(--x-text-6b82ec)", "var(--x-text-f59e0b)", "var(--x-text-10b981)", "var(--x-text-8b5cf6)"];
 
 export default function PipelineByTypeBars({ data, currency = "INR" }: PipelineByTypeBarsProps) {
     if (!data || data.length === 0) {
@@ -33,7 +33,7 @@ export default function PipelineByTypeBars({ data, currency = "INR" }: PipelineB
                     <h3 className="rep-card-title">Pipeline by Type</h3>
                 </div>
                 <div className="rep-inner-card" style={{ display: "flex", alignItems: "center", justifyContent: "center" }}>
-                    <div style={{ color: "#64748B", fontSize: "14px" }}>No pipeline breakdown recorded for this period.</div>
+                    <div style={{ color: "var(--text-tertiary)", fontSize: "14px" }}>No pipeline breakdown recorded for this period.</div>
                 </div>
             </div>
         );
@@ -81,7 +81,7 @@ export default function PipelineByTypeBars({ data, currency = "INR" }: PipelineB
                                             key={segIdx}
                                             className="rep-segment"
                                             style={{
-                                                background: segIdx < filledCount ? color : "#F1F5F9",
+                                                background: segIdx < filledCount ? color : "var(--surface-3)",
                                             }}
                                         />
                                     ))}

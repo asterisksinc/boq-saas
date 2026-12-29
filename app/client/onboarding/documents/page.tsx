@@ -154,19 +154,19 @@ function OnboardingDocumentsContent() {
                         width: "56px",
                         height: "56px",
                         borderRadius: "16px",
-                        backgroundColor: "#FEF2F2",
+                        backgroundColor: "var(--danger-bg)",
                         display: "flex",
                         alignItems: "center",
                         justifyContent: "center",
                         margin: "0 auto 20px auto",
                     }}
                 >
-                    <AlertCircle size={28} color="#EF4444" />
+                    <AlertCircle size={28} color="var(--danger-bright)" />
                 </div>
-                <h2 style={{ fontSize: "20px", fontWeight: 700, color: "#0F172A", marginBottom: "8px" }}>
+                <h2 style={{ fontSize: "20px", fontWeight: 700, color: "var(--text-primary)", marginBottom: "8px" }}>
                     Error Loading Documents
                 </h2>
-                <p style={{ fontSize: "14px", color: "#64748B", marginBottom: "24px" }}>
+                <p style={{ fontSize: "14px", color: "var(--text-tertiary)", marginBottom: "24px" }}>
                     {error || "Unable to retrieve documents for this project."}
                 </p>
                 <button
@@ -175,8 +175,8 @@ function OnboardingDocumentsContent() {
                     style={{
                         padding: "10px 20px",
                         borderRadius: "6px",
-                        backgroundColor: "#2563EB",
-                        color: "#ffffff",
+                        backgroundColor: "var(--brand)",
+                        color: "var(--on-brand)",
                         fontSize: "14px",
                         fontWeight: 500,
                         border: "none",
@@ -213,14 +213,14 @@ function OnboardingDocumentsContent() {
                         marginBottom: "16px",
                         padding: "12px 16px",
                         borderRadius: "8px",
-                        backgroundColor: "#FFFBEB",
-                        border: "1px solid #FDE68A",
+                        backgroundColor: "var(--warning-bg)",
+                        border: "1px solid var(--warning-border)",
                         display: "flex",
                         alignItems: "center",
                         justifyContent: "space-between",
                         gap: "12px",
                         fontSize: "13px",
-                        color: "#92400E",
+                        color: "var(--x-text-92400e)",
                     }}
                 >
                     <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
@@ -242,9 +242,9 @@ function OnboardingDocumentsContent() {
                             style={{
                                 padding: "4px 10px",
                                 borderRadius: "4px",
-                                border: "1px solid #F59E0B",
-                                backgroundColor: "#FFFFFF",
-                                color: "#B45309",
+                                border: "1px solid var(--x-border-f59e0b)",
+                                backgroundColor: "var(--surface-1)",
+                                color: "var(--warning-fg)",
                                 fontSize: "12px",
                                 fontWeight: 600,
                                 cursor: "pointer",
@@ -264,12 +264,12 @@ function OnboardingDocumentsContent() {
                     {documents.length === 0 ? (
                         <div className="client-docs-empty-card">
                             <div className="client-doc-icon-box" style={{ marginBottom: "16px" }}>
-                                <FileCheck2 size={28} color="#2563EB" />
+                                <FileCheck2 size={28} color="var(--link)" />
                             </div>
-                            <h3 style={{ fontSize: "18px", fontWeight: 600, color: "#0F172A", margin: "0 0 8px 0" }}>
+                            <h3 style={{ fontSize: "18px", fontWeight: 600, color: "var(--text-primary)", margin: "0 0 8px 0" }}>
                                 No Documents Pending
                             </h3>
-                            <p style={{ fontSize: "14px", color: "#64748B", margin: 0, maxWidth: "380px" }}>
+                            <p style={{ fontSize: "14px", color: "var(--text-tertiary)", margin: 0, maxWidth: "380px" }}>
                                 There are currently no documents requiring your signature or review for this project.
                             </p>
                         </div>
@@ -289,7 +289,7 @@ function OnboardingDocumentsContent() {
                                         <div className="client-doc-left-group">
                                             {/* Frame 26: 56x56 Icon Box */}
                                             <div className="client-doc-icon-box" aria-hidden="true">
-                                                <FileText size={28} color="#2563EB" strokeWidth={1.75} />
+                                                <FileText size={28} color="var(--link)" strokeWidth={1.75} />
                                             </div>
                                             {/* Frame 2: Title & Ref */}
                                             <div className="client-doc-meta-group">
@@ -356,7 +356,7 @@ function OnboardingDocumentsContent() {
                         aria-label="Continue to Dashboard"
                     >
                         {submitting ? (
-                            <Loader2 className="animate-spin" size={16} color="#FFFFFF" />
+                            <Loader2 className="animate-spin" size={16} color="var(--on-brand)" />
                         ) : (
                             "Continue to Dashboard"
                         )}
@@ -397,7 +397,7 @@ export default function ClientOnboardingDocumentsPage() {
         <Suspense
             fallback={
                 <div className="client-docs-loading-state" style={{ textAlign: "center", padding: "120px 0", width: "100%" }}>
-                    <Loader2 className="animate-spin" size={36} color="#2563EB" style={{ margin: "0 auto 16px auto" }} />
+                    <Loader2 className="animate-spin" size={36} color="var(--link)" style={{ margin: "0 auto 16px auto" }} />
                 </div>
             }
         >

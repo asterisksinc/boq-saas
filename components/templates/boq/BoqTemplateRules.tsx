@@ -495,7 +495,7 @@ export default function BoqTemplateRules({
                   background: "transparent",
                   border: "none",
                   cursor: "pointer",
-                  color: "#94A3B8",
+                  color: "var(--text-muted)",
                   padding: 2,
                 }}
               >
@@ -758,10 +758,10 @@ export default function BoqTemplateRules({
                                   position: "absolute",
                                   right: 12,
                                   top: 40,
-                                  background: "#FFFFFF",
-                                  border: "1px solid #E2E8F0",
+                                  background: "var(--surface-1)",
+                                  border: "1px solid var(--border-default)",
                                   borderRadius: 6,
-                                  boxShadow: "0 10px 15px -3px rgba(0,0,0,0.1)",
+                                  boxShadow: "0 10px 15px -3px color-mix(in srgb, var(--shadow-black) 10%, transparent)",
                                   width: 140,
                                   zIndex: 50,
                                   display: "flex",
@@ -780,7 +780,7 @@ export default function BoqTemplateRules({
                                     background: "transparent",
                                     fontFamily: "inherit",
                                     fontSize: 13,
-                                    color: "#334155",
+                                    color: "var(--text-body)",
                                     cursor: "pointer",
                                     textAlign: "left",
                                     width: "100%",
@@ -803,7 +803,7 @@ export default function BoqTemplateRules({
                                     background: "transparent",
                                     fontFamily: "inherit",
                                     fontSize: 13,
-                                    color: "#334155",
+                                    color: "var(--text-body)",
                                     cursor: "pointer",
                                     textAlign: "left",
                                     width: "100%",
@@ -823,7 +823,7 @@ export default function BoqTemplateRules({
                                     background: "transparent",
                                     fontFamily: "inherit",
                                     fontSize: 13,
-                                    color: "#334155",
+                                    color: "var(--text-body)",
                                     cursor: "pointer",
                                     textAlign: "left",
                                     width: "100%",
@@ -837,7 +837,7 @@ export default function BoqTemplateRules({
                                 <hr
                                   style={{
                                     border: "none",
-                                    borderTop: "1px solid #F1F5F9",
+                                    borderTop: "1px solid var(--border-subtle)",
                                     margin: "4px 0",
                                   }}
                                 />
@@ -852,7 +852,7 @@ export default function BoqTemplateRules({
                                     background: "transparent",
                                     fontFamily: "inherit",
                                     fontSize: 13,
-                                    color: "#DC2626",
+                                    color: "var(--danger-solid)",
                                     cursor: "pointer",
                                     textAlign: "left",
                                     width: "100%",
@@ -938,7 +938,7 @@ export default function BoqTemplateRules({
                   <option value={20}>20</option>
                   <option value={50}>50</option>
                 </select>
-                <ChevronDown size={14} color="#64748B" />
+                <ChevronDown size={14} color="var(--text-tertiary)" />
               </div>
             </div>
           </div>
@@ -1019,7 +1019,7 @@ export default function BoqTemplateRules({
                       <span className="boq-rules-insp-field-value">
                         {selectedRule.impact}
                       </span>
-                      <div style={{ fontSize: 11, color: "#94A3B8" }}>
+                      <div style={{ fontSize: 11, color: "var(--text-muted)" }}>
                         {template.sections || 18} sections
                       </div>
                     </div>
@@ -1059,7 +1059,7 @@ export default function BoqTemplateRules({
               )}
 
               {inspectorTab === "Conditions" && (
-                <div style={{ color: "#64748B", fontSize: 13 }}>
+                <div style={{ color: "var(--text-tertiary)", fontSize: 13 }}>
                   <p style={{ margin: "0 0 12px 0" }}>
                     Rule conditions define when this rule is triggered during
                     project BOQ generation:
@@ -1067,12 +1067,12 @@ export default function BoqTemplateRules({
                   <div
                     style={{
                       padding: 12,
-                      border: "1px solid #E2E8F0",
+                      border: "1px solid var(--border-default)",
                       borderRadius: 8,
-                      background: "#F8FAFC",
+                      background: "var(--surface-2)",
                     }}
                   >
-                    <b style={{ color: "#0F172A", display: "block" }}>
+                    <b style={{ color: "var(--text-primary)", display: "block" }}>
                       Scope: {selectedRule.scope}
                     </b>
                     <p style={{ margin: "4px 0 0 0", fontSize: 12 }}>
@@ -1084,7 +1084,7 @@ export default function BoqTemplateRules({
               )}
 
               {inspectorTab === "Actions" && (
-                <div style={{ color: "#64748B", fontSize: 13 }}>
+                <div style={{ color: "var(--text-tertiary)", fontSize: 13 }}>
                   <p style={{ margin: "0 0 12px 0" }}>
                     Actions executed when this rule&apos;s conditions are
                     satisfied:
@@ -1092,12 +1092,12 @@ export default function BoqTemplateRules({
                   <div
                     style={{
                       padding: 12,
-                      border: "1px solid #E2E8F0",
+                      border: "1px solid var(--border-default)",
                       borderRadius: 8,
-                      background: "#F8FAFC",
+                      background: "var(--surface-2)",
                     }}
                   >
-                    <b style={{ color: "#0F172A", display: "block" }}>
+                    <b style={{ color: "var(--text-primary)", display: "block" }}>
                       Apply {selectedRule.value}
                     </b>
                     <p style={{ margin: "4px 0 0 0", fontSize: 12 }}>
@@ -1403,7 +1403,7 @@ export default function BoqTemplateRules({
           <div className="boq-rules-modal-card" style={{ maxWidth: 440 }}>
             <div className="boq-rules-modal-header">
               <h3 style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                <AlertTriangle size={20} color="#DC2626" />
+                <AlertTriangle size={20} color="var(--danger-solid)" />
                 <span>Delete Rule</span>
               </h3>
               <button
@@ -1415,11 +1415,11 @@ export default function BoqTemplateRules({
               </button>
             </div>
             <div className="boq-rules-modal-body">
-              <p style={{ margin: 0, fontSize: 14, color: "#334155" }}>
+              <p style={{ margin: 0, fontSize: 14, color: "var(--text-body)" }}>
                 Are you sure you want to delete the rule{" "}
                 <strong>&ldquo;{deletingRule.name}&rdquo;</strong>?
               </p>
-              <p style={{ margin: "4px 0 0 0", fontSize: 13, color: "#64748B" }}>
+              <p style={{ margin: "4px 0 0 0", fontSize: 13, color: "var(--text-tertiary)" }}>
                 This will remove the rule from this BOQ template and project
                 derivations. This action cannot be undone.
               </p>

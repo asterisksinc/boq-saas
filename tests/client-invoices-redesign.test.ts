@@ -126,38 +126,38 @@ describe("Client Invoices Screen Redesign (Figma CSS Quick Mock /* Invoices */)"
         it("defines .client-invoices-table-card with glassmorphism and 20px padding", () => {
             expect(cssContent).toContain(".client-invoices-table-card");
             expect(cssContent).toMatch(/padding:\s*20px/);
-            expect(cssContent).toContain("background: rgba(255, 255, 255, 0.6)");
+            expect(cssContent).toContain("background: color-mix(in srgb, var(--surface-1) 60%, transparent)");
             expect(cssContent).toContain("backdrop-filter: blur(20.4px)");
         });
 
         it("defines .client-invoices-table header row with #E4ECFB and 36px height", () => {
             expect(cssContent).toContain(".client-invoices-table thead tr");
-            expect(cssContent).toContain("background: #E4ECFB");
+            expect(cssContent).toContain("background: var(--tint-blue-3)");
             expect(cssContent).toContain("height: 36px");
         });
 
         it("defines row height 56px with #EBEBEB border dividers", () => {
             expect(cssContent).toContain(".client-invoices-table tbody tr");
             expect(cssContent).toContain("height: 56px");
-            expect(cssContent).toContain("border-bottom: 1px solid #EBEBEB");
+            expect(cssContent).toContain("border-bottom: 1px solid var(--border-neutral)");
         });
 
         it("defines scoped pill styles matching Figma colors", () => {
             expect(cssContent).toContain(".client-inv-type-pill.type-invoice");
-            expect(cssContent).toContain("color: #2563EB");
+            expect(cssContent).toContain("color: var(--link)");
             expect(cssContent).toContain(".client-inv-type-pill.type-quote");
-            expect(cssContent).toContain("color: #9016A3");
+            expect(cssContent).toContain("color: var(--x-text-9016a3)");
             expect(cssContent).toContain(".client-inv-status-pill.status-paid");
-            expect(cssContent).toContain("color: #16A34A");
+            expect(cssContent).toContain("color: var(--success-solid)");
             expect(cssContent).toContain(".client-inv-status-pill.status-overdue");
-            expect(cssContent).toContain("color: #DC2626");
+            expect(cssContent).toContain("color: var(--danger-solid)");
         });
 
         it("defines pagination bar and active page button tokens", () => {
             expect(cssContent).toContain(".client-invoices-pagination-bar");
             expect(cssContent).toContain(".client-invoices-page-btn.active");
-            expect(cssContent).toContain("background: #E4ECFB");
-            expect(cssContent).toContain("border: 1px solid #2563EB");
+            expect(cssContent).toContain("background: var(--tint-blue-3)");
+            expect(cssContent).toContain("border: 1px solid var(--brand)");
         });
     });
 

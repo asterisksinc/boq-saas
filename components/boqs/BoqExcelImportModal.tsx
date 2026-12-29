@@ -290,10 +290,10 @@ export default function BoqExcelImportModal({
             >
                 <div className="boq-create-header">
                     <div>
-                        <h3 style={{ margin: 0, fontSize: "18px", fontWeight: 600, color: "#0F172A", fontFamily: "'Urbanist', sans-serif" }}>
+                        <h3 style={{ margin: 0, fontSize: "18px", fontWeight: 600, color: "var(--text-primary)", fontFamily: "'Urbanist', sans-serif" }}>
                             Import Excel Spreadsheet
                         </h3>
-                        <p style={{ margin: "4px 0 0", fontSize: "14px", color: "#64748B", fontFamily: "'Urbanist', sans-serif" }}>
+                        <p style={{ margin: "4px 0 0", fontSize: "14px", color: "var(--text-tertiary)", fontFamily: "'Urbanist', sans-serif" }}>
                             Upload a Bill of Quantities spreadsheet (.xlsx, .xls, .csv)
                         </p>
                     </div>
@@ -305,9 +305,9 @@ export default function BoqExcelImportModal({
                 {errorMessage && (
                     <div
                         style={{
-                            background: "#FEF2F2",
-                            border: "1px solid #FCA5A5",
-                            color: "#991B1B",
+                            background: "var(--danger-bg)",
+                            border: "1px solid var(--x-border-fca5a5)",
+                            color: "var(--x-text-991b1b)",
                             padding: "10px 14px",
                             borderRadius: "8px",
                             fontSize: "13px",
@@ -325,9 +325,9 @@ export default function BoqExcelImportModal({
                 {statusMessage && (
                     <div
                         style={{
-                            background: "#F0FDF4",
-                            border: "1px solid #86EFAC",
-                            color: "#166534",
+                            background: "var(--success-bg)",
+                            border: "1px solid var(--x-border-86efac)",
+                            color: "var(--x-text-166534)",
                             padding: "10px 14px",
                             borderRadius: "8px",
                             fontSize: "13px",
@@ -346,7 +346,7 @@ export default function BoqExcelImportModal({
                     {/* Project & Version Selection */}
                     <div style={{ display: "grid", gridTemplateColumns: "1fr 100px", gap: "12px", marginBottom: "16px" }}>
                         <div>
-                            <label style={{ display: "block", fontSize: "13px", fontWeight: 600, color: "#0F172A", marginBottom: "6px" }}>
+                            <label style={{ display: "block", fontSize: "13px", fontWeight: 600, color: "var(--text-primary)", marginBottom: "6px" }}>
                                 Target Project *
                             </label>
                             <select
@@ -356,12 +356,12 @@ export default function BoqExcelImportModal({
                                     width: "100%",
                                     height: "42px",
                                     padding: "0 12px",
-                                    border: "1px solid #CBD5E1",
+                                    border: "1px solid var(--border-strong)",
                                     borderRadius: "6px",
-                                    background: "#FFFFFF",
+                                    background: "var(--surface-1)",
                                     fontFamily: "'Urbanist', sans-serif",
                                     fontSize: "14px",
-                                    color: "#0F172A",
+                                    color: "var(--text-primary)",
                                     outline: "none",
                                 }}
                             >
@@ -379,7 +379,7 @@ export default function BoqExcelImportModal({
                             />
                         </div>
                         <div>
-                            <label style={{ display: "block", fontSize: "13px", fontWeight: 600, color: "#0F172A", marginBottom: "6px" }}>
+                            <label style={{ display: "block", fontSize: "13px", fontWeight: 600, color: "var(--text-primary)", marginBottom: "6px" }}>
                                 Worksheet
                             </label>
                             <select
@@ -394,12 +394,12 @@ export default function BoqExcelImportModal({
                                     width: "100%",
                                     height: "42px",
                                     padding: "0 12px",
-                                    border: "1px solid #CBD5E1",
+                                    border: "1px solid var(--border-strong)",
                                     borderRadius: "6px",
                                     fontFamily: "'Urbanist', sans-serif",
                                     fontSize: "14px",
-                                    color: "#0F172A",
-                                    background: "#FFFFFF",
+                                    color: "var(--text-primary)",
+                                    background: "var(--surface-1)",
                                     outline: "none",
                                     boxSizing: "border-box",
                                 }}
@@ -421,11 +421,11 @@ export default function BoqExcelImportModal({
                         onDrop={handleDrop}
                         onClick={() => fileInputRef.current?.click()}
                         style={{
-                            border: file ? "2px solid #2563EB" : "2px dashed #CBD5E1",
+                            border: file ? "2px solid var(--brand)" : "2px dashed var(--border-strong)",
                             borderRadius: "8px",
                             padding: "24px 16px",
                             textAlign: "center",
-                            background: file ? "#EFF6FF" : "#F8FAFC",
+                            background: file ? "var(--info-bg)" : "var(--surface-2)",
                             cursor: "pointer",
                             marginBottom: "16px",
                             transition: "all 0.15s ease",
@@ -440,19 +440,19 @@ export default function BoqExcelImportModal({
                         />
                         {file ? (
                             <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "6px" }}>
-                                <FileSpreadsheet size={36} color="#2563EB" />
-                                <strong style={{ color: "#0F172A", fontSize: "14px" }}>{fileName}</strong>
-                                <span style={{ color: "#64748B", fontSize: "12px" }}>
+                                <FileSpreadsheet size={36} color="var(--link)" />
+                                <strong style={{ color: "var(--text-primary)", fontSize: "14px" }}>{fileName}</strong>
+                                <span style={{ color: "var(--text-tertiary)", fontSize: "12px" }}>
                                     {rowCount} rows parsed • Ready to import
                                 </span>
                             </div>
                         ) : (
                             <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "6px" }}>
-                                <UploadCloud size={36} color="#64748B" />
-                                <strong style={{ color: "#0F172A", fontSize: "14px" }}>
+                                <UploadCloud size={36} color="var(--text-tertiary)" />
+                                <strong style={{ color: "var(--text-primary)", fontSize: "14px" }}>
                                     Click to select or drag and drop Excel file
                                 </strong>
-                                <span style={{ color: "#64748B", fontSize: "12px" }}>
+                                <span style={{ color: "var(--text-tertiary)", fontSize: "12px" }}>
                                     Supports .xlsx, .xls, .csv files (max 10 MB)
                                 </span>
                             </div>
@@ -463,16 +463,16 @@ export default function BoqExcelImportModal({
                     {previewRows.length > 0 && (
                         <div
                             style={{
-                                background: "#FFFFFF",
-                                border: "1px solid #E2E8F0",
+                                background: "var(--surface-1)",
+                                border: "1px solid var(--border-default)",
                                 borderRadius: "6px",
                                 padding: "10px 12px",
                                 marginBottom: "16px",
                                 fontSize: "12px",
-                                color: "#475569",
+                                color: "var(--text-secondary)",
                             }}
                         >
-                            <span style={{ fontWeight: 600, color: "#0F172A" }}>Detected Preview: </span>
+                            <span style={{ fontWeight: 600, color: "var(--text-primary)" }}>Detected Preview: </span>
                             {rowCount} line items across worksheets. Columns will be mapped to Room, Item, Quantity & Rate.
                         </div>
                     )}
@@ -480,8 +480,8 @@ export default function BoqExcelImportModal({
                     {/* One-click preset option */}
                     <div
                         style={{
-                            background: "#F1F5F9",
-                            border: "1px solid #E2E8F0",
+                            background: "var(--surface-3)",
+                            border: "1px solid var(--border-default)",
                             borderRadius: "6px",
                             padding: "12px 14px",
                             marginBottom: "20px",
@@ -491,10 +491,10 @@ export default function BoqExcelImportModal({
                         }}
                     >
                         <div>
-                            <strong style={{ display: "block", fontSize: "13px", color: "#0F172A" }}>
+                            <strong style={{ display: "block", fontSize: "13px", color: "var(--text-primary)" }}>
                                 Need sample data?
                             </strong>
-                            <span style={{ fontSize: "12px", color: "#64748B" }}>
+                            <span style={{ fontSize: "12px", color: "var(--text-tertiary)" }}>
                                 Load 8-Room reference interior fit-out package
                             </span>
                         </div>
@@ -504,12 +504,12 @@ export default function BoqExcelImportModal({
                             disabled={isProcessing}
                             style={{
                                 padding: "6px 14px",
-                                background: "#FFFFFF",
-                                border: "1px solid #CBD5E1",
+                                background: "var(--surface-1)",
+                                border: "1px solid var(--border-strong)",
                                 borderRadius: "6px",
                                 fontSize: "12px",
                                 fontWeight: 600,
-                                color: "#2563EB",
+                                color: "var(--link)",
                                 cursor: "pointer",
                             }}
                         >
@@ -526,10 +526,10 @@ export default function BoqExcelImportModal({
                             style={{
                                 height: "42px",
                                 padding: "0 18px",
-                                border: "1px solid #CBD5E1",
+                                border: "1px solid var(--border-strong)",
                                 borderRadius: "6px",
-                                background: "#FFFFFF",
-                                color: "#475569",
+                                background: "var(--surface-1)",
+                                color: "var(--text-secondary)",
                                 fontWeight: 600,
                                 fontSize: "14px",
                                 cursor: "pointer",
@@ -545,8 +545,8 @@ export default function BoqExcelImportModal({
                                 padding: "0 20px",
                                 border: "none",
                                 borderRadius: "6px",
-                                background: isProcessing || !file ? "#93C5FD" : "#2563EB",
-                                color: "#FFFFFF",
+                                background: isProcessing || !file ? "var(--x-bg-93c5fd)" : "var(--brand)",
+                                color: "var(--on-brand)",
                                 fontWeight: 600,
                                 fontSize: "14px",
                                 cursor: isProcessing || !file ? "not-allowed" : "pointer",

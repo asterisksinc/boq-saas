@@ -614,7 +614,7 @@ export default function WorkflowMilestonesView({
                     fontFamily: "Urbanist",
                     fontWeight: 600,
                     fontSize: 16,
-                    color: "#0F172A",
+                    color: "var(--text-primary)",
                   }}
                 >
                   {inspectorMilestone.name}
@@ -1144,8 +1144,8 @@ export default function WorkflowMilestonesView({
                     width: 36,
                     height: 36,
                     borderRadius: "50%",
-                    background: "#FEE2E2",
-                    color: "#DC2626",
+                    background: "var(--danger-bg-strong)",
+                    color: "var(--danger-solid)",
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
@@ -1157,7 +1157,7 @@ export default function WorkflowMilestonesView({
                 <h3
                   id="delete-milestone-title"
                   className="modal-title"
-                  style={{ color: "#0F172A" }}
+                  style={{ color: "var(--text-primary)" }}
                 >
                   Delete Milestone?
                 </h3>
@@ -1177,12 +1177,12 @@ export default function WorkflowMilestonesView({
                   fontFamily: "Urbanist",
                   fontSize: 14,
                   lineHeight: "150%",
-                  color: "#475569",
+                  color: "var(--text-secondary)",
                   margin: 0,
                 }}
               >
                 Are you sure you want to delete milestone{" "}
-                <strong style={{ color: "#0F172A" }}>
+                <strong style={{ color: "var(--text-primary)" }}>
                   {milestoneToDelete.orderNumber} {milestoneToDelete.name}
                 </strong>
                 ? This will remove the checkpoint and its associated outputs from

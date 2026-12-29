@@ -79,7 +79,7 @@ export default function PdfSettingsSectionEditor({
                 type="color"
                 value={value.accentColor || "#1C1C1C"}
                 onChange={(e) => onChange({ ...value, accentColor: e.target.value })}
-                style={{ width: 42, height: 38, border: "1px solid #E2E8F0", borderRadius: 6, cursor: "pointer" }}
+                style={{ width: 42, height: 38, border: "1px solid var(--border-default)", borderRadius: 6, cursor: "pointer" }}
               />
               <input
                 type="text"

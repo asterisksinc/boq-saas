@@ -132,12 +132,12 @@ export default function UsersSection({ showNotice, userRole }: UsersSectionProps
                     style={{
                         padding: "48px 24px",
                         textAlign: "center",
-                        background: "rgba(255, 255, 255, 0.6)",
+                        background: "color-mix(in srgb, var(--surface-1) 60%, transparent)",
                         borderRadius: "6px",
-                        border: "1px dashed #cbd5e1",
+                        border: "1px dashed var(--border-strong)",
                     }}
                 >
-                    <p style={{ color: "#64748b", margin: "0 0 16px 0", fontSize: "14px", fontFamily: "Urbanist, sans-serif" }}>
+                    <p style={{ color: "var(--text-tertiary)", margin: "0 0 16px 0", fontSize: "14px", fontFamily: "Urbanist, sans-serif" }}>
                         No users currently assigned to this workspace.
                     </p>
                     {canManage && (

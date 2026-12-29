@@ -256,7 +256,7 @@ export default function FormLeadsPage() {
                         <div className="intg-skeleton intg-skeleton-header" style={{ height: '70px', borderRadius: '6px' }} />
                     ) : formError ? (
                         <div className="intg-table-card" style={{ padding: '24px', textAlign: 'center' }}>
-                            <p style={{ color: '#EF4444', marginBottom: '12px' }}>{formError}</p>
+                            <p style={{ color: 'var(--danger-bright)', marginBottom: '12px' }}>{formError}</p>
                             <button
                                 type="button"
                                 className="custom-form-btn-white"
@@ -291,7 +291,7 @@ export default function FormLeadsPage() {
                                         title="Copy webhook URL"
                                         aria-label="Copy webhook URL"
                                     >
-                                        {copied ? <Check size={16} color="#16A34A" /> : <Copy size={16} />}
+                                        {copied ? <Check size={16} color="var(--success-solid)" /> : <Copy size={16} />}
                                     </button>
                                     {copied && (
                                         <span className="custom-form-copied-feedback">Copied!</span>

@@ -292,7 +292,7 @@ export default function CategoryDetail({ category, onBack, allCategories = [], i
             <div className="costing-detail-header-row">
                 <div className="costing-detail-title-group">
                     <div className="costing-detail-name-row">
-                        <Folder size={24} color="#0F172A" />
+                        <Folder size={24} color="var(--text-primary)" />
                         <h2 className="costing-detail-title">{activeCat.name}</h2>
                         <span className={`costing-status-pill ${activeCat.status?.toUpperCase() === "INACTIVE" ? "inactive" : ""}`}>
                             {activeCat.status || "ACTIVE"}
@@ -332,13 +332,13 @@ export default function CategoryDetail({ category, onBack, allCategories = [], i
                 <div
                     style={{
                         padding: "14px 16px",
-                        background: "#FEF2F2",
-                        color: "#B91C1C",
+                        background: "var(--danger-bg)",
+                        color: "var(--danger-fg)",
                         borderRadius: "8px",
                         display: "flex",
                         justifyContent: "space-between",
                         alignItems: "center",
-                        border: "1px solid #FECACA",
+                        border: "1px solid var(--danger-border)",
                         fontFamily: "Urbanist"
                     }}
                 >
@@ -349,7 +349,7 @@ export default function CategoryDetail({ category, onBack, allCategories = [], i
                         style={{
                             background: "none",
                             border: "none",
-                            color: "#B91C1C",
+                            color: "var(--danger-fg)",
                             cursor: "pointer",
                             display: "flex",
                             alignItems: "center",
@@ -436,7 +436,7 @@ export default function CategoryDetail({ category, onBack, allCategories = [], i
                     <div style={{ display: "flex", gap: "12px", alignItems: "center", flexWrap: "wrap" }}>
                         <div className="costing-search-box" style={{ width: "260px" }}>
                             <div className="costing-search-icon-tile">
-                                <Search size={16} color="#475569" />
+                                <Search size={16} color="var(--text-secondary)" />
                             </div>
                             <input
                                 placeholder="Search sub-category..."
@@ -455,7 +455,7 @@ export default function CategoryDetail({ category, onBack, allCategories = [], i
                                         setSubCatSearch("");
                                         setSubCatPage(1);
                                     }}
-                                    style={{ background: "none", border: "none", cursor: "pointer", padding: "2px", color: "#94A3B8" }}
+                                    style={{ background: "none", border: "none", cursor: "pointer", padding: "2px", color: "var(--text-muted)" }}
                                     aria-label="Clear sub-category search"
                                 >
                                     <X size={14} />
@@ -496,7 +496,7 @@ export default function CategoryDetail({ category, onBack, allCategories = [], i
                     <div style={{ display: "flex", gap: "12px", alignItems: "center", flexWrap: "wrap" }}>
                         <div className="costing-search-box" style={{ width: "260px" }}>
                             <div className="costing-search-icon-tile">
-                                <Search size={16} color="#475569" />
+                                <Search size={16} color="var(--text-secondary)" />
                             </div>
                             <input
                                 placeholder="Search items..."
@@ -515,7 +515,7 @@ export default function CategoryDetail({ category, onBack, allCategories = [], i
                                         setItemSearch("");
                                         setItemPage(1);
                                     }}
-                                    style={{ background: "none", border: "none", cursor: "pointer", padding: "2px", color: "#94A3B8" }}
+                                    style={{ background: "none", border: "none", cursor: "pointer", padding: "2px", color: "var(--text-muted)" }}
                                     aria-label="Clear items search"
                                 >
                                     <X size={14} />
@@ -614,8 +614,8 @@ export default function CategoryDetail({ category, onBack, allCategories = [], i
                                 <div className="costing-overview-inner-card">
                                     <div style={{ display: "flex", flexDirection: "column", gap: "12px", width: "100%" }}>
                                         {activeCat.parentName && (
-                                            <div style={{ display: "flex", alignItems: "center", gap: "8px", color: "#64748B", fontSize: "13px", fontFamily: "Urbanist" }}>
-                                                <Folder size={16} color="#94A3B8" />
+                                            <div style={{ display: "flex", alignItems: "center", gap: "8px", color: "var(--text-tertiary)", fontSize: "13px", fontFamily: "Urbanist" }}>
+                                                <Folder size={16} color="var(--text-muted)" />
                                                 <span>{activeCat.parentName}</span>
                                             </div>
                                         )}
@@ -624,14 +624,14 @@ export default function CategoryDetail({ category, onBack, allCategories = [], i
                                                 display: "flex",
                                                 alignItems: "center",
                                                 gap: "8px",
-                                                color: "#2563EB",
+                                                color: "var(--link)",
                                                 fontSize: "14px",
                                                 fontWeight: 600,
                                                 fontFamily: "Urbanist",
                                                 paddingLeft: activeCat.parentName ? "16px" : "0"
                                             }}
                                         >
-                                            <Folder size={18} color="#2563EB" />
+                                            <Folder size={18} color="var(--link)" />
                                             <span>{activeCat.name}</span>
                                             <span className="costing-categories-tree-badge" style={{ marginLeft: "auto" }}>
                                                 {itemsCount} items
@@ -655,7 +655,7 @@ export default function CategoryDetail({ category, onBack, allCategories = [], i
                                                             alignItems: "center",
                                                             justifyContent: "space-between",
                                                             gap: "8px",
-                                                            color: "#475569",
+                                                            color: "var(--text-secondary)",
                                                             fontSize: "13px",
                                                             fontFamily: "Urbanist",
                                                             cursor: "pointer",
@@ -665,10 +665,10 @@ export default function CategoryDetail({ category, onBack, allCategories = [], i
                                                         className="hover:bg-slate-50 hover:text-blue-600"
                                                     >
                                                         <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
-                                                            <Layers size={14} color="#94A3B8" />
+                                                            <Layers size={14} color="var(--text-muted)" />
                                                             <span>{s.name}</span>
                                                         </div>
-                                                        <span style={{ fontSize: "12px", color: "#64748B" }}>
+                                                        <span style={{ fontSize: "12px", color: "var(--text-tertiary)" }}>
                                                             {s.itemsCount ?? s.items ?? 0}
                                                         </span>
                                                     </div>
@@ -681,7 +681,7 @@ export default function CategoryDetail({ category, onBack, allCategories = [], i
                                                             background: "none",
                                                             border: "none",
                                                             padding: "4px 8px",
-                                                            color: "#2563EB",
+                                                            color: "var(--link)",
                                                             fontSize: "12px",
                                                             fontWeight: 600,
                                                             textAlign: "left",
@@ -810,12 +810,12 @@ export default function CategoryDetail({ category, onBack, allCategories = [], i
                                                         style={{ display: "flex", alignItems: "center", gap: "8px", cursor: "pointer" }}
                                                         className="hover:text-blue-600"
                                                     >
-                                                        <Folder size={15} color="#475569" />
+                                                        <Folder size={15} color="var(--text-secondary)" />
                                                         <span>{sub.name}</span>
                                                     </div>
                                                 </td>
                                                 <td className="costing-categories-td">{sub.code || "-"}</td>
-                                                <td className="costing-categories-td" style={{ textAlign: "center", fontWeight: 600, color: "#0F172A" }}>
+                                                <td className="costing-categories-td" style={{ textAlign: "center", fontWeight: 600, color: "var(--text-primary)" }}>
                                                     {sub.itemsCount ?? sub.items ?? 0}
                                                 </td>
                                                 <td className="costing-categories-td" style={{ textAlign: "center" }}>
@@ -914,25 +914,25 @@ export default function CategoryDetail({ category, onBack, allCategories = [], i
                                                                         width: "32px",
                                                                         height: "32px",
                                                                         borderRadius: "6px",
-                                                                        background: "#F1F5F9",
+                                                                        background: "var(--surface-3)",
                                                                         display: "flex",
                                                                         alignItems: "center",
                                                                         justifyContent: "center",
-                                                                        color: "#94A3B8"
+                                                                        color: "var(--text-muted)"
                                                                     }}
                                                                 >
                                                                     <Tag size={15} />
                                                                 </div>
                                                             )}
-                                                            <span style={{ fontWeight: 600, color: "#0F172A" }}>{item.name}</span>
+                                                            <span style={{ fontWeight: 600, color: "var(--text-primary)" }}>{item.name}</span>
                                                         </div>
                                                     </td>
                                                     <td className="costing-categories-td">{item.code || "-"}</td>
                                                     <td className="costing-categories-td">{item.unit || "Nos"}</td>
-                                                    <td className="costing-categories-td" style={{ textAlign: "right", fontWeight: 500, color: "#0F172A" }}>
+                                                    <td className="costing-categories-td" style={{ textAlign: "right", fontWeight: 500, color: "var(--text-primary)" }}>
                                                         ₹{formatMoney(base)}
                                                     </td>
-                                                    <td className="costing-categories-td" style={{ textAlign: "right", fontWeight: 600, color: "#0F172A" }}>
+                                                    <td className="costing-categories-td" style={{ textAlign: "right", fontWeight: 600, color: "var(--text-primary)" }}>
                                                         ₹{formatMoney(sell)}
                                                     </td>
                                                     <td className="costing-categories-td" style={{ textAlign: "center" }}>

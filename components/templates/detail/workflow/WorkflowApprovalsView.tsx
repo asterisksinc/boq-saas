@@ -579,7 +579,7 @@ export default function WorkflowApprovalsView({
                   <tr>
                     <td colSpan={10} className="td-table-empty-row" style={{ padding: "40px 16px" }}>
                       <div className="empty-state-content">
-                        <p style={{ color: "#64748B", fontSize: 14, margin: "0 0 10px 0" }}>
+                        <p style={{ color: "var(--text-tertiary)", fontSize: 14, margin: "0 0 10px 0" }}>
                           No approval flows found matching &ldquo;{searchQuery || effectiveFilter}&rdquo;.
                         </p>
                         <button
@@ -1631,8 +1631,8 @@ export default function WorkflowApprovalsView({
           >
             <div className="modal-header">
               <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                <AlertTriangle size={20} color="#DC2626" />
-                <h3 className="modal-title" style={{ color: "#DC2626" }}>
+                <AlertTriangle size={20} color="var(--danger-solid)" />
+                <h3 className="modal-title" style={{ color: "var(--danger-solid)" }}>
                   Delete Approval Flow
                 </h3>
               </div>
@@ -1646,10 +1646,10 @@ export default function WorkflowApprovalsView({
             </div>
 
             <div className="modal-body">
-              <p style={{ color: "#334155", fontSize: 14, margin: "0 0 12px 0" }}>
+              <p style={{ color: "var(--text-body)", fontSize: 14, margin: "0 0 12px 0" }}>
                 Are you sure you want to delete <strong>{flowToDelete.name}</strong> ({flowToDelete.code})?
               </p>
-              <p style={{ color: "#64748B", fontSize: 13, margin: 0 }}>
+              <p style={{ color: "var(--text-tertiary)", fontSize: 13, margin: 0 }}>
                 Projects created from this template will no longer inherit this approval workflow checkpoint.
               </p>
             </div>

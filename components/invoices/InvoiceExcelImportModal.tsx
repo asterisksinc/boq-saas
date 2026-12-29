@@ -311,7 +311,7 @@ export default function InvoiceExcelImportModal({
                     {/* Template download pill */}
                     <div className="invoice-import-sample-box">
                         <div className="invoice-import-sample-info">
-                            <FileSpreadsheet size={18} color="#2563EB" />
+                            <FileSpreadsheet size={18} color="var(--link)" />
                             <span>Need the formatted columns? Download our template.</span>
                         </div>
                         <button
@@ -349,7 +349,7 @@ export default function InvoiceExcelImportModal({
                                 }}
                             />
                             <div className="invoice-import-drop-icon">
-                                <UploadCloud size={32} color="#2563EB" />
+                                <UploadCloud size={32} color="var(--link)" />
                             </div>
                             <p className="invoice-import-drop-title">
                                 Click to upload or drag & drop spreadsheet
@@ -361,7 +361,7 @@ export default function InvoiceExcelImportModal({
                     ) : (
                         <div className="invoice-import-selected-box">
                             <div className="invoice-import-selected-left">
-                                <FileSpreadsheet size={24} color="#2563EB" />
+                                <FileSpreadsheet size={24} color="var(--link)" />
                                 <div>
                                     <strong className="invoice-import-filename">{fileName}</strong>
                                     <p className="invoice-import-filemeta">

@@ -18,21 +18,21 @@ describe("User Dashboard → Help & Support Redesign (Figma CSS Alignment)", () 
             const css = readFileSync(cssPath, "utf8");
 
             // Page Background & Glow
-            expect(css).toContain("#F1F5F9");
-            expect(css).toContain("#2563EB");
-            expect(css).toContain("linear-gradient(180deg, #2563EB -371.16%, rgba(37, 99, 235, 0) 100%)");
+            expect(css).toContain("var(--surface-3)");
+            expect(css).toContain("var(--link)");
+            expect(css).toContain("linear-gradient(180deg, var(--brand) -371.16%, color-mix(in srgb, var(--info-solid) 0%, transparent) 100%)");
             expect(css).toContain("opacity: 0.5");
             expect(css).toContain("height: 622px");
 
             // Text colors
-            expect(css).toContain("#0F172A"); // Primary headings/labels
-            expect(css).toContain("#64748B"); // Subtitles and secondary text
+            expect(css).toContain("var(--text-primary)"); // Primary headings/labels
+            expect(css).toContain("var(--text-tertiary)"); // Subtitles and secondary text
 
             // Accent & Containers
-            expect(css).toContain("#E4ECFB"); // 40x40 icon container background
-            expect(css).toContain("rgba(255, 255, 255, 0.6)"); // Translucent section container
-            expect(css).toContain("#172554"); // Dark support CTA card background
-            expect(css).toContain("#E2E8F0"); // Input and card borders
+            expect(css).toContain("var(--tint-blue-3)"); // 40x40 icon container background
+            expect(css).toContain("color-mix(in srgb, var(--surface-1) 60%, transparent)"); // Translucent section container
+            expect(css).toContain("var(--x-bg-172554)"); // Dark support CTA card background
+            expect(css).toContain("var(--border-default)"); // Input and card borders
 
             // Radii
             expect(css).toContain("border-radius: 6px"); // Outer section and button radius
@@ -40,7 +40,7 @@ describe("User Dashboard → Help & Support Redesign (Figma CSS Alignment)", () 
             expect(css).toContain("border-radius: 14px"); // Card radius
 
             // Shadow
-            expect(css).toContain("0px 0px 6px rgba(0, 0, 0, 0.06)");
+            expect(css).toContain("0px 0px 6px color-mix(in srgb, var(--shadow-black) 6%, transparent)");
 
             // Typography
             expect(css).toContain("'Urbanist'");
@@ -83,25 +83,25 @@ describe("User Dashboard → Help & Support Redesign (Figma CSS Alignment)", () 
             expect(css).toMatch(/\.help-hero\s*\{[^}]*justify-content:\s*space-between/);
             expect(css).toMatch(/\.help-hero-text\s*h2\s*\{[^}]*font-size:\s*18px/);
             expect(css).toMatch(/\.help-hero-text\s*h2\s*\{[^}]*font-weight:\s*600/);
-            expect(css).toMatch(/\.help-hero-text\s*h2\s*\{[^}]*color:\s*#0F172A/);
+            expect(css).toMatch(/\.help-hero-text\s*h2\s*\{[^}]*color:\s*var\(--text-primary\)/);
 
             expect(css).toMatch(/\.help-hero-text\s*p\s*\{[^}]*font-size:\s*16px/);
             expect(css).toMatch(/\.help-hero-text\s*p\s*\{[^}]*font-weight:\s*500/);
-            expect(css).toMatch(/\.help-hero-text\s*p\s*\{[^}]*color:\s*#64748B/);
+            expect(css).toMatch(/\.help-hero-text\s*p\s*\{[^}]*color:\s*var\(--text-tertiary\)/);
 
             // View My Ticket button
             expect(css).toMatch(/\.btn-view-ticket\s*\{[^}]*width:\s*150px/);
             expect(css).toMatch(/\.btn-view-ticket\s*\{[^}]*height:\s*46px/);
-            expect(css).toMatch(/\.btn-view-ticket\s*\{[^}]*background:\s*#FFFFFF/);
+            expect(css).toMatch(/\.btn-view-ticket\s*\{[^}]*background:\s*var\(--surface-1\)/);
             expect(css).toMatch(/\.btn-view-ticket\s*\{[^}]*border-radius:\s*6px/);
-            expect(css).toMatch(/\.btn-view-ticket\s*\{[^}]*color:\s*#0F172A/);
+            expect(css).toMatch(/\.btn-view-ticket\s*\{[^}]*color:\s*var\(--text-primary\)/);
 
             // Raise a Ticket button
             expect(css).toMatch(/\.btn-raise-ticket\s*\{[^}]*width:\s*140px/);
             expect(css).toMatch(/\.btn-raise-ticket\s*\{[^}]*height:\s*46px/);
-            expect(css).toMatch(/\.btn-raise-ticket\s*\{[^}]*background:\s*#2563EB/);
+            expect(css).toMatch(/\.btn-raise-ticket\s*\{[^}]*background:\s*var\(--brand\)/);
             expect(css).toMatch(/\.btn-raise-ticket\s*\{[^}]*border-radius:\s*6px/);
-            expect(css).toMatch(/\.btn-raise-ticket\s*\{[^}]*color:\s*#FFFFFF/);
+            expect(css).toMatch(/\.btn-raise-ticket\s*\{[^}]*color:\s*var\(--on-brand\)/);
         });
     });
 
@@ -118,14 +118,14 @@ describe("User Dashboard → Help & Support Redesign (Figma CSS Alignment)", () 
             const css = readFileSync(cssPath, "utf8");
 
             // Container (Frame 2147225073)
-            expect(css).toMatch(/\.help-search-container\s*\{[^}]*background:\s*rgba\(255,\s*255,\s*255,\s*0\.6\)/);
+            expect(css).toMatch(/\.help-search-container\s*\{[^}]*background:\s*color-mix\(in srgb, var\(--surface-1\) 60%, transparent\)/);
             expect(css).toMatch(/\.help-search-container\s*\{[^}]*border-radius:\s*6px/);
             expect(css).toMatch(/\.help-search-container\s*\{[^}]*padding:\s*20px/);
 
             // Input (Frame 16)
             expect(css).toMatch(/\.help-global-search\s*\{[^}]*height:\s*46px/);
-            expect(css).toMatch(/\.help-global-search\s*\{[^}]*background:\s*#FFFFFF/);
-            expect(css).toMatch(/\.help-global-search\s*\{[^}]*border:\s*1px solid #E2E8F0/);
+            expect(css).toMatch(/\.help-global-search\s*\{[^}]*background:\s*var\(--surface-1\)/);
+            expect(css).toMatch(/\.help-global-search\s*\{[^}]*border:\s*1px solid var\(--border-default\)/);
             expect(css).toMatch(/\.help-global-search\s*\{[^}]*border-radius:\s*8px/);
         });
     });
@@ -143,7 +143,7 @@ describe("User Dashboard → Help & Support Redesign (Figma CSS Alignment)", () 
             const css = readFileSync(cssPath, "utf8");
 
             // Action button (Frame 2147225468)
-            expect(css).toMatch(/\.section-action-btn\s*\{[^}]*background:\s*#2563EB/);
+            expect(css).toMatch(/\.section-action-btn\s*\{[^}]*background:\s*var\(--brand\)/);
             expect(css).toMatch(/\.section-action-btn\s*\{[^}]*border-radius:\s*6px/);
             expect(css).toMatch(/\.section-action-btn\s*\{[^}]*height:\s*46px/);
 
@@ -152,16 +152,16 @@ describe("User Dashboard → Help & Support Redesign (Figma CSS Alignment)", () 
             expect(css).toMatch(/\.popular-articles-grid\s*\{[^}]*gap:\s*16px/);
 
             // Card anatomy
-            expect(css).toMatch(/\.popular-article-card\s*\{[^}]*background:\s*#FFFFFF/);
+            expect(css).toMatch(/\.popular-article-card\s*\{[^}]*background:\s*var\(--surface-1\)/);
             expect(css).toMatch(/\.popular-article-card\s*\{[^}]*border-radius:\s*14px/);
-            expect(css).toMatch(/\.popular-article-card\s*\{[^}]*box-shadow:\s*0px 0px 6px rgba\(0,\s*0,\s*0,\s*0\.06\)/);
+            expect(css).toMatch(/\.popular-article-card\s*\{[^}]*box-shadow:\s*0px 0px 6px color-mix\(in srgb, var\(--shadow-black\) 6%, transparent\)/);
 
             // 40x40 icon container with #E4ECFB background and #2563EB icon
             expect(css).toMatch(/\.popular-article-card \.card-icon-wrap\s*\{[^}]*width:\s*40px/);
             expect(css).toMatch(/\.popular-article-card \.card-icon-wrap\s*\{[^}]*height:\s*40px/);
-            expect(css).toMatch(/\.popular-article-card \.card-icon-wrap\s*\{[^}]*background:\s*#E4ECFB/);
+            expect(css).toMatch(/\.popular-article-card \.card-icon-wrap\s*\{[^}]*background:\s*var\(--tint-blue-3\)/);
             expect(css).toMatch(/\.popular-article-card \.card-icon-wrap\s*\{[^}]*border-radius:\s*6px/);
-            expect(css).toMatch(/\.popular-article-card \.card-icon-wrap\s*\{[^}]*color:\s*#2563EB/);
+            expect(css).toMatch(/\.popular-article-card \.card-icon-wrap\s*\{[^}]*color:\s*var\(--link\)/);
         });
     });
 
@@ -192,19 +192,19 @@ describe("User Dashboard → Help & Support Redesign (Figma CSS Alignment)", () 
 
             // Card min-height and tokens
             expect(css).toMatch(/\.product-category-card\s*\{[^}]*min-height:\s*111px/);
-            expect(css).toMatch(/\.product-category-card\s*\{[^}]*background:\s*#FFFFFF/);
+            expect(css).toMatch(/\.product-category-card\s*\{[^}]*background:\s*var\(--surface-1\)/);
             expect(css).toMatch(/\.product-category-card\s*\{[^}]*border-radius:\s*14px/);
-            expect(css).toMatch(/\.product-category-card\s*\{[^}]*box-shadow:\s*0px 0px 6px rgba\(0,\s*0,\s*0,\s*0\.06\)/);
+            expect(css).toMatch(/\.product-category-card\s*\{[^}]*box-shadow:\s*0px 0px 6px color-mix\(in srgb, var\(--shadow-black\) 6%, transparent\)/);
 
             // Icon box
             expect(css).toMatch(/\.product-category-card \.category-icon-box\s*\{[^}]*width:\s*40px/);
             expect(css).toMatch(/\.product-category-card \.category-icon-box\s*\{[^}]*height:\s*40px/);
-            expect(css).toMatch(/\.product-category-card \.category-icon-box\s*\{[^}]*background:\s*#E4ECFB/);
+            expect(css).toMatch(/\.product-category-card \.category-icon-box\s*\{[^}]*background:\s*var\(--tint-blue-3\)/);
             expect(css).toMatch(/\.product-category-card \.category-icon-box\s*\{[^}]*border-radius:\s*6px/);
-            expect(css).toMatch(/\.product-category-card \.category-icon-box\s*\{[^}]*color:\s*#2563EB/);
+            expect(css).toMatch(/\.product-category-card \.category-icon-box\s*\{[^}]*color:\s*var\(--link\)/);
 
             // Article count link
-            expect(css).toMatch(/\.product-category-card \.category-count-link\s*\{[^}]*color:\s*#2563EB/);
+            expect(css).toMatch(/\.product-category-card \.category-count-link\s*\{[^}]*color:\s*var\(--link\)/);
         });
     });
 
@@ -229,19 +229,19 @@ describe("User Dashboard → Help & Support Redesign (Figma CSS Alignment)", () 
             const css = readFileSync(cssPath, "utf8");
 
             // CTA container
-            expect(css).toMatch(/\.help-support-cta\s*\{[^}]*background:\s*#172554/);
+            expect(css).toMatch(/\.help-support-cta\s*\{[^}]*background:\s*var\(--x-bg-172554\)/);
             expect(css).toMatch(/\.help-support-cta\s*\{[^}]*border-radius:\s*14px/);
-            expect(css).toMatch(/\.help-support-cta\s*\{[^}]*box-shadow:\s*0px 0px 6px rgba\(0,\s*0,\s*0,\s*0\.06\)/);
+            expect(css).toMatch(/\.help-support-cta\s*\{[^}]*box-shadow:\s*0px 0px 6px color-mix\(in srgb, var\(--shadow-black\) 6%, transparent\)/);
             expect(css).toMatch(/\.help-support-cta\s*\{[^}]*min-height:\s*115px/);
             expect(css).toMatch(/\.help-support-cta\s*\{[^}]*padding:\s*20px 28px/);
 
             // Watermark
             expect(css).toMatch(/\.help-support-cta \.cta-watermark\s*\{[^}]*font-size:\s*172/);
             expect(css).toMatch(/\.help-support-cta \.cta-watermark\s*\{[^}]*opacity:\s*0\.1/);
-            expect(css).toMatch(/\.help-support-cta \.cta-watermark\s*\{[^}]*color:\s*#FFFFFF/);
+            expect(css).toMatch(/\.help-support-cta \.cta-watermark\s*\{[^}]*color:\s*var\(--on-brand\)/);
 
             // Raise button
-            expect(css).toMatch(/\.btn-cta-raise\s*\{[^}]*background:\s*#2563EB/);
+            expect(css).toMatch(/\.btn-cta-raise\s*\{[^}]*background:\s*var\(--brand\)/);
             expect(css).toMatch(/\.btn-cta-raise\s*\{[^}]*border-radius:\s*6px/);
             expect(css).toMatch(/\.btn-cta-raise\s*\{[^}]*height:\s*46px/);
         });
@@ -311,7 +311,7 @@ describe("User Dashboard → Help & Support Redesign (Figma CSS Alignment)", () 
 
             expect(css).toMatch(/\.article-back-link\s*\{[^}]*font-size:\s*18px/);
             expect(css).toMatch(/\.article-back-link\s*\{[^}]*font-weight:\s*600/);
-            expect(css).toMatch(/\.article-back-link\s*\{[^}]*color:\s*#0F172A/);
+            expect(css).toMatch(/\.article-back-link\s*\{[^}]*color:\s*var\(--text-primary\)/);
             expect(css).toMatch(/\.article-back-icon|\.article-back-link svg\s*\{[^}]*width:\s*24px/);
         });
 
@@ -326,25 +326,25 @@ describe("User Dashboard → Help & Support Redesign (Figma CSS Alignment)", () 
             expect(articleCode).toContain('className="article-meta-row"');
 
             // Outer translucent container
-            expect(css).toMatch(/\.article-meta-section\s*\{[^}]*background:\s*rgba\(255,\s*255,\s*255,\s*0\.6\)/);
+            expect(css).toMatch(/\.article-meta-section\s*\{[^}]*background:\s*color-mix\(in srgb, var\(--surface-1\) 60%, transparent\)/);
             expect(css).toMatch(/\.article-meta-section\s*\{[^}]*border-radius:\s*6px/);
             expect(css).toMatch(/\.article-meta-section\s*\{[^}]*padding:\s*20px/);
 
             // Category badge
             expect(css).toMatch(/\.article-category-badge\s*\{[^}]*font-size:\s*14px/);
             expect(css).toMatch(/\.article-category-badge\s*\{[^}]*font-weight:\s*600/);
-            expect(css).toMatch(/\.article-category-badge\s*\{[^}]*color:\s*#64748B/);
+            expect(css).toMatch(/\.article-category-badge\s*\{[^}]*color:\s*var\(--text-tertiary\)/);
             expect(css).toMatch(/\.article-category-badge\s*\{[^}]*text-transform:\s*uppercase/);
 
             // Inner title card
-            expect(css).toMatch(/\.article-title-card[^{]*\{[^}]*background:\s*#FFFFFF/);
+            expect(css).toMatch(/\.article-title-card[^{]*\{[^}]*background:\s*var\(--surface-1\)/);
             expect(css).toMatch(/\.article-title-card[^{]*\{[^}]*border-radius:\s*14px/);
-            expect(css).toMatch(/\.article-title-card[^{]*\{[^}]*box-shadow:\s*0px 0px 6px rgba\(0,\s*0,\s*0,\s*0\.06\)/);
+            expect(css).toMatch(/\.article-title-card[^{]*\{[^}]*box-shadow:\s*0px 0px 6px color-mix\(in srgb, var\(--shadow-black\) 6%, transparent\)/);
 
             // Title styling
             expect(css).toMatch(/\.article-title[^{]*\{[^}]*font-size:\s*24px/);
             expect(css).toMatch(/\.article-title[^{]*\{[^}]*font-weight:\s*700/);
-            expect(css).toMatch(/\.article-title[^{]*\{[^}]*color:\s*#0F172A/);
+            expect(css).toMatch(/\.article-title[^{]*\{[^}]*color:\s*var\(--text-primary\)/);
         });
 
         it("renders Frame 2147225478: Translucent content section with short answer callout, body card, and feedback card", () => {
@@ -357,26 +357,26 @@ describe("User Dashboard → Help & Support Redesign (Figma CSS Alignment)", () 
             expect(articleCode).toContain('className="article-feedback-card');
 
             // Outer translucent container
-            expect(css).toMatch(/\.article-content-section\s*\{[^}]*background:\s*rgba\(255,\s*255,\s*255,\s*0\.6\)/);
+            expect(css).toMatch(/\.article-content-section\s*\{[^}]*background:\s*color-mix\(in srgb, var\(--surface-1\) 60%, transparent\)/);
             expect(css).toMatch(/\.article-content-section\s*\{[^}]*border-radius:\s*6px/);
             expect(css).toMatch(/\.article-content-section\s*\{[^}]*padding:\s*20px/);
 
             // Short answer callout: green left border (2px solid #16A34A), white background, 6px radius
-            expect(css).toMatch(/\.article-short-answer-callout[^{]*\{[^}]*background:\s*#FFFFFF/);
-            expect(css).toMatch(/\.article-short-answer-callout[^{]*\{[^}]*border-left:\s*2px solid #16A34A/);
+            expect(css).toMatch(/\.article-short-answer-callout[^{]*\{[^}]*background:\s*var\(--surface-1\)/);
+            expect(css).toMatch(/\.article-short-answer-callout[^{]*\{[^}]*border-left:\s*2px solid var\(--x-border-16a34a\)/);
             expect(css).toMatch(/\.article-short-answer-callout[^{]*\{[^}]*border-radius:\s*6px/);
 
             // Article body card: white background, 14px radius, 0 0 6px shadow
-            expect(css).toMatch(/\.article-body-card\s*\{[^}]*background:\s*#FFFFFF/);
+            expect(css).toMatch(/\.article-body-card\s*\{[^}]*background:\s*var\(--surface-1\)/);
             expect(css).toMatch(/\.article-body-card\s*\{[^}]*border-radius:\s*14px/);
-            expect(css).toMatch(/\.article-body-card\s*\{[^}]*box-shadow:\s*0px 0px 6px rgba\(0,\s*0,\s*0,\s*0\.06\)/);
+            expect(css).toMatch(/\.article-body-card\s*\{[^}]*box-shadow:\s*0px 0px 6px color-mix\(in srgb, var\(--shadow-black\) 6%, transparent\)/);
 
             // Feedback card: 76x36px buttons, #EBEBEB border, 6px radius
-            expect(css).toMatch(/\.article-feedback-card\s*\{[^}]*background:\s*#FFFFFF/);
+            expect(css).toMatch(/\.article-feedback-card\s*\{[^}]*background:\s*var\(--surface-1\)/);
             expect(css).toMatch(/\.article-feedback-card\s*\{[^}]*border-radius:\s*14px/);
             expect(css).toMatch(/\.feedback-action-btn[^{]*\{[^}]*width:\s*76px/);
             expect(css).toMatch(/\.feedback-action-btn[^{]*\{[^}]*height:\s*36px/);
-            expect(css).toMatch(/\.feedback-action-btn[^{]*\{[^}]*border:\s*1px solid #EBEBEB/);
+            expect(css).toMatch(/\.feedback-action-btn[^{]*\{[^}]*border:\s*1px solid var\(--border-neutral\)/);
             expect(css).toMatch(/\.feedback-action-btn[^{]*\{[^}]*border-radius:\s*6px/);
         });
 
@@ -390,19 +390,19 @@ describe("User Dashboard → Help & Support Redesign (Figma CSS Alignment)", () 
             expect(articleCode).toContain("Raise a Ticket");
 
             // CTA card
-            expect(css).toMatch(/\.article-support-cta\s*\{[^}]*background:\s*#172554/);
+            expect(css).toMatch(/\.article-support-cta\s*\{[^}]*background:\s*var\(--x-bg-172554\)/);
             expect(css).toMatch(/\.article-support-cta\s*\{[^}]*border-radius:\s*14px/);
-            expect(css).toMatch(/\.article-support-cta\s*\{[^}]*box-shadow:\s*0px 0px 6px rgba\(0,\s*0,\s*0,\s*0\.06\)/);
+            expect(css).toMatch(/\.article-support-cta\s*\{[^}]*box-shadow:\s*0px 0px 6px color-mix\(in srgb, var\(--shadow-black\) 6%, transparent\)/);
 
             // Watermark
             expect(css).toMatch(/\.article-support-cta \.cta-watermark\s*\{[^}]*font-size:\s*172/);
             expect(css).toMatch(/\.article-support-cta \.cta-watermark\s*\{[^}]*opacity:\s*0\.1/);
-            expect(css).toMatch(/\.article-support-cta \.cta-watermark\s*\{[^}]*color:\s*#FFFFFF/);
+            expect(css).toMatch(/\.article-support-cta \.cta-watermark\s*\{[^}]*color:\s*var\(--on-brand\)/);
 
             // Button
             expect(css).toMatch(/\.btn-raise-ticket-cta[^{]*\{[^}]*width:\s*143px/);
             expect(css).toMatch(/\.btn-raise-ticket-cta[^{]*\{[^}]*height:\s*46px/);
-            expect(css).toMatch(/\.btn-raise-ticket-cta[^{]*\{[^}]*background:\s*#2563EB/);
+            expect(css).toMatch(/\.btn-raise-ticket-cta[^{]*\{[^}]*background:\s*var\(--brand\)/);
             expect(css).toMatch(/\.btn-raise-ticket-cta[^{]*\{[^}]*border-radius:\s*6px/);
         });
     });
@@ -465,7 +465,7 @@ describe("User Dashboard → Help & Support Redesign (Figma CSS Alignment)", () 
             // Drawer Panel (Frame 2147225093)
             expect(css).toMatch(/\.ticket-drawer\s*\{[^}]*width:\s*590px/);
             expect(css).toMatch(/\.ticket-drawer\s*\{[^}]*right:\s*12px/);
-            expect(css).toMatch(/\.ticket-drawer\s*\{[^}]*background:\s*rgba\(255,\s*255,\s*255,\s*0\.6\)/);
+            expect(css).toMatch(/\.ticket-drawer\s*\{[^}]*background:\s*color-mix\(in srgb, var\(--surface-1\) 60%, transparent\)/);
             expect(css).toMatch(/\.ticket-drawer\s*\{[^}]*backdrop-filter:\s*blur\(20\.4px\)/);
             expect(css).toMatch(/\.ticket-drawer\s*\{[^}]*border-radius:\s*16px/);
             expect(css).toMatch(/\.ticket-drawer\s*\{[^}]*padding:\s*16px/);
@@ -479,7 +479,7 @@ describe("User Dashboard → Help & Support Redesign (Figma CSS Alignment)", () 
             expect(css).toMatch(/\.ticket-stepper-wrap\s*\{[^}]*height:\s*66px/);
             expect(css).toMatch(/\.ticket-stepper-wrap\s*\{[^}]*border-radius:\s*14px/);
             expect(css).toMatch(/\.ticket-stepper-wrap\s*\{[^}]*padding:\s*20px/);
-            expect(css).toMatch(/\.ticket-stepper-wrap\s*\{[^}]*box-shadow:\s*0px 0px 6px rgba\(0,\s*0,\s*0,\s*0\.06\)/);
+            expect(css).toMatch(/\.ticket-stepper-wrap\s*\{[^}]*box-shadow:\s*0px 0px 6px color-mix\(in srgb, var\(--shadow-black\) 6%, transparent\)/);
 
             // 26px circle
             expect(css).toMatch(/\.ticket-step-circle\s*\{[^}]*width:\s*26px/);
@@ -487,11 +487,11 @@ describe("User Dashboard → Help & Support Redesign (Figma CSS Alignment)", () 
             expect(css).toMatch(/\.ticket-step-circle\s*\{[^}]*border-radius:\s*74px/);
 
             // Active circle: #2563EB with glow
-            expect(css).toMatch(/\.ticket-step-node\.active \.ticket-step-circle\s*\{[^}]*background:\s*#2563EB/);
+            expect(css).toMatch(/\.ticket-step-node\.active \.ticket-step-circle\s*\{[^}]*background:\s*var\(--brand\)/);
 
             // Upcoming circle: #E2E8F0 with 1px solid #94A3B8
-            expect(css).toMatch(/\.ticket-step-node\.upcoming \.ticket-step-circle\s*\{[^}]*background:\s*#E2E8F0/);
-            expect(css).toMatch(/\.ticket-step-node\.upcoming \.ticket-step-circle\s*\{[^}]*border:\s*1px solid #94A3B8/);
+            expect(css).toMatch(/\.ticket-step-node\.upcoming \.ticket-step-circle\s*\{[^}]*background:\s*var\(--fill-strong\)/);
+            expect(css).toMatch(/\.ticket-step-node\.upcoming \.ticket-step-circle\s*\{[^}]*border:\s*1px solid var\(--border-emphasis\)/);
         });
 
         it("renders Step 1 exact Figma header 'What Can We Help You With?' and 14 categories", () => {
@@ -521,7 +521,7 @@ describe("User Dashboard → Help & Support Redesign (Figma CSS Alignment)", () 
             const css = readFileSync(cssPath, "utf8");
 
             expect(css).toMatch(/\.ticket-category-card\s*\{[^}]*height:\s*49px/);
-            expect(css).toMatch(/\.ticket-category-card\s*\{[^}]*border:\s*1px solid #EBEBEB/);
+            expect(css).toMatch(/\.ticket-category-card\s*\{[^}]*border:\s*1px solid var\(--border-neutral\)/);
             expect(css).toMatch(/\.ticket-category-card\s*\{[^}]*border-radius:\s*10px/);
             expect(css).toMatch(/\.ticket-category-card\s*\{[^}]*padding:\s*16px/);
         });
@@ -535,23 +535,23 @@ describe("User Dashboard → Help & Support Redesign (Figma CSS Alignment)", () 
             // Cancel button: 71px wide, 46px high, #FFFFFF, 6px radius, #0F172A
             expect(css).toMatch(/\.ticket-drawer-btn-cancel\s*\{[^}]*width:\s*71px/);
             expect(css).toMatch(/\.ticket-drawer-btn-cancel\s*\{[^}]*height:\s*46px/);
-            expect(css).toMatch(/\.ticket-drawer-btn-cancel\s*\{[^}]*background:\s*#FFFFFF/);
+            expect(css).toMatch(/\.ticket-drawer-btn-cancel\s*\{[^}]*background:\s*var\(--surface-1\)/);
             expect(css).toMatch(/\.ticket-drawer-btn-cancel\s*\{[^}]*border-radius:\s*6px/);
-            expect(css).toMatch(/\.ticket-drawer-btn-cancel\s*\{[^}]*color:\s*#0F172A/);
+            expect(css).toMatch(/\.ticket-drawer-btn-cancel\s*\{[^}]*color:\s*var\(--text-primary\)/);
 
             // Save as Draft button: 114px wide, 46px high, #FFFFFF, 6px radius, #0F172A
             expect(css).toMatch(/\.ticket-drawer-btn-draft\s*\{[^}]*width:\s*114px/);
             expect(css).toMatch(/\.ticket-drawer-btn-draft\s*\{[^}]*height:\s*46px/);
-            expect(css).toMatch(/\.ticket-drawer-btn-draft\s*\{[^}]*background:\s*#FFFFFF/);
+            expect(css).toMatch(/\.ticket-drawer-btn-draft\s*\{[^}]*background:\s*var\(--surface-1\)/);
             expect(css).toMatch(/\.ticket-drawer-btn-draft\s*\{[^}]*border-radius:\s*6px/);
-            expect(css).toMatch(/\.ticket-drawer-btn-draft\s*\{[^}]*color:\s*#0F172A/);
+            expect(css).toMatch(/\.ticket-drawer-btn-draft\s*\{[^}]*color:\s*var\(--text-primary\)/);
 
             // Continue button: 84px wide, 46px high, #2563EB, 6px radius, #FFFFFF
             expect(css).toMatch(/\.ticket-drawer-btn-continue\s*\{[^}]*width:\s*84px/);
             expect(css).toMatch(/\.ticket-drawer-btn-continue\s*\{[^}]*height:\s*46px/);
-            expect(css).toMatch(/\.ticket-drawer-btn-continue\s*\{[^}]*background:\s*#2563EB/);
+            expect(css).toMatch(/\.ticket-drawer-btn-continue\s*\{[^}]*background:\s*var\(--brand\)/);
             expect(css).toMatch(/\.ticket-drawer-btn-continue\s*\{[^}]*border-radius:\s*6px/);
-            expect(css).toMatch(/\.ticket-drawer-btn-continue\s*\{[^}]*color:\s*#FFFFFF/);
+            expect(css).toMatch(/\.ticket-drawer-btn-continue\s*\{[^}]*color:\s*var\(--on-brand\)/);
         });
 
         it("includes responsive rules for mobile/tablet drawer fitting cleanly without right-side overflow", () => {

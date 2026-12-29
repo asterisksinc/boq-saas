@@ -28,7 +28,7 @@ describe("Costing Category Detail & Overview Redesign (Figma CSS Accurate & Gap-
       expect(cssContent).toMatch(/\.costing-back-link\s*\{[^}]*font-family:\s*'Urbanist'/);
       expect(cssContent).toMatch(/\.costing-back-link\s*\{[^}]*font-size:\s*16px;/);
       expect(cssContent).toMatch(/\.costing-back-link\s*\{[^}]*font-weight:\s*500;/);
-      expect(cssContent).toMatch(/\.costing-back-link\s*\{[^}]*color:\s*#475569;/);
+      expect(cssContent).toMatch(/\.costing-back-link\s*\{[^}]*color:\s*var\(--text-secondary\);/);
       expect(detailContent).toContain('className="costing-back-link"');
       expect(detailContent).toContain("Back to Categories");
     });
@@ -51,7 +51,7 @@ describe("Costing Category Detail & Overview Redesign (Figma CSS Accurate & Gap-
       expect(cssContent).toContain(".costing-detail-actions");
       expect(cssContent).toContain(".costing-detail-action-btn");
       expect(cssContent).toMatch(/\.costing-detail-action-btn\s*\{[^}]*padding:\s*14px 20px;/);
-      expect(cssContent).toMatch(/\.costing-detail-action-btn\s*\{[^}]*border:\s*1px solid #E2E8F0;/);
+      expect(cssContent).toMatch(/\.costing-detail-action-btn\s*\{[^}]*border:\s*1px solid var\(--border-default\);/);
       expect(cssContent).toMatch(/\.costing-detail-action-btn\s*\{[^}]*border-radius:\s*6px;/);
       expect(detailContent).toContain("handleDuplicateCategory");
       expect(detailContent).toContain("setIsEditCategoryOpen(true)");
@@ -65,8 +65,8 @@ describe("Costing Category Detail & Overview Redesign (Figma CSS Accurate & Gap-
       expect(cssContent).toContain(".costing-detail-metrics-grid");
       expect(cssContent).toMatch(/\.costing-detail-metrics-grid\s*\{[^}]*grid-template-columns:\s*repeat\(4,\s*minmax\(0,\s*1fr\)\);/);
       expect(cssContent).toContain(".costing-metric-card");
-      expect(cssContent).toMatch(/\.costing-metric-card\s*\{[^}]*background:\s*rgba\(255,\s*255,\s*255,\s*0\.6\);/);
-      expect(cssContent).toMatch(/\.costing-metric-card\s*\{[^}]*border:\s*1px solid #E2E8F0;/);
+      expect(cssContent).toMatch(/\.costing-metric-card\s*\{[^}]*background:\s*color-mix\(in srgb, var\(--surface-1\) 60%, transparent\);/);
+      expect(cssContent).toMatch(/\.costing-metric-card\s*\{[^}]*border:\s*1px solid var\(--border-default\);/);
       expect(cssContent).toMatch(/\.costing-metric-card\s*\{[^}]*border-radius:\s*6px;/);
       expect(cssContent).toContain(".costing-metric-label");
       expect(cssContent).toContain(".costing-metric-value");
@@ -91,8 +91,8 @@ describe("Costing Category Detail & Overview Redesign (Figma CSS Accurate & Gap-
       expect(cssContent).toContain(".costing-subtabs-bar");
       expect(cssContent).toContain(".costing-subtabs-list");
       expect(cssContent).toContain(".costing-subtab-btn");
-      expect(cssContent).toMatch(/\.costing-subtab-btn\.is-active\s*\{[^}]*background:\s*#EFF6FF;/);
-      expect(cssContent).toMatch(/\.costing-subtab-btn\.is-active\s*\{[^}]*color:\s*#2563EB;/);
+      expect(cssContent).toMatch(/\.costing-subtab-btn\.is-active\s*\{[^}]*background:\s*var\(--info-bg\);/);
+      expect(cssContent).toMatch(/\.costing-subtab-btn\.is-active\s*\{[^}]*color:\s*var\(--link\);/);
       expect(detailContent).toContain('tabs: SubTab[] = ["Overview", "Sub Categories", "Items", "Pricing Defaults", "Activity"]');
       expect(detailContent).toContain('className={`costing-subtab-btn ${activeTab === tab ? "is-active" : ""}`}');
     });
@@ -109,7 +109,7 @@ describe("Costing Category Detail & Overview Redesign (Figma CSS Accurate & Gap-
       expect(cssContent).toContain(".costing-overview-panel-card");
       expect(cssContent).toContain(".costing-overview-panel-title");
       expect(cssContent).toContain(".costing-overview-inner-card");
-      expect(cssContent).toMatch(/\.costing-overview-inner-card\s*\{[^}]*box-shadow:\s*0px 0px 6px rgba\(0,\s*0,\s*0,\s*0\.06\);/);
+      expect(cssContent).toMatch(/\.costing-overview-inner-card\s*\{[^}]*box-shadow:\s*0px 0px 6px color-mix\(in srgb, var\(--shadow-black\) 6%, transparent\);/);
       expect(cssContent).toMatch(/\.costing-overview-inner-card\s*\{[^}]*border-radius:\s*14px;/);
       expect(cssContent).toContain(".costing-kv-grid");
       expect(cssContent).toContain(".costing-kv-item");

@@ -153,7 +153,7 @@ export default function UploadModal({
                                 aria-label="Choose files to upload"
                             />
                             <div className="doc-upload-icon-sq">
-                                <Upload size={20} color="#64748B" />
+                                <Upload size={20} color="var(--text-tertiary)" />
                             </div>
                             <div className="doc-upload-text">
                                 <strong>Drop files here</strong>
@@ -169,7 +169,7 @@ export default function UploadModal({
                                             <span style={{ fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                                                 {file.name}
                                             </span>
-                                            <span style={{ fontSize: 11, color: "#64748B" }}>
+                                            <span style={{ fontSize: 11, color: "var(--text-tertiary)" }}>
                                                 {formatSize(file.size)}
                                             </span>
                                         </div>

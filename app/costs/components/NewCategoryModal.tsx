@@ -187,10 +187,10 @@ export default function NewCategoryModal({
                             style={{
                                 width: "100%",
                                 padding: "12px 14px",
-                                background: "#FEF2F2",
-                                border: "1px solid #FECACA",
+                                background: "var(--danger-bg)",
+                                border: "1px solid var(--danger-border)",
                                 borderRadius: "8px",
-                                color: "#B91C1C",
+                                color: "var(--danger-fg)",
                                 fontSize: "13px",
                                 boxSizing: "border-box"
                             }}

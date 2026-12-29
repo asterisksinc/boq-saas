@@ -46,9 +46,9 @@ describe("BOQ Template Detail → Costing Tab Figma Redesign Verification", () =
     expect(css).toContain(".boq-costing-metrics-row");
     expect(css).toContain(".boq-costing-metric-card");
     expect(css).toContain(".boq-costing-metric-val.green");
-    expect(css).toContain("#16A34A"); // Green for indicative base cost
+    expect(css).toContain("var(--success-solid)"); // Green for indicative base cost
     expect(css).toContain(".boq-costing-metric-val.blue");
-    expect(css).toContain("#2563EB"); // Blue for rate mapping
+    expect(css).toContain("var(--link)"); // Blue for rate mapping
   });
 
   it("6. Verifies CSS specifications for Costing Table Panel and 12-column Table", () => {
@@ -56,7 +56,7 @@ describe("BOQ Template Detail → Costing Tab Figma Redesign Verification", () =
     expect(css).toContain(".boq-costing-table-panel");
     expect(css).toContain(".boq-costing-table");
     expect(css).toContain(".boq-costing-thead-tr");
-    expect(css).toContain("background: #E4ECFB");
+    expect(css).toContain("background: var(--tint-blue-3)");
     expect(css).toContain(".boq-costing-tbody-tr");
     expect(css).toContain("height: 56px");
     expect(css).toContain(".boq-costing-status-pill.mapped");
@@ -77,7 +77,7 @@ describe("BOQ Template Detail → Costing Tab Figma Redesign Verification", () =
     expect(css).toContain(".boq-costing-duplicate-btn");
     expect(css).toContain(".boq-costing-remove-btn");
     expect(css).toContain(".boq-costing-save-btn");
-    expect(css).toContain("background: #2563EB");
+    expect(css).toContain("background: var(--brand)");
   });
 
   it("8. Verifies component contains all required elements from Figma spec", () => {

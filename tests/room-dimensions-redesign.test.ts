@@ -11,8 +11,8 @@ describe("Step 3: Room Dimensions Redesign & Integration Tests", () => {
       expect(css).toContain(".room-metric-card");
       expect(css).toContain(".room-metric-value.configured");
       expect(css).toContain(".room-metric-value.pending");
-      expect(css).toContain("#16A34A"); // Configured green
-      expect(css).toContain("#D97706"); // Pending amber
+      expect(css).toContain("var(--success-solid)"); // Configured green
+      expect(css).toContain("var(--warning-solid)"); // Pending amber
     });
 
     it("defines the two-column workspace layout with 380px left panel and responsive styling", () => {
@@ -26,7 +26,7 @@ describe("Step 3: Room Dimensions Redesign & Integration Tests", () => {
     it("defines room list items with active selection borders, badges, and typography", () => {
       expect(css).toContain(".project-room-item");
       expect(css).toContain(".project-room-item.active");
-      expect(css).toContain("box-shadow: 0px 0px 0px 2px rgba(37, 99, 235, 0.1);");
+      expect(css).toContain("box-shadow: 0px 0px 0px 2px color-mix(in srgb, var(--brand) 10%, transparent);");
       expect(css).toContain(".project-room-num-badge");
       expect(css).toContain(".project-room-status.configured");
       expect(css).toContain(".project-room-status.pending");
@@ -39,7 +39,7 @@ describe("Step 3: Room Dimensions Redesign & Integration Tests", () => {
       expect(css).toContain(".dimension-times-separator");
       expect(css).toContain(".room-summary-calc-panel");
       expect(css).toContain(".room-calc-big-num");
-      expect(css).toContain("#2563EB"); // Primary blue
+      expect(css).toContain("var(--link)"); // Primary blue
       expect(css).toContain(".room-notes-textarea");
       expect(css).toContain(".room-ref-dropzone");
       expect(css).toContain(".room-form-save-btn");

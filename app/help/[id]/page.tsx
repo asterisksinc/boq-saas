@@ -234,15 +234,15 @@ function ArticleDetailSkeleton() {
         <div className="article-view" aria-label="Loading article details">
             {/* Back Nav Skeleton */}
             <div className="article-back-nav">
-                <div style={{ width: "180px", height: "24px", background: "#E2E8F0", borderRadius: "6px" }} />
+                <div style={{ width: "180px", height: "24px", background: "var(--fill-strong)", borderRadius: "6px" }} />
             </div>
 
             {/* Frame 2147225477: Metadata Skeleton */}
             <div className="article-meta-section help-article-page__section">
-                <div style={{ width: "120px", height: "18px", background: "rgba(100, 116, 139, 0.2)", borderRadius: "4px" }} />
+                <div style={{ width: "120px", height: "18px", background: "color-mix(in srgb, var(--text-tertiary) 20%, transparent)", borderRadius: "4px" }} />
                 <div className="article-title-card help-article-page__card">
-                    <div style={{ width: "65%", height: "28px", background: "#E2E8F0", borderRadius: "6px", marginBottom: "8px" }} />
-                    <div style={{ width: "40%", height: "16px", background: "#F1F5F9", borderRadius: "4px" }} />
+                    <div style={{ width: "65%", height: "28px", background: "var(--fill-strong)", borderRadius: "6px", marginBottom: "8px" }} />
+                    <div style={{ width: "40%", height: "16px", background: "var(--surface-3)", borderRadius: "4px" }} />
                 </div>
             </div>
 
@@ -250,26 +250,26 @@ function ArticleDetailSkeleton() {
             <div className="article-content-section help-article-page__section">
                 {/* Short Answer Skeleton */}
                 <div className="article-short-answer-callout help-article-page__card">
-                    <div style={{ width: "90px", height: "18px", background: "rgba(22, 163, 74, 0.2)", borderRadius: "4px", marginBottom: "6px" }} />
-                    <div style={{ width: "100%", height: "16px", background: "#F1F5F9", borderRadius: "4px" }} />
+                    <div style={{ width: "90px", height: "18px", background: "color-mix(in srgb, var(--success-solid) 20%, transparent)", borderRadius: "4px", marginBottom: "6px" }} />
+                    <div style={{ width: "100%", height: "16px", background: "var(--surface-3)", borderRadius: "4px" }} />
                 </div>
 
                 {/* Body Card Skeleton */}
                 <div className="article-body-card help-article-page__card" style={{ gap: "20px" }}>
-                    <div style={{ width: "140px", height: "18px", background: "#E2E8F0", borderRadius: "4px" }} />
-                    <div style={{ width: "100%", height: "16px", background: "#F8FAFC", borderRadius: "4px" }} />
-                    <div style={{ width: "95%", height: "16px", background: "#F8FAFC", borderRadius: "4px" }} />
-                    <div style={{ width: "120px", height: "18px", background: "#E2E8F0", borderRadius: "4px", marginTop: "12px" }} />
-                    <div style={{ width: "80%", height: "16px", background: "#F8FAFC", borderRadius: "4px" }} />
-                    <div style={{ width: "85%", height: "16px", background: "#F8FAFC", borderRadius: "4px" }} />
+                    <div style={{ width: "140px", height: "18px", background: "var(--fill-strong)", borderRadius: "4px" }} />
+                    <div style={{ width: "100%", height: "16px", background: "var(--surface-2)", borderRadius: "4px" }} />
+                    <div style={{ width: "95%", height: "16px", background: "var(--surface-2)", borderRadius: "4px" }} />
+                    <div style={{ width: "120px", height: "18px", background: "var(--fill-strong)", borderRadius: "4px", marginTop: "12px" }} />
+                    <div style={{ width: "80%", height: "16px", background: "var(--surface-2)", borderRadius: "4px" }} />
+                    <div style={{ width: "85%", height: "16px", background: "var(--surface-2)", borderRadius: "4px" }} />
                 </div>
 
                 {/* Feedback Skeleton */}
                 <div className="article-feedback-card help-article-page__card">
-                    <div style={{ width: "160px", height: "18px", background: "#E2E8F0", borderRadius: "4px" }} />
+                    <div style={{ width: "160px", height: "18px", background: "var(--fill-strong)", borderRadius: "4px" }} />
                     <div style={{ display: "flex", gap: "16px" }}>
-                        <div style={{ width: "76px", height: "36px", background: "#F1F5F9", borderRadius: "6px" }} />
-                        <div style={{ width: "76px", height: "36px", background: "#F1F5F9", borderRadius: "6px" }} />
+                        <div style={{ width: "76px", height: "36px", background: "var(--surface-3)", borderRadius: "6px" }} />
+                        <div style={{ width: "76px", height: "36px", background: "var(--surface-3)", borderRadius: "6px" }} />
                     </div>
                 </div>
             </div>
@@ -277,10 +277,10 @@ function ArticleDetailSkeleton() {
             {/* Frame 2147225027: Bottom CTA Skeleton */}
             <div className="article-support-cta help-support-cta help-article-page__card">
                 <div style={{ display: "flex", flexDirection: "column", gap: "8px", flex: 1 }}>
-                    <div style={{ width: "160px", height: "24px", background: "rgba(255, 255, 255, 0.2)", borderRadius: "4px" }} />
-                    <div style={{ width: "320px", height: "14px", background: "rgba(255, 255, 255, 0.1)", borderRadius: "4px" }} />
+                    <div style={{ width: "160px", height: "24px", background: "color-mix(in srgb, var(--surface-1) 20%, transparent)", borderRadius: "4px" }} />
+                    <div style={{ width: "320px", height: "14px", background: "color-mix(in srgb, var(--surface-1) 10%, transparent)", borderRadius: "4px" }} />
                 </div>
-                <div style={{ width: "143px", height: "46px", background: "rgba(37, 99, 235, 0.5)", borderRadius: "6px" }} />
+                <div style={{ width: "143px", height: "46px", background: "color-mix(in srgb, var(--info-solid) 50%, transparent)", borderRadius: "6px" }} />
             </div>
         </div>
     );
@@ -505,11 +505,11 @@ export default function ArticleDetailPage() {
                         </div>
                     ) : (
                         <div className="empty-state article-not-found-card" style={{ padding: "60px 20px", textAlign: "center" }}>
-                            <AlertCircle size={40} style={{ color: "#EF4444", margin: "0 auto 12px" }} />
-                            <h3 style={{ fontFamily: "Urbanist", fontSize: "20px", fontWeight: 700, color: "#0F172A", margin: "0 0 8px" }}>
+                            <AlertCircle size={40} style={{ color: "var(--danger-bright)", margin: "0 auto 12px" }} />
+                            <h3 style={{ fontFamily: "Urbanist", fontSize: "20px", fontWeight: 700, color: "var(--text-primary)", margin: "0 0 8px" }}>
                                 Article not found
                             </h3>
-                            <p style={{ fontFamily: "Urbanist", fontSize: "14px", color: "#64748B", margin: "0 0 20px" }}>
+                            <p style={{ fontFamily: "Urbanist", fontSize: "14px", color: "var(--text-tertiary)", margin: "0 0 20px" }}>
                                 The requested help article could not be located.
                             </p>
                             <button

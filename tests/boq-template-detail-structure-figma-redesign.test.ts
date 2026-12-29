@@ -46,9 +46,9 @@ describe("BOQ Template Detail → BOQ Structure Figma Redesign Verification", ()
     expect(css).toContain(".boq-struct-metrics-row");
     expect(css).toContain(".boq-struct-metric-card");
     expect(css).toContain(".boq-struct-metric-val.green");
-    expect(css).toContain("#16A34A"); // Green for indicative base cost
+    expect(css).toContain("var(--success-solid)"); // Green for indicative base cost
     expect(css).toContain(".boq-struct-metric-val.blue");
-    expect(css).toContain("#2563EB"); // Blue for rate mapping
+    expect(css).toContain("var(--link)"); // Blue for rate mapping
   });
 
   it("6. Verifies CSS specifications for Left Sidebar (Frame 2147225071)", () => {
@@ -58,7 +58,7 @@ describe("BOQ Template Detail → BOQ Structure Figma Redesign Verification", ()
     expect(css).toContain(".boq-struct-search-box");
     expect(css).toContain("height: 46px");
     expect(css).toContain(".boq-struct-add-section-btn");
-    expect(css).toContain("background: #2563EB");
+    expect(css).toContain("background: var(--brand)");
   });
 
   it("7. Verifies CSS specifications for Right Items Panel and Table (Frame 2147225085 & 57)", () => {
@@ -66,7 +66,7 @@ describe("BOQ Template Detail → BOQ Structure Figma Redesign Verification", ()
     expect(css).toContain(".boq-struct-items-panel");
     expect(css).toContain(".boq-struct-table");
     expect(css).toContain(".boq-struct-thead-tr");
-    expect(css).toContain("background: #E4ECFB");
+    expect(css).toContain("background: var(--tint-blue-3)");
     expect(css).toContain(".boq-struct-tbody-tr");
     expect(css).toContain("height: 56px");
     expect(css).toContain(".boq-struct-total-tr");
@@ -118,7 +118,7 @@ describe("BOQ Template Detail → BOQ Structure Figma Redesign Verification", ()
     const css = fs.readFileSync(cssPath, "utf-8");
     expect(css).toContain(".boq-struct-inspector-panel");
     expect(css).toContain("width: 310px");
-    expect(css).toContain("background: rgba(255, 255, 255, 0.6)");
+    expect(css).toContain("background: color-mix(in srgb, var(--surface-1) 60%, transparent)");
     expect(css).toContain(".boq-struct-inspector-panel-header");
     expect(css).toContain(".boq-struct-inspector-identity");
     expect(css).toContain(".boq-struct-inspector-tabs-wrap");
@@ -126,9 +126,9 @@ describe("BOQ Template Detail → BOQ Structure Figma Redesign Verification", ()
     expect(css).toContain(".boq-struct-inspector-duplicate-btn");
     expect(css).toContain("width: 127px");
     expect(css).toContain(".boq-struct-inspector-remove-btn");
-    expect(css).toContain("color: #DC2626");
+    expect(css).toContain("color: var(--danger-solid)");
     expect(css).toContain(".boq-struct-inspector-save-btn");
-    expect(css).toContain("background: #2563EB");
+    expect(css).toContain("background: var(--brand)");
   });
 
   it("11. Verifies Item Inspector contains all 5 tabs and specification fields from Figma spec", () => {

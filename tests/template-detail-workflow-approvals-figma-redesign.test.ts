@@ -58,7 +58,7 @@ describe("Project Template Detail → Workflow → Approvals Figma Redesign Veri
     // KPI grid and card styling in CSS
     expect(css).toMatch(/\.td-wf-approvals-kpi-grid\s*\{[^}]*grid-template-columns:\s*repeat\(4,\s*1fr\)/);
     expect(css).toMatch(/\.td-wf-approvals-kpi-card\s*\{[^}]*height:\s*116px/);
-    expect(css).toMatch(/\.td-wf-approvals-kpi-card\s*\{[^}]*background:\s*rgba\(255,\s*255,\s*255,\s*0\.6\)/);
+    expect(css).toMatch(/\.td-wf-approvals-kpi-card\s*\{[^}]*background:\s*color-mix\(in srgb, var\(--surface-1\) 60%, transparent\)/);
   });
 
   it("3. Verifies 10-Column Approval Flows Table matches Figma Frame 2147225085", () => {
@@ -72,7 +72,7 @@ describe("Project Template Detail → Workflow → Approvals Figma Redesign Veri
     expect(approvalsViewCode).toContain("LAST UPDATED");
 
     // Table header background #E4ECFB and height 36px
-    expect(css).toMatch(/\.td-wf-approvals-datatable thead tr\s*\{[^}]*background:\s*#E4ECFB/);
+    expect(css).toMatch(/\.td-wf-approvals-datatable thead tr\s*\{[^}]*background:\s*var\(--tint-blue-3\)/);
     expect(css).toMatch(/\.td-wf-approvals-datatable thead tr\s*\{[^}]*height:\s*36px/);
 
     // Row height 56px and divider
@@ -81,14 +81,14 @@ describe("Project Template Detail → Workflow → Approvals Figma Redesign Veri
     // Approver avatar badges (Ellipse 22 - 32px colored circles)
     expect(css).toMatch(/\.td-approver-avatar-bubble\s*\{[^}]*width:\s*32px/);
     expect(css).toMatch(/\.td-approver-avatar-bubble\s*\{[^}]*height:\s*32px/);
-    expect(css).toMatch(/\.td-approver-avatar-bubble\.red\s*\{[^}]*color:\s*#DC2626/);
-    expect(css).toMatch(/\.td-approver-avatar-bubble\.green\s*\{[^}]*color:\s*#16A34A/);
-    expect(css).toMatch(/\.td-approver-avatar-bubble\.blue\s*\{[^}]*color:\s*#2563EB/);
+    expect(css).toMatch(/\.td-approver-avatar-bubble\.red\s*\{[^}]*color:\s*var\(--danger-solid\)/);
+    expect(css).toMatch(/\.td-approver-avatar-bubble\.green\s*\{[^}]*color:\s*var\(--success-solid\)/);
+    expect(css).toMatch(/\.td-approver-avatar-bubble\.blue\s*\{[^}]*color:\s*var\(--link\)/);
 
     // Status pill
-    expect(css).toMatch(/\.td-figma-status-pill\.status-active\s*\{[^}]*color:\s*#16A34A/);
-    expect(css).toMatch(/\.td-figma-status-pill\.status-draft\s*\{[^}]*color:\s*#CA8A04/);
-    expect(css).toMatch(/\.td-figma-status-pill\.status-attention\s*\{[^}]*color:\s*#DC2626/);
+    expect(css).toMatch(/\.td-figma-status-pill\.status-active\s*\{[^}]*color:\s*var\(--success-solid\)/);
+    expect(css).toMatch(/\.td-figma-status-pill\.status-draft\s*\{[^}]*color:\s*var\(--x-text-ca8a04\)/);
+    expect(css).toMatch(/\.td-figma-status-pill\.status-attention\s*\{[^}]*color:\s*var\(--danger-solid\)/);
   });
 
   it("4. Verifies Pagination footer matches Figma Frame 2147225165", () => {
@@ -104,10 +104,10 @@ describe("Project Template Detail → Workflow → Approvals Figma Redesign Veri
     expect(approvalsViewCode).toContain("on Approval");
 
     // Preview grid & cards
-    expect(css).toMatch(/\.td-approval-preview-section-figma\s*\{[^}]*background:\s*rgba\(255,\s*255,\s*255,\s*0\.6\)/);
+    expect(css).toMatch(/\.td-approval-preview-section-figma\s*\{[^}]*background:\s*color-mix\(in srgb, var\(--surface-1\) 60%, transparent\)/);
     expect(css).toMatch(/\.preview-steps-grid-figma\s*\{[^}]*grid-template-columns:\s*repeat\(4,\s*1fr\)/);
     expect(css).toMatch(/\.preview-step-card-figma\s*\{[^}]*border-radius:\s*14px/);
-    expect(css).toMatch(/\.preview-step-card-figma\s*\{[^}]*background:\s*#FFFFFF/);
+    expect(css).toMatch(/\.preview-step-card-figma\s*\{[^}]*background:\s*var\(--surface-1\)/);
     expect(css).toMatch(/\.preview-step-card-figma \.step-title-figma\s*\{[^}]*font-size:\s*28px/);
   });
 

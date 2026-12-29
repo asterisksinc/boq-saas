@@ -119,7 +119,7 @@ export const ApprovalRules: React.FC<ApprovalRulesProps> = ({
                 <div className="boq-approval-row-1020">
                     <div className="boq-approval-field-500 boq-form-group">
                         <label htmlFor="approval-min-value-input" className="boq-pricing-label boq-form-label">
-                            Min Value for Approval (₹) <span className="boq-required" style={{ color: "#EF4444" }}>*</span>
+                            Min Value for Approval (₹) <span className="boq-required" style={{ color: "var(--danger-bright)" }}>*</span>
                         </label>
                         <input
                             id="approval-min-value-input"
@@ -138,7 +138,7 @@ export const ApprovalRules: React.FC<ApprovalRulesProps> = ({
 
                     <div className="boq-approval-field-500 boq-form-group">
                         <label htmlFor="approval-discount-threshold-input" className="boq-pricing-label boq-form-label">
-                            Discount Approval Threshold (%) <span className="boq-required" style={{ color: "#EF4444" }}>*</span>
+                            Discount Approval Threshold (%) <span className="boq-required" style={{ color: "var(--danger-bright)" }}>*</span>
                         </label>
                         <input
                             id="approval-discount-threshold-input"
@@ -159,7 +159,7 @@ export const ApprovalRules: React.FC<ApprovalRulesProps> = ({
                 <div className="boq-approval-row-1020">
                     <div className="boq-approval-field-500 boq-form-group">
                         <label htmlFor="approval-margin-threshold-input" className="boq-pricing-label boq-form-label">
-                            Margin Approval Threshold (%) <span className="boq-required" style={{ color: "#EF4444" }}>*</span>
+                            Margin Approval Threshold (%) <span className="boq-required" style={{ color: "var(--danger-bright)" }}>*</span>
                         </label>
                         <input
                             id="approval-margin-threshold-input"

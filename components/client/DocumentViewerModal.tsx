@@ -29,7 +29,7 @@ export function DocumentViewerModal({
                 position: "fixed",
                 inset: 0,
                 zIndex: 60,
-                backgroundColor: "rgba(15, 23, 42, 0.65)",
+                backgroundColor: "color-mix(in srgb, var(--scrim-ink) 65%, transparent)",
                 backdropFilter: "blur(4px)",
                 display: "flex",
                 alignItems: "center",
@@ -42,7 +42,7 @@ export function DocumentViewerModal({
         >
             <div
                 style={{
-                    backgroundColor: "#ffffff",
+                    backgroundColor: "var(--surface-1)",
                     borderRadius: "16px",
                     width: "100%",
                     maxWidth: "880px",
@@ -50,7 +50,7 @@ export function DocumentViewerModal({
                     maxHeight: "840px",
                     display: "flex",
                     flexDirection: "column",
-                    boxShadow: "0 25px 50px -12px rgba(0, 0, 0, 0.25)",
+                    boxShadow: "0 25px 50px -12px color-mix(in srgb, var(--shadow-black) 25%, transparent)",
                     overflow: "hidden",
                 }}
             >
@@ -58,11 +58,11 @@ export function DocumentViewerModal({
                 <div
                     style={{
                         padding: "16px 24px",
-                        borderBottom: "1px solid #E2E8F0",
+                        borderBottom: "1px solid var(--border-default)",
                         display: "flex",
                         alignItems: "center",
                         justifyContent: "space-between",
-                        backgroundColor: "#F8FAFC",
+                        backgroundColor: "var(--surface-2)",
                     }}
                 >
                     <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
@@ -71,13 +71,13 @@ export function DocumentViewerModal({
                                 width: "40px",
                                 height: "40px",
                                 borderRadius: "10px",
-                                backgroundColor: isSigned ? "#ECFDF5" : "#EFF6FF",
+                                backgroundColor: isSigned ? "var(--x-bg-ecfdf5)" : "var(--info-bg)",
                                 display: "flex",
                                 alignItems: "center",
                                 justifyContent: "center",
                             }}
                         >
-                            <FileText size={20} color={isSigned ? "#059669" : "#2563EB"} />
+                            <FileText size={20} color={isSigned ? "var(--x-text-059669)" : "var(--link)"} />
                         </div>
                         <div>
                             <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
@@ -86,7 +86,7 @@ export function DocumentViewerModal({
                                         margin: 0,
                                         fontSize: "16px",
                                         fontWeight: 600,
-                                        color: "#0F172A",
+                                        color: "var(--text-primary)",
                                     }}
                                 >
                                     {document.title}
@@ -97,8 +97,8 @@ export function DocumentViewerModal({
                                         fontWeight: 600,
                                         padding: "2px 8px",
                                         borderRadius: "999px",
-                                        backgroundColor: isSigned ? "#ECFDF5" : "#EFF6FF",
-                                        color: isSigned ? "#059669" : "#2563EB",
+                                        backgroundColor: isSigned ? "var(--x-bg-ecfdf5)" : "var(--info-bg)",
+                                        color: isSigned ? "var(--x-text-059669)" : "var(--link)",
                                     }}
                                 >
                                     {document.type.toUpperCase()}
@@ -108,7 +108,7 @@ export function DocumentViewerModal({
                                 style={{
                                     margin: "2px 0 0 0",
                                     fontSize: "12px",
-                                    color: "#64748B",
+                                    color: "var(--text-tertiary)",
                                 }}
                             >
                                 {document.referenceNumber || document.id}
@@ -129,9 +129,9 @@ export function DocumentViewerModal({
                                 gap: "6px",
                                 padding: "8px 12px",
                                 borderRadius: "8px",
-                                border: "1px solid #CBD5E1",
-                                backgroundColor: "#ffffff",
-                                color: "#334155",
+                                border: "1px solid var(--border-strong)",
+                                backgroundColor: "var(--surface-1)",
+                                color: "var(--text-body)",
                                 fontSize: "13px",
                                 fontWeight: 500,
                                 textDecoration: "none",
@@ -150,7 +150,7 @@ export function DocumentViewerModal({
                                 borderRadius: "8px",
                                 border: "none",
                                 backgroundColor: "transparent",
-                                color: "#64748B",
+                                color: "var(--text-tertiary)",
                                 display: "flex",
                                 alignItems: "center",
                                 justifyContent: "center",
@@ -166,7 +166,7 @@ export function DocumentViewerModal({
                 <div
                     style={{
                         flex: 1,
-                        backgroundColor: "#E2E8F0",
+                        backgroundColor: "var(--fill-strong)",
                         position: "relative",
                         overflow: "hidden",
                     }}
@@ -178,7 +178,7 @@ export function DocumentViewerModal({
                             width: "100%",
                             height: "100%",
                             border: "none",
-                            backgroundColor: "#ffffff",
+                            backgroundColor: "var(--surface-1)",
                         }}
                     />
                 </div>
@@ -187,8 +187,8 @@ export function DocumentViewerModal({
                 <div
                     style={{
                         padding: "14px 24px",
-                        borderTop: "1px solid #E2E8F0",
-                        backgroundColor: "#ffffff",
+                        borderTop: "1px solid var(--border-default)",
+                        backgroundColor: "var(--surface-1)",
                         display: "flex",
                         alignItems: "center",
                         justifyContent: "space-between",
@@ -197,16 +197,16 @@ export function DocumentViewerModal({
                     <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
                         {isSigned ? (
                             <>
-                                <CheckCircle2 size={16} color="#059669" />
-                                <span style={{ fontSize: "13px", color: "#059669", fontWeight: 500 }}>
+                                <CheckCircle2 size={16} color="var(--x-text-059669)" />
+                                <span style={{ fontSize: "13px", color: "var(--x-text-059669)", fontWeight: 500 }}>
                                     Signed by {document.signedBy || "Client"}
                                     {document.signedAt ? ` on ${new Date(document.signedAt).toLocaleDateString()}` : ""}
                                 </span>
                             </>
                         ) : (
                             <>
-                                <Clock size={16} color="#D97706" />
-                                <span style={{ fontSize: "13px", color: "#64748B" }}>
+                                <Clock size={16} color="var(--warning-solid)" />
+                                <span style={{ fontSize: "13px", color: "var(--text-tertiary)" }}>
                                     Document awaiting your legal electronic signature
                                 </span>
                             </>
@@ -220,9 +220,9 @@ export function DocumentViewerModal({
                             style={{
                                 padding: "8px 16px",
                                 borderRadius: "8px",
-                                border: "1px solid #CBD5E1",
-                                backgroundColor: "#ffffff",
-                                color: "#334155",
+                                border: "1px solid var(--border-strong)",
+                                backgroundColor: "var(--surface-1)",
+                                color: "var(--text-body)",
                                 fontSize: "13px",
                                 fontWeight: 500,
                                 cursor: "pointer",
@@ -242,8 +242,8 @@ export function DocumentViewerModal({
                                     padding: "8px 18px",
                                     borderRadius: "8px",
                                     border: "none",
-                                    backgroundColor: "#2563EB",
-                                    color: "#ffffff",
+                                    backgroundColor: "var(--brand)",
+                                    color: "var(--on-brand)",
                                     fontSize: "13px",
                                     fontWeight: 600,
                                     cursor: "pointer",

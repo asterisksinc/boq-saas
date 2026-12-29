@@ -43,13 +43,13 @@ describe("BOQ Creation Workflow, Blank BOQ, and Versioning Redesign", () => {
             expect(pageContent).toContain('aria-label="Close modal"');
             expect(cssContent).toContain(".boq-create-header-title {");
             expect(cssContent).toContain("font-size: 18px;");
-            expect(cssContent).toContain("color: #0F172A;");
+            expect(cssContent).toContain("color: var(--text-primary);");
         });
 
         it("renders the inner white options container (Frame 2147225091)", () => {
             expect(pageContent).toContain('className="boq-create-options-panel-redesign"');
             expect(cssContent).toContain(".boq-create-options-panel-redesign {");
-            expect(cssContent).toContain("background: #FFFFFF;");
+            expect(cssContent).toContain("background: var(--surface-1);");
             expect(cssContent).toContain("border-radius: 8px;");
             expect(cssContent).toContain("padding: 16px;");
         });
@@ -59,7 +59,7 @@ describe("BOQ Creation Workflow, Blank BOQ, and Versioning Redesign", () => {
             expect(pageContent).toContain("Start with an empty bill of quantities");
             expect(pageContent).toContain('className="boq-card-selected-indicator"');
             expect(cssContent).toContain(".boq-create-card-redesign.selected {");
-            expect(cssContent).toContain("border: 1.5px solid #2563EB;");
+            expect(cssContent).toContain("border: 1.5px solid var(--brand);");
         });
 
         it("renders Card 2: From Template option card (Frame 2147225088)", () => {
@@ -76,7 +76,7 @@ describe("BOQ Creation Workflow, Blank BOQ, and Versioning Redesign", () => {
             expect(cssContent).toContain(".boq-btn-create-continue-redesign {");
             expect(cssContent).toContain("min-width: 85px;");
             expect(cssContent).toContain("height: 46px;");
-            expect(cssContent).toContain("background: #2563EB;");
+            expect(cssContent).toContain("background: var(--brand);");
         });
     });
 
@@ -102,7 +102,7 @@ describe("BOQ Creation Workflow, Blank BOQ, and Versioning Redesign", () => {
         it("renders the inner white panel for input fields (Frame 2147225027)", () => {
             expect(detailsContent).toContain('className="boq-details-form-panel-redesign"');
             expect(cssContent).toContain(".boq-details-form-panel-redesign {");
-            expect(cssContent).toContain("background: #FFFFFF;");
+            expect(cssContent).toContain("background: var(--surface-1);");
             expect(cssContent).toContain("border-radius: 8px;");
             expect(cssContent).toContain("padding: 16px;");
         });
@@ -118,7 +118,7 @@ describe("BOQ Creation Workflow, Blank BOQ, and Versioning Redesign", () => {
             expect(detailsContent).toContain("+ Add Project");
             expect(detailsContent).toContain("setShowAddProjectDialog(true)");
             expect(cssContent).toContain(".boq-dropdown-action-bottom {");
-            expect(cssContent).toContain("color: #2563EB;");
+            expect(cssContent).toContain("color: var(--link);");
         });
 
         it("leaves Version to the backend and keeps Assigned To (Figma #88)", () => {
@@ -142,9 +142,9 @@ describe("BOQ Creation Workflow, Blank BOQ, and Versioning Redesign", () => {
             expect(detailsContent).toContain("Blank BOQ");
             expect(detailsContent).toContain("From Template");
             expect(cssContent).toContain(".boq-method-box-redesign {");
-            expect(cssContent).toContain("background: #F2F3F2;");
+            expect(cssContent).toContain("background: var(--x-bg-f2f3f2);");
             expect(cssContent).toContain("height: 52px;");
-            expect(cssContent).toContain("border: 1px solid #E2E8F0;");
+            expect(cssContent).toContain("border: 1px solid var(--border-default);");
         });
 
         it("renders footer actions: Back, Cancel, and Create BOQ (Frame 2147225094)", () => {
@@ -160,7 +160,7 @@ describe("BOQ Creation Workflow, Blank BOQ, and Versioning Redesign", () => {
             expect(cssContent).toContain(".boq-btn-details-create-redesign {");
             expect(cssContent).toContain("min-width: 104px;");
             expect(cssContent).toContain("height: 46px;");
-            expect(cssContent).toContain("background: #2563EB;");
+            expect(cssContent).toContain("background: var(--brand);");
         });
     });
 
@@ -252,7 +252,7 @@ describe("BOQ Creation Workflow, Blank BOQ, and Versioning Redesign", () => {
             expect(drawerContent).toContain('className="boq-templates-new-btn"');
             expect(drawerContent).toContain("New Template");
             expect(cssContent).toContain(".boq-templates-inner-panel {");
-            expect(cssContent).toContain("background: #FFFFFF;");
+            expect(cssContent).toContain("background: var(--surface-1);");
             expect(cssContent).toContain("border-radius: 14px;");
         });
 
@@ -264,9 +264,9 @@ describe("BOQ Creation Workflow, Blank BOQ, and Versioning Redesign", () => {
             expect(drawerContent).toContain("boq-template-card-expanded-body");
             expect(drawerContent).toContain("boq-template-preview-row");
             expect(cssContent).toContain(".boq-template-expanded-card {");
-            expect(cssContent).toContain("background: #F3F4F6;");
+            expect(cssContent).toContain("background: var(--x-bg-f3f4f6);");
             expect(cssContent).toContain(".boq-template-use-btn {");
-            expect(cssContent).toContain("border: 1px solid #2563EB;");
+            expect(cssContent).toContain("border: 1px solid var(--brand);");
         });
 
         it("integrates BoqTemplatesDrawer into BoqDetailView and handles template application to active BOQ", () => {

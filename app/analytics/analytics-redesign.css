@@ -4,10 +4,10 @@
 
 .analytics-page {
     position: relative;
-    background: #F1F5F9;
+    background: var(--surface-3);
     min-height: 100vh;
     font-family: 'Urbanist', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    color: #0F172A;
+    color: var(--text-primary);
 }
 
 /* Background subtle blue glow matching Figma Rectangle 14 */
@@ -17,7 +17,7 @@
     height: 622px;
     left: 0;
     top: 0;
-    background: linear-gradient(180deg, #2563EB -371.16%, rgba(37, 99, 235, 0) 100%);
+    background: linear-gradient(180deg, var(--brand) -371.16%, color-mix(in srgb, var(--info-solid) 0%, transparent) 100%);
     opacity: 0.5;
     pointer-events: none;
     z-index: 0;
@@ -56,7 +56,7 @@
     font-size: 18px;
     font-weight: 600;
     line-height: 120%;
-    color: #0F172A;
+    color: var(--text-primary);
     margin: 0;
 }
 
@@ -64,7 +64,7 @@
     font-size: 15px;
     font-weight: 500;
     line-height: 120%;
-    color: #64748B;
+    color: var(--text-tertiary);
     margin: 0;
 }
 
@@ -88,30 +88,30 @@
     padding: 0 16px;
     gap: 8px;
     height: 46px;
-    background: #FFFFFF;
-    border: 1px solid #E2E8F0;
+    background: var(--surface-1);
+    border: 1px solid var(--border-default);
     border-radius: 6px;
     font-size: 14px;
     font-weight: 600;
-    color: #0F172A;
+    color: var(--text-primary);
     cursor: pointer;
     transition: all 0.15s ease;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+    box-shadow: 0 1px 2px color-mix(in srgb, var(--shadow-black) 4%, transparent);
 }
 
 .rep-date-btn:hover {
-    background: #F8FAFC;
-    border-color: #CBD5E1;
+    background: var(--surface-2);
+    border-color: var(--border-strong);
 }
 
 .rep-date-menu {
     position: absolute;
     top: calc(100% + 6px);
     right: 0;
-    background: #FFFFFF;
-    border: 1px solid #E2E8F0;
+    background: var(--surface-1);
+    border: 1px solid var(--border-default);
     border-radius: 8px;
-    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 10px 15px -3px color-mix(in srgb, var(--shadow-black) 10%, transparent), 0 4px 6px -4px color-mix(in srgb, var(--shadow-black) 10%, transparent);
     min-width: 180px;
     z-index: 50;
     padding: 6px;
@@ -131,19 +131,19 @@
     border-radius: 4px;
     font-size: 13px;
     font-weight: 500;
-    color: #0F172A;
+    color: var(--text-primary);
     cursor: pointer;
     text-align: left;
     transition: background 0.1s ease;
 }
 
 .rep-date-item:hover {
-    background: #F1F5F9;
+    background: var(--surface-3);
 }
 
 .rep-date-item.active {
-    background: #EFF6FF;
-    color: #2563EB;
+    background: var(--info-bg);
+    color: var(--link);
     font-weight: 600;
 }
 
@@ -152,8 +152,8 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    background: #FFFFFF;
-    border: 1px solid #E2E8F0;
+    background: var(--surface-1);
+    border: 1px solid var(--border-default);
     border-radius: 6px;
     padding: 4px 10px;
     height: 46px;
@@ -163,14 +163,14 @@
     border: none;
     font-size: 12px;
     font-family: inherit;
-    color: #0F172A;
+    color: var(--text-primary);
     outline: none;
     background: transparent;
 }
 
 .rep-custom-apply-btn {
-    background: #2563EB;
-    color: #fff;
+    background: var(--brand);
+    color: var(--on-brand);
     border: none;
     border-radius: 4px;
     padding: 4px 8px;
@@ -188,19 +188,19 @@
     padding: 0 20px;
     gap: 8px;
     height: 46px;
-    background: #2563EB;
+    background: var(--brand);
     border: none;
     border-radius: 6px;
     font-size: 14px;
     font-weight: 600;
-    color: #FFFFFF;
+    color: var(--on-brand);
     cursor: pointer;
     transition: all 0.15s ease;
-    box-shadow: 0 1px 3px rgba(37, 99, 235, 0.3);
+    box-shadow: 0 1px 3px color-mix(in srgb, var(--brand) 30%, transparent);
 }
 
 .rep-download-btn:hover:not(:disabled) {
-    background: #1D4ED8;
+    background: var(--brand-hover);
 }
 
 .rep-download-btn:disabled {
@@ -213,8 +213,8 @@
     display: flex;
     flex-direction: row;
     align-items: center;
-    background: #FFFFFF;
-    border: 1px solid #E2E8F0;
+    background: var(--surface-1);
+    border: 1px solid var(--border-default);
     border-radius: 6px;
     padding: 6px;
     gap: 6px;
@@ -236,20 +236,20 @@
     background: transparent;
     font-size: 14px;
     font-weight: 600;
-    color: #64748B;
+    color: var(--text-tertiary);
     cursor: pointer;
     white-space: nowrap;
     transition: all 0.15s ease;
 }
 
 .rep-tab-item:hover {
-    color: #0F172A;
-    background: #F8FAFC;
+    color: var(--text-primary);
+    background: var(--surface-2);
 }
 
 .rep-tab-item.active {
-    background: #EFF6FF;
-    color: #2563EB;
+    background: var(--info-bg);
+    color: var(--link);
 }
 
 /* Alert / Error Banner */
@@ -258,9 +258,9 @@
     justify-content: space-between;
     align-items: center;
     padding: 14px 18px;
-    background: #FEF2F2;
-    border: 1px solid #FEE2E2;
-    color: #B91C1C;
+    background: var(--danger-bg);
+    border: 1px solid var(--x-border-fee2e2);
+    color: var(--danger-fg);
     border-radius: 8px;
     font-size: 14px;
 }
@@ -269,8 +269,8 @@
     display: flex;
     align-items: center;
     gap: 6px;
-    background: #B91C1C;
-    color: #FFFFFF;
+    background: var(--x-bg-b91c1c);
+    color: var(--on-brand);
     border: none;
     padding: 6px 12px;
     border-radius: 4px;
@@ -280,7 +280,7 @@
 }
 
 .rep-retry-btn:hover {
-    background: #991B1B;
+    background: var(--x-bg-991b1b);
 }
 
 /* KPI Summary Cards Grid (Frame 2147225138) */
@@ -298,8 +298,8 @@
     padding: 20px;
     gap: 8px;
     min-height: 116px;
-    background: rgba(255, 255, 255, 0.7);
-    border: 1px solid rgba(226, 232, 240, 0.8);
+    background: color-mix(in srgb, var(--surface-1) 70%, transparent);
+    border: 1px solid color-mix(in srgb, var(--line-base) 80%, transparent);
     backdrop-filter: blur(12px);
     border-radius: 6px;
     box-sizing: border-box;
@@ -308,25 +308,25 @@
 
 .rep-kpi-card:hover {
     transform: translateY(-1px);
-    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+    box-shadow: 0 4px 6px -1px color-mix(in srgb, var(--shadow-black) 5%, transparent);
 }
 
 .rep-kpi-label {
     font-size: 14px;
     font-weight: 500;
     line-height: 120%;
-    color: #64748B;
+    color: var(--text-tertiary);
 }
 
 .rep-kpi-value {
     font-size: 24px;
     font-weight: 600;
     line-height: 120%;
-    color: #0F172A;
+    color: var(--text-primary);
 }
 
 .rep-kpi-value.green {
-    color: #16A34A;
+    color: var(--success-solid);
 }
 
 .rep-kpi-trend {
@@ -340,15 +340,15 @@
 }
 
 .rep-kpi-trend.green {
-    color: #16A34A;
+    color: var(--success-solid);
 }
 
 .rep-kpi-trend.red {
-    color: #DC2626;
+    color: var(--danger-solid);
 }
 
 .rep-kpi-trend.neutral {
-    color: #64748B;
+    color: var(--text-tertiary);
 }
 
 /* Chart Row Layouts (2-column grids) */
@@ -366,8 +366,8 @@
     align-items: flex-start;
     padding: 20px;
     gap: 16px;
-    background: rgba(255, 255, 255, 0.6);
-    border: 1px solid rgba(226, 232, 240, 0.6);
+    background: color-mix(in srgb, var(--surface-1) 60%, transparent);
+    border: 1px solid color-mix(in srgb, var(--line-base) 60%, transparent);
     border-radius: 6px;
     box-sizing: border-box;
     width: 100%;
@@ -386,7 +386,7 @@
     font-size: 14px;
     font-weight: 600;
     line-height: 120%;
-    color: #64748B;
+    color: var(--text-tertiary);
     margin: 0;
 }
 
@@ -413,11 +413,11 @@
 }
 
 .rep-legend-line.blue {
-    background: #2563EB;
+    background: var(--brand);
 }
 
 .rep-legend-line.slate {
-    background: #64748B;
+    background: var(--x-bg-64748b);
 }
 
 /* Inner Chart White Card (Frame 93) */
@@ -425,8 +425,8 @@
     display: flex;
     flex-direction: column;
     width: 100%;
-    background: #FFFFFF;
-    box-shadow: 0px 0px 6px rgba(0, 0, 0, 0.06);
+    background: var(--surface-1);
+    box-shadow: 0px 0px 6px color-mix(in srgb, var(--shadow-black) 6%, transparent);
     border-radius: 14px;
     padding: 20px;
     box-sizing: border-box;
@@ -444,14 +444,14 @@
 /* Interactive SVG Chart Tooltip */
 .rep-chart-tooltip {
     position: absolute;
-    background: #0F172A;
-    color: #FFFFFF;
+    background: var(--brand-navy);
+    color: var(--on-brand);
     padding: 6px 10px;
     border-radius: 6px;
     font-size: 12px;
     pointer-events: none;
     z-index: 30;
-    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.2);
+    box-shadow: 0 4px 6px -1px color-mix(in srgb, var(--shadow-black) 20%, transparent);
     transform: translate(-50%, -100%);
     margin-top: -8px;
     white-space: nowrap;
@@ -486,14 +486,14 @@
 .rep-donut-center-num {
     font-size: 24px;
     font-weight: 700;
-    color: #0F172A;
+    color: var(--text-primary);
     line-height: 1;
 }
 
 .rep-donut-center-sub {
     font-size: 11px;
     font-weight: 500;
-    color: #64748B;
+    color: var(--text-tertiary);
     text-transform: uppercase;
     letter-spacing: 0.5px;
     margin-top: 2px;
@@ -531,13 +531,13 @@
 .rep-donut-type-name {
     font-size: 14px;
     font-weight: 500;
-    color: #64748B;
+    color: var(--text-tertiary);
 }
 
 .rep-donut-count {
     font-size: 14px;
     font-weight: 600;
-    color: #000000;
+    color: var(--x-text-000000);
 }
 
 /* Pipeline by Type Progress Bars Layout (Chart 4) */
@@ -566,7 +566,7 @@
 .rep-pipe-name {
     font-size: 14px;
     font-weight: 600;
-    color: #000000;
+    color: var(--x-text-000000);
 }
 
 .rep-pipe-metrics {
@@ -576,12 +576,12 @@
     gap: 6px;
     font-size: 13px;
     font-weight: 500;
-    color: #64748B;
+    color: var(--text-tertiary);
 }
 
 .rep-pipe-val {
     font-weight: 600;
-    color: #0F172A;
+    color: var(--text-primary);
 }
 
 .rep-segmented-bar {
@@ -597,14 +597,14 @@
     flex: 1;
     height: 12px;
     border-radius: 6px;
-    background: #F1F5F9;
+    background: var(--surface-3);
     transition: background 0.2s ease;
 }
 
 .rep-pipe-divider {
     width: 100%;
     height: 1px;
-    background: #EBEBEB;
+    background: var(--x-bg-ebebeb);
     margin-top: 4px;
 }
 
@@ -616,16 +616,16 @@
     padding: 20px;
     gap: 16px;
     width: 100%;
-    background: rgba(255, 255, 255, 0.6);
-    border: 1px solid rgba(226, 232, 240, 0.6);
+    background: color-mix(in srgb, var(--surface-1) 60%, transparent);
+    border: 1px solid color-mix(in srgb, var(--line-base) 60%, transparent);
     border-radius: 6px;
     box-sizing: border-box;
 }
 
 .rep-table-inner-wrap {
     width: 100%;
-    background: rgba(255, 255, 255, 0.85);
-    box-shadow: 0px 0px 6px rgba(0, 0, 0, 0.06);
+    background: color-mix(in srgb, var(--surface-1) 85%, transparent);
+    box-shadow: 0px 0px 6px color-mix(in srgb, var(--shadow-black) 6%, transparent);
     border-radius: 14px;
     padding: 20px;
     box-sizing: border-box;
@@ -641,12 +641,12 @@
 
 /* Table Header Frame (Frame 57) */
 .rep-thead-row th {
-    background: #E4ECFB;
+    background: var(--tint-blue-3);
     padding: 10px 16px;
     font-size: 13px;
     font-weight: 600;
     line-height: 120%;
-    color: #64748B;
+    color: var(--text-tertiary);
     text-transform: uppercase;
     text-align: left;
     white-space: nowrap;
@@ -673,8 +673,8 @@
 /* Table Body Rows (Frame 59, 88, 86, 90, 87, 89) */
 .rep-tbody-row td {
     padding: 16px;
-    border-bottom: 1px solid #EBEBEB;
-    color: #0F172A;
+    border-bottom: 1px solid var(--border-neutral);
+    color: var(--text-primary);
     font-weight: 500;
     vertical-align: middle;
 }
@@ -684,7 +684,7 @@
 }
 
 .rep-tbody-row:hover td {
-    background: rgba(248, 250, 252, 0.6);
+    background: color-mix(in srgb, var(--surface-2) 60%, transparent);
 }
 
 .rep-tbody-row td.text-right {
@@ -696,7 +696,7 @@
 }
 
 .rep-tbody-row td.text-muted {
-    color: #64748B;
+    color: var(--text-tertiary);
     font-weight: 400;
 }
 
@@ -712,8 +712,8 @@
     width: 32px;
     height: 32px;
     border-radius: 50%;
-    background: #D9D9D9;
-    color: #475569;
+    background: var(--x-bg-d9d9d9);
+    color: var(--text-secondary);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -732,7 +732,7 @@
 .rep-user-name {
     font-size: 14px;
     font-weight: 500;
-    color: #0F172A;
+    color: var(--text-primary);
 }
 
 /* Star Rating in Table */
@@ -740,7 +740,7 @@
     display: flex;
     align-items: center;
     gap: 4px;
-    color: #D97706;
+    color: var(--warning-solid);
     font-weight: 600;
     font-size: 14px;
 }
@@ -751,11 +751,11 @@
     align-items: center;
     justify-content: center;
     padding: 3px 8px;
-    background: rgba(22, 163, 74, 0.12);
+    background: color-mix(in srgb, var(--success-solid) 12%, transparent);
     border-radius: 9999px;
     font-size: 12px;
     font-weight: 600;
-    color: #16A34A;
+    color: var(--success-solid);
     letter-spacing: 0.3px;
 }
 
@@ -764,11 +764,11 @@
     align-items: center;
     justify-content: center;
     padding: 3px 8px;
-    background: rgba(100, 116, 139, 0.12);
+    background: color-mix(in srgb, var(--text-tertiary) 12%, transparent);
     border-radius: 9999px;
     font-size: 12px;
     font-weight: 600;
-    color: #64748B;
+    color: var(--text-tertiary);
     letter-spacing: 0.3px;
 }
 
@@ -785,30 +785,30 @@
 
 .rep-badge-status.active,
 .rep-badge-status.approved {
-    background: rgba(22, 163, 74, 0.12);
-    color: #16A34A;
+    background: color-mix(in srgb, var(--success-solid) 12%, transparent);
+    color: var(--success-solid);
 }
 
 .rep-badge-status.planning,
 .rep-badge-status.in_review {
-    background: rgba(217, 119, 6, 0.12);
-    color: #D97706;
+    background: color-mix(in srgb, var(--warning-solid) 12%, transparent);
+    color: var(--warning-solid);
 }
 
 .rep-badge-status.in_progress {
-    background: rgba(37, 99, 235, 0.12);
-    color: #2563EB;
+    background: color-mix(in srgb, var(--info-solid) 12%, transparent);
+    color: var(--link);
 }
 
 .rep-badge-status.on_hold,
 .rep-badge-status.archived {
-    background: rgba(100, 116, 139, 0.12);
-    color: #64748B;
+    background: color-mix(in srgb, var(--text-tertiary) 12%, transparent);
+    color: var(--text-tertiary);
 }
 
 .rep-badge-status.completed {
-    background: rgba(16, 185, 129, 0.12);
-    color: #059669;
+    background: color-mix(in srgb, var(--x-text-10b981) 12%, transparent);
+    color: var(--x-text-059669);
 }
 
 /* Search bar inside tab tables */
@@ -826,8 +826,8 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    background: #FFFFFF;
-    border: 1px solid #E2E8F0;
+    background: var(--surface-1);
+    border: 1px solid var(--border-default);
     border-radius: 6px;
     padding: 6px 12px;
     width: 260px;
@@ -839,7 +839,7 @@
     font-size: 13px;
     width: 100%;
     background: transparent;
-    color: #0F172A;
+    color: var(--text-primary);
 }
 
 /* Empty State */
@@ -851,10 +851,10 @@
     padding: 48px 24px;
     text-align: center;
     gap: 8px;
-    color: #64748B;
-    background: #FFFFFF;
+    color: var(--text-tertiary);
+    background: var(--surface-1);
     border-radius: 12px;
-    border: 1px dashed #CBD5E1;
+    border: 1px dashed var(--border-strong);
     width: 100%;
     box-sizing: border-box;
 }
@@ -862,17 +862,17 @@
 .rep-empty-title {
     font-size: 16px;
     font-weight: 600;
-    color: #0F172A;
+    color: var(--text-primary);
 }
 
 .rep-empty-sub {
     font-size: 14px;
-    color: #64748B;
+    color: var(--text-tertiary);
 }
 
 /* Loading Skeletons */
 .rep-skeleton {
-    background: linear-gradient(90deg, #E2E8F0 25%, #F1F5F9 50%, #E2E8F0 75%);
+    background: linear-gradient(90deg, var(--fill-strong) 25%, var(--surface-3) 50%, var(--fill-strong) 75%);
     background-size: 200% 100%;
     animation: repSkeletonAnim 1.5s infinite;
     border-radius: 4px;

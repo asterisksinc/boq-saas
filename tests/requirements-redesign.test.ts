@@ -19,7 +19,7 @@ describe("Step 4: Requirements Redesign & Integration Tests", () => {
       expect(css).toContain(".requirements-overview-header");
       expect(css).toContain(".requirements-overview-title");
       expect(css).toContain(".add-requirement-primary-btn");
-      expect(css).toContain("background: #2563EB;");
+      expect(css).toContain("background: var(--brand);");
       expect(css).toContain("border-radius: 6px;");
     });
 
@@ -73,7 +73,7 @@ describe("Step 4: Requirements Redesign & Integration Tests", () => {
       expect(css).toContain(".project-room-items-count-text");
       expect(css).toContain(".project-room-items-count-text.has-items");
       expect(css).toContain(".project-room-req-count-badge");
-      expect(css).toContain("#16A34A"); // Green count badge
+      expect(css).toContain("var(--success-solid)"); // Green count badge
     });
   });
 

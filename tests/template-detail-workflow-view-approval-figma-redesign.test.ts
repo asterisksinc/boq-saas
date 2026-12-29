@@ -42,7 +42,7 @@ describe("Templates - Project Templates - Template Detail - Workflow - Approvals
     expect(css).toMatch(/\.td-wf-view-approval-panel\s*\{[^}]*width:\s*310px/);
     expect(css).toMatch(/\.td-wf-view-approval-panel\s*\{[^}]*padding:\s*20px/);
     expect(css).toMatch(/\.td-wf-view-approval-panel\s*\{[^}]*gap:\s*24px/);
-    expect(css).toMatch(/\.td-wf-view-approval-panel\s*\{[^}]*background:\s*rgba\(255,\s*255,\s*255,\s*0\.6\)/);
+    expect(css).toMatch(/\.td-wf-view-approval-panel\s*\{[^}]*background:\s*color-mix\(in srgb, var\(--surface-1\) 60%, transparent\)/);
     expect(css).toMatch(/\.td-wf-view-approval-panel\s*\{[^}]*border-radius:\s*6px/);
   });
 
@@ -51,14 +51,14 @@ describe("Templates - Project Templates - Template Detail - Workflow - Approvals
     expect(css).toMatch(/\.view-apr-title\s*\{[^}]*font-family:\s*'Urbanist'/);
     expect(css).toMatch(/\.view-apr-title\s*\{[^}]*font-weight:\s*600/);
     expect(css).toMatch(/\.view-apr-title\s*\{[^}]*font-size:\s*14px/);
-    expect(css).toMatch(/\.view-apr-title\s*\{[^}]*color:\s*#64748B/);
+    expect(css).toMatch(/\.view-apr-title\s*\{[^}]*color:\s*var\(--text-tertiary\)/);
     expect(css).toMatch(/\.view-apr-title\s*\{[^}]*text-transform:\s*uppercase/);
 
     // Metadata font Urbanist, 14px, 400, color #64748B
     expect(css).toMatch(/\.view-apr-meta\s*\{[^}]*font-family:\s*'Urbanist'/);
     expect(css).toMatch(/\.view-apr-meta\s*\{[^}]*font-weight:\s*400/);
     expect(css).toMatch(/\.view-apr-meta\s*\{[^}]*font-size:\s*14px/);
-    expect(css).toMatch(/\.view-apr-meta\s*\{[^}]*color:\s*#64748B/);
+    expect(css).toMatch(/\.view-apr-meta\s*\{[^}]*color:\s*var\(--text-tertiary\)/);
 
     // Close button
     expect(approvalsViewCode).toContain("view-apr-close-btn");
@@ -68,11 +68,11 @@ describe("Templates - Project Templates - Template Detail - Workflow - Approvals
   it("4. Verifies Description & Divider lines (Rectangles 75, 76, 77)", () => {
     expect(css).toMatch(/\.view-apr-desc\s*\{[^}]*font-family:\s*'Urbanist'/);
     expect(css).toMatch(/\.view-apr-desc\s*\{[^}]*font-size:\s*12px/);
-    expect(css).toMatch(/\.view-apr-desc\s*\{[^}]*color:\s*#64748B/);
+    expect(css).toMatch(/\.view-apr-desc\s*\{[^}]*color:\s*var\(--text-tertiary\)/);
 
     // Dividers: 1px height, background #EBEBEB
     expect(css).toMatch(/\.view-apr-divider\s*\{[^}]*height:\s*1px/);
-    expect(css).toMatch(/\.view-apr-divider\s*\{[^}]*background:\s*#EBEBEB/);
+    expect(css).toMatch(/\.view-apr-divider\s*\{[^}]*background:\s*var\(--x-bg-ebebeb\)/);
 
     // Ensure 3 dividers exist in panel JSX
     const dividerMatches = (approvalsViewCode.match(/view-apr-divider/g) || []).length;
@@ -92,18 +92,18 @@ describe("Templates - Project Templates - Template Detail - Workflow - Approvals
     // CSS field row styles
     expect(css).toMatch(/\.view-apr-field-row\s*\{[^}]*display:\s*flex/);
     expect(css).toMatch(/\.view-apr-field-row\s*\{[^}]*justify-content:\s*space-between/);
-    expect(css).toMatch(/\.view-apr-field-row \.field-lbl\s*\{[^}]*color:\s*#64748B/);
-    expect(css).toMatch(/\.view-apr-field-row \.val-main\s*\{[^}]*color:\s*#0F172A/);
-    expect(css).toMatch(/\.view-apr-field-row \.val-sub\s*\{[^}]*color:\s*#64748B/);
+    expect(css).toMatch(/\.view-apr-field-row \.field-lbl\s*\{[^}]*color:\s*var\(--text-tertiary\)/);
+    expect(css).toMatch(/\.view-apr-field-row \.val-main\s*\{[^}]*color:\s*var\(--text-primary\)/);
+    expect(css).toMatch(/\.view-apr-field-row \.val-sub\s*\{[^}]*color:\s*var\(--text-tertiary\)/);
   });
 
   it("6. Verifies View Flow Button (Frame 2147225189)", () => {
     // Button styling: 49px height, white background, shadow 0px 0px 6px rgba(0,0,0,0.06), radius 6px
     expect(css).toMatch(/\.view-apr-btn-view-flow\s*\{[^}]*height:\s*49px/);
-    expect(css).toMatch(/\.view-apr-btn-view-flow\s*\{[^}]*background:\s*#FFFFFF/);
-    expect(css).toMatch(/\.view-apr-btn-view-flow\s*\{[^}]*box-shadow:\s*0px\s*0px\s*6px\s*rgba\(0,\s*0,\s*0,\s*0\.06\)/);
+    expect(css).toMatch(/\.view-apr-btn-view-flow\s*\{[^}]*background:\s*var\(--surface-1\)/);
+    expect(css).toMatch(/\.view-apr-btn-view-flow\s*\{[^}]*box-shadow:\s*0px\s*0px\s*6px\s*color-mix\(in srgb, var\(--shadow-black\) 6%, transparent\)/);
     expect(css).toMatch(/\.view-apr-btn-view-flow\s*\{[^}]*border-radius:\s*6px/);
-    expect(css).toMatch(/\.view-apr-btn-view-flow span\s*\{[^}]*color:\s*#0F172A/);
+    expect(css).toMatch(/\.view-apr-btn-view-flow span\s*\{[^}]*color:\s*var\(--text-primary\)/);
     expect(css).toMatch(/\.view-apr-btn-view-flow span\s*\{[^}]*font-weight:\s*600/);
 
     // JSX button with click handler to open flow diagram
@@ -124,7 +124,7 @@ describe("Templates - Project Templates - Template Detail - Workflow - Approvals
     // Modal CSS
     expect(css).toMatch(/\.view-flow-diagram-modal\s*\{[^}]*max-width:\s*860px/);
     expect(css).toMatch(/\.flow-step-connector\s*\{[^}]*width:\s*2px/);
-    expect(css).toMatch(/\.flow-step-connector\s*\{[^}]*background:\s*#CBD5E1/);
+    expect(css).toMatch(/\.flow-step-connector\s*\{[^}]*background:\s*var\(--fill-stronger\)/);
   });
 
   it("8. Verifies Default Data contains exact Figma values", () => {

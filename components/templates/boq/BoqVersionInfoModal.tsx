@@ -214,7 +214,7 @@ export default function BoqVersionInfoModal({
           timestamp: formatDateLine(detail.published),
           actor: detail.publishedBy || "Pradhyumn D",
           detail: `${detail.publishedBy || "User"} Published ${version}`,
-          dotColor: "#16A34A",
+          dotColor: "var(--success-solid)",
         }] : []),
         ...(detail?.approvedBy && detail.approvedBy !== "-" ? [{
           id: "act-app",
@@ -223,7 +223,7 @@ export default function BoqVersionInfoModal({
           timestamp: formatDateLine(detail.approved || detail.published || "06 Aug 2026 • 14:11"),
           actor: detail.approvedBy || "Pradhyumn D",
           detail: "Version approved for publishing",
-          dotColor: "#533AFD",
+          dotColor: "var(--x-text-533afd)",
         }] : []),
         {
           id: "act-cre",
@@ -232,7 +232,7 @@ export default function BoqVersionInfoModal({
           timestamp: formatDateLine(detail?.created || "12 Aug 2026 • 09:42 AM"),
           actor: detail?.createdBy || "Admin User",
           detail: detail?.changeSummary || "Base revision created",
-          dotColor: "#2563EB",
+          dotColor: "var(--link)",
         },
       ];
 
@@ -409,7 +409,7 @@ export default function BoqVersionInfoModal({
             </div>
           ) : error && !detail ? (
             <div className="boq-verinfo-error-state">
-              <AlertCircle size={28} color="#DC2626" />
+              <AlertCircle size={28} color="var(--danger-solid)" />
               <h4>Unable to load version information</h4>
               <p>{error}</p>
               <button
@@ -488,7 +488,7 @@ export default function BoqVersionInfoModal({
                     <div className="boq-verinfo-meta-item">
                       <span className="boq-verinfo-meta-label">Created Date & Time</span>
                       <div className="boq-verinfo-meta-val-row">
-                        <Calendar size={14} color="#64748B" />
+                        <Calendar size={14} color="var(--text-tertiary)" />
                         <span className="boq-verinfo-meta-val">{formatDateLine(detail?.created)}</span>
                       </div>
                     </div>
@@ -514,7 +514,7 @@ export default function BoqVersionInfoModal({
                     <div className="boq-verinfo-meta-item">
                       <span className="boq-verinfo-meta-label">Published Date & Time</span>
                       <div className="boq-verinfo-meta-val-row">
-                        <Clock size={14} color="#64748B" />
+                        <Clock size={14} color="var(--text-tertiary)" />
                         <span className="boq-verinfo-meta-val">{formatDateLine(detail?.published)}</span>
                       </div>
                     </div>
@@ -540,7 +540,7 @@ export default function BoqVersionInfoModal({
                     <div className="boq-verinfo-meta-item">
                       <span className="boq-verinfo-meta-label">Approval Date & Time</span>
                       <div className="boq-verinfo-meta-val-row">
-                        <ShieldCheck size={14} color="#64748B" />
+                        <ShieldCheck size={14} color="var(--text-tertiary)" />
                         <span className="boq-verinfo-meta-val">
                           {formatDateLine(detail?.approved || (currentStatus === "PUBLISHED" ? detail?.published : "-"))}
                         </span>
@@ -558,7 +558,7 @@ export default function BoqVersionInfoModal({
                         <div
                           className="boq-verinfo-timeline-dot"
                           style={{
-                            background: act.dotColor || (act.type === "PUBLISHED" ? "#16A34A" : "#533AFD"),
+                            background: act.dotColor || (act.type === "PUBLISHED" ? "var(--x-bg-16a34a)" : "var(--x-bg-533afd)"),
                           }}
                         />
                         <div className="boq-verinfo-timeline-content">

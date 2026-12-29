@@ -185,9 +185,9 @@ export default function ExcelImportModal({ isOpen, onClose, onSuccess }: ExcelIm
             <div className="excel-loaded-view">
               <div className="excel-file-badge">
                 <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                  <CheckCircle size={18} color="#10b981" />
-                  <span style={{ fontWeight: 600, color: "#0f172a" }}>{fileName}</span>
-                  <span style={{ color: "#64748b", fontSize: 12 }}>({rowCount} rows detected)</span>
+                  <CheckCircle size={18} color="var(--x-text-10b981)" />
+                  <span style={{ fontWeight: 600, color: "var(--text-primary)" }}>{fileName}</span>
+                  <span style={{ color: "var(--text-tertiary)", fontSize: 12 }}>({rowCount} rows detected)</span>
                 </div>
                 <button
                   type="button"
@@ -230,12 +230,12 @@ export default function ExcelImportModal({ isOpen, onClose, onSuccess }: ExcelIm
                   <label className="ntm-label">Detected Columns ({columns.length})</label>
                   <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 4 }}>
                     {columns.slice(0, 8).map(c => (
-                      <span key={c} style={{ background: "#f1f5f9", padding: "4px 8px", borderRadius: 4, fontSize: 12, color: "#475569" }}>
+                      <span key={c} style={{ background: "var(--surface-3)", padding: "4px 8px", borderRadius: 4, fontSize: 12, color: "var(--text-secondary)" }}>
                         {c}
                       </span>
                     ))}
                     {columns.length > 8 && (
-                      <span style={{ color: "#94a3b8", fontSize: 12, alignSelf: "center" }}>
+                      <span style={{ color: "var(--text-muted)", fontSize: 12, alignSelf: "center" }}>
                         +{columns.length - 8} more
                       </span>
                     )}

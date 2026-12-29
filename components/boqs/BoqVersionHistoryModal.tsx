@@ -83,7 +83,7 @@ export default function BoqVersionHistoryModal({
                 <div className="boq-version-history-header">
                     <div>
                         <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                            <History size={20} color="#2563EB" />
+                            <History size={20} color="var(--link)" />
                             <h3 id="boq-history-title">Version History — {boqNumber}</h3>
                         </div>
                         <p>View immutable historical snapshots and generate minor revisions.</p>
@@ -133,8 +133,8 @@ export default function BoqVersionHistoryModal({
                             <InlineLoader label="Loading version history…" />
                         </div>
                     ) : revisions.length === 0 ? (
-                        <div style={{ textAlign: "center", padding: "36px 16px", color: "#64748B" }}>
-                            <p style={{ fontFamily: "Urbanist, sans-serif", fontWeight: 600, fontSize: "15px", color: "#0F172A" }}>
+                        <div style={{ textAlign: "center", padding: "36px 16px", color: "var(--text-tertiary)" }}>
+                            <p style={{ fontFamily: "Urbanist, sans-serif", fontWeight: 600, fontSize: "15px", color: "var(--text-primary)" }}>
                                 No version history found
                             </p>
                             <p style={{ fontFamily: "Urbanist, sans-serif", fontSize: "13px" }}>
@@ -189,7 +189,7 @@ export default function BoqVersionHistoryModal({
 
                 {/* Footer */}
                 <div className="boq-version-history-footer">
-                    <span style={{ fontFamily: "Urbanist, sans-serif", fontSize: "13px", color: "#64748B" }}>
+                    <span style={{ fontFamily: "Urbanist, sans-serif", fontSize: "13px", color: "var(--text-tertiary)" }}>
                         Each revision preserves room data, line items, rates, and totals as an immutable snapshot.
                     </span>
                     <button type="button" className="boq-btn-create-cancel-redesign" onClick={onClose}>

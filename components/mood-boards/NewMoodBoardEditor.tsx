@@ -512,7 +512,7 @@ export default function NewMoodBoardEditor({
                         />
                         {isCover && (
                           <div className="mb-editor-cover-badge">
-                            <Star size={11} fill="#FFFFFF" />
+                            <Star size={11} fill="var(--on-brand)" />
                             <span>Cover</span>
                           </div>
                         )}

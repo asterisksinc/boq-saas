@@ -71,22 +71,22 @@ describe("Project Template Detail → Workflow → Milestones Figma Redesign Ver
 
   it("4. Verifies Milestone Card structure matches Figma Card 01 - 08 specification", () => {
     // Card styling
-    expect(css).toMatch(/\.td-wf-milestone-card\s*\{[^}]*border:\s*1px solid #E2E8F0/);
+    expect(css).toMatch(/\.td-wf-milestone-card\s*\{[^}]*border:\s*1px solid var\(--border-default\)/);
     expect(css).toMatch(/\.td-wf-milestone-card\s*\{[^}]*border-radius:\s*6px/);
     expect(css).toMatch(/\.td-wf-milestone-card\s*\{[^}]*min-height:\s*264px/);
 
     // Selected state matches Frame 2147225090 (2px solid #2563EB & rgba(37, 99, 235, 0.05))
-    expect(css).toMatch(/\.td-wf-milestone-card\.selected\s*\{[^}]*border:\s*2px solid #2563EB/);
-    expect(css).toMatch(/\.td-wf-milestone-card\.selected\s*\{[^}]*background:\s*rgba\(37,\s*99,\s*235,\s*0\.05\)/);
+    expect(css).toMatch(/\.td-wf-milestone-card\.selected\s*\{[^}]*border:\s*2px solid var\(--brand\)/);
+    expect(css).toMatch(/\.td-wf-milestone-card\.selected\s*\{[^}]*background:\s*color-mix\(in srgb, var\(--info-solid\) 5%, transparent\)/);
 
     // Sequence order badge 24px x 24px with rgba(37, 99, 235, 0.1)
     expect(css).toMatch(/\.td-wf-milestone-card\s+\.order-badge\s*\{[^}]*width:\s*24px/);
     expect(css).toMatch(/\.td-wf-milestone-card\s+\.order-badge\s*\{[^}]*height:\s*24px/);
-    expect(css).toMatch(/\.td-wf-milestone-card\s+\.order-badge\s*\{[^}]*background:\s*rgba\(37,\s*99,\s*235,\s*0\.1\)/);
+    expect(css).toMatch(/\.td-wf-milestone-card\s+\.order-badge\s*\{[^}]*background:\s*color-mix\(in srgb, var\(--info-solid\) 10%, transparent\)/);
 
     // Status pill CONFIGURED in green
-    expect(css).toMatch(/\.badge-configured\s*\{[^}]*background:\s*rgba\(22,\s*163,\s*74,\s*0\.12\)/);
-    expect(css).toMatch(/\.badge-configured\s*\{[^}]*color:\s*#16A34A/);
+    expect(css).toMatch(/\.badge-configured\s*\{[^}]*background:\s*color-mix\(in srgb, var\(--success-solid\) 12%, transparent\)/);
+    expect(css).toMatch(/\.badge-configured\s*\{[^}]*color:\s*var\(--success-solid\)/);
   });
 
   it("5. Verifies 8 Standard Figma Milestones are present with accurate data", () => {

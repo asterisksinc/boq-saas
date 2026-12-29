@@ -75,7 +75,7 @@ export default function TeamPerformanceReport({ data }: TeamPerformanceReportPro
                 <div className="rep-table-search-row">
                     <h3 className="rep-card-title">Team Member Performance Breakdown</h3>
                     <div className="rep-table-search-input">
-                        <Search size={14} color="#64748B" />
+                        <Search size={14} color="var(--text-tertiary)" />
                         <input
                             type="text"
                             placeholder="Search by member name, role..."
@@ -131,7 +131,7 @@ export default function TeamPerformanceReport({ data }: TeamPerformanceReportPro
                                                 </div>
                                             </td>
                                             <td>
-                                                <span style={{ textTransform: "capitalize", color: "#64748B", fontSize: "13px" }}>
+                                                <span style={{ textTransform: "capitalize", color: "var(--text-tertiary)", fontSize: "13px" }}>
                                                     {member.role || "Member"}
                                                 </span>
                                             </td>
@@ -142,7 +142,7 @@ export default function TeamPerformanceReport({ data }: TeamPerformanceReportPro
                                             </td>
                                             <td className="text-center">
                                                 <div style={{ display: "inline-flex", alignItems: "center", gap: "4px" }} className="rep-rating-cell">
-                                                    <Star size={14} fill="#D97706" color="#D97706" />
+                                                    <Star size={14} fill="var(--warning-solid)" color="var(--warning-solid)" />
                                                     <span>{rating.toFixed(1)}</span>
                                                 </div>
                                             </td>

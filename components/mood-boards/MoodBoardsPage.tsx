@@ -386,15 +386,15 @@ export default function MoodBoardsPage({ rail }: MoodBoardsPageProps) {
           {/* Main Surface (Frame 2147225139) */}
           <section className="mood-board-table-surface" aria-label="Mood Boards Display">
             {loading ? (
-              <div style={{ padding: 40, textAlign: "center", color: "#64748B" }}>
+              <div style={{ padding: 40, textAlign: "center", color: "var(--text-tertiary)" }}>
                 <InlineLoader label="Loading mood boards..." />
               </div>
             ) : loadError ? (
               <div style={{ padding: 48, textAlign: "center" }} role="alert">
-                <p style={{ color: "#B91C1C", fontWeight: 600, marginBottom: 8 }}>
+                <p style={{ color: "var(--danger-fg)", fontWeight: 600, marginBottom: 8 }}>
                   Unable to load mood boards
                 </p>
-                <p style={{ color: "#64748B", fontSize: 13, marginBottom: 16 }}>{loadError}</p>
+                <p style={{ color: "var(--text-tertiary)", fontSize: 13, marginBottom: 16 }}>{loadError}</p>
                 <button
                   type="button"
                   className="mb-btn mb-btn-secondary"

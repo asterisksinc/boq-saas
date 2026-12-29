@@ -31,7 +31,7 @@ describe("Settings My Profile Redesign — Figma Precision & Dynamic Data", () =
         // Frame 93 container: 258px width, 169px height, rgba(255, 255, 255, 0.6) bg, 6px radius, 10px padding, 12px gap
         expect(globalsCss).toMatch(/\.profile-sidebar-card\s*\{[^}]*width:\s*258px;/);
         expect(globalsCss).toMatch(/\.profile-sidebar-card\s*\{[^}]*height:\s*169px;/);
-        expect(globalsCss).toMatch(/\.profile-sidebar-card\s*\{[^}]*background:\s*rgba\(255,\s*255,\s*255,\s*0\.6\);/);
+        expect(globalsCss).toMatch(/\.profile-sidebar-card\s*\{[^}]*background:\s*color-mix\(in srgb, var\(--surface-1\) 60%, transparent\);/);
         expect(globalsCss).toMatch(/\.profile-sidebar-card\s*\{[^}]*border-radius:\s*6px;/);
         expect(globalsCss).toMatch(/\.profile-sidebar-card\s*\{[^}]*padding:\s*10px;/);
         expect(globalsCss).toMatch(/\.profile-sidebar-card\s*\{[^}]*gap:\s*12px;/);
@@ -40,7 +40,7 @@ describe("Settings My Profile Redesign — Figma Precision & Dynamic Data", () =
         expect(globalsCss).toMatch(/\.profile-sidebar-header\s*\{[^}]*font-size:\s*14px;/);
         expect(globalsCss).toMatch(/\.profile-sidebar-header\s*\{[^}]*font-weight:\s*500;/);
         expect(globalsCss).toMatch(/\.profile-sidebar-header\s*\{[^}]*text-transform:\s*uppercase;/);
-        expect(globalsCss).toMatch(/\.profile-sidebar-header\s*\{[^}]*color:\s*#64748B;/i);
+        expect(globalsCss).toMatch(/\.profile-sidebar-header\s*\{[^}]*color:\s*var\(--text-tertiary\);/i);
 
         // Frame 2147225533: width 238px, gap 6px
         expect(globalsCss).toMatch(/\.profile-sidebar-nav\s*\{[^}]*width:\s*238px;/);
@@ -51,12 +51,12 @@ describe("Settings My Profile Redesign — Figma Precision & Dynamic Data", () =
         expect(globalsCss).toMatch(/\.profile-sidebar-item\s*\{[^}]*height:\s*36px;/);
         expect(globalsCss).toMatch(/\.profile-sidebar-item\s*\{[^}]*padding:\s*7px 10px;/);
         expect(globalsCss).toMatch(/\.profile-sidebar-item\s*\{[^}]*border-radius:\s*4px;/);
-        expect(globalsCss).toMatch(/\.profile-sidebar-item\s*\{[^}]*background:\s*#FFFFFF;/i);
-        expect(globalsCss).toMatch(/\.profile-sidebar-item\s*\{[^}]*color:\s*#64748B;/i);
+        expect(globalsCss).toMatch(/\.profile-sidebar-item\s*\{[^}]*background:\s*var\(--surface-1\);/i);
+        expect(globalsCss).toMatch(/\.profile-sidebar-item\s*\{[^}]*color:\s*var\(--text-tertiary\);/i);
 
         // Active state: border 1px solid #2563EB, text #2563EB, font-weight 600
-        expect(globalsCss).toMatch(/\.profile-sidebar-item\.active\s*\{[^}]*border:\s*1px solid #2563EB;/i);
-        expect(globalsCss).toMatch(/\.profile-sidebar-item\.active\s*\{[^}]*color:\s*#2563EB;/i);
+        expect(globalsCss).toMatch(/\.profile-sidebar-item\.active\s*\{[^}]*border:\s*1px solid var\(--brand\);/i);
+        expect(globalsCss).toMatch(/\.profile-sidebar-item\.active\s*\{[^}]*color:\s*var\(--link\);/i);
         expect(globalsCss).toMatch(/\.profile-sidebar-item\.active\s*\{[^}]*font-weight:\s*600;/);
 
         // Subnav contains all 3 menu items
@@ -74,7 +74,7 @@ describe("Settings My Profile Redesign — Figma Precision & Dynamic Data", () =
         // Card Frame 2147225143: 1060px width, min-height 563px, rgba(255, 255, 255, 0.6), 6px radius, 20px padding, 20px gap
         expect(globalsCss).toMatch(/\.profile-content-card\s*\{[^}]*width:\s*1060px;/);
         expect(globalsCss).toMatch(/\.profile-content-card\s*\{[^}]*min-height:\s*563px;/);
-        expect(globalsCss).toMatch(/\.profile-content-card\s*\{[^}]*background:\s*rgba\(255,\s*255,\s*255,\s*0\.6\);/);
+        expect(globalsCss).toMatch(/\.profile-content-card\s*\{[^}]*background:\s*color-mix\(in srgb, var\(--surface-1\) 60%, transparent\);/);
         expect(globalsCss).toMatch(/\.profile-content-card\s*\{[^}]*border-radius:\s*6px;/);
         expect(globalsCss).toMatch(/\.profile-content-card\s*\{[^}]*padding:\s*20px;/);
         expect(globalsCss).toMatch(/\.profile-content-card\s*\{[^}]*gap:\s*20px;/);
@@ -92,20 +92,20 @@ describe("Settings My Profile Redesign — Figma Precision & Dynamic Data", () =
         // Button 1: Upload Photo: 117x34px, border 1px #E2E8F0, radius 6px, font 14px 600, color #0F172A
         expect(globalsCss).toMatch(/\.btn-upload-photo\s*\{[^}]*width:\s*117px;/);
         expect(globalsCss).toMatch(/\.btn-upload-photo\s*\{[^}]*height:\s*34px;/);
-        expect(globalsCss).toMatch(/\.btn-upload-photo\s*\{[^}]*border:\s*1px solid #E2E8F0;/i);
+        expect(globalsCss).toMatch(/\.btn-upload-photo\s*\{[^}]*border:\s*1px solid var\(--border-default\);/i);
         expect(globalsCss).toMatch(/\.btn-upload-photo\s*\{[^}]*border-radius:\s*6px;/);
         expect(globalsCss).toMatch(/\.btn-upload-photo\s*\{[^}]*font-size:\s*14px;/);
         expect(globalsCss).toMatch(/\.btn-upload-photo\s*\{[^}]*font-weight:\s*600;/);
-        expect(globalsCss).toMatch(/\.btn-upload-photo\s*\{[^}]*color:\s*#0F172A;/i);
+        expect(globalsCss).toMatch(/\.btn-upload-photo\s*\{[^}]*color:\s*var\(--text-primary\);/i);
 
         // Button 2: Remove: 83x34px, border 1px #E2E8F0, radius 6px, font 14px 600, color #DC2626
         expect(globalsCss).toMatch(/\.btn-remove-photo\s*\{[^}]*width:\s*83px;/);
         expect(globalsCss).toMatch(/\.btn-remove-photo\s*\{[^}]*height:\s*34px;/);
-        expect(globalsCss).toMatch(/\.btn-remove-photo\s*\{[^}]*border:\s*1px solid #E2E8F0;/i);
+        expect(globalsCss).toMatch(/\.btn-remove-photo\s*\{[^}]*border:\s*1px solid var\(--border-default\);/i);
         expect(globalsCss).toMatch(/\.btn-remove-photo\s*\{[^}]*border-radius:\s*6px;/);
         expect(globalsCss).toMatch(/\.btn-remove-photo\s*\{[^}]*font-size:\s*14px;/);
         expect(globalsCss).toMatch(/\.btn-remove-photo\s*\{[^}]*font-weight:\s*600;/);
-        expect(globalsCss).toMatch(/\.btn-remove-photo\s*\{[^}]*color:\s*#DC2626;/i);
+        expect(globalsCss).toMatch(/\.btn-remove-photo\s*\{[^}]*color:\s*var\(--danger-solid\);/i);
 
         // 2-Column Form Grid Frame 2147225529: 1020px width, 2 columns of 500px, 20px gap
         expect(globalsCss).toMatch(/\.profile-form-grid\s*\{[^}]*grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*500px\)\);/);
@@ -114,25 +114,25 @@ describe("Settings My Profile Redesign — Figma Precision & Dynamic Data", () =
 
         // Input controls: height 48px, border 1px #E2E8F0, radius 8px, font 14px 500 #0F172A
         expect(globalsCss).toMatch(/\.profile-input\s*\{[^}]*height:\s*48px;/);
-        expect(globalsCss).toMatch(/\.profile-input\s*\{[^}]*border:\s*1px solid #E2E8F0;/i);
+        expect(globalsCss).toMatch(/\.profile-input\s*\{[^}]*border:\s*1px solid var\(--border-default\);/i);
         expect(globalsCss).toMatch(/\.profile-input\s*\{[^}]*border-radius:\s*8px;/);
         expect(globalsCss).toMatch(/\.profile-input\s*\{[^}]*font-size:\s*14px;/);
         expect(globalsCss).toMatch(/\.profile-input\s*\{[^}]*font-weight:\s*500;/);
-        expect(globalsCss).toMatch(/\.profile-input\s*\{[^}]*color:\s*#0F172A;/i);
+        expect(globalsCss).toMatch(/\.profile-input\s*\{[^}]*color:\s*var\(--text-primary\);/i);
 
         // Select controls: height 48px, border 1px #E2E8F0, radius 8px
         expect(globalsCss).toMatch(/\.profile-select\s*\{[^}]*height:\s*48px;/);
-        expect(globalsCss).toMatch(/\.profile-select\s*\{[^}]*border:\s*1px solid #E2E8F0;/i);
+        expect(globalsCss).toMatch(/\.profile-select\s*\{[^}]*border:\s*1px solid var\(--border-default\);/i);
         expect(globalsCss).toMatch(/\.profile-select\s*\{[^}]*border-radius:\s*8px;/);
 
         // Save Changes Button Frame 2147225530: 119x46px, background #2563EB, radius 6px, white text Urbanist 600 14px
         expect(globalsCss).toMatch(/\.btn-profile-save\s*\{[^}]*width:\s*119px;/);
         expect(globalsCss).toMatch(/\.btn-profile-save\s*\{[^}]*height:\s*46px;/);
-        expect(globalsCss).toMatch(/\.btn-profile-save\s*\{[^}]*background:\s*#2563EB;/i);
+        expect(globalsCss).toMatch(/\.btn-profile-save\s*\{[^}]*background:\s*var\(--brand\);/i);
         expect(globalsCss).toMatch(/\.btn-profile-save\s*\{[^}]*border-radius:\s*6px;/);
         expect(globalsCss).toMatch(/\.btn-profile-save\s*\{[^}]*font-size:\s*14px;/);
         expect(globalsCss).toMatch(/\.btn-profile-save\s*\{[^}]*font-weight:\s*600;/);
-        expect(globalsCss).toMatch(/\.btn-profile-save\s*\{[^}]*color:\s*#FFFFFF;/i);
+        expect(globalsCss).toMatch(/\.btn-profile-save\s*\{[^}]*color:\s*var\(--on-brand\);/i);
 
         // Form fields in TSX
         expect(myProfileTsx).toContain("Full Name");
@@ -154,29 +154,29 @@ describe("Settings My Profile Redesign — Figma Precision & Dynamic Data", () =
 
         // Security card panels: 1060px width, rgba(255, 255, 255, 0.6) bg, 6px radius, 20px padding, 20px gap
         expect(globalsCss).toMatch(/\.security-target-card[^{]*\{[^}]*width:\s*1060px;/);
-        expect(globalsCss).toMatch(/\.security-target-card[^{]*\{[^}]*background:\s*rgba\(255,\s*255,\s*255,\s*0\.6\);/);
+        expect(globalsCss).toMatch(/\.security-target-card[^{]*\{[^}]*background:\s*color-mix\(in srgb, var\(--surface-1\) 60%, transparent\);/);
         expect(globalsCss).toMatch(/\.security-target-card[^{]*\{[^}]*border-radius:\s*6px;/);
         expect(globalsCss).toMatch(/\.security-target-card[^{]*\{[^}]*padding:\s*20px;/);
         expect(globalsCss).toMatch(/\.security-target-card[^{]*\{[^}]*gap:\s*20px;/);
 
         // Dividers: 1px height, background #E2E8F0
         expect(globalsCss).toMatch(/\.security-card-divider[^{]*\{[^}]*height:\s*1px;/);
-        expect(globalsCss).toMatch(/\.security-card-divider[^{]*\{[^}]*background:\s*#E2E8F0;/i);
+        expect(globalsCss).toMatch(/\.security-card-divider[^{]*\{[^}]*background:\s*var\(--fill-strong\);/i);
 
         // Change Password Button: 145x34px, border 1px #E2E8F0, radius 6px, Urbanist 600 14px #0F172A
         expect(globalsCss).toMatch(/\.btn-change-password\s*\{[^}]*width:\s*145px;/);
         expect(globalsCss).toMatch(/\.btn-change-password\s*\{[^}]*height:\s*34px;/);
-        expect(globalsCss).toMatch(/\.btn-change-password\s*\{[^}]*border:\s*1px solid #E2E8F0;/i);
+        expect(globalsCss).toMatch(/\.btn-change-password\s*\{[^}]*border:\s*1px solid var\(--border-default\);/i);
         expect(globalsCss).toMatch(/\.btn-change-password\s*\{[^}]*border-radius:\s*6px;/);
         expect(globalsCss).toMatch(/\.btn-change-password\s*\{[^}]*font-size:\s*14px;/);
         expect(globalsCss).toMatch(/\.btn-change-password\s*\{[^}]*font-weight:\s*600;/);
-        expect(globalsCss).toMatch(/\.btn-change-password\s*\{[^}]*color:\s*#0F172A;/i);
+        expect(globalsCss).toMatch(/\.btn-change-password\s*\{[^}]*color:\s*var\(--text-primary\);/i);
 
         // Two-factor toggle: 40x22px, border-radius 77.5px, checked bg #2563EB, thumb 16x16px
         expect(globalsCss).toMatch(/\.security-toggle-switch\s*\{[^}]*width:\s*40px;/);
         expect(globalsCss).toMatch(/\.security-toggle-switch\s*\{[^}]*height:\s*22px;/);
         expect(globalsCss).toMatch(/\.security-toggle-switch\s*\{[^}]*border-radius:\s*77\.5px;/);
-        expect(globalsCss).toMatch(/\.security-toggle-switch\.checked\s*\{[^}]*background:\s*#2563EB;/i);
+        expect(globalsCss).toMatch(/\.security-toggle-switch\.checked\s*\{[^}]*background:\s*var\(--brand\);/i);
         expect(globalsCss).toMatch(/\.security-toggle-switch\s+\.toggle-slider\s*\{[^}]*width:\s*16px;/);
         expect(globalsCss).toMatch(/\.security-toggle-switch\s+\.toggle-slider\s*\{[^}]*height:\s*16px;/);
 
@@ -184,28 +184,28 @@ describe("Settings My Profile Redesign — Figma Precision & Dynamic Data", () =
         expect(globalsCss).toMatch(/\.session-item-card[^{]*\{[^}]*height:\s*82px;/);
         expect(globalsCss).toMatch(/\.session-item-card[^{]*\{[^}]*padding:\s*20px;/);
         expect(globalsCss).toMatch(/\.session-item-card[^{]*\{[^}]*gap:\s*12px;/);
-        expect(globalsCss).toMatch(/\.session-item-card[^{]*\{[^}]*border:\s*1px solid #E2E8F0;/i);
+        expect(globalsCss).toMatch(/\.session-item-card[^{]*\{[^}]*border:\s*1px solid var\(--border-default\);/i);
         expect(globalsCss).toMatch(/\.session-item-card[^{]*\{[^}]*border-radius:\s*6px;/);
 
         // Current badge: height 18px, padding 2px 6px, bg rgba(22, 163, 74, 0.12), radius 4px, color #16A34A
         expect(globalsCss).toMatch(/\.badge-current-pill\s*\{[^}]*height:\s*18px;/);
         expect(globalsCss).toMatch(/\.badge-current-pill\s*\{[^}]*padding:\s*2px 6px;/);
-        expect(globalsCss).toMatch(/\.badge-current-pill\s*\{[^}]*background:\s*rgba\(22,\s*163,\s*74,\s*0\.12\);/);
+        expect(globalsCss).toMatch(/\.badge-current-pill\s*\{[^}]*background:\s*color-mix\(in srgb, var\(--success-solid\) 12%, transparent\);/);
         expect(globalsCss).toMatch(/\.badge-current-pill\s*\{[^}]*border-radius:\s*4px;/);
-        expect(globalsCss).toMatch(/\.badge-current-pill\s*\{[^}]*color:\s*#16A34A;/i);
+        expect(globalsCss).toMatch(/\.badge-current-pill\s*\{[^}]*color:\s*var\(--success-solid\);/i);
 
         // Revoke button: 77x34px, border 1px #E2E8F0, radius 6px, color #DC2626
         expect(globalsCss).toMatch(/\.btn-revoke-session\s*\{[^}]*width:\s*77px;/);
         expect(globalsCss).toMatch(/\.btn-revoke-session\s*\{[^}]*height:\s*34px;/);
-        expect(globalsCss).toMatch(/\.btn-revoke-session\s*\{[^}]*border:\s*1px solid #E2E8F0;/i);
+        expect(globalsCss).toMatch(/\.btn-revoke-session\s*\{[^}]*border:\s*1px solid var\(--border-default\);/i);
         expect(globalsCss).toMatch(/\.btn-revoke-session\s*\{[^}]*border-radius:\s*6px;/);
-        expect(globalsCss).toMatch(/\.btn-revoke-session\s*\{[^}]*color:\s*#DC2626;/i);
+        expect(globalsCss).toMatch(/\.btn-revoke-session\s*\{[^}]*color:\s*var\(--danger-solid\);/i);
 
         // Provider buttons: height 34px, border 1px #E2E8F0, radius 6px, Urbanist 600 14px
         expect(globalsCss).toMatch(/\.btn-provider-action\s*\{[^}]*height:\s*34px;/);
-        expect(globalsCss).toMatch(/\.btn-provider-action\s*\{[^}]*border:\s*1px solid #E2E8F0;/i);
+        expect(globalsCss).toMatch(/\.btn-provider-action\s*\{[^}]*border:\s*1px solid var\(--border-default\);/i);
         expect(globalsCss).toMatch(/\.btn-provider-action\s*\{[^}]*border-radius:\s*6px;/);
-        expect(globalsCss).toMatch(/\.btn-provider-action\s*\{[^}]*color:\s*#0F172A;/i);
+        expect(globalsCss).toMatch(/\.btn-provider-action\s*\{[^}]*color:\s*var\(--text-primary\);/i);
 
         // Sections in TSX
         expect(securitySettingsTsx).toContain("Password");
@@ -225,7 +225,7 @@ describe("Settings My Profile Redesign — Figma Precision & Dynamic Data", () =
         expect(globalsCss).toMatch(/\.pref-display-card\s*\{[^}]*width:\s*500px;/);
         expect(globalsCss).toMatch(/\.pref-display-card\s*\{[^}]*height:\s*82px;/);
         expect(globalsCss).toMatch(/\.pref-display-card\s*\{[^}]*padding:\s*20px;/);
-        expect(globalsCss).toMatch(/\.pref-display-card\s*\{[^}]*border:\s*1px solid #E2E8F0;/i);
+        expect(globalsCss).toMatch(/\.pref-display-card\s*\{[^}]*border:\s*1px solid var\(--border-default\);/i);
         expect(globalsCss).toMatch(/\.pref-display-card\s*\{[^}]*border-radius:\s*6px;/);
 
         // Segmented Control Buttons: height 42px, padding 0 14px, radius 8px
@@ -234,15 +234,15 @@ describe("Settings My Profile Redesign — Figma Precision & Dynamic Data", () =
         expect(globalsCss).toMatch(/\.pref-segmented-btn\s*\{[^}]*border-radius:\s*8px;/);
 
         // Segmented Control Selected State: bg rgba(37, 99, 235, 0.1), border 1px #2563EB, text #0F172A
-        expect(globalsCss).toMatch(/\.pref-segmented-btn\.selected\s*\{[^}]*background:\s*rgba\(37,\s*99,\s*235,\s*0\.1\);/);
-        expect(globalsCss).toMatch(/\.pref-segmented-btn\.selected\s*\{[^}]*border:\s*1px solid #2563EB;/i);
-        expect(globalsCss).toMatch(/\.pref-segmented-btn\.selected\s*\{[^}]*color:\s*#0F172A;/i);
+        expect(globalsCss).toMatch(/\.pref-segmented-btn\.selected\s*\{[^}]*background:\s*color-mix\(in srgb, var\(--info-solid\) 10%, transparent\);/);
+        expect(globalsCss).toMatch(/\.pref-segmented-btn\.selected\s*\{[^}]*border:\s*1px solid var\(--brand\);/i);
+        expect(globalsCss).toMatch(/\.pref-segmented-btn\.selected\s*\{[^}]*color:\s*var\(--text-primary\);/i);
 
         // Radio indicator circles: 18x18px, 50% radius, selected bg #2563EB
         expect(globalsCss).toMatch(/\.pref-radio-indicator\s*\{[^}]*width:\s*18px;/);
         expect(globalsCss).toMatch(/\.pref-radio-indicator\s*\{[^}]*height:\s*18px;/);
         expect(globalsCss).toMatch(/\.pref-radio-indicator\s*\{[^}]*border-radius:\s*50%;/);
-        expect(globalsCss).toMatch(/\.pref-radio-indicator\.selected\s*\{[^}]*background:\s*#2563EB;/i);
+        expect(globalsCss).toMatch(/\.pref-radio-indicator\.selected\s*\{[^}]*background:\s*var\(--brand\);/i);
 
         // Navigation controls in TSX
         expect(preferencesSettingsTsx).toContain("Display");
@@ -277,7 +277,7 @@ describe("Settings My Profile Redesign — Figma Precision & Dynamic Data", () =
         // Modal container tokens
         expect(globalsCss).toMatch(/\.password-modal-content\s*\{[^}]*max-width:\s*440px;/);
         expect(globalsCss).toMatch(/\.password-modal-content\s*\{[^}]*border-radius:\s*14px;/);
-        expect(globalsCss).toMatch(/\.btn-modal-submit\s*\{[^}]*background:\s*#2563eb;/i);
+        expect(globalsCss).toMatch(/\.btn-modal-submit\s*\{[^}]*background:\s*var\(--brand\);/i);
         expect(globalsCss).toMatch(/\.btn-modal-submit\s*\{[^}]*border-radius:\s*8px;/);
     });
 

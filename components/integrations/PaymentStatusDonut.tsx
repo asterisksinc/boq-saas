@@ -63,7 +63,7 @@ export default function PaymentStatusDonut({ breakdown, loading }: Props) {
                                 cy="80"
                                 r={radius}
                                 fill="transparent"
-                                stroke="#F1F5F9"
+                                stroke="var(--border-subtle)"
                                 strokeWidth="20"
                             />
 
@@ -76,7 +76,7 @@ export default function PaymentStatusDonut({ breakdown, loading }: Props) {
                                             cy="80"
                                             r={radius}
                                             fill="transparent"
-                                            stroke="#24A967"
+                                            stroke="var(--x-text-24a967)"
                                             strokeWidth="20"
                                             strokeDasharray={`${sDash} ${circumference}`}
                                             strokeDashoffset="0"
@@ -91,7 +91,7 @@ export default function PaymentStatusDonut({ breakdown, loading }: Props) {
                                             cy="80"
                                             r={radius}
                                             fill="transparent"
-                                            stroke="#FD9536"
+                                            stroke="var(--x-text-fd9536)"
                                             strokeWidth="20"
                                             strokeDasharray={`${pDash} ${circumference}`}
                                             strokeDashoffset={pOffset}
@@ -106,7 +106,7 @@ export default function PaymentStatusDonut({ breakdown, loading }: Props) {
                                             cy="80"
                                             r={radius}
                                             fill="transparent"
-                                            stroke="#DC2626"
+                                            stroke="var(--danger-solid)"
                                             strokeWidth="20"
                                             strokeDasharray={`${fDash} ${circumference}`}
                                             strokeDashoffset={fOffset}
@@ -120,7 +120,7 @@ export default function PaymentStatusDonut({ breakdown, loading }: Props) {
                                     cy="80"
                                     r={radius}
                                     fill="transparent"
-                                    stroke="#E2E8F0"
+                                    stroke="var(--border-default)"
                                     strokeWidth="20"
                                 />
                             )}

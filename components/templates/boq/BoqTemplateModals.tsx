@@ -956,8 +956,8 @@ export function AddBoqItemModal({
           <div
             style={{
               padding: "12px 16px",
-              background: "#f0fdf4",
-              border: "1px solid #bbf7d0",
+              background: "var(--success-bg)",
+              border: "1px solid var(--success-border)",
               borderRadius: 8,
               marginBottom: 16,
               display: "flex",
@@ -965,8 +965,8 @@ export function AddBoqItemModal({
               alignItems: "center",
             }}
           >
-            <span style={{ fontSize: 13, color: "#166534", fontWeight: 600 }}>Calculated Total Amount:</span>
-            <span style={{ fontSize: 16, color: "#15803d", fontWeight: 800 }}>
+            <span style={{ fontSize: 13, color: "var(--x-text-166534)", fontWeight: 600 }}>Calculated Total Amount:</span>
+            <span style={{ fontSize: 16, color: "var(--success-fg)", fontWeight: 800 }}>
               ₹{calculatedAmount.toLocaleString("en-IN", { minimumFractionDigits: 2 })}
             </span>
           </div>

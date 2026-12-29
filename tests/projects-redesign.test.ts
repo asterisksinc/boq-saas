@@ -41,7 +41,7 @@ describe("User Dashboard → Projects Redesign (Figma Specifications)", () => {
       expect(cssSource).toContain(".project-progress-wrap");
       expect(cssSource).toContain(".project-progress-track");
       expect(cssSource).toContain(".project-progress-fill");
-      expect(cssSource).toContain("#F59E0B"); // Figma progress amber
+      expect(cssSource).toContain("var(--x-bg-f59e0b)"); // Figma progress amber
     });
   });
 
@@ -54,7 +54,7 @@ describe("User Dashboard → Projects Redesign (Figma Specifications)", () => {
 
     it("styles outer project card with rgba(255,255,255,0.6), 6px radius, and 12px padding", () => {
       expect(cssSource).toContain(".project-card {");
-      expect(cssSource).toContain("background: rgba(255, 255, 255, 0.6)");
+      expect(cssSource).toContain("background: color-mix(in srgb, var(--surface-1) 60%, transparent)");
       expect(cssSource).toContain("border-radius: 6px");
       expect(cssSource).toContain("padding: 12px");
       expect(cssSource).toContain("gap: 16px");
@@ -73,8 +73,8 @@ describe("User Dashboard → Projects Redesign (Figma Specifications)", () => {
     it("renders inner white information panel with subtle shadow and 8px border radius", () => {
       expect(pageSource).toContain("project-card-panel");
       expect(cssSource).toContain(".project-card-panel");
-      expect(cssSource).toContain("background: #FFFFFF");
-      expect(cssSource).toContain("box-shadow: 0px 0px 6px rgba(0, 0, 0, 0.06)");
+      expect(cssSource).toContain("background: var(--surface-1)");
+      expect(cssSource).toContain("box-shadow: 0px 0px 6px color-mix(in srgb, var(--shadow-black) 6%, transparent)");
       expect(cssSource).toContain("border-radius: 8px");
       expect(cssSource).toContain("padding: 12px");
     });
@@ -94,7 +94,7 @@ describe("User Dashboard → Projects Redesign (Figma Specifications)", () => {
     it("renders horizontal divider Rectangle 40 with #EBEBEB and 1px height", () => {
       expect(pageSource).toContain("project-card-divider");
       expect(cssSource).toContain(".project-card-divider");
-      expect(cssSource).toContain("background: #EBEBEB");
+      expect(cssSource).toContain("background: var(--x-bg-ebebeb)");
       expect(cssSource).toContain("height: 1px");
     });
 
@@ -180,7 +180,7 @@ describe("User Dashboard → Projects Redesign (Figma Specifications)", () => {
       expect(pageSource).toContain("project-create-modal");
       expect(cssSource).toContain(".project-modal.project-create-modal");
       expect(cssSource).toContain("width: min(590px, calc(100vw - 32px))");
-      expect(cssSource).toContain("background: rgba(255, 255, 255, 0.6)");
+      expect(cssSource).toContain("background: color-mix(in srgb, var(--surface-1) 60%, transparent)");
       expect(cssSource).toContain("border-radius: 16px");
       expect(cssSource).toContain("backdrop-filter: blur(10px)");
     });
@@ -191,17 +191,17 @@ describe("User Dashboard → Projects Redesign (Figma Specifications)", () => {
       expect(cssSource).toContain(".project-create-modal > header h1");
       expect(cssSource).toContain("font-size: 18px");
       expect(cssSource).toContain("font-weight: 600");
-      expect(cssSource).toContain("#0F172A");
+      expect(cssSource).toContain("var(--text-primary)");
       expect(cssSource).toContain(".project-create-modal > header p");
       expect(cssSource).toContain("font-size: 16px");
-      expect(cssSource).toContain("#64748B");
+      expect(cssSource).toContain("var(--text-tertiary)");
       expect(cssSource).toContain(".project-create-modal > header button");
     });
 
     it("renders inner white options panel Frame 2147225091 with 14px border radius", () => {
       expect(pageSource).toContain("project-create-panel");
       expect(cssSource).toContain(".project-create-panel");
-      expect(cssSource).toContain("background: #FFFFFF");
+      expect(cssSource).toContain("background: var(--surface-1)");
       expect(cssSource).toContain("border-radius: 14px");
       expect(cssSource).toContain("padding: 16px");
     });
@@ -223,12 +223,12 @@ describe("User Dashboard → Projects Redesign (Figma Specifications)", () => {
     it("styles selected option card with blue #2563EB border, glow box-shadow, and top-right checkmark", () => {
       expect(pageSource).toContain("project-create-card-check");
       expect(cssSource).toContain(".project-create-card.selected");
-      expect(cssSource).toContain("border: 1px solid #2563EB");
-      expect(cssSource).toContain("box-shadow: 0px 0px 10px rgba(37, 99, 235, 0.25)");
+      expect(cssSource).toContain("border: 1px solid var(--brand)");
+      expect(cssSource).toContain("box-shadow: 0px 0px 10px color-mix(in srgb, var(--brand) 25%, transparent)");
       expect(cssSource).toContain(".project-create-card-check");
       expect(cssSource).toContain("right: 12px");
       expect(cssSource).toContain("top: 12px");
-      expect(cssSource).toContain("color: #2563EB");
+      expect(cssSource).toContain("color: var(--link)");
     });
 
     it("renders footer Frame 2147225069 with Urbanist Cancel and Continue buttons", () => {
@@ -240,7 +240,7 @@ describe("User Dashboard → Projects Redesign (Figma Specifications)", () => {
       expect(cssSource).toContain(".project-create-cancel-btn");
       expect(cssSource).toContain(".project-create-continue-btn");
       expect(cssSource).toContain("height: 46px");
-      expect(cssSource).toContain("background: #2563EB");
+      expect(cssSource).toContain("background: var(--brand)");
     });
 
     it("integrates real backend workflows for all 4 project creation methods", () => {
@@ -275,9 +275,9 @@ describe("User Dashboard → Projects Redesign (Figma Specifications)", () => {
       expect(pageSource).toContain("project-scratch-container");
       expect(pageSource).toContain("project-scratch-gradient");
       expect(cssSource).toContain(".create-page-wrapper.project-scratch-wrapper");
-      expect(cssSource).toContain("background: #F1F5F9");
+      expect(cssSource).toContain("background: var(--surface-3)");
       expect(cssSource).toContain(".project-scratch-gradient");
-      expect(cssSource).toContain("linear-gradient(180deg, #2563EB -371.16%, rgba(37, 99, 235, 0) 100%)");
+      expect(cssSource).toContain("linear-gradient(180deg, var(--brand) -371.16%, color-mix(in srgb, var(--info-solid) 0%, transparent) 100%)");
       expect(cssSource).toContain("opacity: 0.5");
     });
 
@@ -296,7 +296,7 @@ describe("User Dashboard → Projects Redesign (Figma Specifications)", () => {
       expect(cssSource).toContain(".project-scratch-btn-draft");
       expect(cssSource).toContain(".project-scratch-btn-continue");
       expect(cssSource).toContain("height: 46px");
-      expect(cssSource).toContain("background: #2563EB"); // Continue button
+      expect(cssSource).toContain("background: var(--brand)"); // Continue button
     });
 
     it("renders Progress Tracker Frame 2147225073 with PROJECT SETUP title and 3 numbered steps", () => {
@@ -315,7 +315,7 @@ describe("User Dashboard → Projects Redesign (Figma Specifications)", () => {
       expect(cssSource).toContain(".project-setup-heading");
       expect(cssSource).toContain(".project-steps-panel");
       expect(cssSource).toContain("border-radius: 14px");
-      expect(cssSource).toContain("box-shadow: 0px 0px 6px rgba(0, 0, 0, 0.06)");
+      expect(cssSource).toContain("box-shadow: 0px 0px 6px color-mix(in srgb, var(--shadow-black) 6%, transparent)");
     });
 
     it("styles 34x34 step circles with active glow, pending borders, status subtitles, and connector lines", () => {
@@ -329,8 +329,8 @@ describe("User Dashboard → Projects Redesign (Figma Specifications)", () => {
       expect(cssSource).toContain("width: 34px");
       expect(cssSource).toContain("height: 34px");
       expect(cssSource).toContain("border-radius: 74px");
-      expect(cssSource).toContain("box-shadow: 0px 0px 0px 2px rgba(37, 99, 235, 0.1)"); // active ring
-      expect(cssSource).toContain("border: 1px solid #94A3B8"); // pending border
+      expect(cssSource).toContain("box-shadow: 0px 0px 0px 2px color-mix(in srgb, var(--brand) 10%, transparent)"); // active ring
+      expect(cssSource).toContain("border: 1px solid var(--border-emphasis)"); // pending border
       expect(cssSource).toContain(".project-setup-line.active");
     });
 
@@ -358,7 +358,7 @@ describe("User Dashboard → Projects Redesign (Figma Specifications)", () => {
       expect(pageSource).toContain("Use a clear name that helps your team identify the project.");
       expect(cssSource).toContain(".project-field-input");
       expect(cssSource).toContain("height: 48px");
-      expect(cssSource).toContain("border: 1px solid #E2E8F0");
+      expect(cssSource).toContain("border: 1px solid var(--border-default)");
       expect(cssSource).toContain("border-radius: 8px");
     });
 
@@ -385,7 +385,7 @@ describe("User Dashboard → Projects Redesign (Figma Specifications)", () => {
       expect(cssSource).toContain(".project-cover-dropzone");
       expect(cssSource).toContain("width: 120px");
       expect(cssSource).toContain("height: 120px");
-      expect(cssSource).toContain("border: 1.5px dashed #64748B");
+      expect(cssSource).toContain("border: 1.5px dashed var(--x-border-64748b)");
       expect(cssSource).toContain(".project-cover-browse-btn");
       expect(cssSource).toContain("height: 36px");
     });

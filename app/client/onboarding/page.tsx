@@ -33,27 +33,27 @@ function formatStatus(status?: string): string {
 const featureCards = [
     {
         title: "Review Project Updates",
-        icon: <Activity size={18} color="#2563EB" strokeWidth={2} />,
+        icon: <Activity size={18} color="var(--link)" strokeWidth={2} />,
         className: "client-welcome-card-1",
     },
     {
         title: "Review and Approve BOQs",
-        icon: <FileSpreadsheet size={18} color="#2563EB" strokeWidth={2} />,
+        icon: <FileSpreadsheet size={18} color="var(--link)" strokeWidth={2} />,
         className: "client-welcome-card-2",
     },
     {
         title: "Access Invoices and Payment Information",
-        icon: <Receipt size={18} color="#2563EB" strokeWidth={2} />,
+        icon: <Receipt size={18} color="var(--link)" strokeWidth={2} />,
         className: "client-welcome-card-3",
     },
     {
         title: "Review and Sign Documents",
-        icon: <FileCheck2 size={18} color="#2563EB" strokeWidth={2} />,
+        icon: <FileCheck2 size={18} color="var(--link)" strokeWidth={2} />,
         className: "client-welcome-card-4",
     },
     {
         title: "Stay Connected With Your Project Team",
-        icon: <MessageSquare size={18} color="#2563EB" strokeWidth={2} />,
+        icon: <MessageSquare size={18} color="var(--link)" strokeWidth={2} />,
         className: "client-welcome-card-5",
     },
 ];
@@ -166,19 +166,19 @@ function OnboardingWelcomeContent() {
                         width: "56px",
                         height: "56px",
                         borderRadius: "16px",
-                        backgroundColor: "#FEF2F2",
+                        backgroundColor: "var(--danger-bg)",
                         display: "flex",
                         alignItems: "center",
                         justifyContent: "center",
                         margin: "0 auto 20px auto",
                     }}
                 >
-                    <AlertCircle size={28} color="#EF4444" />
+                    <AlertCircle size={28} color="var(--danger-bright)" />
                 </div>
-                <h2 style={{ fontSize: "20px", fontWeight: 700, color: "#0F172A", marginBottom: "8px" }}>
+                <h2 style={{ fontSize: "20px", fontWeight: 700, color: "var(--text-primary)", marginBottom: "8px" }}>
                     Project Not Found
                 </h2>
-                <p style={{ fontSize: "14px", color: "#64748B", marginBottom: "24px" }}>
+                <p style={{ fontSize: "14px", color: "var(--text-tertiary)", marginBottom: "24px" }}>
                     {error || "We could not find an active project linked to your account."}
                 </p>
                 <button
@@ -187,8 +187,8 @@ function OnboardingWelcomeContent() {
                     style={{
                         padding: "10px 20px",
                         borderRadius: "6px",
-                        backgroundColor: "#2563EB",
-                        color: "#ffffff",
+                        backgroundColor: "var(--brand)",
+                        color: "var(--on-brand)",
                         fontSize: "14px",
                         fontWeight: 500,
                         border: "none",
@@ -291,7 +291,7 @@ function OnboardingWelcomeContent() {
                         aria-label="Get Started"
                     >
                         {submitting ? (
-                            <Loader2 className="animate-spin" size={16} color="#FFFFFF" />
+                            <Loader2 className="animate-spin" size={16} color="var(--on-brand)" />
                         ) : (
                             "Get Started"
                         )}
@@ -307,7 +307,7 @@ export default function ClientOnboardingWelcomePage() {
         <Suspense
             fallback={
                 <div className="client-welcome-loading-state" style={{ textAlign: "center", padding: "120px 0", width: "100%" }}>
-                    <Loader2 className="animate-spin" size={36} color="#2563EB" style={{ margin: "0 auto 16px auto" }} />
+                    <Loader2 className="animate-spin" size={36} color="var(--link)" style={{ margin: "0 auto 16px auto" }} />
                 </div>
             }
         >

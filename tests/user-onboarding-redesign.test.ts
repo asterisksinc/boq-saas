@@ -293,7 +293,7 @@ describe("User Onboarding Redesign & Step 2 Workflow Integration", () => {
             const css = readFileSync(cssPath, "utf8");
             expect(css).toContain(".onb-header");
             expect(css).toContain("88px");
-            expect(css).toContain("dashed #e2e8f0");
+            expect(css).toContain("dashed var(--border-default)");
             expect(css).toContain(".onb-lang-pill");
             expect(css).toContain("102px");
             expect(css).toContain("36px");
@@ -306,19 +306,19 @@ describe("User Onboarding Redesign & Step 2 Workflow Integration", () => {
             expect(css).toContain(".onb-step-circle");
             expect(css).toContain("20px");
             expect(css).toContain(".onb-step-line");
-            expect(css).toContain("#22c55e"); // Completed / Active green
-            expect(css).toContain("#94a3b8"); // Upcoming / neutral gray
+            expect(css).toContain("var(--x-text-22c55e)"); // Completed / Active green
+            expect(css).toContain("var(--text-muted)"); // Upcoming / neutral gray
         });
 
         it("implements Figma Frame 22: Information Notice with #F2F3F2 background, 1px solid #E2E8F0, 6px radius", () => {
             const css = readFileSync(cssPath, "utf8");
             expect(css).toContain(".onb-info-callout");
-            expect(css).toContain("#f2f3f2");
+            expect(css).toContain("var(--x-bg-f2f3f2)");
             expect(css).toContain("border-radius: 6px");
             expect(css).toContain("padding: 12px");
             expect(css).toContain("gap: 10px");
             expect(css).toContain(".onb-info-text");
-            expect(css).toContain("#64748b");
+            expect(css).toContain("var(--text-tertiary)");
 
             const page = readFileSync(pagePath, "utf8");
             expect(page).toContain("These settings apply to all BOQs and cost sheets in your workspace. They can be changed later.");
@@ -328,7 +328,7 @@ describe("User Onboarding Redesign & Step 2 Workflow Integration", () => {
             const css = readFileSync(cssPath, "utf8");
             expect(css).toContain(".onb-form-card");
             expect(css).toContain("596px");
-            expect(css).toContain("#f2f3f2");
+            expect(css).toContain("var(--x-bg-f2f3f2)");
             expect(css).toContain("20px");
             expect(css).toContain(".onb-text-input");
             expect(css).toContain("48px");
@@ -351,7 +351,7 @@ describe("User Onboarding Redesign & Step 2 Workflow Integration", () => {
             expect(css).toContain(".onb-actions-row");
             expect(css).toContain(".onb-btn-back");
             expect(css).toContain(".onb-btn-continue");
-            expect(css).toContain("#2563eb");
+            expect(css).toContain("var(--link)");
         });
 
         it("implements responsive media queries for mobile, tablet, and 1440px desktop", () => {
@@ -381,10 +381,10 @@ describe("User Onboarding Redesign & Step 2 Workflow Integration", () => {
             expect(css).toContain("width: 286px");
             expect(css).toContain("min-height: 284px");
             expect(css).toContain("border-radius: 20px");
-            expect(css).toContain("border: 1px solid #e2e8f0");
+            expect(css).toContain("border: 1px solid var(--border-default)");
             expect(css).toContain("padding: 24px");
             expect(css).toContain("gap: 18px");
-            expect(css).toContain("background: #ffffff");
+            expect(css).toContain("background: var(--surface-1)");
         });
 
         it("implements Figma Frame 26: 56x56 icon box with #F1F5F9 background, 8px radius, and 32x32 SVG", () => {
@@ -392,9 +392,9 @@ describe("User Onboarding Redesign & Step 2 Workflow Integration", () => {
             expect(css).toContain(".onb-project-card-icon");
             expect(css).toContain("width: 56px");
             expect(css).toContain("height: 56px");
-            expect(css).toContain("background: #f1f5f9");
+            expect(css).toContain("background: var(--surface-3)");
             expect(css).toContain("border-radius: 8px");
-            expect(css).toContain("color: #2563eb");
+            expect(css).toContain("color: var(--link)");
         });
 
         it("implements Figma Frame 2: Card typography with 18px title, -0.005em letter spacing, and 16px description", () => {
@@ -403,13 +403,13 @@ describe("User Onboarding Redesign & Step 2 Workflow Integration", () => {
             expect(css).toContain("font-size: 18px");
             expect(css).toContain("font-weight: 600");
             expect(css).toContain("letter-spacing: -0.005em");
-            expect(css).toContain("color: #0f172a");
+            expect(css).toContain("color: var(--text-primary)");
 
             expect(css).toContain(".onb-project-card-desc");
             expect(css).toContain("font-size: 16px");
             expect(css).toContain("font-weight: 500");
             expect(css).toContain("line-height: 140%");
-            expect(css).toContain("color: #475569");
+            expect(css).toContain("color: var(--text-secondary)");
         });
 
         it("implements Figma card action buttons: full width, 48px height, #2563EB background, 6px radius", () => {
@@ -417,7 +417,7 @@ describe("User Onboarding Redesign & Step 2 Workflow Integration", () => {
             expect(css).toContain(".onb-project-card-btn");
             expect(css).toContain("width: 100%");
             expect(css).toContain("height: 48px");
-            expect(css).toContain("background: #2563eb");
+            expect(css).toContain("background: var(--brand)");
             expect(css).toContain("border-radius: 6px");
         });
 
@@ -472,8 +472,8 @@ describe("User Onboarding Redesign & Step 2 Workflow Integration", () => {
         it("implements Figma Frame 2147225027: Form card with #F2F3F2 background, 20px radius, 1px solid #E2E8F0", () => {
             const css = readFileSync(cssPath, "utf8");
             expect(css).toContain(".onb-form-card");
-            expect(css).toContain("#f2f3f2");
-            expect(css).toContain("border: 1px solid #e2e8f0");
+            expect(css).toContain("var(--x-bg-f2f3f2)");
+            expect(css).toContain("border: 1px solid var(--border-default)");
             expect(css).toContain("border-radius: 20px");
             expect(css).toContain("padding: 24px");
             expect(css).toContain("gap: 24px");
@@ -505,10 +505,10 @@ describe("User Onboarding Redesign & Step 2 Workflow Integration", () => {
             expect(css).toContain("gap: 16px");
             expect(css).toContain(".onb-status-chip");
             expect(css).toContain(".onb-status-chip.selected");
-            expect(css).toContain("border: 1px solid #22c55e");
-            expect(css).toContain("color: #22c55e");
+            expect(css).toContain("border: 1px solid var(--x-border-22c55e)");
+            expect(css).toContain("color: var(--x-text-22c55e)");
             expect(css).toContain(".onb-status-dot");
-            expect(css).toContain("background: #22c55e");
+            expect(css).toContain("background: var(--x-bg-22c55e)");
 
             const page = readFileSync(pagePath, "utf8");
             expect(page).toContain("onb-status-row");
@@ -524,7 +524,7 @@ describe("User Onboarding Redesign & Step 2 Workflow Integration", () => {
 
             const css = readFileSync(cssPath, "utf8");
             expect(css).toContain(".onb-helper-text");
-            expect(css).toContain("color: #475569");
+            expect(css).toContain("color: var(--text-secondary)");
             expect(css).toContain("font-size: 12px");
         });
 
@@ -537,7 +537,7 @@ describe("User Onboarding Redesign & Step 2 Workflow Integration", () => {
 
             const css = readFileSync(cssPath, "utf8");
             expect(css).toContain(".onb-btn-continue");
-            expect(css).toContain("background: #2563eb");
+            expect(css).toContain("background: var(--brand)");
             expect(css).toContain("height: 48px");
             expect(css).toContain("border-radius: 6px");
         });
@@ -545,9 +545,9 @@ describe("User Onboarding Redesign & Step 2 Workflow Integration", () => {
         it("matches Figma sidebar text styling: only active step has dark title (#0F172A) and slate desc (#64748B)", () => {
             const css = readFileSync(cssPath, "utf8");
             expect(css).toContain(".onb-step-title.active");
-            expect(css).toContain("color: #0f172a");
+            expect(css).toContain("color: var(--text-primary)");
             expect(css).toContain(".onb-step-desc.active");
-            expect(css).toContain("color: #64748b");
+            expect(css).toContain("color: var(--text-tertiary)");
         });
 
         it("persists project creation, updates onboarding state with project ID, and advances to confirmation", () => {
@@ -577,18 +577,18 @@ describe("User Onboarding Redesign & Step 2 Workflow Integration", () => {
             expect(css).toContain(".onb-success-badge-outer");
             expect(css).toContain("width: 82px");
             expect(css).toContain("height: 82px");
-            expect(css).toContain("border: 2px solid rgba(34, 197, 94, 0.3)");
+            expect(css).toContain("border: 2px solid color-mix(in srgb, var(--x-border-22c55e) 30%, transparent)");
 
             expect(css).toContain(".onb-success-badge-inner");
             expect(css).toContain("width: 68px");
             expect(css).toContain("height: 68px");
-            expect(css).toContain("background: rgba(34, 197, 94, 0.2)");
-            expect(css).toContain("border: 2px solid #22c55e");
+            expect(css).toContain("background: color-mix(in srgb, var(--x-text-22c55e) 20%, transparent)");
+            expect(css).toContain("border: 2px solid var(--x-border-22c55e)");
 
             const page = readFileSync(pagePath, "utf8");
             expect(page).toContain("onb-success-badge-outer");
             expect(page).toContain("onb-success-badge-inner");
-            expect(page).toContain('stroke="#22C55E"');
+            expect(page).toContain('stroke="var(--x-text-22c55e)"');
         });
 
         it("implements Figma Frame 2147225034: Title 'Create Your First Project' (28px, 600, #0F172A) & subtitle (16px, 500, #475569)", () => {
@@ -597,12 +597,12 @@ describe("User Onboarding Redesign & Step 2 Workflow Integration", () => {
             expect(css).toContain(".onb-success-title");
             expect(css).toContain("font-size: 28px");
             expect(css).toContain("font-weight: 600");
-            expect(css).toContain("color: #0f172a");
+            expect(css).toContain("color: var(--text-primary)");
 
             expect(css).toContain(".onb-success-subtitle");
             expect(css).toContain("font-size: 16px");
             expect(css).toContain("font-weight: 500");
-            expect(css).toContain("color: #475569");
+            expect(css).toContain("color: var(--text-secondary)");
 
             const page = readFileSync(pagePath, "utf8");
             expect(page).toContain("Create Your First Project");
@@ -614,8 +614,8 @@ describe("User Onboarding Redesign & Step 2 Workflow Integration", () => {
             expect(css).toContain(".onb-success-card");
             expect(css).toContain("max-width: 596px");
             expect(css).toContain("min-height: 286px");
-            expect(css).toContain("background: #f2f3f2");
-            expect(css).toContain("border: 1px solid #e2e8f0");
+            expect(css).toContain("background: var(--x-bg-f2f3f2)");
+            expect(css).toContain("border: 1px solid var(--border-default)");
             expect(css).toContain("border-radius: 20px");
             expect(css).toContain("padding: 16px 24px");
         });
@@ -645,13 +645,13 @@ describe("User Onboarding Redesign & Step 2 Workflow Integration", () => {
             expect(css).toContain("gap: 68px");
             expect(css).toContain(".onb-btn-explore-templates");
             expect(css).toContain("min-width: 164px");
-            expect(css).toContain("background: #ffffff");
-            expect(css).toContain("color: #0f172a");
+            expect(css).toContain("background: var(--surface-1)");
+            expect(css).toContain("color: var(--text-primary)");
 
             expect(css).toContain(".onb-btn-dashboard");
             expect(css).toContain("min-width: 153px");
-            expect(css).toContain("background: #2563eb");
-            expect(css).toContain("color: #ffffff");
+            expect(css).toContain("background: var(--brand)");
+            expect(css).toContain("color: var(--on-brand)");
 
             const page = readFileSync(pagePath, "utf8");
             expect(page).toContain("Explore Templates");
@@ -668,9 +668,9 @@ describe("User Onboarding Redesign & Step 2 Workflow Integration", () => {
 
             const css = readFileSync(cssPath, "utf8");
             expect(css).toContain(".onb-step-circle.completed");
-            expect(css).toContain("background: #22c55e");
+            expect(css).toContain("background: var(--x-bg-22c55e)");
             expect(css).toContain(".onb-step-line.completed");
-            expect(css).toContain("background: #22c55e");
+            expect(css).toContain("background: var(--x-bg-22c55e)");
         });
 
         it("handles page refresh by restoring persisted state and only redirecting if already viewed", () => {
@@ -731,12 +731,12 @@ describe("User Onboarding Redesign & Step 2 Workflow Integration", () => {
             expect(css).toContain(".onb-content-title");
             expect(css).toContain("font-size: 28px");
             expect(css).toContain("font-weight: 600");
-            expect(css).toContain("color: #0f172a");
+            expect(css).toContain("color: var(--text-primary)");
 
             expect(css).toContain(".onb-content-subtitle");
             expect(css).toContain("font-size: 16px");
             expect(css).toContain("font-weight: 500");
-            expect(css).toContain("color: #475569");
+            expect(css).toContain("color: var(--text-secondary)");
         });
 
         it("implements Figma Frame 2147225027: 596x251px upload card with #F2F3F2 background, 20px radius, 1px solid #E2E8F0", () => {
@@ -744,8 +744,8 @@ describe("User Onboarding Redesign & Step 2 Workflow Integration", () => {
             expect(css).toContain(".onb-upload-card");
             expect(css).toContain("max-width: 596px");
             expect(css).toContain("min-height: 251px");
-            expect(css).toContain("background: #f2f3f2");
-            expect(css).toContain("border: 1px solid #e2e8f0");
+            expect(css).toContain("background: var(--x-bg-f2f3f2)");
+            expect(css).toContain("border: 1px solid var(--border-default)");
             expect(css).toContain("border-radius: 20px");
             expect(css).toContain("padding: 32px 24px");
             expect(css).toContain("gap: 24px");
@@ -756,13 +756,13 @@ describe("User Onboarding Redesign & Step 2 Workflow Integration", () => {
             expect(css).toContain(".onb-upload-icon-box");
             expect(css).toContain("width: 62px");
             expect(css).toContain("height: 62px");
-            expect(css).toContain("background: rgba(37, 99, 235, 0.1)");
-            expect(css).toContain("border: 1px solid #2563eb");
+            expect(css).toContain("background: color-mix(in srgb, var(--info-solid) 10%, transparent)");
+            expect(css).toContain("border: 1px solid var(--brand)");
             expect(css).toContain("border-radius: 8px");
 
             const page = readFileSync(pagePath, "utf8");
             expect(page).toContain("onb-upload-icon-box");
-            expect(page).toContain('stroke="#2563EB"');
+            expect(page).toContain('stroke="var(--link)"');
         });
 
         it("implements Figma Frame 2147225019: Text group with 'Drag & Drop Your File Here' and 'or'", () => {
@@ -781,8 +781,8 @@ describe("User Onboarding Redesign & Step 2 Workflow Integration", () => {
             expect(css).toContain(".onb-upload-browse-btn");
             expect(css).toContain("width: 130px");
             expect(css).toContain("height: 32px");
-            expect(css).toContain("background: #ffffff");
-            expect(css).toContain("border: 1px solid #e2e8f0");
+            expect(css).toContain("background: var(--surface-1)");
+            expect(css).toContain("border: 1px solid var(--border-default)");
             expect(css).toContain("border-radius: 6px");
             expect(css).toContain(".onb-upload-specs");
 

@@ -16,11 +16,11 @@
 
 /* Main Billing page surface */
 .billing-page {
-    background: #F1F5F9;
+    background: var(--surface-3);
     min-height: 100vh;
     position: relative;
     font-family: 'Urbanist', Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    color: #0F172A;
+    color: var(--text-primary);
 }
 
 /* Subtle top background gradient glow (Rectangle 14 in Figma) */
@@ -30,7 +30,7 @@
     height: 622px;
     left: 0;
     top: 0;
-    background: linear-gradient(180deg, #2563EB -371.16%, rgba(37, 99, 235, 0) 100%);
+    background: linear-gradient(180deg, var(--brand) -371.16%, color-mix(in srgb, var(--info-solid) 0%, transparent) 100%);
     opacity: 0.5;
     pointer-events: none;
     z-index: 0;
@@ -95,7 +95,7 @@
     font-weight: 600;
     font-size: 18px;
     line-height: 120%;
-    color: #0F172A;
+    color: var(--text-primary);
 }
 
 .billing-page-desc {
@@ -105,7 +105,7 @@
     font-weight: 500;
     font-size: 16px;
     line-height: 120%;
-    color: #64748B;
+    color: var(--text-tertiary);
 }
 
 .billing-title-actions {
@@ -127,7 +127,7 @@
     padding: 14px 20px;
     gap: 6px;
     height: 46px;
-    background: #2563EB;
+    background: var(--brand);
     border-radius: 6px;
     border: none;
     font-family: 'Urbanist', sans-serif;
@@ -135,14 +135,14 @@
     font-weight: 600;
     font-size: 14px;
     line-height: 120%;
-    color: #FFFFFF;
+    color: var(--on-brand);
     cursor: pointer;
     transition: background 0.15s ease, transform 0.1s ease;
     white-space: nowrap;
 }
 
 .billing-btn-primary:hover:not(:disabled) {
-    background: #1D4ED8;
+    background: var(--brand-hover);
 }
 
 .billing-btn-primary:disabled {
@@ -159,24 +159,24 @@
     padding: 14px 20px;
     gap: 6px;
     height: 46px;
-    background: #FFFFFF;
-    border: 1px solid #E2E8F0;
-    box-shadow: 0px 0px 6px rgba(0, 0, 0, 0.06);
+    background: var(--surface-1);
+    border: 1px solid var(--border-default);
+    box-shadow: 0px 0px 6px color-mix(in srgb, var(--shadow-black) 6%, transparent);
     border-radius: 6px;
     font-family: 'Urbanist', sans-serif;
     font-style: normal;
     font-weight: 600;
     font-size: 14px;
     line-height: 120%;
-    color: #0F172A;
+    color: var(--text-primary);
     cursor: pointer;
     transition: background 0.15s ease, border-color 0.15s ease;
     white-space: nowrap;
 }
 
 .billing-btn-outline:hover:not(:disabled) {
-    background: #F8FAFC;
-    border-color: #CBD5E1;
+    background: var(--surface-2);
+    border-color: var(--border-strong);
 }
 
 .billing-btn-outline:disabled {
@@ -192,7 +192,7 @@
     align-items: flex-start;
     padding: 20px;
     gap: 16px;
-    background: rgba(255, 255, 255, 0.6);
+    background: color-mix(in srgb, var(--surface-1) 60%, transparent);
     border-radius: 6px;
     width: 100%;
 }
@@ -214,7 +214,7 @@
     font-weight: 600;
     font-size: 14px;
     line-height: 120%;
-    color: #64748B;
+    color: var(--text-tertiary);
     text-transform: uppercase;
     letter-spacing: 0.02em;
 }
@@ -229,8 +229,8 @@
     padding: 20px;
     gap: 16px;
     width: 100%;
-    background: linear-gradient(0deg, #FFFFFF, #FFFFFF), rgba(255, 255, 255, 0.6);
-    box-shadow: 0px 0px 6px rgba(0, 0, 0, 0.06);
+    background: linear-gradient(0deg, var(--surface-1), var(--surface-1)), color-mix(in srgb, var(--surface-1) 60%, transparent);
+    box-shadow: 0px 0px 6px color-mix(in srgb, var(--shadow-black) 6%, transparent);
     border-radius: 14px;
 }
 
@@ -262,7 +262,7 @@
     font-weight: 500;
     font-size: 12px;
     line-height: 120%;
-    color: #64748B;
+    color: var(--text-tertiary);
 }
 
 .billing-detail-col-value {
@@ -272,7 +272,7 @@
     font-weight: 500;
     font-size: 14px;
     line-height: 120%;
-    color: #0F172A;
+    color: var(--text-primary);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -288,7 +288,7 @@
     font-weight: 500;
     font-size: 14px;
     line-height: 120%;
-    color: #2563EB;
+    color: var(--link);
     cursor: pointer;
     text-align: left;
     white-space: nowrap;
@@ -319,7 +319,7 @@
     align-items: flex-start;
     padding: 20px;
     gap: 16px;
-    background: rgba(255, 255, 255, 0.6);
+    background: color-mix(in srgb, var(--surface-1) 60%, transparent);
     border-radius: 6px;
     height: 100%;
 }
@@ -333,7 +333,7 @@
 .billing-divider {
     width: 100%;
     height: 1px;
-    background: #EBEBEB;
+    background: var(--x-bg-ebebeb);
     border: none;
     margin: 0;
 }
@@ -341,7 +341,7 @@
 .billing-divider-dark {
     width: 100%;
     height: 1px;
-    background: #2A344C;
+    background: var(--x-bg-2a344c);
     border: none;
     margin: 0;
 }
@@ -374,7 +374,7 @@
     font-size: 24px;
     line-height: 120%;
     letter-spacing: -0.005em;
-    color: #0F172A;
+    color: var(--text-primary);
 }
 
 .bcp-plan-interval {
@@ -384,7 +384,7 @@
     font-weight: 500;
     font-size: 12px;
     line-height: 120%;
-    color: #64748B;
+    color: var(--text-tertiary);
 }
 
 .bcp-status-badge {
@@ -395,14 +395,14 @@
     align-items: center;
     padding: 2px 8px;
     gap: 10px;
-    background: rgba(22, 163, 74, 0.12);
+    background: color-mix(in srgb, var(--success-solid) 12%, transparent);
     border-radius: 9999px;
     font-family: 'Urbanist', sans-serif;
     font-style: normal;
     font-weight: 500;
     font-size: 12px;
     line-height: 120%;
-    color: #16A34A;
+    color: var(--success-solid);
     text-transform: uppercase;
 }
 
@@ -423,7 +423,7 @@
     font-weight: 500;
     font-size: 14px;
     line-height: 120%;
-    color: #64748B;
+    color: var(--text-tertiary);
 }
 
 .bcp-price-value {
@@ -432,7 +432,7 @@
     font-weight: 600;
     font-size: 24px;
     line-height: 120%;
-    color: #0F172A;
+    color: var(--text-primary);
 }
 
 .bcp-meta-row {
@@ -461,7 +461,7 @@
     font-weight: 500;
     font-size: 12px;
     line-height: 120%;
-    color: #64748B;
+    color: var(--text-tertiary);
 }
 
 .bcp-meta-col-value {
@@ -470,7 +470,7 @@
     font-weight: 500;
     font-size: 14px;
     line-height: 120%;
-    color: #0F172A;
+    color: var(--text-primary);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -505,7 +505,7 @@
     font-size: 24px;
     line-height: 120%;
     letter-spacing: -0.005em;
-    color: #0F172A;
+    color: var(--text-primary);
 }
 
 .bnc-tax-label {
@@ -515,7 +515,7 @@
     font-weight: 500;
     font-size: 14px;
     line-height: 120%;
-    color: #64748B;
+    color: var(--text-tertiary);
 }
 
 .bnc-renews-box {
@@ -528,8 +528,8 @@
     gap: 16px;
     width: 100%;
     min-height: 61px;
-    background: rgba(226, 232, 240, 0.2);
-    border: 1px solid #E2E8F0;
+    background: color-mix(in srgb, var(--x-bg-e2e8f0) 20%, transparent);
+    border: 1px solid var(--border-default);
     border-radius: 6px;
 }
 
@@ -548,7 +548,7 @@
     font-weight: 500;
     font-size: 12px;
     line-height: 120%;
-    color: #64748B;
+    color: var(--text-tertiary);
 }
 
 .bnc-renews-date {
@@ -558,11 +558,11 @@
     font-weight: 500;
     font-size: 14px;
     line-height: 120%;
-    color: #0F172A;
+    color: var(--text-primary);
 }
 
 .bnc-calendar-icon {
-    color: #2563EB;
+    color: var(--link);
     flex-shrink: 0;
 }
 
@@ -591,7 +591,7 @@
     font-weight: 500;
     font-size: 14px;
     line-height: 120%;
-    color: #64748B;
+    color: var(--text-tertiary);
 }
 
 .bnc-pm-val {
@@ -600,7 +600,7 @@
     font-weight: 500;
     font-size: 14px;
     line-height: 120%;
-    color: #0F172A;
+    color: var(--text-primary);
 }
 
 .bnc-view-details-btn {
@@ -613,7 +613,7 @@
     font-size: 14px;
     line-height: 120%;
     text-align: center;
-    color: #2563EB;
+    color: var(--link);
     cursor: pointer;
     white-space: nowrap;
 }
@@ -633,7 +633,7 @@
     font-size: 14px;
     line-height: 120%;
     text-align: center;
-    color: #2563EB;
+    color: var(--link);
     cursor: pointer;
 }
 
@@ -652,10 +652,10 @@
     gap: 16px;
     width: 100%;
     height: 100%;
-    background: linear-gradient(0deg, #0F172A, #0F172A), rgba(255, 255, 255, 0.6);
-    box-shadow: 0px 0px 6px rgba(0, 0, 0, 0.06);
+    background: linear-gradient(0deg, var(--brand-navy), var(--brand-navy)), color-mix(in srgb, var(--surface-1) 60%, transparent);
+    box-shadow: 0px 0px 6px color-mix(in srgb, var(--shadow-black) 6%, transparent);
     border-radius: 14px;
-    color: #FFFFFF;
+    color: var(--on-brand);
 }
 
 .bsdc-label {
@@ -664,7 +664,7 @@
     font-weight: 600;
     font-size: 14px;
     line-height: 120%;
-    color: #FFFFFF !important;
+    color: var(--on-brand) !important;
     text-transform: uppercase;
     margin: 0;
 }
@@ -685,12 +685,12 @@
     align-items: center;
     padding: 6px 12px;
     gap: 8px;
-    background: #FFFFFF;
+    background: var(--surface-1);
     border-radius: 4px;
 }
 
 .bsdc-check-icon {
-    color: #16A34A;
+    color: var(--success-solid);
     flex-shrink: 0;
 }
 
@@ -700,7 +700,7 @@
     font-weight: 600;
     font-size: 24px;
     line-height: 120%;
-    color: #16A34A;
+    color: var(--success-solid);
 }
 
 .bsdc-scope-desc {
@@ -710,7 +710,7 @@
     font-weight: 500;
     font-size: 14px;
     line-height: 140%;
-    color: #64748B;
+    color: var(--text-tertiary);
 }
 
 .bsdc-freq-row {
@@ -730,7 +730,7 @@
     font-weight: 500;
     font-size: 12px;
     line-height: 120%;
-    color: #64748B;
+    color: var(--text-tertiary);
 }
 
 .bsdc-freq-val {
@@ -739,7 +739,7 @@
     font-weight: 500;
     font-size: 16px;
     line-height: 120%;
-    color: #FFFFFF;
+    color: var(--on-brand);
 }
 
 /* ─── 3. USAGE SNAPSHOT SECTION (Frame 2147225074) ─────────────────────────── */
@@ -762,8 +762,8 @@
     padding: 16px;
     gap: 16px;
     min-height: 167px;
-    background: #FFFFFF;
-    box-shadow: 0px 0px 6px rgba(0, 0, 0, 0.06);
+    background: var(--surface-1);
+    box-shadow: 0px 0px 6px color-mix(in srgb, var(--shadow-black) 6%, transparent);
     border-radius: 14px;
     border: 1px solid transparent;
     cursor: pointer;
@@ -773,8 +773,8 @@
 
 .billing-usage-kpi-card:hover {
     transform: translateY(-2px);
-    border-color: #BFDBFE;
-    box-shadow: 0px 4px 12px rgba(37, 99, 235, 0.08);
+    border-color: var(--info-border);
+    box-shadow: 0px 4px 12px color-mix(in srgb, var(--brand) 8%, transparent);
 }
 
 .buk-top-row {
@@ -795,11 +795,11 @@
     font-weight: 500;
     font-size: 14px;
     line-height: 120%;
-    color: #64748B;
+    color: var(--text-tertiary);
 }
 
 .buk-icon {
-    color: #64748B;
+    color: var(--text-tertiary);
     flex-shrink: 0;
 }
 
@@ -822,7 +822,7 @@
     font-weight: 400;
     font-size: 32px;
     line-height: 120%;
-    color: #0F172A;
+    color: var(--text-primary);
 }
 
 .buk-progress-group {
@@ -842,14 +842,14 @@
     padding: 0;
     width: 100%;
     height: 8px;
-    background: rgba(37, 99, 235, 0.1);
+    background: color-mix(in srgb, var(--info-solid) 10%, transparent);
     border-radius: 140px;
     overflow: hidden;
 }
 
 .buk-progress-fill {
     height: 8px;
-    background: #2563EB;
+    background: var(--brand);
     border-radius: 60px;
     transition: width 0.4s ease;
 }
@@ -861,7 +861,7 @@
     font-weight: 500;
     font-size: 12px;
     line-height: 140%;
-    color: #64748B;
+    color: var(--text-tertiary);
 }
 
 /* ─── 4. BOTTOM ROW (Frame 2147225476: Payment + Contact + Recent Invoices) ── */
@@ -894,8 +894,8 @@
     padding: 16px;
     gap: 16px;
     min-height: 179px;
-    background: #FFFFFF;
-    box-shadow: 0px 0px 6px rgba(0, 0, 0, 0.06);
+    background: var(--surface-1);
+    box-shadow: 0px 0px 6px color-mix(in srgb, var(--shadow-black) 6%, transparent);
     border-radius: 14px;
 }
 
@@ -918,13 +918,13 @@
     padding: 10px;
     width: 40px;
     height: 40px;
-    background: #E4ECFB;
+    background: var(--tint-blue-3);
     border-radius: 6px;
     flex-shrink: 0;
 }
 
 .bbc-icon-box svg {
-    color: #2563EB;
+    color: var(--link);
 }
 
 .bbc-title-block {
@@ -944,7 +944,7 @@
     font-weight: 600;
     font-size: 14px;
     line-height: 120%;
-    color: #0F172A;
+    color: var(--text-primary);
     white-space: nowrap;
 }
 
@@ -955,7 +955,7 @@
     font-weight: 500;
     font-size: 12px;
     line-height: 120%;
-    color: #64748B;
+    color: var(--text-tertiary);
     white-space: nowrap;
 }
 
@@ -976,7 +976,7 @@
     font-weight: 600;
     font-size: 24px;
     line-height: 120%;
-    color: #0F172A;
+    color: var(--text-primary);
 }
 
 .bbc-default-badge {
@@ -986,14 +986,14 @@
     justify-content: center;
     align-items: center;
     padding: 2px 8px;
-    background: rgba(22, 163, 74, 0.12);
+    background: color-mix(in srgb, var(--success-solid) 12%, transparent);
     border-radius: 9999px;
     font-family: 'Urbanist', sans-serif;
     font-style: normal;
     font-weight: 500;
     font-size: 12px;
     line-height: 120%;
-    color: #16A34A;
+    color: var(--success-solid);
 }
 
 .bbc-email-val {
@@ -1003,7 +1003,7 @@
     font-weight: 600;
     font-size: 20px;
     line-height: 120%;
-    color: #2563EB;
+    color: var(--link);
     word-break: break-all;
 }
 
@@ -1064,16 +1064,16 @@
 }
 
 .billing-modal {
-    background: #FFFFFF;
+    background: var(--surface-1);
     border-radius: 14px;
-    box-shadow: 0 20px 40px rgba(15, 23, 42, 0.16);
+    box-shadow: 0 20px 40px color-mix(in srgb, var(--shadow-ink) 16%, transparent);
     width: 100%;
     max-width: 480px;
     overflow: hidden;
     display: flex;
     flex-direction: column;
     animation: billingScaleUp 0.15s ease-out;
-    border: 1px solid #E2E8F0;
+    border: 1px solid var(--border-default);
 }
 
 .billing-modal-md {
@@ -1082,7 +1082,7 @@
 
 .billing-modal-header {
     padding: 20px 24px;
-    border-bottom: 1px solid #EBEBEB;
+    border-bottom: 1px solid var(--border-neutral);
     position: relative;
 }
 
@@ -1090,14 +1090,14 @@
     margin: 0 0 4px;
     font-size: 18px;
     font-weight: 700;
-    color: #0F172A;
+    color: var(--text-primary);
     font-family: 'Urbanist', sans-serif;
 }
 
 .billing-modal-header p {
     margin: 0;
     font-size: 13px;
-    color: #64748B;
+    color: var(--text-tertiary);
     font-family: 'Urbanist', sans-serif;
 }
 
@@ -1107,7 +1107,7 @@
     right: 20px;
     border: none;
     background: transparent;
-    color: #64748B;
+    color: var(--text-tertiary);
     cursor: pointer;
     padding: 4px;
     border-radius: 6px;
@@ -1118,8 +1118,8 @@
 }
 
 .billing-modal-close:hover {
-    background: #F1F5F9;
-    color: #0F172A;
+    background: var(--surface-3);
+    color: var(--text-primary);
 }
 
 .billing-modal-body {
@@ -1133,8 +1133,8 @@
 
 .billing-modal-footer {
     padding: 16px 24px;
-    border-top: 1px solid #EBEBEB;
-    background: #F8FAFC;
+    border-top: 1px solid var(--border-neutral);
+    background: var(--surface-2);
     display: flex;
     justify-content: flex-end;
     gap: 12px;
@@ -1155,7 +1155,7 @@
 .billing-form-label {
     font-size: 12px;
     font-weight: 600;
-    color: #475569;
+    color: var(--text-secondary);
     font-family: 'Urbanist', sans-serif;
 }
 
@@ -1164,18 +1164,18 @@
     box-sizing: border-box;
     height: 42px;
     padding: 0 14px;
-    border: 1px solid #CBD5E1;
+    border: 1px solid var(--border-strong);
     border-radius: 6px;
     font-size: 14px;
     font-family: 'Urbanist', sans-serif;
-    color: #0F172A;
+    color: var(--text-primary);
     outline: none;
     transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .billing-form-input:focus {
-    border-color: #2563EB;
-    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    border-color: var(--brand);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 15%, transparent);
 }
 
 /* ─── Error / Loading Skeletons ────────────────────────────────────────────── */
@@ -1185,17 +1185,17 @@
     justify-content: space-between;
     gap: 12px;
     padding: 12px 18px;
-    background: #FEF2F2;
-    border: 1px solid #FECACA;
+    background: var(--danger-bg);
+    border: 1px solid var(--danger-border);
     border-radius: 8px;
-    color: #DC2626;
+    color: var(--danger-solid);
     font-size: 13px;
     font-weight: 500;
     font-family: 'Urbanist', sans-serif;
 }
 
 .billing-skel {
-    background: linear-gradient(90deg, #E2E8F0 25%, #F1F5F9 50%, #E2E8F0 75%);
+    background: linear-gradient(90deg, var(--fill-strong) 25%, var(--surface-3) 50%, var(--fill-strong) 75%);
     background-size: 200% 100%;
     animation: billingShimmer 1.5s infinite;
     border-radius: 6px;
@@ -1245,7 +1245,7 @@
     cursor: pointer;
     padding: 0;
     margin: 0;
-    color: #0F172A;
+    color: var(--text-primary);
     font-family: 'Urbanist', Inter, sans-serif;
     font-style: normal;
     font-weight: 600;
@@ -1256,7 +1256,7 @@
 }
 
 .mp-back-btn:hover {
-    color: #2563EB;
+    color: var(--link);
 }
 
 .mp-back-btn svg {
@@ -1274,7 +1274,7 @@
     gap: 16px;
     width: 100%;
     box-sizing: border-box;
-    background: rgba(255, 255, 255, 0.6);
+    background: color-mix(in srgb, var(--surface-1) 60%, transparent);
     border-radius: 6px;
     border: none;
 }
@@ -1286,7 +1286,7 @@
     font-weight: 600;
     font-size: 14px;
     line-height: 120%;
-    color: #64748B;
+    color: var(--text-tertiary);
     text-transform: uppercase;
     letter-spacing: 0.04em;
 }
@@ -1300,8 +1300,8 @@
     gap: 16px;
     width: 100%;
     box-sizing: border-box;
-    background: linear-gradient(0deg, #FFFFFF, #FFFFFF), rgba(255, 255, 255, 0.6);
-    box-shadow: 0px 0px 6px rgba(0, 0, 0, 0.06);
+    background: linear-gradient(0deg, var(--surface-1), var(--surface-1)), color-mix(in srgb, var(--surface-1) 60%, transparent);
+    box-shadow: 0px 0px 6px color-mix(in srgb, var(--shadow-black) 6%, transparent);
     border-radius: 14px;
     border: none;
 }
@@ -1339,7 +1339,7 @@
     font-weight: 700;
     font-size: 24px;
     line-height: 120%;
-    color: #0F172A;
+    color: var(--text-primary);
 }
 
 .mp-status-pill {
@@ -1352,8 +1352,8 @@
     font-weight: 500;
     font-size: 12px;
     line-height: 120%;
-    background: #16A34A;
-    color: #FFFFFF;
+    background: var(--x-bg-16a34a);
+    color: var(--on-brand);
 }
 
 .mp-current-desc {
@@ -1362,7 +1362,7 @@
     font-weight: 500;
     font-size: 14px;
     line-height: 140%;
-    color: #64748B;
+    color: var(--text-tertiary);
 }
 
 .mp-current-right {
@@ -1379,7 +1379,7 @@
     font-weight: 500;
     font-size: 12px;
     line-height: 120%;
-    color: #64748B;
+    color: var(--text-tertiary);
 }
 
 .mp-price-value-group {
@@ -1393,7 +1393,7 @@
     font-weight: 700;
     font-size: 24px;
     line-height: 120%;
-    color: #0F172A;
+    color: var(--text-primary);
 }
 
 .mp-current-interval {
@@ -1401,7 +1401,7 @@
     font-weight: 500;
     font-size: 14px;
     line-height: 120%;
-    color: #64748B;
+    color: var(--text-tertiary);
 }
 
 /* 3-Column Metadata Box (Frame 2147225460) */
@@ -1415,8 +1415,8 @@
     gap: 16px;
     width: 100%;
     box-sizing: border-box;
-    background: rgba(226, 232, 240, 0.2);
-    border: 1px solid #E2E8F0;
+    background: color-mix(in srgb, var(--x-bg-e2e8f0) 20%, transparent);
+    border: 1px solid var(--border-default);
     border-radius: 6px;
 }
 
@@ -1436,7 +1436,7 @@
     font-weight: 500;
     font-size: 12px;
     line-height: 120%;
-    color: #64748B;
+    color: var(--text-tertiary);
 }
 
 .mp-meta-main,
@@ -1445,7 +1445,7 @@
     font-weight: 600;
     font-size: 14px;
     line-height: 120%;
-    color: #0F172A;
+    color: var(--text-primary);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -1454,7 +1454,7 @@
 .mp-meta-divider {
     width: 1px;
     height: 35px;
-    background: #E2E8F0;
+    background: var(--fill-strong);
     flex-shrink: 0;
 }
 
@@ -1470,14 +1470,14 @@
     font-family: 'Urbanist', Inter, sans-serif;
     font-size: 12px;
     line-height: 120%;
-    color: #64748B;
+    color: var(--text-tertiary);
 }
 
 .mp-current-footer strong {
     font-family: 'Urbanist', Inter, sans-serif;
     font-weight: 500;
     font-size: 14px;
-    color: #0F172A;
+    color: var(--text-primary);
 }
 
 .mp-footer-addon-row {
@@ -1508,7 +1508,7 @@
     font-weight: 500;
     font-size: 12px;
     line-height: 120%;
-    color: #64748B;
+    color: var(--text-tertiary);
 }
 
 .mp-included-value {
@@ -1516,7 +1516,7 @@
     font-weight: 500;
     font-size: 14px;
     line-height: 120%;
-    color: #0F172A;
+    color: var(--text-primary);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -1538,8 +1538,8 @@
     align-items: flex-start;
     padding: 20px;
     gap: 20px;
-    background: linear-gradient(0deg, #FFFFFF, #FFFFFF), rgba(255, 255, 255, 0.6);
-    box-shadow: 0px 0px 6px rgba(0, 0, 0, 0.06);
+    background: linear-gradient(0deg, var(--surface-1), var(--surface-1)), color-mix(in srgb, var(--surface-1) 60%, transparent);
+    box-shadow: 0px 0px 6px color-mix(in srgb, var(--shadow-black) 6%, transparent);
     border-radius: 14px;
     border: 1px solid transparent;
     transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
@@ -1549,12 +1549,12 @@
 }
 
 .mp-plan-card:hover {
-    box-shadow: 0px 4px 12px rgba(37, 99, 235, 0.1);
-    border-color: #BFDBFE;
+    box-shadow: 0px 4px 12px color-mix(in srgb, var(--brand) 10%, transparent);
+    border-color: var(--info-border);
 }
 
 .mp-plan-card.mp-plan-current {
-    border-color: #93C5FD;
+    border-color: var(--x-border-93c5fd);
 }
 
 .mp-plan-top {
@@ -1578,7 +1578,7 @@
     font-weight: 600;
     font-size: 18px;
     line-height: 120%;
-    color: #0F172A;
+    color: var(--text-primary);
 }
 
 .mp-plan-active-pill {
@@ -1592,7 +1592,7 @@
     font-weight: 500;
     font-size: 12px;
     line-height: 140%;
-    color: #64748B;
+    color: var(--text-tertiary);
     min-height: 34px;
 }
 
@@ -1608,7 +1608,7 @@
     font-weight: 500;
     font-size: 20px;
     line-height: 120%;
-    color: #0F172A;
+    color: var(--text-primary);
 }
 
 .mp-plan-price-interval {
@@ -1616,13 +1616,13 @@
     font-weight: 500;
     font-size: 12px;
     line-height: 120%;
-    color: #64748B;
+    color: var(--text-tertiary);
 }
 
 .mp-plan-divider {
     width: 100%;
     height: 1px;
-    background: #EBEBEB;
+    background: var(--x-bg-ebebeb);
     margin: 4px 0;
 }
 
@@ -1648,7 +1648,7 @@
     font-weight: 500;
     font-size: 12px;
     line-height: 120%;
-    color: #64748B;
+    color: var(--text-tertiary);
 }
 
 .mp-plan-feat-val {
@@ -1656,7 +1656,7 @@
     font-weight: 500;
     font-size: 14px;
     line-height: 120%;
-    color: #0F172A;
+    color: var(--text-primary);
     text-align: right;
 }
 
@@ -1676,7 +1676,7 @@
     font-weight: 600;
     font-size: 14px;
     line-height: 120%;
-    color: #FFFFFF;
+    color: var(--on-brand);
     cursor: pointer;
     transition: background 0.15s ease, opacity 0.15s ease;
     box-sizing: border-box;
@@ -1684,11 +1684,11 @@
 }
 
 .mp-plan-btn-action {
-    background: #2563EB;
+    background: var(--brand);
 }
 
 .mp-plan-btn-action:hover {
-    background: #1D4ED8;
+    background: var(--brand-hover);
 }
 
 .mp-plan-btn-action:disabled {
@@ -1697,7 +1697,7 @@
 }
 
 .mp-plan-btn-current {
-    background: #0F172A;
+    background: var(--brand-navy);
     opacity: 0.4;
     cursor: default;
 }
@@ -1718,8 +1718,8 @@
     align-items: flex-start;
     padding: 20px;
     gap: 20px;
-    background: linear-gradient(0deg, #FFFFFF, #FFFFFF), rgba(255, 255, 255, 0.6);
-    box-shadow: 0px 0px 6px rgba(0, 0, 0, 0.06);
+    background: linear-gradient(0deg, var(--surface-1), var(--surface-1)), color-mix(in srgb, var(--surface-1) 60%, transparent);
+    box-shadow: 0px 0px 6px color-mix(in srgb, var(--shadow-black) 6%, transparent);
     border-radius: 14px;
     border: 1px solid transparent;
     transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
@@ -1729,8 +1729,8 @@
 }
 
 .mp-addon-card:hover {
-    box-shadow: 0px 4px 12px rgba(37, 99, 235, 0.1);
-    border-color: #BFDBFE;
+    box-shadow: 0px 4px 12px color-mix(in srgb, var(--brand) 10%, transparent);
+    border-color: var(--info-border);
 }
 
 .mp-addon-top-row {
@@ -1751,9 +1751,9 @@
     padding: 10px;
     width: 40px;
     height: 40px;
-    background: #E4ECFB;
+    background: var(--tint-blue-3);
     border-radius: 48px;
-    color: #2563EB;
+    color: var(--link);
     flex-shrink: 0;
 }
 
@@ -1763,14 +1763,14 @@
     justify-content: center;
     align-items: center;
     padding: 6px 12px;
-    background: rgba(15, 23, 42, 0.12);
+    background: color-mix(in srgb, var(--ink-tint) 12%, transparent);
     border-radius: 9999px;
     font-family: 'Urbanist', Inter, sans-serif;
     font-style: normal;
     font-weight: 500;
     font-size: 14px;
     line-height: 120%;
-    color: #0F172A;
+    color: var(--text-primary);
     white-space: nowrap;
 }
 
@@ -1790,7 +1790,7 @@
     font-weight: 600;
     font-size: 18px;
     line-height: 120%;
-    color: #0F172A;
+    color: var(--text-primary);
 }
 
 .mp-addon-desc {
@@ -1800,7 +1800,7 @@
     font-weight: 500;
     font-size: 14px;
     line-height: 140%;
-    color: #64748B;
+    color: var(--text-tertiary);
     min-height: 40px;
 }
 
@@ -1820,7 +1820,7 @@
     font-weight: 500;
     font-size: 12px;
     line-height: 120%;
-    color: #64748B;
+    color: var(--text-tertiary);
 }
 
 .mp-addon-btn {
@@ -1831,7 +1831,7 @@
     padding: 9px 8px;
     gap: 6px;
     height: 32px;
-    background: #2563EB;
+    background: var(--brand);
     border-radius: 6px;
     border: none;
     font-family: 'Urbanist', Inter, sans-serif;
@@ -1839,14 +1839,14 @@
     font-weight: 600;
     font-size: 14px;
     line-height: 120%;
-    color: #FFFFFF;
+    color: var(--on-brand);
     cursor: pointer;
     transition: background 0.15s ease;
     white-space: nowrap;
 }
 
 .mp-addon-btn:hover {
-    background: #1D4ED8;
+    background: var(--brand-hover);
 }
 
 /* ==========================================================================
@@ -1895,9 +1895,9 @@
     width: 100%;
     max-width: 1028px;
     min-height: 71px;
-    background: #FFFFFF;
-    border: 1px solid #2563EB;
-    box-shadow: 0px 10px 20px -4px rgba(2, 6, 23, 0.1);
+    background: var(--surface-1);
+    border: 1px solid var(--brand);
+    box-shadow: 0px 10px 20px -4px color-mix(in srgb, var(--x-bg-020617) 10%, transparent);
     border-radius: 6px;
 }
 
@@ -1931,13 +1931,13 @@
     font-weight: 500;
     font-size: 14px;
     line-height: 120%;
-    color: #64748B;
+    color: var(--text-tertiary);
     text-transform: uppercase;
     letter-spacing: 0.02em;
 }
 
 .plan-change-bar-label.target {
-    color: #2563EB;
+    color: var(--link);
 }
 
 /* Plan names (e.g. Professional, Business) */
@@ -1948,7 +1948,7 @@
     font-weight: 600;
     font-size: 18px;
     line-height: 120%;
-    color: #0F172A;
+    color: var(--text-primary);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -1977,12 +1977,12 @@
     font-weight: 600;
     font-size: 14px;
     line-height: 120%;
-    color: #0F172A;
+    color: var(--text-primary);
     transition: color 0.15s ease;
 }
 
 .plan-change-bar-cancel:hover {
-    color: #2563EB;
+    color: var(--link);
 }
 
 /* Review Change Button */
@@ -1995,7 +1995,7 @@
     gap: 6px;
     min-width: 136px;
     height: 32px;
-    background: #2563EB;
+    background: var(--brand);
     border-radius: 6px;
     border: none;
     font-family: 'Urbanist', Inter, sans-serif;
@@ -2003,14 +2003,14 @@
     font-weight: 600;
     font-size: 14px;
     line-height: 120%;
-    color: #FFFFFF;
+    color: var(--on-brand);
     cursor: pointer;
     transition: background 0.15s ease;
     white-space: nowrap;
 }
 
 .plan-change-bar-review:hover {
-    background: #1D4ED8;
+    background: var(--brand-hover);
 }
 
 .plan-change-bar-review:disabled {
@@ -2020,12 +2020,12 @@
 
 /* Selected state on plan cards in PLAN COMPARISON */
 .mp-plan-card.mp-plan-selected {
-    border-color: #2563EB;
-    box-shadow: 0px 0px 0px 2px rgba(37, 99, 235, 0.25), 0px 4px 12px rgba(37, 99, 235, 0.1);
+    border-color: var(--brand);
+    box-shadow: 0px 0px 0px 2px color-mix(in srgb, var(--brand) 25%, transparent), 0px 4px 12px color-mix(in srgb, var(--brand) 10%, transparent);
 }
 
 .mp-plan-card.mp-plan-selected .mp-plan-btn-action {
-    background: #1D4ED8;
+    background: var(--brand-hover);
 }
 
 /* Page body padding adjustment when bar is active */
@@ -2074,10 +2074,10 @@
     max-width: 590px;
     max-height: 92vh;
     overflow-y: auto;
-    background: rgba(255, 255, 255, 0.6);
-    border: 1px solid rgba(255, 255, 255, 0.6);
+    background: color-mix(in srgb, var(--surface-1) 60%, transparent);
+    border: 1px solid color-mix(in srgb, var(--glass-edge) 60%, transparent);
     border-radius: 16px;
-    box-shadow: 0px 20px 40px rgba(15, 23, 42, 0.15);
+    box-shadow: 0px 20px 40px color-mix(in srgb, var(--shadow-ink) 15%, transparent);
     backdrop-filter: blur(20px);
     -webkit-backdrop-filter: blur(20px);
     animation: pcmSlideIn 0.22s cubic-bezier(0.16, 1, 0.3, 1);
@@ -2127,7 +2127,7 @@
     font-weight: 600;
     font-size: 18px;
     line-height: 120%;
-    color: #0F172A;
+    color: var(--text-primary);
 }
 
 /* Review the immediate charge, credit and new limits before confirming. */
@@ -2138,7 +2138,7 @@
     font-weight: 500;
     font-size: 16px;
     line-height: 120%;
-    color: #64748B;
+    color: var(--text-tertiary);
 }
 
 /* Frame close button */
@@ -2148,7 +2148,7 @@
     cursor: pointer;
     padding: 4px;
     margin: 0;
-    color: #0F172A;
+    color: var(--text-primary);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -2158,7 +2158,7 @@
 }
 
 .pcm-close:hover {
-    background: rgba(15, 23, 42, 0.06);
+    background: color-mix(in srgb, var(--ink-tint) 6%, transparent);
 }
 
 /* Frame 2147225027 (Inner White Container) */
@@ -2170,7 +2170,7 @@
     padding: 16px;
     gap: 16px;
     width: 100%;
-    background: #FFFFFF;
+    background: var(--surface-1);
     border-radius: 14px;
 }
 
@@ -2195,15 +2195,15 @@
     gap: 4px;
     flex: 1;
     min-height: 72px;
-    background: #FFFFFF;
-    border: 1px solid #E2E8F0;
+    background: var(--surface-1);
+    border: 1px solid var(--border-default);
     border-radius: 8px;
 }
 
 /* Frame 2147225463 (NEW PLAN) */
 .pcm-plan-card.new-plan {
-    background: rgba(37, 99, 235, 0.1);
-    border: 1px solid #2563EB;
+    background: color-mix(in srgb, var(--info-solid) 10%, transparent);
+    border: 1px solid var(--brand);
 }
 
 .pcm-plan-card-label {
@@ -2213,12 +2213,12 @@
     font-weight: 500;
     font-size: 12px;
     line-height: 120%;
-    color: #64748B;
+    color: var(--text-tertiary);
     text-transform: uppercase;
 }
 
 .pcm-plan-card.new-plan .pcm-plan-card-label {
-    color: #2563EB;
+    color: var(--link);
 }
 
 .pcm-plan-card-name {
@@ -2228,7 +2228,7 @@
     font-weight: 500;
     font-size: 18px;
     line-height: 120%;
-    color: #0F172A;
+    color: var(--text-primary);
 }
 
 /* Inner Sections (Frame 93, Frame 2147225506, Frame 2147225507, Frame 2147225508) */
@@ -2241,8 +2241,8 @@
     padding: 20px;
     gap: 16px;
     width: 100%;
-    background: #FFFFFF;
-    border: 1px solid #E2E8F0;
+    background: var(--surface-1);
+    border: 1px solid var(--border-default);
     border-radius: 14px;
 }
 
@@ -2253,7 +2253,7 @@
     font-weight: 500;
     font-size: 14px;
     line-height: 20px;
-    color: #0F172A;
+    color: var(--text-primary);
     text-transform: uppercase;
     letter-spacing: 0.02em;
 }
@@ -2288,7 +2288,7 @@
     font-weight: 500;
     font-size: 14px;
     line-height: 120%;
-    color: #64748B;
+    color: var(--text-tertiary);
 }
 
 .pcm-breakdown-val {
@@ -2298,7 +2298,7 @@
     font-weight: 500;
     font-size: 16px;
     line-height: 120%;
-    color: #0F172A;
+    color: var(--text-primary);
 }
 
 /* Rectangle 30 & Rectangle 31 (Dividers) */
@@ -2306,7 +2306,7 @@
     box-sizing: border-box;
     width: 100%;
     height: 1px;
-    background: #EBEBEB;
+    background: var(--x-bg-ebebeb);
     border: none;
     margin: 0;
 }
@@ -2331,7 +2331,7 @@
     font-weight: 500;
     font-size: 14px;
     line-height: 120%;
-    color: #0F172A;
+    color: var(--text-primary);
 }
 
 .pcm-due-today-amount {
@@ -2341,7 +2341,7 @@
     font-weight: 500;
     font-size: 20px;
     line-height: 120%;
-    color: #0F172A;
+    color: var(--text-primary);
 }
 
 /* Frame 2147225463 (Renewal Row) */
@@ -2364,7 +2364,7 @@
     font-weight: 500;
     font-size: 14px;
     line-height: 120%;
-    color: #64748B;
+    color: var(--text-tertiary);
 }
 
 .pcm-renewal-amount {
@@ -2374,7 +2374,7 @@
     font-weight: 500;
     font-size: 16px;
     line-height: 120%;
-    color: #0F172A;
+    color: var(--text-primary);
 }
 
 /* Frame 2147225508 (What Changes List) */
@@ -2407,7 +2407,7 @@
     font-weight: 500;
     font-size: 14px;
     line-height: 120%;
-    color: #64748B;
+    color: var(--text-tertiary);
     flex: 1;
     min-width: 0;
 }
@@ -2419,13 +2419,13 @@
     font-weight: 500;
     font-size: 16px;
     line-height: 120%;
-    color: #0F172A;
+    color: var(--text-primary);
     flex: 1;
     min-width: 0;
 }
 
 .pcm-change-arrow-icon {
-    color: #2563EB;
+    color: var(--link);
     flex-shrink: 0;
     margin: 0 4px;
 }
@@ -2437,7 +2437,7 @@
     font-weight: 500;
     font-size: 16px;
     line-height: 120%;
-    color: #0F172A;
+    color: var(--text-primary);
     text-align: right;
     flex: 1;
     min-width: 0;
@@ -2451,7 +2451,7 @@
     font-weight: 500;
     font-size: 14px;
     line-height: 120%;
-    color: #64748B;
+    color: var(--text-tertiary);
 }
 
 /* Payment Method Box (Frame 2147225508) */
@@ -2479,7 +2479,7 @@
     font-weight: 500;
     font-size: 14px;
     line-height: 20px;
-    color: #0F172A;
+    color: var(--text-primary);
 }
 
 .pcm-pm-card {
@@ -2489,7 +2489,7 @@
     font-weight: 500;
     font-size: 18px;
     line-height: 120%;
-    color: #0F172A;
+    color: var(--text-primary);
 }
 
 /* Change Payment Method Button */
@@ -2503,7 +2503,7 @@
     gap: 6px;
     min-width: 188px;
     height: 46px;
-    background: #2563EB;
+    background: var(--brand);
     border-radius: 6px;
     border: none;
     font-family: 'Urbanist', Inter, sans-serif;
@@ -2511,14 +2511,14 @@
     font-weight: 600;
     font-size: 14px;
     line-height: 120%;
-    color: #FFFFFF;
+    color: var(--on-brand);
     cursor: pointer;
     transition: background 0.15s ease;
     white-space: nowrap;
 }
 
 .pcm-pm-btn:hover {
-    background: #1D4ED8;
+    background: var(--brand-hover);
 }
 
 /* Footer Actions (Frame 2147225069) */
@@ -2546,22 +2546,22 @@
     gap: 6px;
     min-width: 71px;
     height: 46px;
-    background: #FFFFFF;
-    border: 1px solid #E2E8F0;
+    background: var(--surface-1);
+    border: 1px solid var(--border-default);
     border-radius: 6px;
     font-family: 'Urbanist', Inter, sans-serif;
     font-style: normal;
     font-weight: 600;
     font-size: 14px;
     line-height: 120%;
-    color: #0F172A;
+    color: var(--text-primary);
     cursor: pointer;
     transition: background 0.15s ease, border-color 0.15s ease;
 }
 
 .pcm-btn-cancel:hover {
-    background: #F8FAFC;
-    border-color: #CBD5E1;
+    background: var(--surface-2);
+    border-color: var(--border-strong);
 }
 
 /* Confirm Upgrade Button */
@@ -2575,7 +2575,7 @@
     gap: 6px;
     min-width: 241px;
     height: 46px;
-    background: #2563EB;
+    background: var(--brand);
     border-radius: 6px;
     border: none;
     font-family: 'Urbanist', Inter, sans-serif;
@@ -2583,14 +2583,14 @@
     font-weight: 600;
     font-size: 14px;
     line-height: 120%;
-    color: #FFFFFF;
+    color: var(--on-brand);
     cursor: pointer;
     transition: background 0.15s ease;
     white-space: nowrap;
 }
 
 .pcm-btn-confirm:hover {
-    background: #1D4ED8;
+    background: var(--brand-hover);
 }
 
 .pcm-btn-confirm:disabled {
@@ -2614,10 +2614,10 @@
     width: 100%;
     max-width: 590px;
     min-height: 343px;
-    background: rgba(255, 255, 255, 0.6);
-    border: 1px solid rgba(255, 255, 255, 0.6);
+    background: color-mix(in srgb, var(--surface-1) 60%, transparent);
+    border: 1px solid color-mix(in srgb, var(--glass-edge) 60%, transparent);
     border-radius: 16px;
-    box-shadow: 0px 20px 40px rgba(15, 23, 42, 0.15);
+    box-shadow: 0px 20px 40px color-mix(in srgb, var(--shadow-ink) 15%, transparent);
     backdrop-filter: blur(20px);
     -webkit-backdrop-filter: blur(20px);
     animation: psmSlideIn 0.22s cubic-bezier(0.16, 1, 0.3, 1);
@@ -2644,7 +2644,7 @@
     gap: 16px;
     width: 100%;
     min-height: 249px;
-    background: #FFFFFF;
+    background: var(--surface-1);
     border-radius: 14px;
     flex: none;
     order: 0;
@@ -2672,15 +2672,15 @@
     gap: 10px;
     width: 68px;
     height: 68px;
-    background: rgba(22, 163, 74, 0.12);
+    background: color-mix(in srgb, var(--success-solid) 12%, transparent);
     border-radius: 100px;
 }
 
 .psm-check-icon {
     width: 28px;
     height: 28px;
-    color: #16A34A;
-    stroke: #16A34A;
+    color: var(--success-solid);
+    stroke: var(--success-solid);
 }
 
 /* Title & Subtitle Group (Frame 2147224969) */
@@ -2707,7 +2707,7 @@
     font-weight: 600;
     font-size: 18px;
     line-height: 120%;
-    color: #0F172A;
+    color: var(--text-primary);
     text-align: center;
 }
 
@@ -2720,7 +2720,7 @@
     font-size: 14px;
     line-height: 140%;
     text-align: center;
-    color: #64748B;
+    color: var(--text-tertiary);
 }
 
 /* Metadata Info Box (Frame 2147225460) */
@@ -2735,8 +2735,8 @@
     isolation: isolate;
     width: 100%;
     min-height: 53px;
-    background: rgba(226, 232, 240, 0.2);
-    border: 1px solid #E2E8F0;
+    background: color-mix(in srgb, var(--x-bg-e2e8f0) 20%, transparent);
+    border: 1px solid var(--border-default);
     border-radius: 6px;
     flex: none;
     order: 2;
@@ -2763,7 +2763,7 @@
     font-weight: 500;
     font-size: 12px;
     line-height: 120%;
-    color: #64748B;
+    color: var(--text-tertiary);
     white-space: nowrap;
 }
 
@@ -2775,7 +2775,7 @@
     font-weight: 500;
     font-size: 14px;
     line-height: 120%;
-    color: #0F172A;
+    color: var(--text-primary);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -2810,22 +2810,22 @@
     gap: 6px;
     min-width: 105px;
     height: 46px;
-    background: #FFFFFF;
-    border: 1px solid #E2E8F0;
+    background: var(--surface-1);
+    border: 1px solid var(--border-default);
     border-radius: 6px;
     font-family: 'Urbanist', Inter, sans-serif;
     font-style: normal;
     font-weight: 600;
     font-size: 14px;
     line-height: 120%;
-    color: #0F172A;
+    color: var(--text-primary);
     cursor: pointer;
     transition: background 0.15s ease, border-color 0.15s ease;
 }
 
 .psm-btn-back:hover {
-    background: #F8FAFC;
-    border-color: #CBD5E1;
+    background: var(--surface-2);
+    border-color: var(--border-strong);
 }
 
 /* View Subscription Button */
@@ -2839,22 +2839,22 @@
     gap: 6px;
     min-width: 141px;
     height: 46px;
-    background: #2563EB;
-    border: 1px solid #2563EB;
+    background: var(--brand);
+    border: 1px solid var(--brand);
     border-radius: 6px;
     font-family: 'Urbanist', Inter, sans-serif;
     font-style: normal;
     font-weight: 600;
     font-size: 14px;
     line-height: 120%;
-    color: #FFFFFF;
+    color: var(--on-brand);
     cursor: pointer;
     transition: background 0.15s ease, border-color 0.15s ease;
 }
 
 .psm-btn-view:hover {
-    background: #1D4ED8;
-    border-color: #1D4ED8;
+    background: var(--brand-hover);
+    border-color: var(--x-border-1d4ed8);
 }
 
 /* ─── Responsive Media Queries ────────────────────────────────────────────── */
@@ -2978,7 +2978,7 @@
     .plan-change-bar-actions {
         width: 100%;
         justify-content: space-between;
-        border-top: 1px solid #E2E8F0;
+        border-top: 1px solid var(--border-default);
         padding-top: 10px;
     }
 

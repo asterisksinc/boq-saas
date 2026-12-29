@@ -206,7 +206,7 @@ export default function TemplateActivity({ templateId }: TemplateActivityProps) 
                     }}
                   >
                     <span style={{ textTransform: "capitalize" }}>{cat}</span>
-                    {category === cat && <CheckCircle2 size={14} color="#2563EB" />}
+                    {category === cat && <CheckCircle2 size={14} color="var(--link)" />}
                   </button>
                 ))}
               </div>
@@ -247,7 +247,7 @@ export default function TemplateActivity({ templateId }: TemplateActivityProps) 
                     }}
                   >
                     <span>{item.label}</span>
-                    {dateRange === item.id && <CheckCircle2 size={14} color="#2563EB" />}
+                    {dateRange === item.id && <CheckCircle2 size={14} color="var(--link)" />}
                   </button>
                 ))}
               </div>
@@ -375,7 +375,7 @@ export default function TemplateActivity({ templateId }: TemplateActivityProps) 
                 }}
               >
                 <span>Newest First</span>
-                {sort === "newest" && <CheckCircle2 size={14} color="#2563EB" />}
+                {sort === "newest" && <CheckCircle2 size={14} color="var(--link)" />}
               </button>
               <button
                 type="button"
@@ -386,7 +386,7 @@ export default function TemplateActivity({ templateId }: TemplateActivityProps) 
                 }}
               >
                 <span>Oldest First</span>
-                {sort === "oldest" && <CheckCircle2 size={14} color="#2563EB" />}
+                {sort === "oldest" && <CheckCircle2 size={14} color="var(--link)" />}
               </button>
             </div>
           )}

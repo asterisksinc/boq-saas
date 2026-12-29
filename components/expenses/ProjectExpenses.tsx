@@ -28,6 +28,8 @@ export function ProjectExpenses({
     invoiced: number;
     notify: (message: string) => void;
 }) {
+    const [actionSlot, setActionSlot] = useState<HTMLElement | null>(null);
+    useEffect(() => { setActionSlot(document.getElementById("po-tab-actions")); }, []);
     const [page, setPage] = useState(1);
     const [pageSize, setPageSize] = useState(10);
     const [result, setResult] = useState<{ items: Expense[]; total: number; totals: { amount: number | null; tax: number | null } }>({ items: [], total: 0, totals: { amount: 0, tax: 0 } });
@@ -86,6 +88,14 @@ export function ProjectExpenses({
 
     return (
         <div className="leads-page pe-tab">
+            {/* Actions sit on the tab row, beside the project tabs */}
+            {actionSlot && createPortal(
+                <div className="leads-page pe-head-actions">
+                    <button type="button" className="ld-btn" onClick={doExport} disabled={exporting || !count}>{exporting ? "Exporting…" : "Export"}</button>
+                    <button type="button" className="ld-btn ld-btn--primary" onClick={openNew}><Plus size={18} /> New Expense</button>
+                </div>,
+                actionSlot,
+            )}
             <div className="pe-kpis">
                 <article className="pe-kpi">
                     <span className="pe-kpi-label">Amount Received from Client</span>
@@ -110,14 +120,6 @@ export function ProjectExpenses({
                     <span className="pe-kpi-sub">Pending of {formatINR(invoiced)} invoiced</span>
                 </article>
             </div>
-
-            <header className="pe-head">
-                <h3></h3>
-                <div className="pe-head-actions">
-                    <button type="button" className="ld-btn" onClick={doExport} disabled={exporting || !count}>{exporting ? "Exporting…" : "Export"}</button>
-                    <button type="button" className="ld-btn ld-btn--primary" onClick={openNew}><Plus size={18} /> New Expense</button>
-                </div>
-            </header>
 
             <section className="ld-card ld-table-card">
                 <div className="ld-table-scroll">

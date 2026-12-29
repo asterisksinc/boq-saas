@@ -28,11 +28,11 @@ function SuccessContent() {
                         width: "40px",
                         height: "40px",
                         borderRadius: "10px",
-                        backgroundColor: "#2563EB",
+                        backgroundColor: "var(--brand)",
                         display: "flex",
                         alignItems: "center",
                         justifyContent: "center",
-                        boxShadow: "0 4px 10px rgba(37, 99, 235, 0.25)",
+                        boxShadow: "0 4px 10px color-mix(in srgb, var(--brand) 25%, transparent)",
                     }}
                 >
                     <Image
@@ -52,14 +52,14 @@ function SuccessContent() {
                         width: "60px",
                         height: "60px",
                         borderRadius: "16px",
-                        backgroundColor: "#ECFDF5",
-                        border: "1px solid #A7F3D0",
+                        backgroundColor: "var(--x-bg-ecfdf5)",
+                        border: "1px solid var(--x-border-a7f3d0)",
                         display: "flex",
                         alignItems: "center",
                         justifyContent: "center",
                     }}
                 >
-                    <CheckCircle size={32} color="#059669" strokeWidth={2.2} />
+                    <CheckCircle size={32} color="var(--x-text-059669)" strokeWidth={2.2} />
                 </div>
             </div>
 
@@ -69,7 +69,7 @@ function SuccessContent() {
                     fontSize: "12px",
                     fontWeight: 700,
                     letterSpacing: "0.08em",
-                    color: "#059669",
+                    color: "var(--x-text-059669)",
                     textTransform: "uppercase",
                     marginBottom: "8px",
                 }}
@@ -82,7 +82,7 @@ function SuccessContent() {
                 style={{
                     fontSize: "28px",
                     fontWeight: 700,
-                    color: "#0F172A",
+                    color: "var(--text-primary)",
                     lineHeight: 1.25,
                     letterSpacing: "-0.02em",
                     margin: "0 0 12px 0",
@@ -95,7 +95,7 @@ function SuccessContent() {
             <p
                 style={{
                     fontSize: "15px",
-                    color: "#475569",
+                    color: "var(--text-secondary)",
                     lineHeight: 1.6,
                     margin: "0 0 32px 0",
                 }}
@@ -113,8 +113,8 @@ function SuccessContent() {
                     padding: "14px 20px",
                     borderRadius: "10px",
                     border: "none",
-                    backgroundColor: "#2563EB",
-                    color: "#ffffff",
+                    backgroundColor: "var(--brand)",
+                    color: "var(--on-brand)",
                     fontSize: "15px",
                     fontWeight: 600,
                     cursor: "pointer",
@@ -141,7 +141,7 @@ export default function ClientInvitationSuccessPage() {
                         <Loader2
                             className="animate-spin"
                             size={36}
-                            color="#2563EB"
+                            color="var(--link)"
                             style={{ margin: "0 auto 16px auto" }}
                         />
                     </div>

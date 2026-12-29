@@ -23,7 +23,7 @@ describe("Client Welcome Flow: Confirm Signature & Document Signed Success Figma
             expect(cssContent).toMatch(/\.client-sign-modal-card[^{]*\{[^}]*border-radius:\s*16px;/);
             expect(cssContent).toMatch(/\.client-sign-modal-card[^{]*\{[^}]*padding:\s*16px;/);
             expect(cssContent).toMatch(/\.client-sign-modal-card[^{]*\{[^}]*gap:\s*16px;/);
-            expect(cssContent).toMatch(/\.client-sign-modal-card[^{]*\{[^}]*background:\s*rgba\(255,\s*255,\s*255/);
+            expect(cssContent).toMatch(/\.client-sign-modal-card[^{]*\{[^}]*background:\s*color-mix\(in srgb, var\(--surface-1\)/);
         });
 
         it("Header row: Heading 'Confirm Signature' (Urbanist 600 18px #0F172A) and working close icon", () => {
@@ -33,11 +33,11 @@ describe("Client Welcome Flow: Confirm Signature & Document Signed Success Figma
             expect(cssContent).toMatch(/\.client-sign-modal-title[^{]*\{[^}]*font-family:\s*'Urbanist'/);
             expect(cssContent).toMatch(/\.client-sign-modal-title[^{]*\{[^}]*font-weight:\s*600;/);
             expect(cssContent).toMatch(/\.client-sign-modal-title[^{]*\{[^}]*font-size:\s*18px;/);
-            expect(cssContent).toMatch(/\.client-sign-modal-title[^{]*\{[^}]*color:\s*#0f172a;/i);
+            expect(cssContent).toMatch(/\.client-sign-modal-title[^{]*\{[^}]*color:\s*var\(--text-primary\);/i);
         });
 
         it("Inner white panel (Frame 2147225091): background #FFFFFF, radius 14px, padding 16px, gap 16px", () => {
-            expect(cssContent).toMatch(/\.client-sign-inner-card[^{]*\{[^}]*background:\s*#ffffff;/i);
+            expect(cssContent).toMatch(/\.client-sign-inner-card[^{]*\{[^}]*background:\s*var\(--surface-1\);/i);
             expect(cssContent).toMatch(/\.client-sign-inner-card[^{]*\{[^}]*border-radius:\s*14px;/);
             expect(cssContent).toMatch(/\.client-sign-inner-card[^{]*\{[^}]*padding:\s*16px;/);
             expect(cssContent).toMatch(/\.client-sign-inner-card[^{]*\{[^}]*gap:\s*16px;/);
@@ -48,14 +48,14 @@ describe("Client Welcome Flow: Confirm Signature & Document Signed Success Figma
             expect(modalCode).toContain("docReference");
 
             expect(cssContent).toMatch(/\.client-sign-doc-cell[^{]*\{[^}]*height:\s*70px;/);
-            expect(cssContent).toMatch(/\.client-sign-doc-cell[^{]*\{[^}]*background:\s*#ffffff;/i);
-            expect(cssContent).toMatch(/\.client-sign-doc-cell[^{]*\{[^}]*border:\s*1px\s+solid\s+#ebebeb;/i);
+            expect(cssContent).toMatch(/\.client-sign-doc-cell[^{]*\{[^}]*background:\s*var\(--surface-1\);/i);
+            expect(cssContent).toMatch(/\.client-sign-doc-cell[^{]*\{[^}]*border:\s*1px\s+solid\s+var\(--border-neutral\);/i);
             expect(cssContent).toMatch(/\.client-sign-doc-cell[^{]*\{[^}]*border-radius:\s*12px;/);
             expect(cssContent).toMatch(/\.client-sign-doc-cell[^{]*\{[^}]*padding:\s*14px;/);
 
             expect(cssContent).toMatch(/\.client-sign-doc-icon-circle[^{]*\{[^}]*width:\s*40px;/);
             expect(cssContent).toMatch(/\.client-sign-doc-icon-circle[^{]*\{[^}]*height:\s*40px;/);
-            expect(cssContent).toMatch(/\.client-sign-doc-icon-circle[^{]*\{[^}]*background:\s*#f2f3f2;/i);
+            expect(cssContent).toMatch(/\.client-sign-doc-icon-circle[^{]*\{[^}]*background:\s*var\(--x-bg-f2f3f2\);/i);
             expect(cssContent).toMatch(/\.client-sign-doc-icon-circle[^{]*\{[^}]*border-radius:\s*48px;/);
         });
 
@@ -65,8 +65,8 @@ describe("Client Welcome Flow: Confirm Signature & Document Signed Success Figma
             expect(modalCode).toContain("typedName");
 
             expect(cssContent).toMatch(/\.client-sign-preview-frame[^{]*\{[^}]*height:\s*118px;/);
-            expect(cssContent).toMatch(/\.client-sign-preview-frame[^{]*\{[^}]*background:\s*#ffffff;/i);
-            expect(cssContent).toMatch(/\.client-sign-preview-frame[^{]*\{[^}]*border:\s*1px\s+solid\s+#e2e8f0;/i);
+            expect(cssContent).toMatch(/\.client-sign-preview-frame[^{]*\{[^}]*background:\s*var\(--surface-1\);/i);
+            expect(cssContent).toMatch(/\.client-sign-preview-frame[^{]*\{[^}]*border:\s*1px\s+solid\s+var\(--border-default\);/i);
             expect(cssContent).toMatch(/\.client-sign-preview-frame[^{]*\{[^}]*border-radius:\s*8px;/);
             expect(cssContent).toMatch(/\.client-sign-preview-frame[^{]*\{[^}]*padding:\s*14px\s+16px;/);
         });
@@ -83,15 +83,15 @@ describe("Client Welcome Flow: Confirm Signature & Document Signed Success Figma
 
             expect(cssContent).toMatch(/\.client-sign-btn-back[^{]*\{[^}]*width:\s*59px;/);
             expect(cssContent).toMatch(/\.client-sign-btn-back[^{]*\{[^}]*height:\s*46px;/);
-            expect(cssContent).toMatch(/\.client-sign-btn-back[^{]*\{[^}]*background:\s*#ffffff;/i);
-            expect(cssContent).toMatch(/\.client-sign-btn-back[^{]*\{[^}]*border:\s*1px\s+solid\s+#e2e8f0;/i);
+            expect(cssContent).toMatch(/\.client-sign-btn-back[^{]*\{[^}]*background:\s*var\(--surface-1\);/i);
+            expect(cssContent).toMatch(/\.client-sign-btn-back[^{]*\{[^}]*border:\s*1px\s+solid\s+var\(--border-default\);/i);
             expect(cssContent).toMatch(/\.client-sign-btn-back[^{]*\{[^}]*font-family:\s*'Urbanist'/);
             expect(cssContent).toMatch(/\.client-sign-btn-back[^{]*\{[^}]*font-weight:\s*600;/);
             expect(cssContent).toMatch(/\.client-sign-btn-back[^{]*\{[^}]*font-size:\s*14px;/);
 
             expect(cssContent).toMatch(/\.client-sign-btn-confirm[^{]*\{[^}]*width:\s*123px;/);
             expect(cssContent).toMatch(/\.client-sign-btn-confirm[^{]*\{[^}]*height:\s*46px;/);
-            expect(cssContent).toMatch(/\.client-sign-btn-confirm[^{]*\{[^}]*background:\s*#2563eb;/i);
+            expect(cssContent).toMatch(/\.client-sign-btn-confirm[^{]*\{[^}]*background:\s*var\(--brand\);/i);
             expect(cssContent).toMatch(/\.client-sign-btn-confirm[^{]*\{[^}]*font-family:\s*'Urbanist'/);
             expect(cssContent).toMatch(/\.client-sign-btn-confirm[^{]*\{[^}]*font-weight:\s*600;/);
             expect(cssContent).toMatch(/\.client-sign-btn-confirm[^{]*\{[^}]*font-size:\s*14px;/);
@@ -107,7 +107,7 @@ describe("Client Welcome Flow: Confirm Signature & Document Signed Success Figma
         it("Inner success panel (Frame 2147225096): 388x180px, background #FFFFFF, radius 14px, padding 24px 16px, gap 16px", () => {
             expect(cssContent).toMatch(/\.client-sign-success-panel[^{]*\{[^}]*max-width:\s*388px;/);
             expect(cssContent).toMatch(/\.client-sign-success-panel[^{]*\{[^}]*height:\s*180px;/);
-            expect(cssContent).toMatch(/\.client-sign-success-panel[^{]*\{[^}]*background:\s*#ffffff;/i);
+            expect(cssContent).toMatch(/\.client-sign-success-panel[^{]*\{[^}]*background:\s*var\(--surface-1\);/i);
             expect(cssContent).toMatch(/\.client-sign-success-panel[^{]*\{[^}]*border-radius:\s*14px;/);
             expect(cssContent).toMatch(/\.client-sign-success-panel[^{]*\{[^}]*padding:\s*24px\s+16px;/);
             expect(cssContent).toMatch(/\.client-sign-success-panel[^{]*\{[^}]*gap:\s*16px;/);
@@ -116,12 +116,12 @@ describe("Client Welcome Flow: Confirm Signature & Document Signed Success Figma
         it("Success icon container (Frame 2147225105): 68x68px, background rgba(22, 163, 74, 0.12), radius 100px", () => {
             expect(cssContent).toMatch(/\.client-sign-success-icon-box[^{]*\{[^}]*width:\s*68px;/);
             expect(cssContent).toMatch(/\.client-sign-success-icon-box[^{]*\{[^}]*height:\s*68px;/);
-            expect(cssContent).toMatch(/\.client-sign-success-icon-box[^{]*\{[^}]*background:\s*rgba\(22,\s*163,\s*74,\s*0\.12\);/i);
+            expect(cssContent).toMatch(/\.client-sign-success-icon-box[^{]*\{[^}]*background:\s*color-mix\(in srgb, var\(--success-solid\) 12%, transparent\);/i);
             expect(cssContent).toMatch(/\.client-sign-success-icon-box[^{]*\{[^}]*border-radius:\s*100px;/);
         });
 
         it("Success icon: 28x28px, color #16A34A", () => {
-            expect(modalCode).toContain('<Check size={28} color="#16A34A"');
+            expect(modalCode).toContain('<Check size={28} color="var(--success-solid)"');
         });
 
         it("Success heading: 'Document Signed' (Urbanist 600 18px #0F172A)", () => {
@@ -129,7 +129,7 @@ describe("Client Welcome Flow: Confirm Signature & Document Signed Success Figma
             expect(cssContent).toMatch(/\.client-sign-success-title[^{]*\{[^}]*font-family:\s*'Urbanist'/);
             expect(cssContent).toMatch(/\.client-sign-success-title[^{]*\{[^}]*font-weight:\s*600;/);
             expect(cssContent).toMatch(/\.client-sign-success-title[^{]*\{[^}]*font-size:\s*18px;/);
-            expect(cssContent).toMatch(/\.client-sign-success-title[^{]*\{[^}]*color:\s*#0f172a;/i);
+            expect(cssContent).toMatch(/\.client-sign-success-title[^{]*\{[^}]*color:\s*var\(--text-primary\);/i);
         });
 
         it("Success subtitle: 'Your signature has been added successfully.' (Urbanist 500 14px #64748B, center aligned)", () => {
@@ -138,7 +138,7 @@ describe("Client Welcome Flow: Confirm Signature & Document Signed Success Figma
             expect(cssContent).toMatch(/\.client-sign-success-subtitle[^{]*\{[^}]*font-weight:\s*500;/);
             expect(cssContent).toMatch(/\.client-sign-success-subtitle[^{]*\{[^}]*font-size:\s*14px;/);
             expect(cssContent).toMatch(/\.client-sign-success-subtitle[^{]*\{[^}]*text-align:\s*center;/);
-            expect(cssContent).toMatch(/\.client-sign-success-subtitle[^{]*\{[^}]*color:\s*#64748b;/i);
+            expect(cssContent).toMatch(/\.client-sign-success-subtitle[^{]*\{[^}]*color:\s*var\(--text-tertiary\);/i);
         });
 
         it("Full-width Done button (Buttons): 388x46px, background #2563EB, radius 6px, Urbanist 600 14px #FFFFFF", () => {
@@ -148,12 +148,12 @@ describe("Client Welcome Flow: Confirm Signature & Document Signed Success Figma
 
             expect(cssContent).toMatch(/\.client-sign-btn-done[^{]*\{[^}]*max-width:\s*388px;/);
             expect(cssContent).toMatch(/\.client-sign-btn-done[^{]*\{[^}]*height:\s*46px;/);
-            expect(cssContent).toMatch(/\.client-sign-btn-done[^{]*\{[^}]*background:\s*#2563eb;/i);
+            expect(cssContent).toMatch(/\.client-sign-btn-done[^{]*\{[^}]*background:\s*var\(--brand\);/i);
             expect(cssContent).toMatch(/\.client-sign-btn-done[^{]*\{[^}]*border-radius:\s*6px;/);
             expect(cssContent).toMatch(/\.client-sign-btn-done[^{]*\{[^}]*font-family:\s*'Urbanist'/);
             expect(cssContent).toMatch(/\.client-sign-btn-done[^{]*\{[^}]*font-weight:\s*600;/);
             expect(cssContent).toMatch(/\.client-sign-btn-done[^{]*\{[^}]*font-size:\s*14px;/);
-            expect(cssContent).toMatch(/\.client-sign-btn-done[^{]*\{[^}]*color:\s*#ffffff;/i);
+            expect(cssContent).toMatch(/\.client-sign-btn-done[^{]*\{[^}]*color:\s*var\(--on-brand\);/i);
         });
     });
 

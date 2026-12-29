@@ -43,7 +43,7 @@ export const PricingPreview: React.FC<PricingPreviewProps> = ({
 
             <div className="boq-preview-field-372 boq-preview-input-group">
                 <label htmlFor="pricing-base-cost" className="boq-pricing-label boq-form-label">
-                    Base Cost (₹) <span className="boq-required" style={{ color: "#EF4444" }}>*</span>
+                    Base Cost (₹) <span className="boq-required" style={{ color: "var(--danger-bright)" }}>*</span>
                 </label>
                 <input
                     id="pricing-base-cost"

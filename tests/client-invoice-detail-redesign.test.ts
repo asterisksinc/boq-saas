@@ -224,14 +224,14 @@ describe("Client Invoice Detail / Pay Invoice Screen Redesign (Figma CSS Quick M
         it("defines .client-invoice-pay-btn with 46px height and #2563EB background", () => {
             expect(cssCode).toContain(".client-invoice-pay-btn");
             expect(cssCode).toContain("height: 46px");
-            expect(cssCode).toContain("background: #2563EB");
+            expect(cssCode).toContain("background: var(--brand)");
             expect(cssCode).toContain("border-radius: 6px");
-            expect(cssCode).toContain("color: #FFFFFF");
+            expect(cssCode).toContain("color: var(--on-brand)");
         });
 
         it("defines .client-invoice-panel-card with glassmorphism surface", () => {
             expect(cssCode).toContain(".client-invoice-panel-card");
-            expect(cssCode).toContain("background: rgba(255, 255, 255, 0.6)");
+            expect(cssCode).toContain("background: color-mix(in srgb, var(--surface-1) 60%, transparent)");
             expect(cssCode).toContain("backdrop-filter: blur(20.4px)");
             expect(cssCode).toContain("border-radius: 6px");
             expect(cssCode).toContain("padding: 20px");
@@ -239,9 +239,9 @@ describe("Client Invoice Detail / Pay Invoice Screen Redesign (Figma CSS Quick M
 
         it("defines .client-invoice-inner-card with 14px radius and subtle shadow", () => {
             expect(cssCode).toContain(".client-invoice-inner-card");
-            expect(cssCode).toContain("background: #FFFFFF");
+            expect(cssCode).toContain("background: var(--surface-1)");
             expect(cssCode).toContain("border-radius: 14px");
-            expect(cssCode).toContain("box-shadow: 0px 0px 6px rgba(0, 0, 0, 0.06)");
+            expect(cssCode).toContain("box-shadow: 0px 0px 6px color-mix(in srgb, var(--shadow-black) 6%, transparent)");
         });
 
         it("defines .client-invoice-detail-grid with 1.8fr / 1fr columns", () => {
@@ -251,25 +251,25 @@ describe("Client Invoice Detail / Pay Invoice Screen Redesign (Figma CSS Quick M
 
         it("defines .client-invoice-detail-thead with #E4ECFB background", () => {
             expect(cssCode).toContain(".client-invoice-detail-thead");
-            expect(cssCode).toContain("background: #E4ECFB");
+            expect(cssCode).toContain("background: var(--tint-blue-3)");
         });
 
         it("defines .client-invoice-payment-status-card with rgba(100, 116, 139, 0.1) background", () => {
             expect(cssCode).toContain(".client-invoice-payment-status-card");
-            expect(cssCode).toContain("background: rgba(100, 116, 139, 0.1)");
+            expect(cssCode).toContain("background: color-mix(in srgb, var(--text-tertiary) 10%, transparent)");
             expect(cssCode).toContain("border-radius: 8px");
         });
 
         it("defines .client-invoice-input-control with 48px height and #E2E8F0 border", () => {
             expect(cssCode).toContain(".client-invoice-input-control");
             expect(cssCode).toContain("height: 48px");
-            expect(cssCode).toContain("border: 1px solid #E2E8F0");
+            expect(cssCode).toContain("border: 1px solid var(--border-default)");
             expect(cssCode).toContain("border-radius: 8px");
         });
 
         it("defines .client-invoice-summary-total-val in #2563EB Urbanist", () => {
             expect(cssCode).toContain(".client-invoice-summary-total-val");
-            expect(cssCode).toContain("color: #2563EB");
+            expect(cssCode).toContain("color: var(--link)");
             expect(cssCode).toContain("font-weight: 600");
         });
     });

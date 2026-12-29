@@ -105,7 +105,7 @@ export default function DataRetentionSection({
                                         position: "absolute",
                                         top: "5px",
                                         left: autoDelete ? "8px" : "22px",
-                                        color: autoDelete ? "#ffffff" : "#64748b",
+                                        color: autoDelete ? "var(--on-brand)" : "var(--text-tertiary)",
                                     }}
                                 />
                             )}

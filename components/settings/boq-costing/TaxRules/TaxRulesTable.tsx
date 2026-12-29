@@ -208,7 +208,7 @@ export default function TaxRulesTable({
                                             >
                                                 <span className="boq-toggle-thumb">
                                                     {isToggling && (
-                                                        <Loader2 size={10} className="spin" style={{ color: "#2563eb" }} />
+                                                        <Loader2 size={10} className="spin" style={{ color: "var(--link)" }} />
                                                     )}
                                                 </span>
                                             </button>

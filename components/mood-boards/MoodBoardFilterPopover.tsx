@@ -81,7 +81,7 @@ export default function MoodBoardFilterPopover({
         <button
           type="button"
           onClick={onClose}
-          style={{ background: "transparent", border: "none", cursor: "pointer", color: "#64748B" }}
+          style={{ background: "transparent", border: "none", cursor: "pointer", color: "var(--text-tertiary)" }}
           aria-label="Close filters"
         >
           <X size={16} />

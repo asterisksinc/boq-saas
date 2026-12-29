@@ -102,6 +102,7 @@ export default function DocumentPreviewCanvas({
             {/* Paper Sheet Preview */}
             <article
                 className="doc-preview-sheet"
+                data-theme="light"
                 style={{
                     fontFamily: branding.font ? `"${branding.font}", sans-serif` : "inherit",
                     color: textColor,

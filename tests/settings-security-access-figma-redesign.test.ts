@@ -16,14 +16,14 @@ describe("Settings - Security & Access Figma Exact Design Specification", () => 
         it("verifies left sub-navigation card is exactly 258px wide with 6px radius", () => {
             expect(cssContent).toMatch(/\.security-subnav-card\s*\{[^}]*width:\s*258px;/);
             expect(cssContent).toMatch(/\.security-subnav-card\s*\{[^}]*border-radius:\s*6px;/);
-            expect(cssContent).toMatch(/\.security-subnav-card\s*\{[^}]*background:\s*rgba\(255,\s*255,\s*255,\s*0\.6\);/);
+            expect(cssContent).toMatch(/\.security-subnav-card\s*\{[^}]*background:\s*color-mix\(in srgb, var\(--surface-1\) 60%, transparent\);/);
         });
 
         it("verifies right content card is exactly 1060px wide with 6px radius and 20px padding", () => {
             expect(cssContent).toMatch(/\.security-content-card\s*\{[^}]*width:\s*1060px;/);
             expect(cssContent).toMatch(/\.security-content-card\s*\{[^}]*border-radius:\s*6px;/);
             expect(cssContent).toMatch(/\.security-content-card\s*\{[^}]*padding:\s*20px;/);
-            expect(cssContent).toMatch(/\.security-content-card\s*\{[^}]*background:\s*rgba\(255,\s*255,\s*255,\s*0\.6\);/);
+            expect(cssContent).toMatch(/\.security-content-card\s*\{[^}]*background:\s*color-mix\(in srgb, var\(--surface-1\) 60%, transparent\);/);
         });
 
         it("verifies arithmetic: 258px (subnav) + 8px (gap) + 1060px (content card) = 1326px exact", () => {
@@ -47,18 +47,18 @@ describe("Settings - Security & Access Figma Exact Design Specification", () => 
             expect(cssContent).toMatch(/\.security-subnav-item\s*\{[^}]*width:\s*238px;/);
             expect(cssContent).toMatch(/\.security-subnav-item\s*\{[^}]*height:\s*36px;/);
             expect(cssContent).toMatch(/\.security-subnav-item\s*\{[^}]*border-radius:\s*4px;/);
-            expect(cssContent).toMatch(/\.security-subnav-item\s*\{[^}]*background:\s*#FFFFFF;/);
+            expect(cssContent).toMatch(/\.security-subnav-item\s*\{[^}]*background:\s*var\(--surface-1\);/);
         });
 
         it("verifies active subnav item has 1px solid #2563EB border and #2563EB font color", () => {
-            expect(cssContent).toMatch(/\.security-subnav-item\.is-active\s*\{[^}]*border:\s*1px solid #2563EB;/);
-            expect(cssContent).toMatch(/\.security-subnav-item\.is-active\s*\{[^}]*color:\s*#2563EB;/);
+            expect(cssContent).toMatch(/\.security-subnav-item\.is-active\s*\{[^}]*border:\s*1px solid var\(--brand\);/);
+            expect(cssContent).toMatch(/\.security-subnav-item\.is-active\s*\{[^}]*color:\s*var\(--link\);/);
             expect(cssContent).toMatch(/\.security-subnav-item\.is-active\s*\{[^}]*font-weight:\s*600;/);
         });
 
         it("verifies subnav header has uppercase SELECT MENU styling", () => {
             expect(cssContent).toMatch(/\.security-subnav-header\s*\{[^}]*text-transform:\s*uppercase;/);
-            expect(cssContent).toMatch(/\.security-subnav-header\s*\{[^}]*color:\s*#64748B;/);
+            expect(cssContent).toMatch(/\.security-subnav-header\s*\{[^}]*color:\s*var\(--text-tertiary\);/);
             expect(cssContent).toMatch(/\.security-subnav-header\s*\{[^}]*font-size:\s*14px;/);
         });
     });
@@ -68,8 +68,8 @@ describe("Settings - Security & Access Figma Exact Design Specification", () => 
             expect(cssContent).toMatch(/\.security-section-header\s*\{[^}]*width:\s*1020px;/);
             expect(cssContent).toMatch(/\.security-section-header\s*\{[^}]*height:\s*38px;/);
             expect(cssContent).toMatch(/\.security-section-title\s*\{[^}]*font-size:\s*16px;/);
-            expect(cssContent).toMatch(/\.security-section-title\s*\{[^}]*color:\s*#0F172A;/);
-            expect(cssContent).toMatch(/\.security-btn-primary\s*\{[^}]*background:\s*#2563EB;/);
+            expect(cssContent).toMatch(/\.security-section-title\s*\{[^}]*color:\s*var\(--text-primary\);/);
+            expect(cssContent).toMatch(/\.security-btn-primary\s*\{[^}]*background:\s*var\(--brand\);/);
             expect(cssContent).toMatch(/\.security-btn-primary\s*\{[^}]*border-radius:\s*6px;/);
         });
 
@@ -81,7 +81,7 @@ describe("Settings - Security & Access Figma Exact Design Specification", () => 
         it("verifies user card is 1020px x 128px with 1px solid #E2E8F0, 6px radius, and 20px padding", () => {
             expect(cssContent).toMatch(/\.security-user-card\s*\{[^}]*width:\s*1020px;/);
             expect(cssContent).toMatch(/\.security-user-card\s*\{[^}]*height:\s*128px;/);
-            expect(cssContent).toMatch(/\.security-user-card\s*\{[^}]*border:\s*1px solid #E2E8F0;/);
+            expect(cssContent).toMatch(/\.security-user-card\s*\{[^}]*border:\s*1px solid var\(--border-default\);/);
             expect(cssContent).toMatch(/\.security-user-card\s*\{[^}]*border-radius:\s*6px;/);
             expect(cssContent).toMatch(/\.security-user-card\s*\{[^}]*padding:\s*20px;/);
         });
@@ -95,21 +95,21 @@ describe("Settings - Security & Access Figma Exact Design Specification", () => 
         it("verifies action buttons are 36px x 34px with #FFFFFF background and #E2E8F0 border", () => {
             expect(cssContent).toMatch(/\.security-icon-btn\s*\{[^}]*width:\s*36px;/);
             expect(cssContent).toMatch(/\.security-icon-btn\s*\{[^}]*height:\s*34px;/);
-            expect(cssContent).toMatch(/\.security-icon-btn\s*\{[^}]*background:\s*#FFFFFF;/);
-            expect(cssContent).toMatch(/\.security-icon-btn\s*\{[^}]*border:\s*1px solid #E2E8F0;/);
+            expect(cssContent).toMatch(/\.security-icon-btn\s*\{[^}]*background:\s*var\(--surface-1\);/);
+            expect(cssContent).toMatch(/\.security-icon-btn\s*\{[^}]*border:\s*1px solid var\(--border-default\);/);
             expect(cssContent).toMatch(/\.security-icon-btn\s*\{[^}]*border-radius:\s*6px;/);
         });
 
         it("verifies horizontal divider is 980px x 1px with #E2E8F0", () => {
             expect(cssContent).toMatch(/\.security-user-card-divider\s*\{[^}]*width:\s*980px;/);
             expect(cssContent).toMatch(/\.security-user-card-divider\s*\{[^}]*height:\s*1px;/);
-            expect(cssContent).toMatch(/\.security-user-card-divider\s*\{[^}]*background:\s*#E2E8F0;/);
+            expect(cssContent).toMatch(/\.security-user-card-divider\s*\{[^}]*background:\s*var\(--fill-strong\);/);
         });
 
         it("verifies bottom meta vertical divider is 1px x 17px with #E2E8F0", () => {
             expect(cssContent).toMatch(/\.security-user-meta-divider\s*\{[^}]*width:\s*1px;/);
             expect(cssContent).toMatch(/\.security-user-meta-divider\s*\{[^}]*height:\s*17px;/);
-            expect(cssContent).toMatch(/\.security-user-meta-divider\s*\{[^}]*background:\s*#E2E8F0;/);
+            expect(cssContent).toMatch(/\.security-user-meta-divider\s*\{[^}]*background:\s*var\(--fill-strong\);/);
         });
     });
 
@@ -123,32 +123,32 @@ describe("Settings - Security & Access Figma Exact Design Specification", () => 
             expect(cssContent).toMatch(/\.security-modal-box\s*\{[^}]*width:\s*590px;/);
             expect(cssContent).toMatch(/\.security-modal-box\s*\{[^}]*border-radius:\s*16px;/);
             expect(cssContent).toMatch(/\.security-modal-box\s*\{[^}]*padding:\s*16px;/);
-            expect(cssContent).toMatch(/\.security-modal-box\s*\{[^}]*background:\s*rgba\(255,\s*255,\s*255,\s*0\.6\);/);
+            expect(cssContent).toMatch(/\.security-modal-box\s*\{[^}]*background:\s*color-mix\(in srgb, var\(--surface-1\) 60%, transparent\);/);
         });
 
         it("verifies modal header is 558px wide with Urbanist typography and 24px close button", () => {
             expect(cssContent).toMatch(/\.security-modal-header\s*\{[^}]*width:\s*558px;/);
             expect(cssContent).toMatch(/\.security-modal-title\s*\{[^}]*font-size:\s*18px;/);
-            expect(cssContent).toMatch(/\.security-modal-title\s*\{[^}]*color:\s*#0F172A;/);
+            expect(cssContent).toMatch(/\.security-modal-title\s*\{[^}]*color:\s*var\(--text-primary\);/);
             expect(cssContent).toMatch(/\.security-modal-desc\s*\{[^}]*font-size:\s*16px;/);
-            expect(cssContent).toMatch(/\.security-modal-desc\s*\{[^}]*color:\s*#64748B;/);
+            expect(cssContent).toMatch(/\.security-modal-desc\s*\{[^}]*color:\s*var\(--text-tertiary\);/);
             expect(cssContent).toMatch(/\.security-modal-close-btn\s*\{[^}]*width:\s*24px;/);
         });
 
         it("verifies inner white card (Frame 2147225027) is 558px wide with #FFFFFF background and 14px radius", () => {
             expect(cssContent).toMatch(/\.security-modal-inner-card\s*\{[^}]*width:\s*558px;/);
-            expect(cssContent).toMatch(/\.security-modal-inner-card\s*\{[^}]*background:\s*#FFFFFF;/);
+            expect(cssContent).toMatch(/\.security-modal-inner-card\s*\{[^}]*background:\s*var\(--surface-1\);/);
             expect(cssContent).toMatch(/\.security-modal-inner-card\s*\{[^}]*border-radius:\s*14px;/);
             expect(cssContent).toMatch(/\.security-modal-inner-card\s*\{[^}]*padding:\s*16px;/);
         });
 
         it("verifies form inputs are 48px high with 1px solid #E2E8F0, 8px radius, and padding 14px 16px", () => {
             expect(cssContent).toMatch(/\.security-modal-input\s*\{[^}]*height:\s*48px;/);
-            expect(cssContent).toMatch(/\.security-modal-input\s*\{[^}]*border:\s*1px solid #E2E8F0;/);
+            expect(cssContent).toMatch(/\.security-modal-input\s*\{[^}]*border:\s*1px solid var\(--border-default\);/);
             expect(cssContent).toMatch(/\.security-modal-input\s*\{[^}]*border-radius:\s*8px;/);
             expect(cssContent).toMatch(/\.security-modal-input\s*\{[^}]*padding:\s*14px 16px;/);
             expect(cssContent).toMatch(/\.security-modal-select\s*\{[^}]*height:\s*48px;/);
-            expect(cssContent).toMatch(/\.security-modal-select\s*\{[^}]*border:\s*1px solid #E2E8F0;/);
+            expect(cssContent).toMatch(/\.security-modal-select\s*\{[^}]*border:\s*1px solid var\(--border-default\);/);
             expect(cssContent).toMatch(/\.security-modal-select\s*\{[^}]*border-radius:\s*8px;/);
         });
 
@@ -157,23 +157,23 @@ describe("Settings - Security & Access Figma Exact Design Specification", () => 
             expect(cssContent).toMatch(/\.security-modal-footer\s*\{[^}]*height:\s*46px;/);
             expect(cssContent).toMatch(/\.security-modal-btn-cancel\s*\{[^}]*width:\s*71px;/);
             expect(cssContent).toMatch(/\.security-modal-btn-cancel\s*\{[^}]*height:\s*46px;/);
-            expect(cssContent).toMatch(/\.security-modal-btn-cancel\s*\{[^}]*background:\s*#FFFFFF;/);
+            expect(cssContent).toMatch(/\.security-modal-btn-cancel\s*\{[^}]*background:\s*var\(--surface-1\);/);
             expect(cssContent).toMatch(/\.security-modal-btn-save\s*\{[^}]*height:\s*46px;/);
-            expect(cssContent).toMatch(/\.security-modal-btn-save\s*\{[^}]*background:\s*#2563EB;/);
+            expect(cssContent).toMatch(/\.security-modal-btn-save\s*\{[^}]*background:\s*var\(--brand\);/);
         });
     });
 
     describe("5. Screen 3: Settings - Security & Access - Roles & Privileges (Frame 2147225544)", () => {
         it("verifies matrix table container is 1020px wide with 1px solid #E2E8F0 and 6px radius", () => {
             expect(cssContent).toMatch(/\.security-matrix-card\s*\{[^}]*width:\s*1020px;/);
-            expect(cssContent).toMatch(/\.security-matrix-card\s*\{[^}]*border:\s*1px solid #E2E8F0;/);
+            expect(cssContent).toMatch(/\.security-matrix-card\s*\{[^}]*border:\s*1px solid var\(--border-default\);/);
             expect(cssContent).toMatch(/\.security-matrix-card\s*\{[^}]*border-radius:\s*6px;/);
         });
 
         it("verifies matrix header row is 56px high with #FFFFFF background and #EBEBEB divider", () => {
             expect(cssContent).toMatch(/\.security-matrix-header-row\s*\{[^}]*height:\s*56px;/);
-            expect(cssContent).toMatch(/\.security-matrix-header-row\s*\{[^}]*background:\s*#FFFFFF;/);
-            expect(cssContent).toMatch(/\.security-matrix-header-row\s*\{[^}]*border-bottom:\s*1px solid #EBEBEB;/);
+            expect(cssContent).toMatch(/\.security-matrix-header-row\s*\{[^}]*background:\s*var\(--surface-1\);/);
+            expect(cssContent).toMatch(/\.security-matrix-header-row\s*\{[^}]*border-bottom:\s*1px solid var\(--border-neutral\);/);
         });
 
         it("verifies search column is 260px wide and role columns are 152px wide", () => {
@@ -193,23 +193,23 @@ describe("Settings - Security & Access Figma Exact Design Specification", () => 
 
         it("verifies category row is 36px high with #E4ECFB background and uppercase title", () => {
             expect(cssContent).toMatch(/\.security-category-row\s*\{[^}]*height:\s*36px;/);
-            expect(cssContent).toMatch(/\.security-category-row\s*\{[^}]*background:\s*#E4ECFB;/);
+            expect(cssContent).toMatch(/\.security-category-row\s*\{[^}]*background:\s*var\(--tint-blue-3\);/);
             expect(cssContent).toMatch(/\.security-category-title\s*\{[^}]*text-transform:\s*uppercase;/);
-            expect(cssContent).toMatch(/\.security-category-title\s*\{[^}]*color:\s*#64748B;/);
+            expect(cssContent).toMatch(/\.security-category-title\s*\{[^}]*color:\s*var\(--text-tertiary\);/);
             expect(cssContent).toMatch(/\.security-category-title\s*\{[^}]*font-weight:\s*600;/);
         });
 
         it("verifies privilege row is 44px high with #EBEBEB border-bottom divider", () => {
             expect(cssContent).toMatch(/\.security-privilege-row\s*\{[^}]*height:\s*44px;/);
-            expect(cssContent).toMatch(/\.security-privilege-row\s*\{[^}]*border-bottom:\s*1px solid #EBEBEB;/);
-            expect(cssContent).toMatch(/\.security-privilege-label\s*\{[^}]*color:\s*#64748B;/);
+            expect(cssContent).toMatch(/\.security-privilege-row\s*\{[^}]*border-bottom:\s*1px solid var\(--border-neutral\);/);
+            expect(cssContent).toMatch(/\.security-privilege-label\s*\{[^}]*color:\s*var\(--text-tertiary\);/);
         });
 
         it("verifies checkboxes are 20px x 20px with 4px radius (#2563EB when checked, #FFFFFF when unchecked)", () => {
             expect(cssContent).toMatch(/\.security-custom-checkbox\s*\{[^}]*width:\s*20px;/);
             expect(cssContent).toMatch(/\.security-custom-checkbox\s*\{[^}]*height:\s*20px;/);
             expect(cssContent).toMatch(/\.security-custom-checkbox\s*\{[^}]*border-radius:\s*4px;/);
-            expect(cssContent).toMatch(/\.security-custom-checkbox\.checked\s*\{[^}]*background:\s*#2563EB;/);
+            expect(cssContent).toMatch(/\.security-custom-checkbox\.checked\s*\{[^}]*background:\s*var\(--brand\);/);
         });
     });
 

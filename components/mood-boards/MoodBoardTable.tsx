@@ -102,7 +102,7 @@ export default function MoodBoardTable({
               {/* Images */}
               <td className="mb-td mb-cell-images">
                 <span className="mb-images-content">
-                  <ImageIcon size={16} color="#475569" />
+                  <ImageIcon size={16} color="var(--text-secondary)" />
                   <span>{board.images ? board.images.length : 0}</span>
                 </span>
               </td>

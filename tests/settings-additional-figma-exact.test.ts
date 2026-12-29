@@ -18,7 +18,7 @@ describe("Settings → Additional Figma Exact Design Specification", () => {
             expect(cssContent).toMatch(/\.additional-subnav-panel\s*\{[^}]*width:\s*258px;/);
             expect(cssContent).toMatch(/\.additional-subnav-panel\s*\{[^}]*height:\s*169px;/);
             expect(cssContent).toMatch(/\.additional-subnav-panel\s*\{[^}]*border-radius:\s*6px;/);
-            expect(cssContent).toMatch(/\.additional-subnav-panel\s*\{[^}]*background:\s*rgba\(255,\s*255,\s*255,\s*0\.6\);/);
+            expect(cssContent).toMatch(/\.additional-subnav-panel\s*\{[^}]*background:\s*color-mix\(in srgb, var\(--surface-1\) 60%, transparent\);/);
             expect(cssContent).toMatch(/\.additional-subnav-panel\s*\{[^}]*backdrop-filter:\s*blur\(20\.4px\);/);
         });
 
@@ -27,7 +27,7 @@ describe("Settings → Additional Figma Exact Design Specification", () => {
             expect(cssContent).toMatch(/\.additional-main-container\s*\{[^}]*border-radius:\s*6px;/);
             expect(cssContent).toMatch(/\.additional-main-container\s*\{[^}]*padding:\s*20px;/);
             expect(cssContent).toMatch(/\.additional-main-container\s*\{[^}]*gap:\s*20px;/);
-            expect(cssContent).toMatch(/\.additional-main-container\s*\{[^}]*background:\s*rgba\(255,\s*255,\s*255,\s*0\.6\);/);
+            expect(cssContent).toMatch(/\.additional-main-container\s*\{[^}]*background:\s*color-mix\(in srgb, var\(--surface-1\) 60%, transparent\);/);
         });
 
         it("verifies subpage min-heights match Figma frames (Export: 181px, Retention: 282px, Delete: 194px)", () => {
@@ -54,14 +54,14 @@ describe("Settings → Additional Figma Exact Design Specification", () => {
         it("verifies horizontal divider is 1020px wide, 1px high with #E2E8F0 background", () => {
             expect(cssContent).toMatch(/\.additional-card-divider\s*\{[^}]*width:\s*1020px;/);
             expect(cssContent).toMatch(/\.additional-card-divider\s*\{[^}]*height:\s*1px;/);
-            expect(cssContent).toMatch(/\.additional-card-divider\s*\{[^}]*background:\s*#E2E8F0;/);
+            expect(cssContent).toMatch(/\.additional-card-divider\s*\{[^}]*background:\s*var\(--fill-strong\);/);
         });
     });
 
     describe("2. Sub-Navigation Design (Frame 2147225543 & Frame 2147225542)", () => {
         it("verifies subnav header has uppercase SELECT MENU styling with Urbanist 14px 500 #64748B", () => {
             expect(cssContent).toMatch(/\.additional-subnav-header\s*\{[^}]*text-transform:\s*uppercase;/);
-            expect(cssContent).toMatch(/\.additional-subnav-header\s*\{[^}]*color:\s*#64748B;/);
+            expect(cssContent).toMatch(/\.additional-subnav-header\s*\{[^}]*color:\s*var\(--text-tertiary\);/);
             expect(cssContent).toMatch(/\.additional-subnav-header\s*\{[^}]*font-size:\s*14px;/);
             expect(cssContent).toMatch(/\.additional-subnav-header\s*\{[^}]*font-weight:\s*500;/);
         });
@@ -70,19 +70,19 @@ describe("Settings → Additional Figma Exact Design Specification", () => {
             expect(cssContent).toMatch(/\.additional-subnav-item\s*\{[^}]*width:\s*238px;/);
             expect(cssContent).toMatch(/\.additional-subnav-item\s*\{[^}]*height:\s*36px;/);
             expect(cssContent).toMatch(/\.additional-subnav-item\s*\{[^}]*border-radius:\s*4px;/);
-            expect(cssContent).toMatch(/\.additional-subnav-item\s*\{[^}]*background:\s*#FFFFFF;/);
+            expect(cssContent).toMatch(/\.additional-subnav-item\s*\{[^}]*background:\s*var\(--surface-1\);/);
         });
 
         it("verifies active subnav item has 1px solid #2563EB border and #2563EB font color", () => {
-            expect(cssContent).toMatch(/\.additional-subnav-item\.is-active\s*\{[^}]*border:\s*1px solid #2563EB;/);
-            expect(cssContent).toMatch(/\.additional-subnav-item\.is-active\s*\{[^}]*color:\s*#2563EB;/);
+            expect(cssContent).toMatch(/\.additional-subnav-item\.is-active\s*\{[^}]*border:\s*1px solid var\(--brand\);/);
+            expect(cssContent).toMatch(/\.additional-subnav-item\.is-active\s*\{[^}]*color:\s*var\(--link\);/);
             expect(cssContent).toMatch(/\.additional-subnav-item\.is-active\s*\{[^}]*font-weight:\s*600;/);
         });
 
         it("verifies chevron icon uses 18px x 18px dimensions with #0F172A color", () => {
             expect(cssContent).toMatch(/\.additional-subnav-chevron\s*\{[^}]*width:\s*18px;/);
             expect(cssContent).toMatch(/\.additional-subnav-chevron\s*\{[^}]*height:\s*18px;/);
-            expect(cssContent).toMatch(/\.additional-subnav-chevron\s*\{[^}]*color:\s*#0F172A;/);
+            expect(cssContent).toMatch(/\.additional-subnav-chevron\s*\{[^}]*color:\s*var\(--text-primary\);/);
         });
     });
 
@@ -95,19 +95,19 @@ describe("Settings → Additional Figma Exact Design Specification", () => {
         it("verifies title is Urbanist 14px 600 #0F172A, subtitle is Urbanist 14px 500 #64748B", () => {
             expect(cssContent).toMatch(/\.additional-section-title\s*\{[^}]*font-size:\s*14px;/);
             expect(cssContent).toMatch(/\.additional-section-title\s*\{[^}]*font-weight:\s*600;/);
-            expect(cssContent).toMatch(/\.additional-section-title\s*\{[^}]*color:\s*#0F172A;/);
+            expect(cssContent).toMatch(/\.additional-section-title\s*\{[^}]*color:\s*var\(--text-primary\);/);
 
             expect(cssContent).toMatch(/\.additional-section-subtitle\s*\{[^}]*font-size:\s*14px;/);
             expect(cssContent).toMatch(/\.additional-section-subtitle\s*\{[^}]*font-weight:\s*500;/);
-            expect(cssContent).toMatch(/\.additional-section-subtitle\s*\{[^}]*color:\s*#64748B;/);
+            expect(cssContent).toMatch(/\.additional-section-subtitle\s*\{[^}]*color:\s*var\(--text-tertiary\);/);
         });
 
         it("verifies Export Selected button is 124px x 38px with #2563EB background, 6px radius, and white text", () => {
             expect(cssContent).toMatch(/\.btn-additional-export\s*\{[^}]*width:\s*124px;/);
             expect(cssContent).toMatch(/\.btn-additional-export\s*\{[^}]*height:\s*38px;/);
-            expect(cssContent).toMatch(/\.btn-additional-export\s*\{[^}]*background:\s*#2563EB;/);
+            expect(cssContent).toMatch(/\.btn-additional-export\s*\{[^}]*background:\s*var\(--brand\);/);
             expect(cssContent).toMatch(/\.btn-additional-export\s*\{[^}]*border-radius:\s*6px;/);
-            expect(cssContent).toMatch(/\.btn-additional-export\s*\{[^}]*color:\s*#FFFFFF;/);
+            expect(cssContent).toMatch(/\.btn-additional-export\s*\{[^}]*color:\s*var\(--on-brand\);/);
             expect(cssContent).toMatch(/\.btn-additional-export\s*\{[^}]*font-weight:\s*600;/);
         });
 
@@ -130,16 +130,16 @@ describe("Settings → Additional Figma Exact Design Specification", () => {
         });
 
         it("verifies checked checkbox box uses #2563EB background and unchecked uses #FFFFFF with #E2E8F0 border", () => {
-            expect(cssContent).toMatch(/\.additional-checkbox-box\s*\{[^}]*background:\s*#FFFFFF;/);
-            expect(cssContent).toMatch(/\.additional-checkbox-box\s*\{[^}]*border:\s*1px solid #E2E8F0;/);
-            expect(cssContent).toMatch(/\.additional-checkbox-box\.is-checked\s*\{[^}]*background:\s*#2563EB;/);
-            expect(cssContent).toMatch(/\.additional-checkbox-box\.is-checked\s*\{[^}]*border:\s*1px solid #2563EB;/);
+            expect(cssContent).toMatch(/\.additional-checkbox-box\s*\{[^}]*background:\s*var\(--surface-1\);/);
+            expect(cssContent).toMatch(/\.additional-checkbox-box\s*\{[^}]*border:\s*1px solid var\(--border-default\);/);
+            expect(cssContent).toMatch(/\.additional-checkbox-box\.is-checked\s*\{[^}]*background:\s*var\(--brand\);/);
+            expect(cssContent).toMatch(/\.additional-checkbox-box\.is-checked\s*\{[^}]*border:\s*1px solid var\(--brand\);/);
         });
 
         it("verifies checkbox label uses Urbanist 14px 400 #64748B", () => {
             expect(cssContent).toMatch(/\.additional-checkbox-label\s*\{[^}]*font-size:\s*14px;/);
             expect(cssContent).toMatch(/\.additional-checkbox-label\s*\{[^}]*font-weight:\s*400;/);
-            expect(cssContent).toMatch(/\.additional-checkbox-label\s*\{[^}]*color:\s*#64748B;/);
+            expect(cssContent).toMatch(/\.additional-checkbox-label\s*\{[^}]*color:\s*var\(--text-tertiary\);/);
         });
     });
 
@@ -152,27 +152,27 @@ describe("Settings → Additional Figma Exact Design Specification", () => {
         it("verifies retention row cards are 1020px x 82px with 1px solid #E2E8F0, 6px radius, and 20px padding", () => {
             expect(cssContent).toMatch(/\.additional-inner-card\s*\{[^}]*width:\s*1020px;/);
             expect(cssContent).toMatch(/\.additional-inner-card\s*\{[^}]*height:\s*82px;/);
-            expect(cssContent).toMatch(/\.additional-inner-card\s*\{[^}]*border:\s*1px solid #E2E8F0;/);
+            expect(cssContent).toMatch(/\.additional-inner-card\s*\{[^}]*border:\s*1px solid var\(--border-default\);/);
             expect(cssContent).toMatch(/\.additional-inner-card\s*\{[^}]*border-radius:\s*6px;/);
             expect(cssContent).toMatch(/\.additional-inner-card\s*\{[^}]*padding:\s*20px;/);
             expect(cssContent).toMatch(/\.additional-inner-card\s*\{[^}]*gap:\s*12px;/);
-            expect(cssContent).toMatch(/\.additional-inner-card\s*\{[^}]*background:\s*rgba\(255,\s*255,\s*255,\s*0\.6\);/);
+            expect(cssContent).toMatch(/\.additional-inner-card\s*\{[^}]*background:\s*color-mix\(in srgb, var\(--surface-1\) 60%, transparent\);/);
         });
 
         it("verifies typography: card title is Urbanist 16px 500 #0F172A, card subtitle is Urbanist 14px 500 #64748B", () => {
             expect(cssContent).toMatch(/\.additional-card-info-title\s*\{[^}]*font-size:\s*16px;/);
             expect(cssContent).toMatch(/\.additional-card-info-title\s*\{[^}]*font-weight:\s*500;/);
-            expect(cssContent).toMatch(/\.additional-card-info-title\s*\{[^}]*color:\s*#0F172A;/);
+            expect(cssContent).toMatch(/\.additional-card-info-title\s*\{[^}]*color:\s*var\(--text-primary\);/);
 
             expect(cssContent).toMatch(/\.additional-card-info-subtitle\s*\{[^}]*font-size:\s*14px;/);
             expect(cssContent).toMatch(/\.additional-card-info-subtitle\s*\{[^}]*font-weight:\s*500;/);
-            expect(cssContent).toMatch(/\.additional-card-info-subtitle\s*\{[^}]*color:\s*#64748B;/);
+            expect(cssContent).toMatch(/\.additional-card-info-subtitle\s*\{[^}]*color:\s*var\(--text-tertiary\);/);
         });
 
         it("verifies retention value uses Urbanist 14px 500 #64748B", () => {
             expect(cssContent).toMatch(/\.additional-retention-value\s*\{[^}]*font-size:\s*14px;/);
             expect(cssContent).toMatch(/\.additional-retention-value\s*\{[^}]*font-weight:\s*500;/);
-            expect(cssContent).toMatch(/\.additional-retention-value\s*\{[^}]*color:\s*#64748B;/);
+            expect(cssContent).toMatch(/\.additional-retention-value\s*\{[^}]*color:\s*var\(--text-tertiary\);/);
         });
 
         it("verifies toggle switch is 40px x 22px with 77.5px radius and 2px padding", () => {
@@ -183,15 +183,15 @@ describe("Settings → Additional Figma Exact Design Specification", () => {
         });
 
         it("verifies toggle switch active background is #2563EB and inactive is #CBD5E1", () => {
-            expect(cssContent).toMatch(/\.additional-toggle-switch\s*\{[^}]*background:\s*#CBD5E1;/);
-            expect(cssContent).toMatch(/\.additional-toggle-switch\.is-active\s*\{[^}]*background:\s*#2563EB;/);
+            expect(cssContent).toMatch(/\.additional-toggle-switch\s*\{[^}]*background:\s*var\(--fill-stronger\);/);
+            expect(cssContent).toMatch(/\.additional-toggle-switch\.is-active\s*\{[^}]*background:\s*var\(--brand\);/);
         });
 
         it("verifies toggle knob is 16px x 16px white circle with 40px radius", () => {
             expect(cssContent).toMatch(/\.additional-toggle-knob\s*\{[^}]*width:\s*16px;/);
             expect(cssContent).toMatch(/\.additional-toggle-knob\s*\{[^}]*height:\s*16px;/);
             expect(cssContent).toMatch(/\.additional-toggle-knob\s*\{[^}]*border-radius:\s*40px;/);
-            expect(cssContent).toMatch(/\.additional-toggle-knob\s*\{[^}]*background:\s*#FFFFFF;/);
+            expect(cssContent).toMatch(/\.additional-toggle-knob\s*\{[^}]*background:\s*var\(--knob\);/);
         });
     });
 
@@ -204,11 +204,11 @@ describe("Settings → Additional Figma Exact Design Specification", () => {
         it("verifies danger zone info title is Urbanist 16px 500 #0F172A, subtitle is Urbanist 14px 500 #64748B", () => {
             expect(cssContent).toMatch(/\.danger-zone-title\s*\{[^}]*font-size:\s*16px;/);
             expect(cssContent).toMatch(/\.danger-zone-title\s*\{[^}]*font-weight:\s*500;/);
-            expect(cssContent).toMatch(/\.danger-zone-title\s*\{[^}]*color:\s*#0F172A;/);
+            expect(cssContent).toMatch(/\.danger-zone-title\s*\{[^}]*color:\s*var\(--text-primary\);/);
 
             expect(cssContent).toMatch(/\.danger-zone-subtitle\s*\{[^}]*font-size:\s*14px;/);
             expect(cssContent).toMatch(/\.danger-zone-subtitle\s*\{[^}]*font-weight:\s*500;/);
-            expect(cssContent).toMatch(/\.danger-zone-subtitle\s*\{[^}]*color:\s*#64748B;/);
+            expect(cssContent).toMatch(/\.danger-zone-subtitle\s*\{[^}]*color:\s*var\(--text-tertiary\);/);
         });
 
         it("verifies danger zone actions row is 1020px x 34px with 8px gap and justify-content flex-end", () => {
@@ -221,19 +221,19 @@ describe("Settings → Additional Figma Exact Design Specification", () => {
         it("verifies Export Data button is 108px x 34px with #FFFFFF background, #E2E8F0 border, and #0F172A text", () => {
             expect(cssContent).toMatch(/\.btn-danger-export\s*\{[^}]*width:\s*108px;/);
             expect(cssContent).toMatch(/\.btn-danger-export\s*\{[^}]*height:\s*34px;/);
-            expect(cssContent).toMatch(/\.btn-danger-export\s*\{[^}]*background:\s*#FFFFFF;/);
-            expect(cssContent).toMatch(/\.btn-danger-export\s*\{[^}]*border:\s*1px solid #E2E8F0;/);
+            expect(cssContent).toMatch(/\.btn-danger-export\s*\{[^}]*background:\s*var\(--surface-1\);/);
+            expect(cssContent).toMatch(/\.btn-danger-export\s*\{[^}]*border:\s*1px solid var\(--border-default\);/);
             expect(cssContent).toMatch(/\.btn-danger-export\s*\{[^}]*border-radius:\s*6px;/);
-            expect(cssContent).toMatch(/\.btn-danger-export\s*\{[^}]*color:\s*#0F172A;/);
+            expect(cssContent).toMatch(/\.btn-danger-export\s*\{[^}]*color:\s*var\(--text-primary\);/);
             expect(cssContent).toMatch(/\.btn-danger-export\s*\{[^}]*font-weight:\s*600;/);
         });
 
         it("verifies Delete Account button is 127px x 34px with #DC2626 background, 6px radius, and white text", () => {
             expect(cssContent).toMatch(/\.btn-danger-delete\s*\{[^}]*width:\s*127px;/);
             expect(cssContent).toMatch(/\.btn-danger-delete\s*\{[^}]*height:\s*34px;/);
-            expect(cssContent).toMatch(/\.btn-danger-delete\s*\{[^}]*background:\s*#DC2626;/);
+            expect(cssContent).toMatch(/\.btn-danger-delete\s*\{[^}]*background:\s*var\(--danger-fill\);/);
             expect(cssContent).toMatch(/\.btn-danger-delete\s*\{[^}]*border-radius:\s*6px;/);
-            expect(cssContent).toMatch(/\.btn-danger-delete\s*\{[^}]*color:\s*#FFFFFF;/);
+            expect(cssContent).toMatch(/\.btn-danger-delete\s*\{[^}]*color:\s*var\(--on-brand\);/);
             expect(cssContent).toMatch(/\.btn-danger-delete\s*\{[^}]*font-weight:\s*600;/);
         });
     });

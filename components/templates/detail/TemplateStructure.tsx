@@ -630,7 +630,7 @@ export default function TemplateStructure({
                     style={{
                       padding: "10px 8px",
                       fontSize: "13px",
-                      color: "#64748B",
+                      color: "var(--text-tertiary)",
                       textAlign: "center",
                     }}
                   >
@@ -780,10 +780,10 @@ export default function TemplateStructure({
                 style={{
                   padding: "36px 16px",
                   textAlign: "center",
-                  color: "#64748B",
-                  background: "#FFFFFF",
+                  color: "var(--text-tertiary)",
+                  background: "var(--surface-1)",
                   borderRadius: "8px",
-                  border: "1px dashed #CBD5E1",
+                  border: "1px dashed var(--border-strong)",
                   width: "100%",
                 }}
               >
@@ -946,7 +946,7 @@ export default function TemplateStructure({
                                   style={{
                                     textAlign: "center",
                                     padding: "24px 0",
-                                    color: "#94A3B8",
+                                    color: "var(--text-muted)",
                                   }}
                                 >
                                   No items in this section. Click the &ldquo;+&rdquo; button above to add an item.
@@ -1352,8 +1352,8 @@ export default function TemplateStructure({
             {createError && (
               <div
                 style={{
-                  background: "#FEF2F2",
-                  color: "#DC2626",
+                  background: "var(--danger-bg)",
+                  color: "var(--danger-solid)",
                   padding: "8px 12px",
                   borderRadius: "6px",
                   fontSize: "13px",

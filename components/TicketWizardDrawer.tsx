@@ -448,8 +448,8 @@ export default function TicketWizardDrawer({
                                     fontSize: "11px",
                                     fontWeight: 600,
                                     padding: "2px 6px",
-                                    background: "#f1f5f9",
-                                    color: "#64748b",
+                                    background: "var(--surface-3)",
+                                    color: "var(--text-tertiary)",
                                     borderRadius: "4px",
                                 }}
                             >
@@ -510,10 +510,10 @@ export default function TicketWizardDrawer({
                                 alignItems: "center",
                                 gap: "8px",
                                 padding: "10px 14px",
-                                background: "#fee2e2",
-                                border: "1px solid #fecaca",
+                                background: "var(--danger-bg-strong)",
+                                border: "1px solid var(--danger-border)",
                                 borderRadius: "8px",
-                                color: "#b91c1c",
+                                color: "var(--danger-fg)",
                                 fontSize: "13px",
                                 marginBottom: "16px",
                             }}
@@ -713,29 +713,29 @@ export default function TicketWizardDrawer({
                                         {
                                             id: "low",
                                             label: "Low",
-                                            color: "#16a34a",
-                                            bg: "#f0fdf4",
+                                            color: "var(--success-solid)",
+                                            bg: "var(--success-bg)",
                                             desc: "General question, cosmetic issue, or minor feedback.",
                                         },
                                         {
                                             id: "normal",
                                             label: "Normal",
-                                            color: "#2563eb",
-                                            bg: "#eff6ff",
+                                            color: "var(--link)",
+                                            bg: "var(--info-bg)",
                                             desc: "Standard issue with an available workaround.",
                                         },
                                         {
                                             id: "high",
                                             label: "High",
-                                            color: "#d97706",
-                                            bg: "#fffbeb",
+                                            color: "var(--warning-solid)",
+                                            bg: "var(--warning-bg)",
                                             desc: "Major feature failure directly affecting work progress.",
                                         },
                                         {
                                             id: "urgent",
                                             label: "Urgent",
-                                            color: "#dc2626",
-                                            bg: "#fef2f2",
+                                            color: "var(--danger-solid)",
+                                            bg: "var(--danger-bg)",
                                             desc: "Critical blocker, severe outage, or risk of data loss.",
                                         },
                                     ].map((item) => {
@@ -829,16 +829,16 @@ export default function TicketWizardDrawer({
                             {/* Uploaded Files List */}
                             {attachments.length > 0 && (
                                 <div className="ticket-file-list">
-                                    <h5 style={{ fontSize: "12px", fontWeight: 700, color: "#64748b", margin: "4px 0" }}>
+                                    <h5 style={{ fontSize: "12px", fontWeight: 700, color: "var(--text-tertiary)", margin: "4px 0" }}>
                                         ATTACHED FILES ({attachments.length})
                                     </h5>
                                     {attachments.map((file, idx) => (
                                         <div key={file.id || idx} className="ticket-file-item">
                                             <div className="ticket-file-info">
                                                 {file.name.endsWith(".xlsx") || file.name.endsWith(".xls") || file.name.endsWith(".csv") ? (
-                                                    <FileSpreadsheet size={18} color="#16a34a" />
+                                                    <FileSpreadsheet size={18} color="var(--success-solid)" />
                                                 ) : (
-                                                    <FileText size={18} color="#2563eb" />
+                                                    <FileText size={18} color="var(--link)" />
                                                 )}
                                                 <div>
                                                     <div className="ticket-file-name">{file.name}</div>
@@ -875,8 +875,8 @@ export default function TicketWizardDrawer({
                             {resolvedEarly ? (
                                 <div
                                     style={{
-                                        background: "#f0fdf4",
-                                        border: "1px solid #86efac",
+                                        background: "var(--success-bg)",
+                                        border: "1px solid var(--x-border-86efac)",
                                         borderRadius: "12px",
                                         padding: "24px",
                                         textAlign: "center",
@@ -887,8 +887,8 @@ export default function TicketWizardDrawer({
                                             width: "48px",
                                             height: "48px",
                                             borderRadius: "50%",
-                                            background: "#dcfce7",
-                                            color: "#16a34a",
+                                            background: "var(--x-bg-dcfce7)",
+                                            color: "var(--success-solid)",
                                             display: "grid",
                                             placeItems: "center",
                                             margin: "0 auto 12px",
@@ -896,10 +896,10 @@ export default function TicketWizardDrawer({
                                     >
                                         <CheckCircle2 size={28} />
                                     </div>
-                                    <h4 style={{ fontSize: "17px", fontWeight: 700, color: "#166534", margin: "0 0 6px" }}>
+                                    <h4 style={{ fontSize: "17px", fontWeight: 700, color: "var(--x-text-166534)", margin: "0 0 6px" }}>
                                         Glad we could help!
                                     </h4>
-                                    <p style={{ fontSize: "13px", color: "#15803d", margin: "0 0 16px" }}>
+                                    <p style={{ fontSize: "13px", color: "var(--success-fg)", margin: "0 0 16px" }}>
                                         Your ticket has not been submitted and no further action is required.
                                     </p>
                                     <button
@@ -939,10 +939,10 @@ export default function TicketWizardDrawer({
 
                                     <div className="ticket-resolve-banner">
                                         <div>
-                                            <div style={{ fontSize: "13px", fontWeight: 600, color: "#166534" }}>
+                                            <div style={{ fontSize: "13px", fontWeight: 600, color: "var(--x-text-166534)" }}>
                                                 Did one of these guides solve your problem?
                                             </div>
-                                            <div style={{ fontSize: "12px", color: "#15803d" }}>
+                                            <div style={{ fontSize: "12px", color: "var(--success-fg)" }}>
                                                 You can close this wizard without creating an open ticket.
                                             </div>
                                         </div>
@@ -1001,7 +1001,7 @@ export default function TicketWizardDrawer({
                                     <p className="ticket-review-value-main">{subject || "—"}</p>
                                     <p className="ticket-review-value-sub">{description || "—"}</p>
                                     {attemptedAction && (
-                                        <p className="ticket-review-value-sub" style={{ marginTop: "6px", color: "#64748b" }}>
+                                        <p className="ticket-review-value-sub" style={{ marginTop: "6px", color: "var(--text-tertiary)" }}>
                                             <strong>Attempted action:</strong> {attemptedAction}
                                         </p>
                                     )}
@@ -1059,20 +1059,20 @@ export default function TicketWizardDrawer({
                                                 textTransform: "uppercase",
                                                 background:
                                                     priority === "urgent"
-                                                        ? "#fef2f2"
+                                                        ? "var(--danger-bg)"
                                                         : priority === "high"
-                                                        ? "#fffbeb"
+                                                        ? "var(--warning-bg)"
                                                         : priority === "low"
-                                                        ? "#f0fdf4"
-                                                        : "#eff6ff",
+                                                        ? "var(--success-bg)"
+                                                        : "var(--info-bg)",
                                                 color:
                                                     priority === "urgent"
-                                                        ? "#dc2626"
+                                                        ? "var(--danger-solid)"
                                                         : priority === "high"
-                                                        ? "#d97706"
+                                                        ? "var(--warning-solid)"
                                                         : priority === "low"
-                                                        ? "#16a34a"
-                                                        : "#2563eb",
+                                                        ? "var(--success-solid)"
+                                                        : "var(--link)",
                                             }}
                                         >
                                             {priority} priority
@@ -1094,7 +1094,7 @@ export default function TicketWizardDrawer({
                                         </button>
                                     </div>
                                     {attachments.length === 0 ? (
-                                        <p className="ticket-review-value-sub" style={{ color: "#94a3b8" }}>
+                                        <p className="ticket-review-value-sub" style={{ color: "var(--text-muted)" }}>
                                             No files attached.
                                         </p>
                                     ) : (
@@ -1104,15 +1104,15 @@ export default function TicketWizardDrawer({
                                                     key={i}
                                                     style={{
                                                         fontSize: "12.5px",
-                                                        color: "#334155",
+                                                        color: "var(--text-body)",
                                                         display: "flex",
                                                         alignItems: "center",
                                                         gap: "6px",
                                                     }}
                                                 >
-                                                    <FileText size={14} color="#2563eb" />
+                                                    <FileText size={14} color="var(--link)" />
                                                     <span>{f.name}</span>
-                                                    <span style={{ color: "#94a3b8", fontSize: "11px" }}>
+                                                    <span style={{ color: "var(--text-muted)", fontSize: "11px" }}>
                                                         ({formatFileSize(f.size)})
                                                     </span>
                                                 </div>

@@ -34,7 +34,7 @@ export default function StageList({ stages, projectCount, canReorder, busy, onMo
                             <tr key={stage.id}>
                                 <td>{canReorder ? index + 1 : "—"}</td>
                                 <td>
-                                    <span className="activities-stage-list-dot" style={{ background: stage.color || "#2563EB" }} />
+                                    <span className="activities-stage-list-dot" style={{ background: stage.color || "var(--brand)" }} />
                                     {stage.name}
                                 </td>
                                 <td>{stage.terminalType === "completed" ? "Completed" : stage.terminalType === "lost" ? "Lost" : "Active"}</td>

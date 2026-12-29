@@ -174,9 +174,9 @@ export default function AnalyticsPage() {
                                     aria-haspopup="true"
                                     aria-expanded={showDateMenu}
                                 >
-                                    <Calendar size={16} color="#0F172A" />
+                                    <Calendar size={16} color="var(--text-primary)" />
                                     <span>{PERIOD_LABELS[period]}</span>
-                                    <ChevronDown size={16} color="#0F172A" />
+                                    <ChevronDown size={16} color="var(--text-primary)" />
                                 </button>
 
                                 {showDateMenu && (
@@ -189,7 +189,7 @@ export default function AnalyticsPage() {
                                                 onClick={() => handleSelectPeriod(p)}
                                             >
                                                 <span>{PERIOD_LABELS[p]}</span>
-                                                {period === p && <span style={{ color: "#2563EB", fontWeight: 700 }}>✓</span>}
+                                                {period === p && <span style={{ color: "var(--link)", fontWeight: 700 }}>✓</span>}
                                             </button>
                                         ))}
                                     </div>
@@ -205,7 +205,7 @@ export default function AnalyticsPage() {
                                         value={customFrom}
                                         onChange={(e) => setCustomFrom(e.target.value)}
                                     />
-                                    <span style={{ color: "#64748B", fontSize: "12px" }}>to</span>
+                                    <span style={{ color: "var(--text-tertiary)", fontSize: "12px" }}>to</span>
                                     <input
                                         type="date"
                                         aria-label="End Date"
@@ -285,8 +285,8 @@ export default function AnalyticsPage() {
 
                     {/* Content Body */}
                     {forbidden || !canViewReports ? (
-                        <div className="rep-empty-state" role="alert" style={{ padding: "48px 24px", border: "1px solid #E2E8F0", borderRadius: 14, background: "rgba(255,255,255,0.85)" }}>
-                            <ShieldAlert size={36} color="#DC2626" style={{ marginBottom: 12 }} />
+                        <div className="rep-empty-state" role="alert" style={{ padding: "48px 24px", border: "1px solid var(--border-default)", borderRadius: 14, background: "color-mix(in srgb, var(--surface-1) 85%, transparent)" }}>
+                            <ShieldAlert size={36} color="var(--danger-solid)" style={{ marginBottom: 12 }} />
                             <span className="rep-empty-title">Access Denied</span>
                             <span className="rep-empty-sub">
                                 Reports &amp; Analytics is restricted to workspace owners and administrators. Contact your workspace owner to request access.

@@ -32,7 +32,7 @@ describe("User Dashboard → Custom Form Details & Captured Leads Figma Redesign
 
         it("ensures outer section cards and inner panels expand to full available container width without fixed width", () => {
             expect(cssCode).toContain(".custom-form-leads-panel {");
-            expect(cssCode).toContain("background: rgba(255, 255, 255, 0.6);");
+            expect(cssCode).toContain("background: color-mix(in srgb, var(--surface-1) 60%, transparent);");
             expect(cssCode).toContain("backdrop-filter: blur(20.4px);");
             expect(cssCode).toContain("border-radius: 6px;");
             expect(cssCode).toContain("padding: 20px;");
@@ -46,7 +46,7 @@ describe("User Dashboard → Custom Form Details & Captured Leads Figma Redesign
             expect(pageCode).toContain("<span>Back</span>");
 
             expect(cssCode).toContain(".custom-form-back-btn {");
-            expect(cssCode).toContain("color: #475569;");
+            expect(cssCode).toContain("color: var(--text-secondary);");
             expect(cssCode).toContain("font-size: 16px;");
             expect(cssCode).toContain("font-weight: 500;");
         });
@@ -59,15 +59,15 @@ describe("User Dashboard → Custom Form Details & Captured Leads Figma Redesign
             expect(cssCode).toContain(".custom-form-title {");
             expect(cssCode).toContain("font-size: 24px;");
             expect(cssCode).toContain("font-weight: 500;");
-            expect(cssCode).toContain("color: #0F172A;");
+            expect(cssCode).toContain("color: var(--text-primary);");
 
             expect(cssCode).toContain(".custom-form-status-active {");
-            expect(cssCode).toContain("background: rgba(22, 163, 74, 0.12);");
-            expect(cssCode).toContain("color: #16A34A;");
+            expect(cssCode).toContain("background: color-mix(in srgb, var(--success-solid) 12%, transparent);");
+            expect(cssCode).toContain("color: var(--success-solid);");
 
             expect(cssCode).toContain(".custom-form-status-paused {");
-            expect(cssCode).toContain("background: rgba(217, 119, 6, 0.12);");
-            expect(cssCode).toContain("color: #D97706;");
+            expect(cssCode).toContain("background: color-mix(in srgb, var(--warning-solid) 12%, transparent);");
+            expect(cssCode).toContain("color: var(--warning-solid);");
         });
 
         it("renders webhook URL row with copy action and feedback (Frame 2147225491)", () => {
@@ -80,7 +80,7 @@ describe("User Dashboard → Custom Form Details & Captured Leads Figma Redesign
             expect(cssCode).toContain(".custom-form-webhook-url {");
             expect(cssCode).toContain("font-size: 14px;");
             expect(cssCode).toContain("font-weight: 500;");
-            expect(cssCode).toContain("color: #64748B;");
+            expect(cssCode).toContain("color: var(--text-tertiary);");
         });
 
         it("renders sync indicator (Frame 2147225428) with 8px dot and relative timestamp", () => {
@@ -91,7 +91,7 @@ describe("User Dashboard → Custom Form Details & Captured Leads Figma Redesign
             expect(cssCode).toContain(".custom-form-sync-dot {");
             expect(cssCode).toContain("width: 8px;");
             expect(cssCode).toContain("height: 8px;");
-            expect(cssCode).toContain("background: #16A34A;");
+            expect(cssCode).toContain("background: var(--x-bg-16a34a);");
         });
 
         it("renders Pause/Resume Form toggle button and External Link button", () => {
@@ -103,14 +103,14 @@ describe("User Dashboard → Custom Form Details & Captured Leads Figma Redesign
 
             expect(cssCode).toContain(".custom-form-btn-white {");
             expect(cssCode).toContain("height: 46px;");
-            expect(cssCode).toContain("background: #FFFFFF;");
+            expect(cssCode).toContain("background: var(--surface-1);");
             expect(cssCode).toContain("border-radius: 6px;");
-            expect(cssCode).toContain("color: #0F172A;");
+            expect(cssCode).toContain("color: var(--text-primary);");
 
             expect(cssCode).toContain(".custom-form-ext-btn {");
             expect(cssCode).toContain("width: 48px;");
             expect(cssCode).toContain("height: 46px;");
-            expect(cssCode).toContain("background: #FFFFFF;");
+            expect(cssCode).toContain("background: var(--surface-1);");
             expect(cssCode).toContain("border-radius: 6px;");
         });
     });
@@ -123,7 +123,7 @@ describe("User Dashboard → Custom Form Details & Captured Leads Figma Redesign
             expect(cssCode).toContain(".custom-form-leads-title {");
             expect(cssCode).toContain("font-size: 14px;");
             expect(cssCode).toContain("font-weight: 600;");
-            expect(cssCode).toContain("color: #0F172A;");
+            expect(cssCode).toContain("color: var(--text-primary);");
         });
 
         it("renders search box with 260px width, frosted glass surface and white icon box (Frame 76 & 70)", () => {
@@ -134,14 +134,14 @@ describe("User Dashboard → Custom Form Details & Captured Leads Figma Redesign
             expect(cssCode).toContain(".custom-form-search-box {");
             expect(cssCode).toContain("width: 260px;");
             expect(cssCode).toContain("height: 46px;");
-            expect(cssCode).toContain("background: rgba(255, 255, 255, 0.36);");
-            expect(cssCode).toContain("border: 1px solid rgba(255, 255, 255, 0.32);");
+            expect(cssCode).toContain("background: color-mix(in srgb, var(--surface-1) 36%, transparent);");
+            expect(cssCode).toContain("border: 1px solid color-mix(in srgb, var(--glass-edge) 32%, transparent);");
             expect(cssCode).toContain("border-radius: 8px;");
 
             expect(cssCode).toContain(".custom-form-search-icon-box {");
             expect(cssCode).toContain("width: 36px;");
             expect(cssCode).toContain("height: 36px;");
-            expect(cssCode).toContain("background: #FFFFFF;");
+            expect(cssCode).toContain("background: var(--surface-1);");
             expect(cssCode).toContain("border-radius: 6px;");
         });
 
@@ -152,9 +152,9 @@ describe("User Dashboard → Custom Form Details & Captured Leads Figma Redesign
 
             expect(cssCode).toContain(".custom-form-export-btn {");
             expect(cssCode).toContain("height: 46px;");
-            expect(cssCode).toContain("background: #FFFFFF;");
+            expect(cssCode).toContain("background: var(--surface-1);");
             expect(cssCode).toContain("border-radius: 6px;");
-            expect(cssCode).toContain("color: #0F172A;");
+            expect(cssCode).toContain("color: var(--text-primary);");
         });
     });
 
@@ -174,11 +174,11 @@ describe("User Dashboard → Custom Form Details & Captured Leads Figma Redesign
 
             expect(cssCode).toContain(".custom-form-th-row {");
             expect(cssCode).toContain("height: 36px;");
-            expect(cssCode).toContain("background: #E4ECFB;");
+            expect(cssCode).toContain("background: var(--tint-blue-3);");
 
             expect(cssCode).toContain(".custom-form-th {");
             expect(cssCode).toContain("text-transform: uppercase;");
-            expect(cssCode).toContain("color: #64748B;");
+            expect(cssCode).toContain("color: var(--text-tertiary);");
             expect(cssCode).toContain("font-size: 14px;");
             expect(cssCode).toContain("font-weight: 600;");
         });
@@ -194,7 +194,7 @@ describe("User Dashboard → Custom Form Details & Captured Leads Figma Redesign
             expect(cssCode).toContain("height: 56px;");
 
             expect(cssCode).toContain(".custom-form-td {");
-            expect(cssCode).toContain("border-bottom: 1px solid #EBEBEB;");
+            expect(cssCode).toContain("border-bottom: 1px solid var(--border-neutral);");
         });
 
         it("handles empty and search-empty states gracefully", () => {
@@ -212,7 +212,7 @@ describe("User Dashboard → Custom Form Details & Captured Leads Figma Redesign
             expect(sharedPaginationCss).toContain(".total");
             expect(sharedPaginationCss).toContain("font-size: 14px;");
             expect(sharedPaginationCss).toContain("font-weight: 600;");
-            expect(sharedPaginationCss).toContain("color: #0f172a;");
+            expect(sharedPaginationCss).toContain("color: var(--text-primary);");
         });
 
         it("renders 34x34px pagination buttons with active page in #E4ECFB and #2563EB border (Frame 2147225165)", () => {
@@ -224,13 +224,13 @@ describe("User Dashboard → Custom Form Details & Captured Leads Figma Redesign
             expect(sharedPaginationCss).toContain(".page {");
             expect(sharedPaginationCss).toContain("width: 34px;");
             expect(sharedPaginationCss).toContain("height: 34px;");
-            expect(sharedPaginationCss).toContain("border: 1px solid #ebebeb;");
+            expect(sharedPaginationCss).toContain("border: 1px solid var(--border-neutral);");
             expect(sharedPaginationCss).toContain("border-radius: 6px;");
 
             expect(sharedPaginationCss).toContain(".page.current");
-            expect(sharedPaginationCss).toContain("background: #e4ecfb;");
-            expect(sharedPaginationCss).toContain("border-color: #2563eb;");
-            expect(sharedPaginationCss).toContain("color: #2563eb;");
+            expect(sharedPaginationCss).toContain("background: var(--tint-blue-3);");
+            expect(sharedPaginationCss).toContain("border-color: var(--brand);");
+            expect(sharedPaginationCss).toContain("color: var(--link);");
         });
 
         it("renders Show per Page selector with 10, 25, 50 options (Frame 2147225167)", () => {
@@ -240,7 +240,7 @@ describe("User Dashboard → Custom Form Details & Captured Leads Figma Redesign
 
             expect(sharedPaginationCss).toContain(".select {");
             expect(sharedPaginationCss).toContain("height: 34px;");
-            expect(sharedPaginationCss).toContain("border: 1px solid #ebebeb;");
+            expect(sharedPaginationCss).toContain("border: 1px solid var(--border-neutral);");
             expect(sharedPaginationCss).toContain("border-radius: 6px;");
         });
     });

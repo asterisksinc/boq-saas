@@ -350,9 +350,9 @@ export default function WorkflowRulesView({
             style={{
               width: "100%",
               maxWidth: "760px",
-              background: "#FFFFFF",
+              background: "var(--surface-1)",
               borderRadius: "12px",
-              boxShadow: "0 20px 40px rgba(0, 0, 0, 0.2)",
+              boxShadow: "0 20px 40px color-mix(in srgb, var(--shadow-black) 20%, transparent)",
               overflow: "hidden",
             }}
             onClick={(e) => e.stopPropagation()}
@@ -364,7 +364,7 @@ export default function WorkflowRulesView({
                 alignItems: "center",
                 justifyContent: "space-between",
                 padding: "20px 24px",
-                borderBottom: "1px solid #E2E8F0",
+                borderBottom: "1px solid var(--border-default)",
               }}
             >
               <div>
@@ -374,12 +374,12 @@ export default function WorkflowRulesView({
                     margin: 0,
                     fontSize: "18px",
                     fontWeight: 700,
-                    color: "#0F172A",
+                    color: "var(--text-primary)",
                   }}
                 >
                   Rule Execution Flow
                 </h3>
-                <p style={{ margin: "4px 0 0", fontSize: "13px", color: "#64748B" }}>
+                <p style={{ margin: "4px 0 0", fontSize: "13px", color: "var(--text-tertiary)" }}>
                   {flowDiagramRule.name} ({flowDiagramRule.code})
                 </p>
               </div>
@@ -391,7 +391,7 @@ export default function WorkflowRulesView({
                   background: "transparent",
                   border: "none",
                   cursor: "pointer",
-                  color: "#64748B",
+                  color: "var(--text-tertiary)",
                   padding: "4px",
                   borderRadius: "4px",
                 }}
@@ -414,8 +414,8 @@ export default function WorkflowRulesView({
                 {/* 1. Trigger Node */}
                 <div
                   style={{
-                    background: "#F8FAFC",
-                    border: "1px solid #E2E8F0",
+                    background: "var(--surface-2)",
+                    border: "1px solid var(--border-default)",
                     borderRadius: "8px",
                     padding: "16px",
                     display: "flex",
@@ -424,16 +424,16 @@ export default function WorkflowRulesView({
                     position: "relative",
                   }}
                 >
-                  <div style={{ display: "flex", alignItems: "center", gap: "8px", color: "#2563EB" }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: "8px", color: "var(--link)" }}>
                     <Zap size={16} />
                     <span style={{ fontSize: "11px", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.5px" }}>
                       1. Trigger
                     </span>
                   </div>
-                  <div style={{ fontSize: "14px", fontWeight: 600, color: "#0F172A" }}>
+                  <div style={{ fontSize: "14px", fontWeight: 600, color: "var(--text-primary)" }}>
                     {flowDiagramRule.trigger.event}
                   </div>
-                  <div style={{ fontSize: "12px", color: "#64748B" }}>
+                  <div style={{ fontSize: "12px", color: "var(--text-tertiary)" }}>
                     Evaluate: {flowDiagramRule.trigger.timing || "Immediately"}
                   </div>
                 </div>
@@ -441,8 +441,8 @@ export default function WorkflowRulesView({
                 {/* 2. Condition Evaluation Node */}
                 <div
                   style={{
-                    background: "#F8FAFC",
-                    border: "1px solid #E2E8F0",
+                    background: "var(--surface-2)",
+                    border: "1px solid var(--border-default)",
                     borderRadius: "8px",
                     padding: "16px",
                     display: "flex",
@@ -450,16 +450,16 @@ export default function WorkflowRulesView({
                     gap: "8px",
                   }}
                 >
-                  <div style={{ display: "flex", alignItems: "center", gap: "8px", color: "#D97706" }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: "8px", color: "var(--warning-solid)" }}>
                     <Sliders size={16} />
                     <span style={{ fontSize: "11px", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.5px" }}>
                       2. Condition
                     </span>
                   </div>
-                  <div style={{ fontSize: "13px", fontWeight: 600, color: "#0F172A" }}>
+                  <div style={{ fontSize: "13px", fontWeight: 600, color: "var(--text-primary)" }}>
                     {flowDiagramRule.conditions.summary || "Budget > ₹50,00,000"}
                   </div>
-                  <div style={{ fontSize: "12px", color: "#64748B" }}>
+                  <div style={{ fontSize: "12px", color: "var(--text-tertiary)" }}>
                     Logic: Match {flowDiagramRule.conditions.conjunction} criteria
                   </div>
                 </div>
@@ -467,8 +467,8 @@ export default function WorkflowRulesView({
                 {/* 3. Action / Approval Node */}
                 <div
                   style={{
-                    background: "#F8FAFC",
-                    border: "1px solid #E2E8F0",
+                    background: "var(--surface-2)",
+                    border: "1px solid var(--border-default)",
                     borderRadius: "8px",
                     padding: "16px",
                     display: "flex",
@@ -476,16 +476,16 @@ export default function WorkflowRulesView({
                     gap: "8px",
                   }}
                 >
-                  <div style={{ display: "flex", alignItems: "center", gap: "8px", color: "#7C3AED" }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: "8px", color: "var(--x-text-7c3aed)" }}>
                     <ShieldCheck size={16} />
                     <span style={{ fontSize: "11px", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.5px" }}>
                       3. Operational Flow
                     </span>
                   </div>
-                  <div style={{ fontSize: "13px", fontWeight: 600, color: "#0F172A" }}>
+                  <div style={{ fontSize: "13px", fontWeight: 600, color: "var(--text-primary)" }}>
                     {flowDiagramRule.approval?.flowName || "Finance Approval"}
                   </div>
-                  <div style={{ fontSize: "12px", color: "#64748B" }}>
+                  <div style={{ fontSize: "12px", color: "var(--text-tertiary)" }}>
                     {flowDiagramRule.actions.map((a) => a.title).join(", ") || "Authorize actions"}
                   </div>
                 </div>
@@ -494,8 +494,8 @@ export default function WorkflowRulesView({
               {/* Execution Summary Bar */}
               <div
                 style={{
-                  background: "#EFF6FF",
-                  border: "1px solid #BFDBFE",
+                  background: "var(--info-bg)",
+                  border: "1px solid var(--info-border)",
                   borderRadius: "8px",
                   padding: "14px 18px",
                   display: "flex",
@@ -506,15 +506,15 @@ export default function WorkflowRulesView({
                 }}
               >
                 <div>
-                  <span style={{ fontSize: "12px", fontWeight: 600, color: "#1E40AF" }}>
+                  <span style={{ fontSize: "12px", fontWeight: 600, color: "var(--info-deep)" }}>
                     Priority: {(flowDiagramRule.priority || "MEDIUM").toUpperCase()}
                   </span>
-                  <span style={{ margin: "0 8px", color: "#93C5FD" }}>•</span>
-                  <span style={{ fontSize: "12px", color: "#1E3A8A" }}>
+                  <span style={{ margin: "0 8px", color: "var(--x-text-93c5fd)" }}>•</span>
+                  <span style={{ fontSize: "12px", color: "var(--x-text-1e3a8a)" }}>
                     Executed {flowDiagramRule.executedCount ?? 12} times
                   </span>
-                  <span style={{ margin: "0 8px", color: "#93C5FD" }}>•</span>
-                  <span style={{ fontSize: "12px", color: "#1E3A8A" }}>
+                  <span style={{ margin: "0 8px", color: "var(--x-text-93c5fd)" }}>•</span>
+                  <span style={{ fontSize: "12px", color: "var(--x-text-1e3a8a)" }}>
                     Last Triggered: {flowDiagramRule.lastTriggered || "12 Aug 2026"}
                   </span>
                 </div>
@@ -522,8 +522,8 @@ export default function WorkflowRulesView({
                 <button
                   type="button"
                   style={{
-                    background: "#2563EB",
-                    color: "#FFFFFF",
+                    background: "var(--brand)",
+                    color: "var(--on-brand)",
                     border: "none",
                     borderRadius: "6px",
                     padding: "8px 14px",

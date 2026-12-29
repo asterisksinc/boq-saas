@@ -22,14 +22,14 @@ describe("Step 5: Material Assignment Redesign & Integration Tests", () => {
       expect(css).toContain(".material-room-group");
       expect(css).toContain(".material-room-group-heading");
       expect(css).toContain(".material-room-group-divider");
-      expect(css).toContain("background: #E2E8F0;");
+      expect(css).toContain("background: var(--fill-strong);");
     });
 
     it("defines requirement row cards with active glow and status badges", () => {
       expect(css).toContain(".material-requirement-row-card");
       expect(css).toContain(".material-requirement-row-card.active");
-      expect(css).toContain("border: 1px solid #2563EB;");
-      expect(css).toContain("box-shadow: 0px 0px 0px 2px rgba(37, 99, 235, 0.1);");
+      expect(css).toContain("border: 1px solid var(--brand);");
+      expect(css).toContain("box-shadow: 0px 0px 0px 2px color-mix(in srgb, var(--brand) 10%, transparent);");
       expect(css).toContain(".mr-card-top");
       expect(css).toContain(".mr-card-title");
       expect(css).toContain(".mr-card-badge");
@@ -53,7 +53,7 @@ describe("Step 5: Material Assignment Redesign & Integration Tests", () => {
       expect(css).toContain(".material-catalog-container");
       expect(css).toContain(".material-catalog-search-wrap");
       expect(css).toContain("height: 46px;");
-      expect(css).toContain("border: 1px solid #E2E8F0;");
+      expect(css).toContain("border: 1px solid var(--border-default);");
       expect(css).toContain("border-radius: 8px;");
       expect(css).toContain(".material-catalog-search-input");
     });
@@ -69,8 +69,8 @@ describe("Step 5: Material Assignment Redesign & Integration Tests", () => {
       expect(css).toContain(".material-catalog-card");
       expect(css).toContain(".material-catalog-card.selected");
       expect(css).toContain("border-width: 4px 1px 1px 1px;");
-      expect(css).toContain("border-color: #2563EB;");
-      expect(css).toContain("box-shadow: 0px 0px 0px 3px rgba(37, 99, 235, 0.1);");
+      expect(css).toContain("border-color: var(--brand);");
+      expect(css).toContain("box-shadow: 0px 0px 0px 3px color-mix(in srgb, var(--brand) 10%, transparent);");
       expect(css).toContain(".material-card-thumbnail");
       expect(css).toContain(".material-stock-badge");
       expect(css).toContain(".material-stock-badge.in-stock");

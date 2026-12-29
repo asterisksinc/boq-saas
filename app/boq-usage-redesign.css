@@ -50,7 +50,7 @@
   font-weight: 600;
   font-size: 18px;
   line-height: 120%;
-  color: #0F172A;
+  color: var(--text-primary);
   margin: 0;
 }
 
@@ -60,7 +60,7 @@
   font-weight: 400;
   font-size: 14px;
   line-height: 120%;
-  color: #64748B;
+  color: var(--text-tertiary);
   margin: 0;
 }
 
@@ -91,8 +91,8 @@
   gap: 8px;
   width: 260px;
   height: 46px;
-  background: rgba(255, 255, 255, 0.36);
-  border: 1px solid rgba(255, 255, 255, 0.32);
+  background: color-mix(in srgb, var(--surface-1) 36%, transparent);
+  border: 1px solid color-mix(in srgb, var(--glass-edge) 32%, transparent);
   backdrop-filter: blur(20.4px);
   -webkit-backdrop-filter: blur(20.4px);
   border-radius: 8px;
@@ -100,9 +100,9 @@
 }
 
 .boq-usage-search-box:focus-within {
-  background: #FFFFFF;
-  border-color: #2563EB;
-  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
+  background: var(--surface-1);
+  border-color: var(--brand);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--brand) 15%, transparent);
 }
 
 .boq-usage-search-icon-box {
@@ -115,10 +115,10 @@
   gap: 10px;
   width: 36px;
   height: 36px;
-  background: #FFFFFF;
+  background: var(--surface-1);
   border-radius: 6px;
   flex: none;
-  color: #475569;
+  color: var(--text-secondary);
 }
 
 .boq-usage-search-input {
@@ -130,13 +130,13 @@
   font-weight: 400;
   font-size: 14px;
   line-height: 120%;
-  color: #0F172A;
+  color: var(--text-primary);
   width: 100%;
   padding: 0;
 }
 
 .boq-usage-search-input::placeholder {
-  color: #64748B;
+  color: var(--text-tertiary);
 }
 
 .boq-usage-search-clear {
@@ -145,14 +145,14 @@
   padding: 0;
   margin: 0;
   cursor: pointer;
-  color: #94A3B8;
+  color: var(--text-muted);
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
 .boq-usage-search-clear:hover {
-  color: #475569;
+  color: var(--text-secondary);
 }
 
 /* Toolbar Buttons: Date Range, Filter, Export */
@@ -164,29 +164,29 @@
   align-items: center;
   padding: 13px 20px;
   gap: 8px;
-  background: #FFFFFF;
-  border: 1px solid #E2E8F0;
+  background: var(--surface-1);
+  border: 1px solid var(--border-default);
   border-radius: 6px;
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   font-style: normal;
   font-weight: 500;
   font-size: 14px;
   line-height: 20px;
-  color: #0F172A;
+  color: var(--text-primary);
   cursor: pointer;
   transition: all 0.15s ease;
   white-space: nowrap;
 }
 
 .boq-usage-btn:hover {
-  background: #F8FAFC;
-  border-color: #CBD5E1;
+  background: var(--surface-2);
+  border-color: var(--border-strong);
 }
 
 .boq-usage-btn.active {
-  background: #EFF6FF;
-  border-color: #2563EB;
-  color: #2563EB;
+  background: var(--info-bg);
+  border-color: var(--brand);
+  color: var(--link);
 }
 
 .boq-usage-date-btn {
@@ -209,8 +209,8 @@
   position: absolute;
   top: -6px;
   right: -6px;
-  background: #2563EB;
-  color: #FFFFFF;
+  background: var(--brand);
+  color: var(--on-brand);
   font-size: 11px;
   font-weight: 700;
   border-radius: 9999px;
@@ -226,10 +226,10 @@
 .boq-usage-dropdown-menu {
   position: absolute;
   top: calc(100% + 6px);
-  background: #FFFFFF;
-  border: 1px solid #E2E8F0;
+  background: var(--surface-1);
+  border: 1px solid var(--border-default);
   border-radius: 8px;
-  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 10px 25px -5px color-mix(in srgb, var(--shadow-black) 10%, transparent), 0 8px 10px -6px color-mix(in srgb, var(--shadow-black) 10%, transparent);
   z-index: 50;
   min-width: 200px;
   padding: 6px 0;
@@ -244,7 +244,7 @@
   font-family: 'Urbanist', -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: 14px;
   font-weight: 500;
-  color: #0F172A;
+  color: var(--text-primary);
   background: transparent;
   border: none;
   width: 100%;
@@ -254,13 +254,13 @@
 }
 
 .boq-usage-dropdown-item:hover {
-  background: #F1F5F9;
-  color: #2563EB;
+  background: var(--surface-3);
+  color: var(--link);
 }
 
 .boq-usage-dropdown-item.active {
-  background: #EFF6FF;
-  color: #2563EB;
+  background: var(--info-bg);
+  color: var(--link);
   font-weight: 600;
 }
 
@@ -270,10 +270,10 @@
   top: calc(100% + 6px);
   right: 148px;
   width: 290px;
-  background: #FFFFFF;
-  border: 1px solid #E2E8F0;
+  background: var(--surface-1);
+  border: 1px solid var(--border-default);
   border-radius: 8px;
-  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 10px 25px -5px color-mix(in srgb, var(--shadow-black) 10%, transparent), 0 8px 10px -6px color-mix(in srgb, var(--shadow-black) 10%, transparent);
   z-index: 50;
   padding: 16px;
   box-sizing: border-box;
@@ -294,20 +294,20 @@
   font-size: 12px;
   font-weight: 600;
   text-transform: uppercase;
-  color: #64748B;
+  color: var(--text-tertiary);
   letter-spacing: 0.5px;
 }
 
 .boq-usage-filter-select {
   width: 100%;
   height: 36px;
-  border: 1px solid #E2E8F0;
+  border: 1px solid var(--border-default);
   border-radius: 6px;
   padding: 6px 10px;
   font-family: 'Urbanist', sans-serif;
   font-size: 13px;
-  color: #0F172A;
-  background: #FFFFFF;
+  color: var(--text-primary);
+  background: var(--surface-1);
   outline: none;
   cursor: pointer;
 }
@@ -318,13 +318,13 @@
   gap: 8px;
   margin-top: 6px;
   padding-top: 10px;
-  border-top: 1px solid #F1F5F9;
+  border-top: 1px solid var(--border-subtle);
 }
 
 .boq-usage-filter-clear-btn {
   background: transparent;
   border: none;
-  color: #64748B;
+  color: var(--text-tertiary);
   font-size: 13px;
   font-weight: 500;
   cursor: pointer;
@@ -333,8 +333,8 @@
 }
 
 .boq-usage-filter-clear-btn:hover {
-  color: #0F172A;
-  background: #F1F5F9;
+  color: var(--text-primary);
+  background: var(--surface-3);
 }
 
 /* ── 2. Summary Metric KPI Cards (Figma Frame 2147225138) ── */
@@ -373,16 +373,16 @@
   gap: 8px;
   width: 325.5px;
   height: 116px;
-  background: rgba(255, 255, 255, 0.6);
+  background: color-mix(in srgb, var(--surface-1) 60%, transparent);
   border-radius: 6px;
   flex: 1 1 0%;
   transition: transform 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
 }
 
 .boq-usage-kpi-card:hover {
-  background: rgba(255, 255, 255, 0.85);
+  background: color-mix(in srgb, var(--surface-1) 85%, transparent);
   transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--shadow-black) 4%, transparent);
 }
 
 .boq-usage-kpi-label {
@@ -391,7 +391,7 @@
   font-weight: 500;
   font-size: 14px;
   line-height: 120%;
-  color: #64748B;
+  color: var(--text-tertiary);
 }
 
 .boq-usage-kpi-val {
@@ -400,7 +400,7 @@
   font-weight: 400;
   font-size: 24px;
   line-height: 120%;
-  color: #0F172A;
+  color: var(--text-primary);
 }
 
 .boq-usage-kpi-sub {
@@ -409,7 +409,7 @@
   font-weight: 500;
   font-size: 12px;
   line-height: 120%;
-  color: #64748B;
+  color: var(--text-tertiary);
 }
 
 /* ── 3. Main 2-Column Content Layout (Figma Frame 2147225292) ── */
@@ -446,7 +446,7 @@
   gap: 16px;
   width: 992.5px;
   min-height: 495px;
-  background: rgba(255, 255, 255, 0.6);
+  background: color-mix(in srgb, var(--surface-1) 60%, transparent);
   border-radius: 6px;
   flex: 1 1 0%;
   min-width: 0;
@@ -456,7 +456,7 @@
   width: 100%;
   display: flex;
   flex-direction: column;
-  background: #F9FBFD;
+  background: var(--x-bg-f9fbfd);
   border-radius: 8px;
   overflow: hidden;
 }
@@ -477,7 +477,7 @@
   width: 100%;
   min-width: 953px;
   height: 36px;
-  background: #E4ECFB;
+  background: var(--tint-blue-3);
   border-radius: 8px;
 }
 
@@ -489,14 +489,14 @@
   padding: 8px 12px;
   gap: 10px;
   height: 36px;
-  background: #E4ECFB;
+  background: var(--tint-blue-3);
   font-family: 'Urbanist', -apple-system, BlinkMacSystemFont, sans-serif;
   font-style: normal;
   font-weight: 600;
   font-size: 14px;
   line-height: 120%;
   text-transform: uppercase;
-  color: #64748B;
+  color: var(--text-tertiary);
   flex-shrink: 0;
 }
 
@@ -529,12 +529,12 @@
   width: 100%;
   min-width: 953px;
   height: 56px;
-  border-bottom: 1px solid #EBEBEB;
+  border-bottom: 1px solid var(--border-neutral);
   transition: background-color 0.15s ease;
 }
 
 .boq-usage-row:hover {
-  background: rgba(241, 245, 249, 0.7);
+  background: color-mix(in srgb, var(--x-bg-f1f5f9) 70%, transparent);
 }
 
 .boq-usage-cell {
@@ -568,7 +568,7 @@
   font-weight: 500;
   font-size: 14px;
   line-height: 120%;
-  color: #0F172A;
+  color: var(--text-primary);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -581,7 +581,7 @@
   font-weight: 400;
   font-size: 14px;
   line-height: 120%;
-  color: #64748B;
+  color: var(--text-tertiary);
 }
 
 /* Type Cell */
@@ -609,23 +609,23 @@
 }
 
 .boq-usage-badge.project {
-  background: rgba(37, 99, 235, 0.12);
-  color: #2563EB;
+  background: color-mix(in srgb, var(--info-solid) 12%, transparent);
+  color: var(--link);
 }
 
 .boq-usage-badge.estimate {
-  background: rgba(83, 58, 253, 0.1);
-  color: #533AFD;
+  background: color-mix(in srgb, var(--x-text-533afd) 10%, transparent);
+  color: var(--x-text-533afd);
 }
 
 .boq-usage-badge.boq {
-  background: rgba(250, 176, 0, 0.1);
-  color: #FAB000;
+  background: color-mix(in srgb, var(--x-text-fab000) 10%, transparent);
+  color: var(--x-text-fab000);
 }
 
 .boq-usage-badge.quotation {
-  background: rgba(16, 185, 129, 0.12);
-  color: #10B981;
+  background: color-mix(in srgb, var(--x-text-10b981) 12%, transparent);
+  color: var(--x-text-10b981);
 }
 
 /* Client Cell */
@@ -637,7 +637,7 @@
   font-weight: 500;
   font-size: 14px;
   line-height: 120%;
-  color: #0F172A;
+  color: var(--text-primary);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -655,22 +655,22 @@
   font-weight: 400;
   font-size: 14px;
   line-height: 120%;
-  color: #64748B;
+  color: var(--text-tertiary);
 }
 
 .boq-usage-badge.current {
-  background: rgba(22, 163, 74, 0.12);
-  color: #16A34A;
+  background: color-mix(in srgb, var(--success-solid) 12%, transparent);
+  color: var(--success-solid);
 }
 
 .boq-usage-badge.older {
-  background: rgba(250, 176, 0, 0.1);
-  color: #FAB000;
+  background: color-mix(in srgb, var(--x-text-fab000) 10%, transparent);
+  color: var(--x-text-fab000);
 }
 
 .boq-usage-badge.very-old {
-  background: rgba(220, 38, 38, 0.1);
-  color: #DC2626;
+  background: color-mix(in srgb, var(--danger-solid) 10%, transparent);
+  color: var(--danger-solid);
 }
 
 /* Rule Version Cell */
@@ -682,7 +682,7 @@
   font-weight: 400;
   font-size: 14px;
   line-height: 120%;
-  color: #64748B;
+  color: var(--text-tertiary);
 }
 
 /* Status Cell */
@@ -692,23 +692,23 @@
 }
 
 .boq-usage-badge.active-status {
-  background: rgba(22, 163, 74, 0.12);
-  color: #16A34A;
+  background: color-mix(in srgb, var(--success-solid) 12%, transparent);
+  color: var(--success-solid);
 }
 
 .boq-usage-badge.draft-status {
-  background: rgba(250, 176, 0, 0.1);
-  color: #FAB000;
+  background: color-mix(in srgb, var(--x-text-fab000) 10%, transparent);
+  color: var(--x-text-fab000);
 }
 
 .boq-usage-badge.approved-status {
-  background: rgba(83, 58, 253, 0.1);
-  color: #533AFD;
+  background: color-mix(in srgb, var(--x-text-533afd) 10%, transparent);
+  color: var(--x-text-533afd);
 }
 
 .boq-usage-badge.completed-status {
-  background: rgba(100, 116, 139, 0.12);
-  color: #475569;
+  background: color-mix(in srgb, var(--text-tertiary) 12%, transparent);
+  color: var(--text-secondary);
 }
 
 /* Owner Cell */
@@ -720,7 +720,7 @@
 .boq-usage-owner-avatar {
   width: 32px;
   height: 32px;
-  background: #D9D9D9;
+  background: var(--x-bg-d9d9d9);
   border-radius: 4px;
   display: flex;
   align-items: center;
@@ -728,7 +728,7 @@
   font-family: 'Urbanist', sans-serif;
   font-weight: 600;
   font-size: 12px;
-  color: #475569;
+  color: var(--text-secondary);
   flex-shrink: 0;
   overflow: hidden;
 }
@@ -754,7 +754,7 @@
   font-weight: 500;
   font-size: 14px;
   line-height: 120%;
-  color: #0F172A;
+  color: var(--text-primary);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -767,7 +767,7 @@
   font-weight: 400;
   font-size: 14px;
   line-height: 120%;
-  color: #64748B;
+  color: var(--text-tertiary);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -783,7 +783,7 @@
   font-weight: 500;
   font-size: 12px;
   line-height: 120%;
-  color: #64748B;
+  color: var(--text-tertiary);
   white-space: nowrap;
 }
 
@@ -805,24 +805,24 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #64748B;
+  color: var(--text-tertiary);
   transition: all 0.15s ease;
 }
 
 .boq-usage-action-icon-btn:hover {
-  background: #FFFFFF;
-  color: #0F172A;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  background: var(--surface-1);
+  color: var(--text-primary);
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--shadow-black) 8%, transparent);
 }
 
 .boq-usage-row-menu {
   position: absolute;
   top: 44px;
   right: 12px;
-  background: #FFFFFF;
-  border: 1px solid #E2E8F0;
+  background: var(--surface-1);
+  border: 1px solid var(--border-default);
   border-radius: 6px;
-  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+  box-shadow: 0 10px 15px -3px color-mix(in srgb, var(--shadow-black) 10%, transparent), 0 4px 6px -2px color-mix(in srgb, var(--shadow-black) 5%, transparent);
   z-index: 40;
   min-width: 160px;
   padding: 4px 0;
@@ -839,14 +839,14 @@
   border: none;
   font-family: 'Urbanist', sans-serif;
   font-size: 13px;
-  color: #0F172A;
+  color: var(--text-primary);
   cursor: pointer;
   text-align: left;
 }
 
 .boq-usage-row-menu-item:hover {
-  background: #F1F5F9;
-  color: #2563EB;
+  background: var(--surface-3);
+  color: var(--link);
 }
 
 /* Pagination Bar (Figma Frame 2147225166) */
@@ -877,7 +877,7 @@
   font-weight: 600;
   font-size: 14px;
   line-height: 120%;
-  color: #0F172A;
+  color: var(--text-primary);
 }
 
 .boq-usage-page-btn-group {
@@ -898,29 +898,29 @@
   gap: 10px;
   width: 34px;
   height: 34px;
-  border: 1px solid #EBEBEB;
+  border: 1px solid var(--border-neutral);
   border-radius: 6px;
-  background: #FFFFFF;
+  background: var(--surface-1);
   font-family: 'Urbanist', -apple-system, BlinkMacSystemFont, sans-serif;
   font-style: normal;
   font-weight: 600;
   font-size: 14px;
   line-height: 120%;
-  color: #64748B;
+  color: var(--text-tertiary);
   cursor: pointer;
   transition: all 0.15s ease;
 }
 
 .boq-usage-page-btn:hover:not(:disabled) {
-  border-color: #CBD5E1;
-  color: #0F172A;
-  background: #F8FAFC;
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+  background: var(--surface-2);
 }
 
 .boq-usage-page-btn.active {
-  background: #E4ECFB;
-  border: 1px solid #2563EB;
-  color: #2563EB;
+  background: var(--tint-blue-3);
+  border: 1px solid var(--brand);
+  color: var(--link);
 }
 
 .boq-usage-page-btn:disabled {
@@ -942,7 +942,7 @@
   font-weight: 600;
   font-size: 14px;
   line-height: 120%;
-  color: #0F172A;
+  color: var(--text-primary);
 }
 
 .boq-usage-per-page-select {
@@ -955,15 +955,15 @@
   gap: 10px;
   width: 83px;
   height: 34px;
-  border: 1px solid #EBEBEB;
+  border: 1px solid var(--border-neutral);
   border-radius: 6px;
-  background: #FFFFFF;
+  background: var(--surface-1);
   font-family: 'Urbanist', -apple-system, BlinkMacSystemFont, sans-serif;
   font-style: normal;
   font-weight: 600;
   font-size: 14px;
   line-height: 120%;
-  color: #64748B;
+  color: var(--text-tertiary);
   outline: none;
   cursor: pointer;
 }
@@ -991,7 +991,7 @@
   gap: 16px;
   width: 325.5px;
   min-height: 269px;
-  background: rgba(255, 255, 255, 0.6);
+  background: color-mix(in srgb, var(--surface-1) 60%, transparent);
   border-radius: 6px;
   align-self: stretch;
 }
@@ -1002,7 +1002,7 @@
   font-weight: 500;
   font-size: 14px;
   line-height: 120%;
-  color: #0F172A;
+  color: var(--text-primary);
   margin: 0;
 }
 
@@ -1051,7 +1051,7 @@
   font-weight: 500;
   font-size: 22px;
   line-height: 120%;
-  color: #0A0A0A;
+  color: var(--x-text-0a0a0a);
 }
 
 .boq-usage-donut-center-label {
@@ -1060,7 +1060,7 @@
   font-weight: 400;
   font-size: 14px;
   line-height: 102%;
-  color: #525252;
+  color: var(--x-text-525252);
 }
 
 .boq-usage-adaptation-legend {
@@ -1105,7 +1105,7 @@
   font-weight: 500;
   font-size: 12px;
   line-height: 120%;
-  color: #64748B;
+  color: var(--text-tertiary);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1119,7 +1119,7 @@
   font-size: 12px;
   line-height: 120%;
   text-align: right;
-  color: #64748B;
+  color: var(--text-tertiary);
   white-space: nowrap;
 }
 
@@ -1129,7 +1129,7 @@
   font-weight: 500;
   font-size: 14px;
   line-height: 120%;
-  color: #2563EB;
+  color: var(--link);
   cursor: pointer;
   background: transparent;
   border: none;
@@ -1141,7 +1141,7 @@
 }
 
 .boq-usage-view-versions-link:hover {
-  color: #1D4ED8;
+  color: var(--info-fg);
   text-decoration: underline;
 }
 
@@ -1156,7 +1156,7 @@
   gap: 16px;
   width: 325.5px;
   min-height: 217px;
-  background: rgba(255, 255, 255, 0.6);
+  background: color-mix(in srgb, var(--surface-1) 60%, transparent);
   border-radius: 6px;
   align-self: stretch;
 }
@@ -1203,14 +1203,14 @@
   font-weight: 500;
   font-size: 12px;
   line-height: 120%;
-  color: #64748B;
+  color: var(--text-tertiary);
   white-space: nowrap;
 }
 
 .boq-usage-type-bar-track {
   width: 150px;
   height: 8px;
-  background: #E2E8F0;
+  background: var(--fill-strong);
   border-radius: 100px;
   overflow: hidden;
   position: relative;
@@ -1230,7 +1230,7 @@
   font-size: 12px;
   line-height: 120%;
   text-align: right;
-  color: #64748B;
+  color: var(--text-tertiary);
   width: 51px;
   flex-shrink: 0;
   white-space: nowrap;
@@ -1253,25 +1253,25 @@
   width: 48px;
   height: 48px;
   border-radius: 50%;
-  background: #EFF6FF;
+  background: var(--info-bg);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #2563EB;
+  color: var(--link);
 }
 
 .boq-usage-empty-title {
   font-family: 'Urbanist', -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: 16px;
   font-weight: 600;
-  color: #0F172A;
+  color: var(--text-primary);
   margin: 0;
 }
 
 .boq-usage-empty-desc {
   font-family: 'Urbanist', -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: 14px;
-  color: #64748B;
+  color: var(--text-tertiary);
   max-width: 400px;
   margin: 0;
 }
@@ -1279,8 +1279,8 @@
 .boq-usage-empty-action {
   margin-top: 8px;
   padding: 8px 16px;
-  background: #2563EB;
-  color: #FFFFFF;
+  background: var(--brand);
+  color: var(--on-brand);
   border: none;
   border-radius: 6px;
   font-family: 'Urbanist', sans-serif;
@@ -1291,12 +1291,12 @@
 }
 
 .boq-usage-empty-action:hover {
-  background: #1D4ED8;
+  background: var(--brand-hover);
 }
 
 /* Skeleton Loaders */
 .boq-usage-skeleton {
-  background: linear-gradient(90deg, #F1F5F9 25%, #E2E8F0 50%, #F1F5F9 75%);
+  background: linear-gradient(90deg, var(--surface-3) 25%, var(--fill-strong) 50%, var(--surface-3) 75%);
   background-size: 200% 100%;
   animation: boqShimmer 1.5s infinite;
   border-radius: 4px;

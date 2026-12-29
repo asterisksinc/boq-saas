@@ -72,15 +72,15 @@ function getDueDateDisplay(dueDateStr?: string | null): { text: string; subtext:
 function getStageBadgeStyle(stage?: string) {
     const s = (stage || "design").toLowerCase();
     if (s.includes("design")) {
-        return { bg: "rgba(37, 99, 235, 0.12)", color: "#2563EB", label: stage?.toUpperCase() || "DESIGN" };
+        return { bg: "color-mix(in srgb, var(--info-solid) 12%, transparent)", color: "var(--link)", label: stage?.toUpperCase() || "DESIGN" };
     }
     if (s.includes("construct") || s.includes("structure")) {
-        return { bg: "rgba(194, 65, 12, 0.12)", color: "#C2410C", label: stage?.toUpperCase() || "CONSTRUCTION" };
+        return { bg: "color-mix(in srgb, var(--x-text-c2410c) 12%, transparent)", color: "var(--x-text-c2410c)", label: stage?.toUpperCase() || "CONSTRUCTION" };
     }
     if (s.includes("landscape") || s.includes("mep")) {
-        return { bg: "rgba(22, 163, 74, 0.12)", color: "#16A34A", label: stage?.toUpperCase() || "LANDSCAPE" };
+        return { bg: "color-mix(in srgb, var(--success-solid) 12%, transparent)", color: "var(--success-solid)", label: stage?.toUpperCase() || "LANDSCAPE" };
     }
-    return { bg: "rgba(37, 99, 235, 0.12)", color: "#2563EB", label: stage?.toUpperCase() || "STAGE" };
+    return { bg: "color-mix(in srgb, var(--info-solid) 12%, transparent)", color: "var(--link)", label: stage?.toUpperCase() || "STAGE" };
 }
 
 function getStatusBadgeStyle(status: string): { className: string; label: string } {
@@ -257,7 +257,7 @@ export default function ClientApprovalsPage() {
                             </div>
                             <div className="client-approvals-kpi-trend client-kpi-trend">
                                 <div className="client-approvals-kpi-trend-pill positive">
-                                    <ArrowUpRight size={14} color="#16a34a" />
+                                    <ArrowUpRight size={14} color="var(--success-solid)" />
                                     <span>13%</span>
                                 </div>
                                 <span className="client-approvals-kpi-trend-text">vs last month</span>
@@ -280,7 +280,7 @@ export default function ClientApprovalsPage() {
                             </div>
                             <div className="client-approvals-kpi-trend client-kpi-trend">
                                 <div className="client-approvals-kpi-trend-pill negative">
-                                    <ArrowUpRight size={14} color="#dc2626" />
+                                    <ArrowUpRight size={14} color="var(--danger-solid)" />
                                     <span>24%</span>
                                 </div>
                                 <span className="client-approvals-kpi-trend-text">vs last month</span>
@@ -303,7 +303,7 @@ export default function ClientApprovalsPage() {
                             </div>
                             <div className="client-approvals-kpi-trend client-kpi-trend">
                                 <div className="client-approvals-kpi-trend-pill positive">
-                                    <ArrowUpRight size={14} color="#16a34a" />
+                                    <ArrowUpRight size={14} color="var(--success-solid)" />
                                     <span>13%</span>
                                 </div>
                                 <span className="client-approvals-kpi-trend-text">vs yesterday</span>
@@ -326,7 +326,7 @@ export default function ClientApprovalsPage() {
                             </div>
                             <div className="client-approvals-kpi-trend client-kpi-trend">
                                 <div className="client-approvals-kpi-trend-pill negative">
-                                    <ArrowDownRight size={14} color="#ef4444" />
+                                    <ArrowDownRight size={14} color="var(--danger-bright)" />
                                     <span>1</span>
                                 </div>
                                 <span className="client-approvals-kpi-trend-text">vs last month</span>
@@ -346,7 +346,7 @@ export default function ClientApprovalsPage() {
                                     marginLeft: "auto",
                                     background: "none",
                                     border: "none",
-                                    color: "#b91c1c",
+                                    color: "var(--danger-fg)",
                                     fontWeight: 600,
                                     cursor: "pointer",
                                     display: "inline-flex",
@@ -405,8 +405,8 @@ export default function ClientApprovalsPage() {
                                     {loading ? (
                                         <tr>
                                             <td colSpan={7} style={{ textAlign: "center", padding: "64px 16px" }}>
-                                                <Loader2 className="animate-spin" size={32} color="#2563EB" style={{ margin: "0 auto 10px auto" }} />
-                                                <div style={{ color: "#64748b", fontSize: "14px", fontWeight: 500, fontFamily: "Urbanist, sans-serif" }}>
+                                                <Loader2 className="animate-spin" size={32} color="var(--link)" style={{ margin: "0 auto 10px auto" }} />
+                                                <div style={{ color: "var(--text-tertiary)", fontSize: "14px", fontWeight: 500, fontFamily: "Urbanist, sans-serif" }}>
                                                     <InlineLoader label="Loading approvals..." />
                                                 </div>
                                             </td>
@@ -553,7 +553,7 @@ export default function ClientApprovalsPage() {
                                                                       onClick={() => handleOpenDrawer(appr)}
                                                                       className="client-menu-item"
                                                                   >
-                                                                      <Eye size={15} color="#64748b" />
+                                                                      <Eye size={15} color="var(--text-tertiary)" />
                                                                       View Approval
                                                                   </button>
 
@@ -563,9 +563,9 @@ export default function ClientApprovalsPage() {
                                                                               type="button"
                                                                               onClick={() => handleQuickAction(appr, "approved")}
                                                                               className="client-menu-item"
-                                                                              style={{ color: "#16a34a" }}
+                                                                              style={{ color: "var(--success-solid)" }}
                                                                           >
-                                                                              <CheckCircle2 size={15} color="#16a34a" />
+                                                                              <CheckCircle2 size={15} color="var(--success-solid)" />
                                                                               Approve
                                                                           </button>
 
@@ -573,9 +573,9 @@ export default function ClientApprovalsPage() {
                                                                               type="button"
                                                                               onClick={() => handleQuickAction(appr, "changes_required")}
                                                                               className="client-menu-item"
-                                                                              style={{ color: "#b45309" }}
+                                                                              style={{ color: "var(--warning-fg)" }}
                                                                           >
-                                                                              <AlertCircle size={15} color="#b45309" />
+                                                                              <AlertCircle size={15} color="var(--warning-fg)" />
                                                                               Request Changes
                                                                           </button>
 
@@ -583,9 +583,9 @@ export default function ClientApprovalsPage() {
                                                                               type="button"
                                                                               onClick={() => handleQuickAction(appr, "rejected")}
                                                                               className="client-menu-item"
-                                                                              style={{ color: "#dc2626" }}
+                                                                              style={{ color: "var(--danger-solid)" }}
                                                                           >
-                                                                              <XCircle size={15} color="#dc2626" />
+                                                                              <XCircle size={15} color="var(--danger-solid)" />
                                                                               Reject
                                                                           </button>
                                                                       </>
@@ -668,7 +668,7 @@ export default function ClientApprovalsPage() {
                                     </select>
                                     <ChevronDown
                                         size={14}
-                                        color="#64748b"
+                                        color="var(--text-tertiary)"
                                         style={{ position: "absolute", right: "8px", top: "50%", transform: "translateY(-50%)", pointerEvents: "none" }}
                                     />
                                 </div>

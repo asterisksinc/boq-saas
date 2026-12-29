@@ -263,7 +263,7 @@ export default function BoqsPage() {
             <DashboardRail />
 
             <div className="fig-dashboard-main">
-                <DashboardHeader title="BOQ" onSearch={handleSearch} onNew={() => setShowCreateModal(true)} />
+                <DashboardHeader title="BOQ" titleSlotId={screen !== "list" && activeBoq ? "boq-header-breadcrumb" : undefined} onSearch={handleSearch} onNew={() => setShowCreateModal(true)} />
 
                 {screen === "list" ? (
                     <section className="boq-page-shell-redesign">
@@ -288,7 +288,7 @@ export default function BoqsPage() {
                                     className="boq-btn-new-boq-redesign"
                                     onClick={() => setShowCreateModal(true)}
                                 >
-                                    <Plus size={20} color="#FFFFFF" strokeWidth={2.5} />
+                                    <Plus size={20} color="var(--on-brand)" strokeWidth={2.5} />
                                     <span>New BOQ</span>
                                 </button>
                             </div>
@@ -303,7 +303,7 @@ export default function BoqsPage() {
                                     style={{
                                         background: "transparent",
                                         border: "none",
-                                        color: "#991B1B",
+                                        color: "var(--x-text-991b1b)",
                                         cursor: "pointer",
                                         fontWeight: 600,
                                         textDecoration: "underline",
@@ -324,7 +324,7 @@ export default function BoqsPage() {
                                 searchQuery ? (
                                     /* Search No-Results State */
                                     <div className="boq-empty-container-redesign">
-                                        <Search size={44} color="#94A3B8" />
+                                        <Search size={44} color="var(--text-muted)" />
                                         <div className="boq-empty-text-block-redesign">
                                             <h3 className="boq-empty-title-redesign">No matching BOQs found</h3>
                                             <p className="boq-empty-subtitle-redesign">
@@ -357,7 +357,7 @@ export default function BoqsPage() {
                                             className="boq-btn-new-boq-redesign"
                                             onClick={() => setShowCreateModal(true)}
                                         >
-                                            <Plus size={20} color="#FFFFFF" strokeWidth={2.5} />
+                                            <Plus size={20} color="var(--on-brand)" strokeWidth={2.5} />
                                             <span>New BOQ</span>
                                         </button>
                                     </div>
@@ -509,7 +509,7 @@ export default function BoqsPage() {
                                                     onClick={() => setPage((p) => Math.max(1, p - 1))}
                                                     aria-label="Previous page"
                                                 >
-                                                    <ChevronLeft size={18} color={page <= 1 ? "#94A3B8" : "#64748B"} />
+                                                    <ChevronLeft size={18} color={page <= 1 ? "var(--text-muted)" : "var(--text-tertiary)"} />
                                                 </button>
                                                 {Array.from({ length: totalPages }, (_, idx) => idx + 1).map((p) => (
                                                     <button
@@ -528,7 +528,7 @@ export default function BoqsPage() {
                                                     onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                                                     aria-label="Next page"
                                                 >
-                                                    <ChevronRight size={18} color={page >= totalPages ? "#94A3B8" : "#0F172A"} />
+                                                    <ChevronRight size={18} color={page >= totalPages ? "var(--text-muted)" : "var(--text-primary)"} />
                                                 </button>
                                             </div>
                                             <div className="boq-page-size-wrap-redesign">
@@ -591,10 +591,10 @@ export default function BoqsPage() {
                             >
                                 <div className="boq-card-icon-wrap"><img src="/assets/proposal-from-scratch.svg" alt="" width={20} height={20} /></div>
                                 <div className="boq-card-text-group">
-                                    <strong className="boq-card-title-text" style={{ color: createMode === "blank" ? "#2563EB" : "#0F172A" }}>Blank BOQ</strong>
+                                    <strong className="boq-card-title-text" style={{ color: createMode === "blank" ? "var(--link)" : "var(--text-primary)" }}>Blank BOQ</strong>
                                     <small className="boq-card-subtitle-text">Start with an empty bill of quantities</small>
                                 </div>
-                                {createMode === "blank" && <span className="boq-card-selected-indicator"><Check size={12} color="#FFFFFF" /></span>}
+                                {createMode === "blank" && <span className="boq-card-selected-indicator"><Check size={12} color="var(--on-brand)" /></span>}
                             </button>
                             <button
                                 type="button"
@@ -603,10 +603,10 @@ export default function BoqsPage() {
                             >
                                 <div className="boq-card-icon-wrap"><img src="/assets/proposal-from-template.svg" alt="" width={20} height={20} /></div>
                                 <div className="boq-card-text-group">
-                                    <strong className="boq-card-title-text" style={{ color: createMode === "template" ? "#2563EB" : "#0F172A" }}>From Template</strong>
+                                    <strong className="boq-card-title-text" style={{ color: createMode === "template" ? "var(--link)" : "var(--text-primary)" }}>From Template</strong>
                                     <small className="boq-card-subtitle-text">Use a saved BOQ or room template</small>
                                 </div>
-                                {createMode === "template" && <span className="boq-card-selected-indicator"><Check size={12} color="#FFFFFF" /></span>}
+                                {createMode === "template" && <span className="boq-card-selected-indicator"><Check size={12} color="var(--on-brand)" /></span>}
                             </button>
                         </div>
 

@@ -82,7 +82,7 @@ export function ArticleDetailView({
             {/* Card 3: Main Article Body Card */}
             <div className="article-body-card">
                 {loading ? (
-                    <div style={{ padding: "32px 20px", textAlign: "center", color: "#64748B" }}>
+                    <div style={{ padding: "32px 20px", textAlign: "center", color: "var(--text-tertiary)" }}>
                         <InlineLoader label="Loading article details..." />
                     </div>
                 ) : (
@@ -117,7 +117,7 @@ export function ArticleDetailView({
                     </button>
                 </div>
                 {feedbackGiven && (
-                    <span style={{ fontSize: "13px", fontWeight: "600", color: "#16A34A" }}>
+                    <span style={{ fontSize: "13px", fontWeight: "600", color: "var(--success-solid)" }}>
                         ✓ Feedback recorded. Thank you!
                     </span>
                 )}

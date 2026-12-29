@@ -242,7 +242,7 @@ export default function ProposalPreviewModal({
                 <div className="proposal-pdf-viewport-card">
                     {loading ? (
                         <div className="proposal-pdf-loading-state">
-                            <Loader2 size={28} className="spin" color="#2563EB" />
+                            <Loader2 size={28} className="spin" color="var(--link)" />
                             <span>Generating quotation PDF preview...</span>
                         </div>
                     ) : pdfUrl ? (

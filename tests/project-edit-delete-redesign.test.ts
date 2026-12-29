@@ -10,7 +10,7 @@ describe("User Dashboard → Edit Project & Delete Project Modals Redesign (Figm
       expect(pageSource).toContain("project-modal project-edit-modal");
       expect(cssSource).toContain(".project-modal.project-edit-modal");
       expect(cssSource).toContain("width: min(590px, calc(100vw - 32px))");
-      expect(cssSource).toContain("background: rgba(255, 255, 255, 0.6)");
+      expect(cssSource).toContain("background: color-mix(in srgb, var(--surface-1) 60%, transparent)");
       expect(cssSource).toContain("border-radius: 16px");
       expect(cssSource).toContain("backdrop-filter: blur(10px)");
       expect(cssSource).toContain("padding: 16px");
@@ -27,16 +27,16 @@ describe("User Dashboard → Edit Project & Delete Project Modals Redesign (Figm
       expect(cssSource).toContain(".project-edit-title");
       expect(cssSource).toContain("font-size: 18px");
       expect(cssSource).toContain("font-weight: 600");
-      expect(cssSource).toContain("color: #0F172A");
+      expect(cssSource).toContain("color: var(--text-primary)");
       expect(cssSource).toContain(".project-edit-code");
-      expect(cssSource).toContain("color: #64748B");
+      expect(cssSource).toContain("color: var(--text-tertiary)");
       expect(cssSource).toContain(".project-edit-close-btn");
     });
 
     it("renders inner white panel Frame 2147225027 with 14px radius and 16px padding", () => {
       expect(pageSource).toContain("project-edit-panel");
       expect(cssSource).toContain(".project-edit-panel");
-      expect(cssSource).toContain("background: #FFFFFF");
+      expect(cssSource).toContain("background: var(--surface-1)");
       expect(cssSource).toContain("border-radius: 14px");
       expect(cssSource).toContain("padding: 16px");
     });
@@ -50,7 +50,7 @@ describe("User Dashboard → Edit Project & Delete Project Modals Redesign (Figm
       expect(cssSource).toContain(".project-edit-input");
       expect(cssSource).toContain(".project-edit-select");
       expect(cssSource).toContain("height: 48px");
-      expect(cssSource).toContain("border: 1px solid #E2E8F0");
+      expect(cssSource).toContain("border: 1px solid var(--border-default)");
       expect(cssSource).toContain("border-radius: 8px");
       expect(cssSource).toContain("padding: 14px 16px");
     });
@@ -59,9 +59,9 @@ describe("User Dashboard → Edit Project & Delete Project Modals Redesign (Figm
       expect(pageSource).toContain("project-edit-label");
       expect(pageSource).toContain("project-edit-required");
       expect(cssSource).toContain(".project-edit-label");
-      expect(cssSource).toContain("color: #0F172A");
+      expect(cssSource).toContain("color: var(--text-primary)");
       expect(cssSource).toContain(".project-edit-required");
-      expect(cssSource).toContain("color: #DC2626");
+      expect(cssSource).toContain("color: var(--danger-solid)");
     });
 
     it("contains all editable fields: Name, Client, Type, Designer, Budget, Area, Location, Contact, Dates, Status, Description", () => {
@@ -90,11 +90,11 @@ describe("User Dashboard → Edit Project & Delete Project Modals Redesign (Figm
 
       expect(cssSource).toContain(".project-edit-footer");
       expect(cssSource).toContain(".project-edit-cancel-btn");
-      expect(cssSource).toContain("border: 1px solid #E2E8F0");
-      expect(cssSource).toContain("color: #0F172A");
+      expect(cssSource).toContain("border: 1px solid var(--border-default)");
+      expect(cssSource).toContain("color: var(--text-primary)");
       expect(cssSource).toContain(".project-edit-save-btn");
-      expect(cssSource).toContain("background: #2563EB");
-      expect(cssSource).toContain("color: #FFFFFF");
+      expect(cssSource).toContain("background: var(--brand)");
+      expect(cssSource).toContain("color: var(--on-brand)");
       expect(cssSource).toContain("height: 46px");
       expect(cssSource).toContain("border-radius: 6px");
     });
@@ -112,7 +112,7 @@ describe("User Dashboard → Edit Project & Delete Project Modals Redesign (Figm
       expect(pageSource).toContain("project-modal project-delete-modal");
       expect(cssSource).toContain(".project-modal.project-delete-modal");
       expect(cssSource).toContain("width: min(384px, calc(100vw - 32px))");
-      expect(cssSource).toContain("background: rgba(255, 255, 255, 0.6)");
+      expect(cssSource).toContain("background: color-mix(in srgb, var(--surface-1) 60%, transparent)");
       expect(cssSource).toContain("border-radius: 16px");
       expect(cssSource).toContain("padding: 16px");
     });
@@ -120,7 +120,7 @@ describe("User Dashboard → Edit Project & Delete Project Modals Redesign (Figm
     it("renders inner white card Frame 2147225027 with 14px radius and centered column layout", () => {
       expect(pageSource).toContain("project-delete-panel");
       expect(cssSource).toContain(".project-delete-panel");
-      expect(cssSource).toContain("background: #FFFFFF");
+      expect(cssSource).toContain("background: var(--surface-1)");
       expect(cssSource).toContain("border-radius: 14px");
       expect(cssSource).toContain("padding: 24px 16px");
       expect(cssSource).toContain("align-items: center");
@@ -133,12 +133,12 @@ describe("User Dashboard → Edit Project & Delete Project Modals Redesign (Figm
       expect(cssSource).toContain(".project-delete-icon-badge");
       expect(cssSource).toContain("width: 68px");
       expect(cssSource).toContain("height: 68px");
-      expect(cssSource).toContain("background: #FEF2F2");
+      expect(cssSource).toContain("background: var(--danger-bg)");
       expect(cssSource).toContain("border-radius: 100px");
       expect(cssSource).toContain(".project-delete-icon");
       expect(cssSource).toContain("width: 28px");
       expect(cssSource).toContain("height: 28px");
-      expect(cssSource).toContain("color: #EF4444");
+      expect(cssSource).toContain("color: var(--danger-bright)");
     });
 
     it("renders Delete Project title and exact Figma warning copy with dynamic project name", () => {
@@ -150,11 +150,11 @@ describe("User Dashboard → Edit Project & Delete Project Modals Redesign (Figm
       expect(cssSource).toContain(".project-delete-title");
       expect(cssSource).toContain("font-size: 18px");
       expect(cssSource).toContain("font-weight: 600");
-      expect(cssSource).toContain("color: #0F172A");
+      expect(cssSource).toContain("color: var(--text-primary)");
       expect(cssSource).toContain(".project-delete-desc");
       expect(cssSource).toContain("font-size: 14px");
       expect(cssSource).toContain("line-height: 140%");
-      expect(cssSource).toContain("color: #64748B");
+      expect(cssSource).toContain("color: var(--text-tertiary)");
     });
 
     it("renders footer buttons Frame 2147225069 with exact Figma labels: 'No, Keep It,' and 'Yes, Delete!'", () => {
@@ -166,13 +166,13 @@ describe("User Dashboard → Edit Project & Delete Project Modals Redesign (Figm
 
       expect(cssSource).toContain(".project-delete-footer");
       expect(cssSource).toContain(".project-delete-cancel-btn");
-      expect(cssSource).toContain("background: #FFFFFF");
-      expect(cssSource).toContain("border: 1px solid #E2E8F0");
-      expect(cssSource).toContain("color: #0F172A");
+      expect(cssSource).toContain("background: var(--surface-1)");
+      expect(cssSource).toContain("border: 1px solid var(--border-default)");
+      expect(cssSource).toContain("color: var(--text-primary)");
 
       expect(cssSource).toContain(".project-delete-confirm-btn");
-      expect(cssSource).toContain("background: #EF4444");
-      expect(cssSource).toContain("color: #FFFFFF");
+      expect(cssSource).toContain("background: var(--danger-badge)");
+      expect(cssSource).toContain("color: var(--on-brand)");
     });
 
     it("preserves DELETE API integration, loading states, error retention, and dismissal", () => {

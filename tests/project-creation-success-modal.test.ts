@@ -7,18 +7,18 @@ describe("Project Creation Success Modal (Figma CSS Redesign)", () => {
 
   describe("1. CSS Variables & Tokens", () => {
     it("defines all Figma success modal tokens in globals.css", () => {
-      expect(cssSource).toContain("--success-primary: #22C55E;");
-      expect(cssSource).toContain("--success-primary-soft: rgba(34, 197, 94, 0.2);");
-      expect(cssSource).toContain("--success-border-soft: rgba(34, 197, 94, 0.3);");
-      expect(cssSource).toContain("--success-overlay: rgba(0, 0, 0, 0.2);");
-      expect(cssSource).toContain("--success-modal-background: rgba(255, 255, 255, 0.6);");
-      expect(cssSource).toContain("--success-card-background: #FFFFFF;");
-      expect(cssSource).toContain("--success-text-heading: #0F172A;");
-      expect(cssSource).toContain("--success-text-subheading: #475569;");
-      expect(cssSource).toContain("--success-text-muted: #64748B;");
-      expect(cssSource).toContain("--success-action-primary: #2563EB;");
-      expect(cssSource).toContain("--success-summary-background: #F2F3F2;");
-      expect(cssSource).toContain("--success-divider: #E2E8F0;");
+      expect(cssSource).toContain("--success-primary: var(--x-text-22c55e);");
+      expect(cssSource).toContain("--success-primary-soft: color-mix(in srgb, var(--x-text-22c55e) 20%, transparent);");
+      expect(cssSource).toContain("--success-border-soft: color-mix(in srgb, var(--x-border-22c55e) 30%, transparent);");
+      expect(cssSource).toContain("--success-overlay: color-mix(in srgb, var(--scrim-black) 20%, transparent);");
+      expect(cssSource).toContain("--success-modal-background: color-mix(in srgb, var(--surface-1) 60%, transparent);");
+      expect(cssSource).toContain("--success-card-background: var(--surface-1);");
+      expect(cssSource).toContain("--success-text-heading: var(--text-primary);");
+      expect(cssSource).toContain("--success-text-subheading: var(--text-secondary);");
+      expect(cssSource).toContain("--success-text-muted: var(--text-tertiary);");
+      expect(cssSource).toContain("--success-action-primary: var(--link);");
+      expect(cssSource).toContain("--success-summary-background: var(--x-bg-f2f3f2);");
+      expect(cssSource).toContain("--success-divider: var(--border-default);");
     });
   });
 
@@ -83,12 +83,12 @@ describe("Project Creation Success Modal (Figma CSS Redesign)", () => {
       expect(cssSource).toContain(".success-indicator-outer {");
       expect(cssSource).toContain("width: 82px;");
       expect(cssSource).toContain("height: 82px;");
-      expect(cssSource).toContain("border: 2px solid var(--success-border-soft, rgba(34, 197, 94, 0.3));");
+      expect(cssSource).toContain("border: 2px solid var(--success-border-soft, color-mix(in srgb, var(--x-border-22c55e) 30%, transparent));");
 
       expect(cssSource).toContain(".success-indicator-inner {");
       expect(cssSource).toContain("width: 68px;");
       expect(cssSource).toContain("height: 68px;");
-      expect(cssSource).toContain("border: 2px solid var(--success-primary, #22C55E);");
+      expect(cssSource).toContain("border: 2px solid var(--success-primary, var(--x-border-22c55e));");
     });
 
     it("includes keyframe animations and respects prefers-reduced-motion", () => {
@@ -119,8 +119,8 @@ describe("Project Creation Success Modal (Figma CSS Redesign)", () => {
     it("renders 526px maximum width card with #F2F3F2 background and 20px radius", () => {
       expect(cssSource).toContain(".project-summary-info-card {");
       expect(cssSource).toContain("max-width: 526px;");
-      expect(cssSource).toContain("background: var(--success-summary-background, #F2F3F2);");
-      expect(cssSource).toContain("border: 1px solid var(--success-divider, #E2E8F0);");
+      expect(cssSource).toContain("background: var(--success-summary-background, var(--x-bg-f2f3f2));");
+      expect(cssSource).toContain("border: 1px solid var(--success-divider, var(--border-default));");
       expect(cssSource).toContain("border-radius: 20px;");
     });
 
@@ -173,7 +173,7 @@ describe("Project Creation Success Modal (Figma CSS Redesign)", () => {
       expect(cssSource).toContain(".success-btn-workspace {");
       expect(cssSource).toContain("width: 182px;");
       expect(cssSource).toContain("height: 46px;");
-      expect(cssSource).toContain("background: var(--success-action-primary, #2563EB);");
+      expect(cssSource).toContain("background: var(--success-action-primary, var(--brand));");
     });
   });
 

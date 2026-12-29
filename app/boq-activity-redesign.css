@@ -37,7 +37,7 @@
   font-weight: 600;
   font-size: 18px;
   line-height: 120%;
-  color: #0F172A;
+  color: var(--text-primary);
   margin: 0;
 }
 
@@ -47,7 +47,7 @@
   font-weight: 400;
   font-size: 14px;
   line-height: 120%;
-  color: #64748B;
+  color: var(--text-tertiary);
   margin: 0;
 }
 
@@ -68,8 +68,8 @@
   gap: 8px;
   width: 260px;
   height: 46px;
-  background: rgba(255, 255, 255, 0.36);
-  border: 1px solid rgba(255, 255, 255, 0.32);
+  background: color-mix(in srgb, var(--surface-1) 36%, transparent);
+  border: 1px solid color-mix(in srgb, var(--glass-edge) 32%, transparent);
   backdrop-filter: blur(20.4px);
   -webkit-backdrop-filter: blur(20.4px);
   border-radius: 8px;
@@ -84,9 +84,9 @@
   gap: 10px;
   width: 36px;
   height: 36px;
-  background: #FFFFFF;
+  background: var(--surface-1);
   border-radius: 6px;
-  color: #64748B;
+  color: var(--text-tertiary);
   flex-shrink: 0;
 }
 
@@ -95,13 +95,13 @@
   background: transparent;
   font-family: 'Urbanist', sans-serif;
   font-size: 14px;
-  color: #0F172A;
+  color: var(--text-primary);
   width: 100%;
   outline: none;
 }
 
 .boq-act-search-input::placeholder {
-  color: #94A3B8;
+  color: var(--text-muted);
 }
 
 .boq-act-toolbar-btn {
@@ -112,27 +112,27 @@
   padding: 8px 16px;
   gap: 8px;
   height: 46px;
-  background: #FFFFFF;
-  border: 1px solid #E2E8F0;
+  background: var(--surface-1);
+  border: 1px solid var(--border-default);
   border-radius: 6px;
   font-family: 'Urbanist', sans-serif;
   font-weight: 500;
   font-size: 14px;
-  color: #0F172A;
+  color: var(--text-primary);
   cursor: pointer;
   transition: all 0.2s ease;
   white-space: nowrap;
 }
 
 .boq-act-toolbar-btn:hover {
-  background: #F8FAFC;
-  border-color: #CBD5E1;
+  background: var(--surface-2);
+  border-color: var(--border-strong);
 }
 
 .boq-act-toolbar-btn.active {
-  background: #EFF6FF;
-  border-color: #2563EB;
-  color: #2563EB;
+  background: var(--info-bg);
+  border-color: var(--brand);
+  color: var(--link);
 }
 
 .boq-act-icon-btn {
@@ -156,8 +156,8 @@
   align-items: flex-start;
   padding: 20px;
   gap: 8px;
-  background: rgba(255, 255, 255, 0.6);
-  border: 1px solid rgba(255, 255, 255, 0.5);
+  background: color-mix(in srgb, var(--surface-1) 60%, transparent);
+  border: 1px solid color-mix(in srgb, var(--glass-edge) 50%, transparent);
   border-radius: 6px;
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
@@ -165,8 +165,8 @@
 }
 
 .boq-act-kpi-card:hover {
-  background: rgba(255, 255, 255, 0.85);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  background: color-mix(in srgb, var(--surface-1) 85%, transparent);
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--shadow-black) 5%, transparent);
 }
 
 .boq-act-kpi-label {
@@ -175,7 +175,7 @@
   font-weight: 500;
   font-size: 14px;
   line-height: 120%;
-  color: #64748B;
+  color: var(--text-tertiary);
 }
 
 .boq-act-kpi-value-row {
@@ -191,7 +191,7 @@
   font-weight: 700;
   font-size: 24px;
   line-height: 120%;
-  color: #0F172A;
+  color: var(--text-primary);
 }
 
 .boq-act-kpi-subtext {
@@ -200,7 +200,7 @@
   font-weight: 500;
   font-size: 12px;
   line-height: 120%;
-  color: #64748B;
+  color: var(--text-tertiary);
 }
 
 /* 3. Filter Tabs Segmented Control & Sort Dropdown (Frame 2147225241) */
@@ -222,8 +222,8 @@
   align-items: center;
   padding: 4px;
   gap: 4px;
-  background: #FFFFFF;
-  border: 1px solid #E2E8F0;
+  background: var(--surface-1);
+  border: 1px solid var(--border-default);
   border-radius: 6px;
   height: 46px;
   box-sizing: border-box;
@@ -241,20 +241,20 @@
   font-family: 'Urbanist', sans-serif;
   font-weight: 500;
   font-size: 14px;
-  color: #64748B;
+  color: var(--text-tertiary);
   cursor: pointer;
   transition: all 0.15s ease;
   white-space: nowrap;
 }
 
 .boq-act-seg-btn:hover {
-  color: #0F172A;
-  background: #F8FAFC;
+  color: var(--text-primary);
+  background: var(--surface-2);
 }
 
 .boq-act-seg-btn.active {
-  background: #EFF6FF;
-  color: #2563EB;
+  background: var(--info-bg);
+  color: var(--link);
   font-weight: 600;
 }
 
@@ -265,13 +265,13 @@
   padding: 8px 16px;
   gap: 8px;
   height: 46px;
-  background: #FFFFFF;
-  border: 1px solid #E2E8F0;
+  background: var(--surface-1);
+  border: 1px solid var(--border-default);
   border-radius: 6px;
   font-family: 'Urbanist', sans-serif;
   font-weight: 500;
   font-size: 14px;
-  color: #0F172A;
+  color: var(--text-primary);
   cursor: pointer;
   box-sizing: border-box;
 }
@@ -288,8 +288,8 @@
 .boq-act-timeline-container {
   display: flex;
   flex-direction: column;
-  background: rgba(255, 255, 255, 0.6);
-  border: 1px solid #E2E8F0;
+  background: color-mix(in srgb, var(--surface-1) 60%, transparent);
+  border: 1px solid var(--border-default);
   border-radius: 6px;
   overflow: hidden;
   backdrop-filter: blur(10px);
@@ -311,7 +311,7 @@
   padding: 8px 16px;
   gap: 10px;
   height: 36px;
-  background: #E4ECFB;
+  background: var(--tint-blue-3);
   border-radius: 6px;
   font-family: 'Urbanist', sans-serif;
   font-style: normal;
@@ -319,7 +319,7 @@
   font-size: 14px;
   line-height: 120%;
   text-transform: uppercase;
-  color: #64748B;
+  color: var(--text-tertiary);
   margin: 10px 14px 4px 14px;
   box-sizing: border-box;
 }
@@ -337,7 +337,7 @@
   padding: 16px 20px;
   gap: 16px;
   min-height: 92px;
-  border-bottom: 1px solid #E2E8F0;
+  border-bottom: 1px solid var(--border-default);
   transition: background 0.15s ease;
   cursor: pointer;
   box-sizing: border-box;
@@ -348,19 +348,19 @@
 }
 
 .boq-act-item-row:hover {
-  background: rgba(255, 255, 255, 0.85);
+  background: color-mix(in srgb, var(--surface-1) 85%, transparent);
 }
 
 .boq-act-item-row.selected {
-  background: #EFF6FF;
-  border-left: 3px solid #2563EB;
+  background: var(--info-bg);
+  border-left: 3px solid var(--brand);
 }
 
 .boq-act-col-time {
   font-family: 'Urbanist', sans-serif;
   font-size: 14px;
   font-weight: 500;
-  color: #64748B;
+  color: var(--text-tertiary);
   width: 55px;
   flex-shrink: 0;
 }
@@ -385,18 +385,18 @@
 }
 
 .boq-act-track-dot.green {
-  background: #DCFCE7;
-  border: 2px solid #16A34A;
+  background: var(--x-bg-dcfce7);
+  border: 2px solid var(--x-border-16a34a);
 }
 
 .boq-act-track-dot.amber {
-  background: #FEF3C7;
-  border: 2px solid #FAB000;
+  background: var(--x-bg-fef3c7);
+  border: 2px solid var(--x-border-fab000);
 }
 
 .boq-act-track-dot.blue {
-  background: #EFF6FF;
-  border: 2px solid #2563EB;
+  background: var(--info-bg);
+  border: 2px solid var(--brand);
 }
 
 .boq-act-col-actor {
@@ -412,14 +412,14 @@
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  background: #E2E8F0;
+  background: var(--fill-strong);
   display: flex;
   align-items: center;
   justify-content: center;
   font-family: 'Urbanist', sans-serif;
   font-weight: 600;
   font-size: 12px;
-  color: #475569;
+  color: var(--text-secondary);
   overflow: hidden;
   flex-shrink: 0;
 }
@@ -441,7 +441,7 @@
   font-family: 'Urbanist', sans-serif;
   font-weight: 500;
   font-size: 14px;
-  color: #0F172A;
+  color: var(--text-primary);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -451,7 +451,7 @@
   font-family: 'Urbanist', sans-serif;
   font-weight: 400;
   font-size: 12px;
-  color: #64748B;
+  color: var(--text-tertiary);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -469,14 +469,14 @@
   font-family: 'Urbanist', sans-serif;
   font-weight: 600;
   font-size: 14px;
-  color: #0F172A;
+  color: var(--text-primary);
 }
 
 .boq-act-event-desc {
   font-family: 'Urbanist', sans-serif;
   font-weight: 400;
   font-size: 13px;
-  color: #64748B;
+  color: var(--text-tertiary);
   line-height: 135%;
 }
 
@@ -485,8 +485,8 @@
   flex-direction: column;
   gap: 2px;
   padding: 8px 12px;
-  background: rgba(255, 255, 255, 0.6);
-  border: 1px solid #E2E8F0;
+  background: color-mix(in srgb, var(--surface-1) 60%, transparent);
+  border: 1px solid var(--border-default);
   border-radius: 6px;
   margin-top: 4px;
   max-width: 480px;
@@ -496,14 +496,14 @@
   font-family: 'Urbanist', sans-serif;
   font-weight: 500;
   font-size: 12px;
-  color: #64748B;
+  color: var(--text-tertiary);
 }
 
 .boq-act-diff-val {
   font-family: 'Urbanist', sans-serif;
   font-weight: 600;
   font-size: 13px;
-  color: #0F172A;
+  color: var(--text-primary);
 }
 
 .boq-act-event-link {
@@ -513,7 +513,7 @@
   font-family: 'Urbanist', sans-serif;
   font-weight: 500;
   font-size: 13px;
-  color: #2563EB;
+  color: var(--link);
   text-decoration: none;
   margin-top: 4px;
   cursor: pointer;
@@ -536,13 +536,13 @@
   display: inline-flex;
   align-items: center;
   padding: 4px 10px;
-  background: #F1F5F9;
-  border: 1px solid #E2E8F0;
+  background: var(--surface-3);
+  border: 1px solid var(--border-default);
   border-radius: 9999px;
   font-family: 'Urbanist', sans-serif;
   font-size: 12px;
   font-weight: 500;
-  color: #475569;
+  color: var(--text-secondary);
   white-space: nowrap;
 }
 
@@ -550,13 +550,13 @@
   display: inline-flex;
   align-items: center;
   padding: 4px 10px;
-  background: #EFF6FF;
-  border: 1px solid #BFDBFE;
+  background: var(--info-bg);
+  border: 1px solid var(--info-border);
   border-radius: 9999px;
   font-family: 'Urbanist', sans-serif;
   font-size: 12px;
   font-weight: 500;
-  color: #2563EB;
+  color: var(--link);
   white-space: nowrap;
 }
 
@@ -577,14 +577,14 @@
   background: transparent;
   border: none;
   border-radius: 6px;
-  color: #94A3B8;
+  color: var(--text-muted);
   cursor: pointer;
   transition: all 0.15s ease;
 }
 
 .boq-act-more-btn:hover {
-  background: #F1F5F9;
-  color: #0F172A;
+  background: var(--surface-3);
+  color: var(--text-primary);
 }
 
 /* 5. Screen 2: Activity Details Side Panel (Frame 2147225086) */
@@ -595,8 +595,8 @@
   flex-direction: column;
   gap: 16px;
   padding: 20px;
-  background: rgba(255, 255, 255, 0.65);
-  border: 1px solid #E2E8F0;
+  background: color-mix(in srgb, var(--surface-1) 65%, transparent);
+  border: 1px solid var(--border-default);
   border-radius: 6px;
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
@@ -622,7 +622,7 @@
   font-family: 'Urbanist', sans-serif;
   font-weight: 600;
   font-size: 16px;
-  color: #0F172A;
+  color: var(--text-primary);
 }
 
 .boq-act-status-pill {
@@ -638,18 +638,18 @@
 }
 
 .boq-act-status-pill.success {
-  background: rgba(22, 163, 74, 0.12);
-  color: #16A34A;
+  background: color-mix(in srgb, var(--success-solid) 12%, transparent);
+  color: var(--success-solid);
 }
 
 .boq-act-status-pill.info {
-  background: rgba(37, 99, 235, 0.12);
-  color: #2563EB;
+  background: color-mix(in srgb, var(--info-solid) 12%, transparent);
+  color: var(--link);
 }
 
 .boq-act-status-pill.neutral {
-  background: rgba(100, 116, 139, 0.12);
-  color: #64748B;
+  background: color-mix(in srgb, var(--text-tertiary) 12%, transparent);
+  color: var(--text-tertiary);
 }
 
 .boq-act-close-btn {
@@ -661,14 +661,14 @@
   background: transparent;
   border: none;
   border-radius: 6px;
-  color: #64748B;
+  color: var(--text-tertiary);
   cursor: pointer;
   transition: all 0.15s ease;
 }
 
 .boq-act-close-btn:hover {
-  background: #F1F5F9;
-  color: #0F172A;
+  background: var(--surface-3);
+  color: var(--text-primary);
 }
 
 .boq-act-actor-card {
@@ -677,8 +677,8 @@
   align-items: center;
   gap: 12px;
   padding: 12px;
-  background: #FFFFFF;
-  border: 1px solid #E2E8F0;
+  background: var(--surface-1);
+  border: 1px solid var(--border-default);
   border-radius: 6px;
 }
 
@@ -691,7 +691,7 @@
 .boq-act-actor-time {
   font-family: 'Urbanist', sans-serif;
   font-size: 11px;
-  color: #94A3B8;
+  color: var(--text-muted);
   margin-top: 2px;
 }
 
@@ -700,8 +700,8 @@
   grid-template-columns: repeat(3, 1fr);
   gap: 8px;
   padding: 12px;
-  background: #F8FAFC;
-  border: 1px solid #E2E8F0;
+  background: var(--surface-2);
+  border: 1px solid var(--border-default);
   border-radius: 6px;
 }
 
@@ -717,14 +717,14 @@
   font-size: 10px;
   font-weight: 600;
   text-transform: uppercase;
-  color: #64748B;
+  color: var(--text-tertiary);
 }
 
 .boq-act-trans-val {
   font-family: 'Urbanist', sans-serif;
   font-size: 12px;
   font-weight: 600;
-  color: #0F172A;
+  color: var(--text-primary);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -735,17 +735,17 @@
   flex-direction: column;
   gap: 10px;
   padding: 14px;
-  background: #FFFFFF;
+  background: var(--surface-1);
   border-radius: 14px;
-  box-shadow: 0px 0px 6px rgba(0, 0, 0, 0.06);
-  border: 1px solid #F1F5F9;
+  box-shadow: 0px 0px 6px color-mix(in srgb, var(--shadow-black) 6%, transparent);
+  border: 1px solid var(--border-subtle);
 }
 
 .boq-act-changes-card-title {
   font-family: 'Urbanist', sans-serif;
   font-weight: 600;
   font-size: 13px;
-  color: #0F172A;
+  color: var(--text-primary);
 }
 
 .boq-act-changes-list {
@@ -761,7 +761,7 @@
   gap: 8px;
   font-family: 'Urbanist', sans-serif;
   font-size: 13px;
-  color: #334155;
+  color: var(--text-body);
 }
 
 .boq-act-change-icon-wrap {
@@ -770,8 +770,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #EFF6FF;
-  color: #2563EB;
+  background: var(--info-bg);
+  color: var(--link);
   border-radius: 6px;
   flex-shrink: 0;
 }
@@ -787,13 +787,13 @@
   font-weight: 600;
   font-size: 11px;
   text-transform: uppercase;
-  color: #64748B;
+  color: var(--text-tertiary);
 }
 
 .boq-act-info-text {
   font-family: 'Urbanist', sans-serif;
   font-size: 13px;
-  color: #0F172A;
+  color: var(--text-primary);
   line-height: 140%;
 }
 
@@ -809,20 +809,20 @@
   display: inline-flex;
   align-items: center;
   padding: 4px 10px;
-  background: #EFF6FF;
-  border: 1px solid #BFDBFE;
+  background: var(--info-bg);
+  border: 1px solid var(--info-border);
   border-radius: 9999px;
   font-family: 'Urbanist', sans-serif;
   font-weight: 600;
   font-size: 12px;
-  color: #2563EB;
+  color: var(--link);
 }
 
 .boq-act-version-link {
   font-family: 'Urbanist', sans-serif;
   font-weight: 600;
   font-size: 13px;
-  color: #2563EB;
+  color: var(--link);
   text-decoration: none;
   cursor: pointer;
   background: none;
@@ -841,10 +841,10 @@
   right: 0;
   z-index: 50;
   min-width: 170px;
-  background: #FFFFFF;
-  border: 1px solid #E2E8F0;
+  background: var(--surface-1);
+  border: 1px solid var(--border-default);
   border-radius: 6px;
-  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 10px 15px -3px color-mix(in srgb, var(--shadow-black) 10%, transparent);
   padding: 4px;
 }
 
@@ -860,18 +860,18 @@
   border-radius: 4px;
   font-family: 'Urbanist', sans-serif;
   font-size: 13px;
-  color: #0F172A;
+  color: var(--text-primary);
   cursor: pointer;
   text-align: left;
 }
 
 .boq-act-dropdown-item:hover {
-  background: #F8FAFC;
+  background: var(--surface-2);
 }
 
 .boq-act-dropdown-item.active {
-  background: #EFF6FF;
-  color: #2563EB;
+  background: var(--info-bg);
+  color: var(--link);
   font-weight: 600;
 }
 
@@ -883,7 +883,7 @@
   padding: 48px;
   font-family: 'Urbanist', sans-serif;
   font-size: 14px;
-  color: #64748B;
+  color: var(--text-tertiary);
 }
 
 .boq-act-empty {
@@ -895,7 +895,7 @@
   gap: 8px;
   font-family: 'Urbanist', sans-serif;
   font-size: 14px;
-  color: #64748B;
+  color: var(--text-tertiary);
   text-align: center;
 }
 
