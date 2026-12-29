@@ -196,6 +196,9 @@ let projectsPageCache: {
   summary: { totalProjects: number; totalEstimatedValue: number; companyName?: string | null } | null;
 } | null = null;
 
+/** Stage colours are chosen by people, so dark mode lightens them for text. Light mode uses them as they are. */
+const liftStage = (hex: string) => `color-mix(in srgb, ${hex}, var(--text-primary) var(--stage-lift))`;
+
 function getStageColor(stageName?: string | null): string {
   if (!stageName) return "#2563EB";
   const upper = stageName.trim().toUpperCase();
@@ -346,13 +349,13 @@ const label = (x: string) => x.replace(/_/g, " ");
 
 const projectStatusColor = (status: string) => {
   const colors: Record<string, string> = {
-    planning: "#7C3AED",
-    active: "#16A34A",
-    in_progress: "#2563EB",
-    on_hold: "#D97706",
-    completed: "#15803D",
+    planning: "var(--x-text-7c3aed)",
+    active: "var(--success-solid)",
+    in_progress: "var(--link)",
+    on_hold: "var(--warning-solid)",
+    completed: "var(--success-fg)",
   };
-  return colors[status.toLowerCase().replace(/\s+/g, "_")] || "#475569";
+  return colors[status.toLowerCase().replace(/\s+/g, "_")] || "var(--text-secondary)";
 };
 
 const formatTimeline = (start?: string | null, end?: string | null) => {
@@ -980,7 +983,7 @@ export default function ProjectsPage() {
               <div className="projects-toolbar-left">
                 <label className="projects-search">
                   <span className="projects-search-icon-box">
-                    <Search size={16} color="#475569" />
+                    <Search size={16} color="var(--text-secondary)" />
                   </span>
                   <input
                     placeholder="Search projects or clients…"
@@ -1026,7 +1029,7 @@ export default function ProjectsPage() {
                           zIndex: 1000,
                           left: 0,
                           top: 50,
-                          boxShadow: "0 12px 30px rgba(30, 52, 85, 0.15)",
+                          boxShadow: "0 12px 30px color-mix(in srgb, var(--x-bg-1e3455) 15%, transparent)",
                         }}
                         onClick={(e) => e.stopPropagation()}
                       >
@@ -1051,7 +1054,7 @@ export default function ProjectsPage() {
                             }}
                           >
                             <span style={{ width: 16, display: "inline-flex", alignItems: "center" }}>
-                              {filter === key && <Check size={14} color="#2563eb" />}
+                              {filter === key && <Check size={14} color="var(--link)" />}
                             </span>
                             {labelText}
                           </button>
@@ -1201,7 +1204,7 @@ export default function ProjectsPage() {
                   top: `${menuTop}px`,
                   left: `${menuLeft}px`,
                   zIndex: 9999,
-                  boxShadow: "0 14px 35px rgba(27, 46, 75, 0.22)",
+                  boxShadow: "0 14px 35px color-mix(in srgb, var(--x-bg-1b2e4b) 22%, transparent)",
                 }}
                 onClick={(e) => e.stopPropagation()}
               >
@@ -1403,12 +1406,12 @@ function Table({
                   </td>
                   <td className="cell-type">{p.projectType || "—"}</td>
                   <td className="cell-stage" onClick={(e) => e.stopPropagation()}>
-                    <select aria-label={`Change ${p.name} stage`} style={{ color: stageColor, backgroundColor: `color-mix(in srgb, ${stageColor} 10%, #fff)`, borderColor: `color-mix(in srgb, ${stageColor} 30%, #fff)` }} value={resolveProjectCanonicalStage(p, stageList)?.id || p.currentStageId || p.stageId || displayStage} onChange={(e) => { void onMoveWorkflow(p.id, e.target.value); }}>
+                    <select aria-label={`Change ${p.name} stage`} style={{ color: liftStage(stageColor), backgroundColor: `color-mix(in srgb, ${stageColor} 10%, var(--surface-1))`, borderColor: `color-mix(in srgb, ${stageColor} 30%, var(--surface-1))` }} value={resolveProjectCanonicalStage(p, stageList)?.id || p.currentStageId || p.stageId || displayStage} onChange={(e) => { void onMoveWorkflow(p.id, e.target.value); }}>
                       {(stageList.length ? stageList : DEFAULT_PROJECT_STAGES).map((stage: any) => <option key={stage.id || stage.name} value={stage.id || stage.name}>{stage.name}</option>)}
                     </select>
                   </td>
                   <td className="cell-status" onClick={(e) => e.stopPropagation()}>
-                    <select aria-label={`Change ${p.name} status`} style={{ color: projectStatusColor(p.status || "planning"), backgroundColor: `color-mix(in srgb, ${projectStatusColor(p.status || "planning")} 10%, #fff)`, borderColor: `color-mix(in srgb, ${projectStatusColor(p.status || "planning")} 30%, #fff)` }} value={p.status || "planning"} onChange={(e) => { onChangeStatus(p, e.target.value); }}>
+                    <select aria-label={`Change ${p.name} status`} style={{ color: projectStatusColor(p.status || "planning"), backgroundColor: `color-mix(in srgb, ${projectStatusColor(p.status || "planning")} 10%, var(--surface-1))`, borderColor: `color-mix(in srgb, ${projectStatusColor(p.status || "planning")} 30%, var(--surface-1))` }} value={p.status || "planning"} onChange={(e) => { onChangeStatus(p, e.target.value); }}>
                       {["planning", "active", "in_progress", "on_hold", "completed"].map((item) => <option key={item} value={item}>{label(item)}</option>)}
                     </select>
                   </td>
@@ -1455,7 +1458,7 @@ function Table({
                           toggleMenu(p, e.currentTarget);
                         }}
                       >
-                        <MoreHorizontal size={20} color="#64748B" />
+                        <MoreHorizontal size={20} color="var(--text-tertiary)" />
                       </button>
                     </div>
                   </td>
@@ -1521,7 +1524,7 @@ function Grid({
                     toggleMenu(p, e.currentTarget);
                   }}
                 >
-                  <MoreHorizontal size={20} color="#64748B" />
+                  <MoreHorizontal size={20} color="var(--text-tertiary)" />
                 </button>
               </div>
             </div>
@@ -1570,7 +1573,7 @@ function Grid({
                     className="project-stage-badge"
                     style={{
                       backgroundColor: `${stageColor}18`,
-                      color: stageColor,
+                      color: liftStage(stageColor),
                       borderColor: `${stageColor}30`,
                     }}
                   >
@@ -1797,13 +1800,13 @@ function Board({
               {colProjects.length === 0 ? (
                 <div className="kanban-column-empty">
                   <span>No projects in this stage</span>
-                  <small style={{ color: "#94A3B8", fontSize: "11px" }}>Drag cards here to move</small>
+                  <small style={{ color: "var(--text-muted)", fontSize: "11px" }}>Drag cards here to move</small>
                 </div>
               ) : (
                 colProjects.map((p, idx) => {
                   const isBeingDragged = draggedId === p.id;
                   const pct = Math.min(100, Math.max(0, p.progress || 0));
-                  const progressColor = col.color || (pct >= 100 ? "#16A34A" : pct >= 50 ? "#2563EB" : "#F59E0B");
+                  const progressColor = col.color || (pct >= 100 ? "var(--x-bg-16a34a)" : pct >= 50 ? "var(--brand)" : "var(--x-bg-f59e0b)");
                   const designerName = resolveDesignerDisplay(p.leadDesigner || p.designer, p.companyName || summary?.companyName);
                   const st = (p.status || "planning").toLowerCase().replace(/\s+/g, "_");
 
@@ -1850,7 +1853,7 @@ function Board({
                               toggleMenu(p, e.currentTarget);
                             }}
                           >
-                            <MoreHorizontal size={18} color="#64748B" />
+                            <MoreHorizontal size={18} color="var(--text-tertiary)" />
                           </button>
                         </div>
                       </div>
@@ -1861,7 +1864,7 @@ function Board({
                             className="project-stage-badge"
                             style={{
                               backgroundColor: `${col.color}15`,
-                              color: col.color,
+                              color: liftStage(col.color),
                               borderColor: `${col.color}35`,
                               fontSize: "10px",
                               padding: "1px 6px",
@@ -1895,7 +1898,7 @@ function Board({
                         {(
                           <>
                             <span className="kanban-card-dot">·</span>
-                            <span className="kanban-card-pill" style={{ color: "#0F172A", fontWeight: 600 }}>
+                            <span className="kanban-card-pill" style={{ color: "var(--text-primary)", fontWeight: 600 }}>
                               Margin: {p.margin ?? 0}%
                             </span>
                           </>
@@ -1905,7 +1908,7 @@ function Board({
                       <div className="kanban-card-progress-section">
                         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", width: "100%", marginBottom: "4px" }}>
                           <span className="kanban-card-progress-label">Progress</span>
-                          <span style={{ fontSize: "11px", color: "#64748B" }}>
+                          <span style={{ fontSize: "11px", color: "var(--text-tertiary)" }}>
                             {p.targetCompletionDate ? `Due ${date(p.targetCompletionDate)}` : ""}
                           </span>
                         </div>
@@ -4078,7 +4081,7 @@ function Create({
                 {method === opt.id && (
                   <span className="project-create-card-check" aria-hidden="true">
                     <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-                      <path d="M13.3334 4L6.00008 11.3333L2.66675 8" stroke="#2563EB" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                      <path d="M13.3334 4L6.00008 11.3333L2.66675 8" stroke="var(--link)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                     </svg>
                   </span>
                 )}
@@ -4425,7 +4428,7 @@ function Create({
 
             {importFileObj ? (
               <div className="project-create-file-selected">
-                <UploadCloud size={32} color="#2563EB" />
+                <UploadCloud size={32} color="var(--link)" />
                 <div className="project-create-file-name">{importFileObj.name}</div>
                 <div className="project-create-file-size">
                   {(importFileObj.size / 1024).toFixed(1)} KB
@@ -4446,7 +4449,7 @@ function Create({
               </div>
             ) : (
               <div className="project-create-dropzone-prompt">
-                <UploadCloud size={36} color="#64748B" />
+                <UploadCloud size={36} color="var(--text-tertiary)" />
                 <div className="project-create-dropzone-title">
                   Choose a file or drag & drop it here
                 </div>
@@ -4468,7 +4471,7 @@ function Create({
           </div>
 
           {previewingImport && (
-            <div style={{ marginTop: 12, fontSize: 13, color: "#475569" }}>
+            <div style={{ marginTop: 12, fontSize: 13, color: "var(--text-secondary)" }}>
               Previewing spreadsheet rows...
             </div>
           )}
@@ -4479,8 +4482,8 @@ function Create({
                 marginTop: 12,
                 padding: 12,
                 borderRadius: 8,
-                border: "1px solid #E2E8F0",
-                background: "#F8FAFC",
+                border: "1px solid var(--border-default)",
+                background: "var(--surface-2)",
                 fontSize: 13,
               }}
             >
@@ -4489,7 +4492,7 @@ function Create({
                   <strong>{importPreview.validRows}</strong> valid of{" "}
                   <strong>{importPreview.totalRows}</strong> row(s)
                   {importPreview.invalidRows > 0 && (
-                    <span style={{ color: "#DC2626", marginLeft: 8 }}>
+                    <span style={{ color: "var(--danger-solid)", marginLeft: 8 }}>
                       ({importPreview.invalidRows} invalid)
                     </span>
                   )}
@@ -4502,7 +4505,7 @@ function Create({
                       setSelectedImportSheet(nextSheet);
                       void previewSelectedProjectFile(importFileObj, nextSheet);
                     }}
-                    style={{ border: "1px solid #CBD5E1", borderRadius: 6, padding: "4px 8px", fontSize: 12 }}
+                    style={{ border: "1px solid var(--border-strong)", borderRadius: 6, padding: "4px 8px", fontSize: 12 }}
                   >
                     {importPreview.sheets.map((s) => (
                       <option key={s} value={s}>{s}</option>
@@ -4512,7 +4515,7 @@ function Create({
               </div>
 
               {importPreview.invalidRows > 0 && (
-                <div style={{ marginTop: 8, color: "#B91C1C", fontSize: 12 }}>
+                <div style={{ marginTop: 8, color: "var(--danger-fg)", fontSize: 12 }}>
                   {importPreview.rows
                     .filter((r) => !r.data)
                     .slice(0, 3)
@@ -4524,7 +4527,7 @@ function Create({
                 </div>
               )}
 
-              <label style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 10, fontSize: 12, color: "#334155", cursor: "pointer" }}>
+              <label style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 10, fontSize: 12, color: "var(--text-body)", cursor: "pointer" }}>
                 <input
                   type="checkbox"
                   checked={skipInvalid}
@@ -4536,8 +4539,8 @@ function Create({
           )}
 
           {importHistory.length > 0 && (
-            <div style={{ marginTop: 12, fontSize: 12, color: "#64748B" }}>
-              <div style={{ fontWeight: 600, color: "#475569", marginBottom: 4 }}>Recent Project Imports</div>
+            <div style={{ marginTop: 12, fontSize: 12, color: "var(--text-tertiary)" }}>
+              <div style={{ fontWeight: 600, color: "var(--text-secondary)", marginBottom: 4 }}>Recent Project Imports</div>
               {importHistory.slice(0, 3).map((item) => (
                 <div key={item.id} style={{ display: "flex", justifyContent: "space-between", padding: "2px 0" }}>
                   <span>{item.file_name}</span>
@@ -4828,7 +4831,7 @@ function Create({
                     <svg width="22" height="22" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg">
                       <path
                         d="M19.2498 13.75V16.5H21.9998V18.3333H19.2498V21.0833H17.4165V18.3333H14.6665V16.5H17.4165V13.75H19.2498ZM19.2573 2.75C19.7595 2.75 20.1665 3.15787 20.1665 3.66062V11.9167H18.3331V4.58333H3.66646V17.4157L12.8331 8.25L15.5831 11V13.5933L12.8331 10.8427L6.25788 17.4167H12.8331V19.25H2.74228C2.24018 19.25 1.83313 18.8422 1.83313 18.3394V3.66062C1.83313 3.1577 2.2505 2.75 2.74228 2.75H19.2573ZM7.33313 6.41667C8.34565 6.41667 9.16646 7.23748 9.16646 8.25C9.16646 9.26255 8.34565 10.0833 7.33313 10.0833C6.32061 10.0833 5.4998 9.26255 5.4998 8.25C5.4998 7.23748 6.32061 6.41667 7.33313 6.41667Z"
-                        fill="#0F172A"
+                        fill="var(--text-primary)"
                       />
                     </svg>
                     <span className="project-cover-label">UPLOAD COVER</span>
@@ -5109,7 +5112,7 @@ function Create({
                     <button
                       type="button"
                       onClick={() => setRoomSearch("")}
-                      style={{ background: "transparent", border: "none", cursor: "pointer", color: "#64748B", display: "flex", alignItems: "center", padding: 0 }}
+                      style={{ background: "transparent", border: "none", cursor: "pointer", color: "var(--text-tertiary)", display: "flex", alignItems: "center", padding: 0 }}
                       aria-label="Clear search"
                     >
                       <X size={14} />
@@ -5237,7 +5240,7 @@ function Create({
                 </div>
               </div>
 
-              {error && <p className="form-error" style={{ color: "#DC2626", margin: 0 }}>{error}</p>}
+              {error && <p className="form-error" style={{ color: "var(--danger-solid)", margin: 0 }}>{error}</p>}
             </div>
           </div>
         </div>
@@ -5268,8 +5271,8 @@ function Create({
               <button
                 type="button"
                 style={{
-                  background: "#DC2626",
-                  color: "#FFFFFF",
+                  background: "var(--danger-fill)",
+                  color: "var(--on-brand)",
                   border: "none",
                   borderRadius: "6px",
                   padding: "10px 18px",
@@ -5302,8 +5305,8 @@ function Create({
               <button
                 type="button"
                 style={{
-                  background: "#DC2626",
-                  color: "#FFFFFF",
+                  background: "var(--danger-fill)",
+                  color: "var(--on-brand)",
                   border: "none",
                   borderRadius: "6px",
                   padding: "10px 18px",
@@ -5482,7 +5485,7 @@ function Create({
             <h3 className="project-rooms-title">PROJECT ROOMS</h3>
             <div className="project-rooms-card">
               {rooms.length === 0 ? (
-                <div style={{ padding: "24px", textAlign: "center", color: "#64748B", fontSize: "14px", width: "100%" }}>
+                <div style={{ padding: "24px", textAlign: "center", color: "var(--text-tertiary)", fontSize: "14px", width: "100%" }}>
                   No rooms added yet.
                 </div>
               ) : (
@@ -5784,7 +5787,7 @@ function Create({
                       className="room-ref-preview-img"
                     />
                     <div style={{ flex: 1, minWidth: 0 }}>
-                      <p style={{ fontSize: "13px", fontWeight: 600, color: "#0F172A", margin: "0 0 6px 0" }}>
+                      <p style={{ fontSize: "13px", fontWeight: 600, color: "var(--text-primary)", margin: "0 0 6px 0" }}>
                         Reference Image Attached
                       </p>
                       <div style={{ display: "flex", gap: "8px" }}>
@@ -5792,12 +5795,12 @@ function Create({
                           style={{
                             cursor: uploadingRoomRef ? "not-allowed" : "pointer",
                             fontSize: "12px",
-                            color: "#2563EB",
+                            color: "var(--link)",
                             fontWeight: 600,
                             padding: "6px 12px",
                             borderRadius: "6px",
-                            background: "#EFF6FF",
-                            border: "1px solid #BFDBFE",
+                            background: "var(--info-bg)",
+                            border: "1px solid var(--info-border)",
                             display: "inline-block",
                           }}
                         >
@@ -5817,12 +5820,12 @@ function Create({
                           type="button"
                           style={{
                             fontSize: "12px",
-                            color: "#DC2626",
+                            color: "var(--danger-solid)",
                             fontWeight: 600,
                             padding: "6px 12px",
                             borderRadius: "6px",
-                            background: "#FEF2F2",
-                            border: "1px solid #FECACA",
+                            background: "var(--danger-bg)",
+                            border: "1px solid var(--danger-border)",
                             cursor: "pointer",
                           }}
                           onClick={() => updateActiveRoomField("referenceImageUrl", null)}
@@ -5834,7 +5837,7 @@ function Create({
                   </div>
                 ) : (
                   <label className="room-ref-dropzone" title="Upload room reference image">
-                    <UploadCloud size={24} style={{ color: "#0F172A" }} />
+                    <UploadCloud size={24} style={{ color: "var(--text-primary)" }} />
                     <span className="room-ref-dropzone-text">
                       {uploadingRoomRef ? "Uploading…" : "UPLOAD IMAGE"}
                     </span>
@@ -5881,11 +5884,11 @@ function Create({
             bottom: "24px",
             right: "24px",
             zIndex: 9999,
-            background: "#16A34A",
-            color: "#FFFFFF",
+            background: "var(--x-bg-16a34a)",
+            color: "var(--on-brand)",
             padding: "12px 20px",
             borderRadius: "8px",
-            boxShadow: "0 4px 12px rgba(0,0,0,0.15)",
+            boxShadow: "0 4px 12px color-mix(in srgb, var(--shadow-black) 15%, transparent)",
             fontFamily: "'Urbanist', sans-serif",
             fontWeight: 600,
             fontSize: "14px",
@@ -5923,8 +5926,8 @@ function Create({
               <button
                 type="button"
                 style={{
-                  background: "#DC2626",
-                  color: "#FFFFFF",
+                  background: "var(--danger-fill)",
+                  color: "var(--on-brand)",
                   border: "none",
                   borderRadius: "6px",
                   padding: "10px 18px",
@@ -5957,8 +5960,8 @@ function Create({
               <button
                 type="button"
                 style={{
-                  background: "#DC2626",
-                  color: "#FFFFFF",
+                  background: "var(--danger-fill)",
+                  color: "var(--on-brand)",
                   border: "none",
                   borderRadius: "6px",
                   padding: "10px 18px",
@@ -6595,7 +6598,7 @@ function Create({
 
                   {/* Section: Item Dimensions */}
                   <div className="room-info-section">
-                    <span className="room-dimensions-subtitle" style={{ fontSize: "14px", fontWeight: 600, color: "#0F172A" }}>
+                    <span className="room-dimensions-subtitle" style={{ fontSize: "14px", fontWeight: 600, color: "var(--text-primary)" }}>
                       Item Dimensions
                     </span>
 
@@ -6763,7 +6766,7 @@ function Create({
                   {/* Section: Requirement References */}
                   <div className="room-info-section">
                     <label className="dimension-label">Requirement References</label>
-                    <p style={{ fontSize: "12px", color: "#64748B", margin: "-8px 0 4px 0" }}>
+                    <p style={{ fontSize: "12px", color: "var(--text-tertiary)", margin: "-8px 0 4px 0" }}>
                       Upload reference design, finish or detail photos (JPG, PNG, WebP up to 5MB).
                     </p>
                     {reqForm.referenceImageUrl ? (
@@ -6774,7 +6777,7 @@ function Create({
                           className="room-ref-preview-img"
                         />
                         <div style={{ flex: 1, minWidth: 0 }}>
-                          <p style={{ fontSize: "13px", fontWeight: 600, color: "#0F172A", margin: "0 0 6px 0" }}>
+                          <p style={{ fontSize: "13px", fontWeight: 600, color: "var(--text-primary)", margin: "0 0 6px 0" }}>
                             Reference Image Attached
                           </p>
                           <div style={{ display: "flex", gap: "8px" }}>
@@ -6782,12 +6785,12 @@ function Create({
                               style={{
                                 cursor: uploadingReqRef ? "not-allowed" : "pointer",
                                 fontSize: "12px",
-                                color: "#2563EB",
+                                color: "var(--link)",
                                 fontWeight: 600,
                                 padding: "6px 12px",
                                 borderRadius: "6px",
-                                background: "#EFF6FF",
-                                border: "1px solid #BFDBFE",
+                                background: "var(--info-bg)",
+                                border: "1px solid var(--info-border)",
                                 display: "inline-block",
                               }}
                             >
@@ -6807,12 +6810,12 @@ function Create({
                               type="button"
                               style={{
                                 fontSize: "12px",
-                                color: "#DC2626",
+                                color: "var(--danger-solid)",
                                 fontWeight: 600,
                                 padding: "6px 12px",
                                 borderRadius: "6px",
-                                background: "#FEF2F2",
-                                border: "1px solid #FECACA",
+                                background: "var(--danger-bg)",
+                                border: "1px solid var(--danger-border)",
                                 cursor: "pointer",
                               }}
                               onClick={() => setReqForm((f) => ({ ...f, referenceImageUrl: null }))}
@@ -6824,7 +6827,7 @@ function Create({
                       </div>
                     ) : (
                       <label className="room-ref-dropzone" title="Upload reference photo">
-                        <UploadCloud size={24} style={{ color: "#0F172A" }} />
+                        <UploadCloud size={24} style={{ color: "var(--text-primary)" }} />
                         <span className="room-ref-dropzone-text">
                           {uploadingReqRef ? "Uploading…" : "UPLOAD IMAGE"}
                         </span>
@@ -6875,11 +6878,11 @@ function Create({
             bottom: "24px",
             right: "24px",
             zIndex: 9999,
-            background: "#16A34A",
-            color: "#FFFFFF",
+            background: "var(--x-bg-16a34a)",
+            color: "var(--on-brand)",
             padding: "12px 20px",
             borderRadius: "8px",
-            boxShadow: "0 4px 12px rgba(0,0,0,0.15)",
+            boxShadow: "0 4px 12px color-mix(in srgb, var(--shadow-black) 15%, transparent)",
             fontFamily: "'Urbanist', sans-serif",
             fontWeight: 600,
             fontSize: "14px",
@@ -6917,8 +6920,8 @@ function Create({
               <button
                 type="button"
                 style={{
-                  background: "#DC2626",
-                  color: "#FFFFFF",
+                  background: "var(--danger-fill)",
+                  color: "var(--on-brand)",
                   border: "none",
                   borderRadius: "6px",
                   padding: "10px 18px",
@@ -6951,8 +6954,8 @@ function Create({
               <button
                 type="button"
                 style={{
-                  background: "#DC2626",
-                  color: "#FFFFFF",
+                  background: "var(--danger-fill)",
+                  color: "var(--on-brand)",
                   border: "none",
                   borderRadius: "6px",
                   padding: "10px 18px",
@@ -7189,7 +7192,7 @@ function Create({
             <h3 className="material-rooms-title">PROJECT ROOMS</h3>
             <div className="material-rooms-card">
               {rooms.length === 0 ? (
-                <div style={{ fontSize: "13px", color: "#64748B", fontStyle: "italic", padding: "12px 0" }}>
+                <div style={{ fontSize: "13px", color: "var(--text-tertiary)", fontStyle: "italic", padding: "12px 0" }}>
                   No rooms added yet.
                 </div>
               ) : (
@@ -7201,7 +7204,7 @@ function Create({
                         {rm.name?.toUpperCase() || `ROOM ${i + 1}`}
                       </div>
                       {roomReqs.length === 0 ? (
-                        <div style={{ fontSize: "12px", color: "#94a3b8", fontStyle: "italic", padding: "4px 0 8px 0" }}>
+                        <div style={{ fontSize: "12px", color: "var(--text-muted)", fontStyle: "italic", padding: "4px 0 8px 0" }}>
                           No requirements in this room
                         </div>
                       ) : (
@@ -7292,7 +7295,7 @@ function Create({
             <div className="material-catalog-container">
               {/* Search Box (Frame 16) */}
               <div className="material-catalog-search-wrap">
-                <Search size={18} color="#64748B" />
+                <Search size={18} color="var(--text-tertiary)" />
                 <input
                   type="text"
                   className="material-catalog-search-input"
@@ -7304,7 +7307,7 @@ function Create({
                   <button
                     type="button"
                     onClick={() => setMaterialSearch("")}
-                    style={{ border: "none", background: "transparent", cursor: "pointer", color: "#94a3b8", padding: 0 }}
+                    style={{ border: "none", background: "transparent", cursor: "pointer", color: "var(--text-muted)", padding: 0 }}
                     aria-label="Clear search"
                   >
                     <X size={16} />
@@ -7478,7 +7481,7 @@ function Create({
                 <div className="mm-table">
                   <div className="mm-row">
                     <span>Requirement</span>
-                    <span style={{ fontWeight: 600, color: "#0F172A" }}>{curItem.name}</span>
+                    <span style={{ fontWeight: 600, color: "var(--text-primary)" }}>{curItem.name}</span>
                   </div>
                   <div className="mm-row">
                     <span>Room</span>
@@ -7486,7 +7489,7 @@ function Create({
                   </div>
                   <div className="mm-row">
                     <span>Material</span>
-                    <span style={{ fontWeight: 600, color: "#2563EB" }}>{selectedMaterialForAssign.name}</span>
+                    <span style={{ fontWeight: 600, color: "var(--link)" }}>{selectedMaterialForAssign.name}</span>
                   </div>
                   <div className="mm-row">
                     <span>Category</span>
@@ -7551,9 +7554,9 @@ function Create({
                 type="button"
                 className="project-scratch-btn-primary"
                 style={{
-                  background: "#ef4444",
-                  borderColor: "#ef4444",
-                  boxShadow: "0 1px 2px rgba(239, 68, 68, 0.2)",
+                  background: "var(--danger-badge)",
+                  borderColor: "var(--x-border-ef4444)",
+                  boxShadow: "0 1px 2px color-mix(in srgb, var(--x-bg-ef4444) 20%, transparent)",
                 }}
                 onClick={() => {
                   setShowCancelConfirm(false);

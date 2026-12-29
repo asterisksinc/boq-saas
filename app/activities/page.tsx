@@ -751,28 +751,28 @@ export default function ActivitiesPage() {
 
     const DownloadSvg = () => (
         <svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M2.25 14.25H15.75V15.75H2.25V14.25ZM9.75 9.8787L14.3033 5.32538L15.364 6.38604L9 12.75L2.63604 6.38604L3.6967 5.32538L8.25 9.8787V1.5H9.75V9.8787Z" fill="#1C1B1F"/>
+            <path d="M2.25 14.25H15.75V15.75H2.25V14.25ZM9.75 9.8787L14.3033 5.32538L15.364 6.38604L9 12.75L2.63604 6.38604L3.6967 5.32538L8.25 9.8787V1.5H9.75V9.8787Z" fill="var(--x-text-1c1b1f)"/>
         </svg>
     );
 
     const getStagePillStyle = (stageName?: string) => {
         const lower = (stageName || "").toLowerCase();
         if (lower.includes("design")) {
-            return { background: "rgba(37, 99, 235, 0.12)", color: "#2563EB" };
+            return { background: "color-mix(in srgb, var(--info-solid) 12%, transparent)", color: "var(--link)" };
         }
         if (lower.includes("execution") || lower.includes("build")) {
-            return { background: "rgba(144, 22, 163, 0.12)", color: "#9016A3" };
+            return { background: "color-mix(in srgb, var(--x-text-9016a3) 12%, transparent)", color: "var(--x-text-9016a3)" };
         }
         if (lower.includes("initiat") || lower.includes("plan")) {
-            return { background: "rgba(22, 163, 74, 0.12)", color: "#16A34A" };
+            return { background: "color-mix(in srgb, var(--success-solid) 12%, transparent)", color: "var(--success-solid)" };
         }
         if (lower.includes("estimat") || lower.includes("budget")) {
-            return { background: "rgba(250, 176, 0, 0.12)", color: "#D97706" };
+            return { background: "color-mix(in srgb, var(--x-text-fab000) 12%, transparent)", color: "var(--warning-solid)" };
         }
         if (lower.includes("approv") || lower.includes("review")) {
-            return { background: "rgba(234, 88, 12, 0.12)", color: "#EA580C" };
+            return { background: "color-mix(in srgb, var(--x-text-ea580c) 12%, transparent)", color: "var(--x-text-ea580c)" };
         }
-        return { background: "rgba(37, 99, 235, 0.12)", color: "#2563EB" };
+        return { background: "color-mix(in srgb, var(--info-solid) 12%, transparent)", color: "var(--link)" };
     };
 
     const getProjectName = (projectId?: string | null): string => {
@@ -1700,9 +1700,9 @@ export default function ActivitiesPage() {
         const taskCount = tasks.filter(t => t.stageId === stage.id).length;
         const approvalCount = approvals.filter(a => a.stageId === stage.id).length;
         return (
-            <div className="activity-card stage-card" style={{ borderLeftColor: stage.color || "#2563eb" }}>
+            <div className="activity-card stage-card" style={{ borderLeftColor: stage.color || "var(--brand)" }}>
                 <div className="stage-card-header">
-                    <div className="stage-color" style={{ background: stage.color || "#2563eb" }} />
+                    <div className="stage-color" style={{ background: stage.color || "var(--brand)" }} />
                     <div>
                         <h4>{stage.name}</h4>
                         <span className="stage-meta">{taskCount} task{taskCount !== 1 ? "s" : ""} · {approvalCount} approval{approvalCount !== 1 ? "s" : ""}</span>
@@ -1739,7 +1739,7 @@ export default function ActivitiesPage() {
             <tr
                 className={isSelected ? "selected" : ""}
                 onClick={() => openTaskDetail(task)}
-                style={{ cursor: "pointer", background: isSelected ? "rgba(239, 246, 255, 0.8)" : undefined }}
+                style={{ cursor: "pointer", background: isSelected ? "color-mix(in srgb, var(--x-bg-eff6ff) 80%, transparent)" : undefined }}
             >
                 <td className="col-checkbox" onClick={e => e.stopPropagation()}>
                     <input
@@ -2300,15 +2300,15 @@ export default function ActivitiesPage() {
                                                 <div className={`view-task-file-icon-box ${file.type === "pdf" ? "pdf" : "sheet"}`}>
                                                     {file.type === "pdf" ? (
                                                         <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                            <path d="M12.5 1.66699H4.16667C3.72464 1.66699 3.30072 1.84259 2.98816 2.15515C2.67559 2.46771 2.5 2.89163 2.5 3.33366V16.667C2.5 17.109 2.67559 17.5329 2.98816 17.8455C3.30072 18.1581 3.72464 18.3337 4.16667 18.3337H15.8333C16.2754 18.3337 16.6993 18.1581 17.0118 17.8455C17.3244 17.5329 17.5 17.109 17.5 16.667V6.66699L12.5 1.66699Z" stroke="#DC2626" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-                                                            <path d="M11.6667 1.66699V6.66699H16.6667" stroke="#DC2626" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                                                            <path d="M12.5 1.66699H4.16667C3.72464 1.66699 3.30072 1.84259 2.98816 2.15515C2.67559 2.46771 2.5 2.89163 2.5 3.33366V16.667C2.5 17.109 2.67559 17.5329 2.98816 17.8455C3.30072 18.1581 3.72464 18.3337 4.16667 18.3337H15.8333C16.2754 18.3337 16.6993 18.1581 17.0118 17.8455C17.3244 17.5329 17.5 17.109 17.5 16.667V6.66699L12.5 1.66699Z" stroke="var(--danger-solid)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                                                            <path d="M11.6667 1.66699V6.66699H16.6667" stroke="var(--danger-solid)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
                                                         </svg>
                                                     ) : (
                                                         <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                            <path d="M11.6667 1.66699H4.16667C3.72464 1.66699 3.30072 1.84259 2.98816 2.15515C2.67559 2.46771 2.5 2.89163 2.5 3.33366V16.667C2.5 17.109 2.67559 17.5329 2.98816 17.8455C3.30072 18.1581 3.72464 18.3337 4.16667 18.3337H15.8333C16.2754 18.3337 16.6993 18.1581 17.0118 17.8455C17.3244 17.5329 17.5 17.109 17.5 16.667V7.50033L11.6667 1.66699Z" stroke="#1CB061" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-                                                            <path d="M11.6667 1.66699V7.50033H17.5" stroke="#1CB061" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-                                                            <path d="M6.66667 10.8337H13.3333" stroke="#1CB061" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-                                                            <path d="M6.66667 14.167H13.3333" stroke="#1CB061" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                                                            <path d="M11.6667 1.66699H4.16667C3.72464 1.66699 3.30072 1.84259 2.98816 2.15515C2.67559 2.46771 2.5 2.89163 2.5 3.33366V16.667C2.5 17.109 2.67559 17.5329 2.98816 17.8455C3.30072 18.1581 3.72464 18.3337 4.16667 18.3337H15.8333C16.2754 18.3337 16.6993 18.1581 17.0118 17.8455C17.3244 17.5329 17.5 17.109 17.5 16.667V7.50033L11.6667 1.66699Z" stroke="var(--x-text-1cb061)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                                                            <path d="M11.6667 1.66699V7.50033H17.5" stroke="var(--x-text-1cb061)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                                                            <path d="M6.66667 10.8337H13.3333" stroke="var(--x-text-1cb061)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                                                            <path d="M6.66667 14.167H13.3333" stroke="var(--x-text-1cb061)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
                                                         </svg>
                                                     )}
                                                 </div>
@@ -2512,7 +2512,7 @@ export default function ActivitiesPage() {
                                     <span className="view-approval-meta-value">
                                         {formatTableDate(approvalDetail.dueDate)}
                                         {dueInfo.text && (
-                                            <span style={{ color: "#64748B", fontWeight: 400, marginLeft: "6px" }}>
+                                            <span style={{ color: "var(--text-tertiary)", fontWeight: 400, marginLeft: "6px" }}>
                                                 {dueInfo.text.charAt(0).toUpperCase() + dueInfo.text.slice(1)}
                                             </span>
                                         )}
@@ -2562,21 +2562,21 @@ export default function ActivitiesPage() {
                                                     <div className={`view-approval-file-icon-box ${file.type}`}>
                                                         {file.type === "pdf" ? (
                                                             <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
-                                                                <path d="M11.6667 1.66669H5C4.08 1.66669 3.33333 2.41335 3.33333 3.33335V16.6667C3.33333 17.5867 4.08 18.3334 5 18.3334H15C15.92 18.3334 16.6667 17.5867 16.6667 16.6667V6.66669L11.6667 1.66669Z" stroke="#DC2626" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-                                                                <path d="M11.6667 1.66669V6.66669H16.6667" stroke="#DC2626" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-                                                                <path d="M7.5 10.8333H12.5M7.5 14.1667H10" stroke="#DC2626" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                                                                <path d="M11.6667 1.66669H5C4.08 1.66669 3.33333 2.41335 3.33333 3.33335V16.6667C3.33333 17.5867 4.08 18.3334 5 18.3334H15C15.92 18.3334 16.6667 17.5867 16.6667 16.6667V6.66669L11.6667 1.66669Z" stroke="var(--danger-solid)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                                                                <path d="M11.6667 1.66669V6.66669H16.6667" stroke="var(--danger-solid)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                                                                <path d="M7.5 10.8333H12.5M7.5 14.1667H10" stroke="var(--danger-solid)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
                                                             </svg>
                                                         ) : file.type === "sheet" ? (
                                                             <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
-                                                                <path d="M11.6667 1.66669H5C4.08 1.66669 3.33333 2.41335 3.33333 3.33335V16.6667C3.33333 17.5867 4.08 18.3334 5 18.3334H15C15.92 18.3334 16.6667 17.5867 16.6667 16.6667V6.66669L11.6667 1.66669Z" stroke="#1CB061" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-                                                                <path d="M11.6667 1.66669V6.66669H16.6667" stroke="#1CB061" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-                                                                <path d="M6.66667 10.8333H13.3333M6.66667 14.1667H13.3333" stroke="#1CB061" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                                                                <path d="M11.6667 1.66669H5C4.08 1.66669 3.33333 2.41335 3.33333 3.33335V16.6667C3.33333 17.5867 4.08 18.3334 5 18.3334H15C15.92 18.3334 16.6667 17.5867 16.6667 16.6667V6.66669L11.6667 1.66669Z" stroke="var(--x-text-1cb061)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                                                                <path d="M11.6667 1.66669V6.66669H16.6667" stroke="var(--x-text-1cb061)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                                                                <path d="M6.66667 10.8333H13.3333M6.66667 14.1667H13.3333" stroke="var(--x-text-1cb061)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
                                                             </svg>
                                                         ) : (
                                                             <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
-                                                                <path d="M11.6667 1.66669H5C4.08 1.66669 3.33333 2.41335 3.33333 3.33335V16.6667C3.33333 17.5867 4.08 18.3334 5 18.3334H15C15.92 18.3334 16.6667 17.5867 16.6667 16.6667V6.66669L11.6667 1.66669Z" stroke="#2563EB" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-                                                                <path d="M11.6667 1.66669V6.66669H16.6667" stroke="#2563EB" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-                                                                <path d="M7.5 10.8333H12.5M7.5 14.1667H12.5" stroke="#2563EB" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                                                                <path d="M11.6667 1.66669H5C4.08 1.66669 3.33333 2.41335 3.33333 3.33335V16.6667C3.33333 17.5867 4.08 18.3334 5 18.3334H15C15.92 18.3334 16.6667 17.5867 16.6667 16.6667V6.66669L11.6667 1.66669Z" stroke="var(--link)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                                                                <path d="M11.6667 1.66669V6.66669H16.6667" stroke="var(--link)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                                                                <path d="M7.5 10.8333H12.5M7.5 14.1667H12.5" stroke="var(--link)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
                                                             </svg>
                                                         )}
                                                     </div>
@@ -2646,7 +2646,7 @@ export default function ActivitiesPage() {
                                                         onClick={() => handleDownloadAttachment(cAtt)}
                                                         title={`Download ${cAtt.name || "Attachment"}`}
                                                     >
-                                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2563EB" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--link)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                                                             <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
                                                             <polyline points="14 2 14 8 20 8" />
                                                             <line x1="16" y1="13" x2="8" y2="13" />
@@ -2845,7 +2845,7 @@ export default function ActivitiesPage() {
                                     onChange={e => setStageForm(f => ({ ...f, color: e.target.value }))}
                                     disabled={isSubmittingStage}
                                     aria-label="Stage color"
-                                    style={{ width: "48px", height: "36px", border: "1px solid #E2E8F0", borderRadius: "6px", cursor: "pointer", padding: "2px", background: "#fff" }}
+                                    style={{ width: "48px", height: "36px", border: "1px solid var(--border-default)", borderRadius: "6px", cursor: "pointer", padding: "2px", background: "var(--surface-1)" }}
                                 />
                             </div>
                         </div>
@@ -3068,8 +3068,8 @@ export default function ActivitiesPage() {
                                 >
                                     <div className="activities-task-dropzone-icon-box">
                                         <svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                            <path d="M12 16V8M12 8L9 11M12 8L15 11" stroke="#2563EB" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                                            <path d="M20 16.7428C21.2215 15.734 22 14.2079 22 12.5C22 9.46243 19.5376 7 16.5 7C16.2815 7 16.0771 7.01272 15.875 7.03714C14.9818 4.67389 12.6845 3 10 3C6.13401 3 3 6.13401 3 10C3 11.2332 3.31846 12.3919 3.87612 13.3986C2.71536 14.2811 2 15.6983 2 17.2857C2 20.0471 4.23858 22.2857 7 22.2857H17C19.2091 22.2857 21 20.4949 21 18.2857" stroke="#2563EB" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                                            <path d="M12 16V8M12 8L9 11M12 8L15 11" stroke="var(--link)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                                            <path d="M20 16.7428C21.2215 15.734 22 14.2079 22 12.5C22 9.46243 19.5376 7 16.5 7C16.2815 7 16.0771 7.01272 15.875 7.03714C14.9818 4.67389 12.6845 3 10 3C6.13401 3 3 6.13401 3 10C3 11.2332 3.31846 12.3919 3.87612 13.3986C2.71536 14.2811 2 15.6983 2 17.2857C2 20.0471 4.23858 22.2857 7 22.2857H17C19.2091 22.2857 21 20.4949 21 18.2857" stroke="var(--link)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
                                         </svg>
                                     </div>
                                     <span className="activities-task-dropzone-text activity-task-dropzone-text">Drag & Drop Your File Here</span>
@@ -3101,7 +3101,7 @@ export default function ActivitiesPage() {
                                     </div>
                                 )}
                             </div>
-                            {taskError && <p className="form-error" style={{ color: "#ef4444", fontSize: 13, marginTop: 4 }}>{taskError}</p>}
+                            {taskError && <p className="form-error" style={{ color: "var(--danger-bright)", fontSize: 13, marginTop: 4 }}>{taskError}</p>}
                         </div>
                         <div className="activities-task-drawer-footer activity-task-drawer-footer">
                             <button
@@ -3297,8 +3297,8 @@ export default function ActivitiesPage() {
                                 >
                                     <div className="activities-task-dropzone-icon-box">
                                         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                            <path d="M12 16V8M12 8L9 11M12 8L15 11" stroke="#2563EB" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                                            <path d="M20 16.7428C21.2215 15.734 22 14.2079 22 12.5C22 9.46243 19.5376 7 16.5 7C16.2815 7 16.0771 7.01272 15.875 7.03714C14.9818 4.67389 12.6845 3 10 3C6.13401 3 3 6.13401 3 10C3 11.2332 3.31846 12.3919 3.87612 13.3986C2.71536 14.2811 2 15.6983 2 17.2857C2 20.0471 4.23858 22.2857 7 22.2857H17C19.2091 22.2857 21 20.4949 21 18.2857" stroke="#2563EB" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                                            <path d="M12 16V8M12 8L9 11M12 8L15 11" stroke="var(--link)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                                            <path d="M20 16.7428C21.2215 15.734 22 14.2079 22 12.5C22 9.46243 19.5376 7 16.5 7C16.2815 7 16.0771 7.01272 15.875 7.03714C14.9818 4.67389 12.6845 3 10 3C6.13401 3 3 6.13401 3 10C3 11.2332 3.31846 12.3919 3.87612 13.3986C2.71536 14.2811 2 15.6983 2 17.2857C2 20.0471 4.23858 22.2857 7 22.2857H17C19.2091 22.2857 21 20.4949 21 18.2857" stroke="var(--link)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
                                         </svg>
                                     </div>
                                     <span className="activities-task-dropzone-text activity-task-dropzone-text">Drag & Drop Your File Here</span>
@@ -3330,7 +3330,7 @@ export default function ActivitiesPage() {
                                     </div>
                                 )}
                             </div>
-                            {approvalError && <p className="form-error" style={{ color: "#ef4444", fontSize: 13, marginTop: 4 }}>{approvalError}</p>}
+                            {approvalError && <p className="form-error" style={{ color: "var(--danger-bright)", fontSize: 13, marginTop: 4 }}>{approvalError}</p>}
                         </div>
                         <div className="activities-task-drawer-footer activity-task-drawer-footer">
                             <button
@@ -3485,7 +3485,7 @@ export default function ActivitiesPage() {
                                                     <option value="completed">Terminal: Completed</option>
                                                     <option value="lost">Terminal: Lost</option>
                                                 </select>
-                                                <hr style={{ border: 0, borderTop: "1px solid #E2E8F0", margin: "4px 0" }} />
+                                                <hr style={{ border: 0, borderTop: "1px solid var(--border-default)", margin: "4px 0" }} />
                                                 <h5 className="activities-filter-section-title">Project Alerts</h5>
                                                 <label className="activities-filter-checkbox-label">
                                                     <input
@@ -3602,7 +3602,7 @@ export default function ActivitiesPage() {
                                         {taskFilterOpen && (
                                             <div className="activities-stage-filter-popover" onClick={e => e.stopPropagation()} style={{ minWidth: "260px" }}>
                                                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "8px" }}>
-                                                    <span style={{ fontWeight: 600, fontSize: "14px", color: "#0F172A" }}>Filters</span>
+                                                    <span style={{ fontWeight: 600, fontSize: "14px", color: "var(--text-primary)" }}>Filters</span>
                                                     {hasActiveTaskFilters && (
                                                         <button
                                                             type="button"
@@ -3632,7 +3632,7 @@ export default function ActivitiesPage() {
                                                     <option value="cancelled">Cancelled</option>
                                                 </select>
 
-                                                <hr style={{ border: 0, borderTop: "1px solid #E2E8F0", margin: "6px 0" }} />
+                                                <hr style={{ border: 0, borderTop: "1px solid var(--border-default)", margin: "6px 0" }} />
                                                 <h5 className="activities-filter-section-title">Priority</h5>
                                                 <select
                                                     className="activities-filter-select"
@@ -3651,7 +3651,7 @@ export default function ActivitiesPage() {
 
                                                 {taskProjects.length > 0 && (
                                                     <>
-                                                        <hr style={{ border: 0, borderTop: "1px solid #E2E8F0", margin: "6px 0" }} />
+                                                        <hr style={{ border: 0, borderTop: "1px solid var(--border-default)", margin: "6px 0" }} />
                                                         <h5 className="activities-filter-section-title">Project</h5>
                                                         <select
                                                             className="activities-filter-select"
@@ -3673,7 +3673,7 @@ export default function ActivitiesPage() {
 
                                                 {taskStages.length > 0 && (
                                                     <>
-                                                        <hr style={{ border: 0, borderTop: "1px solid #E2E8F0", margin: "6px 0" }} />
+                                                        <hr style={{ border: 0, borderTop: "1px solid var(--border-default)", margin: "6px 0" }} />
                                                         <h5 className="activities-filter-section-title">Stage</h5>
                                                         <select
                                                             className="activities-filter-select"
@@ -3695,7 +3695,7 @@ export default function ActivitiesPage() {
 
                                                 {taskAssigneeOptions.length > 0 && (
                                                     <>
-                                                        <hr style={{ border: 0, borderTop: "1px solid #E2E8F0", margin: "6px 0" }} />
+                                                        <hr style={{ border: 0, borderTop: "1px solid var(--border-default)", margin: "6px 0" }} />
                                                         <h5 className="activities-filter-section-title">Assignee</h5>
                                                         <select
                                                             className="activities-filter-select"
@@ -3800,7 +3800,7 @@ export default function ActivitiesPage() {
                                         {approvalFilterOpen && (
                                             <div className="activities-stage-filter-popover" onClick={e => e.stopPropagation()} style={{ minWidth: "260px" }}>
                                                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "8px" }}>
-                                                    <span style={{ fontWeight: 600, fontSize: "14px", color: "#0F172A" }}>Filters</span>
+                                                    <span style={{ fontWeight: 600, fontSize: "14px", color: "var(--text-primary)" }}>Filters</span>
                                                     {hasActiveApprovalFilters && (
                                                         <button
                                                             type="button"
@@ -3834,7 +3834,7 @@ export default function ActivitiesPage() {
 
                                                 {approvalProjects.length > 0 && (
                                                     <>
-                                                        <hr style={{ border: 0, borderTop: "1px solid #E2E8F0", margin: "6px 0" }} />
+                                                        <hr style={{ border: 0, borderTop: "1px solid var(--border-default)", margin: "6px 0" }} />
                                                         <h5 className="activities-filter-section-title">Project</h5>
                                                         <select
                                                             className="activities-filter-select"
@@ -3856,7 +3856,7 @@ export default function ActivitiesPage() {
 
                                                 {approvalStages.length > 0 && (
                                                     <>
-                                                        <hr style={{ border: 0, borderTop: "1px solid #E2E8F0", margin: "6px 0" }} />
+                                                        <hr style={{ border: 0, borderTop: "1px solid var(--border-default)", margin: "6px 0" }} />
                                                         <h5 className="activities-filter-section-title">Stage</h5>
                                                         <select
                                                             className="activities-filter-select"
@@ -3913,7 +3913,7 @@ export default function ActivitiesPage() {
                                 </div>
                             ) : stages.length === 0 ? (
                                 <div className="activities-empty-state-card">
-                                    <LayoutList size={48} color="#94A3B8" />
+                                    <LayoutList size={48} color="var(--text-muted)" />
                                     <h3 className="activities-empty-state-title">No stages yet</h3>
                                     <p className="activities-empty-state-text">
                                         Create stages to organize projects and track your team's workflow.
@@ -3934,7 +3934,7 @@ export default function ActivitiesPage() {
                                 </div>
                             ) : filteredStages.length === 0 ? (
                                 <div className="activities-empty-state-card">
-                                    <Search size={48} color="#94A3B8" />
+                                    <Search size={48} color="var(--text-muted)" />
                                     <h3 className="activities-empty-state-title">No stages match your search</h3>
                                     <p className="activities-empty-state-text">
                                         No stages found matching "{stageQuery}". Try adjusting your query or resetting filters.
@@ -4233,7 +4233,7 @@ export default function ActivitiesPage() {
                                                                                           >
                                                                                               Add Approval
                                                                                           </button>
-                                                                                          <hr style={{ border: 0, borderTop: "1px solid #E2E8F0", margin: "2px 0" }} />
+                                                                                          <hr style={{ border: 0, borderTop: "1px solid var(--border-default)", margin: "2px 0" }} />
                                                                                           <div className="activities-menu-header">
                                                                                               MOVE TO STAGE
                                                                                           </div>
@@ -4541,7 +4541,7 @@ export default function ActivitiesPage() {
                                                 {[1, 2, 3, 4, 5].map(idx => (
                                                     <tr key={idx} className="skeleton-row">
                                                         <td colSpan={9} style={{ padding: "16px" }}>
-                                                            <div className="activities-task-skeleton-bar" style={{ width: `${60 + (idx % 4) * 10}%`, height: "14px", background: "rgba(226, 232, 240, 0.6)", borderRadius: "4px" }} />
+                                                            <div className="activities-task-skeleton-bar" style={{ width: `${60 + (idx % 4) * 10}%`, height: "14px", background: "color-mix(in srgb, var(--x-bg-e2e8f0) 60%, transparent)", borderRadius: "4px" }} />
                                                         </td>
                                                     </tr>
                                                 ))}
