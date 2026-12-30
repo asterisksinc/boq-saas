@@ -12,7 +12,7 @@ describe("BOQ Template Detail → Usage Tab Figma Redesign Verification", () => 
     __dirname,
     "../app/templates/boq/[id]/page.tsx"
   );
-  const layoutPath = path.resolve(__dirname, "../app/layout.tsx");
+  const layoutPath = path.resolve(__dirname, "../app/workspace-styles.ts");
   const apiRoutePath = path.resolve(
     __dirname,
     "../app/api/v1/[...path]/route.ts"

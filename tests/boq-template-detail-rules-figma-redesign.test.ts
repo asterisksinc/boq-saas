@@ -12,7 +12,7 @@ describe("BOQ Template Detail → Rules Tab Figma Redesign Verification", () => 
     __dirname,
     "../app/templates/boq/[id]/page.tsx"
   );
-  const layoutPath = path.resolve(__dirname, "../app/layout.tsx");
+  const layoutPath = path.resolve(__dirname, "../app/workspace-styles.ts");
 
   it("1. Verifies that all required files exist", () => {
     expect(fs.existsSync(cssPath)).toBe(true);

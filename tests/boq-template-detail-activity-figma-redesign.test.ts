@@ -22,7 +22,7 @@ describe("Templates - Project Templates - BOQ Template - Template Detail - Activ
   );
   const layoutPath = path.resolve(
     __dirname,
-    "../app/layout.tsx"
+    "../app/workspace-styles.ts"
   );
 
   const css = fs.readFileSync(cssPath, "utf8");

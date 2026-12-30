@@ -1,14 +1,5 @@
+// Stylesheets are loaded per area: app/workspace-styles.ts for the signed-in product, components/site/SiteShell.tsx for the public website.
 import type { Metadata, Viewport } from "next";
-import "./theme-tokens.css";
-import "./theme-tokens-exact.css";
-import "./globals.css";
-import "./templates-overview.css";
-import "./boq-structure-redesign.css";
-import "./boq-costing-redesign.css";
-import "./boq-rules-redesign.css";
-import "./boq-usage-redesign.css";
-import "./boq-versions-redesign.css";
-import "./boq-activity-redesign.css";
 import { AuthProvider } from "@/components/AuthProvider";
 import { PermissionsProvider } from "@/components/PermissionsProvider";
 import { ThemeProvider } from "@/components/ThemeProvider";
