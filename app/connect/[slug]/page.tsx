@@ -10,7 +10,7 @@ import { INTEGRATION_DETAILS, integrationBySlug, type IntegrationSlug } from "@/
 import "../connect.css";
 
 // Integration detail page — Figma PUBLIC PAGES › Integration - Detail page (398:14506),
-// copy from the "RVYO — <name> Integration Page" sections of the Nov website copy doc.
+// copy from the "RYVO — <name> Integration Page" sections of the Nov website copy doc.
 
 type Params = { params: Promise<{ slug: string }> };
 
@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { slug } = await params;
   const detail = INTEGRATION_DETAILS[slug as IntegrationSlug];
   if (!detail) return {};
-  return pageMeta({ path: `/connect/${slug}`, title: `${detail.name} Integration | RVYO`, description: detail.subtitle });
+  return pageMeta({ path: `/connect/${slug}`, title: `${detail.name} Integration | RYVO`, description: detail.subtitle });
 }
 
 export default async function IntegrationDetailPage({ params }: Params) {

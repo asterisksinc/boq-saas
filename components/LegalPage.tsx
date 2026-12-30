@@ -69,7 +69,7 @@ function Block({ block }: { block: LegalBlock }) {
 /** Search and sharing tags for a policy page. */
 export function legalMeta(slug: LegalSlug): Metadata {
   const { eyebrow, intro } = LEGAL_POLICIES[slug];
-  return pageMeta({ path: `/${slug}`, title: `${eyebrow} | RVYO`, description: intro });
+  return pageMeta({ path: `/${slug}`, title: `${eyebrow} | RYVO`, description: intro });
 }
 
 /** Policy page. Figma "BOQ DESIGN ARENA" › Legal: centred hero, one reading column, glow band. */

@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 
 /** Public address of the site: NEXT_PUBLIC_SITE_URL, then APP_URL, then the current Vercel address. */
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || process.env.APP_URL || "https://boq-saas-omega.vercel.app").replace(/\/$/, "");
-export const SITE_NAME = "RVYO";
-const OG_IMAGE = { url: "/assets/site/og.png", width: 1200, height: 630, alt: "RVYO, the operating platform for interior design businesses" };
+export const SITE_NAME = "RYVO";
+const OG_IMAGE = { url: "/assets/site/og.png", width: 1200, height: 630, alt: "RYVO, the operating platform for interior design businesses" };
 
 /** Title, description, canonical address, Open Graph and Twitter tags for one public page. */
 export function pageMeta({ path, title, description, type = "website" }: { path: string; title: string; description: string; type?: "website" | "article" }): Metadata {

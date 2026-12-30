@@ -14,8 +14,8 @@ import "../lead-page.css";
 
 export const metadata: Metadata = pageMeta({
   path: "/contact",
-  title: "Contact | RVYO",
-  description: "Questions about RVYO, pricing, or moving your data? Send us a message and our team will get back to you.",
+  title: "Contact | RYVO",
+  description: "Questions about RYVO, pricing, or moving your data? Send us a message and our team will get back to you.",
 });
 
 export default function ContactPage() {
@@ -24,7 +24,7 @@ export default function ContactPage() {
       <section className="lp-hero">
         <div className="lp-hero-copy rv-container">
           <Tag arrow>Contact</Tag>
-          <h1>Talk to the RVYO team.</h1>
+          <h1>Talk to the RYVO team.</h1>
           <p className="rv-lead">Questions about features, pricing, or moving your data? Send us a message and our team will get back to you.</p>
         </div>
         <div className="lp-card">
@@ -34,11 +34,11 @@ export default function ContactPage() {
 
       <FaqSection
         tag="FAQs"
-        title="Everything you need to know about RVYO."
+        title="Everything you need to know about RYVO."
         faqs={PRODUCT_FAQS}
         help={{
           title: "Want to see it in action?",
-          text: "Book a demo and our team will walk you through RVYO and show you how it fits your business.",
+          text: "Book a demo and our team will walk you through RYVO and show you how it fits your business.",
           cta: "Book a Demo",
           href: DEMO_HREF,
         }}
@@ -47,7 +47,7 @@ export default function ContactPage() {
       <IntegrationsSection
         tag="Smart Integrations"
         title="Connect the tools your business already uses."
-        text="RVYO connects with the platforms you rely on to capture leads, communicate with clients, collect payments, and run your design business."
+        text="RYVO connects with the platforms you rely on to capture leads, communicate with clients, collect payments, and run your design business."
       />
     </SiteShell>
   );

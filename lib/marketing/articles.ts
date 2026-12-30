@@ -9,7 +9,7 @@ import {
   TrendingUp,
 } from "lucide-react";
 
-// Blog posts and guides for the public Resources pages (/blog, /guides). Original RVYO copy.
+// Blog posts and guides for the public Resources pages (/blog, /guides). Original RYVO copy.
 // Bodies are simple blocks so the article page can render headings, lists, steps and callouts without MDX.
 
 export type Block =

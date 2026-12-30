@@ -46,7 +46,7 @@ export const RESOURCE_SECTIONS: ResourceSection[] = [
   { title: "Guides", href: "/guides", icon: BookOpen, text: "Step-by-step playbooks for BOQs, pricing and project workflows.", count: `${GUIDES.length} guides` },
   { title: "BOQ Templates", href: "/boq-templates", icon: Calculator, text: "Room-wise BOQ structures for homes, kitchens and commercial fit-outs." },
   { title: "Costing Templates", href: "/costing-templates", icon: Layers, text: "Ready costing-library categories with the items and units you'll need." },
-  { title: "Product Updates", href: "/product-updates", icon: Megaphone, text: "What's new in RVYO, release by release." },
+  { title: "Product Updates", href: "/product-updates", icon: Megaphone, text: "What's new in RYVO, release by release." },
   { title: "Help Center", href: "/help-center", icon: LifeBuoy, text: "Answers on setup, BOQs, billing, integrations and your account." },
   { title: "FAQs", href: "/faqs", icon: CircleHelp, text: "Quick answers about the product, pricing and getting started." },
 ];
@@ -278,7 +278,7 @@ export const COSTING_TEMPLATES: CostingTemplate[] = [
   },
 ];
 
-/* ---------- Product updates (from the RVYO release history) ---------- */
+/* ---------- Product updates (from the RYVO release history) ---------- */
 
 export type ProductUpdate = {
   date: string;
@@ -307,7 +307,7 @@ export const PRODUCT_UPDATES: ProductUpdate[] = [
     date: "2026-12-10",
     title: "Integrations and automations",
     tag: "New",
-    text: "Connect lead sources, messaging and payments, and let RVYO handle the routine steps between them.",
+    text: "Connect lead sources, messaging and payments, and let RYVO handle the routine steps between them.",
     points: ["Provider integrations with usage credits", "Automations between connected tools"],
   },
   {
@@ -360,9 +360,9 @@ export const HELP_TOPICS: HelpTopic[] = [
     title: "Getting Started",
     icon: Rocket,
     articles: [
-      { q: "How do I create my RVYO workspace?", a: "Sign up with your email or Google account, add your business details, and you'll land in your workspace ready to add your first lead or project." },
+      { q: "How do I create my RYVO workspace?", a: "Sign up with your email or Google account, add your business details, and you'll land in your workspace ready to add your first lead or project." },
       { q: "How do I invite my team?", a: "Open Settings, go to your team, and invite members by email. Each person gets their own login and sees the work shared with them." },
-      { q: "Can RVYO import my existing data?", a: "Yes. You can import estimates with our ready-to-fill Excel template, and our team can help migrate data from the tools you use today." },
+      { q: "Can RYVO import my existing data?", a: "Yes. You can import estimates with our ready-to-fill Excel template, and our team can help migrate data from the tools you use today." },
     ],
   },
   {
@@ -405,7 +405,7 @@ export const HELP_TOPICS: HelpTopic[] = [
     title: "Integrations",
     icon: Plug,
     articles: [
-      { q: "Which integrations are available?", a: "RVYO connects with Razorpay, Meta Ads, Google Ads, WhatsApp, Email and custom website forms." },
+      { q: "Which integrations are available?", a: "RYVO connects with Razorpay, Meta Ads, Google Ads, WhatsApp, Email and custom website forms." },
       { q: "How do I connect an integration?", a: "Open Integrations in your workspace, choose the tool, and follow the steps to sign in or add your details. No technical setup is needed." },
       { q: "Why aren't my ad leads appearing?", a: "Check that the integration is still connected and that the right form or campaign is selected. Reconnecting the account usually resolves expired access." },
     ],
@@ -424,7 +424,7 @@ export const HELP_TOPICS: HelpTopic[] = [
 /* ---------- FAQs (the site's existing FAQ copy, grouped) ---------- */
 
 export const FAQ_GROUPS: { title: string; id: string; icon: LucideIcon; items: { q: string; a: string }[] }[] = [
-  { title: "About RVYO", id: "about", icon: Sparkles, items: PRODUCT_FAQS },
+  { title: "About RYVO", id: "about", icon: Sparkles, items: PRODUCT_FAQS },
   { title: "Features", id: "features", icon: Layers, items: FEATURES_FAQ.items.filter((f) => !PRODUCT_FAQS.some((p) => p.q === f.q)) },
   { title: "Integrations", id: "integrations", icon: PlugZap, items: INTEGRATIONS_FAQS },
 ];

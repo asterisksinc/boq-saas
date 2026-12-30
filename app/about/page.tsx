@@ -8,14 +8,14 @@ import SiteShell from "@/components/site/SiteShell";
 import { ABOUT_FEATURES } from "@/lib/marketing/modules";
 import "../module-page.css";
 
-// About RVYO. Layout: Figma "BOQ DESIGN ARENA" › Company. Copy: "RVYO: About Page Copy".
+// About RYVO. Layout: Figma "BOQ DESIGN ARENA" › Company. Copy: "RYVO: About Page Copy".
 // "Our Journey in Data" and the testimonials stay hidden until lib/marketing/proof.ts has real entries.
 
 export const metadata: Metadata = pageMeta({
   path: "/about",
-  title: "About RVYO",
+  title: "About RYVO",
   description:
-    "RVYO is the operating platform for interior design and build businesses. It connects leads, BOQs, projects, invoicing, and payments in one workspace.",
+    "RYVO is the operating platform for interior design and build businesses. It connects leads, BOQs, projects, invoicing, and payments in one workspace.",
 });
 
 export default function AboutPage() {
@@ -24,10 +24,10 @@ export default function AboutPage() {
 
       <section className="mp-hero mp-hero--about">
         <div className="mp-hero-copy rv-container">
-          <Tag arrow>About RVYO</Tag>
+          <Tag arrow>About RYVO</Tag>
           <h1>Built to help design businesses run with clarity.</h1>
           <p className="rv-lead">
-            RVYO is the operating platform for interior design and build businesses. It connects leads, BOQs, projects, invoicing, and payments in one
+            RYVO is the operating platform for interior design and build businesses. It connects leads, BOQs, projects, invoicing, and payments in one
             workspace, so your team spends less time chasing information and more time delivering great spaces.
           </p>
         </div>
@@ -71,7 +71,7 @@ export default function AboutPage() {
           <div className="mp-head">
             <div>
               <Tag>Product Overview</Tag>
-              <h2 className="rv-h2">See RVYO in action, from lead to final payment.</h2>
+              <h2 className="rv-h2">See RYVO in action, from lead to final payment.</h2>
               <p className="rv-lead">Take a guided look at how one platform connects your leads, BOQs, projects, and finances.</p>
             </div>
             <a className="rv-btn rv-btn-dark" href="/product">
@@ -80,21 +80,21 @@ export default function AboutPage() {
             </a>
           </div>
           <div className="mp-shot">
-            <img src="/assets/home/hero-dashboard.png" alt="RVYO dashboard" loading="lazy" />
+            <img src="/assets/home/hero-dashboard.png" alt="RYVO dashboard" loading="lazy" />
           </div>
         </div>
       </section>
 
       <Testimonials
         tag="Testimonials"
-        title="Loved by the teams who build with RVYO."
-        text="Hear from designers, contractors, and project teams about how RVYO changed the way they work."
+        title="Loved by the teams who build with RYVO."
+        text="Hear from designers, contractors, and project teams about how RYVO changed the way they work."
       />
 
       <CtaBand
         tag="Get Started"
         title="Run your design business with clarity."
-        text="Join the design and build teams using RVYO to quote faster, stay organised, and understand their margins."
+        text="Join the design and build teams using RYVO to quote faster, stay organised, and understand their margins."
       />
     </SiteShell>
   );

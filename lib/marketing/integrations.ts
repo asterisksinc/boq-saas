@@ -1,4 +1,4 @@
-// Public integration pages copy — "RVYO — Integrations Page Copy" and the six "RVYO — <name> Integration Page" sections
+// Public integration pages copy — "RYVO — Integrations Page Copy" and the six "RYVO — <name> Integration Page" sections
 // of the Nov website copy doc. Detail-page entries are generated from the doc; keep them in sync when the copy changes.
 
 export type IntegrationSlug =
@@ -24,21 +24,21 @@ export const INTEGRATIONS: IntegrationSummary[] = [
     name: "Razorpay",
     icon: "/assets/home/integrations/razorpay.svg",
     summary:
-      "Collect project payments and track transactions directly through RVYO.",
+      "Collect project payments and track transactions directly through RYVO.",
   },
   {
     slug: "meta-ads",
     name: "Meta Ads",
     icon: "/assets/home/integrations/meta-ads.svg",
     summary:
-      "Bring Meta Ads leads into RVYO and manage them from enquiry to project.",
+      "Bring Meta Ads leads into RYVO and manage them from enquiry to project.",
   },
   {
     slug: "google-ads",
     name: "Google Ads",
     icon: "/assets/home/integrations/google-ads.svg",
     summary:
-      "Capture Google Ads leads and track them through your RVYO workflow.",
+      "Capture Google Ads leads and track them through your RYVO workflow.",
   },
   {
     slug: "whatsapp",
@@ -79,32 +79,32 @@ export const slugForIntegrationName = (name: string) => NAME_TO_SLUG[name];
 
 export const INTEGRATIONS_FAQS: { q: string; a: string }[] = [
   {
-    q: "What integrations does RVYO support?",
-    a: "RVYO supports integrations with Razorpay, Meta Ads, Google Ads, WhatsApp, Email, and Custom Website Forms.",
+    q: "What integrations does RYVO support?",
+    a: "RYVO supports integrations with Razorpay, Meta Ads, Google Ads, WhatsApp, Email, and Custom Website Forms.",
   },
   {
     q: "How does the Razorpay integration work?",
-    a: "The Razorpay integration helps you collect project payments and track transactions within RVYO.",
+    a: "The Razorpay integration helps you collect project payments and track transactions within RYVO.",
   },
   {
     q: "Can I capture leads from Meta Ads and Google Ads?",
-    a: "Yes. RVYO allows you to connect Meta Ads and Google Ads to bring leads into your RVYO workflow.",
+    a: "Yes. RYVO allows you to connect Meta Ads and Google Ads to bring leads into your RYVO workflow.",
   },
   {
-    q: "Can I use WhatsApp with RVYO?",
-    a: "Yes. RVYO supports WhatsApp integration to help you stay connected with clients and teams.",
+    q: "Can I use WhatsApp with RYVO?",
+    a: "Yes. RYVO supports WhatsApp integration to help you stay connected with clients and teams.",
   },
   {
     q: "Can I connect my website enquiry form?",
-    a: "Yes. RVYO supports Custom Website Form integration so you can capture enquiries directly into your lead workflow.",
+    a: "Yes. RYVO supports Custom Website Form integration so you can capture enquiries directly into your lead workflow.",
   },
   {
     q: "Do I need technical knowledge to connect integrations?",
-    a: "No. RVYO integrations are designed to be simple to connect and manage from your workspace.",
+    a: "No. RYVO integrations are designed to be simple to connect and manage from your workspace.",
   },
   {
     q: "Is there an additional cost for integrations?",
-    a: "Integration availability and pricing depend on your RVYO plan. Please check the pricing page or contact our team for details.",
+    a: "Integration availability and pricing depend on your RYVO plan. Please check the pricing page or contact our team for details.",
   },
 ];
 
@@ -134,16 +134,16 @@ export const INTEGRATION_DETAILS: Record<IntegrationSlug, IntegrationDetail> = {
     slug: "razorpay",
     name: "Razorpay",
     subtitle:
-      "Connect Razorpay to RVYO to collect project payments and keep your business financials connected in one place.",
+      "Connect Razorpay to RYVO to collect project payments and keep your business financials connected in one place.",
     cta: "Connect in Minutes",
     setupTag: "Simple Setup",
     setupTitle: "Live in three steps",
     setupText:
-      "Connect Razorpay to RVYO and start managing project payments from one connected workspace.",
+      "Connect Razorpay to RYVO and start managing project payments from one connected workspace.",
     steps: [
       {
         title: "Open Integrations",
-        text: "Go to the Integrations module in your RVYO workspace and select Razorpay.",
+        text: "Go to the Integrations module in your RYVO workspace and select Razorpay.",
       },
       {
         title: "Connect Razorpay",
@@ -157,19 +157,19 @@ export const INTEGRATION_DETAILS: Record<IntegrationSlug, IntegrationDetail> = {
     moreTag: "More Connections",
     moreTitle: "Connect your business tools",
     moreText:
-      "RVYO connects with the platforms you already use to capture leads, communicate with clients, collect payments, and run your design business.",
+      "RYVO connects with the platforms you already use to capture leads, communicate with clients, collect payments, and run your design business.",
     cards: [
       {
         name: "WhatsApp",
-        text: "Stay connected with clients, teams, and vendors through WhatsApp while working within your RVYO workflow.",
+        text: "Stay connected with clients, teams, and vendors through WhatsApp while working within your RYVO workflow.",
       },
       {
         name: "Meta Ads",
-        text: "Bring Meta Ads leads into RVYO and manage them from enquiry to project.",
+        text: "Bring Meta Ads leads into RYVO and manage them from enquiry to project.",
       },
       {
         name: "Google Ads",
-        text: "Capture Google Ads leads and track them through your RVYO workflow.",
+        text: "Capture Google Ads leads and track them through your RYVO workflow.",
       },
     ],
     faqTag: "Razorpay Integration",
@@ -177,52 +177,52 @@ export const INTEGRATION_DETAILS: Record<IntegrationSlug, IntegrationDetail> = {
     faqs: [
       {
         q: "What does the Razorpay integration do?",
-        a: "The Razorpay integration helps you collect project payments and track transactions within your RVYO workflow.",
+        a: "The Razorpay integration helps you collect project payments and track transactions within your RYVO workflow.",
       },
       {
-        q: "How do I connect Razorpay to RVYO?",
+        q: "How do I connect Razorpay to RYVO?",
         a: "Go to the Integrations module, select Razorpay, and follow the on-screen instructions to securely connect your account.",
       },
       {
         q: "Is the Razorpay connection secure?",
-        a: "Yes. RVYO uses a secure connection process and requires your authorisation before the integration is enabled.",
+        a: "Yes. RYVO uses a secure connection process and requires your authorisation before the integration is enabled.",
       },
       {
         q: "Can I collect payments through Razorpay?",
         a: "Yes. Once connected, you can use Razorpay to collect project payments and keep your financial workflow connected.",
       },
       {
-        q: "Can I track payments in RVYO?",
-        a: "Yes. RVYO helps you keep payment records connected to your projects and business workflow.",
+        q: "Can I track payments in RYVO?",
+        a: "Yes. RYVO helps you keep payment records connected to your projects and business workflow.",
       },
       {
         q: "Do I need technical knowledge to connect Razorpay?",
-        a: "No. The integration is designed to be simple to connect and manage from your RVYO workspace.",
+        a: "No. The integration is designed to be simple to connect and manage from your RYVO workspace.",
       },
       {
-        q: "What other integrations does RVYO support?",
-        a: "RVYO supports integrations with Razorpay, Meta Ads, Google Ads, WhatsApp, Email, and Custom Website Forms.",
+        q: "What other integrations does RYVO support?",
+        a: "RYVO supports integrations with Razorpay, Meta Ads, Google Ads, WhatsApp, Email, and Custom Website Forms.",
       },
     ],
     helpTitle: "Still have a question?",
     helpText:
-      "Our team is here to help you connect Razorpay and get the most out of your RVYO workspace.",
+      "Our team is here to help you connect Razorpay and get the most out of your RYVO workspace.",
     helpCta: "Talk to Our Team",
   },
   "meta-ads": {
     slug: "meta-ads",
     name: "Meta Ads",
     subtitle:
-      "Connect Meta Ads to RVYO to bring your ad leads into one connected workflow and manage them from enquiry to project.",
+      "Connect Meta Ads to RYVO to bring your ad leads into one connected workflow and manage them from enquiry to project.",
     cta: "Connect in Minutes",
     setupTag: "Simple Setup",
     setupTitle: "Live in three steps",
     setupText:
-      "Connect Meta Ads to RVYO and start managing your ad leads from one connected workspace.",
+      "Connect Meta Ads to RYVO and start managing your ad leads from one connected workspace.",
     steps: [
       {
         title: "Open Integrations",
-        text: "Go to the Integrations module in your RVYO workspace and select Meta Ads.",
+        text: "Go to the Integrations module in your RYVO workspace and select Meta Ads.",
       },
       {
         title: "Connect Meta Ads",
@@ -230,25 +230,25 @@ export const INTEGRATION_DETAILS: Record<IntegrationSlug, IntegrationDetail> = {
       },
       {
         title: "Start Managing Leads",
-        text: "Once connected, bring your Meta Ads leads into RVYO and manage them from enquiry to project.",
+        text: "Once connected, bring your Meta Ads leads into RYVO and manage them from enquiry to project.",
       },
     ],
     moreTag: "More Connections",
     moreTitle: "Connect your business tools",
     moreText:
-      "RVYO connects with the platforms you already use to capture leads, communicate with clients, collect payments, and run your design business.",
+      "RYVO connects with the platforms you already use to capture leads, communicate with clients, collect payments, and run your design business.",
     cards: [
       {
         name: "Razorpay",
-        text: "Collect project payments and track transactions directly through RVYO.",
+        text: "Collect project payments and track transactions directly through RYVO.",
       },
       {
         name: "WhatsApp",
-        text: "Stay connected with clients, teams, and vendors through WhatsApp while working within your RVYO workflow.",
+        text: "Stay connected with clients, teams, and vendors through WhatsApp while working within your RYVO workflow.",
       },
       {
         name: "Google Ads",
-        text: "Capture Google Ads leads and track them through your RVYO workflow.",
+        text: "Capture Google Ads leads and track them through your RYVO workflow.",
       },
     ],
     faqTag: "Meta Ads Integration",
@@ -256,52 +256,52 @@ export const INTEGRATION_DETAILS: Record<IntegrationSlug, IntegrationDetail> = {
     faqs: [
       {
         q: "What does the Meta Ads integration do?",
-        a: "The Meta Ads integration helps you bring your Meta Ads leads into RVYO and manage them from enquiry to project.",
+        a: "The Meta Ads integration helps you bring your Meta Ads leads into RYVO and manage them from enquiry to project.",
       },
       {
-        q: "How do I connect Meta Ads to RVYO?",
+        q: "How do I connect Meta Ads to RYVO?",
         a: "Go to the Integrations module, select Meta Ads, and follow the on-screen instructions to securely connect your account.",
       },
       {
         q: "Is the Meta Ads connection secure?",
-        a: "Yes. RVYO uses a secure connection process and requires your authorisation before the integration is enabled.",
+        a: "Yes. RYVO uses a secure connection process and requires your authorisation before the integration is enabled.",
       },
       {
         q: "Can I capture leads from Meta Ads?",
-        a: "Yes. Once connected, you can bring your Meta Ads leads into RVYO and manage them in one place.",
+        a: "Yes. Once connected, you can bring your Meta Ads leads into RYVO and manage them in one place.",
       },
       {
-        q: "Can I track leads from Meta Ads in RVYO?",
-        a: "Yes. RVYO helps you keep your Meta Ads leads connected to your lead and project workflow.",
+        q: "Can I track leads from Meta Ads in RYVO?",
+        a: "Yes. RYVO helps you keep your Meta Ads leads connected to your lead and project workflow.",
       },
       {
         q: "Do I need technical knowledge to connect Meta Ads?",
-        a: "No. The integration is designed to be simple to connect and manage from your RVYO workspace.",
+        a: "No. The integration is designed to be simple to connect and manage from your RYVO workspace.",
       },
       {
-        q: "What other integrations does RVYO support?",
-        a: "RVYO supports integrations with Razorpay, Meta Ads, Google Ads, WhatsApp, Email, and Custom Website Forms.",
+        q: "What other integrations does RYVO support?",
+        a: "RYVO supports integrations with Razorpay, Meta Ads, Google Ads, WhatsApp, Email, and Custom Website Forms.",
       },
     ],
     helpTitle: "Still have a question?",
     helpText:
-      "Our team is here to help you connect Meta Ads and get the most out of your RVYO workspace.",
+      "Our team is here to help you connect Meta Ads and get the most out of your RYVO workspace.",
     helpCta: "Talk to Our Team",
   },
   "google-ads": {
     slug: "google-ads",
     name: "Google Ads",
     subtitle:
-      "Connect Google Ads to RVYO to capture your ad leads and manage them from enquiry to project in one connected workflow.",
+      "Connect Google Ads to RYVO to capture your ad leads and manage them from enquiry to project in one connected workflow.",
     cta: "Connect in Minutes",
     setupTag: "Simple Setup",
     setupTitle: "Live in three steps",
     setupText:
-      "Connect Google Ads to RVYO and start managing your ad leads from one connected workspace.",
+      "Connect Google Ads to RYVO and start managing your ad leads from one connected workspace.",
     steps: [
       {
         title: "Open Integrations",
-        text: "Go to the Integrations module in your RVYO workspace and select Google Ads.",
+        text: "Go to the Integrations module in your RYVO workspace and select Google Ads.",
       },
       {
         title: "Connect Google Ads",
@@ -309,25 +309,25 @@ export const INTEGRATION_DETAILS: Record<IntegrationSlug, IntegrationDetail> = {
       },
       {
         title: "Start Managing Leads",
-        text: "Once connected, bring your Google Ads leads into RVYO and manage them from enquiry to project.",
+        text: "Once connected, bring your Google Ads leads into RYVO and manage them from enquiry to project.",
       },
     ],
     moreTag: "More Connections",
     moreTitle: "Connect your business tools",
     moreText:
-      "RVYO connects with the platforms you already use to capture leads, communicate with clients, collect payments, and run your design business.",
+      "RYVO connects with the platforms you already use to capture leads, communicate with clients, collect payments, and run your design business.",
     cards: [
       {
         name: "Razorpay",
-        text: "Collect project payments and track transactions directly through RVYO.",
+        text: "Collect project payments and track transactions directly through RYVO.",
       },
       {
         name: "WhatsApp",
-        text: "Stay connected with clients, teams, and vendors through WhatsApp while working within your RVYO workflow.",
+        text: "Stay connected with clients, teams, and vendors through WhatsApp while working within your RYVO workflow.",
       },
       {
         name: "Meta Ads",
-        text: "Bring Meta Ads leads into RVYO and manage them from enquiry to project.",
+        text: "Bring Meta Ads leads into RYVO and manage them from enquiry to project.",
       },
     ],
     faqTag: "Google Ads Integration",
@@ -335,52 +335,52 @@ export const INTEGRATION_DETAILS: Record<IntegrationSlug, IntegrationDetail> = {
     faqs: [
       {
         q: "What does the Google Ads integration do?",
-        a: "The Google Ads integration helps you capture your Google Ads leads and manage them within your RVYO workflow.",
+        a: "The Google Ads integration helps you capture your Google Ads leads and manage them within your RYVO workflow.",
       },
       {
-        q: "How do I connect Google Ads to RVYO?",
+        q: "How do I connect Google Ads to RYVO?",
         a: "Go to the Integrations module, select Google Ads, and follow the on-screen instructions to securely connect your account.",
       },
       {
         q: "Is the Google Ads connection secure?",
-        a: "Yes. RVYO uses a secure connection process and requires your authorisation before the integration is enabled.",
+        a: "Yes. RYVO uses a secure connection process and requires your authorisation before the integration is enabled.",
       },
       {
         q: "Can I capture leads from Google Ads?",
-        a: "Yes. Once connected, you can bring your Google Ads leads into RVYO and manage them in one place.",
+        a: "Yes. Once connected, you can bring your Google Ads leads into RYVO and manage them in one place.",
       },
       {
-        q: "Can I track leads from Google Ads in RVYO?",
-        a: "Yes. RVYO helps you keep your Google Ads leads connected to your lead and project workflow.",
+        q: "Can I track leads from Google Ads in RYVO?",
+        a: "Yes. RYVO helps you keep your Google Ads leads connected to your lead and project workflow.",
       },
       {
         q: "Do I need technical knowledge to connect Google Ads?",
-        a: "No. The integration is designed to be simple to connect and manage from your RVYO workspace.",
+        a: "No. The integration is designed to be simple to connect and manage from your RYVO workspace.",
       },
       {
-        q: "What other integrations does RVYO support?",
-        a: "RVYO supports integrations with Razorpay, Meta Ads, Google Ads, WhatsApp, Email, and Custom Website Forms.",
+        q: "What other integrations does RYVO support?",
+        a: "RYVO supports integrations with Razorpay, Meta Ads, Google Ads, WhatsApp, Email, and Custom Website Forms.",
       },
     ],
     helpTitle: "Still have a question?",
     helpText:
-      "Our team is here to help you connect Google Ads and get the most out of your RVYO workspace.",
+      "Our team is here to help you connect Google Ads and get the most out of your RYVO workspace.",
     helpCta: "Talk to Our Team",
   },
   whatsapp: {
     slug: "whatsapp",
     name: "WhatsApp",
     subtitle:
-      "Connect WhatsApp to RVYO to stay connected with clients, teams, and vendors—without leaving your business workflow.",
+      "Connect WhatsApp to RYVO to stay connected with clients, teams, and vendors—without leaving your business workflow.",
     cta: "Connect in Minutes",
     setupTag: "Simple Setup",
     setupTitle: "Live in three steps",
     setupText:
-      "Connect WhatsApp to RVYO and start managing client communication from one connected workspace.",
+      "Connect WhatsApp to RYVO and start managing client communication from one connected workspace.",
     steps: [
       {
         title: "Open Integrations",
-        text: "Go to the Integrations module in your RVYO workspace and select WhatsApp.",
+        text: "Go to the Integrations module in your RYVO workspace and select WhatsApp.",
       },
       {
         title: "Connect WhatsApp",
@@ -388,25 +388,25 @@ export const INTEGRATION_DETAILS: Record<IntegrationSlug, IntegrationDetail> = {
       },
       {
         title: "Start Communicating",
-        text: "Once connected, use WhatsApp to stay connected with clients, teams, and vendors from within your RVYO workflow.",
+        text: "Once connected, use WhatsApp to stay connected with clients, teams, and vendors from within your RYVO workflow.",
       },
     ],
     moreTag: "More Connections",
     moreTitle: "Connect your business tools",
     moreText:
-      "RVYO connects with the platforms you already use to capture leads, communicate with clients, collect payments, and run your design business.",
+      "RYVO connects with the platforms you already use to capture leads, communicate with clients, collect payments, and run your design business.",
     cards: [
       {
         name: "Razorpay",
-        text: "Collect project payments and track transactions directly through RVYO.",
+        text: "Collect project payments and track transactions directly through RYVO.",
       },
       {
         name: "Meta Ads",
-        text: "Bring Meta Ads leads into RVYO and manage them from enquiry to project.",
+        text: "Bring Meta Ads leads into RYVO and manage them from enquiry to project.",
       },
       {
         name: "Google Ads",
-        text: "Capture Google Ads leads and track them through your RVYO workflow.",
+        text: "Capture Google Ads leads and track them through your RYVO workflow.",
       },
     ],
     faqTag: "WhatsApp Integration",
@@ -414,15 +414,15 @@ export const INTEGRATION_DETAILS: Record<IntegrationSlug, IntegrationDetail> = {
     faqs: [
       {
         q: "What does the WhatsApp integration do?",
-        a: "The WhatsApp integration helps you stay connected with clients, teams, and vendors through WhatsApp while working within your RVYO workflow.",
+        a: "The WhatsApp integration helps you stay connected with clients, teams, and vendors through WhatsApp while working within your RYVO workflow.",
       },
       {
-        q: "How do I connect WhatsApp to RVYO?",
+        q: "How do I connect WhatsApp to RYVO?",
         a: "Go to the Integrations module, select WhatsApp, and follow the on-screen instructions to securely connect your account.",
       },
       {
         q: "Is the WhatsApp connection secure?",
-        a: "Yes. RVYO uses a secure connection process and requires your authorisation before the integration is enabled.",
+        a: "Yes. RYVO uses a secure connection process and requires your authorisation before the integration is enabled.",
       },
       {
         q: "Can I use WhatsApp to communicate with clients?",
@@ -430,36 +430,36 @@ export const INTEGRATION_DETAILS: Record<IntegrationSlug, IntegrationDetail> = {
       },
       {
         q: "Can I use WhatsApp to communicate with my team?",
-        a: "Yes. RVYO’s WhatsApp integration helps you stay connected with your team and vendors as part of your business workflow.",
+        a: "Yes. RYVO’s WhatsApp integration helps you stay connected with your team and vendors as part of your business workflow.",
       },
       {
         q: "Do I need technical knowledge to connect WhatsApp?",
-        a: "No. The integration is designed to be simple to connect and manage from your RVYO workspace.",
+        a: "No. The integration is designed to be simple to connect and manage from your RYVO workspace.",
       },
       {
-        q: "What other integrations does RVYO support?",
-        a: "RVYO supports integrations with Razorpay, Meta Ads, Google Ads, WhatsApp, Email, and Custom Website Forms.",
+        q: "What other integrations does RYVO support?",
+        a: "RYVO supports integrations with Razorpay, Meta Ads, Google Ads, WhatsApp, Email, and Custom Website Forms.",
       },
     ],
     helpTitle: "Still have a question?",
     helpText:
-      "Our team is here to help you connect WhatsApp and get the most out of your RVYO workspace.",
+      "Our team is here to help you connect WhatsApp and get the most out of your RYVO workspace.",
     helpCta: "Talk to Our Team",
   },
   email: {
     slug: "email",
     name: "Email",
     subtitle:
-      "Connect Email to RVYO to send proposals, updates, and business communication from one connected workflow.",
+      "Connect Email to RYVO to send proposals, updates, and business communication from one connected workflow.",
     cta: "Connect in Minutes",
     setupTag: "Simple Setup",
     setupTitle: "Live in three steps",
     setupText:
-      "Connect Email to RVYO and keep your client and team communication connected in one place.",
+      "Connect Email to RYVO and keep your client and team communication connected in one place.",
     steps: [
       {
         title: "Open Integrations",
-        text: "Go to the Integrations module in your RVYO workspace and select Email.",
+        text: "Go to the Integrations module in your RYVO workspace and select Email.",
       },
       {
         title: "Connect Email",
@@ -467,25 +467,25 @@ export const INTEGRATION_DETAILS: Record<IntegrationSlug, IntegrationDetail> = {
       },
       {
         title: "Start Communicating",
-        text: "Once connected, send proposals, updates, and business communication through email from within your RVYO workflow.",
+        text: "Once connected, send proposals, updates, and business communication through email from within your RYVO workflow.",
       },
     ],
     moreTag: "More Connections",
     moreTitle: "Connect your business tools",
     moreText:
-      "RVYO connects with the platforms you already use to capture leads, communicate with clients, collect payments, and run your design business.",
+      "RYVO connects with the platforms you already use to capture leads, communicate with clients, collect payments, and run your design business.",
     cards: [
       {
         name: "Razorpay",
-        text: "Collect project payments and track transactions directly through RVYO.",
+        text: "Collect project payments and track transactions directly through RYVO.",
       },
       {
         name: "WhatsApp",
-        text: "Stay connected with clients, teams, and vendors through WhatsApp while working within your RVYO workflow.",
+        text: "Stay connected with clients, teams, and vendors through WhatsApp while working within your RYVO workflow.",
       },
       {
         name: "Meta Ads",
-        text: "Bring Meta Ads leads into RVYO and manage them from enquiry to project.",
+        text: "Bring Meta Ads leads into RYVO and manage them from enquiry to project.",
       },
     ],
     faqTag: "Email Integration",
@@ -493,52 +493,52 @@ export const INTEGRATION_DETAILS: Record<IntegrationSlug, IntegrationDetail> = {
     faqs: [
       {
         q: "What does the Email integration do?",
-        a: "The Email integration helps you send proposals, updates, and business communication through email from within your RVYO workflow.",
+        a: "The Email integration helps you send proposals, updates, and business communication through email from within your RYVO workflow.",
       },
       {
-        q: "How do I connect Email to RVYO?",
+        q: "How do I connect Email to RYVO?",
         a: "Go to the Integrations module, select Email, and follow the on-screen instructions to securely connect your email account.",
       },
       {
         q: "Is the Email connection secure?",
-        a: "Yes. RVYO uses a secure connection process and requires your authorisation before the integration is enabled.",
+        a: "Yes. RYVO uses a secure connection process and requires your authorisation before the integration is enabled.",
       },
       {
         q: "Can I send proposals through Email?",
-        a: "Yes. Once connected, you can send proposals and business documents through email from within RVYO.",
+        a: "Yes. Once connected, you can send proposals and business documents through email from within RYVO.",
       },
       {
         q: "Can I send project updates through Email?",
-        a: "Yes. RVYO helps you keep client and team communication connected to your project workflow.",
+        a: "Yes. RYVO helps you keep client and team communication connected to your project workflow.",
       },
       {
         q: "Do I need technical knowledge to connect Email?",
-        a: "No. The integration is designed to be simple to connect and manage from your RVYO workspace.",
+        a: "No. The integration is designed to be simple to connect and manage from your RYVO workspace.",
       },
       {
-        q: "What other integrations does RVYO support?",
-        a: "RVYO supports integrations with Razorpay, Meta Ads, Google Ads, WhatsApp, Email, and Custom Website Forms.",
+        q: "What other integrations does RYVO support?",
+        a: "RYVO supports integrations with Razorpay, Meta Ads, Google Ads, WhatsApp, Email, and Custom Website Forms.",
       },
     ],
     helpTitle: "Still have a question?",
     helpText:
-      "Our team is here to help you connect Email and get the most out of your RVYO workspace.",
+      "Our team is here to help you connect Email and get the most out of your RYVO workspace.",
     helpCta: "Talk to Our Team",
   },
   "custom-website": {
     slug: "custom-website",
     name: "Custom Website Forms",
     subtitle:
-      "Create custom forms, embed them on your website, and collect enquiries directly into your RVYO lead workflow.",
+      "Create custom forms, embed them on your website, and collect enquiries directly into your RYVO lead workflow.",
     cta: "Connect in Minutes",
     setupTag: "Simple Setup",
     setupTitle: "Live in three steps",
     setupText:
-      "Create a form, customise the fields, and start collecting website enquiries directly into RVYO.",
+      "Create a form, customise the fields, and start collecting website enquiries directly into RYVO.",
     steps: [
       {
         title: "Create Forms",
-        text: "Create a custom enquiry form in RVYO for your website, landing page, or campaign.",
+        text: "Create a custom enquiry form in RYVO for your website, landing page, or campaign.",
       },
       {
         title: "Adjust Fields",
@@ -546,25 +546,25 @@ export const INTEGRATION_DETAILS: Record<IntegrationSlug, IntegrationDetail> = {
       },
       {
         title: "Integrate & Collect Leads",
-        text: "Embed the form on your website and start collecting enquiries directly into your RVYO lead workflow.",
+        text: "Embed the form on your website and start collecting enquiries directly into your RYVO lead workflow.",
       },
     ],
     moreTag: "More Connections",
     moreTitle: "Connect your business tools",
     moreText:
-      "RVYO connects with the platforms you already use to capture leads, communicate with clients, collect payments, and run your design business.",
+      "RYVO connects with the platforms you already use to capture leads, communicate with clients, collect payments, and run your design business.",
     cards: [
       {
         name: "Razorpay",
-        text: "Collect project payments and track transactions directly through RVYO.",
+        text: "Collect project payments and track transactions directly through RYVO.",
       },
       {
         name: "WhatsApp",
-        text: "Stay connected with clients, teams, and vendors through WhatsApp while working within your RVYO workflow.",
+        text: "Stay connected with clients, teams, and vendors through WhatsApp while working within your RYVO workflow.",
       },
       {
         name: "Meta Ads",
-        text: "Bring Meta Ads leads into RVYO and manage them from enquiry to project.",
+        text: "Bring Meta Ads leads into RYVO and manage them from enquiry to project.",
       },
     ],
     faqTag: "Custom Website Forms",
@@ -572,10 +572,10 @@ export const INTEGRATION_DETAILS: Record<IntegrationSlug, IntegrationDetail> = {
     faqs: [
       {
         q: "What does the Custom Website Forms integration do?",
-        a: "The Custom Website Forms integration helps you create forms, embed them on your website, and collect enquiries directly into your RVYO lead workflow.",
+        a: "The Custom Website Forms integration helps you create forms, embed them on your website, and collect enquiries directly into your RYVO lead workflow.",
       },
       {
-        q: "How do I create a custom form in RVYO?",
+        q: "How do I create a custom form in RYVO?",
         a: "Go to the Integrations module, select Custom Website Forms, and follow the on-screen instructions to create and customise your form.",
       },
       {
@@ -587,21 +587,21 @@ export const INTEGRATION_DETAILS: Record<IntegrationSlug, IntegrationDetail> = {
         a: "Yes. Once your form is ready, you can integrate it with your website and start collecting enquiries.",
       },
       {
-        q: "Where do website enquiries go in RVYO?",
-        a: "Website enquiries are collected directly into your RVYO lead workflow, so you can manage and follow up on them from one place.",
+        q: "Where do website enquiries go in RYVO?",
+        a: "Website enquiries are collected directly into your RYVO lead workflow, so you can manage and follow up on them from one place.",
       },
       {
         q: "Do I need technical knowledge to create a form?",
-        a: "No. The form builder is designed to be simple to create, customise, and integrate from your RVYO workspace.",
+        a: "No. The form builder is designed to be simple to create, customise, and integrate from your RYVO workspace.",
       },
       {
-        q: "What other integrations does RVYO support?",
-        a: "RVYO supports integrations with Razorpay, Meta Ads, Google Ads, WhatsApp, Email, and Custom Website Forms.",
+        q: "What other integrations does RYVO support?",
+        a: "RYVO supports integrations with Razorpay, Meta Ads, Google Ads, WhatsApp, Email, and Custom Website Forms.",
       },
     ],
     helpTitle: "Still have a question?",
     helpText:
-      "Our team is here to help you create and connect your Custom Website Form and get the most out of your RVYO workspace.",
+      "Our team is here to help you create and connect your Custom Website Form and get the most out of your RYVO workspace.",
     helpCta: "Talk to Our Team",
   },
 };

@@ -100,7 +100,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   if (!isSolutionSlug(slug)) return {};
   const page = SOLUTION_DETAILS[slug];
-  return pageMeta({ path: `/solutions/${slug}`, title: `RVYO for ${page.name}`, description: page.hero.text });
+  return pageMeta({ path: `/solutions/${slug}`, title: `RYVO for ${page.name}`, description: page.hero.text });
 }
 
 export default async function SolutionPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -128,7 +128,7 @@ export default async function SolutionPage({ params }: { params: Promise<{ slug:
           </div>
         </div>
         <div className="mp-hero-shot rv-container">
-          <img src="/assets/home/hero-dashboard.png" alt="RVYO dashboard" />
+          <img src="/assets/home/hero-dashboard.png" alt="RYVO dashboard" />
         </div>
       </section>
 
@@ -152,7 +152,7 @@ export default async function SolutionPage({ params }: { params: Promise<{ slug:
 
       {/* Solution overview (bento) */}
       <section className="mp-section rv-container" id="overview">
-        <SectionHead tag="The RVYO Way" title={overview.title} text={overview.text} layout="center" />
+        <SectionHead tag="The RYVO Way" title={overview.title} text={overview.text} layout="center" />
         <ul className="mp-bento">
           {overview.cards.map(([name, title, text]) => {
             const Icon = icon(name);
@@ -206,9 +206,9 @@ export default async function SolutionPage({ params }: { params: Promise<{ slug:
       {/* Product showcase */}
       <section className="mp-section mp-section--glow" id="showcase">
         <div className="rv-container">
-          <SectionHead tag="Inside RVYO" title={showcase.title} text={showcase.text} cta={{ label: "Explore the Platform", href: "/product" }} layout="split" />
+          <SectionHead tag="Inside RYVO" title={showcase.title} text={showcase.text} cta={{ label: "Explore the Platform", href: "/product" }} layout="split" />
           <div className="mp-shot">
-            <img src="/assets/features/insights.jpg" alt="RVYO dashboard with projects, tasks, and finances" loading="lazy" />
+            <img src="/assets/features/insights.jpg" alt="RYVO dashboard with projects, tasks, and finances" loading="lazy" />
           </div>
           <ul className="mp-points">
             {showcase.cards.map(([name, title, text]) => {
@@ -278,7 +278,7 @@ export default async function SolutionPage({ params }: { params: Promise<{ slug:
             </span>
             <span className="sp-migrate-target">
               <img src="/assets/home/rvyo-mark.svg" alt="" />
-              RVYO
+              RYVO
             </span>
           </div>
         </div>

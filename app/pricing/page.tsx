@@ -17,8 +17,8 @@ import "./pricing.css";
 
 export const metadata: Metadata = pageMeta({
   path: "/pricing",
-  title: "Pricing | RVYO",
-  description: "Start free and upgrade when your business is ready. Choose the RVYO plan that fits your studio today, with room to grow.",
+  title: "Pricing | RYVO",
+  description: "Start free and upgrade when your business is ready. Choose the RYVO plan that fits your studio today, with room to grow.",
 });
 
 const FAQ_TOPICS = ["get started", "additional cost", "existing data", "GST invoicing", "Which integrations", "separate tools"];

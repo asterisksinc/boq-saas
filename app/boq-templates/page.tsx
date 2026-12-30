@@ -8,7 +8,7 @@ import "../resources.css";
 
 export const metadata: Metadata = pageMeta({
   path: "/boq-templates",
-  title: "BOQ Templates | RVYO",
+  title: "BOQ Templates | RYVO",
   description: "Room-wise BOQ templates for apartments, villas, kitchens, wardrobes, offices and retail stores. Start every estimate from a proven structure.",
 });
 
@@ -26,7 +26,7 @@ export default function BoqTemplatesPage() {
         <div className="rs-note">
           <h2>Templates come with structure, not prices.</h2>
           <p>
-            Rates vary by city, vendor and finish, so every template uses your own costing library. Pick a template in RVYO and each line pulls your rate
+            Rates vary by city, vendor and finish, so every template uses your own costing library. Pick a template in RYVO and each line pulls your rate
             automatically. Want to bring your existing BOQs? Use our <a href="/features/excel-import">Excel import</a>.
           </p>
         </div>

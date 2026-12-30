@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { slug } = await params;
   const detail = FEATURE_DETAILS[slug as FeatureSlug];
   if (!detail) return {};
-  return pageMeta({ path: `/features/${slug}`, title: `${detail.name} | RVYO Features`, description: detail.hero.text });
+  return pageMeta({ path: `/features/${slug}`, title: `${detail.name} | RYVO Features`, description: detail.hero.text });
 }
 
 export default async function FeatureDetailPage({ params }: Params) {

@@ -13,7 +13,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const guide = GUIDES.find((item) => item.slug === slug);
-  return guide ? pageMeta({ path: `/guides/${slug}`, title: `${guide.title} | RVYO Guides`, description: guide.excerpt, type: "article" }) : {};
+  return guide ? pageMeta({ path: `/guides/${slug}`, title: `${guide.title} | RYVO Guides`, description: guide.excerpt, type: "article" }) : {};
 }
 
 export default async function GuidePage({ params }: { params: Promise<{ slug: string }> }) {

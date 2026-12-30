@@ -45,7 +45,7 @@
     radial-gradient(70% 60% at 50% 0%, rgba(37, 99, 235, 0.1), rgba(37, 99, 235, 0) 70%),
     #ffffff;
 }
-/* RVYO → integration: two icon nodes joined by a line; a dot travels one way, RVYO to the integration, then restarts. */
+/* RYVO → integration: two icon nodes joined by a line; a dot travels one way, RYVO to the integration, then restarts. */
 .ix-link-art {
   display: flex;
   align-items: center;
@@ -591,7 +591,7 @@
 }
 
 /* ---------- Help card (left column under the FAQ heading) ---------- */
-/* "Still have a question?" card: Figma FAQ help card in RVYO blues. */
+/* "Still have a question?" card: Figma FAQ help card in RYVO blues. */
 .ix-help {
   display: flex;
   flex-direction: column;

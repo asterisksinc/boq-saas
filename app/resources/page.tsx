@@ -11,7 +11,7 @@ import "../resources.css";
 
 export const metadata: Metadata = pageMeta({
   path: "/resources",
-  title: "Resource Center | RVYO",
+  title: "Resource Center | RYVO",
   description: "Guides, templates, articles and answers to help interior design and build teams estimate better and run projects with clarity.",
 });
 
@@ -83,7 +83,7 @@ export default function ResourceCenterPage() {
         <div className="mp-head">
           <div>
             <Tag>Product Updates</Tag>
-            <h2 className="rv-h2">What&apos;s new in RVYO.</h2>
+            <h2 className="rv-h2">What&apos;s new in RYVO.</h2>
           </div>
           <a className="mp-link" href="/product-updates">
             All updates <ArrowRight aria-hidden="true" />

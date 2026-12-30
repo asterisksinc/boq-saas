@@ -10,8 +10,8 @@ import "../lead-page.css";
 
 export const metadata: Metadata = pageMeta({
   path: "/book-a-demo",
-  title: "Book a Demo | RVYO",
-  description: "Book a walkthrough of RVYO with our team, and see how it fits your business, your team, and your data.",
+  title: "Book a Demo | RYVO",
+  description: "Book a walkthrough of RYVO with our team, and see how it fits your business, your team, and your data.",
 });
 
 export default function BookADemoPage() {
@@ -20,9 +20,9 @@ export default function BookADemoPage() {
       <section className="lp-hero">
         <div className="lp-hero-copy rv-container">
           <Tag arrow>Book a Demo</Tag>
-          <h1>See how RVYO fits your business.</h1>
+          <h1>See how RYVO fits your business.</h1>
           <p className="rv-lead">
-            Tell us a little about your business and our team will walk you through RVYO, from leads and BOQs to invoices and margins, and show you how
+            Tell us a little about your business and our team will walk you through RYVO, from leads and BOQs to invoices and margins, and show you how
             we'll import your existing data.
           </p>
         </div>

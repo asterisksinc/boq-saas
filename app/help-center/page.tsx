@@ -9,8 +9,8 @@ import "../resources.css";
 
 export const metadata: Metadata = pageMeta({
   path: "/help-center",
-  title: "Help Center | RVYO",
-  description: "Answers on getting started, leads and projects, BOQs, invoicing, payments, integrations and your RVYO account.",
+  title: "Help Center | RYVO",
+  description: "Answers on getting started, leads and projects, BOQs, invoicing, payments, integrations and your RYVO account.",
 });
 
 const topicId = (title: string) => title.toLowerCase().replace(/[^a-z]+/g, "-");

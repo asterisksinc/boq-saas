@@ -1,4 +1,4 @@
-/* RVYO marketing home page — built from Figma "BOQ DESIGN ARENA" › PUBLIC PAGES › Home (327:10705).
+/* RYVO marketing home page — built from Figma "BOQ DESIGN ARENA" › PUBLIC PAGES › Home (327:10705).
    Everything is scoped under .rv-home so the rest of the app is unaffected. */
 
 .rv-home {
@@ -2013,7 +2013,7 @@
   background: var(--rv-brand);
 }
 
-/* RVYO logo over the hub circle baked into integrations.png (circle centre 50%/50%, colour #043BB5). */
+/* RYVO logo over the hub circle baked into integrations.png (circle centre 50%/50%, colour #043BB5). */
 .rv-integrations-hub {
   position: absolute;
   top: 50%;
@@ -2299,7 +2299,7 @@ html:has(.rv-home) {
   min-height: 520px;
 }
 
-/* Checker panel: the RVYO pixel motif, fading at the top and bottom edges. */
+/* Checker panel: the RYVO pixel motif, fading at the top and bottom edges. */
 .rv-cta-split-checker {
   position: absolute;
   top: 0;

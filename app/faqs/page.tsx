@@ -8,8 +8,8 @@ import "../resources.css";
 
 export const metadata: Metadata = pageMeta({
   path: "/faqs",
-  title: "FAQs | RVYO",
-  description: "Frequently asked questions about RVYO: what it does, who it's for, features, integrations and getting started.",
+  title: "FAQs | RYVO",
+  description: "Frequently asked questions about RYVO: what it does, who it's for, features, integrations and getting started.",
 });
 
 export default function FaqsPage() {
@@ -17,7 +17,7 @@ export default function FaqsPage() {
     <ResourcePage
       tag="FAQs"
       title="Frequently asked questions."
-      text="Everything you need to know about RVYO, its features and integrations, and how to get started."
+      text="Everything you need to know about RYVO, its features and integrations, and how to get started."
       heroExtra={
         <nav className="rs-chips rs-chips--hero" aria-label="FAQ topics">
           {FAQ_GROUPS.map((group) => (

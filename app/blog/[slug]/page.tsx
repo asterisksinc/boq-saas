@@ -13,7 +13,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const post = BLOG_POSTS.find((item) => item.slug === slug);
-  return post ? pageMeta({ path: `/blog/${slug}`, title: `${post.title} | RVYO Blog`, description: post.excerpt, type: "article" }) : {};
+  return post ? pageMeta({ path: `/blog/${slug}`, title: `${post.title} | RYVO Blog`, description: post.excerpt, type: "article" }) : {};
 }
 
 export default async function BlogPostPage({ params }: { params: Promise<{ slug: string }> }) {

@@ -32,14 +32,14 @@ import { DEEP_DIVES, PLATFORM_MAP, PRODUCT_FAQS, PRODUCT_INTEGRATIONS } from "@/
 import "../connect/connect.css";
 import "./product.css";
 
-// Figma "BOQ DESIGN ARENA" › Product Overview. Copy: "RVYO Product Overview: Page Copy".
+// Figma "BOQ DESIGN ARENA" › Product Overview. Copy: "RYVO Product Overview: Page Copy".
 // Testimonials stay hidden until lib/marketing/proof.ts has real customer quotes (per the copy doc).
 
 export const metadata: Metadata = pageMeta({
   path: "/product",
-  title: "Product Overview | RVYO",
+  title: "Product Overview | RYVO",
   description:
-    "RVYO is the operating platform for interior design and build businesses. Run leads, BOQs, proposals, projects, invoices, and margins in one connected workspace.",
+    "RYVO is the operating platform for interior design and build businesses. Run leads, BOQs, proposals, projects, invoices, and margins in one connected workspace.",
 });
 
 const CONNECTED_FLOWS = [
@@ -52,7 +52,7 @@ const CONNECTED_FLOWS = [
 ];
 
 const CONNECT_STEPS: [string, string][] = [
-  ["Connect your apps", "Link your lead forms, WhatsApp, email, and payment gateway. RVYO only reads the accounts and channels you choose."],
+  ["Connect your apps", "Link your lead forms, WhatsApp, email, and payment gateway. RYVO only reads the accounts and channels you choose."],
   ["Bring in a project", "Start from a template, or import a BOQ from Excel with its items, rates, and owners intact."],
   ["Add a few rules", "Start with the reminders and approvals your team chases most often. Add more once those are running."],
 ];
@@ -85,7 +85,7 @@ export default function ProductOverviewPage() {
       <section className="po-hero">
         <div className="po-hero-copy rv-container">
           <Tag arrow>Product Overview</Tag>
-          <h1>RVYO is the operating platform for interior design and build businesses.</h1>
+          <h1>RYVO is the operating platform for interior design and build businesses.</h1>
           <p className="rv-lead">
             Run leads, BOQs, proposals, projects, invoices, and margins in one connected workspace, from the first enquiry to the final payment.
           </p>
@@ -100,7 +100,7 @@ export default function ProductOverviewPage() {
           </div>
         </div>
         <div className="po-hero-shot rv-container">
-          <img src="/assets/home/hero-dashboard.png" alt="RVYO overview dashboard with analytics, projects and BOQs" width={1222} height={655} />
+          <img src="/assets/home/hero-dashboard.png" alt="RYVO overview dashboard with analytics, projects and BOQs" width={1222} height={655} />
         </div>
       </section>
 
@@ -129,7 +129,7 @@ export default function ProductOverviewPage() {
           ))}
         </ul>
         <p className="po-bridge">
-          <strong>One platform instead.</strong> RVYO connects the whole journey, so every number, file, and decision flows forward without being rebuilt.
+          <strong>One platform instead.</strong> RYVO connects the whole journey, so every number, file, and decision flows forward without being rebuilt.
         </p>
       </section>
 
@@ -139,11 +139,11 @@ export default function ProductOverviewPage() {
           <div>
             <Tag>End-to-End Flow</Tag>
             <h2 className="rv-h2">From first enquiry to final profit, in one continuous flow.</h2>
-            <p className="rv-lead">Follow a project through RVYO: Lead, BOQ, Proposal and Approval, Project, Invoice and Payment, Margin and Report.</p>
+            <p className="rv-lead">Follow a project through RYVO: Lead, BOQ, Proposal and Approval, Project, Invoice and Payment, Margin and Report.</p>
           </div>
         </div>
         <div className="po-shot po-shot--tall">
-          <img src="/assets/features/costing.jpg" alt="RVYO costing library with rates, margins and suppliers" loading="lazy" />
+          <img src="/assets/features/costing.jpg" alt="RYVO costing library with rates, margins and suppliers" loading="lazy" />
         </div>
         <ul className="po-points">
           {FLOW_POINTS.map(({ icon: Icon, tag, text }) => (
@@ -206,7 +206,7 @@ export default function ProductOverviewPage() {
                 <span className="po-flowmap-tile">
                   <img src="/assets/home/rvyo-mark.svg" alt="" />
                 </span>
-                <strong>RVYO</strong>
+                <strong>RYVO</strong>
                 <small>Your workspace</small>
               </span>
               <span className="po-flowmap-line" aria-hidden="true" />
@@ -244,7 +244,7 @@ export default function ProductOverviewPage() {
       <section className="po-section rv-container" id="modules">
         <div className="rv-section-head">
           <Tag>Module Deep Dives</Tag>
-          <h2 className="rv-h2">See what each part of RVYO does for your business.</h2>
+          <h2 className="rv-h2">See what each part of RYVO does for your business.</h2>
           <p className="rv-lead">Five groups of modules, each solving a real problem in how design and build businesses work.</p>
         </div>
         <ul className="po-bento">
@@ -294,7 +294,7 @@ export default function ProductOverviewPage() {
             </div>
           </div>
           <div className="po-shot">
-            <img src="/assets/home/hero-dashboard.png" alt="RVYO home dashboard" loading="lazy" />
+            <img src="/assets/home/hero-dashboard.png" alt="RYVO home dashboard" loading="lazy" />
           </div>
           <ul className="po-points">
             {dashboardPoints.map(({ icon: Icon, tag, text }) => (
@@ -344,11 +344,11 @@ export default function ProductOverviewPage() {
 
       <FaqSection
         tag="FAQs"
-        title="Everything you need to know about RVYO."
+        title="Everything you need to know about RYVO."
         faqs={PRODUCT_FAQS}
         help={{
           title: "Still have a question?",
-          text: "Our team will walk you through RVYO and show you how it fits your business.",
+          text: "Our team will walk you through RYVO and show you how it fits your business.",
           cta: "Talk to Us",
           href: "/contact",
         }}
@@ -357,12 +357,12 @@ export default function ProductOverviewPage() {
       <Testimonials
         tag="Testimonials"
         title="Teams that replaced ten tools with one."
-        text="Hear how design and build businesses use RVYO to stay organised, quote faster, and see their margins."
+        text="Hear how design and build businesses use RYVO to stay organised, quote faster, and see their margins."
       />
 
       <CtaBand
         title="Run your entire business on one platform."
-        text="Start free, or book a demo and see how RVYO fits your business, your team, and your data."
+        text="Start free, or book a demo and see how RYVO fits your business, your team, and your data."
       />
     </SiteShell>
   );

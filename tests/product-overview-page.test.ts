@@ -11,11 +11,11 @@ describe("Product Overview page", () => {
 
   it("uses the copy from the website doc", () => {
     for (const text of [
-      "RVYO is the operating platform for interior design and build businesses.",
+      "RYVO is the operating platform for interior design and build businesses.",
       "Your business runs on ten tools. Your profit leaks between them.",
       "Every module you need, connected from the start.",
       "From first enquiry to final profit, in one continuous flow.",
-      "See what each part of RVYO does for your business.",
+      "See what each part of RYVO does for your business.",
       "Start every day knowing exactly what needs your attention.",
       "Connect the channels that bring in clients and payments.",
       "One platform instead.",

@@ -8,7 +8,7 @@ import "../resources.css";
 
 export const metadata: Metadata = pageMeta({
   path: "/blog",
-  title: "Blog | RVYO",
+  title: "Blog | RYVO",
   description: "Practical ideas on estimating, BOQs, margins and running an interior design and build business.",
 });
 

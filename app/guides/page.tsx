@@ -7,7 +7,7 @@ import "../resources.css";
 
 export const metadata: Metadata = pageMeta({
   path: "/guides",
-  title: "Guides | RVYO",
+  title: "Guides | RYVO",
   description: "Step-by-step guides for building accurate BOQs, pricing for healthy margins and running projects from enquiry to handover.",
 });
 

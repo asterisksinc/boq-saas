@@ -4,7 +4,7 @@ import { FEATURE_LINKS, featureHref } from "@/lib/marketing/features";
 import { modulePath } from "@/lib/marketing/modules";
 import { CONTACT_HREF, DEMO_HREF } from "@/lib/marketing/lead-form";
 
-// Shared building blocks for the RVYO marketing pages (Home, Features). Styles live in app/home.css under .rv-home.
+// Shared building blocks for the RYVO marketing pages (Home, Features). Styles live in app/home.css under .rv-home.
 
 /** Store listings for the mobile apps. Placeholders until the listings are live. */
 
@@ -41,7 +41,7 @@ const integrationIcons: { name: string; file: string; ext?: string; x: number; y
   { name: "Custom Website", file: "custom-website", ext: "png", x: 64.7, y: 77.35 },
 ];
 
-/** Tile grid with the RVYO hub in the middle and the six integration icons around it. */
+/** Tile grid with the RYVO hub in the middle and the six integration icons around it. */
 export function IntegrationsArt({ className = "" }: { className?: string }) {
   return (
     <div className={`rv-integrations-art ${className}`.trim()}>
@@ -54,13 +54,13 @@ export function IntegrationsArt({ className = "" }: { className?: string }) {
         ))}
       </ul>
       <span className="rv-integrations-hub">
-        <img src="/assets/home/rvyo-logo.png" alt="RVYO" />
+        <img src="/assets/home/rvyo-logo.png" alt="RYVO" />
       </span>
     </div>
   );
 }
 
-/** "Connect your platforms": RVYO hub with the integration icons around it. */
+/** "Connect your platforms": RYVO hub with the integration icons around it. */
 export function IntegrationsSection({ tag, title, text, id = "integrations" }: { tag: string; title: React.ReactNode; text: string; id?: string }) {
   return (
     <section className="rv-integrations" id={id}>
@@ -208,7 +208,7 @@ const footerColumns: FooterGroup[][] = [
     ["Resources", ["Resource Center", "Blog", "BOQ Templates", "Costing Templates", "Guides", "Product Updates", "Help Center", "FAQs"]],
   ],
   [
-    ["Company", ["About RVYO", "Contact", "Book a Demo"]],
+    ["Company", ["About RYVO", "Contact", "Book a Demo"]],
     ["Legal", Object.keys(legalLinks)],
   ],
 ];
@@ -227,7 +227,7 @@ function footerHref(group: string, item: string, home: string) {
   if (item === "Vendor Marketplace") return modulePath["vendor-marketplace"];
   if (item === "Client Portal") return modulePath["client-portal"];
   if (item === "Mood Board Generator") return modulePath["mood-boards"];
-  if (item === "About RVYO") return "/about";
+  if (item === "About RYVO") return "/about";
   if (group === "Product" && ["Relationship & Projects", "Design & Estimations", "Sales & Finance"].includes(item)) return "/features#core-features";
   if (item === "Pricing") return "/pricing";
   if (group === "Integrations") return item in integrationLinks ? `/connect/${integrationLinks[item]}` : "/connect";
@@ -250,7 +250,7 @@ export function SiteFooter({ onHome = false }: { onHome?: boolean }) {
                 <br />
                 Run a better business.
               </h2>
-              <p>RVYO brings the commercial workflow of interior design teams into one connected platform</p>
+              <p>RYVO brings the commercial workflow of interior design teams into one connected platform</p>
             </div>
             <a className="rv-footer-start" href="/register">
               Get Started <ChevronRight />
@@ -314,8 +314,8 @@ export function SiteFooter({ onHome = false }: { onHome?: boolean }) {
             <small>© 2026 Rvyo, Pvt. Ltd.</small>
           </div>
           <div className="rv-footer-brand">
-            <a className="rv-logo" href="/" aria-label="RVYO home">
-              RVYO
+            <a className="rv-logo" href="/" aria-label="RYVO home">
+              RYVO
               <img src="/assets/home/rvyo-mark.svg" alt="" aria-hidden="true" />
             </a>
             <span className="rv-footer-credit">assembled by Asterisks.Inc</span>

@@ -8,14 +8,14 @@ import "../resources.css";
 
 export const metadata: Metadata = pageMeta({
   path: "/product-updates",
-  title: "Product Updates | RVYO",
-  description: "What's new in RVYO: new features and improvements, release by release.",
+  title: "Product Updates | RYVO",
+  description: "What's new in RYVO: new features and improvements, release by release.",
 });
 
 export default function ProductUpdatesPage() {
   const months = [...new Set(PRODUCT_UPDATES.map((u) => u.date.slice(0, 7)))];
   return (
-    <ResourcePage tag="Product Updates" title="What's new in RVYO." text="New features and improvements, release by release.">
+    <ResourcePage tag="Product Updates" title="What's new in RYVO." text="New features and improvements, release by release.">
       <section className="mp-section rv-container rs-first">
         <div className="rs-timeline">
           {months.map((month) => (

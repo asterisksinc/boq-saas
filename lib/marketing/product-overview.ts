@@ -1,7 +1,7 @@
 import type { IntegrationSlug } from "@/lib/marketing/integrations";
 import type { FeatureSlug } from "@/lib/marketing/features";
 
-// Copy: "RVYO Product Overview: Page Copy" (website copy doc). Layout: Figma "BOQ DESIGN ARENA" › Product Overview.
+// Copy: "RYVO Product Overview: Page Copy" (website copy doc). Layout: Figma "BOQ DESIGN ARENA" › Product Overview.
 
 export type MapGroup = { name: string; modules: { name: string; slug: FeatureSlug }[] };
 
@@ -90,41 +90,41 @@ export const DEEP_DIVES = [
 
 /** Smart Integrations, in flow order: capture, communicate, collect. */
 export const PRODUCT_INTEGRATIONS: { stage: "Capture" | "Communicate" | "Collect"; name: string; slug: IntegrationSlug; text: string }[] = [
-  { stage: "Capture", name: "Custom Website", slug: "custom-website", text: "Send enquiries from your own website directly into your RVYO lead pipeline." },
-  { stage: "Capture", name: "Google Ads", slug: "google-ads", text: "Bring leads from your Google Ads campaigns into RVYO so you can track and follow up." },
-  { stage: "Capture", name: "Meta Ads", slug: "meta-ads", text: "Bring leads from your Meta Ads campaigns into RVYO, ready for follow-up." },
-  { stage: "Communicate", name: "WhatsApp", slug: "whatsapp", text: "Reach clients on the channel they already use, with RVYO keeping the context." },
-  { stage: "Communicate", name: "Email", slug: "email", text: "Send proposals, invoices, and updates to clients directly from RVYO." },
+  { stage: "Capture", name: "Custom Website", slug: "custom-website", text: "Send enquiries from your own website directly into your RYVO lead pipeline." },
+  { stage: "Capture", name: "Google Ads", slug: "google-ads", text: "Bring leads from your Google Ads campaigns into RYVO so you can track and follow up." },
+  { stage: "Capture", name: "Meta Ads", slug: "meta-ads", text: "Bring leads from your Meta Ads campaigns into RYVO, ready for follow-up." },
+  { stage: "Communicate", name: "WhatsApp", slug: "whatsapp", text: "Reach clients on the channel they already use, with RYVO keeping the context." },
+  { stage: "Communicate", name: "Email", slug: "email", text: "Send proposals, invoices, and updates to clients directly from RYVO." },
   { stage: "Collect", name: "Razorpay", slug: "razorpay", text: "Let clients pay invoices online, with payments reaching your bank account directly." },
 ];
 
 export const PRODUCT_FAQS: { q: string; a: string }[] = [
   {
-    q: "What is RVYO?",
-    a: "RVYO is an operating platform for interior design and build businesses. It connects leads, BOQs, proposals, approvals, projects, invoices, payments, expenses, and margins in one workspace.",
+    q: "What is RYVO?",
+    a: "RYVO is an operating platform for interior design and build businesses. It connects leads, BOQs, proposals, approvals, projects, invoices, payments, expenses, and margins in one workspace.",
   },
   {
-    q: "Who is RVYO built for?",
-    a: "RVYO is built for interior designers, design studios, architecture firms, turnkey contractors, design-build firms, modular furniture companies, interior contractors, and growing project teams.",
+    q: "Who is RYVO built for?",
+    a: "RYVO is built for interior designers, design studios, architecture firms, turnkey contractors, design-build firms, modular furniture companies, interior contractors, and growing project teams.",
   },
   {
-    q: "What can I do with RVYO?",
+    q: "What can I do with RYVO?",
     a: "You can capture and track leads, build room-wise BOQs, create proposals, request client approvals, manage project stages and tasks, send GST-ready invoices, record payments, track expenses and margins, and export reports.",
   },
   {
-    q: "How is RVYO different from using separate tools?",
+    q: "How is RYVO different from using separate tools?",
     a: "Your data flows between modules instead of being retyped. An approved BOQ feeds proposals and invoices, and payments and expenses roll into margin tracking, so you work from one source of truth.",
   },
   {
-    q: "Can I move my existing data into RVYO?",
+    q: "Can I move my existing data into RYVO?",
     a: "Yes. We import your existing data and hand it over ready to use. Share your current tools and we'll confirm what can be migrated. You can also import estimates yourself using our Excel import template.",
   },
   {
-    q: "Which integrations does RVYO support?",
-    a: "RVYO connects with Email, WhatsApp, Google Ads, Meta Ads, your custom website, and Razorpay, so leads, client communication, and payments reach your workspace.",
+    q: "Which integrations does RYVO support?",
+    a: "RYVO connects with Email, WhatsApp, Google Ads, Meta Ads, your custom website, and Razorpay, so leads, client communication, and payments reach your workspace.",
   },
   {
-    q: "Does RVYO support GST invoicing and online payments?",
+    q: "Does RYVO support GST invoicing and online payments?",
     a: "Yes. You can link your GST number and send invoices with the standard 18% GST or the rate applicable to your services under the Indian GST Act. If Razorpay is integrated, clients can pay directly.",
   },
   {

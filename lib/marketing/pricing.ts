@@ -22,7 +22,7 @@ export const PLANS: Record<Plan["id"], Plan> = {
   },
   premium: {
     id: "premium",
-    title: "RVYO Premium",
+    title: "RYVO Premium",
     copy: "Run a more organised, profitable, and scalable design business.",
     monthly: null,
     yearly: null,

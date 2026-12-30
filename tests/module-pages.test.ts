@@ -37,7 +37,7 @@ describe("Module pages (Moodboards, Vendor Marketplace, Client Portal)", () => {
     const middleware = read("middleware.ts");
     for (const path of ["/about", "/vendor-marketplace", "/client-portal"]) expect(middleware).toContain(`"${path}"`);
     const footer = read("components/home/MarketingBlocks.tsx");
-    for (const item of ["Vendor Marketplace", "Mood Board Generator", "Client Portal", "About RVYO"]) expect(footer).toContain(`"${item}"`);
+    for (const item of ["Vendor Marketplace", "Mood Board Generator", "Client Portal", "About RYVO"]) expect(footer).toContain(`"${item}"`);
   });
 });
 

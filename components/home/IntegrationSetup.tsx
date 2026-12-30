@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { Check, CircleCheck, Search } from "lucide-react";
 
 // "Live in three steps" card from Figma › Integration - Detail page: step list on the left (active step expanded
-// with a progress bar, auto-advancing), a mock of the matching RVYO screen on the right.
+// with a progress bar, auto-advancing), a mock of the matching RYVO screen on the right.
 
 type Step = { title: string; text: string };
 
@@ -63,14 +63,14 @@ export default function IntegrationSetup({ name, icon, steps }: { name: string; 
               <span />
               <img src={icon} alt="" />
             </div>
-            <strong>RVYO wants to connect to {name}</strong>
+            <strong>RYVO wants to connect to {name}</strong>
             <small>Review and authorise access</small>
             <ul>
               <li>
                 <Check /> Secure, authorised connection
               </li>
               <li>
-                <Check /> Sync activity into your RVYO workflow
+                <Check /> Sync activity into your RYVO workflow
               </li>
               <li>
                 <Check /> Disconnect anytime from Integrations

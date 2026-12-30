@@ -1,6 +1,6 @@
 /**
- * RVYO legal pages. Generated from "RVYO - WEBSITE COPY NOV" (Legal Pages tab): drafting notes, citation tags and
- * lawyer-review reminders are left out, and "BOQ Builder" reads RVYO. Placeholders such as [Insert Legal Entity Name]
+ * RYVO legal pages. Generated from "RYVO - WEBSITE COPY NOV" (Legal Pages tab): drafting notes, citation tags and
+ * lawyer-review reminders are left out, and "BOQ Builder" reads RYVO. Placeholders such as [Insert Legal Entity Name]
  * are filled from lib/legal/details.ts.
  */
 
@@ -23,7 +23,7 @@ export const LEGAL_POLICIES = {
   "privacy-policy": {
     "eyebrow": "Privacy Policy",
     "title": "How we protect your information",
-    "intro": "How RVYO collects, uses, stores, shares and protects your personal and business data.",
+    "intro": "How RYVO collects, uses, stores, shares and protects your personal and business data.",
     "effectiveDate": "01 December 2026",
     "lastUpdated": "01 December 2026",
     "blocks": [
@@ -33,11 +33,11 @@ export const LEGAL_POLICIES = {
       },
       {
         "t": "p",
-        "html": "Welcome to RVYO (\"we\", \"us\", \"our\", or \"the Platform\"). We are committed to protecting your privacy and ensuring the security of your personal and business data. This Privacy Policy explains how we collect, use, store, share, and protect information when you access or use our RVYO platform, website, and related services (collectively, the \"Services\")."
+        "html": "Welcome to RYVO (\"we\", \"us\", \"our\", or \"the Platform\"). We are committed to protecting your privacy and ensuring the security of your personal and business data. This Privacy Policy explains how we collect, use, store, share, and protect information when you access or use our RYVO platform, website, and related services (collectively, the \"Services\")."
       },
       {
         "t": "p",
-        "html": "RVYO is a construction technology platform that enables builders, contractors, estimators, architects, and construction professionals to create Bills of Quantities (BOQs), manage project costing, generate proposals, issue invoices, track project activities, and collaborate with clients and team members."
+        "html": "RYVO is a construction technology platform that enables builders, contractors, estimators, architects, and construction professionals to create Bills of Quantities (BOQs), manage project costing, generate proposals, issue invoices, track project activities, and collaborate with clients and team members."
       },
       {
         "t": "p",
@@ -55,12 +55,12 @@ export const LEGAL_POLICIES = {
         "t": "ul",
         "items": [
           "<b>Website visitors:</b> Individuals who visit our website at [insert website URL].",
-          "<b>Registered users:</b> Individuals who create accounts and use the RVYO platform.",
+          "<b>Registered users:</b> Individuals who create accounts and use the RYVO platform.",
           "<b>Organisation administrators:</b> Individuals who manage organisational accounts, teams, and subscriptions.",
           "<b>Team members:</b> Individuals invited to join organisations and collaborate on projects.",
           "<b>Clients and external collaborators:</b> Individuals who interact with organisation projects through client portals, proposals, invoices, or approvals.",
           "<b>Prospects and leads:</b> Individuals who request demos, contact our sales team, or subscribe to marketing communications.",
-          "<b>Job applicants:</b> Individuals who apply for employment opportunities with RVYO."
+          "<b>Job applicants:</b> Individuals who apply for employment opportunities with RYVO."
         ]
       },
       {
@@ -70,7 +70,7 @@ export const LEGAL_POLICIES = {
       {
         "t": "ul",
         "items": [
-          "<b>Customer data processed on behalf of organisations:</b> When organisations use RVYO to manage their own projects, BOQs, proposals, invoices, and client data, we act as a data processor on behalf of the organisation (the data controller). The organisation's own privacy policy governs how they collect and use personal data. We process such data only in accordance with the organisation's instructions and our Data Processing Agreement (DPA).",
+          "<b>Customer data processed on behalf of organisations:</b> When organisations use RYVO to manage their own projects, BOQs, proposals, invoices, and client data, we act as a data processor on behalf of the organisation (the data controller). The organisation's own privacy policy governs how they collect and use personal data. We process such data only in accordance with the organisation's instructions and our Data Processing Agreement (DPA).",
           "<b>Third-party websites and services:</b> Our Services may contain links to third-party websites, integrations, or services. We are not responsible for the privacy practices of those third parties. We encourage you to review their privacy policies."
         ]
       },
@@ -137,7 +137,7 @@ export const LEGAL_POLICIES = {
       },
       {
         "t": "p",
-        "html": "When you use RVYO to manage projects, BOQs, proposals, invoices, and documents, you may upload or enter:"
+        "html": "When you use RYVO to manage projects, BOQs, proposals, invoices, and documents, you may upload or enter:"
       },
       {
         "t": "ul",
@@ -156,7 +156,7 @@ export const LEGAL_POLICIES = {
       },
       {
         "t": "p",
-        "html": "<b>Important:</b> You are responsible for ensuring that you have the legal right to share any personal data you upload to RVYO. We act as a data processor for this information and process it only on your instructions."
+        "html": "<b>Important:</b> You are responsible for ensuring that you have the legal right to share any personal data you upload to RYVO. We act as a data processor for this information and process it only on your instructions."
       },
       {
         "t": "h4",
@@ -528,7 +528,7 @@ export const LEGAL_POLICIES = {
       },
       {
         "t": "p",
-        "html": "When you use RVYO as part of an organisational account, your information (including project data, BOQs, proposals, invoices, and client details) may be accessible to:"
+        "html": "When you use RYVO as part of an organisational account, your information (including project data, BOQs, proposals, invoices, and client details) may be accessible to:"
       },
       {
         "t": "ul",
@@ -701,7 +701,7 @@ export const LEGAL_POLICIES = {
       },
       {
         "t": "p",
-        "html": "RVYO operates globally, and your information may be transferred to, stored, and processed in countries other than your own. These countries may have data protection laws that differ from those of your country."
+        "html": "RYVO operates globally, and your information may be transferred to, stored, and processed in countries other than your own. These countries may have data protection laws that differ from those of your country."
       },
       {
         "t": "p",
@@ -802,7 +802,7 @@ export const LEGAL_POLICIES = {
       },
       {
         "t": "p",
-        "html": "<b>RVYO<br> </b>Attn: Data Protection Officer<br> [Insert Company Address]<br> [Insert City, State, Postal Code]<br> [Insert Country]"
+        "html": "<b>RYVO<br> </b>Attn: Data Protection Officer<br> [Insert Company Address]<br> [Insert City, State, Postal Code]<br> [Insert Country]"
       },
       {
         "t": "p",
@@ -939,7 +939,7 @@ export const LEGAL_POLICIES = {
       },
       {
         "t": "p",
-        "html": "<b>By Mail:<br> </b>RVYO<br> Attn: Data Protection Officer<br> [Insert Company Address]<br> [Insert City, State, Postal Code]<br> [Insert Country]"
+        "html": "<b>By Mail:<br> </b>RYVO<br> Attn: Data Protection Officer<br> [Insert Company Address]<br> [Insert City, State, Postal Code]<br> [Insert Country]"
       },
       {
         "t": "p",
@@ -956,9 +956,9 @@ export const LEGAL_POLICIES = {
       {
         "t": "ul",
         "items": [
-          "<b>For website visitors, prospects, and marketing contacts:</b> RVYO acts as the data controller.",
-          "<b>For registered users and organisational accounts:</b> RVYO acts as the data controller for account, billing, and usage data.",
-          "<b>For project, BOQ, proposal, invoice, and client data entered by organisations:</b> RVYO acts as the data processor on behalf of the organisation (the data controller)."
+          "<b>For website visitors, prospects, and marketing contacts:</b> RYVO acts as the data controller.",
+          "<b>For registered users and organisational accounts:</b> RYVO acts as the data controller for account, billing, and usage data.",
+          "<b>For project, BOQ, proposal, invoice, and client data entered by organisations:</b> RYVO acts as the data processor on behalf of the organisation (the data controller)."
         ]
       },
       {
@@ -1015,20 +1015,20 @@ export const LEGAL_POLICIES = {
       },
       {
         "t": "p",
-        "html": "Thank you for trusting RVYO with your data. We are committed to protecting your privacy and building a secure, transparent platform for the construction industry."
+        "html": "Thank you for trusting RYVO with your data. We are committed to protecting your privacy and building a secure, transparent platform for the construction industry."
       }
     ]
   },
   "terms-of-service": {
     "eyebrow": "Terms of Service",
-    "title": "The terms for using RVYO",
-    "intro": "The agreement that governs your access to and use of the RVYO platform, website and services.",
+    "title": "The terms for using RYVO",
+    "intro": "The agreement that governs your access to and use of the RYVO platform, website and services.",
     "effectiveDate": "[Insert Date]",
     "lastUpdated": "[Insert Date]",
     "blocks": [
       {
         "t": "p",
-        "html": "These Terms of Service (“<b>Terms</b>”) govern your access to and use of the RVYO platform, website, mobile application, and related services (collectively, the “<b>Services</b>”) provided by <b>[Insert Legal Entity Name]</b> (“<b>RVYO</b>,” “<b>we</b>,” “<b>us</b>,” or “<b>our</b>”)."
+        "html": "These Terms of Service (“<b>Terms</b>”) govern your access to and use of the RYVO platform, website, mobile application, and related services (collectively, the “<b>Services</b>”) provided by <b>[Insert Legal Entity Name]</b> (“<b>RYVO</b>,” “<b>we</b>,” “<b>us</b>,” or “<b>our</b>”)."
       },
       {
         "t": "p",
@@ -1052,7 +1052,7 @@ export const LEGAL_POLICIES = {
           "“<b>Service Data</b>” means data generated through your use of the Services, including usage data, logs, diagnostics, and technical information.",
           "“<b>Subscription</b>” means your paid or free access to the Services under an applicable plan.",
           "“<b>Order Form</b>” means the signup flow, pricing page, invoice, quotation, or other document that identifies your Subscription, fees, and plan details.",
-          "“<b>Documentation</b>” means RVYO’s user guides, help articles, product documentation, and support materials."
+          "“<b>Documentation</b>” means RYVO’s user guides, help articles, product documentation, and support materials."
         ]
       },
       {
@@ -1085,12 +1085,12 @@ export const LEGAL_POLICIES = {
           "Maintaining the confidentiality of your login credentials.",
           "Restricting access to your Account and devices.",
           "Ensuring that Users under your Organisation comply with these Terms.",
-          "Promptly notifying RVYO of unauthorised access or suspected security incidents."
+          "Promptly notifying RYVO of unauthorised access or suspected security incidents."
         ]
       },
       {
         "t": "p",
-        "html": "RVYO is not responsible for losses arising from unauthorised access caused by your failure to protect account credentials."
+        "html": "RYVO is not responsible for losses arising from unauthorised access caused by your failure to protect account credentials."
       },
       {
         "t": "h3",
@@ -1110,7 +1110,7 @@ export const LEGAL_POLICIES = {
       },
       {
         "t": "p",
-        "html": "Subject to your compliance with these Terms and applicable plan limits, RVYO grants you a limited, non-exclusive, non-transferable, revocable right to access and use the Services for your internal business purposes."
+        "html": "Subject to your compliance with these Terms and applicable plan limits, RYVO grants you a limited, non-exclusive, non-transferable, revocable right to access and use the Services for your internal business purposes."
       },
       {
         "t": "h3",
@@ -1167,14 +1167,14 @@ export const LEGAL_POLICIES = {
           "Attempt to gain unauthorised access to the Services or other user accounts.",
           "Interfere with, disrupt, or impair the Services.",
           "Reverse engineer, decompile, or attempt to extract source code, except where permitted by applicable law.",
-          "Resell, sublicense, or provide the Services to third parties without RVYO’s written consent.",
+          "Resell, sublicense, or provide the Services to third parties without RYVO’s written consent.",
           "Use the Services to send spam, unlawful marketing, or unsolicited communications.",
-          "Misrepresent your identity or affiliation with RVYO."
+          "Misrepresent your identity or affiliation with RYVO."
         ]
       },
       {
         "t": "p",
-        "html": "RVYO may suspend or terminate access where these restrictions are breached."
+        "html": "RYVO may suspend or terminate access where these restrictions are breached."
       },
       {
         "t": "h2",
@@ -1190,15 +1190,15 @@ export const LEGAL_POLICIES = {
       },
       {
         "t": "p",
-        "html": "RVYO does not claim ownership of your Customer Data."
+        "html": "RYVO does not claim ownership of your Customer Data."
       },
       {
         "t": "h3",
-        "text": "4.2 Licence to RVYO"
+        "text": "4.2 Licence to RYVO"
       },
       {
         "t": "p",
-        "html": "You grant RVYO a limited, worldwide, non-exclusive licence to host, store, process, reproduce, transmit, and display Customer Data solely as necessary to provide, maintain, secure, support, and improve the Services."
+        "html": "You grant RYVO a limited, worldwide, non-exclusive licence to host, store, process, reproduce, transmit, and display Customer Data solely as necessary to provide, maintain, secure, support, and improve the Services."
       },
       {
         "t": "h3",
@@ -1223,11 +1223,11 @@ export const LEGAL_POLICIES = {
       },
       {
         "t": "p",
-        "html": "Where RVYO processes personal data on your behalf, RVYO acts as a data processor and you act as a data fiduciary or controller, as applicable under Indian law."
+        "html": "Where RYVO processes personal data on your behalf, RYVO acts as a data processor and you act as a data fiduciary or controller, as applicable under Indian law."
       },
       {
         "t": "p",
-        "html": "RVYO will process personal data only in accordance with your instructions, these Terms, and applicable law."
+        "html": "RYVO will process personal data only in accordance with your instructions, these Terms, and applicable law."
       },
       {
         "t": "h3",
@@ -1235,7 +1235,7 @@ export const LEGAL_POLICIES = {
       },
       {
         "t": "p",
-        "html": "RVYO uses commercially reasonable technical and organisational measures to protect Customer Data."
+        "html": "RYVO uses commercially reasonable technical and organisational measures to protect Customer Data."
       },
       {
         "t": "p",
@@ -1251,7 +1251,7 @@ export const LEGAL_POLICIES = {
       },
       {
         "t": "p",
-        "html": "Upon termination or expiration of your Subscription, RVYO may retain or delete Customer Data in accordance with its data-retention practices and applicable law."
+        "html": "Upon termination or expiration of your Subscription, RYVO may retain or delete Customer Data in accordance with its data-retention practices and applicable law."
       },
       {
         "t": "h2",
@@ -1259,11 +1259,11 @@ export const LEGAL_POLICIES = {
       },
       {
         "t": "h3",
-        "text": "5.1 RVYO intellectual property"
+        "text": "5.1 RYVO intellectual property"
       },
       {
         "t": "p",
-        "html": "RVYO and its licensors own all rights, title, and interest in the Services, including:"
+        "html": "RYVO and its licensors own all rights, title, and interest in the Services, including:"
       },
       {
         "t": "ul",
@@ -1289,7 +1289,7 @@ export const LEGAL_POLICIES = {
       },
       {
         "t": "p",
-        "html": "If you provide feedback, suggestions, or ideas regarding the Services, you grant RVYO a perpetual, worldwide, royalty-free licence to use such feedback to improve and develop the Services."
+        "html": "If you provide feedback, suggestions, or ideas regarding the Services, you grant RYVO a perpetual, worldwide, royalty-free licence to use such feedback to improve and develop the Services."
       },
       {
         "t": "h3",
@@ -1304,7 +1304,7 @@ export const LEGAL_POLICIES = {
         "items": [
           "Copy, modify, or create derivative works from the Services.",
           "Remove proprietary notices or branding.",
-          "Use RVYO’s name, logo, or branding without written permission.",
+          "Use RYVO’s name, logo, or branding without written permission.",
           "Access the Services through unauthorised automated means."
         ]
       },
@@ -1318,7 +1318,7 @@ export const LEGAL_POLICIES = {
       },
       {
         "t": "p",
-        "html": "RVYO may offer Free and Paid plans. The features, limits, and pricing applicable to your plan are described on the pricing page, Order Form, or account billing section."
+        "html": "RYVO may offer Free and Paid plans. The features, limits, and pricing applicable to your plan are described on the pricing page, Order Form, or account billing section."
       },
       {
         "t": "h3",
@@ -1350,7 +1350,7 @@ export const LEGAL_POLICIES = {
       },
       {
         "t": "p",
-        "html": "RVYO will provide reasonable notice of renewal where required by applicable law."
+        "html": "RYVO will provide reasonable notice of renewal where required by applicable law."
       },
       {
         "t": "h3",
@@ -1358,7 +1358,7 @@ export const LEGAL_POLICIES = {
       },
       {
         "t": "p",
-        "html": "If payment is not received by the due date, RVYO may suspend or restrict access to the Services."
+        "html": "If payment is not received by the due date, RYVO may suspend or restrict access to the Services."
       },
       {
         "t": "h3",
@@ -1374,7 +1374,7 @@ export const LEGAL_POLICIES = {
       },
       {
         "t": "p",
-        "html": "RVYO may change pricing or plan features. Where required, RVYO will provide advance notice before changes apply to your Subscription."
+        "html": "RYVO may change pricing or plan features. Where required, RYVO will provide advance notice before changes apply to your Subscription."
       },
       {
         "t": "h2",
@@ -1386,7 +1386,7 @@ export const LEGAL_POLICIES = {
       },
       {
         "t": "p",
-        "html": "RVYO may offer a Free Plan with limited features, storage, users, projects, or other usage limits."
+        "html": "RYVO may offer a Free Plan with limited features, storage, users, projects, or other usage limits."
       },
       {
         "t": "h3",
@@ -1394,7 +1394,7 @@ export const LEGAL_POLICIES = {
       },
       {
         "t": "p",
-        "html": "RVYO may modify, suspend, or discontinue the Free Plan at any time."
+        "html": "RYVO may modify, suspend, or discontinue the Free Plan at any time."
       },
       {
         "t": "h3",
@@ -1437,7 +1437,7 @@ export const LEGAL_POLICIES = {
       },
       {
         "t": "p",
-        "html": "RVYO does not control third-party platforms and is not responsible for their availability, functionality, security, or actions."
+        "html": "RYVO does not control third-party platforms and is not responsible for their availability, functionality, security, or actions."
       },
       {
         "t": "h3",
@@ -1445,7 +1445,7 @@ export const LEGAL_POLICIES = {
       },
       {
         "t": "p",
-        "html": "Third parties may change, restrict, or discontinue their services or APIs. RVYO may modify or discontinue an integration where necessary."
+        "html": "Third parties may change, restrict, or discontinue their services or APIs. RYVO may modify or discontinue an integration where necessary."
       },
       {
         "t": "h2",
@@ -1457,7 +1457,7 @@ export const LEGAL_POLICIES = {
       },
       {
         "t": "p",
-        "html": "RVYO aims to provide reliable access to the Services but does not guarantee uninterrupted or error-free availability."
+        "html": "RYVO aims to provide reliable access to the Services but does not guarantee uninterrupted or error-free availability."
       },
       {
         "t": "h3",
@@ -1465,7 +1465,7 @@ export const LEGAL_POLICIES = {
       },
       {
         "t": "p",
-        "html": "RVYO may perform maintenance, updates, or changes to the Services. Where possible, RVYO will provide reasonable notice of planned downtime."
+        "html": "RYVO may perform maintenance, updates, or changes to the Services. Where possible, RYVO will provide reasonable notice of planned downtime."
       },
       {
         "t": "h3",
@@ -1477,7 +1477,7 @@ export const LEGAL_POLICIES = {
       },
       {
         "t": "p",
-        "html": "RVYO may provide support through email, in-app chat, help centre, or other channels described on its website."
+        "html": "RYVO may provide support through email, in-app chat, help centre, or other channels described on its website."
       },
       {
         "t": "h2",
@@ -1489,7 +1489,7 @@ export const LEGAL_POLICIES = {
       },
       {
         "t": "p",
-        "html": "RVYO warrants that it will provide the Services with reasonable skill and care."
+        "html": "RYVO warrants that it will provide the Services with reasonable skill and care."
       },
       {
         "t": "h3",
@@ -1501,7 +1501,7 @@ export const LEGAL_POLICIES = {
       },
       {
         "t": "p",
-        "html": "To the maximum extent permitted by law, RVYO disclaims all implied warranties, including warranties of merchantability, fitness for a particular purpose, accuracy, and non-infringement."
+        "html": "To the maximum extent permitted by law, RYVO disclaims all implied warranties, including warranties of merchantability, fitness for a particular purpose, accuracy, and non-infringement."
       },
       {
         "t": "h3",
@@ -1509,7 +1509,7 @@ export const LEGAL_POLICIES = {
       },
       {
         "t": "p",
-        "html": "RVYO does not provide legal, tax, accounting, financial, or construction advice."
+        "html": "RYVO does not provide legal, tax, accounting, financial, or construction advice."
       },
       {
         "t": "p",
@@ -1525,7 +1525,7 @@ export const LEGAL_POLICIES = {
       },
       {
         "t": "p",
-        "html": "To the maximum extent permitted by law, RVYO shall not be liable for indirect, incidental, special, consequential, or punitive damages, including loss of profits, revenue, goodwill, data, or business interruption."
+        "html": "To the maximum extent permitted by law, RYVO shall not be liable for indirect, incidental, special, consequential, or punitive damages, including loss of profits, revenue, goodwill, data, or business interruption."
       },
       {
         "t": "h3",
@@ -1533,7 +1533,7 @@ export const LEGAL_POLICIES = {
       },
       {
         "t": "p",
-        "html": "Subject to applicable law, RVYO’s total aggregate liability arising from or relating to the Services shall not exceed the fees paid by you to RVYO in the 12 months preceding the event giving rise to the claim."
+        "html": "Subject to applicable law, RYVO’s total aggregate liability arising from or relating to the Services shall not exceed the fees paid by you to RYVO in the 12 months preceding the event giving rise to the claim."
       },
       {
         "t": "h3",
@@ -1549,7 +1549,7 @@ export const LEGAL_POLICIES = {
       },
       {
         "t": "p",
-        "html": "You agree to indemnify and hold RVYO harmless from claims, damages, losses, and expenses arising from:"
+        "html": "You agree to indemnify and hold RYVO harmless from claims, damages, losses, and expenses arising from:"
       },
       {
         "t": "ul",
@@ -1571,15 +1571,15 @@ export const LEGAL_POLICIES = {
       },
       {
         "t": "p",
-        "html": "You may cancel your Subscription or close your Account at any time through your account settings or by contacting RVYO support."
+        "html": "You may cancel your Subscription or close your Account at any time through your account settings or by contacting RYVO support."
       },
       {
         "t": "h3",
-        "text": "13.2 By RVYO"
+        "text": "13.2 By RYVO"
       },
       {
         "t": "p",
-        "html": "RVYO may suspend or terminate your access if you:"
+        "html": "RYVO may suspend or terminate your access if you:"
       },
       {
         "t": "ul",
@@ -1587,7 +1587,7 @@ export const LEGAL_POLICIES = {
           "Breach these Terms.",
           "Fail to pay applicable fees.",
           "Use the Services unlawfully or in a harmful manner.",
-          "Create risk or legal exposure for RVYO."
+          "Create risk or legal exposure for RYVO."
         ]
       },
       {
@@ -1602,7 +1602,7 @@ export const LEGAL_POLICIES = {
         "t": "ul",
         "items": [
           "Your right to access the Services ends.",
-          "RVYO may retain or delete Customer Data in accordance with its retention practices.",
+          "RYVO may retain or delete Customer Data in accordance with its retention practices.",
           "Sections relating to intellectual property, disclaimers, liability, indemnity, and governing law survive termination."
         ]
       },
@@ -1612,11 +1612,11 @@ export const LEGAL_POLICIES = {
       },
       {
         "t": "p",
-        "html": "RVYO may update these Terms or modify the Services from time to time."
+        "html": "RYVO may update these Terms or modify the Services from time to time."
       },
       {
         "t": "p",
-        "html": "Where changes are material, RVYO will provide reasonable notice through the Services, email, or its website."
+        "html": "Where changes are material, RYVO will provide reasonable notice through the Services, email, or its website."
       },
       {
         "t": "p",
@@ -1652,20 +1652,20 @@ export const LEGAL_POLICIES = {
       },
       {
         "t": "p",
-        "html": "<b>RVYO<br> [Insert Legal Entity Name]<br> [Insert Registered Address]<br> Email:</b> [Insert Support Email]<br> <b>Website:</b> [Insert Website URL]"
+        "html": "<b>RYVO<br> [Insert Legal Entity Name]<br> [Insert Registered Address]<br> Email:</b> [Insert Support Email]<br> <b>Website:</b> [Insert Website URL]"
       }
     ]
   },
   "cookie-policy": {
     "eyebrow": "Cookie Policy",
     "title": "How we use cookies",
-    "intro": "How RVYO uses cookies and similar technologies, and how you can manage your preferences.",
+    "intro": "How RYVO uses cookies and similar technologies, and how you can manage your preferences.",
     "effectiveDate": "[Insert Date]",
     "lastUpdated": "[Insert Date]",
     "blocks": [
       {
         "t": "p",
-        "html": "This Cookie Policy explains how <b>RVYO</b> (“<b>we</b>,” “<b>us</b>,” or “<b>our</b>”) uses cookies and similar technologies on its website, web application, and related digital services."
+        "html": "This Cookie Policy explains how <b>RYVO</b> (“<b>we</b>,” “<b>us</b>,” or “<b>our</b>”) uses cookies and similar technologies on its website, web application, and related digital services."
       },
       {
         "t": "p",
@@ -1717,7 +1717,7 @@ export const LEGAL_POLICIES = {
       {
         "t": "ul",
         "items": [
-          "Keep the RVYO platform secure and functional.",
+          "Keep the RYVO platform secure and functional.",
           "Remember your login session and preferences.",
           "Understand how visitors use our website.",
           "Improve website performance and user experience.",
@@ -1774,7 +1774,7 @@ export const LEGAL_POLICIES = {
       },
       {
         "t": "p",
-        "html": "These cookies are essential for the website and RVYO platform to work properly."
+        "html": "These cookies are essential for the website and RYVO platform to work properly."
       },
       {
         "t": "p",
@@ -1985,7 +1985,7 @@ export const LEGAL_POLICIES = {
         "items": [
           "The cookie preference banner.",
           "Your browser settings.",
-          "Your RVYO account settings, where applicable.",
+          "Your RYVO account settings, where applicable.",
           "Third-party opt-out tools, where available."
         ]
       },
@@ -2009,7 +2009,7 @@ export const LEGAL_POLICIES = {
       },
       {
         "t": "p",
-        "html": "If you block or delete cookies, some parts of the RVYO website or platform may not function properly."
+        "html": "If you block or delete cookies, some parts of the RYVO website or platform may not function properly."
       },
       {
         "t": "h2",
@@ -2068,20 +2068,20 @@ export const LEGAL_POLICIES = {
       },
       {
         "t": "p",
-        "html": "<b>RVYO<br> [Insert Legal Entity Name]<br> [Insert Registered Address]<br> Email:</b> [Insert Privacy Email]<br> <b>Website:</b> [Insert Website URL]"
+        "html": "<b>RYVO<br> [Insert Legal Entity Name]<br> [Insert Registered Address]<br> Email:</b> [Insert Privacy Email]<br> <b>Website:</b> [Insert Website URL]"
       }
     ]
   },
   "refund-policy": {
     "eyebrow": "Refund Policy",
-    "title": "How refunds work at RVYO",
+    "title": "How refunds work at RYVO",
     "intro": "When subscription payments can be refunded or credited, and how to request a refund.",
     "effectiveDate": "[Insert Date]",
     "lastUpdated": "[Insert Date]",
     "blocks": [
       {
         "t": "p",
-        "html": "This Refund Policy explains when and how refunds may be issued for subscriptions and payments made for the RVYO platform and related Services."
+        "html": "This Refund Policy explains when and how refunds may be issued for subscriptions and payments made for the RYVO platform and related Services."
       },
       {
         "t": "p",
@@ -2089,7 +2089,7 @@ export const LEGAL_POLICIES = {
       },
       {
         "t": "p",
-        "html": "By subscribing to or using RVYO, you agree to this Refund Policy."
+        "html": "By subscribing to or using RYVO, you agree to this Refund Policy."
       },
       {
         "t": "h2",
@@ -2097,11 +2097,11 @@ export const LEGAL_POLICIES = {
       },
       {
         "t": "p",
-        "html": "RVYO is a software-as-a-service platform for interior design businesses."
+        "html": "RYVO is a software-as-a-service platform for interior design businesses."
       },
       {
         "t": "p",
-        "html": "When you subscribe to a paid RVYO plan, you receive access to the Services for the billing period you have selected, subject to the plan features and limits applicable to your Subscription."
+        "html": "When you subscribe to a paid RYVO plan, you receive access to the Services for the billing period you have selected, subject to the plan features and limits applicable to your Subscription."
       },
       {
         "t": "p",
@@ -2123,7 +2123,7 @@ export const LEGAL_POLICIES = {
       },
       {
         "t": "p",
-        "html": "<b>RVYO may offer:</b>"
+        "html": "<b>RYVO may offer:</b>"
       },
       {
         "t": "ul",
@@ -2136,7 +2136,7 @@ export const LEGAL_POLICIES = {
       },
       {
         "t": "p",
-        "html": "The features, limits, pricing, and billing cycle for your plan are described on the RVYO pricing page, checkout page, invoice, or account billing section."
+        "html": "The features, limits, pricing, and billing cycle for your plan are described on the RYVO pricing page, checkout page, invoice, or account billing section."
       },
       {
         "t": "h2",
@@ -2153,9 +2153,9 @@ export const LEGAL_POLICIES = {
       {
         "t": "ul",
         "items": [
-          "Your RVYO account billing settings.",
+          "Your RYVO account billing settings.",
           "The cancellation option available in the platform.",
-          "By contacting RVYO support at [Insert Support Email]."
+          "By contacting RYVO support at [Insert Support Email]."
         ]
       },
       {
@@ -2203,7 +2203,7 @@ export const LEGAL_POLICIES = {
         "items": [
           "You may cancel at any time.",
           "Your access continues until the end of the current monthly billing period.",
-          "No refund is provided for the unused portion of the current month, except where required by applicable law or where RVYO determines that a refund is appropriate."
+          "No refund is provided for the unused portion of the current month, except where required by applicable law or where RYVO determines that a refund is appropriate."
         ]
       },
       {
@@ -2219,7 +2219,7 @@ export const LEGAL_POLICIES = {
         "items": [
           "You may cancel at any time.",
           "Your access continues until the end of the current annual billing period.",
-          "No refund is provided for the unused portion of the current annual period, except where required by applicable law or where RVYO determines that a refund is appropriate."
+          "No refund is provided for the unused portion of the current annual period, except where required by applicable law or where RYVO determines that a refund is appropriate."
         ]
       },
       {
@@ -2248,7 +2248,7 @@ export const LEGAL_POLICIES = {
       },
       {
         "t": "p",
-        "html": "RVYO may issue a refund in the following circumstances:"
+        "html": "RYVO may issue a refund in the following circumstances:"
       },
       {
         "t": "table",
@@ -2270,11 +2270,11 @@ export const LEGAL_POLICIES = {
             "Eligible for refund or account credit"
           ],
           [
-            "Service not delivered due to RVYO’s fault",
+            "Service not delivered due to RYVO’s fault",
             "Eligible for refund or account credit"
           ],
           [
-            "Technical failure that RVYO cannot resolve within a reasonable time",
+            "Technical failure that RYVO cannot resolve within a reasonable time",
             "Eligible for refund or account credit"
           ],
           [
@@ -2332,7 +2332,7 @@ export const LEGAL_POLICIES = {
       },
       {
         "t": "p",
-        "html": "To request a refund, contact RVYO support at:"
+        "html": "To request a refund, contact RYVO support at:"
       },
       {
         "t": "p",
@@ -2347,7 +2347,7 @@ export const LEGAL_POLICIES = {
         "items": [
           "Full name.",
           "Registered email address.",
-          "RVYO account ID, if available.",
+          "RYVO account ID, if available.",
           "Invoice number or payment reference.",
           "Date of payment.",
           "Reason for the refund request.",
@@ -2360,7 +2360,7 @@ export const LEGAL_POLICIES = {
       },
       {
         "t": "p",
-        "html": "RVYO will review refund requests in good faith."
+        "html": "RYVO will review refund requests in good faith."
       },
       {
         "t": "p",
@@ -2372,7 +2372,7 @@ export const LEGAL_POLICIES = {
       },
       {
         "t": "p",
-        "html": "RVYO aims to respond to refund requests within [Insert Number] business days of receiving a complete request."
+        "html": "RYVO aims to respond to refund requests within [Insert Number] business days of receiving a complete request."
       },
       {
         "t": "h3",
@@ -2380,11 +2380,11 @@ export const LEGAL_POLICIES = {
       },
       {
         "t": "p",
-        "html": "If a refund is approved, RVYO will process the refund using the original payment method where possible."
+        "html": "If a refund is approved, RYVO will process the refund using the original payment method where possible."
       },
       {
         "t": "p",
-        "html": "If the original payment method is unavailable, RVYO may issue a refund through an alternative method or provide account credit, subject to applicable law and RVYO’s discretion."
+        "html": "If the original payment method is unavailable, RYVO may issue a refund through an alternative method or provide account credit, subject to applicable law and RYVO’s discretion."
       },
       {
         "t": "h2",
@@ -2410,7 +2410,7 @@ export const LEGAL_POLICIES = {
       },
       {
         "t": "p",
-        "html": "RVYO is not responsible for delays caused by banks, card issuers, or payment providers."
+        "html": "RYVO is not responsible for delays caused by banks, card issuers, or payment providers."
       },
       {
         "t": "h2",
@@ -2430,7 +2430,7 @@ export const LEGAL_POLICIES = {
       },
       {
         "t": "p",
-        "html": "Please contact RVYO support before initiating a chargeback or payment dispute."
+        "html": "Please contact RYVO support before initiating a chargeback or payment dispute."
       },
       {
         "t": "p",
@@ -2446,7 +2446,7 @@ export const LEGAL_POLICIES = {
       },
       {
         "t": "p",
-        "html": "RVYO may update this Refund Policy from time to time."
+        "html": "RYVO may update this Refund Policy from time to time."
       },
       {
         "t": "p",
@@ -2466,20 +2466,20 @@ export const LEGAL_POLICIES = {
       },
       {
         "t": "p",
-        "html": "RVYO<br> [Insert Legal Entity Name]<br> [Insert Registered Address]<br> Email: [Insert Support Email]<br> Website: [Insert Website URL]"
+        "html": "RYVO<br> [Insert Legal Entity Name]<br> [Insert Registered Address]<br> Email: [Insert Support Email]<br> Website: [Insert Website URL]"
       }
     ]
   },
   "data-processing": {
     "eyebrow": "Data Processing",
     "title": "How we process your data",
-    "intro": "How RVYO processes personal data for our customers, and the safeguards we apply to it.",
+    "intro": "How RYVO processes personal data for our customers, and the safeguards we apply to it.",
     "effectiveDate": "[Insert Date]",
     "lastUpdated": "[Insert Date]",
     "blocks": [
       {
         "t": "p",
-        "html": "This Data Processing Policy explains how <b>RVYO</b> (“<b>we</b>,” “<b>us</b>,” or “<b>our</b>”) processes personal data on behalf of its customers through the RVYO platform, website, mobile application, and related services (collectively, the “<b>Services</b>”)."
+        "html": "This Data Processing Policy explains how <b>RYVO</b> (“<b>we</b>,” “<b>us</b>,” or “<b>our</b>”) processes personal data on behalf of its customers through the RYVO platform, website, mobile application, and related services (collectively, the “<b>Services</b>”)."
       },
       {
         "t": "p",
@@ -2491,11 +2491,11 @@ export const LEGAL_POLICIES = {
       },
       {
         "t": "p",
-        "html": "RVYO provides a technology platform that helps interior design businesses manage leads, projects, BOQs, proposals, invoices, expenses, vendors, documents, and client communication."
+        "html": "RYVO provides a technology platform that helps interior design businesses manage leads, projects, BOQs, proposals, invoices, expenses, vendors, documents, and client communication."
       },
       {
         "t": "p",
-        "html": "To provide these Services, RVYO may process personal data submitted by customers, their team members, clients, vendors, and other authorised users."
+        "html": "To provide these Services, RYVO may process personal data submitted by customers, their team members, clients, vendors, and other authorised users."
       },
       {
         "t": "p",
@@ -2504,7 +2504,7 @@ export const LEGAL_POLICIES = {
       {
         "t": "ul",
         "items": [
-          "The roles and responsibilities of RVYO and its customers.",
+          "The roles and responsibilities of RYVO and its customers.",
           "The categories of personal data processed.",
           "The purposes of processing.",
           "The lawful basis for processing.",
@@ -2526,7 +2526,7 @@ export const LEGAL_POLICIES = {
       },
       {
         "t": "p",
-        "html": "Where a customer uses RVYO to process personal data of its clients, employees, vendors, or other individuals, the customer is generally the <b>Data Fiduciary</b>."
+        "html": "Where a customer uses RYVO to process personal data of its clients, employees, vendors, or other individuals, the customer is generally the <b>Data Fiduciary</b>."
       },
       {
         "t": "p",
@@ -2545,15 +2545,15 @@ export const LEGAL_POLICIES = {
       },
       {
         "t": "h3",
-        "text": "2.2 RVYO as Data Processor"
+        "text": "2.2 RYVO as Data Processor"
       },
       {
         "t": "p",
-        "html": "RVYO acts as a <b>Data Processor</b> when it processes personal data on behalf of a customer."
+        "html": "RYVO acts as a <b>Data Processor</b> when it processes personal data on behalf of a customer."
       },
       {
         "t": "p",
-        "html": "As Data Processor, RVYO processes personal data only:"
+        "html": "As Data Processor, RYVO processes personal data only:"
       },
       {
         "t": "ul",
@@ -2561,16 +2561,16 @@ export const LEGAL_POLICIES = {
           "On the customer’s documented instructions.",
           "To provide, maintain, secure, and support the Services.",
           "In accordance with applicable law.",
-          "In accordance with this policy and the customer’s agreement with RVYO."
+          "In accordance with this policy and the customer’s agreement with RYVO."
         ]
       },
       {
         "t": "h3",
-        "text": "2.3 RVYO as Data Fiduciary"
+        "text": "2.3 RYVO as Data Fiduciary"
       },
       {
         "t": "p",
-        "html": "RVYO acts as a <b>Data Fiduciary</b> for personal data it collects directly from website visitors, prospective customers, and users for its own business purposes, such as:"
+        "html": "RYVO acts as a <b>Data Fiduciary</b> for personal data it collects directly from website visitors, prospective customers, and users for its own business purposes, such as:"
       },
       {
         "t": "ul",
@@ -2602,8 +2602,8 @@ export const LEGAL_POLICIES = {
       {
         "t": "ul",
         "items": [
-          "The RVYO website.",
-          "The RVYO web application.",
+          "The RYVO website.",
+          "The RYVO web application.",
           "Mobile applications, where applicable.",
           "Customer support channels.",
           "Billing and payment systems.",
@@ -2646,7 +2646,7 @@ export const LEGAL_POLICIES = {
       },
       {
         "t": "p",
-        "html": "RVYO may also process Service Data generated through use of the Services, including:"
+        "html": "RYVO may also process Service Data generated through use of the Services, including:"
       },
       {
         "t": "ul",
@@ -2838,7 +2838,7 @@ export const LEGAL_POLICIES = {
       },
       {
         "t": "p",
-        "html": "RVYO will assist customers in responding to data subject requests where required by applicable law."
+        "html": "RYVO will assist customers in responding to data subject requests where required by applicable law."
       },
       {
         "t": "p",
@@ -2850,7 +2850,7 @@ export const LEGAL_POLICIES = {
       },
       {
         "t": "p",
-        "html": "RVYO uses commercially reasonable technical and organisational measures to protect personal data, including:"
+        "html": "RYVO uses commercially reasonable technical and organisational measures to protect personal data, including:"
       },
       {
         "t": "ul",
@@ -2902,7 +2902,7 @@ export const LEGAL_POLICIES = {
       },
       {
         "t": "p",
-        "html": "RVYO may engage sub-processors to support the delivery of the Services."
+        "html": "RYVO may engage sub-processors to support the delivery of the Services."
       },
       {
         "t": "p",
@@ -2922,7 +2922,7 @@ export const LEGAL_POLICIES = {
       },
       {
         "t": "p",
-        "html": "RVYO ensures that sub-processors are bound by contractual obligations to protect personal data and process it only as necessary to provide the Services."
+        "html": "RYVO ensures that sub-processors are bound by contractual obligations to protect personal data and process it only as necessary to provide the Services."
       },
       {
         "t": "p",
@@ -2957,7 +2957,7 @@ export const LEGAL_POLICIES = {
       },
       {
         "t": "p",
-        "html": "RVYO does not control third-party platforms and is not responsible for their privacy practices."
+        "html": "RYVO does not control third-party platforms and is not responsible for their privacy practices."
       },
       {
         "t": "h2",
@@ -2965,7 +2965,7 @@ export const LEGAL_POLICIES = {
       },
       {
         "t": "p",
-        "html": "Where personal data is transferred outside India, RVYO will ensure that appropriate safeguards are in place in accordance with applicable law."
+        "html": "Where personal data is transferred outside India, RYVO will ensure that appropriate safeguards are in place in accordance with applicable law."
       },
       {
         "t": "p",
@@ -2990,7 +2990,7 @@ export const LEGAL_POLICIES = {
       },
       {
         "t": "p",
-        "html": "In the event of a personal data breach, RVYO will:"
+        "html": "In the event of a personal data breach, RYVO will:"
       },
       {
         "t": "ul",
@@ -3005,7 +3005,7 @@ export const LEGAL_POLICIES = {
       },
       {
         "t": "p",
-        "html": "RVYO will notify customers without undue delay after becoming aware of a personal data breach affecting Customer Data."
+        "html": "RYVO will notify customers without undue delay after becoming aware of a personal data breach affecting Customer Data."
       },
       {
         "t": "h2",
@@ -3019,7 +3019,7 @@ export const LEGAL_POLICIES = {
         "t": "ul",
         "items": [
           "Obtaining necessary consents from data subjects.",
-          "Providing accurate and lawful instructions to RVYO.",
+          "Providing accurate and lawful instructions to RYVO.",
           "Ensuring that personal data is collected lawfully.",
           "Ensuring that personal data does not infringe third-party rights.",
           "Managing user access and permissions.",
@@ -3054,24 +3054,24 @@ export const LEGAL_POLICIES = {
       },
       {
         "t": "p",
-        "html": "<b>RVYO<br> [Insert Legal Entity Name]<br> [Insert Registered Address]<br> Email:</b> [Insert Privacy Email]<br> <b>Website:</b> [Insert Website URL]"
+        "html": "<b>RYVO<br> [Insert Legal Entity Name]<br> [Insert Registered Address]<br> Email:</b> [Insert Privacy Email]<br> <b>Website:</b> [Insert Website URL]"
       }
     ]
   },
   "security": {
     "eyebrow": "Security",
     "title": "How we keep your data secure",
-    "intro": "The practices, controls and processes we use to protect RVYO and the information you trust us with.",
+    "intro": "The practices, controls and processes we use to protect RYVO and the information you trust us with.",
     "effectiveDate": "[Insert Date]",
     "lastUpdated": "[Insert Date]",
     "blocks": [
       {
         "t": "p",
-        "html": "At RVYO, security is a foundational part of how we build and operate our platform. We are committed to protecting the confidentiality, integrity, and availability of the data entrusted to us by our customers, users, and partners."
+        "html": "At RYVO, security is a foundational part of how we build and operate our platform. We are committed to protecting the confidentiality, integrity, and availability of the data entrusted to us by our customers, users, and partners."
       },
       {
         "t": "p",
-        "html": "This Security page explains the security practices, controls, and processes we use to help protect RVYO and the information processed through our Services."
+        "html": "This Security page explains the security practices, controls, and processes we use to help protect RYVO and the information processed through our Services."
       },
       {
         "t": "h2",
@@ -3079,7 +3079,7 @@ export const LEGAL_POLICIES = {
       },
       {
         "t": "p",
-        "html": "RVYO is designed to help interior design businesses manage sensitive business information, including client details, project data, BOQs, invoices, expenses, vendor information, and business documents."
+        "html": "RYVO is designed to help interior design businesses manage sensitive business information, including client details, project data, BOQs, invoices, expenses, vendor information, and business documents."
       },
       {
         "t": "p",
@@ -3111,7 +3111,7 @@ export const LEGAL_POLICIES = {
       },
       {
         "t": "p",
-        "html": "We use industry-standard encryption to protect data transmitted between your device and RVYO’s Services."
+        "html": "We use industry-standard encryption to protect data transmitted between your device and RYVO’s Services."
       },
       {
         "t": "p",
@@ -3123,7 +3123,7 @@ export const LEGAL_POLICIES = {
       },
       {
         "t": "p",
-        "html": "We use appropriate safeguards to protect data stored within RVYO’s systems."
+        "html": "We use appropriate safeguards to protect data stored within RYVO’s systems."
       },
       {
         "t": "p",
@@ -3159,7 +3159,7 @@ export const LEGAL_POLICIES = {
       },
       {
         "t": "p",
-        "html": "RVYO uses role-based access controls to help ensure that users can access only the information and functionality appropriate to their role."
+        "html": "RYVO uses role-based access controls to help ensure that users can access only the information and functionality appropriate to their role."
       },
       {
         "t": "p",
@@ -3193,7 +3193,7 @@ export const LEGAL_POLICIES = {
       },
       {
         "t": "p",
-        "html": "RVYO supports secure authentication practices, including:"
+        "html": "RYVO supports secure authentication practices, including:"
       },
       {
         "t": "ul",
@@ -3231,7 +3231,7 @@ export const LEGAL_POLICIES = {
       },
       {
         "t": "p",
-        "html": "RVYO follows secure software development practices to help reduce security risks across the product lifecycle."
+        "html": "RYVO follows secure software development practices to help reduce security risks across the product lifecycle."
       },
       {
         "t": "p",
@@ -3267,7 +3267,7 @@ export const LEGAL_POLICIES = {
       },
       {
         "t": "p",
-        "html": "RVYO may conduct security assessments and penetration testing to identify and address potential weaknesses in the platform."
+        "html": "RYVO may conduct security assessments and penetration testing to identify and address potential weaknesses in the platform."
       },
       {
         "t": "p",
@@ -3279,7 +3279,7 @@ export const LEGAL_POLICIES = {
       },
       {
         "t": "p",
-        "html": "RVYO integrations are designed to use secure connection methods and appropriate authorisation controls."
+        "html": "RYVO integrations are designed to use secure connection methods and appropriate authorisation controls."
       },
       {
         "t": "p",
@@ -3310,11 +3310,11 @@ export const LEGAL_POLICIES = {
       },
       {
         "t": "p",
-        "html": "RVYO may use reputable cloud infrastructure providers to host and operate the Services."
+        "html": "RYVO may use reputable cloud infrastructure providers to host and operate the Services."
       },
       {
         "t": "p",
-        "html": "These providers are selected based on their security practices, reliability, and ability to support RVYO’s operational requirements."
+        "html": "These providers are selected based on their security practices, reliability, and ability to support RYVO’s operational requirements."
       },
       {
         "t": "h3",
@@ -3322,7 +3322,7 @@ export const LEGAL_POLICIES = {
       },
       {
         "t": "p",
-        "html": "We use appropriate network security controls to help protect RVYO’s systems and data."
+        "html": "We use appropriate network security controls to help protect RYVO’s systems and data."
       },
       {
         "t": "p",
@@ -3345,7 +3345,7 @@ export const LEGAL_POLICIES = {
       },
       {
         "t": "p",
-        "html": "Where applicable, RVYO separates production, staging, and development environments to reduce the risk of unauthorised access to production data."
+        "html": "Where applicable, RYVO separates production, staging, and development environments to reduce the risk of unauthorised access to production data."
       },
       {
         "t": "h2",
@@ -3357,7 +3357,7 @@ export const LEGAL_POLICIES = {
       },
       {
         "t": "p",
-        "html": "We monitor RVYO systems and user activity to help detect potential security events, unusual behaviour, and operational issues."
+        "html": "We monitor RYVO systems and user activity to help detect potential security events, unusual behaviour, and operational issues."
       },
       {
         "t": "p",
@@ -3380,7 +3380,7 @@ export const LEGAL_POLICIES = {
       },
       {
         "t": "p",
-        "html": "RVYO maintains logs of key activities to support security investigations, accountability, and operational troubleshooting."
+        "html": "RYVO maintains logs of key activities to support security investigations, accountability, and operational troubleshooting."
       },
       {
         "t": "p",
@@ -3403,7 +3403,7 @@ export const LEGAL_POLICIES = {
       },
       {
         "t": "p",
-        "html": "Where appropriate, RVYO uses alerting mechanisms to identify and respond to potential security or operational incidents."
+        "html": "Where appropriate, RYVO uses alerting mechanisms to identify and respond to potential security or operational incidents."
       },
       {
         "t": "p",
@@ -3419,7 +3419,7 @@ export const LEGAL_POLICIES = {
       },
       {
         "t": "p",
-        "html": "RVYO maintains an incident-response process to help identify, assess, contain, and resolve security incidents."
+        "html": "RYVO maintains an incident-response process to help identify, assess, contain, and resolve security incidents."
       },
       {
         "t": "p",
@@ -3443,7 +3443,7 @@ export const LEGAL_POLICIES = {
       },
       {
         "t": "p",
-        "html": "Where a security incident affects customer data and notification is required by applicable law or contract, RVYO will notify affected customers without undue delay."
+        "html": "Where a security incident affects customer data and notification is required by applicable law or contract, RYVO will notify affected customers without undue delay."
       },
       {
         "t": "h3",
@@ -3467,7 +3467,7 @@ export const LEGAL_POLICIES = {
       },
       {
         "t": "p",
-        "html": "RVYO may maintain backups of customer data to support recovery in the event of data loss, system failure, or other operational disruption."
+        "html": "RYVO may maintain backups of customer data to support recovery in the event of data loss, system failure, or other operational disruption."
       },
       {
         "t": "p",
@@ -3479,7 +3479,7 @@ export const LEGAL_POLICIES = {
       },
       {
         "t": "p",
-        "html": "RVYO maintains operational practices to support continuity and recovery in the event of a major disruption."
+        "html": "RYVO maintains operational practices to support continuity and recovery in the event of a major disruption."
       },
       {
         "t": "p",
@@ -3501,7 +3501,7 @@ export const LEGAL_POLICIES = {
       },
       {
         "t": "p",
-        "html": "Where appropriate, RVYO tests backup and recovery processes to help ensure they remain effective."
+        "html": "Where appropriate, RYVO tests backup and recovery processes to help ensure they remain effective."
       },
       {
         "t": "h2",
@@ -3509,7 +3509,7 @@ export const LEGAL_POLICIES = {
       },
       {
         "t": "p",
-        "html": "RVYO may use third-party providers and sub-processors to support the delivery of the Services."
+        "html": "RYVO may use third-party providers and sub-processors to support the delivery of the Services."
       },
       {
         "t": "p",
@@ -3541,11 +3541,11 @@ export const LEGAL_POLICIES = {
       },
       {
         "t": "p",
-        "html": "RVYO is committed to maintaining appropriate security and privacy practices."
+        "html": "RYVO is committed to maintaining appropriate security and privacy practices."
       },
       {
         "t": "p",
-        "html": "Where applicable, RVYO may pursue or maintain compliance frameworks, certifications, or independent assessments."
+        "html": "Where applicable, RYVO may pursue or maintain compliance frameworks, certifications, or independent assessments."
       },
       {
         "t": "p",
@@ -3583,7 +3583,7 @@ export const LEGAL_POLICIES = {
       },
       {
         "t": "p",
-        "html": "If you believe you have discovered a security vulnerability or experienced a security incident involving RVYO, please contact us immediately."
+        "html": "If you believe you have discovered a security vulnerability or experienced a security incident involving RYVO, please contact us immediately."
       },
       {
         "t": "p",
@@ -3625,28 +3625,28 @@ export const LEGAL_POLICIES = {
       },
       {
         "t": "p",
-        "html": "If you have questions about RVYO’s security practices, contact:"
+        "html": "If you have questions about RYVO’s security practices, contact:"
       },
       {
         "t": "p",
-        "html": "<b>RVYO<br> [Insert Legal Entity Name]<br> [Insert Registered Address]<br> Email:</b> [Insert Security Email]<br> <b>Website:</b> [Insert Website URL]"
+        "html": "<b>RYVO<br> [Insert Legal Entity Name]<br> [Insert Registered Address]<br> Email:</b> [Insert Security Email]<br> <b>Website:</b> [Insert Website URL]"
       }
     ]
   },
   "acceptable-use-policy": {
     "eyebrow": "Acceptable Use Policy",
-    "title": "Using RVYO responsibly",
-    "intro": "The rules every user, team and organisation agrees to follow when using RVYO.",
+    "title": "Using RYVO responsibly",
+    "intro": "The rules every user, team and organisation agrees to follow when using RYVO.",
     "effectiveDate": "[Insert Date]",
     "lastUpdated": "[Insert Date]",
     "blocks": [
       {
         "t": "p",
-        "html": "This Acceptable Use Policy (“<b>Policy</b>”) explains the rules for using the RVYO platform, website, mobile application, APIs, integrations, and related services (collectively, the “<b>Services</b>”)."
+        "html": "This Acceptable Use Policy (“<b>Policy</b>”) explains the rules for using the RYVO platform, website, mobile application, APIs, integrations, and related services (collectively, the “<b>Services</b>”)."
       },
       {
         "t": "p",
-        "html": "It applies to every user, customer, team member, administrator, and organisation that accesses or uses RVYO."
+        "html": "It applies to every user, customer, team member, administrator, and organisation that accesses or uses RYVO."
       },
       {
         "t": "p",
@@ -3662,7 +3662,7 @@ export const LEGAL_POLICIES = {
       },
       {
         "t": "p",
-        "html": "RVYO is a technology platform designed to help interior design businesses manage leads, projects, BOQs, proposals, invoices, expenses, vendors, documents, and client communication."
+        "html": "RYVO is a technology platform designed to help interior design businesses manage leads, projects, BOQs, proposals, invoices, expenses, vendors, documents, and client communication."
       },
       {
         "t": "p",
@@ -3702,12 +3702,12 @@ export const LEGAL_POLICIES = {
           "Team members.",
           "Administrators.",
           "Contractors and vendors, where applicable.",
-          "Any person accessing RVYO through an authorised account."
+          "Any person accessing RYVO through an authorised account."
         ]
       },
       {
         "t": "p",
-        "html": "If you use RVYO on behalf of an organisation, you are responsible for ensuring that everyone in your organisation follows this Policy."
+        "html": "If you use RYVO on behalf of an organisation, you are responsible for ensuring that everyone in your organisation follows this Policy."
       },
       {
         "t": "h2",
@@ -3715,7 +3715,7 @@ export const LEGAL_POLICIES = {
       },
       {
         "t": "p",
-        "html": "You may use RVYO only for lawful business purposes related to managing and operating your interior design business."
+        "html": "You may use RYVO only for lawful business purposes related to managing and operating your interior design business."
       },
       {
         "t": "p",
@@ -3807,7 +3807,7 @@ export const LEGAL_POLICIES = {
       },
       {
         "t": "p",
-        "html": "You are responsible for the data, documents, images, files, and other content you upload, store, share, or transmit through RVYO."
+        "html": "You are responsible for the data, documents, images, files, and other content you upload, store, share, or transmit through RYVO."
       },
       {
         "t": "p",
@@ -3832,7 +3832,7 @@ export const LEGAL_POLICIES = {
       },
       {
         "t": "p",
-        "html": "You must ensure that you have the legal right to upload, store, and share any content you submit to RVYO."
+        "html": "You must ensure that you have the legal right to upload, store, and share any content you submit to RYVO."
       },
       {
         "t": "p",
@@ -3905,7 +3905,7 @@ export const LEGAL_POLICIES = {
       },
       {
         "t": "p",
-        "html": "You must not use RVYO to:"
+        "html": "You must not use RYVO to:"
       },
       {
         "t": "ul",
@@ -3918,15 +3918,15 @@ export const LEGAL_POLICIES = {
           "Misrepresent your identity or affiliation.",
           "Engage in fraudulent, deceptive, or misleading activity.",
           "Upload malicious code, viruses, or harmful files.",
-          "Attempt to gain unauthorised access to RVYO systems or other user accounts.",
+          "Attempt to gain unauthorised access to RYVO systems or other user accounts.",
           "Interfere with, disrupt, or impair the Services.",
           "Probe, scan, or test the security of the Services without written permission.",
           "Circumvent security controls or access restrictions.",
           "Reverse engineer, decompile, or attempt to extract source code, except where permitted by law.",
-          "Resell, sublicense, or provide the Services to third parties without RVYO’s written consent.",
+          "Resell, sublicense, or provide the Services to third parties without RYVO’s written consent.",
           "Use automated tools to scrape, extract, or misuse data without authorisation.",
           "Use the Services to send unlawful or unwanted communications.",
-          "Use the Services in a way that could harm RVYO, its customers, or its reputation."
+          "Use the Services in a way that could harm RYVO, its customers, or its reputation."
         ]
       },
       {
@@ -3971,7 +3971,7 @@ export const LEGAL_POLICIES = {
       },
       {
         "t": "p",
-        "html": "If you access RVYO through APIs or developer tools, you must:"
+        "html": "If you access RYVO through APIs or developer tools, you must:"
       },
       {
         "t": "ul",
@@ -3994,7 +3994,7 @@ export const LEGAL_POLICIES = {
       },
       {
         "t": "p",
-        "html": "RVYO does not control third-party platforms and is not responsible for their actions, availability, or policies."
+        "html": "RYVO does not control third-party platforms and is not responsible for their actions, availability, or policies."
       },
       {
         "t": "h2",
@@ -4002,11 +4002,11 @@ export const LEGAL_POLICIES = {
       },
       {
         "t": "p",
-        "html": "You must use RVYO communication tools responsibly."
+        "html": "You must use RYVO communication tools responsibly."
       },
       {
         "t": "p",
-        "html": "You must not use RVYO to:"
+        "html": "You must not use RYVO to:"
       },
       {
         "t": "ul",
@@ -4030,7 +4030,7 @@ export const LEGAL_POLICIES = {
       },
       {
         "t": "p",
-        "html": "You must respect RVYO’s intellectual property rights."
+        "html": "You must respect RYVO’s intellectual property rights."
       },
       {
         "t": "p",
@@ -4041,9 +4041,9 @@ export const LEGAL_POLICIES = {
         "items": [
           "Copy, modify, or create derivative works from the Services.",
           "Remove proprietary notices or branding.",
-          "Use RVYO’s name, logo, or branding without written permission.",
+          "Use RYVO’s name, logo, or branding without written permission.",
           "Reverse engineer or decompile the Services.",
-          "Use RVYO’s content or documentation without permission."
+          "Use RYVO’s content or documentation without permission."
         ]
       },
       {
@@ -4056,7 +4056,7 @@ export const LEGAL_POLICIES = {
       },
       {
         "t": "p",
-        "html": "RVYO may investigate suspected violations of this Policy."
+        "html": "RYVO may investigate suspected violations of this Policy."
       },
       {
         "t": "p",
@@ -4113,7 +4113,7 @@ export const LEGAL_POLICIES = {
       },
       {
         "t": "p",
-        "html": "RVYO may update this Policy from time to time."
+        "html": "RYVO may update this Policy from time to time."
       },
       {
         "t": "p",
@@ -4133,7 +4133,7 @@ export const LEGAL_POLICIES = {
       },
       {
         "t": "p",
-        "html": "<b>RVYO<br> [Insert Legal Entity Name]<br> [Insert Registered Address]<br> Email:</b> [Insert Support Email]<br> <b>Website:</b> [Insert Website URL]"
+        "html": "<b>RYVO<br> [Insert Legal Entity Name]<br> [Insert Registered Address]<br> Email:</b> [Insert Support Email]<br> <b>Website:</b> [Insert Website URL]"
       }
     ]
   },

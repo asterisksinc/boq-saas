@@ -158,7 +158,7 @@ export function ArticleView({
             ))}
             <div className="rs-article-cta">
               <div>
-                <h3>Put this into practice with RVYO</h3>
+                <h3>Put this into practice with RYVO</h3>
                 <p>BOQ templates, a costing library, approvals, invoicing and margin tracking in one workspace.</p>
               </div>
               <a className="rv-btn rv-btn-brand" href="/register">

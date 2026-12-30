@@ -1,6 +1,6 @@
 import type { FeatureSlug } from "@/lib/marketing/features";
 
-// Solutions detail pages (/solutions/[slug]). Copy: "RVYO for <Industry>: Solutions Detail Page Copy"
+// Solutions detail pages (/solutions/[slug]). Copy: "RYVO for <Industry>: Solutions Detail Page Copy"
 // (Nov website doc), word for word. Layout: Figma "BOQ DESIGN ARENA" › Solutions Template.
 // Icons are lucide names from the copy, resolved in app/solutions/[slug]/page.tsx.
 // Testimonials are left out until there are real customer quotes (per the copy doc).
@@ -45,8 +45,8 @@ export const SOLUTION_DETAILS: Record<SolutionSlug, SolutionDetail> = {
     name: "Interior Designers",
     hero: {
       tag: "For Interior Designers",
-      title: "Stop running your design practice on WhatsApp and Excel. Run it on RVYO.",
-      text: "From the first enquiry to the final payment, RVYO connects your leads, BOQs, proposals, approvals, and invoices in one workspace, so you design more and chase less.",
+      title: "Stop running your design practice on WhatsApp and Excel. Run it on RYVO.",
+      text: "From the first enquiry to the final payment, RYVO connects your leads, BOQs, proposals, approvals, and invoices in one workspace, so you design more and chase less.",
     },
     problem: {
       tag: "The Hidden Cost of \"Making It Work\"",
@@ -69,7 +69,7 @@ export const SOLUTION_DETAILS: Record<SolutionSlug, SolutionDetail> = {
     },
     overview: {
       title: "One workspace that replaces the mess, step by step.",
-      text: "RVYO gives interior designers a single connected system, so every number, file, and decision flows forward without being retyped.",
+      text: "RYVO gives interior designers a single connected system, so every number, file, and decision flows forward without being retyped.",
       cards: [
         ["user-plus", "Leads that never slip away.", "Capture enquiries from your ads and website, then track every call, note, and pipeline stage in one place."],
         ["table", "BOQs built in minutes.", "Build room-wise BOQs from templates and your Costing Library, with revisions tracked as versions."],
@@ -145,7 +145,7 @@ export const SOLUTION_DETAILS: Record<SolutionSlug, SolutionDetail> = {
     },
     tasks: {
       title: "Everything an interior designer needs to get done, in one place.",
-      text: "Real jobs from your daily routine, each handled by RVYO without switching tools.",
+      text: "Real jobs from your daily routine, each handled by RYVO without switching tools.",
       items: [
         ["user-plus", "Capture", "Capture leads from your ads and website into a single pipeline."],
         ["phone", "Log", "Log calls and notes so every client conversation stays on record."],
@@ -161,7 +161,7 @@ export const SOLUTION_DETAILS: Record<SolutionSlug, SolutionDetail> = {
     },
     integrations: {
       title: "Plug in the tools that bring in your leads and your payments.",
-      text: "Connect Google Ads, Meta Ads, your website, and Razorpay so enquiries and payments flow into RVYO on their own.",
+      text: "Connect Google Ads, Meta Ads, your website, and Razorpay so enquiries and payments flow into RYVO on their own.",
     },
     migration: {
       title: "Already on another CRM or software? We bring your data over.",
@@ -183,19 +183,19 @@ export const SOLUTION_DETAILS: Record<SolutionSlug, SolutionDetail> = {
       title: "Every question an interior designer asks before switching.",
       text: "Straight answers, so you can decide with confidence and start today.",
       items: [
-        ["Is RVYO built for interior designers?", "Yes. RVYO is built around the way design businesses work, from leads and BOQs to proposals, invoices, and payments, so you don't have to bend a generic tool to fit."],
+        ["Is RYVO built for interior designers?", "Yes. RYVO is built around the way design businesses work, from leads and BOQs to proposals, invoices, and payments, so you don't have to bend a generic tool to fit."],
         ["I already use Excel for my BOQs. Do I have to start over?", "No. You can bring your estimates in using our Excel import template, then reuse items from your Costing Library in future BOQs."],
         ["Can I move my data from my current CRM or software?", "Yes. We import your existing data and hand it over ready to use. Share your source and we'll confirm exactly what can be migrated."],
-        ["How does RVYO help me avoid retyping estimates?", "Your approved BOQ feeds both proposals and invoices, so rooms, items, and values are fetched automatically instead of rebuilt."],
-        ["Can my clients approve designs and estimates inside RVYO?", "Yes. You can request approvals, link them to a project or lead, and keep client feedback in one record."],
-        ["Does RVYO support GST invoicing?", "Yes. You can link your GST number and send invoices with the standard 18% GST or the rate applicable to your services under the Indian GST Act."],
-        ["Can I see how profitable each project is?", "Yes. RVYO tracks margins using BOQs, costing, payments, and expenses, so you can see what each project earns."],
+        ["How does RYVO help me avoid retyping estimates?", "Your approved BOQ feeds both proposals and invoices, so rooms, items, and values are fetched automatically instead of rebuilt."],
+        ["Can my clients approve designs and estimates inside RYVO?", "Yes. You can request approvals, link them to a project or lead, and keep client feedback in one record."],
+        ["Does RYVO support GST invoicing?", "Yes. You can link your GST number and send invoices with the standard 18% GST or the rate applicable to your services under the Indian GST Act."],
+        ["Can I see how profitable each project is?", "Yes. RYVO tracks margins using BOQs, costing, payments, and expenses, so you can see what each project earns."],
         ["How do I get started, and do I need technical skills?", "You don't need technical skills. Start free, or book a demo and our team will walk you through setup and your data import."],
       ],
     },
     cta: {
       title: "Give your design practice the system it deserves.",
-      text: "Start free, or book a demo and see how RVYO fits your studio and your data.",
+      text: "Start free, or book a demo and see how RYVO fits your studio and your data.",
     },
   },
 
@@ -206,7 +206,7 @@ export const SOLUTION_DETAILS: Record<SolutionSlug, SolutionDetail> = {
     hero: {
       tag: "For Interior Design Studios",
       title: "Run your entire design studio on one system, not ten tools.",
-      text: "RVYO connects your leads, BOQs, projects, approvals, and invoices, so your whole team works from the same information and every project stays profitable.",
+      text: "RYVO connects your leads, BOQs, projects, approvals, and invoices, so your whole team works from the same information and every project stays profitable.",
     },
     problem: {
       tag: "Where Studios Lose Time and Money",
@@ -229,7 +229,7 @@ export const SOLUTION_DETAILS: Record<SolutionSlug, SolutionDetail> = {
     },
     overview: {
       title: "One shared system that gives your studio a standard way of working.",
-      text: "RVYO replaces scattered tools with a connected workspace, so every designer, manager, and accountant works from the same truth.",
+      text: "RYVO replaces scattered tools with a connected workspace, so every designer, manager, and accountant works from the same truth.",
       cards: [
         ["users", "A shared pipeline for the whole studio.", "Capture leads from your ads and website, then keep calls, notes, BOQs, and proposals linked to each one."],
         ["layout-template", "Standard BOQs, every time.", "Use BOQ templates and a shared Costing Library so every estimate follows your studio's structure."],
@@ -305,7 +305,7 @@ export const SOLUTION_DETAILS: Record<SolutionSlug, SolutionDetail> = {
     },
     tasks: {
       title: "Every job your studio handles daily, done in one place.",
-      text: "Real tasks from your studio's routine, each handled by RVYO without switching tools.",
+      text: "Real tasks from your studio's routine, each handled by RYVO without switching tools.",
       items: [
         ["user-plus", "Capture", "Capture leads from your ads and website into one shared studio pipeline."],
         ["phone", "Log", "Log calls and notes against each lead so context survives team handovers."],
@@ -343,19 +343,19 @@ export const SOLUTION_DETAILS: Record<SolutionSlug, SolutionDetail> = {
       title: "Every question a studio owner asks before switching.",
       text: "Straight answers, so you can decide with confidence and get your team started today.",
       items: [
-        ["Is RVYO suited to a design studio with a team?", "Yes. RVYO gives your whole team one workspace for leads, BOQs, projects, approvals, and finances, so everyone works from the same information instead of personal files."],
-        ["How does RVYO help standardise how my studio works?", "You can create BOQ templates for each project type and keep a shared Costing Library, so every estimate starts from your studio's structure."],
+        ["Is RYVO suited to a design studio with a team?", "Yes. RYVO gives your whole team one workspace for leads, BOQs, projects, approvals, and finances, so everyone works from the same information instead of personal files."],
+        ["How does RYVO help standardise how my studio works?", "You can create BOQ templates for each project type and keep a shared Costing Library, so every estimate starts from your studio's structure."],
         ["Can I assign tasks to my team and track them?", "Yes. You can create tasks for your team and company, link them to project stages, and track what is complete and what is pending."],
-        ["Can clients approve designs and estimates through RVYO?", "Yes. You can request approvals linked to a project or lead, and keep client feedback and decisions on record."],
+        ["Can clients approve designs and estimates through RYVO?", "Yes. You can request approvals linked to a project or lead, and keep client feedback and decisions on record."],
         ["We already use another CRM and Excel. Can you move our data?", "Yes. We import your existing data and hand it over ready to use. Share your current tools and we'll confirm what can be migrated, and you can also import from Excel."],
-        ["Can I see how profitable each project is?", "Yes. RVYO tracks margins using BOQs, costing, payments, and expenses, so you can see what each project earns."],
-        ["Does RVYO handle GST invoicing and online payments?", "Yes. You can link your GST number and send invoices with the standard 18% GST or the rate applicable to your services. If you integrate Razorpay, clients can pay directly."],
+        ["Can I see how profitable each project is?", "Yes. RYVO tracks margins using BOQs, costing, payments, and expenses, so you can see what each project earns."],
+        ["Does RYVO handle GST invoicing and online payments?", "Yes. You can link your GST number and send invoices with the standard 18% GST or the rate applicable to your services. If you integrate Razorpay, clients can pay directly."],
         ["How quickly can my studio get started?", "You can start free and begin with one project. Or book a demo, and our team will walk you through setup and your data import."],
       ],
     },
     cta: {
       title: "Give your studio one system that scales with you.",
-      text: "Start free, or book a demo and see how RVYO fits your team, your process, and your data.",
+      text: "Start free, or book a demo and see how RYVO fits your team, your process, and your data.",
     },
   },
 
@@ -366,7 +366,7 @@ export const SOLUTION_DETAILS: Record<SolutionSlug, SolutionDetail> = {
     hero: {
       tag: "For Architecture Firms",
       title: "Run every project stage, file, and approval from one system built for architecture firms.",
-      text: "RVYO connects your leads, scope and BOQs, project stages, documents, client approvals, and invoices, so your firm delivers on time and gets paid with clarity.",
+      text: "RYVO connects your leads, scope and BOQs, project stages, documents, client approvals, and invoices, so your firm delivers on time and gets paid with clarity.",
     },
     problem: {
       tag: "Where Firms Lose Time and Fees",
@@ -389,7 +389,7 @@ export const SOLUTION_DETAILS: Record<SolutionSlug, SolutionDetail> = {
     },
     overview: {
       title: "One connected system that keeps the whole project on record.",
-      text: "RVYO replaces scattered files, chats, and spreadsheets with a single workspace from the first enquiry to the final payment.",
+      text: "RYVO replaces scattered files, chats, and spreadsheets with a single workspace from the first enquiry to the final payment.",
       cards: [
         ["user-plus", "Every enquiry tracked from day one.", "Capture leads from your ads and website, then keep calls, notes, and requirements linked to each one."],
         ["table", "Scope and estimates, clearly structured.", "Build room-wise BOQs with categories, values, templates, and version tracking for every revision."],
@@ -465,7 +465,7 @@ export const SOLUTION_DETAILS: Record<SolutionSlug, SolutionDetail> = {
     },
     tasks: {
       title: "Every job your firm handles daily, done in one place.",
-      text: "Real tasks from a firm's routine, each handled by RVYO without switching tools.",
+      text: "Real tasks from a firm's routine, each handled by RYVO without switching tools.",
       items: [
         ["user-plus", "Capture", "Capture enquiries from your ads and website into a single pipeline."],
         ["phone", "Log", "Log calls, requirements, and notes against each lead for full context."],
@@ -503,19 +503,19 @@ export const SOLUTION_DETAILS: Record<SolutionSlug, SolutionDetail> = {
       title: "Every question an architecture firm asks before switching.",
       text: "Straight answers, so you can decide with confidence and get your firm started today.",
       items: [
-        ["Is RVYO suitable for architecture firms?", "Yes. RVYO gives you one workspace for leads, BOQs, project stages, documents, client approvals, invoices, and payments, so your firm can manage projects from enquiry to final payment."],
+        ["Is RYVO suitable for architecture firms?", "Yes. RYVO gives you one workspace for leads, BOQs, project stages, documents, client approvals, invoices, and payments, so your firm can manage projects from enquiry to final payment."],
         ["Can I manage a project in stages?", "Yes. You can create project stages, assign tasks to your team and company, and track what is complete and what is pending."],
         ["Can my clients view project documents?", "Yes. You can upload files to project folders, and your client can view the documents uploaded to their project."],
         ["How do I keep client approvals on record?", "You can create approval requests linked to a project or lead, and track the client's feedback and decisions in one place."],
         ["Can I track changes to scope and estimates?", "Yes. You can build room-wise BOQs and track every revision as a version, so changes stay visible."],
         ["We use another CRM and spreadsheets today. Can you move our data?", "Yes. We import your existing data and hand it over ready to use. Share your current tools and we'll confirm what can be migrated. You can also import from Excel."],
-        ["Does RVYO handle GST invoicing and payment tracking?", "Yes. You can link your GST number and send invoices with the standard 18% GST or the rate applicable to your services. You can also record multiple payments against each invoice and collect through Razorpay if it is integrated."],
+        ["Does RYVO handle GST invoicing and payment tracking?", "Yes. You can link your GST number and send invoices with the standard 18% GST or the rate applicable to your services. You can also record multiple payments against each invoice and collect through Razorpay if it is integrated."],
         ["How quickly can my firm get started?", "You can start free and begin with one project. Or book a demo, and our team will walk you through setup and your data import."],
       ],
     },
     cta: {
       title: "Give your firm one system for every stage of every project.",
-      text: "Start free, or book a demo and see how RVYO fits your firm, your process, and your data.",
+      text: "Start free, or book a demo and see how RYVO fits your firm, your process, and your data.",
     },
   },
 
@@ -526,7 +526,7 @@ export const SOLUTION_DETAILS: Record<SolutionSlug, SolutionDetail> = {
     hero: {
       tag: "For Turnkey Contractors",
       title: "Quote, execute, and get paid on every turnkey project, with your margins in view.",
-      text: "RVYO connects your BOQs, vendor expenses, project stages, invoices, and payments, so you control costs and know what each project really earns.",
+      text: "RYVO connects your BOQs, vendor expenses, project stages, invoices, and payments, so you control costs and know what each project really earns.",
     },
     problem: {
       tag: "Where Contractors Lose Margin",
@@ -549,7 +549,7 @@ export const SOLUTION_DETAILS: Record<SolutionSlug, SolutionDetail> = {
     },
     overview: {
       title: "One system from the quote to the final payment, with margins always visible.",
-      text: "RVYO replaces scattered sheets, chats, and notebooks with a connected workspace for pricing, execution, and collections.",
+      text: "RYVO replaces scattered sheets, chats, and notebooks with a connected workspace for pricing, execution, and collections.",
       cards: [
         ["percent", "Quotes priced with margins in view.", "Build room-wise BOQs using your Costing Library, comparing sourcing cost with selling price."],
         ["file-text", "Proposals without retyping.", "Turn the approved BOQ into a client-ready proposal with data fetched automatically."],
@@ -625,7 +625,7 @@ export const SOLUTION_DETAILS: Record<SolutionSlug, SolutionDetail> = {
     },
     tasks: {
       title: "Every job your contracting business handles, done in one place.",
-      text: "Real tasks from a contractor's week, each handled by RVYO without switching tools.",
+      text: "Real tasks from a contractor's week, each handled by RYVO without switching tools.",
       items: [
         ["user-plus", "Capture", "Capture leads from your ads and website into a single pipeline."],
         ["library", "Build", "Build a Costing Library of items with your sourcing cost and selling price."],
@@ -663,19 +663,19 @@ export const SOLUTION_DETAILS: Record<SolutionSlug, SolutionDetail> = {
       title: "Every question a turnkey contractor asks before switching.",
       text: "Straight answers, so you can decide with confidence and get started today.",
       items: [
-        ["Is RVYO built for turnkey contractors?", "Yes. RVYO covers leads, BOQs, proposals, project stages, expenses, invoices, payments, and margins in one workspace, so you can run a project from quote to final payment."],
+        ["Is RYVO built for turnkey contractors?", "Yes. RYVO covers leads, BOQs, proposals, project stages, expenses, invoices, payments, and margins in one workspace, so you can run a project from quote to final payment."],
         ["Can I track vendor and site expenses against a project?", "Yes. You can add vendor, fixed, and project expenses and link each to the relevant project and BOQ."],
-        ["Can I see my margin before I send a quote?", "Yes. In the Costing Library you can record the cost of items you source and the selling price you keep, and RVYO tracks the overall margin percentage of the BOQ."],
+        ["Can I see my margin before I send a quote?", "Yes. In the Costing Library you can record the cost of items you source and the selling price you keep, and RYVO tracks the overall margin percentage of the BOQ."],
         ["Can I see what each project is actually earning?", "Yes. You can tally your expenses against the payments received on a project to understand its net profit, and get expense and revenue reports."],
         ["Can I bill clients in instalments?", "Yes. You can create an invoice from the approved BOQ and record multiple payments against it as the client pays."],
-        ["Does RVYO support GST invoices and online payments?", "Yes. You can link your GST number and send invoices with the standard 18% GST or the rate applicable to your services. If Razorpay is integrated, clients can pay directly."],
+        ["Does RYVO support GST invoices and online payments?", "Yes. You can link your GST number and send invoices with the standard 18% GST or the rate applicable to your services. If Razorpay is integrated, clients can pay directly."],
         ["We run on Excel and another CRM. Can you move our data?", "Yes. We import your existing data and hand it over ready to use. Share your current tools and we'll confirm what can be migrated. You can also import estimates from Excel yourself."],
         ["How quickly can my team get started?", "You can start free and begin with one project. Or book a demo, and our team will walk you through setup and your data import."],
       ],
     },
     cta: {
       title: "Take control of your costs, collections, and margins.",
-      text: "Start free, or book a demo and see how RVYO fits your projects, your vendors, and your data.",
+      text: "Start free, or book a demo and see how RYVO fits your projects, your vendors, and your data.",
     },
   },
 
@@ -686,7 +686,7 @@ export const SOLUTION_DETAILS: Record<SolutionSlug, SolutionDetail> = {
     hero: {
       tag: "For Design-Build Firms",
       title: "One system for design and build, so nothing is lost between the drawing and the site.",
-      text: "RVYO connects your leads, BOQs, approvals, project stages, expenses, and invoices, so design decisions flow straight into execution and your margins stay visible.",
+      text: "RYVO connects your leads, BOQs, approvals, project stages, expenses, and invoices, so design decisions flow straight into execution and your margins stay visible.",
     },
     problem: {
       tag: "Where Design-Build Firms Lose Value",
@@ -709,7 +709,7 @@ export const SOLUTION_DETAILS: Record<SolutionSlug, SolutionDetail> = {
     },
     overview: {
       title: "One connected workspace from the first brief to the final payment.",
-      text: "RVYO replaces separate design and execution tools with a single system, so approved decisions carry forward without being rebuilt.",
+      text: "RYVO replaces separate design and execution tools with a single system, so approved decisions carry forward without being rebuilt.",
       cards: [
         ["link", "Design and cost in one flow.", "Turn approved design decisions into room-wise BOQs, with revisions tracked as versions."],
         ["check-circle", "Approvals that stay on record.", "Request client approvals on choices and changes, and keep every response linked to the project."],
@@ -785,7 +785,7 @@ export const SOLUTION_DETAILS: Record<SolutionSlug, SolutionDetail> = {
     },
     tasks: {
       title: "Every job a design-build firm handles, done in one place.",
-      text: "Real tasks from design through delivery, each handled by RVYO without switching tools.",
+      text: "Real tasks from design through delivery, each handled by RYVO without switching tools.",
       items: [
         ["user-plus", "Capture", "Capture leads from your ads and website into a single pipeline."],
         ["image", "Link", "Link moodboards, notes, and call logs to each lead for full design context."],
@@ -823,19 +823,19 @@ export const SOLUTION_DETAILS: Record<SolutionSlug, SolutionDetail> = {
       title: "Every question a design-build firm asks before switching.",
       text: "Straight answers, so you can decide with confidence and get your firm started today.",
       items: [
-        ["Is RVYO suitable for design-build firms?", "Yes. RVYO connects leads, BOQs, proposals, approvals, project stages, expenses, invoices, and payments in one workspace, so design and execution work from the same information."],
-        ["How does RVYO prevent design intent from being lost at handover?", "Your approved BOQ feeds proposals and invoices, and project stages, tasks, and documents live in the same project workspace, so the execution team works from what the client approved."],
+        ["Is RYVO suitable for design-build firms?", "Yes. RYVO connects leads, BOQs, proposals, approvals, project stages, expenses, invoices, and payments in one workspace, so design and execution work from the same information."],
+        ["How does RYVO prevent design intent from being lost at handover?", "Your approved BOQ feeds proposals and invoices, and project stages, tasks, and documents live in the same project workspace, so the execution team works from what the client approved."],
         ["Can I track design changes and their cost impact?", "Yes. You can track every BOQ revision as a version, and request client approvals for changes so decisions stay on record."],
         ["Can my design and site teams share tasks and files?", "Yes. You can assign tasks to your team and company, track project stages, and keep drawings and files in project folders."],
         ["Can I see the profitability of a full project?", "Yes. You can track BOQ margins and tally expenses against payments received to understand the net profit of each project."],
-        ["Does RVYO support GST invoicing and online payments?", "Yes. You can link your GST number and send invoices with the standard 18% GST or the rate applicable to your services. If Razorpay is integrated, clients can pay directly."],
+        ["Does RYVO support GST invoicing and online payments?", "Yes. You can link your GST number and send invoices with the standard 18% GST or the rate applicable to your services. If Razorpay is integrated, clients can pay directly."],
         ["We run on spreadsheets and another CRM. Can you move our data?", "Yes. We import your existing data and hand it over ready to use. Share your current tools and we'll confirm what can be migrated. You can also import estimates from Excel yourself."],
         ["How quickly can my firm get started?", "You can start free and begin with one project. Or book a demo, and our team will walk you through setup and your data import."],
       ],
     },
     cta: {
       title: "Deliver design and build as one seamless experience.",
-      text: "Start free, or book a demo and see how RVYO fits your firm, your process, and your data.",
+      text: "Start free, or book a demo and see how RYVO fits your firm, your process, and your data.",
     },
   },
 
@@ -846,7 +846,7 @@ export const SOLUTION_DETAILS: Record<SolutionSlug, SolutionDetail> = {
     hero: {
       tag: "For Modular Furniture Companies",
       title: "Quote faster, price consistently, and see the margin on every modular order.",
-      text: "RVYO turns your items, rates, and BOQ templates into reusable building blocks, so every quote, proposal, and invoice starts from one reliable source.",
+      text: "RYVO turns your items, rates, and BOQ templates into reusable building blocks, so every quote, proposal, and invoice starts from one reliable source.",
     },
     problem: {
       tag: "Where Modular Businesses Lose Margin",
@@ -869,7 +869,7 @@ export const SOLUTION_DETAILS: Record<SolutionSlug, SolutionDetail> = {
     },
     overview: {
       title: "One item library powering every quote, order, and invoice.",
-      text: "RVYO replaces scattered price lists and sheets with a connected workspace, so your pricing is entered once and reused everywhere.",
+      text: "RYVO replaces scattered price lists and sheets with a connected workspace, so your pricing is entered once and reused everywhere.",
       cards: [
         ["library", "A Costing Library built for repeat items.", "Save items once with details, rates, and units, then reuse them across BOQs, proposals, and invoices."],
         ["layout-template", "BOQ templates for every product type.", "Create templates for kitchens, wardrobes, or full homes, and start each quote from a proven structure."],
@@ -945,7 +945,7 @@ export const SOLUTION_DETAILS: Record<SolutionSlug, SolutionDetail> = {
     },
     tasks: {
       title: "Every job a modular furniture business handles, done in one place.",
-      text: "Real tasks from quote to collection, each handled by RVYO without switching tools.",
+      text: "Real tasks from quote to collection, each handled by RYVO without switching tools.",
       items: [
         ["user-plus", "Capture", "Capture enquiries from your ads and website into a single pipeline."],
         ["library", "Build", "Build a Costing Library of items with details, rates, and units."],
@@ -973,7 +973,7 @@ export const SOLUTION_DETAILS: Record<SolutionSlug, SolutionDetail> = {
       cards: [
         ["Costing Library", "Save items with their details and rates once, then reuse them across BOQs, proposals, and invoices from any project.", "Explore Costing"],
         ["BOQ Templates", "Create reusable BOQ structures by project type, with rooms, categories, and items, and apply them to new estimates.", "Explore Templates"],
-        ["Excel Import", "Download our template, fill in your data, and upload it back to bring existing estimates into RVYO.", "Explore Import"],
+        ["Excel Import", "Download our template, fill in your data, and upload it back to bring existing estimates into RYVO.", "Explore Import"],
         ["Margins Tracking", "Track item-level and BOQ-level margins, along with payments and expenses, to understand earnings and expenditure.", "Explore Margins"],
         ["Proposals", "Create, sign, share, and download client-ready proposals that pull data directly from your selected BOQ.", "Explore Proposals"],
         ["Invoicing", "Create GST-ready invoices from approved BOQs and record multiple payments against each invoice.", "Explore Invoicing"],
@@ -983,19 +983,19 @@ export const SOLUTION_DETAILS: Record<SolutionSlug, SolutionDetail> = {
       title: "Every question a modular furniture business asks before switching.",
       text: "Straight answers, so you can decide with confidence and get started today.",
       items: [
-        ["Is RVYO suitable for modular furniture companies?", "Yes. Items, BOQ templates, proposals, invoices, payments, and margins all work from one reusable library, which suits businesses that sell repeatable products."],
+        ["Is RYVO suitable for modular furniture companies?", "Yes. Items, BOQ templates, proposals, invoices, payments, and margins all work from one reusable library, which suits businesses that sell repeatable products."],
         ["Can I save my products and rates once and reuse them?", "Yes. You can create items in the Costing Library with details, rates, and units, then reuse them across BOQs, proposals, and invoices."],
         ["Can I create templates for kitchens, wardrobes, or full homes?", "Yes. You can create BOQ templates for each project type and apply them when you start a new quote."],
-        ["Can I see my margin before sending a quote?", "Yes. You can record the cost of items you source and the selling price you keep, and RVYO tracks the overall margin percentage of the BOQ."],
+        ["Can I see my margin before sending a quote?", "Yes. You can record the cost of items you source and the selling price you keep, and RYVO tracks the overall margin percentage of the BOQ."],
         ["We keep our price lists in Excel. Do we have to retype everything?", "No. You can bring your existing estimates in using our Excel import template. For larger moves, we import your existing data and hand it over ready to use."],
         ["Can I track advances and instalments from customers?", "Yes. You can create an invoice from the approved BOQ and record multiple payments against it as the customer pays."],
-        ["Does RVYO support GST invoicing and online payments?", "Yes. You can link your GST number and send invoices with the standard 18% GST or the rate applicable to your products and services. If Razorpay is integrated, customers can pay directly."],
+        ["Does RYVO support GST invoicing and online payments?", "Yes. You can link your GST number and send invoices with the standard 18% GST or the rate applicable to your products and services. If Razorpay is integrated, customers can pay directly."],
         ["How quickly can my team get started?", "You can start free and begin with a few items and one template. Or book a demo, and our team will walk you through setup and your data import."],
       ],
     },
     cta: {
       title: "Price once. Quote fast. Protect every margin.",
-      text: "Start free, or book a demo and see how RVYO fits your products, your pricing, and your data.",
+      text: "Start free, or book a demo and see how RYVO fits your products, your pricing, and your data.",
     },
   },
 
@@ -1006,7 +1006,7 @@ export const SOLUTION_DETAILS: Record<SolutionSlug, SolutionDetail> = {
     hero: {
       tag: "For Interior Contractors",
       title: "Quote faster, control site costs, and get paid on time.",
-      text: "RVYO helps interior contractors turn scope into accurate BOQs and proposals, track expenses against every job, and collect payments with clear, GST-ready invoices.",
+      text: "RYVO helps interior contractors turn scope into accurate BOQs and proposals, track expenses against every job, and collect payments with clear, GST-ready invoices.",
     },
     problem: {
       tag: "Where Contractors Lose Money",
@@ -1029,7 +1029,7 @@ export const SOLUTION_DETAILS: Record<SolutionSlug, SolutionDetail> = {
     },
     overview: {
       title: "From site visit to final payment, one system that keeps you in control.",
-      text: "RVYO replaces notebooks, Excel sheets, and chat threads with a workspace that records what you quoted, did, spent, and received.",
+      text: "RYVO replaces notebooks, Excel sheets, and chat threads with a workspace that records what you quoted, did, spent, and received.",
       cards: [
         ["zap", "Quotes out in minutes, not days.", "Build room-wise BOQs from your Costing Library and templates, instead of starting from a blank sheet."],
         ["file-text", "Proposals without retyping.", "Turn the approved BOQ into a client-ready proposal that you can share or download."],
@@ -1105,7 +1105,7 @@ export const SOLUTION_DETAILS: Record<SolutionSlug, SolutionDetail> = {
     },
     tasks: {
       title: "Every job a contractor handles, done in one place.",
-      text: "Real tasks from quote to collection, each handled by RVYO without switching tools.",
+      text: "Real tasks from quote to collection, each handled by RYVO without switching tools.",
       items: [
         ["user-plus", "Capture", "Capture enquiries from your ads and website into a single pipeline."],
         ["notebook", "Log", "Log calls and site visit notes against each lead before you quote."],
@@ -1143,19 +1143,19 @@ export const SOLUTION_DETAILS: Record<SolutionSlug, SolutionDetail> = {
       title: "Every question an interior contractor asks before switching.",
       text: "Straight answers, so you can decide with confidence and get started today.",
       items: [
-        ["Is RVYO suitable for interior contractors?", "Yes. RVYO covers leads, BOQs, proposals, approvals, project tasks, expenses, invoices, and payments, so you can run a job from quote to final payment."],
+        ["Is RYVO suitable for interior contractors?", "Yes. RYVO covers leads, BOQs, proposals, approvals, project tasks, expenses, invoices, and payments, so you can run a job from quote to final payment."],
         ["Can I send quotes faster?", "Yes. You can reuse Costing Library items and BOQ templates to build BOQs quickly, then generate a proposal directly from the approved BOQ."],
         ["How do I record changes and extra work?", "You can request client approvals linked to the project and keep their responses on record. BOQ revisions are tracked as versions, so changes stay visible."],
         ["Can I track vendor and site expenses?", "Yes. You can add vendor, fixed, and project expenses and link each to the relevant project and BOQ."],
         ["Can I record part-payments from clients?", "Yes. You can create multiple payment records against one invoice and see what has been received."],
-        ["Does RVYO support GST invoicing and online payments?", "Yes. You can link your GST number and send invoices with the standard 18% GST or the rate applicable to your services. If Razorpay is integrated, clients can pay directly."],
+        ["Does RYVO support GST invoicing and online payments?", "Yes. You can link your GST number and send invoices with the standard 18% GST or the rate applicable to your services. If Razorpay is integrated, clients can pay directly."],
         ["I keep everything in Excel and another tool. Can you move our data?", "Yes. We import your existing data and hand it over ready to use. Share your current tools and we'll confirm what can be migrated. You can also import estimates from Excel yourself."],
         ["How quickly can I get started?", "You can start free and begin with one project. Or book a demo, and our team will walk you through setup and your data import."],
       ],
     },
     cta: {
       title: "Quote faster. Record every change. Get paid on time.",
-      text: "Start free, or book a demo and see how RVYO fits your jobs, your team, and your data.",
+      text: "Start free, or book a demo and see how RYVO fits your jobs, your team, and your data.",
     },
   },
 
@@ -1166,7 +1166,7 @@ export const SOLUTION_DETAILS: Record<SolutionSlug, SolutionDetail> = {
     hero: {
       tag: "For Growing Project Teams",
       title: "Scale your project business without scaling the chaos.",
-      text: "RVYO gives growing teams one system for leads, estimates, projects, approvals, and finances, so more projects don't mean more mess, missed follow-ups, or hidden losses.",
+      text: "RYVO gives growing teams one system for leads, estimates, projects, approvals, and finances, so more projects don't mean more mess, missed follow-ups, or hidden losses.",
     },
     problem: {
       tag: "Where Growth Starts to Hurt",
@@ -1189,7 +1189,7 @@ export const SOLUTION_DETAILS: Record<SolutionSlug, SolutionDetail> = {
     },
     overview: {
       title: "One system that lets your team grow without losing control.",
-      text: "RVYO moves your process out of people's heads and into a shared workspace the whole team can follow.",
+      text: "RYVO moves your process out of people's heads and into a shared workspace the whole team can follow.",
       cards: [
         ["users", "A pipeline the whole team can see.", "Capture leads from your ads and website, then keep projects, BOQs, calls, and notes linked to each one."],
         ["layout-template", "Estimating that's the same for everyone.", "Use BOQ templates and a shared Costing Library, so every team member quotes from the same structure."],
@@ -1265,7 +1265,7 @@ export const SOLUTION_DETAILS: Record<SolutionSlug, SolutionDetail> = {
     },
     tasks: {
       title: "Everything a growing team needs to get done, in one place.",
-      text: "Real tasks from a busy team's week, each handled by RVYO without switching tools.",
+      text: "Real tasks from a busy team's week, each handled by RYVO without switching tools.",
       items: [
         ["user-plus", "Capture", "Capture leads from your ads and website into one shared pipeline."],
         ["phone", "Log", "Log calls and notes against each lead so context survives team handovers."],
@@ -1303,19 +1303,19 @@ export const SOLUTION_DETAILS: Record<SolutionSlug, SolutionDetail> = {
       title: "Every question a growing team asks before switching.",
       text: "Straight answers, so you can decide with confidence and get your team started today.",
       items: [
-        ["Is RVYO right for a small team that's growing?", "Yes. RVYO gives a growing team one workspace for leads, BOQs, projects, approvals, invoices, and payments, so you can add projects and people without adding confusion."],
-        ["How does RVYO help my team work consistently?", "You can create BOQ templates and a shared Costing Library, and use project stages and tasks, so everyone follows the same process."],
+        ["Is RYVO right for a small team that's growing?", "Yes. RYVO gives a growing team one workspace for leads, BOQs, projects, approvals, invoices, and payments, so you can add projects and people without adding confusion."],
+        ["How does RYVO help my team work consistently?", "You can create BOQ templates and a shared Costing Library, and use project stages and tasks, so everyone follows the same process."],
         ["Can I assign work and see progress without chasing people?", "Yes. You can create tasks for team members and the company, link them to project stages, and track what is complete and pending."],
         ["Can I see how every project is performing?", "Yes. You can track project details, BOQs, expenses, payments, and activity in one workspace, and track margins across BOQs, payments, and expenses."],
         ["Can I generate reports for my team or finance people?", "Yes. Every module has a dedicated report option. Choose your dates and export a PDF-ready report, including finance reporting."],
-        ["Does RVYO handle GST invoicing and payments?", "Yes. You can link your GST number and send invoices with the standard 18% GST or the rate applicable to your services. If Razorpay is integrated, clients can pay directly."],
+        ["Does RYVO handle GST invoicing and payments?", "Yes. You can link your GST number and send invoices with the standard 18% GST or the rate applicable to your services. If Razorpay is integrated, clients can pay directly."],
         ["We use spreadsheets and another CRM today. Can you move our data?", "Yes. We import your existing data and hand it over ready to use. Share your current tools and we'll confirm what can be migrated. You can also import estimates from Excel yourself."],
         ["How quickly can my team get started?", "You can start free and begin with one project. Or book a demo, and our team will walk you through setup and your data import."],
       ],
     },
     cta: {
       title: "Grow your project business with a system that keeps up.",
-      text: "Start free, or book a demo and see how RVYO fits your team, your process, and your data.",
+      text: "Start free, or book a demo and see how RYVO fits your team, your process, and your data.",
     },
   },
 };

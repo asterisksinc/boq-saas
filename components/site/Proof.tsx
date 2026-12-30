@@ -39,7 +39,7 @@ export function CompanyMetrics() {
     <section className="mp-section rv-container" id="journey">
       <SectionHead
         tag="Our Journey in Data"
-        title="Numbers that show how design businesses grow with RVYO."
+        title="Numbers that show how design businesses grow with RYVO."
         text="Every number reflects real work managed on the platform. From first lead to final payment, here is the progress we've made together."
         layout="split"
       />

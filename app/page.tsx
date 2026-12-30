@@ -67,7 +67,7 @@ const heroBands = heroBandCuts.slice(0, -1).map((top, index) => {
 
 export const metadata: Metadata = pageMeta({
   path: "/",
-  title: "RVYO | Run your interior design business with clarity",
+  title: "RYVO | Run your interior design business with clarity",
   description: "Manage leads, BOQs, costs, vendors, projects, invoices, and client communication in one connected platform.",
 });
 
@@ -111,7 +111,7 @@ export default function Home() {
             </div>
           </div>
           <div className="rv-hero-dashboard">
-            <img src="/assets/home/hero-dashboard.png" alt="RVYO overview dashboard with project analytics" width={1222} height={654} />
+            <img src="/assets/home/hero-dashboard.png" alt="RYVO overview dashboard with project analytics" width={1222} height={654} />
           </div>
         </div>
       </section>
@@ -122,7 +122,7 @@ export default function Home() {
           <Tag>Everything Connected</Tag>
           <h2 className="rv-h2">One platform for your entire design business</h2>
           <p className="rv-lead">
-            From the first enquiry to the final invoice, RVYO keeps your projects, costs, clients, and team aligned.
+            From the first enquiry to the final invoice, RYVO keeps your projects, costs, clients, and team aligned.
           </p>
         </div>
         <div className="rv-feature-grid">
@@ -171,7 +171,7 @@ export default function Home() {
             </div>
           </div>
           <div className="rv-workflow-shot rv-container">
-            <img src="/assets/features/costing.jpg" alt="RVYO item list with categories, units, rates and margins" loading="lazy" width={1222} height={687} />
+            <img src="/assets/features/costing.jpg" alt="RYVO item list with categories, units, rates and margins" loading="lazy" width={1222} height={687} />
           </div>
         </div>
         <div className="rv-workflow-points rv-container">
@@ -241,7 +241,7 @@ export default function Home() {
       <Testimonials
         tag="Loved by Design Businesses"
         title="Built for the way interior design businesses work"
-        text="See how design studios and business owners use RVYO to bring clarity to their projects, clients, and operations."
+        text="See how design studios and business owners use RYVO to bring clarity to their projects, clients, and operations."
       />
 
       {/* CTA */}

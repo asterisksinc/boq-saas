@@ -8,7 +8,7 @@ import "../resources.css";
 
 export const metadata: Metadata = pageMeta({
   path: "/costing-templates",
-  title: "Costing Templates | RVYO",
+  title: "Costing Templates | RYVO",
   description: "Costing library categories for interior work, from carpentry and false ceilings to electrical, plumbing and finishes, with the units you need.",
 });
 

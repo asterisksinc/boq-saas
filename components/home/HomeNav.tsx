@@ -42,7 +42,7 @@ const links: TopLink[] = [
 ];
 
 const PRODUCT_ITEMS: MenuItem[] = [
-  { label: "Platform Overview", href: "/product", icon: LayoutDashboard, text: "How every RVYO module connects, from lead to payment." },
+  { label: "Platform Overview", href: "/product", icon: LayoutDashboard, text: "How every RYVO module connects, from lead to payment." },
   { label: "Client Portal", href: "/client-portal", icon: UserRound, text: "Give clients one place for approvals, documents and payments." },
   { label: "Vendor Marketplace", href: "/vendor-marketplace", icon: Store, text: "Find, compare and work with vendors." },
   { label: "Mood Boards", href: "/features/mood-boards", icon: Images, text: "Create and share client-ready mood boards in a few clicks." },
@@ -76,7 +76,7 @@ const SOLUTION_ITEMS: MenuItem[] = SOLUTION_SLUGS.map((slug) => ({
 }));
 
 const COMPANY_ITEMS: MenuItem[] = [
-  { label: "About RVYO", href: "/about", icon: Building2, text: "Who we are and why we build for interior teams." },
+  { label: "About RYVO", href: "/about", icon: Building2, text: "Who we are and why we build for interior teams." },
   { label: "Security", href: "/security", icon: ShieldCheck, text: "How we protect your business data." },
   { label: "Contact", href: "/contact", icon: Mail, text: "Talk to sales or get help moving your data." },
   { label: "Help Centre", href: "/contact", icon: CircleHelp, text: "Questions about plans, setup or billing." },
@@ -233,8 +233,8 @@ export default function HomeNav() {
         </p>
       </div>
       <div className="rv-nav-inner">
-        <a className="rv-logo" href="/" aria-label="RVYO home">
-          RVYO
+        <a className="rv-logo" href="/" aria-label="RYVO home">
+          RYVO
           <img src="/assets/home/rvyo-mark.svg" alt="" aria-hidden="true" />
         </a>
 
