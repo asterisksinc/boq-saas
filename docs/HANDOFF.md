@@ -17,7 +17,7 @@ Read this and `TASKS.md` first when resuming. Branch: `feature/public-website`.
 Hashes: `git log --oneline main..feature/public-website`.
 
 ## In progress
-Entry journey Phase 0. Read the current sign-in, onboarding and billing code, then write the flow map and gap report in `docs/entry-journey/`.
+Entry journey Phase 1: the sign-in screens. The audit and defaults are in `docs/entry-journey/README.md`. Next step: shared parts in `components/auth/` (layout, field, password meter, code input), then each page.
 
 ## Remaining
 See `TASKS.md`, in order.
