@@ -1,4 +1,4 @@
-import { formatFilenameToTitle, generateId } from "./helpers";
+import { formatFilenameToTitle, generateId, isGenericImageName } from "./helpers";
 import type { MoodBoardImage } from "./types";
 import { apiRequest } from "@/lib/api/client";
 
@@ -14,6 +14,9 @@ const ALLOWED_IMAGE_MIMES = new Set([
 const ALLOWED_IMAGE_EXTS = new Set(["jpg", "jpeg", "png", "webp", "gif", "svg"]);
 
 export const MAX_MOODBOARD_IMAGE_BYTES = 15 * 1024 * 1024; // 15 MB
+
+/** The host refuses request bodies over 4.5 MB, so what we send stays under 4 MB. */
+export const MAX_UPLOAD_REQUEST_BYTES = 4 * 1024 * 1024;
 
 export function validateMoodBoardImageFile(file: File): string | null {
   const mime = (file.type || "").toLowerCase();
@@ -89,21 +92,27 @@ export async function optimizeImageFileForUpload(file: File): Promise<File> {
             : file.type === "image/webp"
             ? "image/webp"
             : "image/jpeg";
-        canvas.toBlob(
-          (blob) => {
-            if (!blob || blob.size >= file.size) {
-              resolve(file);
-              return;
-            }
-            const optimized = new File([blob], file.name, {
-              type: targetMime,
-              lastModified: Date.now(),
-            });
-            resolve(optimized);
-          },
-          targetMime,
-          targetMime === "image/png" ? undefined : 0.88
-        );
+        const encode = (mime: string, quality?: number) =>
+          new Promise<Blob | null>((done) => canvas.toBlob(done, mime, quality));
+        void (async () => {
+          let blob = await encode(targetMime, targetMime === "image/png" ? undefined : 0.88);
+          let mime = targetMime;
+          if (Math.min(blob?.size ?? Infinity, file.size) > MAX_UPLOAD_REQUEST_BYTES) {
+            // Large PNG photographs only fit the upload limit as JPG.
+            ctx.globalCompositeOperation = "destination-over";
+            ctx.fillStyle = "#FFFFFF";
+            ctx.fillRect(0, 0, width, height);
+            blob = await encode("image/jpeg", 0.85);
+            mime = "image/jpeg";
+          }
+          if (!blob || blob.size >= file.size) {
+            resolve(file);
+            return;
+          }
+          const name =
+            mime === file.type ? file.name : `${file.name.replace(/\.[^/.]+$/, "")}.jpg`;
+          resolve(new File([blob], name, { type: mime, lastModified: Date.now() }));
+        })().catch(() => resolve(file));
       };
       img.src = reader.result as string;
     };
@@ -200,8 +209,12 @@ export async function processUploadedImage(
     throw new Error(validationError);
   }
 
-  const suggestedTitle = formatFilenameToTitle(file.name);
+  // A camera name such as IMG_1234 is left blank so it never prints as a title.
+  const suggestedTitle = isGenericImageName(file.name) ? "" : formatFilenameToTitle(file.name);
   const optimizedFile = await optimizeImageFileForUpload(file);
+  if (USE_API_UPLOAD && optimizedFile.size > MAX_UPLOAD_REQUEST_BYTES) {
+    throw new Error(`"${file.name}" is too large to upload. Save it as a JPG or make it smaller, then try again.`);
+  }
 
   if (USE_API_UPLOAD) {
     const uploaded = await uploadWithRetry(optimizedFile, {

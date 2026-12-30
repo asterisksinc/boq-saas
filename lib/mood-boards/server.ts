@@ -1,7 +1,11 @@
+import { randomUUID } from "node:crypto";
+import { lookup } from "node:dns/promises";
 import { readFile } from "node:fs/promises";
+import { BlockList, isIP } from "node:net";
 import { resolve } from "node:path";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createSupabaseAdminClient } from "../supabase/admin";
+import { settleWithLimit } from "./flow";
 import {
   buildDefaultPresentationData,
   normalizeMoodBoard,
@@ -162,6 +166,7 @@ export async function resolveMoodBoardDefaults(
   }
 
   return {
+    draftScope: userId ? `${workspaceId}:${userId}` : undefined,
     companyName,
     companyLogo,
     phone: String(
@@ -266,23 +271,120 @@ export async function loadMoodBoardSnapshot(
   }
 }
 
-export async function deleteMoodBoardStorageFolder(
+/** Boards saved with their own presentation data don't need the older snapshot file. */
+export async function loadMoodBoardSnapshots(
+  workspaceId: string,
+  rows: Array<Record<string, unknown>>
+): Promise<Array<StoredMoodBoardSnapshot | null>> {
+  return Promise.all(
+    rows.map((row) =>
+      row.presentation_data ? null : loadMoodBoardSnapshot(workspaceId, String(row.id))
+    )
+  );
+}
+
+/** The file behind a signed or public workspace-documents link, if it is one. */
+export function storagePathFromUrl(url: string | null | undefined): string | null {
+  const match = url?.match(
+    /\/storage\/v1\/object\/(?:sign|public)\/workspace-documents\/([^?]+)/
+  );
+  if (!match) return null;
+  try {
+    return decodeURIComponent(match[1]);
+  } catch {
+    return null;
+  }
+}
+
+/** Every image file a saved board (row or snapshot) points to in its workspace. */
+export function collectMoodBoardFilePaths(value: unknown, workspaceId: string): Set<string> {
+  const prefix = `${workspaceId}/mood-boards/`;
+  const found = new Set<string>();
+  const visit = (node: unknown) => {
+    if (typeof node === "string") {
+      const path = node.startsWith(prefix) ? node : storagePathFromUrl(node);
+      if (path?.startsWith(prefix)) found.add(path);
+    } else if (Array.isArray(node)) {
+      node.forEach(visit);
+    } else if (node && typeof node === "object") {
+      Object.values(node).forEach(visit);
+    }
+  };
+  visit(value);
+  return found;
+}
+
+/** Points a board at copied files. Rewritten links are signed again when the board is read. */
+export function remapMoodBoardFilePaths<T>(value: T, moved: Map<string, string>): T {
+  const visit = (node: unknown): unknown => {
+    if (typeof node === "string") {
+      if (moved.has(node)) return moved.get(node);
+      const path = storagePathFromUrl(node);
+      if (!path || !moved.has(path)) return node;
+      const target = moved.get(path)!.split("/").map(encodeURIComponent).join("/");
+      return node.replace(/(\/workspace-documents\/)[^?]+/, (_match, lead) => `${lead}${target}`);
+    }
+    if (Array.isArray(node)) return node.map(visit);
+    if (node && typeof node === "object") {
+      return Object.fromEntries(Object.entries(node).map(([k, v]) => [k, visit(v)]));
+    }
+    return node;
+  };
+  return visit(value) as T;
+}
+
+/** Gives a duplicated board its own image files. Cleans up and throws if any copy fails. */
+export async function copyMoodBoardFiles(
+  paths: Iterable<string>,
   workspaceId: string,
   boardId: string
+): Promise<Map<string, string>> {
+  const storage = createSupabaseAdminClient().storage.from("workspace-documents");
+  const moved = new Map<string, string>();
+  const results = await settleWithLimit(Array.from(paths), 5, async (from) => {
+    const fileName = from.split("/").pop()!.replace(/^[0-9a-f-]{36}-/i, "");
+    const to = `${workspaceId}/mood-boards/${boardId}/${randomUUID()}-${fileName}`;
+    const { error } = await storage.copy(from, to);
+    if (error) throw error;
+    moved.set(from, to);
+  });
+  const failed = results.find((r) => r.status === "rejected");
+  if (failed) {
+    if (moved.size) await storage.remove(Array.from(moved.values()));
+    throw (failed as PromiseRejectedResult).reason;
+  }
+  return moved;
+}
+
+/**
+ * Removes a deleted board's files, keeping any that another board still uses
+ * (copies made before duplicates had their own files share them).
+ */
+export async function deleteMoodBoardFiles(
+  supabase: SupabaseClient,
+  workspaceId: string,
+  boardId: string,
+  ownPaths: Set<string>
 ): Promise<void> {
   try {
-    const admin = createSupabaseAdminClient();
+    const others = await supabase
+      .from("mood_boards")
+      .select("*")
+      .eq("workspace_id", workspaceId)
+      .neq("id", boardId);
+    if (others.error) return;
+    const rows = (others.data ?? []) as Array<Record<string, unknown>>;
+    const snapshots = await loadMoodBoardSnapshots(workspaceId, rows);
+    const inUse = collectMoodBoardFilePaths([rows, snapshots], workspaceId);
+
+    const storage = createSupabaseAdminClient().storage.from("workspace-documents");
     const folder = `${workspaceId}/mood-boards/${boardId}`;
-    const { data: files } = await admin.storage
-      .from("workspace-documents")
-      .list(folder);
-    if (files && files.length > 0) {
-      await admin.storage
-        .from("workspace-documents")
-        .remove(files.map((f) => `${folder}/${f.name}`));
-    }
-  } catch {
-    // non-fatal cleanup
+    const { data: files } = await storage.list(folder, { limit: 1000 });
+    const candidates = new Set([...ownPaths, ...(files ?? []).map((f) => `${folder}/${f.name}`)]);
+    const removable = Array.from(candidates).filter((path) => !inUse.has(path));
+    if (removable.length) await storage.remove(removable);
+  } catch (err) {
+    console.error("Mood board files could not be cleaned up:", err);
   }
 }
 
@@ -299,6 +401,9 @@ export async function refreshSignedStorageUrls(
       paths.add(img.storagePath);
     }
   };
+
+  const coverPath = storagePathFromUrl(board.coverImage);
+  if (coverPath?.startsWith(`${workspaceId}/`)) paths.add(coverPath);
 
   (board.images || []).forEach(collectPath);
   (board.categories || []).forEach((c) => (c.images || []).forEach(collectPath));
@@ -393,16 +498,9 @@ export async function refreshSignedStorageUrls(
     };
   }
 
-  // Also refresh coverImage if it matches any refreshed image's old signed URL or storage path
-  if (nextBoard.coverImage) {
-    const matched = nextBoard.images.find((i) => i.isCover);
-    if (matched?.previewUrl && nextBoard.coverImage.includes("workspace-documents")) {
-      // keep valid or update if matched by storage path token
-      const pathMatch = nextBoard.coverImage.match(/workspace-documents\/([^?]+)/);
-      if (pathMatch && signedMap.has(decodeURIComponent(pathMatch[1]))) {
-        nextBoard.coverImage = signedMap.get(decodeURIComponent(pathMatch[1]))!;
-      }
-    }
+  // The cover is stored as a link that expires, so it is signed again on every read.
+  if (coverPath && signedMap.has(coverPath)) {
+    nextBoard.coverImage = signedMap.get(coverPath)!;
   }
 
   return nextBoard;
@@ -441,23 +539,20 @@ export async function resolveImageUrlToDataUri(
   if (!url) return null;
 
   // 3. Extract storage path from a workspace-documents signed URL if storagePath wasn't set
-  const storageMatch = url.match(/\/storage\/v1\/object\/(?:sign|public)\/workspace-documents\/([^?]+)/);
-  if (storageMatch) {
-    const extractedPath = decodeURIComponent(storageMatch[1]);
-    if (!workspaceId || extractedPath.startsWith(`${workspaceId}/`)) {
-      try {
-        const admin = createSupabaseAdminClient();
-        const { data, error } = await admin.storage
-          .from("workspace-documents")
-          .download(extractedPath);
-        if (!error && data) {
-          const arrBuf = await data.arrayBuffer();
-          const mime = data.type || inferMimeFromPath(extractedPath);
-          return `data:${mime};base64,${Buffer.from(arrBuf).toString("base64")}`;
-        }
-      } catch {
-        // fall through to HTTP fetch
+  const extractedPath = storagePathFromUrl(url);
+  if (extractedPath && (!workspaceId || extractedPath.startsWith(`${workspaceId}/`))) {
+    try {
+      const admin = createSupabaseAdminClient();
+      const { data, error } = await admin.storage
+        .from("workspace-documents")
+        .download(extractedPath);
+      if (!error && data) {
+        const arrBuf = await data.arrayBuffer();
+        const mime = data.type || inferMimeFromPath(extractedPath);
+        return `data:${mime};base64,${Buffer.from(arrBuf).toString("base64")}`;
       }
+    } catch {
+      // fall through to HTTP fetch
     }
   }
 
@@ -476,20 +571,59 @@ export async function resolveImageUrlToDataUri(
     }
   }
 
-  // 5. External HTTP/HTTPS URL
-  if (url.startsWith("http://") || url.startsWith("https://")) {
-    try {
-      const res = await fetch(url, { headers: { Accept: "image/*" } });
-      if (!res.ok) return null;
-      const buf = Buffer.from(await res.arrayBuffer());
-      const contentType = res.headers.get("content-type")?.split(";")[0] || inferMimeFromPath(url);
-      return `data:${contentType};base64,${buf.toString("base64")}`;
-    } catch {
-      return null;
-    }
-  }
+  // 5. Image hosted elsewhere, such as a studio logo
+  return fetchPublicImageAsDataUri(url);
+}
 
-  return null;
+const MAX_REMOTE_IMAGE_BYTES = 15 * 1024 * 1024;
+
+const PRIVATE_ADDRESSES = new BlockList();
+for (const [net, prefix] of [
+  ["0.0.0.0", 8], ["10.0.0.0", 8], ["100.64.0.0", 10], ["127.0.0.0", 8],
+  ["169.254.0.0", 16], ["172.16.0.0", 12], ["192.0.0.0", 24], ["192.168.0.0", 16],
+  ["198.18.0.0", 15], ["224.0.0.0", 4], ["240.0.0.0", 4],
+] as const) {
+  PRIVATE_ADDRESSES.addSubnet(net, prefix, "ipv4");
+}
+for (const [net, prefix] of [
+  ["::", 128], ["::1", 128], ["64:ff9b::", 96], ["fc00::", 7], ["fe80::", 10], ["ff00::", 8],
+] as const) {
+  PRIVATE_ADDRESSES.addSubnet(net, prefix, "ipv6");
+}
+
+/** True when an address belongs to a private or internal network. IPv4-mapped IPv6 included. */
+export function isPrivateAddress(address: string): boolean {
+  const mapped = address.match(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/i)?.[1];
+  const ip = mapped || address;
+  const family = isIP(ip);
+  if (!family) return true;
+  if (family === 6 && /^::ffff:/i.test(ip)) return true;
+  return PRIVATE_ADDRESSES.check(ip, family === 6 ? "ipv6" : "ipv4");
+}
+
+/** The link comes from the request, so only images on public https hosts are fetched. */
+async function fetchPublicImageAsDataUri(url: string): Promise<string | null> {
+  try {
+    const target = new URL(url);
+    if (target.protocol !== "https:") return null;
+    const host = target.hostname.replace(/^\[|\]$/g, "");
+    const addresses = isIP(host) ? [{ address: host }] : await lookup(host, { all: true });
+    if (!addresses.length || addresses.some((a) => isPrivateAddress(a.address))) return null;
+
+    const res = await fetch(target, {
+      headers: { Accept: "image/*" },
+      redirect: "error",
+      signal: AbortSignal.timeout(8000),
+    });
+    const contentType = res.headers.get("content-type")?.split(";")[0] || "";
+    const tooLarge = Number(res.headers.get("content-length") || 0) > MAX_REMOTE_IMAGE_BYTES;
+    if (!res.ok || !contentType.startsWith("image/") || tooLarge) return null;
+    const buf = Buffer.from(await res.arrayBuffer());
+    if (buf.length > MAX_REMOTE_IMAGE_BYTES) return null;
+    return `data:${contentType};base64,${buf.toString("base64")}`;
+  } catch {
+    return null;
+  }
 }
 
 function inferMimeFromPath(path: string): string {

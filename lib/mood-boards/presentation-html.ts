@@ -1094,9 +1094,9 @@ function renderAboutStudioPage(
 
 function imageCaption(img: MoodBoardImage, globalIndex: number): string {
   const roman = formatRomanLabel(globalIndex + 1);
-  if (img.label && img.label.trim()) return img.label.trim();
-  if (img.caption && img.caption.trim()) return `${roman} ${img.caption.trim()}`;
-  return roman;
+  if (img.label?.trim()) return img.label.trim();
+  const text = [img.title?.trim(), img.caption?.trim()].filter(Boolean).join(" · ");
+  return text ? `${roman} ${text}` : roman;
 }
 
 function renderRoomSlot(img: MoodBoardImage, globalIndex: number): string {
@@ -1220,7 +1220,7 @@ function renderMaterialsPage(
                 ${items
                   .map((mat, idx) => {
                     const roman = formatRomanLabel(start + idx + 1);
-                    const primaryLabel = showDetails && mat.name ? `${roman} ${mat.name}` : mat.label || roman;
+                    const primaryLabel = mat.label?.trim() || (mat.name ? `${roman} ${mat.name}` : roman);
                     const metaLine = [mat.category, mat.finish, mat.texture, mat.color]
                       .filter(Boolean)
                       .join(" · ");

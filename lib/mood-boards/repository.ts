@@ -7,6 +7,7 @@ import {
   MoodBoardTemplate,
   MoodBoardDefaults,
 } from "./types";
+import type { ProjectRoomRef } from "./flow";
 import { MOOD_BOARD_TEMPLATES } from "./templates";
 import {
   saveDraftMoodBoard,
@@ -36,8 +37,9 @@ function stripServerOwnedMoodBoardFields(raw: Record<string, unknown>): Record<s
 }
 
 export class ApiMoodBoardRepository implements MoodBoardRepository {
-  async getAll(): Promise<MoodBoard[]> {
-    const result = await moodApi<{ items: MoodBoard[]; total: number }>("");
+  async getAll(filter: { projectId?: string } = {}): Promise<MoodBoard[]> {
+    const query = filter.projectId ? `?projectId=${encodeURIComponent(filter.projectId)}` : "";
+    const result = await moodApi<{ items: MoodBoard[]; total: number }>(query);
     return result.items || [];
   }
 
@@ -86,6 +88,13 @@ export class ApiMoodBoardRepository implements MoodBoardRepository {
 
   async getDefaults(): Promise<MoodBoardDefaults> {
     return moodApi<MoodBoardDefaults>("/defaults");
+  }
+
+  async getProjectRooms(projectId: string): Promise<ProjectRoomRef[]> {
+    const result = await apiRequest<{ items: ProjectRoomRef[] }>(
+      `/api/v1/projects/${encodeURIComponent(projectId)}/rooms`
+    );
+    return result.items || [];
   }
 
   saveDraft(data: unknown): void {

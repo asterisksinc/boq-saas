@@ -68,6 +68,8 @@ function NewMoodBoardContent({ rail }: { rail: React.ReactNode }) {
             <CreateMoodBoardEditor
               initialTemplate={selectedTemplate}
               mode={mode}
+              initialProjectId={searchParams.get("projectId") || undefined}
+              initialLeadId={searchParams.get("leadId") || undefined}
             />
           )}
         </div>
