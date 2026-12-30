@@ -4,7 +4,7 @@
   overflow: hidden;
   padding: 120px 0 0;
   /* Figma Product Overview: rising blue bars behind the hero, white in the middle. */
-  background: #ffffff url("/assets/product/hero-bars.png") center top / cover no-repeat;
+  background: #ffffff url("/assets/product/hero-bars.webp") center top / cover no-repeat;
 }
 @media (max-width: 900px) {
   .po-hero {
@@ -654,5 +654,11 @@
   }
   .po-bento-art {
     padding-inline: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .po-hero {
+    background-image: url("/assets/product/hero-bars-small.webp");
   }
 }

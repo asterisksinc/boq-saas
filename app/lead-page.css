@@ -1,7 +1,7 @@
 .lp-hero {
   position: relative;
   padding: 96px 0 120px;
-  background: url("/assets/marketing/lead-hero-bg.jpg") center top / cover no-repeat, #ffffff;
+  background: url("/assets/marketing/lead-hero-bg.webp") center top / cover no-repeat, #ffffff;
 }
 .lp-hero::after {
   content: "";

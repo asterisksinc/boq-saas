@@ -21,7 +21,7 @@ export default function PortalView({ tab: start = "Overview" }: { tab?: Tab }) {
       <div className="pw-portal" key={tab}>
         {tab === "Overview" ? (
           <section className="pw-card">
-            <h4>Your project is in execution</h4>
+            <p className="pw-title">Your project is in execution</p>
             <ol className="pw-stages">
               {STAGES.map((s, i) => <li key={s} className={i < 2 ? "is-done" : i === 2 ? "is-now" : undefined}><i aria-hidden="true">{i < 2 ? <Check /> : i + 1}</i>{s}</li>)}
             </ol>
@@ -31,7 +31,7 @@ export default function PortalView({ tab: start = "Overview" }: { tab?: Tab }) {
         ) : null}
         {tab === "Overview" || tab === "Approvals" ? (
           <section className="pw-card">
-            <div className="pw-cardhead"><h4>Kitchen layout, option B</h4><Pill>{answer}</Pill></div>
+            <div className="pw-cardhead"><p className="pw-title">Kitchen layout, option B</p><Pill>{answer}</Pill></div>
             <p>Your designer needs your decision on the island size.</p>
             {answer === "Pending" ? (
               <div className="pw-actions">
@@ -45,13 +45,13 @@ export default function PortalView({ tab: start = "Overview" }: { tab?: Tab }) {
         ) : null}
         {tab === "Overview" || tab === "Documents" ? (
           <section className="pw-card">
-            <h4>Shared with you</h4>
+            <p className="pw-title">Shared with you</p>
             <ul>{["BOQ v2 signed.pdf", "Kitchen elevation.pdf", "Site photo 06.jpg"].map((f) => <li key={f}><span className="pw-file"><FileText aria-hidden="true" /> {f}</span></li>)}</ul>
           </section>
         ) : null}
         {tab === "Overview" || tab === "Payments" ? (
           <section className="pw-card">
-            <div className="pw-cardhead"><h4>BOQ approval · 40%</h4><Pill>{paid ? "Paid" : "Due soon"}</Pill></div>
+            <div className="pw-cardhead"><p className="pw-title">BOQ approval · 40%</p><Pill>{paid ? "Paid" : "Due soon"}</Pill></div>
             <p className="pw-amount">₹3,17,703</p>
             {paid ? (
               <p className="pw-note" role="status"><Check aria-hidden="true" /> Payment received. Thank you.</p>

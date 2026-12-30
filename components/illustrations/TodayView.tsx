@@ -24,7 +24,7 @@ export default function TodayView() {
     <ProductWindow title="Today" nav="projects" label="RYVO daily view with tasks, approvals and finances">
       <div className="pw-today">
         <section className="pw-card">
-          <div className="pw-cardhead"><h4>Priority tasks</h4><small>{Math.round(share)}% done</small></div>
+          <div className="pw-cardhead"><p className="pw-title">Priority tasks</p><small>{Math.round(share)}% done</small></div>
           <span className="il-progress"><i className="il-fill" style={{ "--to": done.filter(Boolean).length / TASKS.length } as React.CSSProperties} /></span>
           <ul>
             {TASKS.map(([task, project, due], i) => (
@@ -40,7 +40,7 @@ export default function TodayView() {
           </ul>
         </section>
         <section className="pw-card">
-          <div className="pw-cardhead"><h4>Waiting on clients</h4><small>{ok.filter((v) => !v).length} open</small></div>
+          <div className="pw-cardhead"><p className="pw-title">Waiting on clients</p><small>{ok.filter((v) => !v).length} open</small></div>
           <ul>
             {APPROVALS.map(([what, where], i) => (
               <li key={what}>
@@ -53,7 +53,7 @@ export default function TodayView() {
           </ul>
         </section>
         <section className="pw-card">
-          <div className="pw-cardhead"><h4>Money this month</h4><small>December</small></div>
+          <div className="pw-cardhead"><p className="pw-title">Money this month</p><small>December</small></div>
           <ul className="pw-money">
             <li><span>Received</span><b>₹2,38,277</b></li>
             <li><span>Expenses</span><b>₹1,74,400</b></li>

@@ -73,7 +73,7 @@ export default function TableView({ view, select = 1, filter: initial = "All" }:
         </div>
         <div className="pw-card pw-detail" key={picked}>
           <small>Selected</small>
-          <h4>{row.cells[0]}</h4>
+          <p className="pw-title">{row.cells[0]}</p>
           <dl>
             {cells(picked).slice(1).map((cell, i) => (
               <div key={spec.columns[i + 1]}>

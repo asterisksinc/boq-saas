@@ -10,14 +10,14 @@ Read this and `TASKS.md` first when resuming. Branch: `feature/public-website`.
 | Use the product name RYVO on the public website | Name ruling, public pages only |
 | Skip the session request on public website pages | No failed 401 calls on public pages |
 | Add motion tokens and interactive product illustrations | Task 2 |
+| Rebuild the header as an accessible mega menu with a phone drawer | Task 3 |
+| Rebuild the home hero with layered product cards | Task 4 |
+| Lighten page images and add website notes | Final checks |
 
 Hashes: `git log --oneline main..feature/public-website`.
 
 ## In progress
-Website Task 3, `components/home/HomeNav.tsx`.
-- Wrong today: Help Centre goes to `/contact` (should be `/help-center`); no Resources group; no arrow keys or focus return; phone menu is a flat list; the logo, Get Started button and menu button overlap at 360px.
-- Next step: groups Product, Features, Solutions, Resources, Company plus Pricing, from data; hover-intent delay; phone drawer with accordions.
-- `tests/site-links.test.ts` checks that every link is a real route.
+Entry journey Phase 0. Read the current sign-in, onboarding and billing code, then write the flow map and gap report in `docs/entry-journey/`.
 
 ## Remaining
 See `TASKS.md`, in order.
@@ -33,7 +33,7 @@ See `TASKS.md`, in order.
 ## Open questions, assumptions, known bugs
 - Legal entity name: legal pages still show `[Insert Legal Entity Name]`; the footer says "Rvyo, Pvt. Ltd.".
 - Premium plan price is not set; the page says "Coming soon".
-- Images nothing uses any more: `public/assets/features/{admin,costing,insights}.jpg`, `hero-dashboard.png` (both folders), `public/assets/home/workflow-{invoices,leads,mood-boards}.jpg`.
+- Images nothing uses any more: `public/assets/features/{admin,costing,insights}.jpg`, `hero-dashboard.png` (both folders), `public/assets/home/workflow-{invoices,leads,mood-boards}.jpg`, and the originals of six converted backgrounds (`hero-bg.jpg`, `cta-bg.png`, `pricing-photo.jpg`, `product/hero-bars.png`, `marketing/lead-hero-bg.jpg`, `legal/cta-glow.jpg`).
 
 ## Commands
 ```

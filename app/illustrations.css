@@ -767,7 +767,7 @@
   min-width: 0;
   padding: 10px 14px 14px;
 }
-.rv-home .pw h4 {
+.rv-home .pw .pw-title {
   margin: 0;
   color: var(--rv-ink);
   font-size: 15px;
@@ -1159,7 +1159,7 @@
   align-items: flex-start;
   animation: pw-in var(--rv-t-moderate) var(--rv-ease-in);
 }
-.rv-home .pw .pw-detail h4 { font-size: 18px; line-height: 24px; }
+.rv-home .pw .pw-detail .pw-title { font-size: 18px; line-height: 24px; }
 .pw-detail dl { width: 100%; margin: 0; }
 .pw-detail dl div {
   display: flex;

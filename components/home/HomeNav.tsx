@@ -298,7 +298,7 @@ export default function HomeNav() {
         <p>
           A new framework for building BOQs.{" "}
           <a href="/product">
-            Learn More <ArrowRight aria-hidden="true" />
+            Learn More <span className="rv-sr">about RYVO</span> <ArrowRight aria-hidden="true" />
           </a>
         </p>
       </div>

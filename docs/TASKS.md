@@ -3,13 +3,9 @@
 Branch: `feature/public-website`. Keep this in step with `HANDOFF.md`.
 
 ## In progress
-- [ ] Website Task 3: mega menu and phone drawer (`components/home/HomeNav.tsx`)
+- [ ] Entry journey Phase 0: flow map and gap report (`docs/entry-journey/`)
 
 ## Next
-- [ ] Website Task 4: home hero (`app/page.tsx`, `rv-hero*` in `app/home.css`)
-- [ ] Website final checks: 360/768/1024/1280/1536, axe, Lighthouse, reduced motion, keyboard
-- [ ] Website notes: motion spec, menu map, layout changes, hero notes, component READMEs
-- [ ] Entry journey Phase 0: flow map and gap report
 - [ ] Phase 1: sign in, sign up, forgot and reset password, code screens, account states
 - [ ] Phase 2: interactive onboarding and personalised first dashboard
 - [ ] Phase 3: plan selection, checkout, payment states, webhooks
@@ -23,4 +19,7 @@ Branch: `feature/public-website`. Keep this in step with `HANDOFF.md`.
 ## Done
 - [x] Website Task 1: all public pages complete
 - [x] Website Task 2: motion tokens, reveals, interactive illustrations
+- [x] Website Task 3: mega menu and phone drawer
+- [x] Website Task 4: home hero
+- [x] Website final checks and notes (`docs/website/README.md`)
 - [x] Public pages pass the automated WCAG A/AA check (18 pages, 1280px)

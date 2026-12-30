@@ -43,7 +43,7 @@ export default function FeatureGrid() {
               <h3>{name}</h3>
               <p>{text}</p>
               <a className="fx-grid-link" href={link ?? "/register"}>
-                {link ? "Learn More" : "Get Started"} <ArrowRight aria-hidden="true" />
+                {link ? "Learn More" : "Get Started"} <span className="rv-sr">about {name}</span> <ArrowRight aria-hidden="true" />
               </a>
             </div>
           </li>

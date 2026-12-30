@@ -58,7 +58,7 @@ export default function HomePricing() {
         <article className="rv-plan is-premium">
           <PlanContent plan={PLANS.premium} billing={billing} />
           <div className="rv-plan-photo">
-            <img src="/assets/home/pricing-photo.jpg" alt="Designer working on a laptop" loading="lazy" />
+            <img src="/assets/home/pricing-photo.webp" alt="Designer working on a laptop" loading="lazy" />
           </div>
         </article>
       </div>

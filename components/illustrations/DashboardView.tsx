@@ -131,7 +131,7 @@ export default function DashboardView({ title = "Overview" }: { title?: string }
           </div>
         </section>
         <section className="pw-card pw-dash-side">
-          <h4>Recent activity</h4>
+          <p className="pw-title">Recent activity</p>
           <ul>
             {ACTIVITY.slice(3 - step, 6 - step).map(([what, where, value]) => (
               <li key={what}>
@@ -142,7 +142,7 @@ export default function DashboardView({ title = "Overview" }: { title?: string }
           </ul>
         </section>
         <section className="pw-card pw-dash-side">
-          <h4>Active projects</h4>
+          <p className="pw-title">Active projects</p>
           <ul className="pw-projects">
             {PROJECTS.map(([name, stage, done]) => (
               <li key={name}>

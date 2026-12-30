@@ -431,3 +431,13 @@ html:has(.rv-drawer[open]) {
     display: none;
   }
 }
+
+/* Text for screen readers and search engines only. */
+.rv-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
