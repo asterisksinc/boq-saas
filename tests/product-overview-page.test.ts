@@ -39,7 +39,7 @@ describe("Product Overview page", () => {
 
   it("is public and linked from the nav and footer", () => {
     expect(read("middleware.ts")).toContain('"/product"');
-    expect(read("components/home/HomeNav.tsx")).toContain('href: "/product"');
+    expect(read("lib/site/navigation.ts")).toContain('href: "/product"');
     expect(read("components/home/MarketingBlocks.tsx")).toContain('return "/product"');
   });
 });

@@ -38,6 +38,6 @@ describe("Features marketing page", () => {
 
   it("is public and linked from the marketing nav", () => {
     expect(read("middleware.ts")).toContain('"/features"');
-    expect(read("components/home/HomeNav.tsx")).toContain('href: "/features"');
+    expect(read("lib/site/navigation.ts")).toContain('href: "/features"');
   });
 });

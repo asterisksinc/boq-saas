@@ -5,6 +5,7 @@ import { siteFont } from "@/lib/site/font";
 import { siteJsonLd } from "@/lib/site/seo";
 import "@/app/site-base.css";
 import "@/app/home.css";
+import "@/app/site-nav.css";
 import "@/app/motion.css";
 import "@/app/illustrations.css";
 
