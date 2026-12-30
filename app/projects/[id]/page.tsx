@@ -1,13 +1,14 @@
 "use client";
 
+import Preloader, { InlineLoader } from "@/components/Preloader";
+import { FolderFileIcon } from "@/components/documents/FolderFileIcon";
+import UploadQueue, { type UploadQueueItem } from "@/components/documents/UploadQueue";
 import {
   ArrowLeft,
   ChevronDown,
   Eye,
   FileText,
-  Grid2X2,
-  LayoutList,
-  MoreHorizontal,
+  MoreHorizontal, MoreVertical,
   Plus,
   Search,
   Upload,
@@ -37,6 +38,9 @@ import {
   GitBranch,
   FileDown,
   Folder as FolderIcon,
+  FolderOpen,
+  LayoutGrid,
+  List,
   Image as ImageIcon,
   FileArchive,
   Loader2,
@@ -59,6 +63,8 @@ import { previewBoqImport, uploadBoqImport } from "@/lib/api/boqs";
 import { apiFetch, getApiErrorMessage } from "@/lib/api/client";
 import { projectExpenseTotal } from "@/lib/expenses/store";
 import { resolveDesignerDisplay, formatIndianCurrency, calculateStageProgress } from "@/lib/domain/project-stages";
+import { toast } from "@/components/ui/Toast";
+import ActionMenu from "@/components/ui/ActionMenu";
 
 export type Project = {
   id: string;
@@ -241,14 +247,13 @@ export default function ProjectPage() {
   const [newFolder, setNewFolder] = useState(false);
   const [name, setName] = useState("");
   const [error, setError] = useState("");
-  const [toast, setToast] = useState("");
   const [uploadFolderId, setUploadFolderId] = useState<string>("");
   const [stagedFiles, setStagedFiles] = useState<File[]>([]);
   const stagedFile = stagedFiles[0] ?? null;
   const [isUploading, setIsUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState("");
-  const [uploadPercent, setUploadPercent] = useState(0);
-  const [uploadCurrentFile, setUploadCurrentFile] = useState("");
+  const [uploadQueue, setUploadQueue] = useState<UploadQueueItem[]>([]);
+  const skippedUploadsRef = useRef(new Set<number>());
   const uploadXhrRef = useRef<XMLHttpRequest | null>(null);
   const uploadCancelledRef = useRef(false);
   const [uploadError, setUploadError] = useState("");
@@ -274,11 +279,8 @@ export default function ProjectPage() {
   const [invitation, setInvitation] = useState<ClientInvitation | null>(null);
   const [showAcceptedInviteOnce, setShowAcceptedInviteOnce] = useState(false);
 
-  const showToast = useCallback((msg: string) => {
-    setToast(msg);
-    setTimeout(() => {
-      setToast((cur) => (cur === msg ? "" : cur));
-    }, 4000);
+  const showToast = useCallback((msg: string, type: "success" | "error" = "success") => {
+    toast[type](msg);
   }, []);
 
   const syncUrlParams = useCallback((nextTab: string, nextFolderId?: string | null) => {
@@ -462,7 +464,6 @@ export default function ProjectPage() {
       if (!r.ok) {
         const msg = payload?.error?.message || "Folder could not be created.";
         setFolderError(msg);
-        showToast(msg);
         setIsCreatingFolder(false);
         return;
       }
@@ -479,7 +480,6 @@ export default function ProjectPage() {
     } catch {
       const msg = "Folder could not be created.";
       setFolderError(msg);
-      showToast(msg);
       setIsCreatingFolder(false);
     }
   };
@@ -488,13 +488,14 @@ export default function ProjectPage() {
     if (!stagedFiles.length || !p || isUploading) return;
     setIsUploading(true);
     setUpload(false);
-    setUploadPercent(0);
-    setUploadCurrentFile("");
     uploadCancelledRef.current = false;
+    skippedUploadsRef.current = new Set();
+    setUploadQueue(stagedFiles.map((file) => ({ name: file.name, status: "waiting", percent: 0 })));
+    const setItem = (index: number, change: Partial<UploadQueueItem>) =>
+      setUploadQueue((prev) => prev.map((item, i) => (i === index ? { ...item, ...change } : item)));
     setUploadError("");
     let targetFolderId = uploadFolderId || folder?.id || (folders.length > 0 ? folders[0].id : "");
-    const totalBytes = stagedFiles.reduce((sum, file) => sum + file.size, 0);
-    let completedBytes = 0;
+    let finished = 0;
     const uploadedDocs: Doc[] = [];
 
     try {
@@ -511,7 +512,6 @@ export default function ProjectPage() {
         if (!folderRes.ok || !folderPayload?.data?.id) {
           const msg = folderPayload?.error?.message || "Could not prepare upload folder.";
           setUploadError(msg);
-          showToast(msg);
           setIsUploading(false);
           setUpload(true);
           setUploadProgress("");
@@ -522,8 +522,9 @@ export default function ProjectPage() {
 
       for (let i = 0; i < stagedFiles.length; i += 1) {
         if (uploadCancelledRef.current) throw new DOMException("Upload cancelled", "AbortError");
+        if (skippedUploadsRef.current.has(i)) continue;
         const file = stagedFiles[i];
-        setUploadCurrentFile(file.name);
+        setItem(i, { status: "uploading" });
         setUploadProgress(
           stagedFiles.length > 1
             ? `Uploading ${i + 1} of ${stagedFiles.length} (${file.name})...`
@@ -540,9 +541,8 @@ export default function ProjectPage() {
           xhr.open("POST", "/api/v1/documents/upload");
           xhr.withCredentials = true;
           xhr.upload.onprogress = (event) => {
-            if (!event.lengthComputable || totalBytes <= 0) return;
-            const currentFileProgress = file.size * (event.loaded / event.total);
-            setUploadPercent(Math.min(100, Math.round(((completedBytes + currentFileProgress) / totalBytes) * 100)));
+            if (!event.lengthComputable || event.total <= 0) return;
+            setItem(i, { percent: Math.min(100, Math.round((event.loaded / event.total) * 100)) });
           };
           xhr.onload = () => {
             uploadXhrRef.current = null;
@@ -561,15 +561,16 @@ export default function ProjectPage() {
           };
           xhr.send(d);
         }).catch((error: unknown) => {
+          // This one file was cancelled: carry on with the rest
+          if (skippedUploadsRef.current.has(i) && !uploadCancelledRef.current) return "skipped";
           if (error instanceof Error) throw error;
           throw new Error(`Failed to upload ${file.name}.`);
         });
-        completedBytes += file.size;
-        setUploadPercent(totalBytes > 0 ? Math.round((completedBytes / totalBytes) * 100) : 100);
+        if (payload === "skipped") continue;
+        finished = i + 1;
         if (!payload?.data) {
           const msg = `Failed to upload ${file.name}.`;
           setUploadError(msg);
-          showToast(msg);
           setIsUploading(false);
           setUpload(true);
           setUploadProgress("");
@@ -589,10 +590,12 @@ export default function ProjectPage() {
           }
           return;
         }
+        setItem(i, { status: "done", percent: 100 });
         if (payload?.data) uploadedDocs.push(payload.data as Doc);
       }
 
-      showToast(
+      if (uploadedDocs.length === 0) toast.info("Upload cancelled.");
+      else showToast(
         uploadedDocs.length === 1
           ? "File uploaded successfully."
           : `${uploadedDocs.length} files uploaded successfully.`
@@ -603,7 +606,6 @@ export default function ProjectPage() {
       setUploadProgress("");
       setIsUploading(false);
       uploadXhrRef.current = null;
-      setUploadPercent(100);
 
       const uploadNavToken = openReqRef.current;
       const freshFolders = await load();
@@ -636,10 +638,8 @@ export default function ProjectPage() {
       if (uploadCancelledRef.current) {
         setIsUploading(false);
         setUploadProgress("");
-        setUploadCurrentFile("");
-        setUploadPercent(0);
         setStagedFiles([]);
-        showToast("Upload cancelled.");
+        toast.info("Upload cancelled.");
         if (uploadedDocs.length > 0) {
           const freshFolders = await load();
           const targetFolder = freshFolders.find((x) => x.id === targetFolderId) || folders.find((x) => x.id === targetFolderId) || folder;
@@ -649,8 +649,9 @@ export default function ProjectPage() {
       }
       const msg = error instanceof Error ? error.message : "File could not be uploaded. Please try again.";
       setUploadError(msg);
+      // Retrying sends only what is still wanted: not the finished or cancelled files
+      setStagedFiles((prev) => prev.filter((_, i) => i >= finished && !skippedUploadsRef.current.has(i)));
       setUpload(true);
-      showToast(msg);
       setIsUploading(false);
       uploadXhrRef.current = null;
       setUploadProgress("");
@@ -662,7 +663,7 @@ export default function ProjectPage() {
     }
   };
 
-  if (!p) return <div className="workspace-loading">{error || "Loading project workspace…"}</div>;
+  if (!p) return error ? <div className="workspace-loading">{error}</div> : <Preloader />;
 
   return (
     <main className="fig-dashboard boq-dashboard workspace-ui">
@@ -670,7 +671,7 @@ export default function ProjectPage() {
       <DashboardRail current="/projects" />
       <div className="fig-dashboard-main">
         <DashboardHeader title="Projects" />
-        <section className={`workspace-content${tab === "Documents" ? " is-documents-tab" : ""}`}>
+        <section className={`workspace-content${tab === "Documents" ? " is-documents-tab" : tab === "Expenses" ? " is-expenses-tab" : tab === "BOQs" ? " is-boqs-tab" : ""}`}>
           <div className="po-header workspace-title">
             <div className="po-header-left">
               <button className="po-back-btn" onClick={() => location.assign("/projects")} aria-label="Back to projects">
@@ -710,13 +711,16 @@ export default function ProjectPage() {
             </div>
           </div>
 
-          <nav className="po-tabs-container workspace-tabs">
-            {tabs.map((x) => (
-              <button key={x} className={`po-tab-btn ${tab === x ? "is-active active" : ""}`} onClick={() => handleTabSelect(x)}>
-                {x}
-              </button>
-            ))}
-          </nav>
+          <div className="po-tabs-row">
+            <nav className="po-tabs-container workspace-tabs">
+              {tabs.map((x) => (
+                <button key={x} className={`po-tab-btn ${tab === x ? "is-active active" : ""}`} onClick={() => handleTabSelect(x)}>
+                  {x}
+                </button>
+              ))}
+            </nav>
+            <div id="po-tab-actions" />
+          </div>
 
           {tab === "Overview" && <Overview p={p} b={boqs} s={stats} rows={invoices} onNavigateTab={setTab} />}
           {tab === "Project Details" && <Details p={p} />}
@@ -774,28 +778,19 @@ export default function ProjectPage() {
       </div>
 
       {isUploading && (
-        <aside className="workspace-doc-upload-progress" role="status" aria-live="polite">
-          <div className="workspace-doc-upload-progress-header">
-            <strong>Uploading {stagedFiles.length} {stagedFiles.length === 1 ? "item" : "items"}</strong>
-            <button
-              type="button"
-              onClick={() => {
-                uploadCancelledRef.current = true;
-                uploadXhrRef.current?.abort();
-              }}
-              aria-label="Cancel upload"
-            >
-              Cancel
-            </button>
-          </div>
-          <div className="workspace-doc-upload-progress-copy">
-            <span>{uploadCurrentFile || uploadProgress || "Preparing upload…"}</span>
-            <span>{uploadPercent}%</span>
-          </div>
-          <div className="workspace-doc-upload-progress-track" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={uploadPercent}>
-            <span style={{ width: `${uploadPercent}%` }} />
-          </div>
-        </aside>
+        <UploadQueue
+          items={uploadQueue}
+          onCancel={(index) => {
+            skippedUploadsRef.current.add(index);
+            // Only the file in flight has a request to stop
+            if (uploadQueue[index]?.status === "uploading") uploadXhrRef.current?.abort();
+            setUploadQueue((prev) => prev.map((item, i) => (i === index ? { ...item, status: "cancelled" } : item)));
+          }}
+          onCancelAll={() => {
+            uploadCancelledRef.current = true;
+            uploadXhrRef.current?.abort();
+          }}
+        />
       )}
 
       {/* Figma Frame 2147225094 Upload Files Modal */}
@@ -837,7 +832,7 @@ export default function ProjectPage() {
               )}
 
               <label className="workspace-doc-modal-label">
-                <span>Upload to <span className="required" style={{ color: "#DC2626" }}>*</span></span>
+                <span>Upload to <span className="required" style={{ color: "var(--danger-solid)" }}>*</span></span>
                 <select
                   className="workspace-doc-modal-select"
                   value={uploadFolderId || folder?.id || (folders[0]?.id ?? "")}
@@ -910,7 +905,7 @@ export default function ProjectPage() {
                 <div className="workspace-doc-staged-list" aria-label="Selected files">
                   {stagedFiles.map((file, idx) => (
                     <div key={`${file.name}-${idx}`} className="workspace-doc-staged-item">
-                      <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", color: "#0F172A", fontWeight: 500 }}>
+                      <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", color: "var(--text-primary)", fontWeight: 500 }}>
                         {file.name}
                       </span>
                       <button
@@ -990,7 +985,7 @@ export default function ProjectPage() {
                 </div>
               )}
               <label className="workspace-doc-modal-label">
-                <span>Folder Name <span className="required" style={{ color: "#DC2626" }}>*</span></span>
+                <span>Folder Name <span className="required" style={{ color: "var(--danger-solid)" }}>*</span></span>
                 <input
                   autoFocus
                   className="workspace-doc-modal-input"
@@ -1070,15 +1065,6 @@ export default function ProjectPage() {
         />
       )}
 
-      {/* Toast Notification */}
-      {toast && (
-        <div className="projects-toast">
-          <span>{toast}</span>
-          <button onClick={() => setToast("")} aria-label="Dismiss notice">
-            <X size={15} />
-          </button>
-        </div>
-      )}
     </main>
   );
 }
@@ -1535,35 +1521,35 @@ function Overview({
             <div className="po-milestones-stack">
               <div className="po-milestone-row">
                 <div className="po-milestone-left">
-                  <span className="po-legend-square" style={{ background: "#16A34A" }} />
+                  <span className="po-legend-square" style={{ background: "var(--x-bg-16a34a)" }} />
                   <span className="po-milestone-name is-done">Design Concept</span>
                 </div>
                 <span className="po-milestone-date">{p.startDate ? date(p.startDate) : "28 Jun 2024"}</span>
               </div>
               <div className="po-milestone-row">
                 <div className="po-milestone-left">
-                  <span className="po-legend-square" style={{ background: b.some(x => x.status?.toUpperCase() === "APPROVED") ? "#16A34A" : "#F59E0B" }} />
+                  <span className="po-legend-square" style={{ background: b.some(x => x.status?.toUpperCase() === "APPROVED") ? "var(--x-bg-16a34a)" : "var(--x-bg-f59e0b)" }} />
                   <span className="po-milestone-name">BOQ Approval</span>
                 </div>
                 <span className="po-milestone-date">{b[0]?.updatedAt ? date(b[0].updatedAt) : "20 Aug 2024"}</span>
               </div>
               <div className="po-milestone-row">
                 <div className="po-milestone-left">
-                  <span className="po-legend-square" style={{ background: (p.progress || 0) >= 40 ? "#F59E0B" : "#E2E8F0" }} />
+                  <span className="po-legend-square" style={{ background: (p.progress || 0) >= 40 ? "var(--x-bg-f59e0b)" : "var(--fill-strong)" }} />
                   <span className="po-milestone-name">Procurement</span>
                 </div>
                 <span className="po-milestone-date">1 Sep 2024</span>
               </div>
               <div className="po-milestone-row">
                 <div className="po-milestone-left">
-                  <span className="po-legend-square" style={{ background: (p.progress || 0) >= 70 ? "#F59E0B" : "#E2E8F0" }} />
+                  <span className="po-legend-square" style={{ background: (p.progress || 0) >= 70 ? "var(--x-bg-f59e0b)" : "var(--fill-strong)" }} />
                   <span className="po-milestone-name">Site Execution</span>
                 </div>
                 <span className="po-milestone-date">10 Sep 2024</span>
               </div>
               <div className="po-milestone-row">
                 <div className="po-milestone-left">
-                  <span className="po-legend-square" style={{ background: (p.progress || 0) === 100 ? "#16A34A" : "#E2E8F0" }} />
+                  <span className="po-legend-square" style={{ background: (p.progress || 0) === 100 ? "var(--x-bg-16a34a)" : "var(--fill-strong)" }} />
                   <span className="po-milestone-name">Handover</span>
                 </div>
                 <span className="po-milestone-date">{p.targetCompletionDate ? date(p.targetCompletionDate) : "12 Sep 2024"}</span>
@@ -1600,14 +1586,14 @@ function Overview({
             </div>
             <div className="po-divider" />
             <div className="po-kv-row">
-              <span style={{ fontSize: "16px", fontWeight: 500, color: "#0F172A" }}>Available Budget</span>
-              <span style={{ fontSize: "16px", fontWeight: 600, color: "#0F172A" }}>{money(availableBudget)}</span>
+              <span style={{ fontSize: "16px", fontWeight: 500, color: "var(--text-primary)" }}>Available Budget</span>
+              <span style={{ fontSize: "16px", fontWeight: 600, color: "var(--text-primary)" }}>{money(availableBudget)}</span>
             </div>
             <div className="po-divider" />
             <div className="po-progress-wrap">
               <div className="po-progress-header">
-                <span style={{ fontFamily: "Inter", fontSize: "14px", fontWeight: 500, color: "#0F172A" }}>Budget utilisation</span>
-                <span style={{ fontFamily: "Inter", fontSize: "14px", fontWeight: 500, color: "#0F172A" }}>{budgetUtilisationPct}%</span>
+                <span style={{ fontFamily: "Inter", fontSize: "14px", fontWeight: 500, color: "var(--text-primary)" }}>Budget utilisation</span>
+                <span style={{ fontFamily: "Inter", fontSize: "14px", fontWeight: 500, color: "var(--text-primary)" }}>{budgetUtilisationPct}%</span>
               </div>
               <div className="po-progress-track">
                 <div className="po-progress-fill-actual" style={{ width: `${actualPct}%` }} />
@@ -1615,11 +1601,11 @@ function Overview({
               </div>
               <div className="po-legend-row">
                 <div className="po-legend-item">
-                  <span className="po-legend-square" style={{ background: "#F59E0B" }} />
+                  <span className="po-legend-square" style={{ background: "var(--x-bg-f59e0b)" }} />
                   <span>Actual</span>
                 </div>
                 <div className="po-legend-item">
-                  <span className="po-legend-square" style={{ background: "#F55D0B" }} />
+                  <span className="po-legend-square" style={{ background: "var(--x-bg-f55d0b)" }} />
                   <span>Committed</span>
                 </div>
               </div>
@@ -1671,7 +1657,7 @@ function Overview({
             <h4 className="po-panel-title">Recent Activity</h4>
             <button
               onClick={() => onNavigateTab("Activity Log")}
-              style={{ border: 0, background: "transparent", color: "#2563EB", fontSize: "12px", fontWeight: 600, cursor: "pointer", fontFamily: "'Urbanist', Inter, sans-serif" }}
+              style={{ border: 0, background: "transparent", color: "var(--link)", fontSize: "12px", fontWeight: 600, cursor: "pointer", fontFamily: "'Urbanist', Inter, sans-serif" }}
             >
               View All →
             </button>
@@ -1704,7 +1690,7 @@ function Overview({
                   );
                 })
               ) : (
-                <span style={{ color: "#64748B", fontSize: "13px" }}>No recent activity for this project.</span>
+                <span style={{ color: "var(--text-tertiary)", fontSize: "13px" }}>No recent activity for this project.</span>
               )}
             </div>
           </div>
@@ -1912,6 +1898,8 @@ function Boqs({
   onReload?: () => Promise<void> | void;
   showToast?: (msg: string, type?: "success" | "error") => void;
 }) {
+  const [actionSlot, setActionSlot] = useState<HTMLElement | null>(null);
+  useEffect(() => { setActionSlot(document.getElementById("po-tab-actions")); }, []);
   const [importModalOpen, setImportModalOpen] = useState(false);
   const [newBoqModalOpen, setNewBoqModalOpen] = useState(false);
   const [historyDrawerOpen, setHistoryDrawerOpen] = useState(false);
@@ -2018,11 +2006,8 @@ function Boqs({
 
   return (
     <div className="po-boq-tab tab-panel">
-      {/* Header Row: Frame 2147225066 */}
-      <div className="po-boq-header">
-        <p className="po-boq-count">
-          {b.length} {b.length === 1 ? "BOQ" : "BOQs"} for this project
-        </p>
+      {/* Actions sit on the tab row (Figma #25) */}
+      {actionSlot && createPortal(
         <div className="po-boq-actions">
           {invitation?.status === "pending" ? (
             <button type="button" className="po-boq-btn-import" disabled>Invitation Sent</button>
@@ -2049,8 +2034,9 @@ function Boqs({
             <Plus size={18} />
             New BOQ
           </button>
-        </div>
-      </div>
+        </div>,
+        actionSlot
+      )}
 
       {/* Table Container: Frame 93 */}
       <div className="po-boq-table-card">
@@ -2234,6 +2220,10 @@ function Boqs({
         </div>
       </div>
 
+      <p className="po-boq-count">
+        {b.length} {b.length === 1 ? "BOQ" : "BOQs"} for this project
+      </p>
+
       {/* Version History Drawer */}
       {historyDrawerOpen && historyBoq && (
         <VersionHistoryDrawer
@@ -2351,7 +2341,7 @@ function VersionHistoryDrawer({
 
         <div className="po-modal-body" style={{ flex: 1, overflowY: "auto" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-            <span style={{ fontSize: "14px", color: "#64748B", fontWeight: 500 }}>
+            <span style={{ fontSize: "14px", color: "var(--text-tertiary)", fontWeight: 500 }}>
               Immutable Historical Snapshots
             </span>
             <button
@@ -2367,11 +2357,11 @@ function VersionHistoryDrawer({
           </div>
 
           {loading ? (
-            <div style={{ padding: "32px", textAlign: "center", color: "#64748B" }}>
-              Loading version history...
+            <div style={{ padding: "32px", textAlign: "center", color: "var(--text-tertiary)" }}>
+              <InlineLoader label="Loading version history..." />
             </div>
           ) : revisions.length === 0 ? (
-            <div style={{ padding: "32px", textAlign: "center", color: "#64748B" }}>
+            <div style={{ padding: "32px", textAlign: "center", color: "var(--text-tertiary)" }}>
               No revisions found for this BOQ.
             </div>
           ) : (
@@ -2393,35 +2383,35 @@ function VersionHistoryDrawer({
                             fontWeight: 600,
                             padding: "2px 6px",
                             borderRadius: "4px",
-                            background: "#2563EB",
-                            color: "#FFFFFF",
+                            background: "var(--brand)",
+                            color: "var(--on-brand)",
                           }}
                         >
                           ACTIVE
                         </span>
                       )}
                     </div>
-                    <span style={{ fontSize: "12px", color: "#64748B" }}>
+                    <span style={{ fontSize: "12px", color: "var(--text-tertiary)" }}>
                       {date(rev.createdAt || rev.updatedAt)}
                     </span>
                   </div>
 
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginTop: "4px" }}>
                     <div>
-                      <span style={{ fontSize: "15px", fontWeight: 600, color: "#0F172A" }}>
+                      <span style={{ fontSize: "15px", fontWeight: 600, color: "var(--text-primary)" }}>
                         {formatCompactMoney(rev.grandTotal)}
                       </span>
-                      <span style={{ fontSize: "13px", color: "#64748B", marginLeft: "8px" }}>
+                      <span style={{ fontSize: "13px", color: "var(--text-tertiary)", marginLeft: "8px" }}>
                         ({money(rev.grandTotal)})
                       </span>
                     </div>
-                    <span style={{ fontSize: "12px", color: "#64748B" }}>
+                    <span style={{ fontSize: "12px", color: "var(--text-tertiary)" }}>
                       {rev.roomCount ?? 0} rooms • {rev.itemCount ?? 0} items
                     </span>
                   </div>
 
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: "4px" }}>
-                    <span style={{ fontSize: "12px", color: "#64748B" }}>
+                    <span style={{ fontSize: "12px", color: "var(--text-tertiary)" }}>
                       Author: {rev.assignedToName || p.leadDesigner || "Unassigned"}
                     </span>
                     <button
@@ -2562,28 +2552,28 @@ function ProjectBoqExcelImportModal({
               <div className="po-upload-icon">
                 <FileSpreadsheet size={24} />
               </div>
-              <p style={{ margin: "0 0 4px", fontSize: "14px", fontWeight: 600, color: "#0F172A" }}>
+              <p style={{ margin: "0 0 4px", fontSize: "14px", fontWeight: 600, color: "var(--text-primary)" }}>
                 Click to browse or drag and drop spreadsheet
               </p>
-              <p style={{ margin: 0, fontSize: "12px", color: "#64748B" }}>
+              <p style={{ margin: 0, fontSize: "12px", color: "var(--text-tertiary)" }}>
                 Supports .xlsx, .xls, and .csv files up to 10 MB
               </p>
             </label>
           ) : (
-            <div style={{ padding: "16px", border: "1px solid #E2E8F0", borderRadius: "8px", background: "#F8FAFC" }}>
+            <div style={{ padding: "16px", border: "1px solid var(--border-default)", borderRadius: "8px", background: "var(--surface-2)" }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                 <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-                  <FileSpreadsheet size={22} color="#2563EB" />
+                  <FileSpreadsheet size={22} color="var(--link)" />
                   <div>
-                    <p style={{ margin: 0, fontSize: "14px", fontWeight: 600, color: "#0F172A" }}>{file.name}</p>
-                    <p style={{ margin: "2px 0 0", fontSize: "12px", color: "#64748B" }}>
+                    <p style={{ margin: 0, fontSize: "14px", fontWeight: 600, color: "var(--text-primary)" }}>{file.name}</p>
+                    <p style={{ margin: "2px 0 0", fontSize: "12px", color: "var(--text-tertiary)" }}>
                       {(file.size / 1024).toFixed(1)} KB • Sheet: {sheetName}
                     </p>
                   </div>
                 </div>
                 <button
                   type="button"
-                  style={{ border: "none", background: "transparent", color: "#64748B", cursor: "pointer" }}
+                  style={{ border: "none", background: "transparent", color: "var(--text-tertiary)", cursor: "pointer" }}
                   onClick={() => { setFile(null); setPreviewData(null); }}
                 >
                   <X size={18} />
@@ -2592,7 +2582,7 @@ function ProjectBoqExcelImportModal({
 
               {previewData && previewData.sheets.length > 1 && (
                 <div style={{ marginTop: "10px", display: "flex", alignItems: "center", gap: "8px", fontSize: "12px" }}>
-                  <label htmlFor="project-boq-import-sheet" style={{ color: "#475569", fontWeight: 500 }}>Worksheet:</label>
+                  <label htmlFor="project-boq-import-sheet" style={{ color: "var(--text-secondary)", fontWeight: 500 }}>Worksheet:</label>
                   <select
                     id="project-boq-import-sheet"
                     value={sheetName}
@@ -2601,7 +2591,7 @@ function ProjectBoqExcelImportModal({
                       setSheetName(next);
                       if (file) void handleFile(file, next);
                     }}
-                    style={{ border: "1px solid #CBD5E1", borderRadius: "6px", padding: "4px 8px", fontSize: "12px", background: "#FFF" }}
+                    style={{ border: "1px solid var(--border-strong)", borderRadius: "6px", padding: "4px 8px", fontSize: "12px", background: "var(--surface-1)" }}
                   >
                     {previewData.sheets.map((s) => (
                       <option key={s} value={s}>{s}</option>
@@ -2610,9 +2600,9 @@ function ProjectBoqExcelImportModal({
                 </div>
               )}
 
-              <div style={{ marginTop: "12px", paddingTop: "12px", borderTop: "1px solid #E2E8F0", fontSize: "13px", color: "#334155" }}>
+              <div style={{ marginTop: "12px", paddingTop: "12px", borderTop: "1px solid var(--border-default)", fontSize: "13px", color: "var(--text-body)" }}>
                 ✓ Detected <strong>{previewData?.rowCount ?? 0} items</strong> ready to import.
-                <p style={{ margin: "6px 0 0", fontSize: "12px", color: "#64748B" }}>
+                <p style={{ margin: "6px 0 0", fontSize: "12px", color: "var(--text-tertiary)" }}>
                   A unique BOQ ID and the next major version will be automatically assigned.
                 </p>
               </div>
@@ -2722,7 +2712,7 @@ function ProjectNewBoqModal({
 
         <div className="po-modal-body">
           {error && (
-            <div style={{ padding: "10px 14px", background: "#FEF2F2", border: "1px solid #FCA5A5", borderRadius: "6px", color: "#B91C1C", fontSize: "13px" }}>
+            <div style={{ padding: "10px 14px", background: "var(--danger-bg)", border: "1px solid var(--x-border-fca5a5)", borderRadius: "6px", color: "var(--danger-fg)", fontSize: "13px" }}>
               {error}
             </div>
           )}
@@ -3005,7 +2995,7 @@ interface CategoryCostGroup {
   };
 
   if (loading) {
-    return <div className="blank">Loading costing data…</div>;
+    return <div className="blank"><InlineLoader label="Loading costing data…" /></div>;
   }
 
   return (
@@ -3116,7 +3106,7 @@ interface CategoryCostGroup {
                   className="po-costing-filter-input"
                   style={{ paddingLeft: "32px", width: "200px" }}
                 />
-                <Search size={14} color="#64748B" style={{ position: "absolute", left: "10px", top: "12px", pointerEvents: "none" }} />
+                <Search size={14} color="var(--text-tertiary)" style={{ position: "absolute", left: "10px", top: "12px", pointerEvents: "none" }} />
               </div>
               {categoryGroups.length > 0 && (
                 <select
@@ -3566,7 +3556,7 @@ function Work({ p, b, showToast }: { p: Project; b: Boq[]; showToast?: (msg: str
               })
             ) : (
               <div className="po-workspace-empty">
-                <Clock size={28} color="#94A3B8" />
+                <Clock size={28} color="var(--text-muted)" />
                 <p className="po-workspace-empty-title">No Stages Configured</p>
                 <p className="po-workspace-empty-desc">
                   This project has no active workflow stages defined.
@@ -3705,7 +3695,7 @@ function Work({ p, b, showToast }: { p: Project; b: Boq[]; showToast?: (msg: str
               })
             ) : (
               <div className="po-workspace-empty">
-                <AlertCircle size={28} color="#94A3B8" />
+                <AlertCircle size={28} color="var(--text-muted)" />
                 <p className="po-workspace-empty-title">
                   {taskFilter === "overdue"
                     ? "No Overdue Tasks"
@@ -3891,7 +3881,7 @@ function Docs({
       });
       const payload = await res.json().catch(() => null);
       if (!res.ok || !payload?.data?.url) {
-        showToast?.(payload?.error?.message || "Document link could not be loaded.");
+        toast.error(payload?.error?.message || "Document link could not be loaded.");
         return;
       }
       if (mode === "view") {
@@ -3906,7 +3896,7 @@ function Docs({
         document.body.removeChild(a);
       }
     } catch {
-      showToast?.("Document link could not be loaded.");
+      toast.error("Document link could not be loaded.");
     }
   };
 
@@ -3920,7 +3910,7 @@ function Docs({
       });
       if (!res.ok) {
         const data = await res.json().catch(() => null);
-        showToast?.(data?.error?.message || "No approved files available in this folder to export.");
+        toast.error(data?.error?.message || "No approved files available in this folder to export.");
         return;
       }
       const blob = await res.blob();
@@ -3940,7 +3930,7 @@ function Docs({
       window.URL.revokeObjectURL(url);
       showToast?.(`${format.toUpperCase()} export downloaded successfully.`);
     } catch {
-      showToast?.(`Failed to download ${format.toUpperCase()} export.`);
+      toast.error(`Failed to download ${format.toUpperCase()} export.`);
     }
   };
 
@@ -4060,7 +4050,6 @@ function Docs({
       if (!res.ok) {
         const message = payload?.error?.message || "Folder could not be updated.";
         setFolderEditError(message);
-        showToast?.(message);
         setIsSavingFolderEdit(false);
         return;
       }
@@ -4074,7 +4063,6 @@ function Docs({
     } catch {
       const message = "Folder could not be updated.";
       setFolderEditError(message);
-      showToast?.(message);
       setIsSavingFolderEdit(false);
     }
   };
@@ -4101,7 +4089,6 @@ function Docs({
             ? "You don't have permission to delete folders. Only workspace owners or admins can delete folders."
             : d?.error?.message || "Unable to delete this folder. Please try again.";
         setDeleteFolderError(msg);
-        showToast?.(msg);
         setIsDeletingFolder(false);
         return;
       }
@@ -4117,7 +4104,6 @@ function Docs({
     } catch {
       const msg = "Unable to delete this folder. Please try again.";
       setDeleteFolderError(msg);
-      showToast?.(msg);
       setIsDeletingFolder(false);
     }
   };
@@ -4156,7 +4142,6 @@ function Docs({
             ? "You don't have permission to delete files. Only workspace owners or admins can delete files."
             : data?.error?.message || "Unable to delete this file. Please try again.";
         setDeleteFileError(msg);
-        showToast?.(msg);
         setIsDeletingFile(false);
         return;
       }
@@ -4171,7 +4156,6 @@ function Docs({
     } catch {
       const msg = "Unable to delete this file. Please try again.";
       setDeleteFileError(msg);
-      showToast?.(msg);
       setIsDeletingFile(false);
     }
   };
@@ -4187,24 +4171,11 @@ function Docs({
         <div className="workspace-doc-toolbar">
           <h3 className="workspace-doc-title">Documents</h3>
           <div className="workspace-doc-actions">
-            <div className="workspace-doc-search">
-              <div className="workspace-doc-search-icon-box">
-                <Search size={16} />
-              </div>
-              <input
-                type="text"
-                placeholder="Search..."
-                aria-label="Search folders"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-              />
-            </div>
             <button type="button" className="workspace-doc-btn-new" onClick={add} style={{ order: 3 }}>
               <Plus size={20} aria-hidden="true" />
               New Folder
             </button>
             <button type="button" className="workspace-doc-btn-upload" onClick={upload} style={{ order: 2 }}>
-              <Upload size={16} aria-hidden="true" />
               Upload
             </button>
             <div className="workspace-doc-view-toggle" style={{ order: 1 }} role="group" aria-label="View mode">
@@ -4216,7 +4187,7 @@ function Docs({
                 aria-label="List View"
                 aria-pressed={!grid}
               >
-                <LayoutList size={20} aria-hidden="true" />
+                <List size={20} aria-hidden="true" />
               </button>
               <button
                 type="button"
@@ -4226,7 +4197,7 @@ function Docs({
                 aria-label="Grid View"
                 aria-pressed={grid}
               >
-                <Grid2X2 size={20} aria-hidden="true" />
+                <LayoutGrid size={20} aria-hidden="true" />
               </button>
             </div>
           </div>
@@ -4263,7 +4234,7 @@ function Docs({
                 aria-label="List View"
                 aria-pressed={!grid}
               >
-                <LayoutList size={20} aria-hidden="true" />
+                <List size={20} aria-hidden="true" />
               </button>
               <button
                 type="button"
@@ -4273,7 +4244,7 @@ function Docs({
                 aria-label="Grid View"
                 aria-pressed={grid}
               >
-                <Grid2X2 size={20} aria-hidden="true" />
+                <LayoutGrid size={20} aria-hidden="true" />
               </button>
             </div>
             <button type="button" className="workspace-doc-btn-upload" onClick={upload}>
@@ -4331,18 +4302,20 @@ function Docs({
                 <MoreHorizontal size={18} />
               </button>
               {activeMenuId === `summary-${folder.id}` && (
-                <div className="workspace-doc-dropdown" onClick={(e) => e.stopPropagation()}>
-                  <button className="workspace-doc-dropdown-item" onClick={() => { setActiveMenuId(null); open(folder); }}>
-                    <FolderIcon size={15} /> Open Folder
-                  </button>
-                  <button className="workspace-doc-dropdown-item" onClick={(e) => handleEditFolder(folder, e)}>
-                    <Edit2 size={15} /> Edit Folder
-                  </button>
-                  <div className="workspace-doc-dropdown-sep" />
-                  <button className="workspace-doc-dropdown-item danger" onClick={(e) => handleDeleteFolder(folder, e)}>
-                    <Trash2 size={15} /> Delete Folder
-                  </button>
-                </div>
+                <ActionMenu>
+                  <div className="workspace-doc-dropdown" onClick={(e) => e.stopPropagation()}>
+                    <button className="workspace-doc-dropdown-item" onClick={() => { setActiveMenuId(null); open(folder); }}>
+                      <FolderIcon size={15} /> Open Folder
+                    </button>
+                    <button className="workspace-doc-dropdown-item" onClick={(e) => handleEditFolder(folder, e)}>
+                      <Edit2 size={15} /> Rename
+                    </button>
+                    <div className="workspace-doc-dropdown-sep" />
+                    <button className="workspace-doc-dropdown-item danger" onClick={(e) => handleDeleteFolder(folder, e)}>
+                      <Trash2 size={15} /> Delete Folder
+                    </button>
+                  </div>
+                </ActionMenu>
               )}
             </div>
           </div>
@@ -4418,7 +4391,7 @@ function Docs({
                   >
                     <div className="workspace-doc-col-name" role="cell">
                       <div className="workspace-doc-icon-folder" aria-hidden="true">
-                        <FolderIcon size={20} />
+                        <FolderOpen size={20} />
                       </div>
                       <span className="workspace-doc-name-text" title={f.name}>{f.name}</span>
                     </div>
@@ -4441,35 +4414,37 @@ function Docs({
                         <MoreHorizontal size={20} aria-hidden="true" />
                       </button>
                       {activeMenuId === f.id && (
-                        <div className="workspace-doc-dropdown" role="menu" onClick={(e) => e.stopPropagation()}>
-                          <button
-                            type="button"
-                            className="workspace-doc-dropdown-item"
-                            role="menuitem"
-                            onClick={() => {
-                              setActiveMenuId(null);
-                              open(f);
-                            }}
-                          >
-                            <FolderIcon size={18} aria-hidden="true" /> Open Folder
-                          </button>
-                          <button
-                            type="button"
-                            className="workspace-doc-dropdown-item"
-                            role="menuitem"
-                            onClick={(e) => handleEditFolder(f, e)}
-                          >
-                            <Edit2 size={18} aria-hidden="true" /> Edit Folder
-                          </button>
-                          <button
-                            type="button"
-                            className="workspace-doc-dropdown-item danger"
-                            role="menuitem"
-                            onClick={(e) => handleDeleteFolder(f, e)}
-                          >
-                            <Trash2 size={18} aria-hidden="true" /> Delete Folder
-                          </button>
-                        </div>
+                        <ActionMenu>
+                          <div className="workspace-doc-dropdown" role="menu" onClick={(e) => e.stopPropagation()}>
+                            <button
+                              type="button"
+                              className="workspace-doc-dropdown-item"
+                              role="menuitem"
+                              onClick={() => {
+                                setActiveMenuId(null);
+                                open(f);
+                              }}
+                            >
+                              <Eye size={18} aria-hidden="true" /> Open Folder
+                            </button>
+                            <button
+                              type="button"
+                              className="workspace-doc-dropdown-item"
+                              role="menuitem"
+                              onClick={(e) => handleEditFolder(f, e)}
+                            >
+                              <Edit2 size={18} aria-hidden="true" /> Rename
+                            </button>
+                            <button
+                              type="button"
+                              className="workspace-doc-dropdown-item danger"
+                              role="menuitem"
+                              onClick={(e) => handleDeleteFolder(f, e)}
+                            >
+                              <Trash2 size={18} aria-hidden="true" /> Delete Folder
+                            </button>
+                          </div>
+                        </ActionMenu>
                       )}
                     </div>
                   </div>
@@ -4497,7 +4472,7 @@ function Docs({
               >
                 <div className="workspace-doc-grid-top">
                   <div className="workspace-doc-icon-folder" aria-hidden="true">
-                    <FolderIcon size={20} />
+                    <FolderOpen size={20} />
                   </div>
                   <div className="workspace-doc-col-action" onClick={(e) => e.stopPropagation()}>
                     <button
@@ -4512,38 +4487,40 @@ function Docs({
                       aria-haspopup="menu"
                       aria-expanded={activeMenuId === f.id}
                     >
-                      <MoreHorizontal size={22} aria-hidden="true" />
+                      <MoreVertical size={22} strokeWidth={2.5} aria-hidden="true" />
                     </button>
                     {activeMenuId === f.id && (
-                      <div className="workspace-doc-dropdown" role="menu" onClick={(e) => e.stopPropagation()}>
-                        <button
-                          type="button"
-                          className="workspace-doc-dropdown-item"
-                          role="menuitem"
-                          onClick={() => {
-                            setActiveMenuId(null);
-                            open(f);
-                          }}
-                        >
-                          <FolderIcon size={18} aria-hidden="true" /> Open Folder
-                        </button>
-                        <button
-                          type="button"
-                          className="workspace-doc-dropdown-item"
-                          role="menuitem"
-                          onClick={(e) => handleEditFolder(f, e)}
-                        >
-                          <Edit2 size={18} aria-hidden="true" /> Edit Folder
-                        </button>
-                        <button
-                          type="button"
-                          className="workspace-doc-dropdown-item danger"
-                          role="menuitem"
-                          onClick={(e) => handleDeleteFolder(f, e)}
-                        >
-                          <Trash2 size={18} aria-hidden="true" /> Delete Folder
-                        </button>
-                      </div>
+                      <ActionMenu>
+                        <div className="workspace-doc-dropdown" role="menu" onClick={(e) => e.stopPropagation()}>
+                          <button
+                            type="button"
+                            className="workspace-doc-dropdown-item"
+                            role="menuitem"
+                            onClick={() => {
+                              setActiveMenuId(null);
+                              open(f);
+                            }}
+                          >
+                            <Eye size={18} aria-hidden="true" /> Open Folder
+                          </button>
+                          <button
+                            type="button"
+                            className="workspace-doc-dropdown-item"
+                            role="menuitem"
+                            onClick={(e) => handleEditFolder(f, e)}
+                          >
+                            <Edit2 size={18} aria-hidden="true" /> Rename
+                          </button>
+                          <button
+                            type="button"
+                            className="workspace-doc-dropdown-item danger"
+                            role="menuitem"
+                            onClick={(e) => handleDeleteFolder(f, e)}
+                          >
+                            <Trash2 size={18} aria-hidden="true" /> Delete Folder
+                          </button>
+                        </div>
+                      </ActionMenu>
                     )}
                   </div>
                 </div>
@@ -4614,36 +4591,38 @@ function Docs({
                         <MoreHorizontal size={20} aria-hidden="true" />
                       </button>
                       {activeMenuId === x.id && (
-                        <div className="workspace-doc-dropdown" role="menu" onClick={(e) => e.stopPropagation()}>
-                          <a
-                            className="workspace-doc-dropdown-item"
-                            role="menuitem"
-                            href={`/api/v1/documents/${x.id}/download`}
-                            target="_blank"
-                            rel="noreferrer"
-                            onClick={(e) => void handleDocAction(x, "view", e)}
-                          >
-                            <Eye size={18} aria-hidden="true" /> View
-                          </a>
-                          <a
-                            className="workspace-doc-dropdown-item"
-                            role="menuitem"
-                            href={`/api/v1/documents/${x.id}/download`}
-                            download={x.name}
-                            onClick={(e) => void handleDocAction(x, "download", e)}
-                          >
-                            <Download size={18} aria-hidden="true" /> Download
-                          </a>
-                          <div className="workspace-doc-dropdown-sep" role="separator" />
-                          <button
-                            type="button"
-                            className="workspace-doc-dropdown-item danger"
-                            role="menuitem"
-                            onClick={(e) => handleDeleteDoc(x, e)}
-                          >
-                            <Trash2 size={18} aria-hidden="true" /> Delete
-                          </button>
-                        </div>
+                        <ActionMenu>
+                          <div className="workspace-doc-dropdown" role="menu" onClick={(e) => e.stopPropagation()}>
+                            <a
+                              className="workspace-doc-dropdown-item"
+                              role="menuitem"
+                              href={`/api/v1/documents/${x.id}/download`}
+                              target="_blank"
+                              rel="noreferrer"
+                              onClick={(e) => void handleDocAction(x, "view", e)}
+                            >
+                              <Eye size={18} aria-hidden="true" /> View
+                            </a>
+                            <a
+                              className="workspace-doc-dropdown-item"
+                              role="menuitem"
+                              href={`/api/v1/documents/${x.id}/download`}
+                              download={x.name}
+                              onClick={(e) => void handleDocAction(x, "download", e)}
+                            >
+                              <Download size={18} aria-hidden="true" /> Download
+                            </a>
+                            <div className="workspace-doc-dropdown-sep" role="separator" />
+                            <button
+                              type="button"
+                              className="workspace-doc-dropdown-item danger"
+                              role="menuitem"
+                              onClick={(e) => handleDeleteDoc(x, e)}
+                            >
+                              <Trash2 size={18} aria-hidden="true" /> Delete
+                            </button>
+                          </div>
+                        </ActionMenu>
                       )}
                     </div>
                   </div>
@@ -4689,36 +4668,38 @@ function Docs({
                       <MoreHorizontal size={22} aria-hidden="true" />
                     </button>
                     {activeMenuId === x.id && (
-                      <div className="workspace-doc-dropdown" role="menu" onClick={(e) => e.stopPropagation()}>
-                        <a
-                          className="workspace-doc-dropdown-item"
-                          role="menuitem"
-                          href={`/api/v1/documents/${x.id}/download`}
-                          target="_blank"
-                          rel="noreferrer"
-                          onClick={(e) => void handleDocAction(x, "view", e)}
-                        >
-                          <Eye size={18} aria-hidden="true" /> View
-                        </a>
-                        <a
-                          className="workspace-doc-dropdown-item"
-                          role="menuitem"
-                          href={`/api/v1/documents/${x.id}/download`}
-                          download={x.name}
-                          onClick={(e) => void handleDocAction(x, "download", e)}
-                        >
-                          <Download size={18} aria-hidden="true" /> Download
-                        </a>
-                        <div className="workspace-doc-dropdown-sep" role="separator" />
-                        <button
-                          type="button"
-                          className="workspace-doc-dropdown-item danger"
-                          role="menuitem"
-                          onClick={(e) => handleDeleteDoc(x, e)}
-                        >
-                          <Trash2 size={18} aria-hidden="true" /> Delete
-                        </button>
-                      </div>
+                      <ActionMenu>
+                        <div className="workspace-doc-dropdown" role="menu" onClick={(e) => e.stopPropagation()}>
+                          <a
+                            className="workspace-doc-dropdown-item"
+                            role="menuitem"
+                            href={`/api/v1/documents/${x.id}/download`}
+                            target="_blank"
+                            rel="noreferrer"
+                            onClick={(e) => void handleDocAction(x, "view", e)}
+                          >
+                            <Eye size={18} aria-hidden="true" /> View
+                          </a>
+                          <a
+                            className="workspace-doc-dropdown-item"
+                            role="menuitem"
+                            href={`/api/v1/documents/${x.id}/download`}
+                            download={x.name}
+                            onClick={(e) => void handleDocAction(x, "download", e)}
+                          >
+                            <Download size={18} aria-hidden="true" /> Download
+                          </a>
+                          <div className="workspace-doc-dropdown-sep" role="separator" />
+                          <button
+                            type="button"
+                            className="workspace-doc-dropdown-item danger"
+                            role="menuitem"
+                            onClick={(e) => handleDeleteDoc(x, e)}
+                          >
+                            <Trash2 size={18} aria-hidden="true" /> Delete
+                          </button>
+                        </div>
+                      </ActionMenu>
                     )}
                   </div>
                 </div>
@@ -4871,7 +4852,10 @@ function Docs({
               </button>
 
               <div className="workspace-doc-delete-badge" aria-hidden="true">
-                <Trash2 size={28} />
+                {/* Figma #181: solid bin */}
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M17 6H22V8H20V21C20 21.55 19.55 22 19 22H5C4.45 22 4 21.55 4 21V8H2V6H7V3C7 2.45 7.45 2 8 2H16C16.55 2 17 2.45 17 3V6ZM9 11V17H11V11H9ZM13 11V17H15V11H13ZM9 4V6H15V4H9Z" />
+                </svg>
               </div>
 
               <div className="workspace-doc-delete-copy">
@@ -4879,9 +4863,11 @@ function Docs({
                   Delete Folder?
                 </h4>
                 <p id="delete-folder-modal-desc" className="workspace-doc-delete-desc">
-                  {folderToDelete.itemCount === 0
-                    ? `This will permanently delete the empty folder “${folderToDelete.name}” (including any nested subfolders). This action cannot be undone.`
-                    : `This will permanently delete “${folderToDelete.name}” including all ${folderToDelete.itemCount === 1 ? "1 file" : `${folderToDelete.itemCount} files`} and any nested subfolders inside it. This action cannot be undone.`}
+                  {folderToDelete.itemCount === 0 ? (
+                    <>This will permanently delete the empty folder <strong>“{folderToDelete.name}”</strong> (including any nested subfolders). This action cannot be undone.</>
+                  ) : (
+                    <>This will permanently delete <strong>“{folderToDelete.name}”</strong> including all files inside this folder. This action cannot be undone.</>
+                  )}
                 </p>
               </div>
 
@@ -4892,9 +4878,8 @@ function Docs({
               )}
 
               <div className="workspace-doc-delete-file-card">
-                <div className="workspace-doc-delete-file-badge" aria-hidden="true">
-                  <FolderIcon size={20} />
-                </div>
+                {/* Figma #184: the open folder in a blue circle */}
+                <FolderFileIcon type="folder" />
                 <div className="workspace-doc-delete-folder-info">
                   <span className="workspace-doc-delete-folder-name" title={folderToDelete.name}>
                     {folderToDelete.name}
@@ -4911,7 +4896,7 @@ function Docs({
                   checked={deleteFolderConfirmed}
                   disabled={isDeletingFolder}
                   onChange={(e) => setDeleteFolderConfirmed(e.target.checked)}
-                  style={{ width: "20px", height: "20px", accentColor: "#EF4444", cursor: isDeletingFolder ? "not-allowed" : "pointer", flexShrink: 0 }}
+                  className="workspace-doc-delete-check"
                 />
                 <span>I understand this action cannot be undone</span>
               </label>
@@ -4946,11 +4931,12 @@ function Docs({
         </div>
       )}
 
-      {folderToEdit && (
+      {/* On the page body: the Documents section restyles every button inside it */}
+      {folderToEdit && createPortal(
         <div className="workspace-doc-modal-backdrop" onClick={() => !isSavingFolderEdit && setFolderToEdit(null)}>
           <div className="workspace-doc-modal-card" role="dialog" aria-modal="true" aria-labelledby="edit-folder-modal-heading" onClick={(e) => e.stopPropagation()}>
             <div className="workspace-doc-modal-header">
-              <h3 id="edit-folder-modal-heading" className="workspace-doc-modal-title">Edit Folder</h3>
+              <h3 id="edit-folder-modal-heading" className="workspace-doc-modal-title">Rename Folder</h3>
               <button type="button" className="workspace-doc-modal-close" disabled={isSavingFolderEdit} onClick={() => setFolderToEdit(null)} aria-label="Close modal">
                 <X size={18} />
               </button>
@@ -4958,7 +4944,7 @@ function Docs({
             <div className="workspace-doc-modal-panel">
               {folderEditError && <div className="workspace-doc-modal-error" role="alert">{folderEditError}</div>}
               <label className="workspace-doc-modal-label">
-                <span>Folder Name <span className="required" style={{ color: "#DC2626" }}>*</span></span>
+                <span>Folder Name <span className="required" style={{ color: "var(--danger-solid)" }}>*</span></span>
                 <input
                   autoFocus
                   className="workspace-doc-modal-input"
@@ -4975,7 +4961,8 @@ function Docs({
               </button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </section>
   );
@@ -5037,7 +5024,7 @@ function Payments({
       URL.revokeObjectURL(url);
       showToast?.("Invoice PDF downloaded successfully.");
     } catch {
-      showToast?.("Invoice PDF could not be downloaded.");
+      toast.error("Invoice PDF could not be downloaded.");
     }
   };
 
@@ -5239,35 +5226,37 @@ function Payments({
                     </button>
 
                     {activeMenuId === x.id && (
-                      <div className="workspace-payment-menu-dropdown">
-                        <button
-                          type="button"
-                          className="workspace-payment-menu-item"
-                          onClick={() => {
-                            setActiveMenuId(null);
-                            setDrawerInvoice(x);
-                          }}
-                        >
-                          <Eye size={14} />
-                          View Transaction Details
-                        </button>
-                        <button
-                          type="button"
-                          className="workspace-payment-menu-item"
-                          onClick={() => handleOpenRecord(x)}
-                        >
-                          <Plus size={14} />
-                          Record Payment
-                        </button>
-                        <button
-                          type="button"
-                          className="workspace-payment-menu-item"
-                          onClick={() => handleDownloadPdf(x)}
-                        >
-                          <Download size={14} />
-                          Download Invoice PDF
-                        </button>
-                      </div>
+                      <ActionMenu>
+                        <div className="workspace-payment-menu-dropdown">
+                          <button
+                            type="button"
+                            className="workspace-payment-menu-item"
+                            onClick={() => {
+                              setActiveMenuId(null);
+                              setDrawerInvoice(x);
+                            }}
+                          >
+                            <Eye size={14} />
+                            View Transaction Details
+                          </button>
+                          <button
+                            type="button"
+                            className="workspace-payment-menu-item"
+                            onClick={() => handleOpenRecord(x)}
+                          >
+                            <Plus size={14} />
+                            Record Payment
+                          </button>
+                          <button
+                            type="button"
+                            className="workspace-payment-menu-item"
+                            onClick={() => handleDownloadPdf(x)}
+                          >
+                            <Download size={14} />
+                            Download Invoice PDF
+                          </button>
+                        </div>
+                      </ActionMenu>
                     )}
                   </div>
                 </div>
@@ -5539,7 +5528,7 @@ function PaymentDetailsDrawer({
                 <Paperclip size={14} /> View / Download Receipt
               </a>
             ) : (
-              <span style={{ fontSize: "12px", color: "#64748B", fontFamily: "'Urbanist', sans-serif" }}>
+              <span style={{ fontSize: "12px", color: "var(--text-tertiary)", fontFamily: "'Urbanist', sans-serif" }}>
                 No receipt document attached to this invoice.
               </span>
             )}
@@ -5848,7 +5837,7 @@ function RecordPaymentModal({
                     style={{
                       border: 0,
                       background: "transparent",
-                      color: "#DC2626",
+                      color: "var(--danger-solid)",
                       cursor: "pointer",
                       marginLeft: "auto",
                       display: "flex",
@@ -6140,7 +6129,7 @@ function Activity({ pId }: { pId: string }) {
     return acts.filter((a) => (a.category || a.type || "").toLowerCase() === filter.toLowerCase());
   }, [acts, filter]);
 
-  if (loading) return <div className="blank">Loading activity…</div>;
+  if (loading) return <div className="blank"><InlineLoader label="Loading activity…" /></div>;
 
   return (
     <section className="tab-panel activity">
@@ -6578,19 +6567,19 @@ function ReviewPendingModal({
 
   return (
     <Modal title="Review Pending Actions" close={onClose} className="workspace-form-modal workspace-review-modal">
-      <p style={{ margin: "4px 0 12px", fontSize: "12px", color: "#64748b" }}>
+      <p style={{ margin: "4px 0 12px", fontSize: "12px", color: "var(--text-tertiary)" }}>
         Pending actions and deliverables for <strong>{projectName}</strong>
       </p>
 
       {loading ? (
-        <div style={{ padding: "30px", textAlign: "center", color: "#64748b", fontSize: "12px" }}>
-          Loading pending actions…
+        <div style={{ padding: "30px", textAlign: "center", color: "var(--text-tertiary)", fontSize: "12px" }}>
+          <InlineLoader label="Loading pending actions…" />
         </div>
       ) : totalCount === 0 ? (
         <div style={{ padding: "32px 16px", textAlign: "center" }}>
-          <CheckCircle2 size={36} color="#16a34a" style={{ margin: "0 auto 10px" }} />
-          <h4 style={{ margin: "0 0 4px", fontSize: "14px", color: "#1e293b" }}>All caught up!</h4>
-          <p style={{ margin: 0, fontSize: "12px", color: "#64748b" }}>
+          <CheckCircle2 size={36} color="var(--success-solid)" style={{ margin: "0 auto 10px" }} />
+          <h4 style={{ margin: "0 0 4px", fontSize: "14px", color: "var(--text-strong)" }}>All caught up!</h4>
+          <p style={{ margin: 0, fontSize: "12px", color: "var(--text-tertiary)" }}>
             There are no pending approvals or open tasks for this project.
           </p>
         </div>
@@ -6598,7 +6587,7 @@ function ReviewPendingModal({
         <div style={{ maxHeight: "360px", overflowY: "auto", display: "flex", flexDirection: "column", gap: "12px" }}>
           {approvals.length > 0 && (
             <div>
-              <div style={{ fontSize: "11px", fontWeight: 700, color: "#64748b", textTransform: "uppercase", marginBottom: "6px" }}>
+              <div style={{ fontSize: "11px", fontWeight: 700, color: "var(--text-tertiary)", textTransform: "uppercase", marginBottom: "6px" }}>
                 Pending Approvals ({approvals.length})
               </div>
               <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
@@ -6607,8 +6596,8 @@ function ReviewPendingModal({
                     key={a.id}
                     style={{
                       padding: "10px",
-                      background: "#fff",
-                      border: "1px solid #e2e8f0",
+                      background: "var(--surface-1)",
+                      border: "1px solid var(--border-default)",
                       borderRadius: "6px",
                       fontSize: "12px",
                       display: "flex",
@@ -6617,12 +6606,12 @@ function ReviewPendingModal({
                     }}
                   >
                     <div>
-                      <strong style={{ display: "block", color: "#1e293b" }}>{a.name}</strong>
-                      <span style={{ fontSize: "11px", color: "#64748b" }}>
+                      <strong style={{ display: "block", color: "var(--text-strong)" }}>{a.name}</strong>
+                      <span style={{ fontSize: "11px", color: "var(--text-tertiary)" }}>
                         Approver: {a.approverName || "Assigned"} {a.dueDate ? `· Due ${date(a.dueDate)}` : ""}
                       </span>
                     </div>
-                    <span className="tag" style={{ background: "#fef3c7", color: "#b45309", fontSize: "10px" }}>
+                    <span className="tag" style={{ background: "var(--x-bg-fef3c7)", color: "var(--warning-fg)", fontSize: "10px" }}>
                       {words(a.status)}
                     </span>
                   </div>
@@ -6633,7 +6622,7 @@ function ReviewPendingModal({
 
           {tasks.length > 0 && (
             <div>
-              <div style={{ fontSize: "11px", fontWeight: 700, color: "#64748b", textTransform: "uppercase", marginBottom: "6px" }}>
+              <div style={{ fontSize: "11px", fontWeight: 700, color: "var(--text-tertiary)", textTransform: "uppercase", marginBottom: "6px" }}>
                 Open Tasks ({tasks.length})
               </div>
               <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
@@ -6642,8 +6631,8 @@ function ReviewPendingModal({
                     key={t.id}
                     style={{
                       padding: "10px",
-                      background: "#fff",
-                      border: "1px solid #e2e8f0",
+                      background: "var(--surface-1)",
+                      border: "1px solid var(--border-default)",
                       borderRadius: "6px",
                       fontSize: "12px",
                       display: "flex",
@@ -6652,8 +6641,8 @@ function ReviewPendingModal({
                     }}
                   >
                     <div>
-                      <strong style={{ display: "block", color: "#1e293b" }}>{t.title || t.name}</strong>
-                      <span style={{ fontSize: "11px", color: "#64748b" }}>
+                      <strong style={{ display: "block", color: "var(--text-strong)" }}>{t.title || t.name}</strong>
+                      <span style={{ fontSize: "11px", color: "var(--text-tertiary)" }}>
                         Priority: {t.priority || "Medium"} {t.dueDate ? `· Due ${date(t.dueDate)}` : ""}
                       </span>
                     </div>
@@ -6838,10 +6827,10 @@ function EditProjectModal({
         style={{ width: "min(650px, calc(100vw - 32px))", padding: "20px" }}
         onMouseDown={(e) => e.stopPropagation()}
       >
-        <header style={{ borderBottom: "1px solid #e2e8f0", paddingBottom: "12px", marginBottom: "14px" }}>
+        <header style={{ borderBottom: "1px solid var(--border-default)", paddingBottom: "12px", marginBottom: "14px" }}>
           <div>
-            <h3 style={{ fontSize: "16px", fontWeight: 700, margin: 0, color: "#0f172a" }}>Edit Project Details</h3>
-            <p style={{ margin: "4px 0 0", color: "#64748b", fontSize: "12px" }}>
+            <h3 style={{ fontSize: "16px", fontWeight: 700, margin: 0, color: "var(--text-primary)" }}>Edit Project Details</h3>
+            <p style={{ margin: "4px 0 0", color: "var(--text-tertiary)", fontSize: "12px" }}>
               Update project attributes, commercial settings, schedule, and assigned owners.
             </p>
           </div>
@@ -6851,7 +6840,7 @@ function EditProjectModal({
         </header>
 
         {/* Section Navigation Tabs */}
-        <div style={{ display: "flex", gap: "6px", background: "#f1f5f9", padding: "3px", borderRadius: "6px", marginBottom: "14px", overflowX: "auto" }}>
+        <div style={{ display: "flex", gap: "6px", background: "var(--surface-3)", padding: "3px", borderRadius: "6px", marginBottom: "14px", overflowX: "auto" }}>
           {sections.map((sec) => (
             <button
               key={sec.key}
@@ -6859,8 +6848,8 @@ function EditProjectModal({
               onClick={() => setActiveSection(sec.key)}
               style={{
                 border: 0,
-                background: activeSection === sec.key ? "#fff" : "transparent",
-                color: activeSection === sec.key ? "#2563eb" : "#64748b",
+                background: activeSection === sec.key ? "var(--surface-1)" : "transparent",
+                color: activeSection === sec.key ? "var(--link)" : "var(--text-tertiary)",
                 fontSize: "11px",
                 fontWeight: 650,
                 padding: "6px 12px",
@@ -6876,7 +6865,7 @@ function EditProjectModal({
 
         <form onSubmit={handleSubmit}>
           {error && (
-            <div style={{ padding: "8px 12px", background: "#fef2f2", color: "#dc2626", borderRadius: "6px", fontSize: "12px", marginBottom: "12px" }}>
+            <div style={{ padding: "8px 12px", background: "var(--danger-bg)", color: "var(--danger-solid)", borderRadius: "6px", fontSize: "12px", marginBottom: "12px" }}>
               {error}
             </div>
           )}
@@ -6893,7 +6882,7 @@ function EditProjectModal({
                   <select
                     value={form.projectType}
                     onChange={(e) => update("projectType", e.target.value)}
-                    style={{ width: "100%", marginTop: "6px", padding: "10px", border: "1px solid #dbe4ef", borderRadius: "6px", background: "#fff" }}
+                    style={{ width: "100%", marginTop: "6px", padding: "10px", border: "1px solid var(--x-border-dbe4ef)", borderRadius: "6px", background: "var(--surface-1)" }}
                   >
                     <option value="Residential">Residential</option>
                     <option value="Commercial">Commercial</option>
@@ -6907,7 +6896,7 @@ function EditProjectModal({
                   <select
                     value={form.status}
                     onChange={(e) => update("status", e.target.value)}
-                    style={{ width: "100%", marginTop: "6px", padding: "10px", border: "1px solid #dbe4ef", borderRadius: "6px", background: "#fff" }}
+                    style={{ width: "100%", marginTop: "6px", padding: "10px", border: "1px solid var(--x-border-dbe4ef)", borderRadius: "6px", background: "var(--surface-1)" }}
                   >
                     <option value="planning">Planning</option>
                     <option value="active">Active</option>
@@ -6934,7 +6923,7 @@ function EditProjectModal({
                     value={form.description}
                     onChange={(e) => update("description", e.target.value)}
                     rows={2}
-                    style={{ width: "100%", marginTop: "6px", padding: "10px", border: "1px solid #dbe4ef", borderRadius: "6px", font: "inherit", fontSize: "12px", outline: "none" }}
+                    style={{ width: "100%", marginTop: "6px", padding: "10px", border: "1px solid var(--x-border-dbe4ef)", borderRadius: "6px", font: "inherit", fontSize: "12px", outline: "none" }}
                   />
                 </label>
               </div>
@@ -6973,7 +6962,7 @@ function EditProjectModal({
                     onChange={(e) => update("siteAccessNotes", e.target.value)}
                     rows={2}
                     placeholder="e.g. Service elevator available 9am to 6pm, guard check required at gate."
-                    style={{ width: "100%", marginTop: "6px", padding: "10px", border: "1px solid #dbe4ef", borderRadius: "6px", font: "inherit", fontSize: "12px", outline: "none" }}
+                    style={{ width: "100%", marginTop: "6px", padding: "10px", border: "1px solid var(--x-border-dbe4ef)", borderRadius: "6px", font: "inherit", fontSize: "12px", outline: "none" }}
                   />
                 </label>
               </div>
@@ -7006,7 +6995,7 @@ function EditProjectModal({
                   <select
                     value={form.communicationPreference}
                     onChange={(e) => update("communicationPreference", e.target.value)}
-                    style={{ width: "100%", marginTop: "6px", padding: "10px", border: "1px solid #dbe4ef", borderRadius: "6px", background: "#fff" }}
+                    style={{ width: "100%", marginTop: "6px", padding: "10px", border: "1px solid var(--x-border-dbe4ef)", borderRadius: "6px", background: "var(--surface-1)" }}
                   >
                     <option value="Email">Email</option>
                     <option value="Phone">Phone</option>
@@ -7040,7 +7029,7 @@ function EditProjectModal({
                   <select
                     value={form.priority}
                     onChange={(e) => update("priority", e.target.value)}
-                    style={{ width: "100%", marginTop: "6px", padding: "10px", border: "1px solid #dbe4ef", borderRadius: "6px", background: "#fff" }}
+                    style={{ width: "100%", marginTop: "6px", padding: "10px", border: "1px solid var(--x-border-dbe4ef)", borderRadius: "6px", background: "var(--surface-1)" }}
                   >
                     <option value="Low">Low</option>
                     <option value="Medium">Medium</option>
@@ -7110,7 +7099,7 @@ function EditProjectModal({
             )}
           </div>
 
-          <footer style={{ marginTop: "16px", paddingTop: "12px", borderTop: "1px solid #e2e8f0" }}>
+          <footer style={{ marginTop: "16px", paddingTop: "12px", borderTop: "1px solid var(--border-default)" }}>
             <button type="button" onClick={onClose} disabled={saving}>
               Cancel
             </button>
@@ -7162,7 +7151,7 @@ function ProjectMoreMenu({
       showToast("Project duplicated successfully.");
       onReload();
     } catch (e) {
-      showToast(e instanceof Error ? e.message : "Failed to duplicate project.");
+      toast.error(e instanceof Error ? e.message : "Failed to duplicate project.");
     }
   };
 
@@ -7186,7 +7175,7 @@ function ProjectMoreMenu({
       showToast(nextStatus === "on_hold" ? "Project put on hold." : "Project resumed.");
       onReload();
     } catch (e) {
-      showToast(e instanceof Error ? e.message : "Failed to update project status.");
+      toast.error(e instanceof Error ? e.message : "Failed to update project status.");
     }
   };
 
@@ -7204,7 +7193,7 @@ function ProjectMoreMenu({
       showToast("Project marked as completed.");
       onReload();
     } catch (e) {
-      showToast(e instanceof Error ? e.message : "Failed to mark completed.");
+      toast.error(e instanceof Error ? e.message : "Failed to mark completed.");
     }
   };
 
@@ -7221,7 +7210,7 @@ function ProjectMoreMenu({
       showToast("Project archived.");
       setTimeout(() => location.assign("/projects"), 800);
     } catch (e) {
-      showToast(e instanceof Error ? e.message : "Failed to archive project.");
+      toast.error(e instanceof Error ? e.message : "Failed to archive project.");
     }
   };
 
@@ -7238,7 +7227,7 @@ function ProjectMoreMenu({
       showToast("Project deleted.");
       setTimeout(() => location.assign("/projects"), 800);
     } catch (e) {
-      showToast(e instanceof Error ? e.message : "Failed to delete project.");
+      toast.error(e instanceof Error ? e.message : "Failed to delete project.");
     }
   };
 
@@ -7249,10 +7238,10 @@ function ProjectMoreMenu({
         position: "absolute",
         top: "calc(100% + 6px)",
         right: 0,
-        background: "#ffffff",
-        border: "1px solid #dce4ef",
+        background: "var(--surface-1)",
+        border: "1px solid var(--x-border-dce4ef)",
         borderRadius: "8px",
-        boxShadow: "0 10px 25px rgba(28,47,77,0.12)",
+        boxShadow: "0 10px 25px color-mix(in srgb, var(--x-bg-1c2f4d) 12%, transparent)",
         zIndex: 100,
         minWidth: "190px",
         padding: "6px 0",
@@ -7269,14 +7258,14 @@ function ProjectMoreMenu({
           padding: "9px 14px",
           textAlign: "left",
           fontSize: "12px",
-          color: "#1e293b",
+          color: "var(--text-strong)",
           cursor: "pointer",
           display: "flex",
           alignItems: "center",
           gap: "8px",
         }}
       >
-        <Copy size={14} color="#64748b" /> Duplicate Project
+        <Copy size={14} color="var(--text-tertiary)" /> Duplicate Project
       </button>
 
       <button
@@ -7287,14 +7276,14 @@ function ProjectMoreMenu({
           padding: "9px 14px",
           textAlign: "left",
           fontSize: "12px",
-          color: "#1e293b",
+          color: "var(--text-strong)",
           cursor: "pointer",
           display: "flex",
           alignItems: "center",
           gap: "8px",
         }}
       >
-        <Download size={14} color="#64748b" /> Export Project
+        <Download size={14} color="var(--text-tertiary)" /> Export Project
       </button>
 
       <button
@@ -7305,7 +7294,7 @@ function ProjectMoreMenu({
           padding: "9px 14px",
           textAlign: "left",
           fontSize: "12px",
-          color: "#1e293b",
+          color: "var(--text-strong)",
           cursor: "pointer",
           display: "flex",
           alignItems: "center",
@@ -7314,11 +7303,11 @@ function ProjectMoreMenu({
       >
         {project.status === "on_hold" ? (
           <>
-            <PlayCircle size={14} color="#16a34a" /> Resume Project
+            <PlayCircle size={14} color="var(--success-solid)" /> Resume Project
           </>
         ) : (
           <>
-            <PauseCircle size={14} color="#d97706" /> Put On Hold
+            <PauseCircle size={14} color="var(--warning-solid)" /> Put On Hold
           </>
         )}
       </button>
@@ -7331,17 +7320,17 @@ function ProjectMoreMenu({
           padding: "9px 14px",
           textAlign: "left",
           fontSize: "12px",
-          color: "#1e293b",
+          color: "var(--text-strong)",
           cursor: "pointer",
           display: "flex",
           alignItems: "center",
           gap: "8px",
         }}
       >
-        <Check size={14} color="#16a34a" /> Mark Completed
+        <Check size={14} color="var(--success-solid)" /> Mark Completed
       </button>
 
-      <div style={{ height: "1px", background: "#f1f5f9", margin: "4px 0" }} />
+      <div style={{ height: "1px", background: "var(--surface-3)", margin: "4px 0" }} />
 
       <button
         onClick={handleArchive}
@@ -7351,14 +7340,14 @@ function ProjectMoreMenu({
           padding: "9px 14px",
           textAlign: "left",
           fontSize: "12px",
-          color: "#64748b",
+          color: "var(--text-tertiary)",
           cursor: "pointer",
           display: "flex",
           alignItems: "center",
           gap: "8px",
         }}
       >
-        <Archive size={14} color="#64748b" /> Archive Project
+        <Archive size={14} color="var(--text-tertiary)" /> Archive Project
       </button>
 
       <button
@@ -7369,14 +7358,14 @@ function ProjectMoreMenu({
           padding: "9px 14px",
           textAlign: "left",
           fontSize: "12px",
-          color: "#dc2626",
+          color: "var(--danger-solid)",
           cursor: "pointer",
           display: "flex",
           alignItems: "center",
           gap: "8px",
         }}
       >
-        <Trash2 size={14} color="#dc2626" /> Delete Project
+        <Trash2 size={14} color="var(--danger-solid)" /> Delete Project
       </button>
     </div>
   );

@@ -1,5 +1,6 @@
 "use client";
 
+import { InlineLoader } from "@/components/Preloader";
 import { use, Suspense } from "react";
 import DashboardRail from "@/components/DashboardRail";
 import MoodBoardDetail from "@/components/mood-boards/MoodBoardDetail";
@@ -19,8 +20,8 @@ export default function MoodBoardDetailPage({
           <div className="fig-dashboard-glow mood-boards-bg-glow" />
           <DashboardRail current="/mood-boards" />
           <div className="fig-dashboard-main">
-            <div style={{ padding: 60, textAlign: "center", color: "#64748B" }}>
-              Loading mood board...
+            <div style={{ padding: 60, textAlign: "center", color: "var(--text-tertiary)" }}>
+              <InlineLoader label="Loading mood board..." />
             </div>
           </div>
         </main>

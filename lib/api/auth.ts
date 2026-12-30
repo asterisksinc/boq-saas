@@ -352,7 +352,7 @@ export async function createActivityStage(input: { name: string; color?: string 
     });
 }
 
-export async function updateActivityStage(stageId: string, input: { name?: string; color?: string | null; terminalType?: "completed" | "lost" | null }) {
+export async function updateActivityStage(stageId: string, input: { name?: string; color?: string | null; terminalType?: "completed" | "lost" | null; sortOrder?: number }) {
     return request<ActivityStage>(`/api/v1/activities/stages/${stageId}`, {
         method: "PATCH",
         body: JSON.stringify(input),

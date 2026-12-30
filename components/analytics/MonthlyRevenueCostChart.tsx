@@ -26,7 +26,7 @@ export default function MonthlyRevenueCostChart({ data, currency = "INR" }: Mont
                     <h3 className="rep-card-title">Monthly Revenue vs Cost (₹ Lakhs)</h3>
                 </div>
                 <div className="rep-inner-card" style={{ display: "flex", alignItems: "center", justifyContent: "center" }}>
-                    <div style={{ color: "#64748B", fontSize: "14px" }}>No monthly revenue data available for this period.</div>
+                    <div style={{ color: "var(--text-tertiary)", fontSize: "14px" }}>No monthly revenue data available for this period.</div>
                 </div>
             </div>
         );
@@ -80,11 +80,11 @@ export default function MonthlyRevenueCostChart({ data, currency = "INR" }: Mont
                 <div className="rep-card-legend">
                     <div className="rep-legend-item">
                         <span className="rep-legend-line blue" />
-                        <span style={{ color: "#2563EB" }}>Revenue</span>
+                        <span style={{ color: "var(--link)" }}>Revenue</span>
                     </div>
                     <div className="rep-legend-item">
                         <span className="rep-legend-line slate" />
-                        <span style={{ color: "#64748B" }}>Cost</span>
+                        <span style={{ color: "var(--text-tertiary)" }}>Cost</span>
                     </div>
                 </div>
             </div>
@@ -96,10 +96,10 @@ export default function MonthlyRevenueCostChart({ data, currency = "INR" }: Mont
                     <div style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", justifyContent: "space-between", pointerEvents: "none" }}>
                         {yTicks.map((tick, i) => (
                             <div key={i} style={{ display: "flex", alignItems: "center", gap: "12px", width: "100%", height: "14px" }}>
-                                <span style={{ width: "32px", fontSize: "12px", color: "#64748B", textAlign: "right", flexShrink: 0, fontWeight: 500 }}>
+                                <span style={{ width: "32px", fontSize: "12px", color: "var(--text-tertiary)", textAlign: "right", flexShrink: 0, fontWeight: 500 }}>
                                     {formatTick(tick)}
                                 </span>
-                                <div style={{ flex: 1, borderTop: "1px dashed rgba(100, 116, 139, 0.2)" }} />
+                                <div style={{ flex: 1, borderTop: "1px dashed color-mix(in srgb, var(--text-tertiary) 20%, transparent)" }} />
                             </div>
                         ))}
                     </div>
@@ -145,7 +145,7 @@ export default function MonthlyRevenueCostChart({ data, currency = "INR" }: Mont
                                         style={{
                                             width: "16px",
                                             height: `${revHeight}%`,
-                                            background: "#2563EB",
+                                            background: "var(--brand)",
                                             borderRadius: "4px 4px 0 0",
                                             opacity: hoveredIndex === null || hoveredIndex === index ? 1 : 0.6,
                                             transition: "height 0.3s ease, opacity 0.15s ease",
@@ -156,7 +156,7 @@ export default function MonthlyRevenueCostChart({ data, currency = "INR" }: Mont
                                         style={{
                                             width: "16px",
                                             height: `${costHeight}%`,
-                                            background: "#DAE0E6",
+                                            background: "var(--x-bg-dae0e6)",
                                             borderRadius: "4px 4px 0 0",
                                             opacity: hoveredIndex === null || hoveredIndex === index ? 1 : 0.6,
                                             transition: "height 0.3s ease, opacity 0.15s ease",
@@ -180,7 +180,7 @@ export default function MonthlyRevenueCostChart({ data, currency = "INR" }: Mont
                             alignItems: "center",
                             fontSize: "12px",
                             fontWeight: 500,
-                            color: "#64748B",
+                            color: "var(--text-tertiary)",
                         }}
                     >
                         {data.map((item, index) => (
@@ -188,7 +188,7 @@ export default function MonthlyRevenueCostChart({ data, currency = "INR" }: Mont
                                 key={item.period || item.month || index}
                                 style={{
                                     textAlign: "center",
-                                    color: hoveredIndex === index ? "#0F172A" : "#64748B",
+                                    color: hoveredIndex === index ? "var(--text-primary)" : "var(--text-tertiary)",
                                     fontWeight: hoveredIndex === index ? 700 : 500,
                                 }}
                             >
@@ -210,7 +210,7 @@ export default function MonthlyRevenueCostChart({ data, currency = "INR" }: Mont
                             <div>Revenue: {formatMoney(Number(hoveredPoint.revenue || 0))}</div>
                             <div>Cost: {formatMoney(Number(hoveredPoint.cost || 0))}</div>
                             {hoveredPoint.revenue ? (
-                                <div style={{ color: "#10B981", marginTop: "2px" }}>
+                                <div style={{ color: "var(--x-text-10b981)", marginTop: "2px" }}>
                                     Margin: {(((Number(hoveredPoint.revenue) - Number(hoveredPoint.cost || 0)) * 100) / Number(hoveredPoint.revenue)).toFixed(1)}%
                                 </div>
                             ) : null}

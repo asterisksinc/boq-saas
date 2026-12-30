@@ -1,5 +1,6 @@
 "use client";
 
+import { InlineLoader } from "@/components/Preloader";
 import React, { useState, useEffect, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import DashboardRail from "@/components/DashboardRail";
@@ -85,8 +86,8 @@ export default function NewMoodBoardPage() {
           <div className="fig-dashboard-glow mood-boards-bg-glow" />
           <DashboardRail current="/mood-boards" />
           <div className="fig-dashboard-main">
-            <div style={{ padding: 60, textAlign: "center", color: "#64748B" }}>
-              Loading Mood Board Studio...
+            <div style={{ padding: 60, textAlign: "center", color: "var(--text-tertiary)" }}>
+              <InlineLoader label="Loading Mood Board Studio..." />
             </div>
           </div>
         </main>

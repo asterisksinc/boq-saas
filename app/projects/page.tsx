@@ -1,8 +1,11 @@
 "use client";
 
+import { InlineLoader } from "@/components/Preloader";
+import Pagination from "@/components/ui/Pagination";
 import { Check, ChevronDown, MoreHorizontal, Plus, X, ArrowLeft, Home, User, MapPin, Calendar, Briefcase, Search, Minus, Info, RefreshCcw, Edit2, Trash2, Copy, UploadCloud, Layers } from "lucide-react";
 import TableEmptyState from "@/components/shared/TableEmptyState";
 import { ChangeEvent, CSSProperties, FormEvent, useEffect, useMemo, useRef, useState, useCallback } from "react";
+import { useDragEdgeScroll } from "@/components/useDragEdgeScroll";
 import { createPortal } from "react-dom";
 import DashboardRail from "@/components/DashboardRail";
 import { LeadFormDrawer } from "@/components/leads/LeadDrawers";
@@ -22,6 +25,8 @@ import {
   extractCompanyPrefix,
   formatProjectCode,
 } from "@/lib/domain/project-stages";
+import { toast } from "@/components/ui/Toast";
+import ActionMenu from "@/components/ui/ActionMenu";
 
 export type Project = {
   id: string;
@@ -191,6 +196,9 @@ let projectsPageCache: {
   summary: { totalProjects: number; totalEstimatedValue: number; companyName?: string | null } | null;
 } | null = null;
 
+/** Stage colours are chosen by people, so dark mode lightens them for text. Light mode uses them as they are. */
+const liftStage = (hex: string) => `color-mix(in srgb, ${hex}, var(--text-primary) var(--stage-lift))`;
+
 function getStageColor(stageName?: string | null): string {
   if (!stageName) return "#2563EB";
   const upper = stageName.trim().toUpperCase();
@@ -341,14 +349,23 @@ const label = (x: string) => x.replace(/_/g, " ");
 
 const projectStatusColor = (status: string) => {
   const colors: Record<string, string> = {
-    planning: "#7C3AED",
-    active: "#16A34A",
-    in_progress: "#2563EB",
-    on_hold: "#D97706",
-    completed: "#15803D",
+    planning: "var(--x-text-7c3aed)",
+    active: "var(--success-solid)",
+    in_progress: "var(--link)",
+    on_hold: "var(--warning-solid)",
+    completed: "var(--success-fg)",
   };
-  return colors[status.toLowerCase().replace(/\s+/g, "_")] || "#475569";
+  return colors[status.toLowerCase().replace(/\s+/g, "_")] || "var(--text-secondary)";
 };
+
+/** One look for a stage or status in the list, card and board views. */
+const badgeColors = (color: string, text = color) => ({
+  color: text,
+  backgroundColor: `color-mix(in srgb, ${color} 10%, var(--surface-1))`,
+  borderColor: `color-mix(in srgb, ${color} 30%, var(--surface-1))`,
+});
+
+const statusBadgeColors = (status?: string | null) => badgeColors(projectStatusColor(status || "planning"));
 
 const formatTimeline = (start?: string | null, end?: string | null) => {
   if (!start && !end) return "—";
@@ -385,7 +402,6 @@ function getProjectStageKey(p: Project): "design_concept" | "boq_approval" | "pr
 export default function ProjectsPage() {
   const [projects, setProjects] = useState<Project[]>(() => projectsPageCache?.projects ?? []);
   const [stages, setStages] = useState<any[]>(() => projectsPageCache?.stages ?? []);
-  const [stageToast, setStageToast] = useState<{ id: string; type: "success" | "celebration" | "error"; title: string; subtitle: string; color?: string } | null>(null);
   const [showConfetti, setShowConfetti] = useState(false);
   const [loading, setLoading] = useState(() => projectsPageCache === null);
   const [query, setQuery] = useState("");
@@ -403,7 +419,6 @@ export default function ProjectsPage() {
   const [remove, setRemove] = useState<Project | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState("");
-  const [notice, setNotice] = useState<string | null>(null);
   const [summary, setSummary] = useState<{ totalProjects: number; totalEstimatedValue: number; companyName?: string | null } | null>(() => projectsPageCache?.summary ?? null);
 
   const filterWrapRef = useRef<HTMLDivElement>(null);
@@ -412,14 +427,6 @@ export default function ProjectsPage() {
   const pendingStageMoves = useRef(
     new Map<string, { stageId: string; stageName: string; progress: number }>()
   );
-
-  useEffect(() => {
-    if (!stageToast) return;
-    const t = setTimeout(() => {
-      setStageToast(null);
-    }, stageToast.type === "celebration" ? 4500 : 3500);
-    return () => clearTimeout(t);
-  }, [stageToast]);
 
   const load = useCallback(async (options?: { silent?: boolean }) => {
     if (loadInFlight.current) return;
@@ -471,7 +478,7 @@ export default function ProjectsPage() {
         };
       }
     } catch (e) {
-      setNotice(e instanceof Error ? e.message : "Projects could not be loaded.");
+      toast.error(e instanceof Error ? e.message : "Projects could not be loaded.");
     } finally {
       loadInFlight.current = false;
       setLoading(false);
@@ -616,14 +623,14 @@ export default function ProjectsPage() {
         body: JSON.stringify({ status: next }),
       });
       if (!r.ok) {
-        setNotice(message(await r.json(), "Project status could not be changed."));
+        toast.error(message(await r.json(), "Project status could not be changed."));
       } else {
         setMenuState(null);
-        setNotice(`Project status changed to ${label(next)}.`);
+        toast.success(`Project status changed to ${label(next)}.`);
         load();
       }
     } catch {
-      setNotice("Failed to update project status.");
+      toast.error("Failed to update project status.");
     }
   };
 
@@ -634,14 +641,14 @@ export default function ProjectsPage() {
         credentials: "include",
       });
       if (!r.ok) {
-        setNotice(message(await r.json(), "Project could not be archived."));
+        toast.error(message(await r.json(), "Project could not be archived."));
       } else {
         setMenuState(null);
-        setNotice("Project archived.");
+        toast.success("Project archived.");
         load();
       }
     } catch {
-      setNotice("Failed to archive project.");
+      toast.error("Failed to archive project.");
     }
   };
 
@@ -652,14 +659,14 @@ export default function ProjectsPage() {
         credentials: "include",
       });
       if (!r.ok) {
-        setNotice(message(await r.json(), "Project could not be duplicated."));
+        toast.error(message(await r.json(), "Project could not be duplicated."));
       } else {
         setMenuState(null);
-        setNotice("Project duplicated.");
+        toast.success("Project duplicated.");
         load();
       }
     } catch {
-      setNotice("Failed to duplicate project.");
+      toast.error("Failed to duplicate project.");
     }
   };
 
@@ -676,16 +683,16 @@ export default function ProjectsPage() {
         const errData = await r.json().catch(() => ({}));
         const errMsg = message(errData, "Project could not be deleted.");
         setDeleteError(errMsg);
-        setNotice(errMsg);
+        toast.error(errMsg);
       } else {
         setRemove(null);
-        setNotice("Project deleted.");
+        toast.success("Project deleted.");
         load();
       }
     } catch {
       const errMsg = "Failed to delete project.";
       setDeleteError(errMsg);
-      setNotice(errMsg);
+      toast.error(errMsg);
     } finally {
       setDeleting(false);
     }
@@ -694,7 +701,7 @@ export default function ProjectsPage() {
   const exportFile = async () => {
     try {
       const r = await apiFetch("/api/v1/projects/export", { credentials: "include" });
-      if (!r.ok) return setNotice("Export is unavailable right now.");
+      if (!r.ok) return toast.error("Export is unavailable right now.");
       const b = await r.blob(),
         u = URL.createObjectURL(b),
         a = document.createElement("a");
@@ -703,7 +710,7 @@ export default function ProjectsPage() {
       a.click();
       URL.revokeObjectURL(u);
     } catch {
-      setNotice("Failed to export projects.");
+      toast.error("Failed to export projects.");
     }
   };
 
@@ -712,7 +719,7 @@ export default function ProjectsPage() {
       const r = await apiFetch(`/api/v1/projects/export?projectId=${encodeURIComponent(project.id)}`, {
         credentials: "include",
       });
-      if (!r.ok) return setNotice("Export is unavailable right now.");
+      if (!r.ok) return toast.error("Export is unavailable right now.");
       const b = await r.blob(),
         u = URL.createObjectURL(b),
         a = document.createElement("a");
@@ -721,7 +728,7 @@ export default function ProjectsPage() {
       a.click();
       URL.revokeObjectURL(u);
     } catch {
-      setNotice("Failed to export project.");
+      toast.error("Failed to export project.");
     }
   };
 
@@ -736,11 +743,11 @@ export default function ProjectsPage() {
         data
       );
       e.target.value = "";
-      setNotice(`${imported?.projects?.length ?? imported?.importedRows ?? 0} project(s) imported.`);
+      toast.success(`${imported?.projects?.length ?? imported?.importedRows ?? 0} project(s) imported.`);
       load();
     } catch (err) {
       e.target.value = "";
-      setNotice(getApiErrorMessage(err) || "Failed to import projects.");
+      toast.error(getApiErrorMessage(err) || "Failed to import projects.");
     }
   };
 
@@ -890,23 +897,10 @@ export default function ProjectsPage() {
       if (isWon) {
         setShowConfetti(true);
         setTimeout(() => setShowConfetti(false), 3000);
-        setStageToast({
-          id: String(Date.now()),
-          type: "celebration",
-          title: "🎉 Congratulations! Project Won!",
-          subtitle: `${project.name} has successfully reached the WON stage.`,
-          color: "#16A34A",
-        });
+        toast.success(`🎉 Congratulations! Project Won!\n${project.name} has successfully reached the WON stage.`);
       } else {
-        setStageToast({
-          id: String(Date.now()),
-          type: "success",
-          title: "Project moved successfully",
-          subtitle: `${project.name} moved from ${oldStage} to ${newStageName}.`,
-          color: targetStage.color || STAGE_COLOR_MAP[newStageName.toUpperCase()]?.hex || "#2563EB",
-        });
+        toast.success(`Project moved successfully\n${project.name} moved from ${oldStage} to ${newStageName}.`);
       }
-      setNotice(`Project moved to ${newStageName}.`);
     } catch {
       // Revert optimistic update
       pendingStageMoves.current.delete(projectId);
@@ -914,13 +908,7 @@ export default function ProjectsPage() {
       if (projectsPageCache) {
         projectsPageCache.projects = rollbackSnapshot;
       }
-      setNotice("Unable to update project stage. Changes reverted.");
-      setStageToast({
-        id: String(Date.now()),
-        type: "error",
-        title: "Update Failed",
-        subtitle: "Unable to update project stage. Changes reverted.",
-      });
+      toast.error(`Update Failed\nUnable to update project stage. Changes reverted.`);
     }
   };
 
@@ -1004,7 +992,7 @@ export default function ProjectsPage() {
               <div className="projects-toolbar-left">
                 <label className="projects-search">
                   <span className="projects-search-icon-box">
-                    <Search size={16} color="#475569" />
+                    <Search size={16} color="var(--text-secondary)" />
                   </span>
                   <input
                     placeholder="Search projects or clients…"
@@ -1050,7 +1038,7 @@ export default function ProjectsPage() {
                           zIndex: 1000,
                           left: 0,
                           top: 50,
-                          boxShadow: "0 12px 30px rgba(30, 52, 85, 0.15)",
+                          boxShadow: "0 12px 30px color-mix(in srgb, var(--x-bg-1e3455) 15%, transparent)",
                         }}
                         onClick={(e) => e.stopPropagation()}
                       >
@@ -1075,7 +1063,7 @@ export default function ProjectsPage() {
                             }}
                           >
                             <span style={{ width: 16, display: "inline-flex", alignItems: "center" }}>
-                              {filter === key && <Check size={14} color="#2563eb" />}
+                              {filter === key && <Check size={14} color="var(--link)" />}
                             </span>
                             {labelText}
                           </button>
@@ -1120,8 +1108,7 @@ export default function ProjectsPage() {
             {loading ? (
               <div className="projects-table-card">
                 <div className="projects-state-box">
-                  <div className="projects-state-spinner" />
-                  <p>Loading projects…</p>
+                  <InlineLoader label="Loading projects…" />
                 </div>
               </div>
             ) : !projects.length ? (
@@ -1197,47 +1184,51 @@ export default function ProjectsPage() {
 
         {menuState && (
           <>
-            <div
-              className="project-menu-backdrop"
-              style={{
-                position: "fixed",
-                inset: 0,
-                zIndex: 9998,
-                background: "transparent",
-              }}
-              onClick={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                setMenuState(null);
-              }}
-              onContextMenu={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                setMenuState(null);
-              }}
-            />
-            <div
-              className="project-menu"
-              style={{
-                position: "fixed",
-                top: `${menuTop}px`,
-                left: `${menuLeft}px`,
-                zIndex: 9999,
-                boxShadow: "0 14px 35px rgba(27, 46, 75, 0.22)",
-              }}
-              onClick={(e) => e.stopPropagation()}
-            >
-              <Menu
-                project={menuState.project}
-                status={status}
-                archive={archive}
-                duplicate={duplicate}
-                remove={setRemove}
-                exportProject={exportSingleProject}
-                openEdit={openEditDetails}
-                closeMenu={() => setMenuState(null)}
+            <ActionMenu>
+              <div
+                className="project-menu-backdrop"
+                style={{
+                  position: "fixed",
+                  inset: 0,
+                  zIndex: 9998,
+                  background: "transparent",
+                }}
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  setMenuState(null);
+                }}
+                onContextMenu={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  setMenuState(null);
+                }}
               />
-            </div>
+            </ActionMenu>
+            <ActionMenu>
+              <div
+                className="project-menu"
+                style={{
+                  position: "fixed",
+                  top: `${menuTop}px`,
+                  left: `${menuLeft}px`,
+                  zIndex: 9999,
+                  boxShadow: "0 14px 35px color-mix(in srgb, var(--x-bg-1b2e4b) 22%, transparent)",
+                }}
+                onClick={(e) => e.stopPropagation()}
+              >
+                <Menu
+                  project={menuState.project}
+                  status={status}
+                  archive={archive}
+                  duplicate={duplicate}
+                  remove={setRemove}
+                  exportProject={exportSingleProject}
+                  openEdit={openEditDetails}
+                  closeMenu={() => setMenuState(null)}
+                />
+              </div>
+            </ActionMenu>
           </>
         )}
 
@@ -1254,7 +1245,7 @@ export default function ProjectsPage() {
             onCreated={(x) => {
               setCreate(false);
               setWizardProject(null);
-              setNotice(x);
+              toast.success(x);
               load();
             }}
           />
@@ -1267,7 +1258,7 @@ export default function ProjectsPage() {
           onClose={() => setEditingProject(null)}
           onSaved={(msg) => {
             setEditingProject(null);
-            setNotice(msg);
+            toast.success(msg);
             load();
           }}
           onConfigureRooms={(p) => {
@@ -1292,57 +1283,7 @@ export default function ProjectsPage() {
 
       <ConfettiCanvas active={showConfetti} />
 
-      {stageToast && (
-        <div
-          className={`project-stage-toast ${stageToast.type}`}
-          style={{
-            position: "fixed",
-            bottom: "24px",
-            right: "24px",
-            zIndex: 99999,
-            display: "flex",
-            alignItems: "flex-start",
-            gap: "12px",
-            padding: "14px 18px",
-            background: stageToast.type === "celebration" ? "linear-gradient(135deg, #0F172A 0%, #1E293B 100%)" : "#0F172A",
-            color: "#FFFFFF",
-            borderRadius: "10px",
-            boxShadow: "0 10px 25px -5px rgba(0, 0, 0, 0.3), 0 8px 10px -6px rgba(0, 0, 0, 0.2)",
-            minWidth: "320px",
-            maxWidth: "420px",
-            borderLeft: `4px solid ${stageToast.color || "#2563EB"}`,
-            border: stageToast.type === "celebration" ? "1px solid rgba(34, 197, 94, 0.4)" : undefined,
-          }}
-          role="status"
-          aria-live="polite"
-        >
-          <div style={{ flex: 1 }}>
-            <div style={{ fontWeight: 600, fontSize: "14px", color: stageToast.type === "celebration" ? "#22C55E" : "#F8FAFC" }}>
-              {stageToast.title}
-            </div>
-            <div style={{ fontSize: "12px", color: "#94A3B8", marginTop: "3px" }}>
-              {stageToast.subtitle}
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={() => setStageToast(null)}
-            style={{ background: "transparent", border: 0, color: "#94A3B8", cursor: "pointer", padding: "2px" }}
-            aria-label="Dismiss toast"
-          >
-            <X size={16} />
-          </button>
-        </div>
-      )}
 
-      {notice && (
-        <div className="projects-toast">
-          {notice}
-          <button onClick={() => setNotice(null)}>
-            <X size={15} />
-          </button>
-        </div>
-      )}
     </main>
   );
 }
@@ -1379,8 +1320,6 @@ function Table({
   const [sortAsc, setSortAsc] = useState<boolean>(false);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
-  const [updatedStageIds, setUpdatedStageIds] = useState<Set<string>>(() => new Set());
-  const [updatedStatusIds, setUpdatedStatusIds] = useState<Set<string>>(() => new Set());
   const stageList = stages ?? [];
 
   const handleSort = (field: string) => {
@@ -1476,12 +1415,12 @@ function Table({
                   </td>
                   <td className="cell-type">{p.projectType || "—"}</td>
                   <td className="cell-stage" onClick={(e) => e.stopPropagation()}>
-                    <select aria-label={`Change ${p.name} stage`} style={{ color: updatedStageIds.has(p.id) ? stageColor : "#334155" }} value={resolveProjectCanonicalStage(p, stageList)?.id || p.currentStageId || p.stageId || displayStage} onChange={(e) => { setUpdatedStageIds((current) => new Set(current).add(p.id)); void onMoveWorkflow(p.id, e.target.value); }}>
+                    <select aria-label={`Change ${p.name} stage`} style={badgeColors(stageColor, liftStage(stageColor))} value={resolveProjectCanonicalStage(p, stageList)?.id || p.currentStageId || p.stageId || displayStage} onChange={(e) => { void onMoveWorkflow(p.id, e.target.value); }}>
                       {(stageList.length ? stageList : DEFAULT_PROJECT_STAGES).map((stage: any) => <option key={stage.id || stage.name} value={stage.id || stage.name}>{stage.name}</option>)}
                     </select>
                   </td>
                   <td className="cell-status" onClick={(e) => e.stopPropagation()}>
-                    <select aria-label={`Change ${p.name} status`} style={{ color: updatedStatusIds.has(p.id) ? projectStatusColor(p.status || "planning") : "#334155" }} value={p.status || "planning"} onChange={(e) => { setUpdatedStatusIds((current) => new Set(current).add(p.id)); onChangeStatus(p, e.target.value); }}>
+                    <select aria-label={`Change ${p.name} status`} style={statusBadgeColors(p.status)} value={p.status || "planning"} onChange={(e) => { onChangeStatus(p, e.target.value); }}>
                       {["planning", "active", "in_progress", "on_hold", "completed"].map((item) => <option key={item} value={item}>{label(item)}</option>)}
                     </select>
                   </td>
@@ -1528,7 +1467,7 @@ function Table({
                           toggleMenu(p, e.currentTarget);
                         }}
                       >
-                        <MoreHorizontal size={20} color="#64748B" />
+                        <MoreHorizontal size={20} color="var(--text-tertiary)" />
                       </button>
                     </div>
                   </td>
@@ -1538,13 +1477,15 @@ function Table({
           </tbody>
         </table>
       </div>
-      <div className="projects-pagination" aria-label="Projects pagination">
-        <span>{sortedProjects.length ? `${(page - 1) * pageSize + 1}–${Math.min(page * pageSize, sortedProjects.length)} of ${sortedProjects.length} projects` : "0 projects"}</span>
-        <label>Rows per page <select value={pageSize} onChange={(e) => { setPageSize(Number(e.target.value)); setPage(1); }}>{[10, 25, 50].map((size) => <option key={size} value={size}>{size}</option>)}</select></label>
-        <button type="button" disabled={page <= 1} onClick={() => setPage((current) => current - 1)}>Previous</button>
-        <span>Page {page} of {pageCount}</span>
-        <button type="button" disabled={page >= pageCount} onClick={() => setPage((current) => current + 1)}>Next</button>
-      </div>
+      <Pagination
+        currentPage={page}
+        pageSize={pageSize}
+        total={sortedProjects.length}
+        totalLabel="Total Projects"
+        onPageChange={setPage}
+        onPageSizeChange={(size) => { setPageSize(size); setPage(1); }}
+        pageSizeOptions={[10, 25, 50]}
+      />
     </div>
   );
 }
@@ -1578,7 +1519,7 @@ function Grid({
                 <p className="project-card-code">{getProjectDisplayCode(p, idx)}</p>
               </div>
               <div className="project-card-header-right" onClick={(e) => e.stopPropagation()}>
-                <span className={`project-status-badge status-${(p.status || "").toLowerCase().replace(/\s+/g, "_")}`}>
+                <span className={`project-status-badge status-${(p.status || "").toLowerCase().replace(/\s+/g, "_")}`} style={statusBadgeColors(p.status)}>
                   {label(p.status)}
                 </span>
                 <button
@@ -1592,7 +1533,7 @@ function Grid({
                     toggleMenu(p, e.currentTarget);
                   }}
                 >
-                  <MoreHorizontal size={20} color="#64748B" />
+                  <MoreHorizontal size={20} color="var(--text-tertiary)" />
                 </button>
               </div>
             </div>
@@ -1639,11 +1580,7 @@ function Grid({
                   <span className="project-card-label">Stage</span>
                   <span
                     className="project-stage-badge"
-                    style={{
-                      backgroundColor: `${stageColor}18`,
-                      color: stageColor,
-                      borderColor: `${stageColor}30`,
-                    }}
+                    style={badgeColors(stageColor, liftStage(stageColor))}
                   >
                     {displayStage}
                   </span>
@@ -1705,6 +1642,8 @@ function Board({
   const [dragOverCol, setDragOverCol] = useState<string | null>(null);
   const [dropBeforeId, setDropBeforeId] = useState<string | null>(null);
   const [cardOrder, setCardOrder] = useState<Record<string, string[]>>({});
+  const boardRef = useRef<HTMLDivElement>(null);
+  useDragEdgeScroll(boardRef, draggedId !== null);
 
   const boardStages = useMemo(() => {
     if (stages && stages.length > 0) {
@@ -1807,6 +1746,7 @@ function Board({
 
   return (
     <div
+      ref={boardRef}
       className="projects-kanban-board"
       role="region"
       aria-label="Projects workflow board"
@@ -1833,10 +1773,11 @@ function Board({
                 <span
                   style={{
                     display: "inline-block",
-                    width: "8px",
-                    height: "8px",
+                    width: "10px",
+                    height: "10px",
+                    flexShrink: 0,
                     borderRadius: "50%",
-                    backgroundColor: col.color,
+                    backgroundColor: liftStage(getStageColor(col.title)),
                   }}
                 />
                 <h3 className="kanban-column-title">{col.label}</h3>
@@ -1865,13 +1806,12 @@ function Board({
               {colProjects.length === 0 ? (
                 <div className="kanban-column-empty">
                   <span>No projects in this stage</span>
-                  <small style={{ color: "#94A3B8", fontSize: "11px" }}>Drag cards here to move</small>
+                  <small style={{ color: "var(--text-muted)", fontSize: "11px" }}>Drag cards here to move</small>
                 </div>
               ) : (
                 colProjects.map((p, idx) => {
                   const isBeingDragged = draggedId === p.id;
                   const pct = Math.min(100, Math.max(0, p.progress || 0));
-                  const progressColor = col.color || (pct >= 100 ? "#16A34A" : pct >= 50 ? "#2563EB" : "#F59E0B");
                   const designerName = resolveDesignerDisplay(p.leadDesigner || p.designer, p.companyName || summary?.companyName);
                   const st = (p.status || "planning").toLowerCase().replace(/\s+/g, "_");
 
@@ -1904,7 +1844,7 @@ function Board({
                           {getProjectDisplayCode(p, idx)}
                         </span>
                         <div className="kanban-card-top-right" onClick={(e) => e.stopPropagation()}>
-                          <span className={`kanban-card-status status-${st}`}>
+                          <span className={`kanban-card-status status-${st}`} style={statusBadgeColors(p.status)}>
                             {label(p.status || "planning")}
                           </span>
                           <button
@@ -1918,7 +1858,7 @@ function Board({
                               toggleMenu(p, e.currentTarget);
                             }}
                           >
-                            <MoreHorizontal size={18} color="#64748B" />
+                            <MoreHorizontal size={18} color="var(--text-tertiary)" />
                           </button>
                         </div>
                       </div>
@@ -1927,13 +1867,7 @@ function Board({
                         <div style={{ display: "flex", alignItems: "center", gap: "6px", marginBottom: "4px" }}>
                           <span
                             className="project-stage-badge"
-                            style={{
-                              backgroundColor: `${col.color}15`,
-                              color: col.color,
-                              borderColor: `${col.color}35`,
-                              fontSize: "10px",
-                              padding: "1px 6px",
-                            }}
+                            style={badgeColors(getStageColor(col.title), liftStage(getStageColor(col.title)))}
                           >
                             {col.title}
                           </span>
@@ -1960,20 +1894,15 @@ function Board({
                         <span className="kanban-card-boqs">
                           {formatIndianCurrency(p.boqValue)}
                         </span>
-                        {(
-                          <>
-                            <span className="kanban-card-dot">·</span>
-                            <span className="kanban-card-pill" style={{ color: "#0F172A", fontWeight: 600 }}>
-                              Margin: {p.margin ?? 0}%
-                            </span>
-                          </>
-                        )}
+                        <span className="kanban-card-pill" style={{ color: "var(--text-primary)", fontWeight: 600 }}>
+                          Margin: {p.margin ?? 0}%
+                        </span>
                       </div>
 
                       <div className="kanban-card-progress-section">
                         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", width: "100%", marginBottom: "4px" }}>
                           <span className="kanban-card-progress-label">Progress</span>
-                          <span style={{ fontSize: "11px", color: "#64748B" }}>
+                          <span style={{ fontSize: "11px", color: "var(--text-tertiary)" }}>
                             {p.targetCompletionDate ? `Due ${date(p.targetCompletionDate)}` : ""}
                           </span>
                         </div>
@@ -1981,7 +1910,7 @@ function Board({
                           <div className="kanban-card-progress-track">
                             <div
                               className="kanban-card-progress-fill"
-                              style={{ width: `${pct}%`, background: progressColor, transition: "width 0.4s ease" }}
+                              style={{ width: `${pct}%`, background: liftStage(getStageColor(col.title)), transition: "width 0.4s ease" }}
                             />
                           </div>
                           <span className="kanban-card-progress-pct">{pct}%</span>
@@ -2086,6 +2015,8 @@ function Menu({
     </>
   );
 }
+
+const PROJECT_TYPES = ["Residential", "Commercial", "Retail", "Hospitality", "Studio", "Institutional", "Other"];
 
 function EditProjectModal({
   project,
@@ -2298,13 +2229,7 @@ function EditProjectModal({
                   value={form.projectType}
                   onChange={(e) => change("projectType", e.target.value)}
                 >
-                  <option value="Residential">Residential</option>
-                  <option value="Commercial">Commercial</option>
-                  <option value="Retail">Retail</option>
-                  <option value="Hospitality">Hospitality</option>
-                  <option value="Studio">Studio</option>
-                  <option value="Institutional">Institutional</option>
-                  <option value="Other">Other</option>
+                  {PROJECT_TYPES.map((type) => <option key={type} value={type}>{type}</option>)}
                 </select>
                 <div className="project-edit-select-icon">
                   <ChevronDown size={18} />
@@ -4150,7 +4075,7 @@ function Create({
                 {method === opt.id && (
                   <span className="project-create-card-check" aria-hidden="true">
                     <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-                      <path d="M13.3334 4L6.00008 11.3333L2.66675 8" stroke="#2563EB" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                      <path d="M13.3334 4L6.00008 11.3333L2.66675 8" stroke="var(--link)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                     </svg>
                   </span>
                 )}
@@ -4203,7 +4128,7 @@ function Create({
         <form onSubmit={handleUseTemplate} className="project-create-flow-form">
           <div className="project-create-panel">
             {loadingTemplates ? (
-              <div className="project-create-loading">Loading project templates…</div>
+              <div className="project-create-loading"><InlineLoader label="Loading project templates…" /></div>
             ) : templates.length === 0 ? (
               <div className="project-create-empty">
                 <p>No active project templates found in your workspace.</p>
@@ -4363,7 +4288,7 @@ function Create({
       >
         <div className="project-create-panel">
           {loadingExistingProjects ? (
-            <div className="project-create-loading">Loading projects…</div>
+            <div className="project-create-loading"><InlineLoader label="Loading projects…" /></div>
           ) : existingProjects.length === 0 ? (
             <div className="project-create-empty">
               <p>No existing projects found in this workspace.</p>
@@ -4497,7 +4422,7 @@ function Create({
 
             {importFileObj ? (
               <div className="project-create-file-selected">
-                <UploadCloud size={32} color="#2563EB" />
+                <UploadCloud size={32} color="var(--link)" />
                 <div className="project-create-file-name">{importFileObj.name}</div>
                 <div className="project-create-file-size">
                   {(importFileObj.size / 1024).toFixed(1)} KB
@@ -4518,7 +4443,7 @@ function Create({
               </div>
             ) : (
               <div className="project-create-dropzone-prompt">
-                <UploadCloud size={36} color="#64748B" />
+                <UploadCloud size={36} color="var(--text-tertiary)" />
                 <div className="project-create-dropzone-title">
                   Choose a file or drag & drop it here
                 </div>
@@ -4540,7 +4465,7 @@ function Create({
           </div>
 
           {previewingImport && (
-            <div style={{ marginTop: 12, fontSize: 13, color: "#475569" }}>
+            <div style={{ marginTop: 12, fontSize: 13, color: "var(--text-secondary)" }}>
               Previewing spreadsheet rows...
             </div>
           )}
@@ -4551,8 +4476,8 @@ function Create({
                 marginTop: 12,
                 padding: 12,
                 borderRadius: 8,
-                border: "1px solid #E2E8F0",
-                background: "#F8FAFC",
+                border: "1px solid var(--border-default)",
+                background: "var(--surface-2)",
                 fontSize: 13,
               }}
             >
@@ -4561,7 +4486,7 @@ function Create({
                   <strong>{importPreview.validRows}</strong> valid of{" "}
                   <strong>{importPreview.totalRows}</strong> row(s)
                   {importPreview.invalidRows > 0 && (
-                    <span style={{ color: "#DC2626", marginLeft: 8 }}>
+                    <span style={{ color: "var(--danger-solid)", marginLeft: 8 }}>
                       ({importPreview.invalidRows} invalid)
                     </span>
                   )}
@@ -4574,7 +4499,7 @@ function Create({
                       setSelectedImportSheet(nextSheet);
                       void previewSelectedProjectFile(importFileObj, nextSheet);
                     }}
-                    style={{ border: "1px solid #CBD5E1", borderRadius: 6, padding: "4px 8px", fontSize: 12 }}
+                    style={{ border: "1px solid var(--border-strong)", borderRadius: 6, padding: "4px 8px", fontSize: 12 }}
                   >
                     {importPreview.sheets.map((s) => (
                       <option key={s} value={s}>{s}</option>
@@ -4584,7 +4509,7 @@ function Create({
               </div>
 
               {importPreview.invalidRows > 0 && (
-                <div style={{ marginTop: 8, color: "#B91C1C", fontSize: 12 }}>
+                <div style={{ marginTop: 8, color: "var(--danger-fg)", fontSize: 12 }}>
                   {importPreview.rows
                     .filter((r) => !r.data)
                     .slice(0, 3)
@@ -4596,7 +4521,7 @@ function Create({
                 </div>
               )}
 
-              <label style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 10, fontSize: 12, color: "#334155", cursor: "pointer" }}>
+              <label style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 10, fontSize: 12, color: "var(--text-body)", cursor: "pointer" }}>
                 <input
                   type="checkbox"
                   checked={skipInvalid}
@@ -4608,8 +4533,8 @@ function Create({
           )}
 
           {importHistory.length > 0 && (
-            <div style={{ marginTop: 12, fontSize: 12, color: "#64748B" }}>
-              <div style={{ fontWeight: 600, color: "#475569", marginBottom: 4 }}>Recent Project Imports</div>
+            <div style={{ marginTop: 12, fontSize: 12, color: "var(--text-tertiary)" }}>
+              <div style={{ fontWeight: 600, color: "var(--text-secondary)", marginBottom: 4 }}>Recent Project Imports</div>
               {importHistory.slice(0, 3).map((item) => (
                 <div key={item.id} style={{ display: "flex", justifyContent: "space-between", padding: "2px 0" }}>
                   <span>{item.file_name}</span>
@@ -4726,6 +4651,21 @@ function Create({
                   <span className="project-field-helper">
                     Use a clear name that helps your team identify the project.
                   </span>
+                </div>
+
+                {/* Figma #20: the type is chosen while creating, not only when editing */}
+                <div className="project-field-group">
+                  <label className="project-field-label" htmlFor="project-type-select">
+                    Project Type
+                  </label>
+                  <select
+                    id="project-type-select"
+                    className="project-field-select"
+                    value={form.projectType}
+                    onChange={(e) => change("projectType", e.target.value)}
+                  >
+                    {PROJECT_TYPES.map((type) => <option key={type} value={type}>{type}</option>)}
+                  </select>
                 </div>
 
                 <div className="project-details-divider" />
@@ -4885,7 +4825,7 @@ function Create({
                     <svg width="22" height="22" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg">
                       <path
                         d="M19.2498 13.75V16.5H21.9998V18.3333H19.2498V21.0833H17.4165V18.3333H14.6665V16.5H17.4165V13.75H19.2498ZM19.2573 2.75C19.7595 2.75 20.1665 3.15787 20.1665 3.66062V11.9167H18.3331V4.58333H3.66646V17.4157L12.8331 8.25L15.5831 11V13.5933L12.8331 10.8427L6.25788 17.4167H12.8331V19.25H2.74228C2.24018 19.25 1.83313 18.8422 1.83313 18.3394V3.66062C1.83313 3.1577 2.2505 2.75 2.74228 2.75H19.2573ZM7.33313 6.41667C8.34565 6.41667 9.16646 7.23748 9.16646 8.25C9.16646 9.26255 8.34565 10.0833 7.33313 10.0833C6.32061 10.0833 5.4998 9.26255 5.4998 8.25C5.4998 7.23748 6.32061 6.41667 7.33313 6.41667Z"
-                        fill="#0F172A"
+                        fill="var(--text-primary)"
                       />
                     </svg>
                     <span className="project-cover-label">UPLOAD COVER</span>
@@ -5166,7 +5106,7 @@ function Create({
                     <button
                       type="button"
                       onClick={() => setRoomSearch("")}
-                      style={{ background: "transparent", border: "none", cursor: "pointer", color: "#64748B", display: "flex", alignItems: "center", padding: 0 }}
+                      style={{ background: "transparent", border: "none", cursor: "pointer", color: "var(--text-tertiary)", display: "flex", alignItems: "center", padding: 0 }}
                       aria-label="Clear search"
                     >
                       <X size={14} />
@@ -5294,7 +5234,7 @@ function Create({
                 </div>
               </div>
 
-              {error && <p className="form-error" style={{ color: "#DC2626", margin: 0 }}>{error}</p>}
+              {error && <p className="form-error" style={{ color: "var(--danger-solid)", margin: 0 }}>{error}</p>}
             </div>
           </div>
         </div>
@@ -5325,8 +5265,8 @@ function Create({
               <button
                 type="button"
                 style={{
-                  background: "#DC2626",
-                  color: "#FFFFFF",
+                  background: "var(--danger-fill)",
+                  color: "var(--on-brand)",
                   border: "none",
                   borderRadius: "6px",
                   padding: "10px 18px",
@@ -5359,8 +5299,8 @@ function Create({
               <button
                 type="button"
                 style={{
-                  background: "#DC2626",
-                  color: "#FFFFFF",
+                  background: "var(--danger-fill)",
+                  color: "var(--on-brand)",
                   border: "none",
                   borderRadius: "6px",
                   padding: "10px 18px",
@@ -5539,7 +5479,7 @@ function Create({
             <h3 className="project-rooms-title">PROJECT ROOMS</h3>
             <div className="project-rooms-card">
               {rooms.length === 0 ? (
-                <div style={{ padding: "24px", textAlign: "center", color: "#64748B", fontSize: "14px", width: "100%" }}>
+                <div style={{ padding: "24px", textAlign: "center", color: "var(--text-tertiary)", fontSize: "14px", width: "100%" }}>
                   No rooms added yet.
                 </div>
               ) : (
@@ -5841,7 +5781,7 @@ function Create({
                       className="room-ref-preview-img"
                     />
                     <div style={{ flex: 1, minWidth: 0 }}>
-                      <p style={{ fontSize: "13px", fontWeight: 600, color: "#0F172A", margin: "0 0 6px 0" }}>
+                      <p style={{ fontSize: "13px", fontWeight: 600, color: "var(--text-primary)", margin: "0 0 6px 0" }}>
                         Reference Image Attached
                       </p>
                       <div style={{ display: "flex", gap: "8px" }}>
@@ -5849,12 +5789,12 @@ function Create({
                           style={{
                             cursor: uploadingRoomRef ? "not-allowed" : "pointer",
                             fontSize: "12px",
-                            color: "#2563EB",
+                            color: "var(--link)",
                             fontWeight: 600,
                             padding: "6px 12px",
                             borderRadius: "6px",
-                            background: "#EFF6FF",
-                            border: "1px solid #BFDBFE",
+                            background: "var(--info-bg)",
+                            border: "1px solid var(--info-border)",
                             display: "inline-block",
                           }}
                         >
@@ -5874,12 +5814,12 @@ function Create({
                           type="button"
                           style={{
                             fontSize: "12px",
-                            color: "#DC2626",
+                            color: "var(--danger-solid)",
                             fontWeight: 600,
                             padding: "6px 12px",
                             borderRadius: "6px",
-                            background: "#FEF2F2",
-                            border: "1px solid #FECACA",
+                            background: "var(--danger-bg)",
+                            border: "1px solid var(--danger-border)",
                             cursor: "pointer",
                           }}
                           onClick={() => updateActiveRoomField("referenceImageUrl", null)}
@@ -5891,7 +5831,7 @@ function Create({
                   </div>
                 ) : (
                   <label className="room-ref-dropzone" title="Upload room reference image">
-                    <UploadCloud size={24} style={{ color: "#0F172A" }} />
+                    <UploadCloud size={24} style={{ color: "var(--text-primary)" }} />
                     <span className="room-ref-dropzone-text">
                       {uploadingRoomRef ? "Uploading…" : "UPLOAD IMAGE"}
                     </span>
@@ -5938,11 +5878,11 @@ function Create({
             bottom: "24px",
             right: "24px",
             zIndex: 9999,
-            background: "#16A34A",
-            color: "#FFFFFF",
+            background: "var(--x-bg-16a34a)",
+            color: "var(--on-brand)",
             padding: "12px 20px",
             borderRadius: "8px",
-            boxShadow: "0 4px 12px rgba(0,0,0,0.15)",
+            boxShadow: "0 4px 12px color-mix(in srgb, var(--shadow-black) 15%, transparent)",
             fontFamily: "'Urbanist', sans-serif",
             fontWeight: 600,
             fontSize: "14px",
@@ -5980,8 +5920,8 @@ function Create({
               <button
                 type="button"
                 style={{
-                  background: "#DC2626",
-                  color: "#FFFFFF",
+                  background: "var(--danger-fill)",
+                  color: "var(--on-brand)",
                   border: "none",
                   borderRadius: "6px",
                   padding: "10px 18px",
@@ -6014,8 +5954,8 @@ function Create({
               <button
                 type="button"
                 style={{
-                  background: "#DC2626",
-                  color: "#FFFFFF",
+                  background: "var(--danger-fill)",
+                  color: "var(--on-brand)",
                   border: "none",
                   borderRadius: "6px",
                   padding: "10px 18px",
@@ -6385,29 +6325,31 @@ function Create({
                                   <MoreHorizontal size={16} />
                                 </button>
                                 {activeReqMenu === rq.id && (
-                                  <div className="ric-menu-dropdown" onClick={(e) => e.stopPropagation()}>
-                                    <button
-                                      type="button"
-                                      className="ric-menu-item"
-                                      onClick={() => openEditRequirement(rq)}
-                                    >
-                                      <Edit2 size={13} /> Edit Requirement
-                                    </button>
-                                    <button
-                                      type="button"
-                                      className="ric-menu-item"
-                                      onClick={() => duplicateRequirement(rq.id)}
-                                    >
-                                      <Copy size={13} /> Duplicate Requirement
-                                    </button>
-                                    <button
-                                      type="button"
-                                      className="ric-menu-item danger"
-                                      onClick={() => deleteRequirement(rq.id)}
-                                    >
-                                      <Trash2 size={13} /> Delete Requirement
-                                    </button>
-                                  </div>
+                                  <ActionMenu>
+                                    <div className="ric-menu-dropdown" onClick={(e) => e.stopPropagation()}>
+                                      <button
+                                        type="button"
+                                        className="ric-menu-item"
+                                        onClick={() => openEditRequirement(rq)}
+                                      >
+                                        <Edit2 size={13} /> Edit Requirement
+                                      </button>
+                                      <button
+                                        type="button"
+                                        className="ric-menu-item"
+                                        onClick={() => duplicateRequirement(rq.id)}
+                                      >
+                                        <Copy size={13} /> Duplicate Requirement
+                                      </button>
+                                      <button
+                                        type="button"
+                                        className="ric-menu-item danger"
+                                        onClick={() => deleteRequirement(rq.id)}
+                                      >
+                                        <Trash2 size={13} /> Delete Requirement
+                                      </button>
+                                    </div>
+                                  </ActionMenu>
                                 )}
                               </div>
                             </div>
@@ -6650,7 +6592,7 @@ function Create({
 
                   {/* Section: Item Dimensions */}
                   <div className="room-info-section">
-                    <span className="room-dimensions-subtitle" style={{ fontSize: "14px", fontWeight: 600, color: "#0F172A" }}>
+                    <span className="room-dimensions-subtitle" style={{ fontSize: "14px", fontWeight: 600, color: "var(--text-primary)" }}>
                       Item Dimensions
                     </span>
 
@@ -6818,7 +6760,7 @@ function Create({
                   {/* Section: Requirement References */}
                   <div className="room-info-section">
                     <label className="dimension-label">Requirement References</label>
-                    <p style={{ fontSize: "12px", color: "#64748B", margin: "-8px 0 4px 0" }}>
+                    <p style={{ fontSize: "12px", color: "var(--text-tertiary)", margin: "-8px 0 4px 0" }}>
                       Upload reference design, finish or detail photos (JPG, PNG, WebP up to 5MB).
                     </p>
                     {reqForm.referenceImageUrl ? (
@@ -6829,7 +6771,7 @@ function Create({
                           className="room-ref-preview-img"
                         />
                         <div style={{ flex: 1, minWidth: 0 }}>
-                          <p style={{ fontSize: "13px", fontWeight: 600, color: "#0F172A", margin: "0 0 6px 0" }}>
+                          <p style={{ fontSize: "13px", fontWeight: 600, color: "var(--text-primary)", margin: "0 0 6px 0" }}>
                             Reference Image Attached
                           </p>
                           <div style={{ display: "flex", gap: "8px" }}>
@@ -6837,12 +6779,12 @@ function Create({
                               style={{
                                 cursor: uploadingReqRef ? "not-allowed" : "pointer",
                                 fontSize: "12px",
-                                color: "#2563EB",
+                                color: "var(--link)",
                                 fontWeight: 600,
                                 padding: "6px 12px",
                                 borderRadius: "6px",
-                                background: "#EFF6FF",
-                                border: "1px solid #BFDBFE",
+                                background: "var(--info-bg)",
+                                border: "1px solid var(--info-border)",
                                 display: "inline-block",
                               }}
                             >
@@ -6862,12 +6804,12 @@ function Create({
                               type="button"
                               style={{
                                 fontSize: "12px",
-                                color: "#DC2626",
+                                color: "var(--danger-solid)",
                                 fontWeight: 600,
                                 padding: "6px 12px",
                                 borderRadius: "6px",
-                                background: "#FEF2F2",
-                                border: "1px solid #FECACA",
+                                background: "var(--danger-bg)",
+                                border: "1px solid var(--danger-border)",
                                 cursor: "pointer",
                               }}
                               onClick={() => setReqForm((f) => ({ ...f, referenceImageUrl: null }))}
@@ -6879,7 +6821,7 @@ function Create({
                       </div>
                     ) : (
                       <label className="room-ref-dropzone" title="Upload reference photo">
-                        <UploadCloud size={24} style={{ color: "#0F172A" }} />
+                        <UploadCloud size={24} style={{ color: "var(--text-primary)" }} />
                         <span className="room-ref-dropzone-text">
                           {uploadingReqRef ? "Uploading…" : "UPLOAD IMAGE"}
                         </span>
@@ -6930,11 +6872,11 @@ function Create({
             bottom: "24px",
             right: "24px",
             zIndex: 9999,
-            background: "#16A34A",
-            color: "#FFFFFF",
+            background: "var(--x-bg-16a34a)",
+            color: "var(--on-brand)",
             padding: "12px 20px",
             borderRadius: "8px",
-            boxShadow: "0 4px 12px rgba(0,0,0,0.15)",
+            boxShadow: "0 4px 12px color-mix(in srgb, var(--shadow-black) 15%, transparent)",
             fontFamily: "'Urbanist', sans-serif",
             fontWeight: 600,
             fontSize: "14px",
@@ -6972,8 +6914,8 @@ function Create({
               <button
                 type="button"
                 style={{
-                  background: "#DC2626",
-                  color: "#FFFFFF",
+                  background: "var(--danger-fill)",
+                  color: "var(--on-brand)",
                   border: "none",
                   borderRadius: "6px",
                   padding: "10px 18px",
@@ -7006,8 +6948,8 @@ function Create({
               <button
                 type="button"
                 style={{
-                  background: "#DC2626",
-                  color: "#FFFFFF",
+                  background: "var(--danger-fill)",
+                  color: "var(--on-brand)",
                   border: "none",
                   borderRadius: "6px",
                   padding: "10px 18px",
@@ -7244,7 +7186,7 @@ function Create({
             <h3 className="material-rooms-title">PROJECT ROOMS</h3>
             <div className="material-rooms-card">
               {rooms.length === 0 ? (
-                <div style={{ fontSize: "13px", color: "#64748B", fontStyle: "italic", padding: "12px 0" }}>
+                <div style={{ fontSize: "13px", color: "var(--text-tertiary)", fontStyle: "italic", padding: "12px 0" }}>
                   No rooms added yet.
                 </div>
               ) : (
@@ -7256,7 +7198,7 @@ function Create({
                         {rm.name?.toUpperCase() || `ROOM ${i + 1}`}
                       </div>
                       {roomReqs.length === 0 ? (
-                        <div style={{ fontSize: "12px", color: "#94a3b8", fontStyle: "italic", padding: "4px 0 8px 0" }}>
+                        <div style={{ fontSize: "12px", color: "var(--text-muted)", fontStyle: "italic", padding: "4px 0 8px 0" }}>
                           No requirements in this room
                         </div>
                       ) : (
@@ -7347,7 +7289,7 @@ function Create({
             <div className="material-catalog-container">
               {/* Search Box (Frame 16) */}
               <div className="material-catalog-search-wrap">
-                <Search size={18} color="#64748B" />
+                <Search size={18} color="var(--text-tertiary)" />
                 <input
                   type="text"
                   className="material-catalog-search-input"
@@ -7359,7 +7301,7 @@ function Create({
                   <button
                     type="button"
                     onClick={() => setMaterialSearch("")}
-                    style={{ border: "none", background: "transparent", cursor: "pointer", color: "#94a3b8", padding: 0 }}
+                    style={{ border: "none", background: "transparent", cursor: "pointer", color: "var(--text-muted)", padding: 0 }}
                     aria-label="Clear search"
                   >
                     <X size={16} />
@@ -7533,7 +7475,7 @@ function Create({
                 <div className="mm-table">
                   <div className="mm-row">
                     <span>Requirement</span>
-                    <span style={{ fontWeight: 600, color: "#0F172A" }}>{curItem.name}</span>
+                    <span style={{ fontWeight: 600, color: "var(--text-primary)" }}>{curItem.name}</span>
                   </div>
                   <div className="mm-row">
                     <span>Room</span>
@@ -7541,7 +7483,7 @@ function Create({
                   </div>
                   <div className="mm-row">
                     <span>Material</span>
-                    <span style={{ fontWeight: 600, color: "#2563EB" }}>{selectedMaterialForAssign.name}</span>
+                    <span style={{ fontWeight: 600, color: "var(--link)" }}>{selectedMaterialForAssign.name}</span>
                   </div>
                   <div className="mm-row">
                     <span>Category</span>
@@ -7606,9 +7548,9 @@ function Create({
                 type="button"
                 className="project-scratch-btn-primary"
                 style={{
-                  background: "#ef4444",
-                  borderColor: "#ef4444",
-                  boxShadow: "0 1px 2px rgba(239, 68, 68, 0.2)",
+                  background: "var(--danger-badge)",
+                  borderColor: "var(--x-border-ef4444)",
+                  boxShadow: "0 1px 2px color-mix(in srgb, var(--x-bg-ef4444) 20%, transparent)",
                 }}
                 onClick={() => {
                   setShowCancelConfirm(false);

@@ -167,7 +167,7 @@ export default function ClientInvitationPage() {
                         </div>
                     </div>
                     <div className="client-invite-loading-box">
-                        <Loader2 className="animate-spin" size={32} color="#2563EB" />
+                        <Loader2 className="animate-spin" size={32} color="var(--link)" />
                         <p className="client-invite-status-copy">Validating your project invitation...</p>
                     </div>
                 </div>

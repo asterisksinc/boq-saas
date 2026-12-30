@@ -22,6 +22,7 @@ import {
     Filter,
     Grid2X2,
     LayoutList,
+    Columns3,
     Loader2,
     FolderKanban,
     Eye,
@@ -62,9 +63,19 @@ import {
 } from "@/lib/api/auth";
 import { resolveProjectCanonicalStage } from "@/lib/domain/project-stages";
 import { apiRequest, getApiErrorMessage } from "@/lib/api/client";
+import { getWorkspaceUsers } from "@/lib/api/auth";
 import DashboardRail from "@/components/DashboardRail";
 import DashboardHeader from "@/components/DashboardHeader";
+import BulkActionBar from "@/components/ui/BulkActionBar";
 import "./activities-redesign.css";
+import { toast } from "@/components/ui/Toast";
+import TableEmptyState from "@/components/shared/TableEmptyState";
+import ActionMenu from "@/components/ui/ActionMenu";
+import { approvalTrends } from "@/lib/activities/approvalTrends";
+import StageList from "@/components/activities/StageList";
+import type { ClientApprover } from "@/lib/activities/approvers";
+
+const UUID_PATTERN = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
 type ActivityStage = {
     id: string;
@@ -261,6 +272,8 @@ export default function ActivitiesPage() {
     const [sendingTaskComment, setSendingTaskComment] = useState(false);
 
     const [teamMembers, setTeamMembers] = useState<TeamMember[]>([]);
+    /** Names of everyone in the workspace by ID, for display only */
+    const [memberNames, setMemberNames] = useState<Record<string, string>>({});
     const [taskAttachments, setTaskAttachments] = useState<Array<{ name: string; size: number; type: string }>>([]);
     const [isDragging, setIsDragging] = useState(false);
     const fileInputRef = useRef<HTMLInputElement>(null);
@@ -311,9 +324,31 @@ export default function ActivitiesPage() {
         }
     };
 
+    // Figma #67: clients can be approvers too
+    const [clientApprovers, setClientApprovers] = useState<ClientApprover[]>([]);
+    useEffect(() => {
+        apiRequest<{ items?: ClientApprover[] }>("/api/v1/activities/approvers")
+            .then(res => setClientApprovers(res?.items || []))
+            .catch(() => undefined);
+    }, []);
+
+    const approvalChanges = useMemo(() => approvalTrends(approvals), [approvals]);
+    const signed = (n: number) => (n > 0 ? `+${n}` : String(n));
+
     const approverOptions = useMemo(() => {
         return teamMembers.map(m => ({ id: m.id, name: m.name, role: m.role || "Team" }));
     }, [teamMembers]);
+
+    // The chosen project's clients come first
+    const approverGroups = useMemo(() => {
+        const asOption = (c: ClientApprover) => ({ id: c.userId || "", name: c.name, role: "Client" });
+        const onProject = (c: ClientApprover) => c.projectIds.includes(approvalForm.projectId);
+        return [
+            { label: "Clients on this project", options: clientApprovers.filter(onProject).map(asOption) },
+            { label: "Other clients", options: clientApprovers.filter(c => !onProject(c)).map(asOption) },
+            { label: "Team", options: approverOptions },
+        ].filter(group => group.options.length > 0);
+    }, [clientApprovers, approverOptions, approvalForm.projectId]);
 
     const handleApprovalFileSelect = (files: FileList | null) => {
         if (!files || files.length === 0) return;
@@ -348,7 +383,6 @@ export default function ActivitiesPage() {
 
     const [activeTab, setActiveTab] = useState<"stages" | "tasks" | "approvals">("stages");
     const [headerSearch, setHeaderSearch] = useState("");
-    const [notice, setNotice] = useState<string | null>(null);
 
     useEffect(() => {
         if (typeof window !== "undefined") {
@@ -403,13 +437,6 @@ export default function ActivitiesPage() {
         return () => window.removeEventListener("keydown", handleKeyDown);
     }, [taskDetail, approvalDetail, createStage, editStage, isSubmittingStage, isSubmittingApproval, createTask, createApproval]);
 
-    useEffect(() => {
-        if (!notice) return;
-        const timer = setTimeout(() => {
-            setNotice(null);
-        }, 4000);
-        return () => clearTimeout(timer);
-    }, [notice]);
     const [filterOpen, setFilterOpen] = useState(false);
     const [filterOnlyOverdue, setFilterOnlyOverdue] = useState(false);
     const [filterOnlyPendingApproval, setFilterOnlyPendingApproval] = useState(false);
@@ -427,7 +454,7 @@ export default function ActivitiesPage() {
             } else setStages([]);
         } catch {
             setStages([]);
-            setNotice("Could not load activity stages");
+            toast.error("Could not load activity stages");
         } finally {
             setLoadingStages(false);
         }
@@ -524,7 +551,7 @@ export default function ActivitiesPage() {
             const serverItems = (data.items || []).map(mapTask);
             setTasks(serverItems);
         } catch {
-            setNotice("Could not load tasks");
+            toast.error("Could not load tasks");
         } finally {
             setLoadingTasks(false);
         }
@@ -537,7 +564,7 @@ export default function ActivitiesPage() {
             const serverItems = (data.items || []).map(mapApproval);
             setApprovals(serverItems);
         } catch {
-            setNotice("Could not load approvals");
+            toast.error("Could not load approvals");
         } finally {
             setLoadingApprovals(false);
         }
@@ -552,7 +579,7 @@ export default function ActivitiesPage() {
         } catch {
             setTaskStages([]);
             setApprovalStages([]);
-            setNotice("Could not load activity stages");
+            toast.error("Could not load activity stages");
         }
     }, []);
 
@@ -578,6 +605,20 @@ export default function ActivitiesPage() {
         } catch { }
     }, []);
 
+    const loadMemberNames = useCallback(async () => {
+        try {
+            const { items } = await getWorkspaceUsers();
+            const names: Record<string, string> = {};
+            for (const user of items || []) {
+                const name = user.displayName || user.email;
+                if (!name) continue;
+                names[user.id] = name;
+                names[user.userId] = name;
+            }
+            setMemberNames(names);
+        } catch { }
+    }, []);
+
     useEffect(() => {
         loadStages();
         loadProjects();
@@ -585,7 +626,8 @@ export default function ActivitiesPage() {
         loadApprovals();
         loadStagesForForms();
         loadUserProfile();
-    }, [loadStages, loadProjects, loadTasks, loadApprovals, loadStagesForForms, loadUserProfile]);
+        loadMemberNames();
+    }, [loadStages, loadProjects, loadTasks, loadApprovals, loadStagesForForms, loadUserProfile, loadMemberNames]);
 
     useEffect(() => {
         const handleProjectsUpdated = () => {
@@ -721,36 +763,36 @@ export default function ActivitiesPage() {
                 document.body.removeChild(a);
                 URL.revokeObjectURL(url);
             }
-            setNotice(`Downloading "${file.name}"...`);
+            toast.info(`Downloading "${file.name}"...`);
         } catch {
-            setNotice(`Could not download "${file.name}"`);
+            toast.error(`Could not download "${file.name}"`);
         }
     };
 
     const DownloadSvg = () => (
         <svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M2.25 14.25H15.75V15.75H2.25V14.25ZM9.75 9.8787L14.3033 5.32538L15.364 6.38604L9 12.75L2.63604 6.38604L3.6967 5.32538L8.25 9.8787V1.5H9.75V9.8787Z" fill="#1C1B1F"/>
+            <path d="M2.25 14.25H15.75V15.75H2.25V14.25ZM9.75 9.8787L14.3033 5.32538L15.364 6.38604L9 12.75L2.63604 6.38604L3.6967 5.32538L8.25 9.8787V1.5H9.75V9.8787Z" fill="var(--x-text-1c1b1f)"/>
         </svg>
     );
 
     const getStagePillStyle = (stageName?: string) => {
         const lower = (stageName || "").toLowerCase();
         if (lower.includes("design")) {
-            return { background: "rgba(37, 99, 235, 0.12)", color: "#2563EB" };
+            return { background: "color-mix(in srgb, var(--info-solid) 12%, transparent)", color: "var(--link)" };
         }
         if (lower.includes("execution") || lower.includes("build")) {
-            return { background: "rgba(144, 22, 163, 0.12)", color: "#9016A3" };
+            return { background: "color-mix(in srgb, var(--x-text-9016a3) 12%, transparent)", color: "var(--x-text-9016a3)" };
         }
         if (lower.includes("initiat") || lower.includes("plan")) {
-            return { background: "rgba(22, 163, 74, 0.12)", color: "#16A34A" };
+            return { background: "color-mix(in srgb, var(--success-solid) 12%, transparent)", color: "var(--success-solid)" };
         }
         if (lower.includes("estimat") || lower.includes("budget")) {
-            return { background: "rgba(250, 176, 0, 0.12)", color: "#D97706" };
+            return { background: "color-mix(in srgb, var(--x-text-fab000) 12%, transparent)", color: "var(--warning-solid)" };
         }
         if (lower.includes("approv") || lower.includes("review")) {
-            return { background: "rgba(234, 88, 12, 0.12)", color: "#EA580C" };
+            return { background: "color-mix(in srgb, var(--x-text-ea580c) 12%, transparent)", color: "var(--x-text-ea580c)" };
         }
-        return { background: "rgba(37, 99, 235, 0.12)", color: "#2563EB" };
+        return { background: "color-mix(in srgb, var(--info-solid) 12%, transparent)", color: "var(--link)" };
     };
 
     const getProjectName = (projectId?: string | null): string => {
@@ -771,22 +813,24 @@ export default function ActivitiesPage() {
         return stage ? stage.name : "Design";
     };
 
+    // Figma #55: always a person's name, never their ID
     const getAssigneeName = useCallback((task: ActivityTask): string => {
-        if (task.assignedTo) {
-            const found = teamMembers.find(m => m.id === task.assignedTo || m.name.toLowerCase() === task.assignedTo?.toLowerCase());
-            if (found) return found.name;
-            return task.assignedTo;
-        }
-        if (task.ownerId) {
-            const found = teamMembers.find(m => m.id === task.ownerId || m.name.toLowerCase() === task.ownerId?.toLowerCase());
-            if (found) return found.name;
-            return task.ownerId;
-        }
-        return "—";
-    }, [teamMembers]);
+        const person = task.assignedTo || task.ownerId;
+        if (!person) return "Unassigned";
+        const found = teamMembers.find(m => m.id === person || m.name.toLowerCase() === person.toLowerCase());
+        if (found) return found.name;
+        return memberNames[person] || (UUID_PATTERN.test(person) ? "Unassigned" : person);
+    }, [teamMembers, memberNames]);
+
+    // The real name, or "Unknown": never a stand-in person
+    const getRequesterName = (approval: ActivityApproval): string =>
+        approval.requesterName
+        || teamMembers.find(m => m.id === approval.requestedBy)?.name.replace(" (You)", "")
+        || memberNames[approval.requestedBy]
+        || "Unknown";
 
     const getAssigneeInitials = (name?: string | null): string => {
-        if (!name || name === "-" || name === "—" || name === "Unassigned") return "—";
+        if (!name || name === "-" || name === "—" || name === "Unassigned" || name === "Unknown") return "—";
         const parts = name.trim().split(/\s+/);
         if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
         return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
@@ -1192,11 +1236,11 @@ export default function ActivitiesPage() {
                 }
             } catch {}
 
-            setNotice(`Moved "${project.name}" to ${targetStage.name}`);
+            toast.success(`Moved "${project.name}" to ${targetStage.name}`);
         } catch {
             // Rollback on failure
             setProjects(previousProjects);
-            setNotice("Failed to move project. Reverting changes.");
+            toast.error("Failed to move project. Reverting changes.");
         } finally {
             movingProjectIds.current.delete(project.id);
         }
@@ -1245,7 +1289,7 @@ export default function ActivitiesPage() {
                     localStorage.setItem("boq:stages-updated", Date.now().toString());
                 }
             } catch {}
-            setNotice(editStage ? "Stage updated successfully." : "Stage created successfully.");
+            toast.success(editStage ? "Stage updated successfully." : "Stage created successfully.");
         } catch (e: any) {
             setStageError(e?.message || "Could not save stage. Please try again.");
         } finally {
@@ -1355,7 +1399,7 @@ export default function ActivitiesPage() {
             setTaskForm(blankTask);
             setTaskAttachments([]);
             setActiveTab("tasks");
-            setNotice(taskDetail ? "Task updated successfully." : "Task created successfully.");
+            toast.success(taskDetail ? "Task updated successfully." : "Task created successfully.");
         } catch (e: any) {
             setTaskError(e.message || "Could not save task");
         } finally {
@@ -1422,12 +1466,43 @@ export default function ActivitiesPage() {
             setApprovalForm(blankApproval);
             setApprovalAttachments([]);
             setActiveTab("approvals");
-            setNotice(approvalDetail ? "Approval updated successfully." : "Approval requested successfully.");
+            toast.success(approvalDetail ? "Approval updated successfully." : "Approval requested successfully.");
         } catch (e: any) {
             setApprovalError(e.message || "Could not save approval");
         } finally {
             setIsSubmittingApproval(false);
         }
+    };
+
+    // Figma #47: move a stage one place; every stage whose position changes is saved
+    const [stageLayout, setStageLayout] = useState<"board" | "list">("board");
+    const [movingStage, setMovingStage] = useState(false);
+    const moveStage = async (stageId: string, step: -1 | 1) => {
+        const from = stages.findIndex(s => s.id === stageId);
+        const to = from + step;
+        if (from < 0 || to < 0 || to >= stages.length) return;
+        const next = [...stages];
+        next.splice(to, 0, ...next.splice(from, 1));
+        setStages(next);
+        setMovingStage(true);
+        try {
+            for (const [index, stage] of next.entries()) {
+                const saved = (stage as ActivityStage & { sort_order?: number }).sort_order;
+                if (saved !== index) await updateActivityStage(stage.id, { sortOrder: index });
+            }
+        } catch (e) {
+            toast.error(getApiErrorMessage(e) || "Could not reorder stages");
+        }
+        // Reload either way, so the list shows what was actually saved
+        await loadStages();
+        setMovingStage(false);
+    };
+
+    const openEditStage = (stage: ActivityStage) => {
+        setEditStage(stage);
+        setStageForm({ name: stage.name, color: stage.color || "#2563eb", terminalType: stage.terminalType || "" });
+        setStageError("");
+        setCreateStage(true);
     };
 
     const deleteStage = async (id: string) => {
@@ -1443,7 +1518,7 @@ export default function ActivitiesPage() {
                     localStorage.setItem("boq:stages-updated", Date.now().toString());
                 }
             } catch {}
-        } catch { setNotice("Could not delete stage"); }
+        } catch { toast.error("Could not delete stage"); }
     };
 
     const deleteTask = async (id: string) => {
@@ -1453,20 +1528,20 @@ export default function ActivitiesPage() {
             await deleteActivityTask(id);
             setTasks(prev => prev.filter(t => t.id !== id));
             setSelectedTaskIds(prev => prev.filter(x => x !== id));
-            setNotice("Task deleted.");
+            toast.success("Task deleted.");
         } catch (e) {
-            setNotice(e instanceof Error ? e.message : "Could not delete task");
+            toast.error(e instanceof Error ? e.message : "Could not delete task");
         }
     };
 
-    const handleUpdateTaskStatus = async (taskId: string, newStatus: "not_started" | "in_progress" | "completed" | "blocked") => {
+    const handleUpdateTaskStatus = async (taskId: string, newStatus: ActivityTask["status"]) => {
         try {
             if (!isUuid(taskId)) throw new Error("This task is not persisted.");
             await updateActivityTask(taskId, { status: newStatus });
             await loadTasks();
-            setNotice(`Task status updated to ${newStatus.replace("_", " ")}.`);
+            toast.success(`Task status updated to ${newStatus.replace("_", " ")}.`);
         } catch (e) {
-            setNotice(e instanceof Error ? e.message : "Could not update task status");
+            toast.error(e instanceof Error ? e.message : "Could not update task status");
         }
     };
 
@@ -1478,9 +1553,9 @@ export default function ActivitiesPage() {
             await Promise.all(idsToUpdate.map(id => updateActivityTask(id, { status: "completed" })));
             setSelectedTaskIds([]);
             await loadTasks();
-            setNotice(`${idsToUpdate.length} task(s) marked as completed.`);
+            toast.success(`${idsToUpdate.length} task(s) marked as completed.`);
         } catch (e) {
-            setNotice(e instanceof Error ? e.message : "Some tasks could not be updated");
+            toast.error(e instanceof Error ? e.message : "Some tasks could not be updated");
         }
     };
 
@@ -1493,9 +1568,9 @@ export default function ActivitiesPage() {
             await Promise.all(idsToDelete.map(id => deleteActivityTask(id)));
             setTasks(prev => prev.filter(t => !idsToDelete.includes(t.id)));
             setSelectedTaskIds([]);
-            setNotice(`${idsToDelete.length} task(s) deleted.`);
+            toast.success(`${idsToDelete.length} task(s) deleted.`);
         } catch (e) {
-            setNotice(e instanceof Error ? e.message : "Some tasks could not be deleted");
+            toast.error(e instanceof Error ? e.message : "Some tasks could not be deleted");
         }
     };
 
@@ -1527,9 +1602,9 @@ export default function ActivitiesPage() {
                 method: "DELETE",
             });
             setApprovals(prev => prev.filter(a => a.id !== id));
-            setNotice("Approval deleted.");
+            toast.success("Approval deleted.");
         } catch (e) {
-            setNotice(getApiErrorMessage(e) || "Could not delete approval");
+            toast.error(getApiErrorMessage(e) || "Could not delete approval");
         }
     };
 
@@ -1567,7 +1642,7 @@ export default function ActivitiesPage() {
             const comments = await listActivityTaskComments(taskDetail.id);
             setTaskComments(comments.items || []);
             loadTasks();
-        } catch { setNotice("Could not add comment"); }
+        } catch { toast.error("Could not add comment"); }
         finally { setSendingTaskComment(false); }
     };
 
@@ -1605,8 +1680,8 @@ export default function ActivitiesPage() {
             if (feedbackFileInputRef.current) {
                 feedbackFileInputRef.current.value = "";
             }
-            setNotice("Comment added.");
-        } catch { setNotice("Could not add comment"); }
+            toast.success("Comment added.");
+        } catch { toast.error("Could not add comment"); }
         finally { setSendingApprovalComment(false); }
     };
 
@@ -1617,7 +1692,7 @@ export default function ActivitiesPage() {
             await decideActivityApproval(approvalDetail.id, { decision, comment: comment || undefined });
             setApprovalDetail(null);
             loadApprovals();
-        } catch { setNotice("Could not update approval"); }
+        } catch { toast.error("Could not update approval"); }
     };
 
 
@@ -1647,9 +1722,9 @@ export default function ActivitiesPage() {
         const taskCount = tasks.filter(t => t.stageId === stage.id).length;
         const approvalCount = approvals.filter(a => a.stageId === stage.id).length;
         return (
-            <div className="activity-card stage-card" style={{ borderLeftColor: stage.color || "#2563eb" }}>
+            <div className="activity-card stage-card" style={{ borderLeftColor: stage.color || "var(--brand)" }}>
                 <div className="stage-card-header">
-                    <div className="stage-color" style={{ background: stage.color || "#2563eb" }} />
+                    <div className="stage-color" style={{ background: stage.color || "var(--brand)" }} />
                     <div>
                         <h4>{stage.name}</h4>
                         <span className="stage-meta">{taskCount} task{taskCount !== 1 ? "s" : ""} · {approvalCount} approval{approvalCount !== 1 ? "s" : ""}</span>
@@ -1660,10 +1735,12 @@ export default function ActivitiesPage() {
                     <button onClick={() => { setEditStage(stage); setStageForm({ name: stage.name, color: stage.color || "#2563eb", terminalType: stage.terminalType || "" }); }}><Edit3 size={14} /></button>
                     <button onClick={() => { setStageMenu(stageMenu === stage.id ? null : stage.id); }}><MoreHorizontal size={14} /></button>
                     {stageMenu === stage.id && (
-                        <div className="activity-menu">
-                            <button onClick={() => { setEditStage(stage); setStageForm({ name: stage.name, color: stage.color || "#2563eb", terminalType: stage.terminalType || "" }); setStageMenu(null); }}><Edit3 size={14} />Edit</button>
-                            <button className="danger" onClick={() => { deleteStage(stage.id); setStageMenu(null); }}><Trash2 size={14} />Delete</button>
-                        </div>
+                        <ActionMenu>
+                          <div className="activity-menu">
+                              <button onClick={() => { setEditStage(stage); setStageForm({ name: stage.name, color: stage.color || "#2563eb", terminalType: stage.terminalType || "" }); setStageMenu(null); }}><Edit3 size={14} />Edit</button>
+                              <button className="danger" onClick={() => { deleteStage(stage.id); setStageMenu(null); }}><Trash2 size={14} />Delete</button>
+                          </div>
+                        </ActionMenu>
                     )}
                 </div>
             </div>
@@ -1684,7 +1761,7 @@ export default function ActivitiesPage() {
             <tr
                 className={isSelected ? "selected" : ""}
                 onClick={() => openTaskDetail(task)}
-                style={{ cursor: "pointer", background: isSelected ? "rgba(239, 246, 255, 0.8)" : undefined }}
+                style={{ cursor: "pointer", background: isSelected ? "color-mix(in srgb, var(--x-bg-eff6ff) 80%, transparent)" : undefined }}
             >
                 <td className="col-checkbox" onClick={e => e.stopPropagation()}>
                     <input
@@ -1708,7 +1785,7 @@ export default function ActivitiesPage() {
                     </div>
                 </td>
                 <td className="col-stage">
-                    <span className="activities-task-stage-pill task-stage-pill" style={stageStyle}>
+                    <span className="activities-task-stage-pill task-stage-pill" style={stageStyle} title={stageName}>
                         {(stageName || "—").toUpperCase()}
                     </span>
                 </td>
@@ -1734,10 +1811,18 @@ export default function ActivitiesPage() {
                         {task.priority.toUpperCase()}
                     </span>
                 </td>
-                <td className="col-status">
-                    <span className={`activities-task-status-pill task-status-pill ${task.status.toLowerCase().replace(/_/g, "-")}`}>
-                        {task.status.replace(/_/g, " ").toUpperCase()}
-                    </span>
+                <td className="col-status" onClick={e => e.stopPropagation()}>
+                    {/* Figma #56: the status is changed from the pill itself */}
+                    <select
+                        className={`activities-task-status-pill activities-task-status-select task-status-pill ${task.status.toLowerCase().replace(/_/g, "-")}`}
+                        aria-label={`Status of ${task.name}`}
+                        value={task.status}
+                        onChange={e => void handleUpdateTaskStatus(task.id, e.target.value as ActivityTask["status"])}
+                    >
+                        {(["not_started", "in_progress", "blocked", "completed", "cancelled"] as const).map(status => (
+                            <option key={status} value={status}>{status.replace(/_/g, " ").toUpperCase()}</option>
+                        ))}
+                    </select>
                 </td>
                 <td className="col-updated">
                     <span className="activities-task-updated-text task-updated-text">{formatTableDate(task.updatedAt || task.createdAt)}</span>
@@ -1756,87 +1841,89 @@ export default function ActivitiesPage() {
                             <MoreHorizontal size={16} />
                         </button>
                         {taskMenu === task.id && (
-                            <div
-                                className="activity-menu"
-                                style={{
-                                    position: "absolute",
-                                    top: "calc(100% + 4px)",
-                                    right: 0,
-                                    zIndex: 40,
-                                    minWidth: "160px",
-                                }}
-                                onClick={e => e.stopPropagation()}
-                            >
-                                <button
-                                    type="button"
-                                    onClick={() => {
-                                        openTaskDetail(task);
-                                        setTaskMenu(null);
-                                    }}
-                                >
-                                    <Eye size={14} /> View Task
-                                </button>
-                                {task.status !== "completed" && (
-                                    <button
-                                        type="button"
-                                        onClick={() => {
-                                            void handleUpdateTaskStatus(task.id, "completed");
-                                            setTaskMenu(null);
-                                        }}
-                                    >
-                                        <CheckCircle size={14} /> Mark Completed
-                                    </button>
-                                )}
-                                {task.status !== "in_progress" && (
-                                    <button
-                                        type="button"
-                                        onClick={() => {
-                                            void handleUpdateTaskStatus(task.id, "in_progress");
-                                            setTaskMenu(null);
-                                        }}
-                                    >
-                                        <Clock size={14} /> Mark In-Progress
-                                    </button>
-                                )}
-                                <button
-                                    type="button"
-                                    onClick={() => {
-                                        setTaskDetail(task);
-                                        setTaskForm({
-                                            name: task.name,
-                                            projectId: task.projectId,
-                                            stageId: task.stageId,
-                                            description: task.description || "",
-                                            ownerId: task.ownerId || "",
-                                            dueDate: task.dueDate || "",
-                                            priority: task.priority,
-                                            status: task.status,
-                                        });
-                                        const atts = Array.isArray(task.attachments)
-                                            ? task.attachments.map((a: any) => ({
-                                                name: String(a.name || "Attachment"),
-                                                size: Number(a.size || 0),
-                                                type: String(a.type || "application/octet-stream"),
-                                            }))
-                                            : [];
-                                        setTaskAttachments(atts);
-                                        setCreateTask(true);
-                                        setTaskMenu(null);
-                                    }}
-                                >
-                                    <Edit3 size={14} /> Edit Task
-                                </button>
-                                <button
-                                    type="button"
-                                    className="danger"
-                                    onClick={() => {
-                                        deleteTask(task.id);
-                                        setTaskMenu(null);
-                                    }}
-                                >
-                                    <Trash2 size={14} /> Delete Task
-                                </button>
-                            </div>
+                            <ActionMenu>
+                              <div
+                                  className="activity-menu"
+                                  style={{
+                                      position: "absolute",
+                                      top: "calc(100% + 4px)",
+                                      right: 0,
+                                      zIndex: 40,
+                                      minWidth: "160px",
+                                  }}
+                                  onClick={e => e.stopPropagation()}
+                              >
+                                  <button
+                                      type="button"
+                                      onClick={() => {
+                                          openTaskDetail(task);
+                                          setTaskMenu(null);
+                                      }}
+                                  >
+                                      <Eye size={14} /> View Task
+                                  </button>
+                                  {task.status !== "completed" && (
+                                      <button
+                                          type="button"
+                                          onClick={() => {
+                                              void handleUpdateTaskStatus(task.id, "completed");
+                                              setTaskMenu(null);
+                                          }}
+                                      >
+                                          <CheckCircle size={14} /> Mark Completed
+                                      </button>
+                                  )}
+                                  {task.status !== "in_progress" && (
+                                      <button
+                                          type="button"
+                                          onClick={() => {
+                                              void handleUpdateTaskStatus(task.id, "in_progress");
+                                              setTaskMenu(null);
+                                          }}
+                                      >
+                                          <Clock size={14} /> Mark In-Progress
+                                      </button>
+                                  )}
+                                  <button
+                                      type="button"
+                                      onClick={() => {
+                                          setTaskDetail(task);
+                                          setTaskForm({
+                                              name: task.name,
+                                              projectId: task.projectId,
+                                              stageId: task.stageId,
+                                              description: task.description || "",
+                                              ownerId: task.ownerId || "",
+                                              dueDate: task.dueDate || "",
+                                              priority: task.priority,
+                                              status: task.status,
+                                          });
+                                          const atts = Array.isArray(task.attachments)
+                                              ? task.attachments.map((a: any) => ({
+                                                  name: String(a.name || "Attachment"),
+                                                  size: Number(a.size || 0),
+                                                  type: String(a.type || "application/octet-stream"),
+                                              }))
+                                              : [];
+                                          setTaskAttachments(atts);
+                                          setCreateTask(true);
+                                          setTaskMenu(null);
+                                      }}
+                                  >
+                                      <Edit3 size={14} /> Edit Task
+                                  </button>
+                                  <button
+                                      type="button"
+                                      className="danger"
+                                      onClick={() => {
+                                          deleteTask(task.id);
+                                          setTaskMenu(null);
+                                      }}
+                                  >
+                                      <Trash2 size={14} /> Delete Task
+                                  </button>
+                              </div>
+                            </ActionMenu>
                         )}
                     </div>
                 </td>
@@ -1851,7 +1938,7 @@ export default function ActivitiesPage() {
         const stageStyle = getStagePillStyle(stageName);
         const approverName = approval.approverName || "—";
         const approverRole = approval.approverRole || "Client";
-        const requesterName = approval.requesterName || teamMembers.find(m => m.id === approval.requestedBy)?.name?.replace(" (You)", "") || "Ananya Rao";
+        const requesterName = getRequesterName(approval);
         const requesterInitials = getAssigneeInitials(requesterName);
         const dueInfo = getApprovalDueSubtext(approval);
 
@@ -1869,13 +1956,13 @@ export default function ActivitiesPage() {
                     </div>
                 </td>
                 <td className="col-approval-stage">
-                    <span className="activities-approval-stage-pill" style={stageStyle}>
+                    <span className="activities-approval-stage-pill" style={stageStyle} title={stageName}>
                         {(stageName || "—").toUpperCase()}
                     </span>
                 </td>
                 <td className="col-approval-approver">
                     <div className="activities-approval-approver-cell">
-                        <span className="activities-approval-approver-name">{approverName}</span>
+                        <span className="activities-approval-approver-name" title={approverName}>{approverName}</span>
                         <span className="activities-approval-approver-role">{approverRole}</span>
                     </div>
                 </td>
@@ -1887,7 +1974,7 @@ export default function ActivitiesPage() {
                 <td className="col-approval-duedate">
                     <div className="activities-approval-due-cell">
                         <span className="activities-approval-due-date">{approval.dueDate ? formatTableDate(approval.dueDate) : "—"}</span>
-                        <span className={`activities-approval-due-subtext ${dueInfo.className}`}>{dueInfo.text}</span>
+                        <span className={`activities-approval-due-subtext ${dueInfo.className}`} title={dueInfo.text}>{dueInfo.text}</span>
                     </div>
                 </td>
                 <td className="col-approval-requester">
@@ -1913,116 +2000,118 @@ export default function ActivitiesPage() {
                             <MoreHorizontal size={16} />
                         </button>
                         {approvalMenu === approval.id && (
-                            <div
-                                className="activity-menu"
-                                style={{
-                                    position: "absolute",
-                                    top: "calc(100% + 4px)",
-                                    right: 0,
-                                    zIndex: 40,
-                                    minWidth: "165px",
-                                }}
-                                onClick={e => e.stopPropagation()}
-                            >
-                                <button
-                                    type="button"
-                                    onClick={() => {
-                                        openApprovalDetail(approval);
-                                        setApprovalMenu(null);
-                                    }}
-                                >
-                                    <Eye size={14} /> View Approval
-                                </button>
-                                {["in_review", "sent", "draft"].includes(approval.status) && (
-                                    <>
-                                        <button
-                                            type="button"
-                                            onClick={async () => {
-                                                try {
-                                                    await decideActivityApproval(approval.id, { decision: "approved" });
-                                                    setNotice("Approval marked as approved.");
-                                                    loadApprovals();
-                                                } catch {
-                                                    setNotice("Failed to approve");
-                                                }
-                                                setApprovalMenu(null);
-                                            }}
-                                        >
-                                            <CheckCircle size={14} /> Approve
-                                        </button>
-                                        <button
-                                            type="button"
-                                            onClick={async () => {
-                                                const reason = prompt("Enter rejection reason (optional):");
-                                                try {
-                                                    await decideActivityApproval(approval.id, { decision: "rejected", comment: reason || undefined });
-                                                    setNotice("Approval rejected.");
-                                                    loadApprovals();
-                                                } catch {
-                                                    setNotice("Failed to reject");
-                                                }
-                                                setApprovalMenu(null);
-                                            }}
-                                        >
-                                            <X size={14} /> Reject
-                                        </button>
-                                        <button
-                                            type="button"
-                                            onClick={async () => {
-                                                const note = prompt("Enter changes required (optional):");
-                                                try {
-                                                    await decideActivityApproval(approval.id, { decision: "changes_required", comment: note || undefined });
-                                                    setNotice("Changes requested.");
-                                                    loadApprovals();
-                                                } catch {
-                                                    setNotice("Failed to request changes");
-                                                }
-                                                setApprovalMenu(null);
-                                            }}
-                                        >
-                                            <AlertCircle size={14} /> Request Changes
-                                        </button>
-                                    </>
-                                )}
-                                <button
-                                    type="button"
-                                    onClick={() => {
-                                        setApprovalDetail(approval);
-                                        setApprovalForm({
-                                            name: approval.name,
-                                            projectId: approval.projectId,
-                                            stageId: approval.stageId,
-                                            description: approval.description || "",
-                                            approverId: approval.approverId || "",
-                                            approverName: approval.approverName || "",
-                                            dueDate: approval.dueDate || "",
-                                            status: (["draft", "sent", "in_review"].includes(approval.status) ? approval.status : "draft") as "draft" | "sent" | "in_review",
-                                        });
-                                        const atts = Array.isArray(approval.attachments)
-                                            ? approval.attachments.map((a: any) => ({
-                                                name: String(a.name || "Attachment"),
-                                                size: Number(a.size || 0),
-                                                type: String(a.type || "application/octet-stream"),
-                                            }))
-                                            : [];
-                                        setApprovalAttachments(atts);
-                                        setCreateApproval(true);
-                                        setApprovalMenu(null);
-                                    }}
-                                >
-                                    <Edit3 size={14} /> Edit Approval
-                                </button>
-                                <button
-                                    type="button"
-                                    className="danger"
-                                    onClick={() => {
-                                        deleteApproval(approval.id);
-                                        setApprovalMenu(null);
-                                    }}
-                                >
-                                    <Trash2 size={14} /> Delete Approval
-                                </button>
-                            </div>
+                            <ActionMenu>
+                              <div
+                                  className="activity-menu"
+                                  style={{
+                                      position: "absolute",
+                                      top: "calc(100% + 4px)",
+                                      right: 0,
+                                      zIndex: 40,
+                                      minWidth: "165px",
+                                  }}
+                                  onClick={e => e.stopPropagation()}
+                              >
+                                  <button
+                                      type="button"
+                                      onClick={() => {
+                                          openApprovalDetail(approval);
+                                          setApprovalMenu(null);
+                                      }}
+                                  >
+                                      <Eye size={14} /> View Approval
+                                  </button>
+                                  {["in_review", "sent", "draft"].includes(approval.status) && (
+                                      <>
+                                          <button
+                                              type="button"
+                                              onClick={async () => {
+                                                  try {
+                                                      await decideActivityApproval(approval.id, { decision: "approved" });
+                                                      toast.success("Approval marked as approved.");
+                                                      loadApprovals();
+                                                  } catch {
+                                                      toast.error("Failed to approve");
+                                                  }
+                                                  setApprovalMenu(null);
+                                              }}
+                                          >
+                                              <CheckCircle size={14} /> Approve
+                                          </button>
+                                          <button
+                                              type="button"
+                                              onClick={async () => {
+                                                  const reason = prompt("Enter rejection reason (optional):");
+                                                  try {
+                                                      await decideActivityApproval(approval.id, { decision: "rejected", comment: reason || undefined });
+                                                      toast.success("Approval rejected.");
+                                                      loadApprovals();
+                                                  } catch {
+                                                      toast.error("Failed to reject");
+                                                  }
+                                                  setApprovalMenu(null);
+                                              }}
+                                          >
+                                              <X size={14} /> Reject
+                                          </button>
+                                          <button
+                                              type="button"
+                                              onClick={async () => {
+                                                  const note = prompt("Enter changes required (optional):");
+                                                  try {
+                                                      await decideActivityApproval(approval.id, { decision: "changes_required", comment: note || undefined });
+                                                      toast.success("Changes requested.");
+                                                      loadApprovals();
+                                                  } catch {
+                                                      toast.error("Failed to request changes");
+                                                  }
+                                                  setApprovalMenu(null);
+                                              }}
+                                          >
+                                              <AlertCircle size={14} /> Request Changes
+                                          </button>
+                                      </>
+                                  )}
+                                  <button
+                                      type="button"
+                                      onClick={() => {
+                                          setApprovalDetail(approval);
+                                          setApprovalForm({
+                                              name: approval.name,
+                                              projectId: approval.projectId,
+                                              stageId: approval.stageId,
+                                              description: approval.description || "",
+                                              approverId: approval.approverId || "",
+                                              approverName: approval.approverName || "",
+                                              dueDate: approval.dueDate || "",
+                                              status: (["draft", "sent", "in_review"].includes(approval.status) ? approval.status : "draft") as "draft" | "sent" | "in_review",
+                                          });
+                                          const atts = Array.isArray(approval.attachments)
+                                              ? approval.attachments.map((a: any) => ({
+                                                  name: String(a.name || "Attachment"),
+                                                  size: Number(a.size || 0),
+                                                  type: String(a.type || "application/octet-stream"),
+                                              }))
+                                              : [];
+                                          setApprovalAttachments(atts);
+                                          setCreateApproval(true);
+                                          setApprovalMenu(null);
+                                      }}
+                                  >
+                                      <Edit3 size={14} /> Edit Approval
+                                  </button>
+                                  <button
+                                      type="button"
+                                      className="danger"
+                                      onClick={() => {
+                                          deleteApproval(approval.id);
+                                          setApprovalMenu(null);
+                                      }}
+                                  >
+                                      <Trash2 size={14} /> Delete Approval
+                                  </button>
+                              </div>
+                            </ActionMenu>
                         )}
                     </div>
                 </td>
@@ -2233,15 +2322,15 @@ export default function ActivitiesPage() {
                                                 <div className={`view-task-file-icon-box ${file.type === "pdf" ? "pdf" : "sheet"}`}>
                                                     {file.type === "pdf" ? (
                                                         <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                            <path d="M12.5 1.66699H4.16667C3.72464 1.66699 3.30072 1.84259 2.98816 2.15515C2.67559 2.46771 2.5 2.89163 2.5 3.33366V16.667C2.5 17.109 2.67559 17.5329 2.98816 17.8455C3.30072 18.1581 3.72464 18.3337 4.16667 18.3337H15.8333C16.2754 18.3337 16.6993 18.1581 17.0118 17.8455C17.3244 17.5329 17.5 17.109 17.5 16.667V6.66699L12.5 1.66699Z" stroke="#DC2626" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-                                                            <path d="M11.6667 1.66699V6.66699H16.6667" stroke="#DC2626" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                                                            <path d="M12.5 1.66699H4.16667C3.72464 1.66699 3.30072 1.84259 2.98816 2.15515C2.67559 2.46771 2.5 2.89163 2.5 3.33366V16.667C2.5 17.109 2.67559 17.5329 2.98816 17.8455C3.30072 18.1581 3.72464 18.3337 4.16667 18.3337H15.8333C16.2754 18.3337 16.6993 18.1581 17.0118 17.8455C17.3244 17.5329 17.5 17.109 17.5 16.667V6.66699L12.5 1.66699Z" stroke="var(--danger-solid)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                                                            <path d="M11.6667 1.66699V6.66699H16.6667" stroke="var(--danger-solid)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
                                                         </svg>
                                                     ) : (
                                                         <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                            <path d="M11.6667 1.66699H4.16667C3.72464 1.66699 3.30072 1.84259 2.98816 2.15515C2.67559 2.46771 2.5 2.89163 2.5 3.33366V16.667C2.5 17.109 2.67559 17.5329 2.98816 17.8455C3.30072 18.1581 3.72464 18.3337 4.16667 18.3337H15.8333C16.2754 18.3337 16.6993 18.1581 17.0118 17.8455C17.3244 17.5329 17.5 17.109 17.5 16.667V7.50033L11.6667 1.66699Z" stroke="#1CB061" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-                                                            <path d="M11.6667 1.66699V7.50033H17.5" stroke="#1CB061" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-                                                            <path d="M6.66667 10.8337H13.3333" stroke="#1CB061" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-                                                            <path d="M6.66667 14.167H13.3333" stroke="#1CB061" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                                                            <path d="M11.6667 1.66699H4.16667C3.72464 1.66699 3.30072 1.84259 2.98816 2.15515C2.67559 2.46771 2.5 2.89163 2.5 3.33366V16.667C2.5 17.109 2.67559 17.5329 2.98816 17.8455C3.30072 18.1581 3.72464 18.3337 4.16667 18.3337H15.8333C16.2754 18.3337 16.6993 18.1581 17.0118 17.8455C17.3244 17.5329 17.5 17.109 17.5 16.667V7.50033L11.6667 1.66699Z" stroke="var(--x-text-1cb061)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                                                            <path d="M11.6667 1.66699V7.50033H17.5" stroke="var(--x-text-1cb061)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                                                            <path d="M6.66667 10.8337H13.3333" stroke="var(--x-text-1cb061)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                                                            <path d="M6.66667 14.167H13.3333" stroke="var(--x-text-1cb061)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
                                                         </svg>
                                                     )}
                                                 </div>
@@ -2348,7 +2437,7 @@ export default function ActivitiesPage() {
         const projectName = approvalDetail.project?.name || getProjectName(approvalDetail.projectId);
         const stageName = approvalDetail.stage?.name || getStageName(approvalDetail.stageId);
         const approverName = approvalDetail.approverName || "—";
-        const requesterName = approvalDetail.requesterName || "—";
+        const requesterName = getRequesterName(approvalDetail);
         const requestedDateFormatted = formatTableDate(approvalDetail.requestedAt || approvalDetail.createdAt);
         const dueInfo = getApprovalDueSubtext(approvalDetail);
 
@@ -2445,7 +2534,7 @@ export default function ActivitiesPage() {
                                     <span className="view-approval-meta-value">
                                         {formatTableDate(approvalDetail.dueDate)}
                                         {dueInfo.text && (
-                                            <span style={{ color: "#64748B", fontWeight: 400, marginLeft: "6px" }}>
+                                            <span style={{ color: "var(--text-tertiary)", fontWeight: 400, marginLeft: "6px" }}>
                                                 {dueInfo.text.charAt(0).toUpperCase() + dueInfo.text.slice(1)}
                                             </span>
                                         )}
@@ -2495,21 +2584,21 @@ export default function ActivitiesPage() {
                                                     <div className={`view-approval-file-icon-box ${file.type}`}>
                                                         {file.type === "pdf" ? (
                                                             <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
-                                                                <path d="M11.6667 1.66669H5C4.08 1.66669 3.33333 2.41335 3.33333 3.33335V16.6667C3.33333 17.5867 4.08 18.3334 5 18.3334H15C15.92 18.3334 16.6667 17.5867 16.6667 16.6667V6.66669L11.6667 1.66669Z" stroke="#DC2626" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-                                                                <path d="M11.6667 1.66669V6.66669H16.6667" stroke="#DC2626" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-                                                                <path d="M7.5 10.8333H12.5M7.5 14.1667H10" stroke="#DC2626" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                                                                <path d="M11.6667 1.66669H5C4.08 1.66669 3.33333 2.41335 3.33333 3.33335V16.6667C3.33333 17.5867 4.08 18.3334 5 18.3334H15C15.92 18.3334 16.6667 17.5867 16.6667 16.6667V6.66669L11.6667 1.66669Z" stroke="var(--danger-solid)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                                                                <path d="M11.6667 1.66669V6.66669H16.6667" stroke="var(--danger-solid)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                                                                <path d="M7.5 10.8333H12.5M7.5 14.1667H10" stroke="var(--danger-solid)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
                                                             </svg>
                                                         ) : file.type === "sheet" ? (
                                                             <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
-                                                                <path d="M11.6667 1.66669H5C4.08 1.66669 3.33333 2.41335 3.33333 3.33335V16.6667C3.33333 17.5867 4.08 18.3334 5 18.3334H15C15.92 18.3334 16.6667 17.5867 16.6667 16.6667V6.66669L11.6667 1.66669Z" stroke="#1CB061" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-                                                                <path d="M11.6667 1.66669V6.66669H16.6667" stroke="#1CB061" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-                                                                <path d="M6.66667 10.8333H13.3333M6.66667 14.1667H13.3333" stroke="#1CB061" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                                                                <path d="M11.6667 1.66669H5C4.08 1.66669 3.33333 2.41335 3.33333 3.33335V16.6667C3.33333 17.5867 4.08 18.3334 5 18.3334H15C15.92 18.3334 16.6667 17.5867 16.6667 16.6667V6.66669L11.6667 1.66669Z" stroke="var(--x-text-1cb061)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                                                                <path d="M11.6667 1.66669V6.66669H16.6667" stroke="var(--x-text-1cb061)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                                                                <path d="M6.66667 10.8333H13.3333M6.66667 14.1667H13.3333" stroke="var(--x-text-1cb061)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
                                                             </svg>
                                                         ) : (
                                                             <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
-                                                                <path d="M11.6667 1.66669H5C4.08 1.66669 3.33333 2.41335 3.33333 3.33335V16.6667C3.33333 17.5867 4.08 18.3334 5 18.3334H15C15.92 18.3334 16.6667 17.5867 16.6667 16.6667V6.66669L11.6667 1.66669Z" stroke="#2563EB" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-                                                                <path d="M11.6667 1.66669V6.66669H16.6667" stroke="#2563EB" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-                                                                <path d="M7.5 10.8333H12.5M7.5 14.1667H12.5" stroke="#2563EB" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                                                                <path d="M11.6667 1.66669H5C4.08 1.66669 3.33333 2.41335 3.33333 3.33335V16.6667C3.33333 17.5867 4.08 18.3334 5 18.3334H15C15.92 18.3334 16.6667 17.5867 16.6667 16.6667V6.66669L11.6667 1.66669Z" stroke="var(--link)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                                                                <path d="M11.6667 1.66669V6.66669H16.6667" stroke="var(--link)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                                                                <path d="M7.5 10.8333H12.5M7.5 14.1667H12.5" stroke="var(--link)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
                                                             </svg>
                                                         )}
                                                     </div>
@@ -2579,7 +2668,7 @@ export default function ActivitiesPage() {
                                                         onClick={() => handleDownloadAttachment(cAtt)}
                                                         title={`Download ${cAtt.name || "Attachment"}`}
                                                     >
-                                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2563EB" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--link)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                                                             <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
                                                             <polyline points="14 2 14 8 20 8" />
                                                             <line x1="16" y1="13" x2="8" y2="13" />
@@ -2778,7 +2867,7 @@ export default function ActivitiesPage() {
                                     onChange={e => setStageForm(f => ({ ...f, color: e.target.value }))}
                                     disabled={isSubmittingStage}
                                     aria-label="Stage color"
-                                    style={{ width: "48px", height: "36px", border: "1px solid #E2E8F0", borderRadius: "6px", cursor: "pointer", padding: "2px", background: "#fff" }}
+                                    style={{ width: "48px", height: "36px", border: "1px solid var(--border-default)", borderRadius: "6px", cursor: "pointer", padding: "2px", background: "var(--surface-1)" }}
                                 />
                             </div>
                         </div>
@@ -3001,8 +3090,8 @@ export default function ActivitiesPage() {
                                 >
                                     <div className="activities-task-dropzone-icon-box">
                                         <svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                            <path d="M12 16V8M12 8L9 11M12 8L15 11" stroke="#2563EB" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                                            <path d="M20 16.7428C21.2215 15.734 22 14.2079 22 12.5C22 9.46243 19.5376 7 16.5 7C16.2815 7 16.0771 7.01272 15.875 7.03714C14.9818 4.67389 12.6845 3 10 3C6.13401 3 3 6.13401 3 10C3 11.2332 3.31846 12.3919 3.87612 13.3986C2.71536 14.2811 2 15.6983 2 17.2857C2 20.0471 4.23858 22.2857 7 22.2857H17C19.2091 22.2857 21 20.4949 21 18.2857" stroke="#2563EB" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                                            <path d="M12 16V8M12 8L9 11M12 8L15 11" stroke="var(--link)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                                            <path d="M20 16.7428C21.2215 15.734 22 14.2079 22 12.5C22 9.46243 19.5376 7 16.5 7C16.2815 7 16.0771 7.01272 15.875 7.03714C14.9818 4.67389 12.6845 3 10 3C6.13401 3 3 6.13401 3 10C3 11.2332 3.31846 12.3919 3.87612 13.3986C2.71536 14.2811 2 15.6983 2 17.2857C2 20.0471 4.23858 22.2857 7 22.2857H17C19.2091 22.2857 21 20.4949 21 18.2857" stroke="var(--link)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
                                         </svg>
                                     </div>
                                     <span className="activities-task-dropzone-text activity-task-dropzone-text">Drag & Drop Your File Here</span>
@@ -3034,7 +3123,7 @@ export default function ActivitiesPage() {
                                     </div>
                                 )}
                             </div>
-                            {taskError && <p className="form-error" style={{ color: "#ef4444", fontSize: 13, marginTop: 4 }}>{taskError}</p>}
+                            {taskError && <p className="form-error" style={{ color: "var(--danger-bright)", fontSize: 13, marginTop: 4 }}>{taskError}</p>}
                         </div>
                         <div className="activities-task-drawer-footer activity-task-drawer-footer">
                             <button
@@ -3113,7 +3202,7 @@ export default function ActivitiesPage() {
                                     required
                                     value={approvalForm.name}
                                     onChange={e => setApprovalForm(f => ({ ...f, name: e.target.value }))}
-                                    placeholder="Enter Task Name"
+                                    placeholder="Enter Approval Name"
                                 />
                             </div>
                             <div className="activities-task-field activity-task-field">
@@ -3180,7 +3269,7 @@ export default function ActivitiesPage() {
                                         value={approvalForm.approverName || ""}
                                         onChange={e => {
                                             const val = e.target.value;
-                                            const found = approverOptions.find(a => a.name === val);
+                                            const found = approverGroups.flatMap(g => g.options).find(a => a.name === val);
                                             setApprovalForm(f => ({
                                                 ...f,
                                                 approverName: val,
@@ -3189,10 +3278,18 @@ export default function ActivitiesPage() {
                                         }}
                                     >
                                         <option value="">Select Approver</option>
-                                        {approverOptions.map(appr => (
-                                            <option key={appr.id || appr.name} value={appr.name}>
-                                                {appr.name}{appr.role ? ` (${appr.role})` : ""}
-                                            </option>
+                                        {/* A saved approver who is no longer listed stays selected */}
+                                        {approvalForm.approverName && !approverGroups.some(g => g.options.some(o => o.name === approvalForm.approverName)) && (
+                                            <option value={approvalForm.approverName}>{approvalForm.approverName}</option>
+                                        )}
+                                        {approverGroups.map(group => (
+                                            <optgroup key={group.label} label={group.label}>
+                                                {group.options.map(appr => (
+                                                    <option key={appr.id || appr.name} value={appr.name}>
+                                                        {appr.name}{group.label === "Team" && appr.role ? ` (${appr.role})` : ""}
+                                                    </option>
+                                                ))}
+                                            </optgroup>
                                         ))}
                                     </select>
                                 </div>
@@ -3222,8 +3319,8 @@ export default function ActivitiesPage() {
                                 >
                                     <div className="activities-task-dropzone-icon-box">
                                         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                            <path d="M12 16V8M12 8L9 11M12 8L15 11" stroke="#2563EB" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                                            <path d="M20 16.7428C21.2215 15.734 22 14.2079 22 12.5C22 9.46243 19.5376 7 16.5 7C16.2815 7 16.0771 7.01272 15.875 7.03714C14.9818 4.67389 12.6845 3 10 3C6.13401 3 3 6.13401 3 10C3 11.2332 3.31846 12.3919 3.87612 13.3986C2.71536 14.2811 2 15.6983 2 17.2857C2 20.0471 4.23858 22.2857 7 22.2857H17C19.2091 22.2857 21 20.4949 21 18.2857" stroke="#2563EB" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                                            <path d="M12 16V8M12 8L9 11M12 8L15 11" stroke="var(--link)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                                            <path d="M20 16.7428C21.2215 15.734 22 14.2079 22 12.5C22 9.46243 19.5376 7 16.5 7C16.2815 7 16.0771 7.01272 15.875 7.03714C14.9818 4.67389 12.6845 3 10 3C6.13401 3 3 6.13401 3 10C3 11.2332 3.31846 12.3919 3.87612 13.3986C2.71536 14.2811 2 15.6983 2 17.2857C2 20.0471 4.23858 22.2857 7 22.2857H17C19.2091 22.2857 21 20.4949 21 18.2857" stroke="var(--link)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
                                         </svg>
                                     </div>
                                     <span className="activities-task-dropzone-text activity-task-dropzone-text">Drag & Drop Your File Here</span>
@@ -3255,7 +3352,7 @@ export default function ActivitiesPage() {
                                     </div>
                                 )}
                             </div>
-                            {approvalError && <p className="form-error" style={{ color: "#ef4444", fontSize: 13, marginTop: 4 }}>{approvalError}</p>}
+                            {approvalError && <p className="form-error" style={{ color: "var(--danger-bright)", fontSize: 13, marginTop: 4 }}>{approvalError}</p>}
                         </div>
                         <div className="activities-task-drawer-footer activity-task-drawer-footer">
                             <button
@@ -3357,6 +3454,15 @@ export default function ActivitiesPage() {
                                         )}
                                     </div>
 
+                                    <div className="activities-stage-view-toggle" role="group" aria-label="Stage view">
+                                        <button type="button" className={stageLayout === "board" ? "active" : ""} aria-pressed={stageLayout === "board"} aria-label="Kanban view" onClick={() => setStageLayout("board")}>
+                                            <Columns3 size={18} />
+                                        </button>
+                                        <button type="button" className={stageLayout === "list" ? "active" : ""} aria-pressed={stageLayout === "list"} aria-label="List view" onClick={() => setStageLayout("list")}>
+                                            <LayoutList size={18} />
+                                        </button>
+                                    </div>
+
                                     <div style={{ position: "relative" }}>
                                         <button
                                             type="button"
@@ -3401,7 +3507,7 @@ export default function ActivitiesPage() {
                                                     <option value="completed">Terminal: Completed</option>
                                                     <option value="lost">Terminal: Lost</option>
                                                 </select>
-                                                <hr style={{ border: 0, borderTop: "1px solid #E2E8F0", margin: "4px 0" }} />
+                                                <hr style={{ border: 0, borderTop: "1px solid var(--border-default)", margin: "4px 0" }} />
                                                 <h5 className="activities-filter-section-title">Project Alerts</h5>
                                                 <label className="activities-filter-checkbox-label">
                                                     <input
@@ -3518,7 +3624,7 @@ export default function ActivitiesPage() {
                                         {taskFilterOpen && (
                                             <div className="activities-stage-filter-popover" onClick={e => e.stopPropagation()} style={{ minWidth: "260px" }}>
                                                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "8px" }}>
-                                                    <span style={{ fontWeight: 600, fontSize: "14px", color: "#0F172A" }}>Filters</span>
+                                                    <span style={{ fontWeight: 600, fontSize: "14px", color: "var(--text-primary)" }}>Filters</span>
                                                     {hasActiveTaskFilters && (
                                                         <button
                                                             type="button"
@@ -3548,7 +3654,7 @@ export default function ActivitiesPage() {
                                                     <option value="cancelled">Cancelled</option>
                                                 </select>
 
-                                                <hr style={{ border: 0, borderTop: "1px solid #E2E8F0", margin: "6px 0" }} />
+                                                <hr style={{ border: 0, borderTop: "1px solid var(--border-default)", margin: "6px 0" }} />
                                                 <h5 className="activities-filter-section-title">Priority</h5>
                                                 <select
                                                     className="activities-filter-select"
@@ -3567,7 +3673,7 @@ export default function ActivitiesPage() {
 
                                                 {taskProjects.length > 0 && (
                                                     <>
-                                                        <hr style={{ border: 0, borderTop: "1px solid #E2E8F0", margin: "6px 0" }} />
+                                                        <hr style={{ border: 0, borderTop: "1px solid var(--border-default)", margin: "6px 0" }} />
                                                         <h5 className="activities-filter-section-title">Project</h5>
                                                         <select
                                                             className="activities-filter-select"
@@ -3589,7 +3695,7 @@ export default function ActivitiesPage() {
 
                                                 {taskStages.length > 0 && (
                                                     <>
-                                                        <hr style={{ border: 0, borderTop: "1px solid #E2E8F0", margin: "6px 0" }} />
+                                                        <hr style={{ border: 0, borderTop: "1px solid var(--border-default)", margin: "6px 0" }} />
                                                         <h5 className="activities-filter-section-title">Stage</h5>
                                                         <select
                                                             className="activities-filter-select"
@@ -3611,7 +3717,7 @@ export default function ActivitiesPage() {
 
                                                 {taskAssigneeOptions.length > 0 && (
                                                     <>
-                                                        <hr style={{ border: 0, borderTop: "1px solid #E2E8F0", margin: "6px 0" }} />
+                                                        <hr style={{ border: 0, borderTop: "1px solid var(--border-default)", margin: "6px 0" }} />
                                                         <h5 className="activities-filter-section-title">Assignee</h5>
                                                         <select
                                                             className="activities-filter-select"
@@ -3716,7 +3822,7 @@ export default function ActivitiesPage() {
                                         {approvalFilterOpen && (
                                             <div className="activities-stage-filter-popover" onClick={e => e.stopPropagation()} style={{ minWidth: "260px" }}>
                                                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "8px" }}>
-                                                    <span style={{ fontWeight: 600, fontSize: "14px", color: "#0F172A" }}>Filters</span>
+                                                    <span style={{ fontWeight: 600, fontSize: "14px", color: "var(--text-primary)" }}>Filters</span>
                                                     {hasActiveApprovalFilters && (
                                                         <button
                                                             type="button"
@@ -3750,7 +3856,7 @@ export default function ActivitiesPage() {
 
                                                 {approvalProjects.length > 0 && (
                                                     <>
-                                                        <hr style={{ border: 0, borderTop: "1px solid #E2E8F0", margin: "6px 0" }} />
+                                                        <hr style={{ border: 0, borderTop: "1px solid var(--border-default)", margin: "6px 0" }} />
                                                         <h5 className="activities-filter-section-title">Project</h5>
                                                         <select
                                                             className="activities-filter-select"
@@ -3772,7 +3878,7 @@ export default function ActivitiesPage() {
 
                                                 {approvalStages.length > 0 && (
                                                     <>
-                                                        <hr style={{ border: 0, borderTop: "1px solid #E2E8F0", margin: "6px 0" }} />
+                                                        <hr style={{ border: 0, borderTop: "1px solid var(--border-default)", margin: "6px 0" }} />
                                                         <h5 className="activities-filter-section-title">Stage</h5>
                                                         <select
                                                             className="activities-filter-select"
@@ -3815,7 +3921,7 @@ export default function ActivitiesPage() {
                     </div>
 
                     {activeTab === "stages" && (
-                        <section className="activities-panel" style={{ background: "transparent", border: 0, padding: 0, boxShadow: "none", width: "100%" }}>
+                        <section className="activities-panel activities-stages-view" style={{ background: "transparent", border: 0, padding: 0, boxShadow: "none", width: "100%" }}>
                             {loadingStages || loadingProjects ? (
                                 <div className="activities-stages-outer-frame">
                                     <div className="activities-stages-board">
@@ -3829,7 +3935,7 @@ export default function ActivitiesPage() {
                                 </div>
                             ) : stages.length === 0 ? (
                                 <div className="activities-empty-state-card">
-                                    <LayoutList size={48} color="#94A3B8" />
+                                    <LayoutList size={48} color="var(--text-muted)" />
                                     <h3 className="activities-empty-state-title">No stages yet</h3>
                                     <p className="activities-empty-state-text">
                                         Create stages to organize projects and track your team's workflow.
@@ -3850,7 +3956,7 @@ export default function ActivitiesPage() {
                                 </div>
                             ) : filteredStages.length === 0 ? (
                                 <div className="activities-empty-state-card">
-                                    <Search size={48} color="#94A3B8" />
+                                    <Search size={48} color="var(--text-muted)" />
                                     <h3 className="activities-empty-state-title">No stages match your search</h3>
                                     <p className="activities-empty-state-text">
                                         No stages found matching "{stageQuery}". Try adjusting your query or resetting filters.
@@ -3869,6 +3975,16 @@ export default function ActivitiesPage() {
                                         Clear search & filters
                                     </button>
                                 </div>
+                            ) : stageLayout === "list" ? (
+                                <StageList
+                                    stages={filteredStages}
+                                    projectCount={stage => getProjectsForStage(stage).length}
+                                    canReorder={filteredStages.length === stages.length}
+                                    busy={movingStage}
+                                    onMove={moveStage}
+                                    onEdit={openEditStage}
+                                    onDelete={id => void deleteStage(id)}
+                                />
                             ) : (
                                 <div className="activities-stages-outer-frame">
                                     <div className="activities-stages-board">
@@ -3916,38 +4032,40 @@ export default function ActivitiesPage() {
                                                                     <MoreVertical size={16} />
                                                                 </button>
                                                                 {stageMenu === stage.id && (
-                                                                    <div
-                                                                        className="activities-stage-menu"
-                                                                        onClick={e => e.stopPropagation()}
-                                                                    >
-                                                                        <button
-                                                                            type="button"
-                                                                            className="activities-menu-item"
-                                                                            onClick={() => {
-                                                                                setEditStage(stage);
-                                                                                setStageForm({
-                                                                                    name: stage.name,
-                                                                                    color: stage.color || "#2563eb",
-                                                                                    terminalType: stage.terminalType || ""
-                                                                                });
-                                                                                setStageError("");
-                                                                                setStageMenu(null);
-                                                                                setCreateStage(true);
-                                                                            }}
-                                                                        >
-                                                                            <Edit3 size={14} /> Edit Stage
-                                                                        </button>
-                                                                        <button
-                                                                            type="button"
-                                                                            className="activities-menu-item danger"
-                                                                            onClick={() => {
-                                                                                setStageMenu(null);
-                                                                                void deleteStage(stage.id);
-                                                                            }}
-                                                                        >
-                                                                            <Trash2 size={14} /> Delete Stage
-                                                                        </button>
-                                                                    </div>
+                                                                    <ActionMenu>
+                                                                      <div
+                                                                          className="activities-stage-menu"
+                                                                          onClick={e => e.stopPropagation()}
+                                                                      >
+                                                                          <button
+                                                                              type="button"
+                                                                              className="activities-menu-item"
+                                                                              onClick={() => {
+                                                                                  setEditStage(stage);
+                                                                                  setStageForm({
+                                                                                      name: stage.name,
+                                                                                      color: stage.color || "#2563eb",
+                                                                                      terminalType: stage.terminalType || ""
+                                                                                  });
+                                                                                  setStageError("");
+                                                                                  setStageMenu(null);
+                                                                                  setCreateStage(true);
+                                                                              }}
+                                                                          >
+                                                                              <Edit3 size={14} /> Edit Stage
+                                                                          </button>
+                                                                          <button
+                                                                              type="button"
+                                                                              className="activities-menu-item danger"
+                                                                              onClick={() => {
+                                                                                  setStageMenu(null);
+                                                                                  void deleteStage(stage.id);
+                                                                              }}
+                                                                          >
+                                                                              <Trash2 size={14} /> Delete Stage
+                                                                          </button>
+                                                                      </div>
+                                                                    </ActionMenu>
                                                                 )}
                                                             </div>
                                                         </div>
@@ -4100,60 +4218,62 @@ export default function ActivitiesPage() {
                                                                                 </button>
 
                                                                                 {cardMenu === proj.id && (
-                                                                                    <div
-                                                                                        className="activities-action-menu"
-                                                                                        onClick={e => e.stopPropagation()}
-                                                                                    >
-                                                                                        <button
-                                                                                            type="button"
-                                                                                            className="activities-menu-item"
-                                                                                            onClick={() => {
-                                                                                                setCardMenu(null);
-                                                                                                router.push(`/projects`);
-                                                                                            }}
-                                                                                        >
-                                                                                            View Project
-                                                                                        </button>
-                                                                                        <button
-                                                                                            type="button"
-                                                                                            className="activities-menu-item"
-                                                                                            onClick={() => {
-                                                                                                setCardMenu(null);
-                                                                                                setTaskForm({ ...blankTask, projectId: proj.id, stageId: stage.id });
-                                                                                                setCreateTask(true);
-                                                                                            }}
-                                                                                        >
-                                                                                            Add Task
-                                                                                        </button>
-                                                                                        <button
-                                                                                            type="button"
-                                                                                            className="activities-menu-item"
-                                                                                            onClick={() => {
-                                                                                                setCardMenu(null);
-                                                                                                setApprovalForm({ ...blankApproval, projectId: proj.id, stageId: stage.id });
-                                                                                                setCreateApproval(true);
-                                                                                            }}
-                                                                                        >
-                                                                                            Add Approval
-                                                                                        </button>
-                                                                                        <hr style={{ border: 0, borderTop: "1px solid #E2E8F0", margin: "2px 0" }} />
-                                                                                        <div className="activities-menu-header">
-                                                                                            MOVE TO STAGE
-                                                                                        </div>
-                                                                                        {stages.filter(s => s.id !== stage.id).map(targetStage => (
-                                                                                            <button
-                                                                                                key={targetStage.id}
-                                                                                                type="button"
-                                                                                                className="activities-menu-item"
-                                                                                                onClick={() => {
-                                                                                                    setCardMenu(null);
-                                                                                                    void moveProjectToStage(proj, targetStage);
-                                                                                                }}
-                                                                                            >
-                                                                                                → {targetStage.name}
-                                                                                            </button>
-                                                                                        ))}
-                                                                                    </div>
+                                                                                    <ActionMenu>
+                                                                                      <div
+                                                                                          className="activities-action-menu"
+                                                                                          onClick={e => e.stopPropagation()}
+                                                                                      >
+                                                                                          <button
+                                                                                              type="button"
+                                                                                              className="activities-menu-item"
+                                                                                              onClick={() => {
+                                                                                                  setCardMenu(null);
+                                                                                                  router.push(`/projects`);
+                                                                                              }}
+                                                                                          >
+                                                                                              View Project
+                                                                                          </button>
+                                                                                          <button
+                                                                                              type="button"
+                                                                                              className="activities-menu-item"
+                                                                                              onClick={() => {
+                                                                                                  setCardMenu(null);
+                                                                                                  setTaskForm({ ...blankTask, projectId: proj.id, stageId: stage.id });
+                                                                                                  setCreateTask(true);
+                                                                                              }}
+                                                                                          >
+                                                                                              Add Task
+                                                                                          </button>
+                                                                                          <button
+                                                                                              type="button"
+                                                                                              className="activities-menu-item"
+                                                                                              onClick={() => {
+                                                                                                  setCardMenu(null);
+                                                                                                  setApprovalForm({ ...blankApproval, projectId: proj.id, stageId: stage.id });
+                                                                                                  setCreateApproval(true);
+                                                                                              }}
+                                                                                          >
+                                                                                              Add Approval
+                                                                                          </button>
+                                                                                          <hr style={{ border: 0, borderTop: "1px solid var(--border-default)", margin: "2px 0" }} />
+                                                                                          <div className="activities-menu-header">
+                                                                                              MOVE TO STAGE
+                                                                                          </div>
+                                                                                          {stages.filter(s => s.id !== stage.id).map(targetStage => (
+                                                                                              <button
+                                                                                                  key={targetStage.id}
+                                                                                                  type="button"
+                                                                                                  className="activities-menu-item"
+                                                                                                  onClick={() => {
+                                                                                                      setCardMenu(null);
+                                                                                                      void moveProjectToStage(proj, targetStage);
+                                                                                                  }}
+                                                                                              >
+                                                                                                  → {targetStage.name}
+                                                                                              </button>
+                                                                                          ))}
+                                                                                      </div>
+                                                                                    </ActionMenu>
                                                                                 )}
                                                                             </div>
                                                                         </div>
@@ -4221,39 +4341,15 @@ export default function ActivitiesPage() {
                             </div>
 
                             {/* Bulk Actions Bar */}
-                            {selectedTaskIds.length > 0 && (
-                                <div className="activities-tasks-bulk-bar">
-                                    <div className="activities-tasks-bulk-count">
-                                        <CheckSquare size={16} />
-                                        <span>{selectedTaskIds.length} task{selectedTaskIds.length > 1 ? "s" : ""} selected</span>
-                                    </div>
-                                    <div className="activities-tasks-bulk-actions">
-                                        <button
-                                            type="button"
-                                            className="activities-tasks-bulk-btn complete"
-                                            onClick={handleBulkComplete}
-                                        >
-                                            <CheckCircle size={14} />
-                                            <span>Mark as Completed</span>
-                                        </button>
-                                        <button
-                                            type="button"
-                                            className="activities-tasks-bulk-btn danger"
-                                            onClick={handleBulkDelete}
-                                        >
-                                            <Trash2 size={14} />
-                                            <span>Delete Selected</span>
-                                        </button>
-                                        <button
-                                            type="button"
-                                            className="activities-tasks-bulk-btn"
-                                            onClick={() => setSelectedTaskIds([])}
-                                        >
-                                            <span>Deselect All</span>
-                                        </button>
-                                    </div>
-                                </div>
-                            )}
+                            <BulkActionBar
+                                count={selectedTaskIds.length}
+                                noun="task"
+                                onClear={() => setSelectedTaskIds([])}
+                                actions={[
+                                    { label: "Mark as Completed", icon: <CheckCircle size={14} />, onClick: handleBulkComplete },
+                                    { label: "Delete Selected", icon: <Trash2 size={14} />, onClick: handleBulkDelete, danger: true },
+                                ]}
+                            />
 
                             {/* Tasks Table Frame (Figma Frame 2147225072) */}
                             <div className="activities-tasks-table-frame tasks-table-card">
@@ -4325,13 +4421,12 @@ export default function ActivitiesPage() {
                                                     ) : (
                                                         <tr>
                                                             <td colSpan={10} style={{ padding: 0 }}>
-                                                                <div className="tes">
-                                                                    <BoqEmptyIllustration />
-                                                                    <h4 className="tes-title">No Tasks found</h4>
-                                                                    <p className="tes-sub">
-                                                                        No tasks match your current search query or active filter selections.
-                                                                    </p>
-                                                                    <button
+                                                                <TableEmptyState
+                                                                    compact
+                                                                    title="No Tasks found"
+                                                                    text="No tasks match your current search query or active filter selections."
+                                                                    action={
+                                                                        <button
                                                                         type="button"
                                                                         className="activities-filter-reset-btn"
                                                                         style={{ margin: "0 auto", padding: "8px 16px" }}
@@ -4339,7 +4434,8 @@ export default function ActivitiesPage() {
                                                                     >
                                                                         Clear All Filters
                                                                     </button>
-                                                                </div>
+                                                                    }
+                                                                />
                                                             </td>
                                                         </tr>
                                                     )}
@@ -4414,33 +4510,33 @@ export default function ActivitiesPage() {
                                 <div className="activities-tasks-kpi-card tasks-kpi-card">
                                     <span className="activities-tasks-kpi-title tasks-kpi-title">Total Approvals</span>
                                     <span className="activities-tasks-kpi-value tasks-kpi-value">{approvalKpiStats.total}</span>
-                                    <span className="activities-tasks-kpi-trend tasks-kpi-trend positive">
-                                        <TrendingUp size={14} />
-                                        <span>13% vs last month</span>
+                                    <span className={`activities-tasks-kpi-trend tasks-kpi-trend ${approvalChanges.total < 0 ? "negative" : "positive"}`}>
+                                        {approvalChanges.total < 0 ? <TrendingDown size={14} /> : <TrendingUp size={14} />}
+                                        <span>{signed(approvalChanges.total)} new vs last month</span>
                                     </span>
                                 </div>
                                 <div className="activities-tasks-kpi-card tasks-kpi-card">
                                     <span className="activities-tasks-kpi-title tasks-kpi-title">Overdue</span>
                                     <span className="activities-tasks-kpi-value tasks-kpi-value">{approvalKpiStats.overdue}</span>
-                                    <span className="activities-tasks-kpi-trend tasks-kpi-trend negative">
-                                        <TrendingUp size={14} />
-                                        <span>24% vs last month</span>
+                                    <span className={`activities-tasks-kpi-trend tasks-kpi-trend ${approvalChanges.overdue > 0 ? "negative" : "positive"}`}>
+                                        {approvalChanges.overdue < 0 ? <TrendingDown size={14} /> : <TrendingUp size={14} />}
+                                        <span>{signed(approvalChanges.overdue)} missed vs last month</span>
                                     </span>
                                 </div>
                                 <div className="activities-tasks-kpi-card tasks-kpi-card">
                                     <span className="activities-tasks-kpi-title tasks-kpi-title">In-Review</span>
                                     <span className="activities-tasks-kpi-value tasks-kpi-value">{approvalKpiStats.inReview}</span>
-                                    <span className="activities-tasks-kpi-trend tasks-kpi-trend positive">
-                                        <TrendingUp size={14} />
-                                        <span>13% vs yesterday</span>
+                                    <span className={`activities-tasks-kpi-trend tasks-kpi-trend ${approvalChanges.inReview < 0 ? "negative" : "positive"}`}>
+                                        {approvalChanges.inReview < 0 ? <TrendingDown size={14} /> : <TrendingUp size={14} />}
+                                        <span>{signed(approvalChanges.inReview)} new vs yesterday</span>
                                     </span>
                                 </div>
                                 <div className="activities-tasks-kpi-card tasks-kpi-card">
                                     <span className="activities-tasks-kpi-title tasks-kpi-title">Approved</span>
                                     <span className="activities-tasks-kpi-value tasks-kpi-value">{approvalKpiStats.approved}</span>
-                                    <span className="activities-tasks-kpi-trend tasks-kpi-trend negative">
-                                        <TrendingDown size={14} />
-                                        <span>-1 vs last month</span>
+                                    <span className={`activities-tasks-kpi-trend tasks-kpi-trend ${approvalChanges.approved < 0 ? "negative" : "positive"}`}>
+                                        {approvalChanges.approved < 0 ? <TrendingDown size={14} /> : <TrendingUp size={14} />}
+                                        <span>{signed(approvalChanges.approved)} vs last month</span>
                                     </span>
                                 </div>
                             </div>
@@ -4467,7 +4563,7 @@ export default function ActivitiesPage() {
                                                 {[1, 2, 3, 4, 5].map(idx => (
                                                     <tr key={idx} className="skeleton-row">
                                                         <td colSpan={9} style={{ padding: "16px" }}>
-                                                            <div className="activities-task-skeleton-bar" style={{ width: `${60 + (idx % 4) * 10}%`, height: "14px", background: "rgba(226, 232, 240, 0.6)", borderRadius: "4px" }} />
+                                                            <div className="activities-task-skeleton-bar" style={{ width: `${60 + (idx % 4) * 10}%`, height: "14px", background: "color-mix(in srgb, var(--x-bg-e2e8f0) 60%, transparent)", borderRadius: "4px" }} />
                                                         </td>
                                                     </tr>
                                                 ))}
@@ -4583,13 +4679,12 @@ export default function ActivitiesPage() {
                                                     ) : (
                                                         <tr>
                                                             <td colSpan={9} style={{ padding: 0 }}>
-                                                                <div className="tes">
-                                                                    <BoqEmptyIllustration />
-                                                                    <h4 className="tes-title">No Approvals found</h4>
-                                                                    <p className="tes-sub">
-                                                                        No approvals match your current search query or active filter selections.
-                                                                    </p>
-                                                                    {hasActiveApprovalFilters && (
+                                                                <TableEmptyState
+                                                                    compact
+                                                                    title="No Approvals found"
+                                                                    text="No approvals match your current search query or active filter selections."
+                                                                    action={
+                                                                        hasActiveApprovalFilters && (
                                                                         <button
                                                                             type="button"
                                                                             className="activities-filter-reset-btn"
@@ -4598,8 +4693,9 @@ export default function ActivitiesPage() {
                                                                         >
                                                                             Clear All Filters
                                                                         </button>
-                                                                    )}
-                                                                </div>
+                                                                    )
+                                                                    }
+                                                                />
                                                             </td>
                                                         </tr>
                                                     )}
@@ -4672,19 +4768,6 @@ export default function ActivitiesPage() {
                     {StageModal()}
                     {TaskModal()}
                     {ApprovalModal()}
-                    {notice && (
-                        <div className="activities-toast" role="status">
-                            <span>{notice}</span>
-                            <button
-                                type="button"
-                                className="activities-toast-close"
-                                onClick={() => setNotice(null)}
-                                aria-label="Dismiss notice"
-                            >
-                                <X size={14} />
-                            </button>
-                        </div>
-                    )}
                 </section>
             </div>
         </main>

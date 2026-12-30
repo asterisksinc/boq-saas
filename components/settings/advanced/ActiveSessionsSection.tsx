@@ -56,7 +56,7 @@ export default function ActiveSessionsSection({
                 }}
                 data-testid="active-sessions-error"
             >
-                <p style={{ margin: 0, color: "#DC2626", fontSize: 14, fontFamily: "'Urbanist', sans-serif", fontWeight: 500 }}>
+                <p style={{ margin: 0, color: "var(--danger-solid)", fontSize: 14, fontFamily: "'Urbanist', sans-serif", fontWeight: 500 }}>
                     {error}
                 </p>
                 <button type="button" className="btn-advanced-action" onClick={onRetry}>
@@ -79,7 +79,7 @@ export default function ActiveSessionsSection({
                 }}
                 data-testid="active-sessions-empty"
             >
-                <p style={{ margin: 0, color: "#64748B", fontSize: 14, fontFamily: "'Urbanist', sans-serif", fontWeight: 500 }}>
+                <p style={{ margin: 0, color: "var(--text-tertiary)", fontSize: 14, fontFamily: "'Urbanist', sans-serif", fontWeight: 500 }}>
                     No active sessions found.
                 </p>
             </div>

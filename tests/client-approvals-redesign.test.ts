@@ -168,11 +168,11 @@ describe("Client Activities - Approvals Page Redesign (Figma CSS Quick Mock /* A
     describe("7. Design System CSS Tokens in client-redesign.css", () => {
         it("defines .client-approvals-kpi-card with glassmorphism surface and hover/active states", () => {
             expect(cssCode).toContain(".client-approvals-kpi-card");
-            expect(cssCode).toContain("background: rgba(255, 255, 255, 0.6)");
+            expect(cssCode).toContain("background: color-mix(in srgb, var(--surface-1) 60%, transparent)");
             expect(cssCode).toContain("backdrop-filter: blur(20.4px)");
             expect(cssCode).toContain("border-radius: 6px");
             expect(cssCode).toContain(".client-approvals-kpi-card.active");
-            expect(cssCode).toContain("border: 1.5px solid #2563EB");
+            expect(cssCode).toContain("border: 1.5px solid var(--brand)");
         });
 
         it("defines .client-approvals-table-card with 20px padding and 32px gap", () => {
@@ -183,13 +183,13 @@ describe("Client Activities - Approvals Page Redesign (Figma CSS Quick Mock /* A
 
         it("defines .client-approvals-thead with #E4ECFB background", () => {
             expect(cssCode).toContain(".client-approvals-thead");
-            expect(cssCode).toContain("background: #E4ECFB");
+            expect(cssCode).toContain("background: var(--tint-blue-3)");
         });
 
         it("defines .client-approvals-stage-pill with #2563EB and 9999px radius", () => {
             expect(cssCode).toContain(".client-approvals-stage-pill");
             expect(cssCode).toContain("border-radius: 9999px");
-            expect(cssCode).toContain("color: #2563EB");
+            expect(cssCode).toContain("color: var(--link)");
         });
 
         it("defines .client-approvals-status-pill status classes", () => {
@@ -205,15 +205,15 @@ describe("Client Activities - Approvals Page Redesign (Figma CSS Quick Mock /* A
             expect(cssCode).toContain("width: 34px");
             expect(cssCode).toContain("height: 34px");
             expect(cssCode).toContain(".client-approvals-page-btn.active");
-            expect(cssCode).toContain("background: #E4ECFB");
-            expect(cssCode).toContain("border: 1px solid #2563EB");
+            expect(cssCode).toContain("background: var(--tint-blue-3)");
+            expect(cssCode).toContain("border: 1px solid var(--brand)");
         });
     });
 
     describe("8. View Approval Detail Drawer Design System (Figma CSS Quick Mock /* Activities - Approvals - New Approval */)", () => {
         it("embeds .client-approval-drawer-backdrop with rgba(0, 0, 0, 0.25) and 4.25px blur", () => {
             expect(cssCode).toContain(".client-approval-drawer-backdrop");
-            expect(cssCode).toContain("background: rgba(0, 0, 0, 0.25)");
+            expect(cssCode).toContain("background: var(--scrim)");
             expect(cssCode).toContain("backdrop-filter: blur(4.25px)");
             expect(drawerCode).toContain('className="client-approval-drawer-backdrop"');
         });
@@ -221,7 +221,7 @@ describe("Client Activities - Approvals Page Redesign (Figma CSS Quick Mock /* A
         it("defines .client-approval-drawer-card with 740px width, 16px radius, and 20.4px blur (Frame 2147225094)", () => {
             expect(cssCode).toContain(".client-approval-drawer-card");
             expect(cssCode).toContain("width: 740px");
-            expect(cssCode).toContain("background: rgba(255, 255, 255, 0.6)");
+            expect(cssCode).toContain("background: color-mix(in srgb, var(--surface-1) 60%, transparent)");
             expect(cssCode).toContain("border-radius: 16px");
             expect(cssCode).toContain("backdrop-filter: blur(20.4px)");
             expect(drawerCode).toContain('className="client-approval-drawer-card"');
@@ -233,7 +233,7 @@ describe("Client Activities - Approvals Page Redesign (Figma CSS Quick Mock /* A
             expect(drawerCode).toContain("View Approval");
             expect(drawerCode).toContain('className="client-approval-drawer-close-btn"');
             expect(cssCode).toContain(".client-approval-drawer-title");
-            expect(cssCode).toContain("color: #0F172A");
+            expect(cssCode).toContain("color: var(--text-primary)");
         });
 
         it("renders inner white main container with 14px radius and scrollable body (Frame 2147225027 & Frame 2147225497)", () => {
@@ -241,7 +241,7 @@ describe("Client Activities - Approvals Page Redesign (Figma CSS Quick Mock /* A
             expect(drawerCode).toContain('className="client-approval-drawer-content-scroll"');
             expect(cssCode).toContain(".client-approval-drawer-main");
             expect(cssCode).toContain("border-radius: 14px");
-            expect(cssCode).toContain("background: #FFFFFF");
+            expect(cssCode).toContain("background: var(--surface-1)");
         });
 
         it("renders requester metadata header with title and subtitle (Frame 2147225066 & Frame 2147225070)", () => {
@@ -263,7 +263,7 @@ describe("Client Activities - Approvals Page Redesign (Figma CSS Quick Mock /* A
             expect(drawerCode).toContain("client-approval-drawer-desc-block");
             expect(drawerCode).toContain("client-approval-drawer-desc-val");
             expect(cssCode).toContain(".client-approval-drawer-info-card");
-            expect(cssCode).toContain("box-shadow: 0px 0px 6px rgba(0, 0, 0, 0.06)");
+            expect(cssCode).toContain("box-shadow: 0px 0px 6px color-mix(in srgb, var(--shadow-black) 6%, transparent)");
         });
 
         it("renders attachments card with file count badge and file rows (Frame 2147225067 & Frame 2147225494)", () => {
@@ -282,11 +282,11 @@ describe("Client Activities - Approvals Page Redesign (Figma CSS Quick Mock /* A
 
         it("defines file icon styling for PDF (#DC2626) and Excel (#1CB061) attachments", () => {
             expect(cssCode).toContain(".client-approval-drawer-file-icon-box.pdf");
-            expect(cssCode).toContain("color: #DC2626");
-            expect(cssCode).toContain("background: rgba(220, 38, 38, 0.1)");
+            expect(cssCode).toContain("color: var(--danger-solid)");
+            expect(cssCode).toContain("background: color-mix(in srgb, var(--danger-solid) 10%, transparent)");
             expect(cssCode).toContain(".client-approval-drawer-file-icon-box.excel");
-            expect(cssCode).toContain("color: #1CB061");
-            expect(cssCode).toContain("background: rgba(28, 176, 97, 0.2)");
+            expect(cssCode).toContain("color: var(--x-text-1cb061)");
+            expect(cssCode).toContain("background: color-mix(in srgb, var(--x-text-1cb061) 20%, transparent)");
         });
 
         it("renders formal client decision card with Approve, Request Changes, and Reject actions", () => {
@@ -296,7 +296,7 @@ describe("Client Activities - Approvals Page Redesign (Figma CSS Quick Mock /* A
             expect(drawerCode).toContain('client-approval-drawer-action-btn request-changes');
             expect(drawerCode).toContain('client-approval-drawer-action-btn reject');
             expect(cssCode).toContain(".client-approval-drawer-action-btn.approve");
-            expect(cssCode).toContain("background: #16A34A");
+            expect(cssCode).toContain("background: var(--x-bg-16a34a)");
         });
 
         it("renders bottom pinned feedback card with 48px input box and 73x46px Send button (Frame 2147225069 & Frame 12)", () => {
@@ -312,7 +312,7 @@ describe("Client Activities - Approvals Page Redesign (Figma CSS Quick Mock /* A
             expect(cssCode).toContain(".client-approval-drawer-send-btn");
             expect(cssCode).toContain("width: 73px");
             expect(cssCode).toContain("height: 46px");
-            expect(cssCode).toContain("background: #2563EB");
+            expect(cssCode).toContain("background: var(--brand)");
         });
 
         it("defines responsive drawer rules for tablet (<=1024px) and mobile (<=640px)", () => {

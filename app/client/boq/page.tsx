@@ -1,5 +1,6 @@
 "use client";
 
+import { InlineLoader } from "@/components/Preloader";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
     ArrowLeft,
@@ -26,6 +27,8 @@ import {
     type ClientBoqCategory,
 } from "@/lib/api/client";
 import "@/app/client/client-redesign.css";
+import TableEmptyState from "@/components/shared/TableEmptyState";
+import ActionMenu from "@/components/ui/ActionMenu";
 
 function formatMoney(value: number) {
     return new Intl.NumberFormat("en-IN", {
@@ -259,8 +262,7 @@ export default function ClientBoqPage() {
 
                 {detailLoading ? (
                     <div className="client-loading-card">
-                        <Loader2 className="animate-spin" size={36} color="#2563EB" />
-                        <span>Loading BOQ details...</span>
+                        <InlineLoader label="Loading BOQ details..." />
                     </div>
                 ) : screen === "category_items" && selectedBoq && selectedRoom && selectedCategory ? (
                     /* ========================================================================= */
@@ -276,7 +278,7 @@ export default function ClientBoqPage() {
                             >
                                 Bill of Quantities
                             </button>
-                            <ChevronRight size={18} color="#64748B" />
+                            <ChevronRight size={18} color="var(--text-tertiary)" />
                             <button
                                 type="button"
                                 onClick={handleBackToDetail}
@@ -284,7 +286,7 @@ export default function ClientBoqPage() {
                             >
                                 {selectedBoq.boqNumber}
                             </button>
-                            <ChevronRight size={18} color="#64748B" />
+                            <ChevronRight size={18} color="var(--text-tertiary)" />
                             <span className="client-boq-crumb-current">{selectedRoom.name}</span>
                         </div>
 
@@ -312,7 +314,7 @@ export default function ClientBoqPage() {
                                                 className={`client-room-category-btn ${isActive ? "active" : ""}`}
                                             >
                                                 <div className="client-room-category-left">
-                                                    <Folder size={18} color={isActive ? "#2563EB" : "#64748B"} />
+                                                    <Folder size={18} color={isActive ? "var(--link)" : "var(--text-tertiary)"} />
                                                     <span>{cat.name}</span>
                                                 </div>
                                                 <span className="client-room-category-chip">
@@ -379,8 +381,12 @@ export default function ClientBoqPage() {
                                         <tbody>
                                             {paginatedItems.length === 0 ? (
                                                 <tr>
-                                                    <td colSpan={10} style={{ padding: "40px", textAlign: "center", color: "#94A3B8", fontSize: "14px" }}>
-                                                        No items found in this category.
+                                                    <td colSpan={10}>
+                                                        <TableEmptyState
+                                                            compact
+                                                            title="No Items found"
+                                                            text="No items found in this category."
+                                                        />
                                                     </td>
                                                 </tr>
                                             ) : (
@@ -388,10 +394,10 @@ export default function ClientBoqPage() {
                                                     const rowNum = (itemPageIndex - 1) * itemsPerPage + idx + 1;
                                                     return (
                                                         <tr key={item.id || idx}>
-                                                            <td style={{ textAlign: "center", color: "#CBD5E1" }}>
-                                                                <GripVertical size={16} color="#B8B9B9" />
+                                                            <td style={{ textAlign: "center", color: "var(--text-faint)" }}>
+                                                                <GripVertical size={16} color="var(--x-text-b8b9b9)" />
                                                             </td>
-                                                            <td style={{ textAlign: "center", color: "#64748B", fontSize: "14px" }}>
+                                                            <td style={{ textAlign: "center", color: "var(--text-tertiary)", fontSize: "14px" }}>
                                                                 {rowNum}
                                                             </td>
                                                             <td>
@@ -410,7 +416,7 @@ export default function ClientBoqPage() {
                                                             <td style={{ textAlign: "right" }}>
                                                                 {item.quantity}
                                                             </td>
-                                                            <td style={{ textAlign: "right", fontWeight: 500, color: "#0F172A" }}>
+                                                            <td style={{ textAlign: "right", fontWeight: 500, color: "var(--text-primary)" }}>
                                                                 {Number(item.rate).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                                                             </td>
                                                             <td style={{ textAlign: "right" }}>
@@ -428,7 +434,7 @@ export default function ClientBoqPage() {
                                                                     className="client-btn-icon"
                                                                     aria-label="Item actions"
                                                                 >
-                                                                    <MoreHorizontal size={16} color="#64748B" />
+                                                                    <MoreHorizontal size={16} color="var(--text-tertiary)" />
                                                                 </button>
                                                             </td>
                                                         </tr>
@@ -522,7 +528,7 @@ export default function ClientBoqPage() {
                             >
                                 Bill of Quantities
                             </button>
-                            <ChevronRight size={18} color="#64748B" />
+                            <ChevronRight size={18} color="var(--text-tertiary)" />
                             <span className="client-boq-crumb-current">{selectedBoq.boqNumber}</span>
                         </div>
 
@@ -606,7 +612,7 @@ export default function ClientBoqPage() {
                                     </div>
                                     <div className="client-boq-detail-search-wrap">
                                         <div className="client-boq-detail-search-icon-box">
-                                            <Search size={16} color="#475569" />
+                                            <Search size={16} color="var(--text-secondary)" />
                                         </div>
                                         <input
                                             type="text"
@@ -638,8 +644,12 @@ export default function ClientBoqPage() {
                                             <tbody>
                                                 {filteredRooms.length === 0 ? (
                                                     <tr>
-                                                        <td colSpan={9} style={{ padding: "40px", textAlign: "center", color: "#94A3B8", fontSize: "14px" }}>
-                                                            No rooms match your search.
+                                                        <td colSpan={9}>
+                                                            <TableEmptyState
+                                                                compact
+                                                                title="No Rooms found"
+                                                                text="No rooms match your search."
+                                                            />
                                                         </td>
                                                     </tr>
                                                 ) : (
@@ -690,7 +700,7 @@ export default function ClientBoqPage() {
                                                                     {roomDesc.length > 40 ? `${roomDesc.slice(0, 40)}...` : roomDesc}
                                                                 </td>
                                                                 <td style={{ textAlign: "center", width: "64px" }}>
-                                                                    <MoreHorizontal size={18} color="#64748B" />
+                                                                    <MoreHorizontal size={18} color="var(--text-tertiary)" />
                                                                 </td>
                                                             </tr>
                                                         );
@@ -788,46 +798,46 @@ export default function ClientBoqPage() {
                                 {[1, 2, 3].map((n) => (
                                     <div key={n} className="client-boq-card" style={{ opacity: 0.7 }}>
                                         <div className="client-boq-card-header">
-                                            <div style={{ width: "90px", height: "18px", background: "#E2E8F0", borderRadius: "4px" }} />
-                                            <div style={{ width: "80px", height: "18px", background: "#E2E8F0", borderRadius: "9999px" }} />
+                                            <div style={{ width: "90px", height: "18px", background: "var(--fill-strong)", borderRadius: "4px" }} />
+                                            <div style={{ width: "80px", height: "18px", background: "var(--fill-strong)", borderRadius: "9999px" }} />
                                         </div>
                                         <div className="client-boq-details-panel">
                                             <div className="client-boq-meta-container">
                                                 <div className="client-boq-meta-row">
                                                     <div className="client-boq-meta-cell">
-                                                        <div style={{ width: "60px", height: "12px", background: "#F1F5F9", borderRadius: "3px" }} />
-                                                        <div style={{ width: "80px", height: "14px", background: "#E2E8F0", borderRadius: "3px" }} />
+                                                        <div style={{ width: "60px", height: "12px", background: "var(--surface-3)", borderRadius: "3px" }} />
+                                                        <div style={{ width: "80px", height: "14px", background: "var(--fill-strong)", borderRadius: "3px" }} />
                                                     </div>
                                                     <div className="client-boq-meta-cell">
-                                                        <div style={{ width: "80px", height: "12px", background: "#F1F5F9", borderRadius: "3px" }} />
-                                                        <div style={{ width: "70px", height: "14px", background: "#E2E8F0", borderRadius: "3px" }} />
+                                                        <div style={{ width: "80px", height: "12px", background: "var(--surface-3)", borderRadius: "3px" }} />
+                                                        <div style={{ width: "70px", height: "14px", background: "var(--fill-strong)", borderRadius: "3px" }} />
                                                     </div>
                                                     <div className="client-boq-meta-cell">
-                                                        <div style={{ width: "65px", height: "12px", background: "#F1F5F9", borderRadius: "3px" }} />
-                                                        <div style={{ width: "75px", height: "14px", background: "#E2E8F0", borderRadius: "3px" }} />
+                                                        <div style={{ width: "65px", height: "12px", background: "var(--surface-3)", borderRadius: "3px" }} />
+                                                        <div style={{ width: "75px", height: "14px", background: "var(--fill-strong)", borderRadius: "3px" }} />
                                                     </div>
                                                 </div>
                                                 <div className="client-boq-meta-row">
                                                     <div className="client-boq-meta-cell">
-                                                        <div style={{ width: "50px", height: "12px", background: "#F1F5F9", borderRadius: "3px" }} />
-                                                        <div style={{ width: "30px", height: "14px", background: "#E2E8F0", borderRadius: "3px" }} />
+                                                        <div style={{ width: "50px", height: "12px", background: "var(--surface-3)", borderRadius: "3px" }} />
+                                                        <div style={{ width: "30px", height: "14px", background: "var(--fill-strong)", borderRadius: "3px" }} />
                                                     </div>
                                                     <div className="client-boq-meta-cell">
-                                                        <div style={{ width: "45px", height: "12px", background: "#F1F5F9", borderRadius: "3px" }} />
-                                                        <div style={{ width: "25px", height: "14px", background: "#E2E8F0", borderRadius: "3px" }} />
+                                                        <div style={{ width: "45px", height: "12px", background: "var(--surface-3)", borderRadius: "3px" }} />
+                                                        <div style={{ width: "25px", height: "14px", background: "var(--fill-strong)", borderRadius: "3px" }} />
                                                     </div>
                                                     <div className="client-boq-meta-cell">
-                                                        <div style={{ width: "40px", height: "12px", background: "#F1F5F9", borderRadius: "3px" }} />
-                                                        <div style={{ width: "35px", height: "14px", background: "#E2E8F0", borderRadius: "3px" }} />
+                                                        <div style={{ width: "40px", height: "12px", background: "var(--surface-3)", borderRadius: "3px" }} />
+                                                        <div style={{ width: "35px", height: "14px", background: "var(--fill-strong)", borderRadius: "3px" }} />
                                                     </div>
                                                 </div>
                                             </div>
                                             <div className="client-boq-divider" />
                                             <div className="client-boq-progress-section">
-                                                <div style={{ width: "50px", height: "12px", background: "#F1F5F9", borderRadius: "3px" }} />
+                                                <div style={{ width: "50px", height: "12px", background: "var(--surface-3)", borderRadius: "3px" }} />
                                                 <div className="client-boq-progress-row">
-                                                    <div className="client-boq-progress-track" style={{ background: "#E2E8F0" }} />
-                                                    <div style={{ width: "30px", height: "14px", background: "#F1F5F9", borderRadius: "3px" }} />
+                                                    <div className="client-boq-progress-track" style={{ background: "var(--fill-strong)" }} />
+                                                    <div style={{ width: "30px", height: "14px", background: "var(--surface-3)", borderRadius: "3px" }} />
                                                 </div>
                                             </div>
                                         </div>
@@ -837,7 +847,7 @@ export default function ClientBoqPage() {
                         ) : boqs.length === 0 ? (
                             searchQuery ? (
                                 <div className="client-empty-card">
-                                    <AlertCircle size={40} color="#94A3B8" style={{ margin: "0 auto 8px auto" }} />
+                                    <AlertCircle size={40} color="var(--text-muted)" style={{ margin: "0 auto 8px auto" }} />
                                     <div className="client-empty-title">No matching BOQs</div>
                                     <p className="client-empty-desc">
                                         No Bill of Quantities matched &ldquo;{searchQuery}&rdquo;. Try another search term or clear the filter.
@@ -853,7 +863,7 @@ export default function ClientBoqPage() {
                                 </div>
                             ) : (
                                 <div className="client-empty-card">
-                                    <CheckCircle2 size={40} color="#94A3B8" style={{ margin: "0 auto 8px auto" }} />
+                                    <CheckCircle2 size={40} color="var(--text-muted)" style={{ margin: "0 auto 8px auto" }} />
                                     <div className="client-empty-title">No BOQs available</div>
                                     <p className="client-empty-desc">
                                         You do not currently have any BOQs assigned or shared for review.
@@ -916,46 +926,48 @@ export default function ClientBoqPage() {
                                                         </button>
 
                                                         {activeDropdownCardId === item.id && (
-                                                            <div className="client-menu-popover">
-                                                                <button
-                                                                    type="button"
-                                                                    className="client-menu-item"
-                                                                    onClick={() => {
-                                                                        setActiveDropdownCardId(null);
-                                                                        openBoqDetail(item.id);
-                                                                    }}
-                                                                >
-                                                                    View BOQ
-                                                                </button>
-                                                                <button
-                                                                    type="button"
-                                                                    className="client-menu-item"
-                                                                    onClick={() => {
-                                                                        setActiveDropdownCardId(null);
-                                                                        window.open(`/api/v1/client/boqs/${item.id}/pdf`, "_blank");
-                                                                    }}
-                                                                >
-                                                                    Export PDF
-                                                                </button>
-                                                                {badge.label !== "APPROVED" && (
-                                                                    <button
-                                                                        type="button"
-                                                                        className="client-menu-item"
-                                                                        style={{ color: "#2563EB", fontWeight: 600 }}
-                                                                        onClick={() => {
-                                                                            setActiveDropdownCardId(null);
-                                                                            handleOpenReviewModal({
-                                                                                id: item.id,
-                                                                                boqNumber: item.boqNumber,
-                                                                                version: item.version,
-                                                                                totalAmount: item.grandTotal,
-                                                                            });
-                                                                        }}
-                                                                    >
-                                                                        Review BOQ
-                                                                    </button>
-                                                                )}
-                                                            </div>
+                                                            <ActionMenu>
+                                                              <div className="client-menu-popover">
+                                                                  <button
+                                                                      type="button"
+                                                                      className="client-menu-item"
+                                                                      onClick={() => {
+                                                                          setActiveDropdownCardId(null);
+                                                                          openBoqDetail(item.id);
+                                                                      }}
+                                                                  >
+                                                                      View BOQ
+                                                                  </button>
+                                                                  <button
+                                                                      type="button"
+                                                                      className="client-menu-item"
+                                                                      onClick={() => {
+                                                                          setActiveDropdownCardId(null);
+                                                                          window.open(`/api/v1/client/boqs/${item.id}/pdf`, "_blank");
+                                                                      }}
+                                                                  >
+                                                                      Export PDF
+                                                                  </button>
+                                                                  {badge.label !== "APPROVED" && (
+                                                                      <button
+                                                                          type="button"
+                                                                          className="client-menu-item"
+                                                                          style={{ color: "var(--link)", fontWeight: 600 }}
+                                                                          onClick={() => {
+                                                                              setActiveDropdownCardId(null);
+                                                                              handleOpenReviewModal({
+                                                                                  id: item.id,
+                                                                                  boqNumber: item.boqNumber,
+                                                                                  version: item.version,
+                                                                                  totalAmount: item.grandTotal,
+                                                                              });
+                                                                          }}
+                                                                      >
+                                                                          Review BOQ
+                                                                      </button>
+                                                                  )}
+                                                              </div>
+                                                            </ActionMenu>
                                                         )}
                                                     </div>
                                                 </div>

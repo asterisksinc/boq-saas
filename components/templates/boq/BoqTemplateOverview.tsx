@@ -194,7 +194,7 @@ export default function BoqTemplateOverview({
                     cy="18"
                     r="15.9155"
                     fill="none"
-                    stroke="#E2E8F0"
+                    stroke="var(--border-default)"
                     strokeWidth="3.6"
                   />
                   <circle
@@ -202,7 +202,7 @@ export default function BoqTemplateOverview({
                     cy="18"
                     r="15.9155"
                     fill="none"
-                    stroke="#16A34A"
+                    stroke="var(--success-solid)"
                     strokeWidth="3.6"
                     strokeDasharray={`${readiness} ${100 - readiness}`}
                     strokeDashoffset="0"
@@ -223,27 +223,27 @@ export default function BoqTemplateOverview({
             {/* Right: Validation Checklist */}
             <div className="boq-readiness-checks-col">
               <div className="boq-readiness-check-item">
-                <CheckCircle2 size={16} className="text-emerald-600 shrink-0" color="#16A34A" />
+                <CheckCircle2 size={16} className="shrink-0" color="var(--success-solid)" />
                 <span>Structure Complete</span>
               </div>
               <div className="boq-readiness-check-item">
-                <CheckCircle2 size={16} className="text-emerald-600 shrink-0" color="#16A34A" />
+                <CheckCircle2 size={16} className="shrink-0" color="var(--success-solid)" />
                 <span>{template.sections}/{template.sections} Sections Configured</span>
               </div>
               <div className="boq-readiness-check-item">
-                <CheckCircle2 size={16} className="text-emerald-600 shrink-0" color="#16A34A" />
+                <CheckCircle2 size={16} className="shrink-0" color="var(--success-solid)" />
                 <span>Units Configured</span>
               </div>
               <div className="boq-readiness-check-item">
-                <CheckCircle2 size={16} className="text-emerald-600 shrink-0" color="#16A34A" />
+                <CheckCircle2 size={16} className="shrink-0" color="var(--success-solid)" />
                 <span>Commercial Defaults Configured</span>
               </div>
               <div className="boq-readiness-check-item">
-                <AlertTriangle size={16} className="text-amber-500 shrink-0" color="#FAB000" />
+                <AlertTriangle size={16} className="shrink-0" color="var(--x-text-fab000)" />
                 <span>{template.costingHealth?.reviewRequired || 5} Automated Role references</span>
               </div>
               <div className="boq-readiness-check-item">
-                <AlertTriangle size={16} className="text-amber-500 shrink-0" color="#FAB000" />
+                <AlertTriangle size={16} className="shrink-0" color="var(--x-text-fab000)" />
                 <span>{template.costingHealth?.outdated || 3} items require review</span>
               </div>
 
@@ -290,7 +290,7 @@ export default function BoqTemplateOverview({
               {/* Material */}
               <div className="boq-commercial-row">
                 <div className="boq-commercial-row-left">
-                  <div className="boq-commercial-sq" style={{ background: "#2563EB" }} />
+                  <div className="boq-commercial-sq" style={{ background: "var(--brand)" }} />
                   <span className="boq-commercial-cat-name">Material</span>
                 </div>
                 <span className="boq-commercial-cat-amount">
@@ -301,7 +301,7 @@ export default function BoqTemplateOverview({
               {/* Labour */}
               <div className="boq-commercial-row">
                 <div className="boq-commercial-row-left">
-                  <div className="boq-commercial-sq" style={{ background: "#16A34A" }} />
+                  <div className="boq-commercial-sq" style={{ background: "var(--x-bg-16a34a)" }} />
                   <span className="boq-commercial-cat-name">Labour</span>
                 </div>
                 <span className="boq-commercial-cat-amount">
@@ -312,7 +312,7 @@ export default function BoqTemplateOverview({
               {/* Transport */}
               <div className="boq-commercial-row">
                 <div className="boq-commercial-row-left">
-                  <div className="boq-commercial-sq" style={{ background: "#7F7DFC" }} />
+                  <div className="boq-commercial-sq" style={{ background: "var(--x-bg-7f7dfc)" }} />
                   <span className="boq-commercial-cat-name">Transport</span>
                 </div>
                 <span className="boq-commercial-cat-amount">
@@ -323,7 +323,7 @@ export default function BoqTemplateOverview({
               {/* Other */}
               <div className="boq-commercial-row">
                 <div className="boq-commercial-row-left">
-                  <div className="boq-commercial-sq" style={{ background: "#FAB000" }} />
+                  <div className="boq-commercial-sq" style={{ background: "var(--x-bg-fab000)" }} />
                   <span className="boq-commercial-cat-name">Other</span>
                 </div>
                 <span className="boq-commercial-cat-amount">
@@ -355,7 +355,7 @@ export default function BoqTemplateOverview({
                   cy="18"
                   r="15.9155"
                   fill="none"
-                  stroke="#E2E8F0"
+                  stroke="var(--border-default)"
                   strokeWidth="5"
                 />
                 <circle
@@ -363,7 +363,7 @@ export default function BoqTemplateOverview({
                   cy="18"
                   r="15.9155"
                   fill="none"
-                  stroke="#2563EB"
+                  stroke="var(--link)"
                   strokeWidth="5"
                   strokeDasharray={`${matPct} ${100 - matPct}`}
                   strokeDashoffset={matOffset}
@@ -373,7 +373,7 @@ export default function BoqTemplateOverview({
                   cy="18"
                   r="15.9155"
                   fill="none"
-                  stroke="#16A34A"
+                  stroke="var(--success-solid)"
                   strokeWidth="5"
                   strokeDasharray={`${labPct} ${100 - labPct}`}
                   strokeDashoffset={labOffset}
@@ -383,7 +383,7 @@ export default function BoqTemplateOverview({
                   cy="18"
                   r="15.9155"
                   fill="none"
-                  stroke="#7F7DFC"
+                  stroke="var(--x-text-7f7dfc)"
                   strokeWidth="5"
                   strokeDasharray={`${traPct} ${100 - traPct}`}
                   strokeDashoffset={traOffset}
@@ -393,7 +393,7 @@ export default function BoqTemplateOverview({
                   cy="18"
                   r="15.9155"
                   fill="none"
-                  stroke="#FAB000"
+                  stroke="var(--x-text-fab000)"
                   strokeWidth="5"
                   strokeDasharray={`${othPct} ${100 - othPct}`}
                   strokeDashoffset={othOffset}

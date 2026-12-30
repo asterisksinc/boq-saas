@@ -1,5 +1,6 @@
 "use client";
 
+import { InlineLoader } from "@/components/Preloader";
 import {
     ArrowLeft,
     Calendar,
@@ -33,6 +34,8 @@ import { archiveInvoice, changeInvoiceStatus, getInvoicePdf } from "@/lib/api/in
 import { amountInWords } from "@/lib/invoices/amount-words";
 import { buildUpiUri, encodeQr } from "@/lib/invoices/qr-generator";
 import "./invoices-redesign.css";
+import { toast } from "@/components/ui/Toast";
+import ActionMenu from "@/components/ui/ActionMenu";
 
 export type InvoiceLineItem = {
     id?: string;
@@ -199,7 +202,6 @@ export default function InvoicesPage() {
     const [paymentInvoice, setPaymentInvoice] = useState<Invoice | null>(null);
     const [editInvoice, setEditInvoice] = useState<Invoice | null>(null);
     const [openMenuId, setOpenMenuId] = useState<string | null>(null);
-    const [toastMessage, setToastMessage] = useState<string | null>(null);
     const [orgName, setOrgName] = useState<string>("");
     const [organizationDetails, setOrganizationDetails] = useState<InvoiceOrganizationDetails>({
         name: "",
@@ -207,11 +209,6 @@ export default function InvoicesPage() {
         bankDetails: null,
         signature: null,
     });
-
-    const showToast = (msg: string) => {
-        setToastMessage(msg);
-        setTimeout(() => setToastMessage(null), 3500);
-    };
 
     // Close action dropdown menu on outside click
     useEffect(() => {
@@ -325,8 +322,8 @@ export default function InvoicesPage() {
 
     // Row action handlers
     async function handleDownloadPdf(inv: Invoice) {
+        const pending = toast.loading(`Generating PDF for ${inv.invoiceNumber}...`);
         try {
-            showToast(`Generating PDF for ${inv.invoiceNumber}...`);
             const blob = await getInvoicePdf(inv.id);
             const url = URL.createObjectURL(blob);
             const link = document.createElement("a");
@@ -336,19 +333,19 @@ export default function InvoicesPage() {
             link.click();
             document.body.removeChild(link);
             URL.revokeObjectURL(url);
-            showToast(`PDF for ${inv.invoiceNumber} downloaded.`);
+            toast.success(`PDF for ${inv.invoiceNumber} downloaded.`, pending);
         } catch (err) {
-            showToast(getApiErrorMessage(err));
+            toast.error(getApiErrorMessage(err), pending);
         }
     }
 
     async function handleSendInvoice(inv: Invoice) {
         try {
             await changeInvoiceStatus(inv.id, "sent");
-            showToast(`Invoice ${inv.invoiceNumber} marked as sent.`);
+            toast.success(`Invoice ${inv.invoiceNumber} marked as sent.`);
             void load(page?.page ?? 1, search, pageSize);
         } catch (err) {
-            showToast(getApiErrorMessage(err));
+            toast.error(getApiErrorMessage(err));
         }
     }
 
@@ -358,12 +355,15 @@ export default function InvoicesPage() {
         }
         try {
             await archiveInvoice(inv.id);
-            showToast(`Invoice ${inv.invoiceNumber} archived successfully.`);
+            toast.success(`Invoice ${inv.invoiceNumber} archived successfully.`);
             void load(page?.page ?? 1, search, pageSize);
         } catch (err) {
-            showToast(getApiErrorMessage(err));
+            toast.error(getApiErrorMessage(err));
         }
     }
+
+    // The create view's title lives in the app header (figma #160).
+    const createTitle: { title?: string } = showCreate ? { title: "Create New Invoice" } : {};
 
     return (
         <main className="fig-dashboard invoices-page">
@@ -372,6 +372,7 @@ export default function InvoicesPage() {
             <div className="fig-dashboard-main">
                 <DashboardHeader
                     title="Invoices"
+                    {...createTitle}
                     onNew={() => setShowCreate(true)}
                     onSearch={(value) => {
                         setSearch(value);
@@ -381,11 +382,6 @@ export default function InvoicesPage() {
 
                 {showCreate ? (
                     <div className="fig-dashboard-container invoices-main-container">
-                        {toastMessage && (
-                            <div className="invoices-toast" role="status">
-                                <span>{toastMessage}</span>
-                            </div>
-                        )}
                         <CreateInvoiceView
                             currency={currency}
                             orgName={orgName}
@@ -393,18 +389,13 @@ export default function InvoicesPage() {
                             onClose={() => setShowCreate(false)}
                             onCreated={() => {
                                 setShowCreate(false);
-                                showToast("Invoice created successfully.");
+                                toast.success("Invoice created successfully.");
                                 void load(1, search, pageSize);
                             }}
                         />
                     </div>
                 ) : (
                     <div className="fig-dashboard-container invoices-main-container">
-                        {toastMessage && (
-                            <div className="invoices-toast" role="status">
-                                <span>{toastMessage}</span>
-                            </div>
-                        )}
 
                         {error && (
                             <div className="invoices-error-banner" role="alert">
@@ -421,7 +412,7 @@ export default function InvoicesPage() {
                                 <h2>Invoices</h2>
                                 <p>
                                     {loading && !page
-                                        ? "Loading invoices..."
+                                        ? "\u00A0"
                                         : `${summary?.totalInvoices ?? page?.total ?? 0} Invoices | ${summary?.overdueCount ?? 0} overdue | ${formatCompact(summary?.outstanding ?? 0, currency)} outstanding`}
                                 </p>
                             </div>
@@ -438,7 +429,7 @@ export default function InvoicesPage() {
                                     className="btn-invoices-new"
                                     onClick={() => setShowCreate(true)}
                                 >
-                                    <Plus size={20} color="#FFFFFF" />
+                                    <Plus size={20} color="var(--on-brand)" />
                                     <span>New Invoices</span>
                                 </button>
                             </div>
@@ -451,8 +442,7 @@ export default function InvoicesPage() {
                         <div className="invoices-table-card">
                             {loading && !page ? (
                                 <div className="invoices-loading-container">
-                                    <Loader2 size={24} className="animate-spin" />
-                                    <span>Loading invoices...</span>
+                                    <InlineLoader label="Loading invoices..." />
                                 </div>
                             ) : page && page.total === 0 && !search ? (
                                 <InvoiceEmpty
@@ -544,82 +534,84 @@ export default function InvoicesPage() {
                                                                         <MoreHorizontal size={18} />
                                                                     </button>
                                                                     {openMenuId === invoice.id && (
-                                                                        <div className="inv-action-dropdown" onClick={(e) => e.stopPropagation()}>
-                                                                            <button
-                                                                                type="button"
-                                                                                className="inv-action-item"
-                                                                                onClick={() => {
-                                                                                    setOpenMenuId(null);
-                                                                                    setSelected(invoice);
-                                                                                }}
-                                                                            >
-                                                                                <Eye size={15} />
-                                                                                <span>View Details</span>
-                                                                            </button>
-                                                                            <button
-                                                                                type="button"
-                                                                                className="inv-action-item"
-                                                                                onClick={() => {
-                                                                                    setOpenMenuId(null);
-                                                                                    void handleDownloadPdf(invoice);
-                                                                                }}
-                                                                            >
-                                                                                <Download size={15} />
-                                                                                <span>Download PDF</span>
-                                                                            </button>
-                                                                            {["draft", "pending"].includes(invoice.status?.toLowerCase()) && (
-                                                                                <button
-                                                                                    type="button"
-                                                                                    className="inv-action-item"
-                                                                                    onClick={() => {
-                                                                                        setOpenMenuId(null);
-                                                                                        void handleSendInvoice(invoice);
-                                                                                    }}
-                                                                                >
-                                                                                    <Send size={15} />
-                                                                                    <span>Send to Client</span>
-                                                                                </button>
-                                                                            )}
-                                                                            {invoice.status?.toLowerCase() !== "paid" &&
-                                                                                invoice.status?.toLowerCase() !== "void" &&
-                                                                                (invoice.outstanding > 0 || (invoice.totalPaid ?? 0) < invoice.totalAmount) && (
-                                                                                    <button
-                                                                                        type="button"
-                                                                                        className="inv-action-item"
-                                                                                        onClick={() => {
-                                                                                            setOpenMenuId(null);
-                                                                                            setPaymentInvoice(invoice);
-                                                                                        }}
-                                                                                    >
-                                                                                        <CreditCard size={15} />
-                                                                                        <span>Record Payment</span>
-                                                                                    </button>
-                                                                                )}
-                                                                            {!["paid", "void"].includes(invoice.status?.toLowerCase()) && (
-                                                                                <button
-                                                                                    type="button"
-                                                                                    className="inv-action-item"
-                                                                                    onClick={() => {
-                                                                                        setOpenMenuId(null);
-                                                                                        setEditInvoice(invoice);
-                                                                                    }}
-                                                                                >
-                                                                                    <Edit3 size={15} />
-                                                                                    <span>Edit Invoice</span>
-                                                                                </button>
-                                                                            )}
-                                                                            <button
-                                                                                type="button"
-                                                                                className="inv-action-item danger"
-                                                                                onClick={() => {
-                                                                                    setOpenMenuId(null);
-                                                                                    void handleArchive(invoice);
-                                                                                }}
-                                                                            >
-                                                                                <Trash2 size={15} />
-                                                                                <span>Archive</span>
-                                                                            </button>
-                                                                        </div>
+                                                                        <ActionMenu>
+                                                                          <div className="inv-action-dropdown" onClick={(e) => e.stopPropagation()}>
+                                                                              <button
+                                                                                  type="button"
+                                                                                  className="inv-action-item"
+                                                                                  onClick={() => {
+                                                                                      setOpenMenuId(null);
+                                                                                      setSelected(invoice);
+                                                                                  }}
+                                                                              >
+                                                                                  <Eye size={15} />
+                                                                                  <span>View Invoice</span>
+                                                                              </button>
+                                                                              {["draft", "pending"].includes(invoice.status?.toLowerCase()) && (
+                                                                                  <button
+                                                                                      type="button"
+                                                                                      className="inv-action-item"
+                                                                                      onClick={() => {
+                                                                                          setOpenMenuId(null);
+                                                                                          void handleSendInvoice(invoice);
+                                                                                      }}
+                                                                                  >
+                                                                                      <Send size={15} />
+                                                                                      <span>Send to Client</span>
+                                                                                  </button>
+                                                                              )}
+                                                                              {invoice.status?.toLowerCase() !== "paid" &&
+                                                                                  invoice.status?.toLowerCase() !== "void" &&
+                                                                                  (invoice.outstanding > 0 || (invoice.totalPaid ?? 0) < invoice.totalAmount) && (
+                                                                                      <button
+                                                                                          type="button"
+                                                                                          className="inv-action-item"
+                                                                                          onClick={() => {
+                                                                                              setOpenMenuId(null);
+                                                                                              setPaymentInvoice(invoice);
+                                                                                          }}
+                                                                                      >
+                                                                                          <CreditCard size={15} />
+                                                                                          <span>Record Payment</span>
+                                                                                      </button>
+                                                                                  )}
+                                                                              <button
+                                                                                  type="button"
+                                                                                  className="inv-action-item"
+                                                                                  onClick={() => {
+                                                                                      setOpenMenuId(null);
+                                                                                      void handleDownloadPdf(invoice);
+                                                                                  }}
+                                                                              >
+                                                                                  <Download size={15} />
+                                                                                  <span>Download PDF</span>
+                                                                              </button>
+                                                                              {!["paid", "void"].includes(invoice.status?.toLowerCase()) && (
+                                                                                  <button
+                                                                                      type="button"
+                                                                                      className="inv-action-item"
+                                                                                      onClick={() => {
+                                                                                          setOpenMenuId(null);
+                                                                                          setEditInvoice(invoice);
+                                                                                      }}
+                                                                                  >
+                                                                                      <Edit3 size={15} />
+                                                                                      <span>Edit Invoice</span>
+                                                                                  </button>
+                                                                              )}
+                                                                              <button
+                                                                                  type="button"
+                                                                                  className="inv-action-item danger"
+                                                                                  onClick={() => {
+                                                                                      setOpenMenuId(null);
+                                                                                      void handleArchive(invoice);
+                                                                                  }}
+                                                                              >
+                                                                                  <Trash2 size={15} />
+                                                                                  <span>Archive</span>
+                                                                              </button>
+                                                                          </div>
+                                                                        </ActionMenu>
                                                                     )}
                                                                 </div>
                                                             </td>
@@ -692,7 +684,7 @@ export default function InvoicesPage() {
                         isOpen={showImportModal}
                         onClose={() => setShowImportModal(false)}
                         onSuccess={() => {
-                            showToast("Invoices imported successfully.");
+                            toast.success("Invoices imported successfully.");
                             void load(1, search, pageSize);
                         }}
                     />
@@ -706,7 +698,7 @@ export default function InvoicesPage() {
                         onClose={() => setPaymentInvoice(null)}
                         onSuccess={() => {
                             setPaymentInvoice(null);
-                            showToast("Payment successfully recorded.");
+                            toast.success("Payment successfully recorded.");
                             void load(page?.page ?? 1, search, pageSize);
                         }}
                     />
@@ -719,7 +711,7 @@ export default function InvoicesPage() {
                         onClose={() => setEditInvoice(null)}
                         onSuccess={() => {
                             setEditInvoice(null);
-                            showToast("Invoice updated successfully.");
+                            toast.success("Invoice updated successfully.");
                             void load(page?.page ?? 1, search, pageSize);
                         }}
                     />
@@ -1041,7 +1033,7 @@ function ReferenceInvoicePaper({
                                 )}
                             </>
                         ) : (
-                            <span className="ref-meta-cell-val" style={{ color: "#64748B", fontStyle: "italic" }}>
+                            <span className="ref-meta-cell-val" style={{ color: "var(--text-tertiary)", fontStyle: "italic" }}>
                                 Same as billing address
                             </span>
                         )}
@@ -1073,13 +1065,13 @@ function ReferenceInvoicePaper({
                             const amt = it.amount ?? taxable + tax;
                             return (
                                 <tr key={idx}>
-                                    <td style={{ textAlign: "center", color: "#64748B" }}>{idx + 1}</td>
+                                    <td style={{ textAlign: "center", color: "var(--text-tertiary)" }}>{idx + 1}</td>
                                     <td>
                                         <p className="ref-desc-title">
                                             {it.description.trim() || `Execution Item ${idx + 1}`}
                                         </p>
                                     </td>
-                                    <td style={{ textAlign: "center", color: "#64748B" }}>
+                                    <td style={{ textAlign: "center", color: "var(--text-tertiary)" }}>
                                         {it.hsnSacCode || "-"}
                                     </td>
                                     <td style={{ textAlign: "right" }}>
@@ -1091,7 +1083,7 @@ function ReferenceInvoicePaper({
                                     <td style={{ textAlign: "right" }}>
                                         ₹{formatNumber(taxable)}
                                     </td>
-                                    <td style={{ textAlign: "right", fontWeight: 700, color: "#0F172A" }}>
+                                    <td style={{ textAlign: "right", fontWeight: 700, color: "var(--text-primary)" }}>
                                         ₹{formatNumber(amt)}
                                     </td>
                                 </tr>
@@ -1109,7 +1101,7 @@ function ReferenceInvoicePaper({
                         {items.length} item{items.length === 1 ? "" : "s"} · {totalQty} qty
                     </span>
                     <span className="ref-in-words">
-                        <strong>In words:</strong> INR {amountInWords(calcTotal, currency)}
+                        <strong>In words:</strong> {amountInWords(calcTotal, currency)}
                     </span>
                     {invoiceBankDetails?.bankName && (
                         <span className="ref-bank-line">
@@ -1149,17 +1141,17 @@ function ReferenceInvoicePaper({
                                                     y={r}
                                                     width={1}
                                                     height={1}
-                                                    fill="#0F172A"
+                                                    fill="var(--text-primary)"
                                                 />
                                             ) : null
                                         )
                                     )}
                                 </svg>
                                 <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
-                                    <span style={{ fontSize: 10, fontWeight: 700, color: "#0F172A" }}>
+                                    <span style={{ fontSize: 10, fontWeight: 700, color: "var(--text-primary)" }}>
                                         Scan to Pay via UPI
                                     </span>
-                                    <span style={{ fontSize: 9.5, color: "#64748B" }}>
+                                    <span style={{ fontSize: 9.5, color: "var(--text-tertiary)" }}>
                                         {organizationDetails.bankDetails?.upiId}
                                     </span>
                                 </div>
@@ -1168,11 +1160,11 @@ function ReferenceInvoicePaper({
                             <div
                                 style={{
                                     padding: "4px 8px",
-                                    background: "#F8FAFC",
-                                    border: "1px dashed #CBD5E1",
+                                    background: "var(--surface-2)",
+                                    border: "1px dashed var(--border-strong)",
                                     borderRadius: 4,
                                     fontSize: 10,
-                                    color: "#64748B",
+                                    color: "var(--text-tertiary)",
                                 }}
                             >
                                 Payment mode: Bank Transfer (NEFT / RTGS / IMPS)
@@ -1189,7 +1181,7 @@ function ReferenceInvoicePaper({
                         <strong>₹{formatNumber(calcSubtotal)}</strong>
                     </div>
                     <div className="ref-totals-row">
-                        <span>Total Tax ({taxRate}%)</span>
+                        <span>{items.every((it) => (it.taxRate ?? taxRate) === (items[0]?.taxRate ?? taxRate)) ? `Total Tax (${items[0]?.taxRate ?? taxRate}%)` : "Total Tax"}</span>
                         <span style={{ display: "none" }}>GST (</span>
                         <strong>₹{formatNumber(calcTax)}</strong>
                     </div>
@@ -1265,7 +1257,6 @@ function InvoicePreview({
     const [detail, setDetail] = useState<Invoice>(invoice);
     const [pdfLoading, setPdfLoading] = useState(false);
     const [statusLoading, setStatusLoading] = useState(false);
-    const [toast, setToast] = useState<{ type: "success" | "error"; text: string } | null>(null);
     const [showEdit, setShowEdit] = useState(false);
     const [showPayment, setShowPayment] = useState(false);
 
@@ -1285,7 +1276,6 @@ function InvoicePreview({
     // Download PDF Action
     async function handleDownload() {
         setPdfLoading(true);
-        setToast(null);
         try {
             const blob = await apiDownloadBlob(`/api/v1/invoices/${detail.id}/pdf`);
             const url = URL.createObjectURL(blob);
@@ -1296,9 +1286,9 @@ function InvoicePreview({
             link.click();
             document.body.removeChild(link);
             URL.revokeObjectURL(url);
-            setToast({ type: "success", text: "PDF downloaded successfully." });
+            toast.success("PDF downloaded successfully.");
         } catch (downloadError) {
-            setToast({ type: "error", text: getApiErrorMessage(downloadError) });
+            toast.error(getApiErrorMessage(downloadError));
         } finally {
             setPdfLoading(false);
         }
@@ -1307,17 +1297,16 @@ function InvoicePreview({
     // Send to Client Action
     async function handleSendToClient() {
         setStatusLoading(true);
-        setToast(null);
         try {
             const updated = await apiRequest<Invoice>(`/api/v1/invoices/${detail.id}/status`, {
                 method: "POST",
                 body: JSON.stringify({ status: "sent" }),
             });
             setDetail((prev) => ({ ...prev, ...updated, status: "sent" }));
-            setToast({ type: "success", text: `Invoice ${detail.invoiceNumber} marked as sent to client.` });
+            toast.success(`Invoice ${detail.invoiceNumber} marked as sent to client.`);
             onUpdated();
         } catch (sendError) {
-            setToast({ type: "error", text: getApiErrorMessage(sendError) });
+            toast.error(getApiErrorMessage(sendError));
         } finally {
             setStatusLoading(false);
         }
@@ -1350,11 +1339,6 @@ function InvoicePreview({
                     </button>
                 </div>
 
-                {toast && (
-                    <div className={`invoice-preview-toast ${toast.type}`}>
-                        {toast.text}
-                    </div>
-                )}
 
                 {/* White Paper Section: Reference Invoice Layout */}
                 <div style={{ padding: "16px 20px", overflowY: "auto", flex: 1 }}>
@@ -1432,7 +1416,7 @@ function InvoicePreview({
                         onClose={() => setShowPayment(false)}
                         onSuccess={() => {
                             setShowPayment(false);
-                            setToast({ type: "success", text: "Payment successfully recorded!" });
+                            toast.success("Payment successfully recorded!");
                             void fetchDetail();
                             onUpdated();
                         }}
@@ -1446,7 +1430,7 @@ function InvoicePreview({
                         onClose={() => setShowEdit(false)}
                         onSuccess={() => {
                             setShowEdit(false);
-                            setToast({ type: "success", text: "Invoice updated successfully!" });
+                            toast.success("Invoice updated successfully!");
                             void fetchDetail();
                             onUpdated();
                         }}
@@ -1518,11 +1502,11 @@ function RecordPaymentModal({
                         <X size={18} />
                     </button>
                 </div>
-                <div style={{ marginBottom: 16, padding: "10px 14px", background: "#f1f5f9", borderRadius: 8, fontSize: 13 }}>
-                    <span style={{ color: "#64748b" }}>Invoice: </span>
+                <div style={{ marginBottom: 16, padding: "10px 14px", background: "var(--surface-3)", borderRadius: 8, fontSize: 13 }}>
+                    <span style={{ color: "var(--text-tertiary)" }}>Invoice: </span>
                     <strong>{invoice.invoiceNumber}</strong>
-                    <span style={{ marginLeft: 16, color: "#64748b" }}>Outstanding: </span>
-                    <strong style={{ color: "#2563eb" }}>{formatCompact(outstanding, currency)}</strong>
+                    <span style={{ marginLeft: 16, color: "var(--text-tertiary)" }}>Outstanding: </span>
+                    <strong style={{ color: "var(--link)" }}>{formatCompact(outstanding, currency)}</strong>
                 </div>
 
                 {error && <div className="preview-toast error">{error}</div>}
@@ -1897,7 +1881,7 @@ function EditInvoiceModal({
                     </div>
 
                     <div style={{ marginTop: 14 }}>
-                        <label style={{ fontSize: 12, fontWeight: 700, color: "#334155" }}>Line Items</label>
+                        <label style={{ fontSize: 12, fontWeight: 700, color: "var(--text-body)" }}>Line Items</label>
                         <table className="edit-items-table">
                             <thead>
                                 <tr>
@@ -1973,18 +1957,18 @@ function EditInvoiceModal({
                     </div>
 
                     <div style={{ marginTop: 14 }}>
-                        <label style={{ fontSize: 12, fontWeight: 700, color: "#334155" }}>Terms & Conditions</label>
+                        <label style={{ fontSize: 12, fontWeight: 700, color: "var(--text-body)" }}>Terms & Conditions</label>
                         <textarea
                             rows={3}
                             placeholder="Numbered terms and conditions..."
                             value={termsAndConditions}
                             onChange={(e) => setTermsAndConditions(e.target.value)}
-                            style={{ width: "100%", padding: 8, borderRadius: 6, border: "1px solid #e2e8f0", fontSize: 13, marginTop: 4, boxSizing: "border-box" }}
+                            style={{ width: "100%", padding: 8, borderRadius: 6, border: "1px solid var(--border-default)", fontSize: 13, marginTop: 4, boxSizing: "border-box" }}
                         />
                     </div>
 
-                    <div style={{ marginTop: 18, borderTop: "1px solid #e2e8f0", paddingTop: 14 }}>
-                        <label style={{ fontSize: 12, fontWeight: 700, color: "#334155" }}>Bank Details</label>
+                    <div style={{ marginTop: 18, borderTop: "1px solid var(--border-default)", paddingTop: 14 }}>
+                        <label style={{ fontSize: 12, fontWeight: 700, color: "var(--text-body)" }}>Bank Details</label>
                         <div className="submodal-row" style={{ marginTop: 8 }}>
                             <div className="submodal-form-group">
                                 <label>Bank Name</label>
@@ -2477,6 +2461,19 @@ function CreateInvoiceView({
         }
     }
 
+    // Summed per line, the way save_invoice stores it.
+    const totals = (() => {
+        const lines = items.map((it) => {
+            const quantity = Number(it.quantity) > 0 ? Number(it.quantity) : 1;
+            const taxRate = Number(it.taxRate ?? 18);
+            const taxable = Math.round(quantity * Math.max(0, Number(it.rate) || 0) * 100) / 100;
+            return { taxRate, taxable, tax: Math.round((taxable * taxRate) / 100 * 100) / 100 };
+        });
+        const sum = (key: "taxable" | "tax") => Math.round(lines.reduce((total, line) => total + line[key], 0) * 100) / 100;
+        const rates = new Set(lines.map((line) => line.taxRate));
+        return { taxable: sum("taxable"), tax: sum("tax"), total: Math.round((sum("taxable") + sum("tax")) * 100) / 100, taxRate: rates.size === 1 ? lines[0].taxRate : null };
+    })();
+
     // Filtered BOQs for dropdown search
     const filteredBoqs = boqs.filter((b) => {
         if (!boqSearch.trim()) return true;
@@ -2493,47 +2490,6 @@ function CreateInvoiceView({
 
     return (
         <div className="create-invoice-container">
-            {/* Header Bar */}
-            <div className="create-invoice-header">
-                <div className="create-invoice-header-left">
-                    <button
-                        type="button"
-                        className="btn-create-back"
-                        onClick={onClose}
-                        aria-label="Back to Invoices"
-                    >
-                        <ArrowLeft size={22} />
-                    </button>
-                    <h3 className="create-invoice-header-title">Create New Invoice</h3>
-                </div>
-                <div className="create-invoice-header-actions">
-                    <button
-                        type="button"
-                        className="btn-create-action btn-create-cancel"
-                        onClick={onClose}
-                        disabled={saving}
-                    >
-                        Cancel
-                    </button>
-                    <button
-                        type="button"
-                        className="btn-create-action btn-create-draft"
-                        onClick={() => void handleSave("draft")}
-                        disabled={saving}
-                    >
-                        {saving ? "Saving..." : "Save as Draft"}
-                    </button>
-                    <button
-                        type="button"
-                        className="btn-create-action btn-create-submit"
-                        onClick={() => void handleSave("pending")}
-                        disabled={saving}
-                    >
-                        {saving ? "Creating..." : "Create Invoice"}
-                    </button>
-                </div>
-            </div>
-
             {error && (
                 <div className="create-form-error-banner" role="alert">
                     {error}
@@ -2549,32 +2505,13 @@ function CreateInvoiceView({
                         <h4 className="create-invoice-section-title">INVOICE DETAILS</h4>
 
                         <div className="create-invoice-inner-card" style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-                            {/* Auto-Loaded Branding and Bank Details from Settings Badge */}
-                            <div className="settings-loaded-badge">
-                                <div>
-                                    <div className="settings-loaded-badge-title">
-                                        <Check size={14} /> Organization Branding &amp; Bank Details Auto-Linked
-                                    </div>
-                                    <div className="settings-loaded-badge-meta">
-                                        <strong>{organizationDetails.tradeName || organizationDetails.legalName || orgName}</strong>
-                                        {organizationDetails.gstin ? ` • GSTIN: ${organizationDetails.gstin}` : ""}
-                                        {organizationDetails.bankDetails?.bankName ? ` • Bank: ${organizationDetails.bankDetails.bankName}` : ""}
-                                        {organizationDetails.logoUrl ? " • Logo attached" : ""}
-                                        {organizationDetails.signature ? " • Signature attached" : ""}
-                                    </div>
-                                </div>
-                                <span style={{ fontSize: 11, color: "#166534", background: "#DCFCE7", padding: "2px 8px", borderRadius: 4, fontWeight: 600 }}>
-                                    From Settings
-                                </span>
-                            </div>
 
                             {/* Subsection A: Invoice Identification & Dates */}
                             <div className="form-subsection">
-                                <h5 className="form-subsection-title">Invoice Information &amp; Dates</h5>
 
                                 <div className="create-field-group">
                                     <label className="create-field-label">
-                                        Select BOQ <span className="req-asterisk">*</span>
+                                        Select BOQ Version <span className="req-asterisk">*</span>
                                     </label>
                                     <div className="create-boq-dropdown-wrapper" ref={dropdownRef}>
                                         <button
@@ -2583,20 +2520,20 @@ function CreateInvoiceView({
                                             onClick={() => setDropdownOpen((prev) => !prev)}
                                         >
                                             <div className="create-boq-trigger-left">
-                                                <Search size={20} color="#475569" />
+                                                <Search size={20} color="var(--text-secondary)" />
                                                 {displayBoqTitle ? (
                                                     <span>{displayBoqTitle}</span>
                                                 ) : (
-                                                    <span className="create-boq-trigger-placeholder">Select BOQ</span>
+                                                    <span className="create-boq-trigger-placeholder">Select BOQ Version</span>
                                                 )}
                                             </div>
-                                            <ChevronDown size={20} color="#0F172A" />
+                                            <ChevronDown size={20} color="var(--text-primary)" />
                                         </button>
 
                                         {dropdownOpen && (
                                             <div className="create-boq-menu">
                                                 <div className="create-boq-search-box">
-                                                    <Search size={14} color="#64748B" />
+                                                    <Search size={14} color="var(--text-tertiary)" />
                                                     <input
                                                         autoFocus
                                                         className="create-boq-search-input"
@@ -2608,13 +2545,13 @@ function CreateInvoiceView({
                                                 </div>
 
                                                 {boqLoading && (
-                                                    <div style={{ padding: 10, fontSize: 13, color: "#64748B", textAlign: "center" }}>
-                                                        Loading BOQs...
+                                                    <div style={{ padding: 10, fontSize: 13, color: "var(--text-tertiary)", textAlign: "center" }}>
+                                                        <InlineLoader label="Loading BOQs..." />
                                                     </div>
                                                 )}
 
                                                 {!boqLoading && filteredBoqs.length === 0 && (
-                                                    <div style={{ padding: 10, fontSize: 13, color: "#94a3b8", textAlign: "center" }}>
+                                                    <div style={{ padding: 10, fontSize: 13, color: "var(--text-muted)", textAlign: "center" }}>
                                                         No matching approved BOQs found
                                                     </div>
                                                 )}
@@ -2640,45 +2577,6 @@ function CreateInvoiceView({
                                     </div>
                                 </div>
 
-                                {/* Invoice Number with Custom Number toggle */}
-                                <div className="form-row-2">
-                                    <div className="create-field-group">
-                                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                                            <label className="create-field-label">Invoice Number</label>
-                                            <button
-                                                type="button"
-                                                onClick={() => setIsManualNumber(!isManualNumber)}
-                                                style={{ background: "none", border: "none", color: "#2563EB", fontSize: 11, fontWeight: 600, cursor: "pointer", padding: 10 }}
-                                            >
-                                                {isManualNumber ? "Use Auto Number" : "Custom Number"}
-                                            </button>
-                                        </div>
-                                        {isManualNumber ? (
-                                            <input
-                                                className="create-text-input"
-                                                placeholder="e.g. INV-2026-001"
-                                                value={manualNumber}
-                                                onChange={(e) => setManualNumber(e.target.value)}
-                                            />
-                                        ) : (
-                                            <input
-                                                className="create-text-input"
-                                                readOnly
-                                                value="INV-DRAFT (Generated on save)"
-                                            />
-                                        )}
-                                    </div>
-                                    <div className="create-field-group">
-                                        <label className="create-field-label">Reference / PO Number</label>
-                                        <input
-                                            className="create-text-input"
-                                            placeholder="e.g. PO-2026-881"
-                                            value={reference}
-                                            onChange={(e) => setReference(e.target.value)}
-                                        />
-                                    </div>
-                                </div>
-
                                 {/* Issue Date & Due Date */}
                                 <div className="create-dates-row">
                                     <div className="create-field-group">
@@ -2692,7 +2590,7 @@ function CreateInvoiceView({
                                                 value={issueDate}
                                                 onChange={(e) => setIssueDate(e.target.value)}
                                             />
-                                            <Calendar size={20} color="#0F172A" style={{ pointerEvents: "none", flexShrink: 0 }} />
+                                            <Calendar size={20} color="var(--text-primary)" style={{ pointerEvents: "none", flexShrink: 0 }} />
                                         </div>
                                     </div>
                                     <div className="create-field-group">
@@ -2706,8 +2604,21 @@ function CreateInvoiceView({
                                                 value={dueDate}
                                                 onChange={(e) => setDueDate(e.target.value)}
                                             />
-                                            <Calendar size={20} color="#0F172A" style={{ pointerEvents: "none", flexShrink: 0 }} />
+                                            <Calendar size={20} color="var(--text-primary)" style={{ pointerEvents: "none", flexShrink: 0 }} />
                                         </div>
+                                    </div>
+                                </div>
+
+                                {/* The invoice number is generated on save; a custom one can be set from Edit Invoice */}
+                                <div className="form-row-2">
+                                    <div className="create-field-group">
+                                        <label className="create-field-label">Reference / PO Number</label>
+                                        <input
+                                            className="create-text-input"
+                                            placeholder="e.g. PO-2026-881"
+                                            value={reference}
+                                            onChange={(e) => setReference(e.target.value)}
+                                        />
                                     </div>
                                 </div>
 
@@ -2723,35 +2634,13 @@ function CreateInvoiceView({
                                 </div>
                             </div>
 
-                            <div className="form-subsection invoice-bank-details-subsection">
-                                <h5 className="form-subsection-title">Bank Details for This Invoice</h5>
-                                <p className="invoice-bank-details-hint">Pre-filled from Settings. Edit these fields to use different bank details for this invoice.</p>
-                                <div className="form-row-2">
-                                    <div className="create-field-group">
-                                        <label className="create-field-label" htmlFor="invoice-bank-name">Bank Name</label>
-                                        <input id="invoice-bank-name" className="create-text-input" placeholder="Bank name" value={invoiceBankDetails.bankName} onChange={(e) => setInvoiceBankDetails((prev) => ({ ...prev, bankName: e.target.value }))} />
-                                    </div>
-                                    <div className="create-field-group">
-                                        <label className="create-field-label" htmlFor="invoice-bank-holder">Account Holder</label>
-                                        <input id="invoice-bank-holder" className="create-text-input" placeholder="Account holder name" value={invoiceBankDetails.accountHolder} onChange={(e) => setInvoiceBankDetails((prev) => ({ ...prev, accountHolder: e.target.value }))} />
-                                    </div>
-                                </div>
-                                <div className="form-row-2">
-                                    <div className="create-field-group">
-                                        <label className="create-field-label" htmlFor="invoice-bank-account">Account Number</label>
-                                        <input id="invoice-bank-account" className="create-text-input" placeholder="Account number" value={invoiceBankDetails.accountNumber} onChange={(e) => setInvoiceBankDetails((prev) => ({ ...prev, accountNumber: e.target.value }))} />
-                                    </div>
-                                    <div className="create-field-group">
-                                        <label className="create-field-label" htmlFor="invoice-bank-ifsc">IFSC Code</label>
-                                        <input id="invoice-bank-ifsc" className="create-text-input" placeholder="IFSC code" value={invoiceBankDetails.ifscCode} onChange={(e) => setInvoiceBankDetails((prev) => ({ ...prev, ifscCode: e.target.value }))} />
-                                    </div>
-                                </div>
-                                <div className="create-field-group">
-                                    <label className="create-field-label" htmlFor="invoice-bank-branch">Branch (Optional)</label>
-                                    <input id="invoice-bank-branch" className="create-text-input" placeholder="Branch" value={invoiceBankDetails.branch} onChange={(e) => setInvoiceBankDetails((prev) => ({ ...prev, branch: e.target.value }))} />
-                                </div>
-                            </div>
+                        </div>
+                    </div>
 
+                    <div className="create-invoice-section-card">
+                        <h4 className="create-invoice-section-title">BILLING &amp; SHIPPING ADDRESS</h4>
+
+                        <div className="create-invoice-inner-card" style={{ display: "flex", flexDirection: "column", gap: 16 }}>
                             {/* Subsection B: Buyer / Bill To Information */}
                             <div className="form-subsection">
                                 <h5 className="form-subsection-title">Buyer / Bill To Information</h5>
@@ -2934,7 +2823,7 @@ function CreateInvoiceView({
                                         />
                                     </div>
                                 </div>
-                                <span style={{ fontSize: 11, color: "#64748B" }}>
+                                <span style={{ fontSize: 11, color: "var(--text-tertiary)" }}>
                                     Will display as: <strong>{placeOfSupply || "State"}{placeOfSupplyCode ? ` (${placeOfSupplyCode})` : ""}</strong> on invoice.
                                 </span>
                             </div>
@@ -2947,15 +2836,15 @@ function CreateInvoiceView({
 
                         <div className="create-items-card-inner">
                             <div className="create-items-table-head-extended">
-                                <div className="create-items-th" style={{ width: 30, textAlign: "center", flexShrink: 0 }}>#</div>
+                                <div className="create-items-th" style={{ width: 20, textAlign: "center", flexShrink: 0 }}>#</div>
                                 <div className="create-items-th" style={{ flex: 1, paddingLeft: 8 }}>DESCRIPTION</div>
                                 <div className="create-items-th th-hsn">HSN/SAC</div>
                                 <div className="create-items-th th-unit">UNIT</div>
-                                <div className="create-items-th" style={{ width: 65, textAlign: "center", flexShrink: 0 }}>QTY</div>
-                                <div className="create-items-th" style={{ width: 85, textAlign: "right", flexShrink: 0 }}>RATE</div>
+                                <div className="create-items-th" style={{ width: 44, textAlign: "center", flexShrink: 0 }}>QTY</div>
+                                <div className="create-items-th" style={{ width: 68, textAlign: "right", flexShrink: 0 }}>RATE</div>
                                 <div className="create-items-th th-tax">TAX %</div>
-                                <div className="create-items-th" style={{ width: 90, textAlign: "right", flexShrink: 0 }}>AMOUNT</div>
-                                <div className="create-items-th" style={{ width: 36, flexShrink: 0 }} />
+                                <div className="create-items-th" style={{ width: 88, textAlign: "right", flexShrink: 0 }}>AMOUNT</div>
+                                <div className="create-items-th" style={{ width: 28, flexShrink: 0 }} />
                             </div>
 
                             <div className="create-items-rows-container">
@@ -2966,13 +2855,13 @@ function CreateInvoiceView({
                                     return (
                                         <div className="create-item-row-item" key={idx}>
                                             <div className="create-items-table-row" style={{ alignItems: "center" }}>
-                                                <div style={{ width: 30, textAlign: "center", fontSize: 12, color: "#64748B", flexShrink: 0 }}>
+                                                <div style={{ width: 20, textAlign: "center", fontSize: 12, color: "var(--text-tertiary)", flexShrink: 0 }}>
                                                     {idx + 1}
                                                 </div>
                                                 <div className="create-input-cell cell-desc" style={{ flex: 1 }}>
                                                     <input
                                                         className="create-item-input"
-                                                        placeholder="Enter Description"
+                                                        placeholder="Enter Description" title={it.description}
                                                         value={it.description}
                                                         onChange={(e) => updateItem(idx, "description", e.target.value)}
                                                     />
@@ -3004,7 +2893,7 @@ function CreateInvoiceView({
                                                         <option value="OTHERS">OTHERS</option>
                                                     </select>
                                                 </div>
-                                                <div className="create-input-cell" style={{ width: 65, flexShrink: 0 }}>
+                                                <div className="create-input-cell" style={{ width: 44, flexShrink: 0 }}>
                                                     <input
                                                         type="number"
                                                         min={1}
@@ -3015,7 +2904,7 @@ function CreateInvoiceView({
                                                         onChange={(e) => updateItem(idx, "quantity", Number(e.target.value))}
                                                     />
                                                 </div>
-                                                <div className="create-input-cell" style={{ width: 85, flexShrink: 0 }}>
+                                                <div className="create-input-cell" style={{ width: 68, flexShrink: 0 }}>
                                                     <input
                                                         type="number"
                                                         min={0}
@@ -3041,10 +2930,10 @@ function CreateInvoiceView({
                                                         <option value={28}>28%</option>
                                                     </select>
                                                 </div>
-                                                <div className="create-input-cell" style={{ width: 90, textAlign: "right", fontWeight: 600, fontSize: 12, flexShrink: 0 }}>
+                                                <div className="create-input-cell" style={{ width: 88, textAlign: "right", fontWeight: 600, fontSize: 12, flexShrink: 0 }}>
                                                     ₹{formatNumber(rowAmount)}
                                                 </div>
-                                                <div className="create-input-cell" style={{ width: 36, textAlign: "center", flexShrink: 0 }}>
+                                                <div className="create-input-cell" style={{ width: 28, textAlign: "center", flexShrink: 0 }}>
                                                     <button
                                                         type="button"
                                                         className="btn-create-item-delete"
@@ -3072,6 +2961,7 @@ function CreateInvoiceView({
                         </div>
                     </div>
 
+                    <div className="create-notes-terms-row">
                     {/* Card 3: Additional Notes */}
                     <div className="create-invoice-section-card">
                         <h4 className="create-invoice-section-title">Additional Notes</h4>
@@ -3098,18 +2988,86 @@ function CreateInvoiceView({
                             />
                         </div>
                     </div>
+                    </div>
+
+                    {/* Card 5: Bank Details */}
+                    <div className="create-invoice-section-card">
+                        <div className="create-invoice-inner-card">
+                            <div className="form-subsection invoice-bank-details-subsection">
+                                <h5 className="form-subsection-title">Bank Details for This Invoice</h5>
+                                <p className="invoice-bank-details-hint">Pre-filled from Settings. Edit these fields to use different bank details for this invoice.</p>
+                                <div className="form-row-2">
+                                    <div className="create-field-group">
+                                        <label className="create-field-label" htmlFor="invoice-bank-name">Bank Name</label>
+                                        <input id="invoice-bank-name" className="create-text-input" placeholder="Bank name" value={invoiceBankDetails.bankName} onChange={(e) => setInvoiceBankDetails((prev) => ({ ...prev, bankName: e.target.value }))} />
+                                    </div>
+                                    <div className="create-field-group">
+                                        <label className="create-field-label" htmlFor="invoice-bank-holder">Account Holder</label>
+                                        <input id="invoice-bank-holder" className="create-text-input" placeholder="Account holder name" value={invoiceBankDetails.accountHolder} onChange={(e) => setInvoiceBankDetails((prev) => ({ ...prev, accountHolder: e.target.value }))} />
+                                    </div>
+                                </div>
+                                <div className="form-row-2">
+                                    <div className="create-field-group">
+                                        <label className="create-field-label" htmlFor="invoice-bank-account">Account Number</label>
+                                        <input id="invoice-bank-account" className="create-text-input" placeholder="Account number" value={invoiceBankDetails.accountNumber} onChange={(e) => setInvoiceBankDetails((prev) => ({ ...prev, accountNumber: e.target.value }))} />
+                                    </div>
+                                    <div className="create-field-group">
+                                        <label className="create-field-label" htmlFor="invoice-bank-ifsc">IFSC Code</label>
+                                        <input id="invoice-bank-ifsc" className="create-text-input" placeholder="IFSC code" value={invoiceBankDetails.ifscCode} onChange={(e) => setInvoiceBankDetails((prev) => ({ ...prev, ifscCode: e.target.value }))} />
+                                    </div>
+                                </div>
+                                <div className="create-field-group">
+                                    <label className="create-field-label" htmlFor="invoice-bank-branch">Branch (Optional)</label>
+                                    <input id="invoice-bank-branch" className="create-text-input" placeholder="Branch" value={invoiceBankDetails.branch} onChange={(e) => setInvoiceBankDetails((prev) => ({ ...prev, branch: e.target.value }))} />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Totals, linked to the bar below (figma #161) */}
+                    <div className="create-invoice-section-card" id="create-invoice-totals">
+                        <h4 className="create-invoice-section-title">TOTALS</h4>
+                        <dl className="create-totals">
+                            <div><dt>Taxable Amount</dt><dd>₹{formatNumber(totals.taxable)}</dd></div>
+                            <div><dt>{totals.taxRate === null ? "GST" : `GST @${totals.taxRate}%`}</dt><dd>₹{formatNumber(totals.tax)}</dd></div>
+                            <div className="create-totals-grand"><dt>Grand Total (incl. GST)</dt><dd>₹{formatNumber(totals.total)}</dd></div>
+                        </dl>
+                    </div>
+
+                    {/* Figma #160: the actions and total sit at the bottom, not in a top panel */}
+                    <div className="create-invoice-actionbar">
+                        <button
+                            type="button"
+                            className="create-actionbar-total"
+                            onClick={() => document.getElementById("create-invoice-totals")?.scrollIntoView({ behavior: "smooth", block: "center" })}
+                        >
+                            <span>TOTAL</span>
+                            <strong>₹{formatNumber(totals.total)}</strong>
+                        </button>
+                        <div className="create-invoice-header-actions">
+                            <button type="button" className="btn-create-action btn-create-cancel" onClick={onClose} disabled={saving}>
+                                Cancel
+                            </button>
+                            <button type="button" className="btn-create-action btn-create-draft" onClick={() => void handleSave("draft")} disabled={saving}>
+                                {saving ? "Saving..." : "Save as Draft"}
+                            </button>
+                            <button type="button" className="btn-create-action btn-create-submit" onClick={() => void handleSave("pending")} disabled={saving}>
+                                {saving ? "Creating..." : "Create Invoice"}
+                            </button>
+                        </div>
+                    </div>
                 </div>
 
                 {/* Right Column: Live Dynamic Preview Matching reference_2 invoice.pdf */}
                 <div className="create-invoice-col-preview">
                     <div className="create-preview-section-card">
                         <div className="create-preview-header-bar">
-                            <h4 className="create-preview-title">INVOICE PREVIEW</h4>
+                            <div>
+                                <h4 className="create-preview-title">Invoice Preview</h4>
+                                <p className="create-preview-subtitle">This is how your invoice will appear to the client.</p>
+                            </div>
                             <button type="button" className="btn-create-change-template" style={{ display: "none" }}>Change Template</button>
                             <span style={{ display: "none" }}>Total Amount</span>
-                            <span style={{ fontSize: 11, color: "#64748B", fontWeight: 600 }}>
-                                Live Preview
-                            </span>
                         </div>
 
                         <ReferenceInvoicePaper
@@ -3128,7 +3086,7 @@ function CreateInvoiceView({
                             shipToName={!sameAsBilling ? shipToName : clientName}
                             shipToAddress={!sameAsBilling ? (shipToAddress.line1.trim() ? shipToAddress : null) : (billingAddress.line1.trim() ? { ...billingAddress, gstin: buyerGstin } : null)}
                             items={items.map((it) => {
-                                const qty = Number(it.quantity) || 1;
+                                const qty = Number(it.quantity) > 0 ? Number(it.quantity) : 1;
                                 const rate = Number(it.rate) || 0;
                                 const taxable = Math.round(qty * rate * 100) / 100;
                                 const tax = Math.round((taxable * (it.taxRate ?? 18)) / 100 * 100) / 100;
@@ -3144,7 +3102,7 @@ function CreateInvoiceView({
                                     amount: Math.round((taxable + tax) * 100) / 100,
                                 };
                             })}
-                            taxRate={18}
+                            taxRate={totals.taxRate ?? 18}
                             currency={currency}
                             additionalNotes={additionalNotes}
                             termsAndConditions={termsAndConditions}

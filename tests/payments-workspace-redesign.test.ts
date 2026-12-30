@@ -12,8 +12,8 @@ describe("Project Workspace: Payments Tab Redesign (Figma CSS Parity)", () => {
   describe("Workspace Tabs & Active States", () => {
     it("defines active tab state with #EFF6FF background and #2563EB text", () => {
       expect(cssContent).toContain(".workspace-tabs .po-tab-btn.is-active");
-      expect(cssContent).toContain("#EFF6FF");
-      expect(cssContent).toContain("#2563EB");
+      expect(cssContent).toContain("var(--info-bg)");
+      expect(cssContent).toContain("var(--link)");
     });
 
     it("defines workspace tabs font family as Urbanist and weight 600", () => {
@@ -31,7 +31,7 @@ describe("Project Workspace: Payments Tab Redesign (Figma CSS Parity)", () => {
   describe("Summary Metrics Cards (Frame 2147225071)", () => {
     it("includes workspace-payment-metrics-container with glassmorphism backdrop", () => {
       expect(cssContent).toContain(".workspace-payment-metrics-container");
-      expect(cssContent).toContain("rgba(255, 255, 255, 0.6)");
+      expect(cssContent).toContain("color-mix(in srgb, var(--surface-1) 60%, transparent)");
       expect(cssContent).toContain("backdrop-filter: blur(20.4px)");
       expect(pageContent).toContain("workspace-payment-metrics-container");
     });
@@ -49,16 +49,16 @@ describe("Project Workspace: Payments Tab Redesign (Figma CSS Parity)", () => {
 
     it("styles Paid metric with #16A34A and Outstanding with #D90606", () => {
       expect(cssContent).toContain(".workspace-payment-metric-value.paid");
-      expect(cssContent).toContain("#16A34A");
+      expect(cssContent).toContain("var(--success-solid)");
       expect(cssContent).toContain(".workspace-payment-metric-value.outstanding");
-      expect(cssContent).toContain("#D90606");
+      expect(cssContent).toContain("var(--x-text-d90606)");
       expect(cssContent).toContain(".workspace-payment-metric-sub.overdue");
     });
 
     it("defines metric card shadow and rounded radius 14px", () => {
       expect(cssContent).toContain(".workspace-payment-metric-card");
       expect(cssContent).toContain("border-radius: 14px");
-      expect(cssContent).toContain("box-shadow: 0px 0px 6px rgba(0, 0, 0, 0.06)");
+      expect(cssContent).toContain("box-shadow: 0px 0px 6px color-mix(in srgb, var(--shadow-black) 6%, transparent)");
     });
   });
 
@@ -74,16 +74,16 @@ describe("Project Workspace: Payments Tab Redesign (Figma CSS Parity)", () => {
       expect(pageContent).toContain("Simulate Client Payment");
       expect(cssContent).toContain(".workspace-payment-btn-simulate");
       expect(cssContent).toContain("height: 46px");
-      expect(cssContent).toContain("background: #FFFFFF");
-      expect(cssContent).toContain("border: 1px solid #E2E8F0");
+      expect(cssContent).toContain("background: var(--surface-1)");
+      expect(cssContent).toContain("border: 1px solid var(--border-default)");
     });
 
     it("includes Record Payment button with 46px height and #2563EB style", () => {
       expect(pageContent).toContain("Record Payment");
       expect(cssContent).toContain(".workspace-payment-btn-record");
       expect(cssContent).toContain("height: 46px");
-      expect(cssContent).toContain("background: #2563EB");
-      expect(cssContent).toContain("color: #FFFFFF");
+      expect(cssContent).toContain("background: var(--brand)");
+      expect(cssContent).toContain("color: var(--on-brand)");
     });
   });
 
@@ -91,14 +91,14 @@ describe("Project Workspace: Payments Tab Redesign (Figma CSS Parity)", () => {
     it("defines table panel with 14px border radius and 20px padding", () => {
       expect(cssContent).toContain(".workspace-payment-table-panel");
       expect(cssContent).toContain("border-radius: 14px");
-      expect(cssContent).toContain("box-shadow: 0px 0px 6px rgba(0, 0, 0, 0.06)");
+      expect(cssContent).toContain("box-shadow: 0px 0px 6px color-mix(in srgb, var(--shadow-black) 6%, transparent)");
       expect(cssContent).toContain("padding: 20px");
     });
 
     it("renders column headers with neutral #F8FAFC background and readable text", () => {
       expect(cssContent).toContain(".workspace-payment-table-head");
-      expect(cssContent).toContain("background: #F8FAFC");
-      expect(cssContent).toContain("color: #475569");
+      expect(cssContent).toContain("background: var(--surface-2)");
+      expect(cssContent).toContain("color: var(--text-secondary)");
       expect(cssContent).toContain("text-transform: uppercase");
 
       expect(pageContent).toContain(">STAGE<");
@@ -113,12 +113,12 @@ describe("Project Workspace: Payments Tab Redesign (Figma CSS Parity)", () => {
     it("enforces table row height of 56px and border-bottom #EBEBEB", () => {
       expect(cssContent).toContain(".workspace-payment-table-row");
       expect(cssContent).toContain("height: 56px");
-      expect(cssContent).toContain("border-bottom: 1px solid #EBEBEB");
+      expect(cssContent).toContain("border-bottom: 1px solid var(--border-neutral)");
     });
 
     it("renders stage column with 8px #2563EB indicator dot", () => {
       expect(cssContent).toContain(".workspace-payment-stage-dot");
-      expect(cssContent).toContain("background: #2563EB");
+      expect(cssContent).toContain("background: var(--brand)");
       expect(cssContent).toContain("border-radius: 50%");
       expect(pageContent).toContain("workspace-payment-stage-dot");
       expect(pageContent).toContain("Client Dashboard");
@@ -127,10 +127,10 @@ describe("Project Workspace: Payments Tab Redesign (Figma CSS Parity)", () => {
 
     it("renders invoice link with underline blue style or No in red", () => {
       expect(cssContent).toContain(".workspace-payment-invoice-link");
-      expect(cssContent).toContain("color: #2563EB");
+      expect(cssContent).toContain("color: var(--link)");
       expect(cssContent).toContain("text-decoration: underline");
       expect(cssContent).toContain(".workspace-payment-invoice-no");
-      expect(cssContent).toContain("color: #D90606");
+      expect(cssContent).toContain("color: var(--x-text-d90606)");
       expect(pageContent).toContain("workspace-payment-invoice-link");
       expect(pageContent).toContain("workspace-payment-invoice-no");
     });

@@ -7,6 +7,7 @@ import MonthlyRevenueCostChart from "./MonthlyRevenueCostChart";
 import GrossMarginTrendChart from "./GrossMarginTrendChart";
 import ProjectsByTypeChart from "./ProjectsByTypeChart";
 import PipelineByTypeBars from "./PipelineByTypeBars";
+import TableEmptyState from "@/components/shared/TableEmptyState";
 
 interface RevenueMarginReportProps {
     data: AnalyticsResponse;
@@ -115,10 +116,11 @@ export default function RevenueMarginReport({ data }: RevenueMarginReportProps) 
 
                 <div className="rep-table-inner-wrap">
                     {teamList.length === 0 ? (
-                        <div className="rep-empty-state">
-                            <span className="rep-empty-title">No team performance records</span>
-                            <span className="rep-empty-sub">Team members assigned to projects or creating BOQs will appear here.</span>
-                        </div>
+                        <TableEmptyState
+                            small
+                            title="No Team Records found"
+                            text="Team members assigned to projects or creating BOQs will appear here."
+                        />
                     ) : (
                         <table className="rep-table">
                             <thead>
@@ -164,7 +166,7 @@ export default function RevenueMarginReport({ data }: RevenueMarginReportProps) 
                                             <td className="text-right">{margin ? `${margin}%` : "—"}</td>
                                             <td className="text-center">
                                                 <div style={{ display: "inline-flex", alignItems: "center", gap: "4px" }} className="rep-rating-cell">
-                                                    <Star size={14} fill="#D97706" color="#D97706" />
+                                                    <Star size={14} fill="var(--warning-solid)" color="var(--warning-solid)" />
                                                     <span>{rating.toFixed(1)}</span>
                                                 </div>
                                             </td>
@@ -185,10 +187,11 @@ export default function RevenueMarginReport({ data }: RevenueMarginReportProps) 
 
                 <div className="rep-table-inner-wrap">
                     {clientList.length === 0 ? (
-                        <div className="rep-empty-state">
-                            <span className="rep-empty-title">No client records</span>
-                            <span className="rep-empty-sub">Client revenue and project counts will appear here once projects or invoices are created.</span>
-                        </div>
+                        <TableEmptyState
+                            small
+                            title="No Client Records found"
+                            text="Client revenue and project counts will appear here once projects or invoices are created."
+                        />
                     ) : (
                         <table className="rep-table">
                             <thead>

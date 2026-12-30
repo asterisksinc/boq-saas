@@ -5,6 +5,7 @@ import { ChevronLeft, Plus, RefreshCw, Ticket, AlertCircle } from "lucide-react"
 import { SupportTicket } from "@/lib/api/auth";
 import { formatDate, priorityConfig, statusConfig } from "./help-helpers";
 import { HelpSkeleton } from "./HelpSkeletons";
+import TableEmptyState from "@/components/shared/TableEmptyState";
 
 export interface TicketsTableViewProps {
     tickets: SupportTicket[];
@@ -46,7 +47,7 @@ export function TicketsTableView({
             <div className="tickets-header">
                 <div>
                     <h2>Support Tickets</h2>
-                    <p style={{ color: "#64748B", fontSize: "14px", margin: "4px 0 0", fontFamily: "Urbanist" }}>
+                    <p style={{ color: "var(--text-tertiary)", fontSize: "14px", margin: "4px 0 0", fontFamily: "Urbanist" }}>
                         Track and manage your requests to our support team.
                     </p>
                 </div>
@@ -77,11 +78,11 @@ export function TicketsTableView({
                 <HelpSkeleton />
             ) : error ? (
                 <div className="empty-state" style={{ width: "100%", padding: "40px 20px" }}>
-                    <AlertCircle size={44} style={{ color: "#EF4444" }} />
-                    <h3 style={{ fontFamily: "Urbanist", fontWeight: 600, fontSize: "18px", color: "#0F172A", margin: "12px 0 6px" }}>
+                    <AlertCircle size={44} style={{ color: "var(--danger-bright)" }} />
+                    <h3 style={{ fontFamily: "Urbanist", fontWeight: 600, fontSize: "18px", color: "var(--text-primary)", margin: "12px 0 6px" }}>
                         Couldn&apos;t load tickets
                     </h3>
-                    <p style={{ fontFamily: "Urbanist", fontSize: "14px", color: "#64748B", margin: "0 0 16px" }}>{error}</p>
+                    <p style={{ fontFamily: "Urbanist", fontSize: "14px", color: "var(--text-tertiary)", margin: "0 0 16px" }}>{error}</p>
                     {onRetry && (
                         <button
                             type="button"
@@ -93,24 +94,21 @@ export function TicketsTableView({
                     )}
                 </div>
             ) : filteredTickets.length === 0 ? (
-                <div className="empty-state" style={{ width: "100%", padding: "48px 20px" }}>
-                    <Ticket size={48} style={{ color: "#64748B", opacity: 0.6 }} />
-                    <h3 style={{ fontFamily: "Urbanist", fontWeight: 600, fontSize: "18px", color: "#0F172A", margin: "12px 0 6px" }}>
-                        No tickets found
-                    </h3>
-                    <p style={{ fontFamily: "Urbanist", fontSize: "14px", color: "#64748B", margin: "0 0 20px", maxWidth: "420px" }}>
-                        {ticketFilter === "all"
-                            ? "You haven't created any support tickets yet."
-                            : `No tickets with status "${statusConfig[ticketFilter]?.label || ticketFilter}".`}
-                    </p>
-                    <button
+                <TableEmptyState
+                    compact
+                    icon={<Ticket size={40} />}
+                    title="No Tickets found"
+                    text={ticketFilter === "all" ? "You haven't created any support tickets yet." : `No tickets with status "${statusConfig[ticketFilter]?.label || ticketFilter}".`}
+                    action={
+                        <button
                         type="button"
                         className="btn-raise-ticket"
                         onClick={onOpenNewTicket}
                     >
                         <Plus size={16} /> Create Support Ticket
                     </button>
-                </div>
+                    }
+                />
             ) : (
                 <div className="tickets-table-wrap">
                     <table className="tickets-table">
@@ -140,8 +138,8 @@ export function TicketsTableView({
                                         <td>
                                             <span className="ticket-number">{ticketNum}</span>
                                         </td>
-                                        <td style={{ fontWeight: "600", color: "#0F172A" }}>{ticket.subject}</td>
-                                        <td style={{ color: "#475569" }}>{issueType}</td>
+                                        <td style={{ fontWeight: "600", color: "var(--text-primary)" }}>{ticket.subject}</td>
+                                        <td style={{ color: "var(--text-secondary)" }}>{issueType}</td>
                                         <td>
                                             <span
                                                 className="priority-badge"
@@ -164,7 +162,7 @@ export function TicketsTableView({
                                                 {statusConfig[status]?.label || status}
                                             </span>
                                         </td>
-                                        <td style={{ fontSize: "12px", color: "#64748B" }}>
+                                        <td style={{ fontSize: "12px", color: "var(--text-tertiary)" }}>
                                             {formatDate(updated)}
                                         </td>
                                     </tr>

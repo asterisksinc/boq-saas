@@ -5,6 +5,7 @@ import { Search, FolderKanban, Activity, Clock, CheckCircle2, PauseCircle } from
 import { formatMoney } from "@/lib/costing-format";
 import type { AnalyticsResponse } from "@/lib/types";
 import PipelineByTypeBars from "./PipelineByTypeBars";
+import TableEmptyState from "@/components/shared/TableEmptyState";
 
 interface ProjectPipelineReportProps {
     data: AnalyticsResponse;
@@ -81,19 +82,19 @@ export default function ProjectPipelineReport({ data }: ProjectPipelineReportPro
             {/* Pipeline Stage Funnel Cards */}
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: "12px", width: "100%" }}>
                 {[
-                    { label: "Planning", count: byStatus.planning, color: "#D97706", icon: Clock },
-                    { label: "Active", count: byStatus.active, color: "#16A34A", icon: Activity },
-                    { label: "In Progress", count: byStatus.in_progress, color: "#2563EB", icon: Activity },
-                    { label: "On Hold", count: byStatus.on_hold, color: "#64748B", icon: PauseCircle },
-                    { label: "Completed", count: byStatus.completed, color: "#059669", icon: CheckCircle2 },
+                    { label: "Planning", count: byStatus.planning, color: "var(--warning-solid)", icon: Clock },
+                    { label: "Active", count: byStatus.active, color: "var(--success-solid)", icon: Activity },
+                    { label: "In Progress", count: byStatus.in_progress, color: "var(--link)", icon: Activity },
+                    { label: "On Hold", count: byStatus.on_hold, color: "var(--text-tertiary)", icon: PauseCircle },
+                    { label: "Completed", count: byStatus.completed, color: "var(--x-text-059669)", icon: CheckCircle2 },
                 ].map((st) => {
                     const Icon = st.icon;
                     return (
                         <div
                             key={st.label}
                             style={{
-                                background: "#FFFFFF",
-                                border: "1px solid #E2E8F0",
+                                background: "var(--surface-1)",
+                                border: "1px solid var(--border-default)",
                                 borderRadius: "8px",
                                 padding: "14px 16px",
                                 display: "flex",
@@ -102,10 +103,10 @@ export default function ProjectPipelineReport({ data }: ProjectPipelineReportPro
                             }}
                         >
                             <div>
-                                <div style={{ fontSize: "12px", color: "#64748B", fontWeight: 500 }}>{st.label}</div>
+                                <div style={{ fontSize: "12px", color: "var(--text-tertiary)", fontWeight: 500 }}>{st.label}</div>
                                 <div style={{ fontSize: "20px", fontWeight: 700, color: st.color, marginTop: "2px" }}>{st.count}</div>
                             </div>
-                            <div style={{ background: `${st.color}15`, padding: "8px", borderRadius: "6px" }}>
+                            <div style={{ background: `color-mix(in srgb, ${st.color} 8.24%, transparent)`, padding: "8px", borderRadius: "6px" }}>
                                 <Icon size={18} color={st.color} />
                             </div>
                         </div>
@@ -121,7 +122,7 @@ export default function ProjectPipelineReport({ data }: ProjectPipelineReportPro
                 <div className="rep-table-search-row">
                     <h3 className="rep-card-title">Project Pipeline Records</h3>
                     <div className="rep-table-search-input">
-                        <Search size={14} color="#64748B" />
+                        <Search size={14} color="var(--text-tertiary)" />
                         <input
                             type="text"
                             placeholder="Search by name, client, code..."
@@ -133,12 +134,11 @@ export default function ProjectPipelineReport({ data }: ProjectPipelineReportPro
 
                 <div className="rep-table-inner-wrap">
                     {filteredProjects.length === 0 ? (
-                        <div className="rep-empty-state">
-                            <span className="rep-empty-title">No projects found</span>
-                            <span className="rep-empty-sub">
-                                {search ? "Try adjusting your search query." : "Projects created in the workspace will appear in the pipeline."}
-                            </span>
-                        </div>
+                        <TableEmptyState
+                            compact
+                            title="No Projects found"
+                            text={search ? "Try adjusting your search query." : "Projects created in the workspace will appear in the pipeline."}
+                        />
                     ) : (
                         <table className="rep-table">
                             <thead>
@@ -156,7 +156,7 @@ export default function ProjectPipelineReport({ data }: ProjectPipelineReportPro
                                     const val = Number(proj.projectValue || 0);
                                     return (
                                         <tr key={proj.id} className="rep-tbody-row">
-                                            <td style={{ fontWeight: 600, color: "#2563EB" }}>
+                                            <td style={{ fontWeight: 600, color: "var(--link)" }}>
                                                 {proj.projectCode || "PRJ"}
                                             </td>
                                             <td>

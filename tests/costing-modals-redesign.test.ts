@@ -20,7 +20,7 @@ describe("Costing Modals & Drawer Redesign (Figma CSS Accurate)", () => {
   describe("Add Item Drawer (Figma Frame 2147225094 - 460px Right-Docked)", () => {
     it("defines the exact translucent backdrop overlay and right alignment", () => {
       expect(cssContent).toContain(".costing-drawer-overlay");
-      expect(cssContent).toMatch(/\.costing-drawer-overlay\s*\{[^}]*background:\s*rgba\(0,\s*0,\s*0,\s*0\.1\);/);
+      expect(cssContent).toMatch(/\.costing-drawer-overlay\s*\{[^}]*background:\s*var\(--scrim\);/);
       expect(cssContent).toMatch(/\.costing-drawer-overlay\s*\{[^}]*backdrop-filter:\s*blur\(2px\);/);
       expect(cssContent).toMatch(/\.costing-drawer-overlay\s*\{[^}]*justify-content:\s*flex-end;/);
     });
@@ -28,7 +28,7 @@ describe("Costing Modals & Drawer Redesign (Figma CSS Accurate)", () => {
     it("defines the exact 460px drawer dimensions, glassmorphic background and blur", () => {
       expect(cssContent).toContain(".costing-add-item-drawer");
       expect(cssContent).toMatch(/\.costing-add-item-drawer\s*\{[^}]*width:\s*460px;/);
-      expect(cssContent).toMatch(/\.costing-add-item-drawer\s*\{[^}]*background:\s*rgba\(255,\s*255,\s*255,\s*0\.60?\);/);
+      expect(cssContent).toMatch(/\.costing-add-item-drawer\s*\{[^}]*background:\s*color-mix\(in srgb, var\(--surface-1\) 60%, transparent\);/);
       expect(cssContent).toMatch(/\.costing-add-item-drawer\s*\{[^}]*backdrop-filter:\s*blur\(20\.4px\);/);
       expect(cssContent).toMatch(/\.costing-add-item-drawer\s*\{[^}]*border-radius:\s*16px;/);
       expect(cssContent).toMatch(/\.costing-add-item-drawer\s*\{[^}]*padding:\s*16px;/);
@@ -40,13 +40,13 @@ describe("Costing Modals & Drawer Redesign (Figma CSS Accurate)", () => {
       expect(cssContent).toMatch(/\.costing-drawer-title\s*\{[^}]*font-family:\s*'Urbanist'/);
       expect(cssContent).toMatch(/\.costing-drawer-title\s*\{[^}]*font-weight:\s*600;/);
       expect(cssContent).toMatch(/\.costing-drawer-title\s*\{[^}]*font-size:\s*18px;/);
-      expect(cssContent).toMatch(/\.costing-drawer-title\s*\{[^}]*color:\s*#0F172A;/);
+      expect(cssContent).toMatch(/\.costing-drawer-title\s*\{[^}]*color:\s*var\(--text-primary\);/);
       expect(cssContent).toContain(".costing-drawer-close-btn");
     });
 
     it("defines the white inner card containing the 8 form rows", () => {
       expect(cssContent).toContain(".costing-drawer-inner-card");
-      expect(cssContent).toMatch(/\.costing-drawer-inner-card\s*\{[^}]*background:\s*#FFFFFF;/);
+      expect(cssContent).toMatch(/\.costing-drawer-inner-card\s*\{[^}]*background:\s*var\(--surface-1\);/);
       expect(cssContent).toMatch(/\.costing-drawer-inner-card\s*\{[^}]*border-radius:\s*14px;/);
       expect(cssContent).toMatch(/\.costing-drawer-inner-card\s*\{[^}]*padding:\s*16px;/);
     });
@@ -56,8 +56,8 @@ describe("Costing Modals & Drawer Redesign (Figma CSS Accurate)", () => {
       expect(cssContent).toContain(".costing-form-upload-icon-tile");
       expect(cssContent).toMatch(/\.costing-form-upload-icon-tile\s*\{[^}]*width:\s*62px;/);
       expect(cssContent).toMatch(/\.costing-form-upload-icon-tile\s*\{[^}]*height:\s*62px;/);
-      expect(cssContent).toMatch(/\.costing-form-upload-icon-tile\s*\{[^}]*background:\s*rgba\(37,\s*99,\s*235,\s*0\.1\);/);
-      expect(cssContent).toMatch(/\.costing-form-upload-icon-tile\s*\{[^}]*border:\s*1px solid #2563EB;/);
+      expect(cssContent).toMatch(/\.costing-form-upload-icon-tile\s*\{[^}]*background:\s*color-mix\(in srgb, var\(--info-solid\) 10%, transparent\);/);
+      expect(cssContent).toMatch(/\.costing-form-upload-icon-tile\s*\{[^}]*border:\s*1px solid var\(--brand\);/);
       expect(cssContent).toMatch(/\.costing-form-upload-icon-tile\s*\{[^}]*border-radius:\s*8px;/);
       expect(cssContent).toContain(".costing-form-upload-text");
     });
@@ -74,14 +74,14 @@ describe("Costing Modals & Drawer Redesign (Figma CSS Accurate)", () => {
       expect(cssContent).toContain(".costing-drawer-cancel-btn");
       expect(cssContent).toMatch(/\.costing-drawer-cancel-btn\s*\{[^}]*width:\s*71px;/);
       expect(cssContent).toMatch(/\.costing-drawer-cancel-btn\s*\{[^}]*height:\s*46px;/);
-      expect(cssContent).toMatch(/\.costing-drawer-cancel-btn\s*\{[^}]*background:\s*#FFFFFF;/);
-      expect(cssContent).toMatch(/\.costing-drawer-cancel-btn\s*\{[^}]*border:\s*1px solid #E2E8F0;/);
-      expect(cssContent).toMatch(/\.costing-drawer-cancel-btn\s*\{[^}]*color:\s*#0F172A;/);
+      expect(cssContent).toMatch(/\.costing-drawer-cancel-btn\s*\{[^}]*background:\s*var\(--surface-1\);/);
+      expect(cssContent).toMatch(/\.costing-drawer-cancel-btn\s*\{[^}]*border:\s*1px solid var\(--border-default\);/);
+      expect(cssContent).toMatch(/\.costing-drawer-cancel-btn\s*\{[^}]*color:\s*var\(--text-primary\);/);
 
       expect(cssContent).toContain(".costing-drawer-add-btn");
       expect(cssContent).toMatch(/\.costing-drawer-add-btn\s*\{[^}]*height:\s*46px;/);
-      expect(cssContent).toMatch(/\.costing-drawer-add-btn\s*\{[^}]*background:\s*#2563EB;/);
-      expect(cssContent).toMatch(/\.costing-drawer-add-btn\s*\{[^}]*color:\s*#FFFFFF;/);
+      expect(cssContent).toMatch(/\.costing-drawer-add-btn\s*\{[^}]*background:\s*var\(--brand\);/);
+      expect(cssContent).toMatch(/\.costing-drawer-add-btn\s*\{[^}]*color:\s*var\(--on-brand\);/);
     });
 
     it("implements all Figma classes and preserves complete functionality in AddItemModal.tsx", () => {
@@ -113,12 +113,12 @@ describe("Costing Modals & Drawer Redesign (Figma CSS Accurate)", () => {
   describe("New Category Modal (Figma Frame 2147225094 - 590px Centered)", () => {
     it("defines centered modal overlay and 590px container", () => {
       expect(cssContent).toContain(".costing-modal-overlay-centered");
-      expect(cssContent).toMatch(/\.costing-modal-overlay-centered\s*\{[^}]*background:\s*rgba\(0,\s*0,\s*0,\s*0\.1\);/);
+      expect(cssContent).toMatch(/\.costing-modal-overlay-centered\s*\{[^}]*background:\s*var\(--scrim\);/);
       expect(cssContent).toMatch(/\.costing-modal-overlay-centered\s*\{[^}]*backdrop-filter:\s*blur\(2px\);/);
 
       expect(cssContent).toContain(".costing-new-category-modal");
       expect(cssContent).toMatch(/\.costing-new-category-modal\s*\{[^}]*width:\s*590px;/);
-      expect(cssContent).toMatch(/\.costing-new-category-modal\s*\{[^}]*background:\s*rgba\(255,\s*255,\s*255,\s*0\.60?\);/);
+      expect(cssContent).toMatch(/\.costing-new-category-modal\s*\{[^}]*background:\s*color-mix\(in srgb, var\(--surface-1\) 60%, transparent\);/);
       expect(cssContent).toMatch(/\.costing-new-category-modal\s*\{[^}]*backdrop-filter:\s*blur\(20\.4px\);/);
       expect(cssContent).toMatch(/\.costing-new-category-modal\s*\{[^}]*border-radius:\s*16px;/);
       expect(cssContent).toMatch(/\.costing-new-category-modal\s*\{[^}]*padding:\s*16px;/);
@@ -130,12 +130,12 @@ describe("Costing Modals & Drawer Redesign (Figma CSS Accurate)", () => {
       expect(cssContent).toContain(".costing-modal-title");
       expect(cssContent).toContain(".costing-modal-subtitle");
       expect(cssContent).toMatch(/\.costing-modal-subtitle\s*\{[^}]*font-size:\s*16px;/);
-      expect(cssContent).toMatch(/\.costing-modal-subtitle\s*\{[^}]*color:\s*#64748B;/);
+      expect(cssContent).toMatch(/\.costing-modal-subtitle\s*\{[^}]*color:\s*var\(--text-tertiary\);/);
     });
 
     it("defines white inner card and modal footer buttons", () => {
       expect(cssContent).toContain(".costing-modal-inner-card");
-      expect(cssContent).toMatch(/\.costing-modal-inner-card\s*\{[^}]*background:\s*#FFFFFF;/);
+      expect(cssContent).toMatch(/\.costing-modal-inner-card\s*\{[^}]*background:\s*var\(--surface-1\);/);
       expect(cssContent).toMatch(/\.costing-modal-inner-card\s*\{[^}]*border-radius:\s*14px;/);
 
       expect(cssContent).toContain(".costing-modal-footer");
@@ -145,7 +145,7 @@ describe("Costing Modals & Drawer Redesign (Figma CSS Accurate)", () => {
 
       expect(cssContent).toContain(".costing-modal-submit-btn");
       expect(cssContent).toMatch(/\.costing-modal-submit-btn\s*\{[^}]*height:\s*46px;/);
-      expect(cssContent).toMatch(/\.costing-modal-submit-btn\s*\{[^}]*background:\s*#2563EB;/);
+      expect(cssContent).toMatch(/\.costing-modal-submit-btn\s*\{[^}]*background:\s*var\(--brand\);/);
     });
 
     it("implements all Figma classes and preserves CRUD functionality in NewCategoryModal.tsx", () => {

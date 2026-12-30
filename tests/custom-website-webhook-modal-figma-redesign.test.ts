@@ -16,7 +16,7 @@ describe("Custom Website Webhook & Form Setup Modal — Figma Redesign", () => {
         it("verifies modal outer container has 590px max-width, frosted glass rgba(255,255,255,0.6), blur 20.4px, and 16px radius", () => {
             expect(cssCode).toContain(".intg-custom-website-modal {");
             expect(cssCode).toContain("max-width: 590px;");
-            expect(cssCode).toContain("background: rgba(255, 255, 255, 0.6);");
+            expect(cssCode).toContain("background: color-mix(in srgb, var(--surface-1) 60%, transparent);");
             expect(cssCode).toContain("backdrop-filter: blur(20.4px);");
             expect(cssCode).toContain("border-radius: 16px;");
             expect(cssCode).toContain("padding: 16px;");
@@ -25,7 +25,7 @@ describe("Custom Website Webhook & Form Setup Modal — Figma Redesign", () => {
 
         it("verifies inner card has #FFFFFF background, 14px border radius, and 16px padding (Frame 2147225027)", () => {
             expect(cssCode).toContain(".intg-custom-modal-card {");
-            expect(cssCode).toContain("background: #FFFFFF;");
+            expect(cssCode).toContain("background: var(--surface-1);");
             expect(cssCode).toContain("border-radius: 14px;");
             expect(cssCode).toContain("padding: 16px;");
             expect(cssCode).toContain("gap: 16px;");
@@ -42,12 +42,12 @@ describe("Custom Website Webhook & Form Setup Modal — Figma Redesign", () => {
             expect(cssCode).toContain(".intg-custom-modal-title {");
             expect(cssCode).toContain("font-size: 18px;");
             expect(cssCode).toContain("font-weight: 600;");
-            expect(cssCode).toContain("color: #0F172A;");
+            expect(cssCode).toContain("color: var(--text-primary);");
 
             expect(cssCode).toContain(".intg-custom-modal-subtitle {");
             expect(cssCode).toContain("font-size: 16px;");
             expect(cssCode).toContain("font-weight: 500;");
-            expect(cssCode).toContain("color: #64748B;");
+            expect(cssCode).toContain("color: var(--text-tertiary);");
         });
 
         it("verifies Webhook URL input box with 48px height, #FFFFFF, 1px solid #E2E8F0, and copy button", () => {
@@ -58,8 +58,8 @@ describe("Custom Website Webhook & Form Setup Modal — Figma Redesign", () => {
 
             expect(cssCode).toContain(".intg-webhook-input-box {");
             expect(cssCode).toContain("height: 48px;");
-            expect(cssCode).toContain("background: #FFFFFF;");
-            expect(cssCode).toContain("border: 1px solid #E2E8F0;");
+            expect(cssCode).toContain("background: var(--surface-1);");
+            expect(cssCode).toContain("border: 1px solid var(--border-default);");
             expect(cssCode).toContain("border-radius: 8px;");
             expect(cssCode).toContain("padding: 14px 16px;");
         });
@@ -71,8 +71,8 @@ describe("Custom Website Webhook & Form Setup Modal — Figma Redesign", () => {
 
             expect(cssCode).toContain(".intg-how-it-works-box {");
             expect(cssCode).toContain("min-height: 109px;");
-            expect(cssCode).toContain("background: #F2F3F2;");
-            expect(cssCode).toContain("border: 1px solid #E2E8F0;");
+            expect(cssCode).toContain("background: var(--x-bg-f2f3f2);");
+            expect(cssCode).toContain("border: 1px solid var(--border-default);");
             expect(cssCode).toContain("border-radius: 8px;");
             expect(cssCode).toContain("padding: 12px;");
 
@@ -80,13 +80,13 @@ describe("Custom Website Webhook & Form Setup Modal — Figma Redesign", () => {
             expect(cssCode).toContain("font-family: 'Inter'");
             expect(cssCode).toContain("font-size: 14px;");
             expect(cssCode).toContain("font-weight: 500;");
-            expect(cssCode).toContain("color: #0F172A;");
+            expect(cssCode).toContain("color: var(--text-primary);");
 
             expect(cssCode).toContain(".intg-how-it-works-text {");
             expect(cssCode).toContain("font-family: 'Inter'");
             expect(cssCode).toContain("font-size: 12px;");
             expect(cssCode).toContain("line-height: 160%;");
-            expect(cssCode).toContain("color: #475569;");
+            expect(cssCode).toContain("color: var(--text-secondary);");
         });
 
         it("verifies Webhook Setup footer actions (Frame 2147225069): Cancel (71x46px) and Next (58x46px #2563EB)", () => {
@@ -98,14 +98,14 @@ describe("Custom Website Webhook & Form Setup Modal — Figma Redesign", () => {
             expect(cssCode).toContain(".intg-custom-btn-cancel {");
             expect(cssCode).toContain("min-width: 71px;");
             expect(cssCode).toContain("height: 46px;");
-            expect(cssCode).toContain("background: #FFFFFF;");
-            expect(cssCode).toContain("color: #0F172A;");
+            expect(cssCode).toContain("background: var(--surface-1);");
+            expect(cssCode).toContain("color: var(--text-primary);");
 
             expect(cssCode).toContain(".intg-custom-btn-primary {");
             expect(cssCode).toContain("min-width: 58px;");
             expect(cssCode).toContain("height: 46px;");
-            expect(cssCode).toContain("background: #2563EB;");
-            expect(cssCode).toContain("color: #FFFFFF;");
+            expect(cssCode).toContain("background: var(--brand);");
+            expect(cssCode).toContain("color: var(--on-brand);");
         });
     });
 
@@ -145,19 +145,19 @@ describe("Custom Website Webhook & Form Setup Modal — Figma Redesign", () => {
 
             expect(cssCode).toContain(".intg-field-row {");
             expect(cssCode).toContain("height: 48px;");
-            expect(cssCode).toContain("background: #F2F3F2;");
-            expect(cssCode).toContain("border: 1px solid #E2E8F0;");
+            expect(cssCode).toContain("background: var(--x-bg-f2f3f2);");
+            expect(cssCode).toContain("border: 1px solid var(--border-default);");
             expect(cssCode).toContain("border-radius: 8px;");
             expect(cssCode).toContain("padding: 14px;");
 
             expect(cssCode).toContain(".intg-field-type-pill {");
-            expect(cssCode).toContain("background: rgba(100, 116, 139, 0.12);");
+            expect(cssCode).toContain("background: color-mix(in srgb, var(--text-tertiary) 12%, transparent);");
             expect(cssCode).toContain("border-radius: 9999px;");
             expect(cssCode).toContain("padding: 2px 6px;");
 
             expect(cssCode).toContain(".intg-field-type-pill-text {");
             expect(cssCode).toContain("font-size: 12px;");
-            expect(cssCode).toContain("color: #64748B;");
+            expect(cssCode).toContain("color: var(--text-tertiary);");
             expect(cssCode).toContain("text-transform: uppercase;");
         });
 
@@ -167,8 +167,8 @@ describe("Custom Website Webhook & Form Setup Modal — Figma Redesign", () => {
 
             expect(cssCode).toContain(".intg-add-new-field-btn {");
             expect(cssCode).toContain("height: 46px;");
-            expect(cssCode).toContain("border: 1px solid #2563EB;");
-            expect(cssCode).toContain("color: #2563EB;");
+            expect(cssCode).toContain("border: 1px solid var(--brand);");
+            expect(cssCode).toContain("color: var(--link);");
             expect(cssCode).toContain("font-weight: 600;");
             expect(cssCode).toContain("border-radius: 6px;");
         });
@@ -184,7 +184,7 @@ describe("Custom Website Webhook & Form Setup Modal — Figma Redesign", () => {
             expect(cssCode).toContain(".intg-custom-btn-back {");
             expect(cssCode).toContain("min-width: 59px;");
             expect(cssCode).toContain("height: 46px;");
-            expect(cssCode).toContain("background: #FFFFFF;");
+            expect(cssCode).toContain("background: var(--surface-1);");
         });
     });
 
@@ -193,11 +193,11 @@ describe("Custom Website Webhook & Form Setup Modal — Figma Redesign", () => {
             expect(fieldEditorCode).toContain("intg-field-editor-box");
 
             expect(cssCode).toContain(".intg-field-editor-box {");
-            expect(cssCode).toContain("border: 1px solid #E2E8F0;");
+            expect(cssCode).toContain("border: 1px solid var(--border-default);");
             expect(cssCode).toContain("border-radius: 16px;");
             expect(cssCode).toContain("padding: 14px;");
             expect(cssCode).toContain("gap: 14px;");
-            expect(cssCode).toContain("background: #FFFFFF;");
+            expect(cssCode).toContain("background: var(--surface-1);");
         });
 
         it("verifies Field Name input and Field Type select with Short Answer, Long Answer, Dropdown, Checkbox, Link", () => {
@@ -213,7 +213,7 @@ describe("Custom Website Webhook & Form Setup Modal — Figma Redesign", () => {
             expect(cssCode).toContain(".intg-editor-input,");
             expect(cssCode).toContain(".intg-editor-select {");
             expect(cssCode).toContain("height: 48px;");
-            expect(cssCode).toContain("border: 1px solid #E2E8F0;");
+            expect(cssCode).toContain("border: 1px solid var(--border-default);");
             expect(cssCode).toContain("border-radius: 8px;");
         });
 
@@ -231,11 +231,11 @@ describe("Custom Website Webhook & Form Setup Modal — Figma Redesign", () => {
 
             expect(cssCode).toContain(".intg-editor-checkbox-text {");
             expect(cssCode).toContain("font-size: 14px;");
-            expect(cssCode).toContain("color: #64748B;");
+            expect(cssCode).toContain("color: var(--text-tertiary);");
 
             expect(cssCode).toContain(".intg-editor-divider {");
             expect(cssCode).toContain("height: 1px;");
-            expect(cssCode).toContain("background: #E2E8F0;");
+            expect(cssCode).toContain("background: var(--fill-strong);");
         });
 
         it("verifies mini actions (Frame 2147225510): Cancel (75x34px) and Add Field (min-width 91px, 34px height, #2563EB)", () => {
@@ -251,13 +251,13 @@ describe("Custom Website Webhook & Form Setup Modal — Figma Redesign", () => {
             expect(cssCode).toContain(".intg-editor-btn-cancel {");
             expect(cssCode).toContain("width: 75px;");
             expect(cssCode).toContain("height: 34px;");
-            expect(cssCode).toContain("background: #FFFFFF;");
+            expect(cssCode).toContain("background: var(--surface-1);");
 
             expect(cssCode).toContain(".intg-editor-btn-add {");
             expect(cssCode).toContain("min-width: 91px;");
             expect(cssCode).toContain("height: 34px;");
-            expect(cssCode).toContain("background: #2563EB;");
-            expect(cssCode).toContain("color: #FFFFFF;");
+            expect(cssCode).toContain("background: var(--brand);");
+            expect(cssCode).toContain("color: var(--on-brand);");
         });
     });
 

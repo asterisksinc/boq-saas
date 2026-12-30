@@ -65,7 +65,6 @@ export default function HelpCenterPage() {
         <div className="rs-contact">
           <div>
             <h2>Still need help?</h2>
-            <p>Our support team replies within one business day.</p>
           </div>
           <div className="rs-contact-actions">
             <a className="rv-btn rv-btn-brand" href="/contact">

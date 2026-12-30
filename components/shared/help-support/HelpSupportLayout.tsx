@@ -5,7 +5,6 @@ import React from "react";
 export interface HelpSupportLayoutProps {
     rail: React.ReactNode;
     header: React.ReactNode;
-    notice?: { message: string; type: "success" | "error" } | null;
     drawer?: React.ReactNode;
     children: React.ReactNode;
     className?: string;
@@ -14,7 +13,6 @@ export interface HelpSupportLayoutProps {
 export function HelpSupportLayout({
     rail,
     header,
-    notice,
     drawer,
     children,
     className = "",
@@ -30,28 +28,6 @@ export function HelpSupportLayout({
                 {header}
 
                 <section className="help-content">
-                    {/* Notice Toast */}
-                    {notice && (
-                        <div
-                            className={`notice-banner ${notice.type}`}
-                            role="status"
-                            style={{
-                                display: "flex",
-                                alignItems: "center",
-                                gap: "8px",
-                                padding: "12px 16px",
-                                borderRadius: "8px",
-                                background: notice.type === "success" ? "#dcfce7" : "#fee2e2",
-                                color: notice.type === "success" ? "#15803d" : "#b91c1c",
-                                border: `1px solid ${notice.type === "success" ? "#86efac" : "#fca5a5"}`,
-                                fontSize: "13px",
-                                fontWeight: "500",
-                            }}
-                        >
-                            <span>{notice.message}</span>
-                        </div>
-                    )}
-
                     {children}
                 </section>
             </div>

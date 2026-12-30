@@ -1,5 +1,6 @@
 "use client";
 
+import { InlineLoader } from "@/components/Preloader";
 import React, { Suspense } from "react";
 import DashboardRail from "@/components/DashboardRail";
 import DocumentsView from "@/components/documents/DocumentsView";
@@ -14,8 +15,7 @@ export default function DocumentsPage() {
                     <DashboardRail />
                     <div className="fig-dashboard-main">
                         <div className="doc-loading-container">
-                            <div className="doc-spinner" />
-                            <p>Loading documents…</p>
+                            <InlineLoader label="Loading documents…" />
                         </div>
                     </div>
                 </main>

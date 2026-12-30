@@ -78,7 +78,7 @@ describe("User Dashboard Documents Modals Redesign (Figma Parity)", () => {
         it("renders dropzone with 42x42 icon square and exact Figma prompt text", () => {
             expect(content).toContain("doc-upload-drop");
             expect(content).toContain("doc-upload-icon-sq");
-            expect(content).toContain("<Upload size={20} color=\"#64748B\" />");
+            expect(content).toContain("<Upload size={20} color=\"var(--text-tertiary)\" />");
             expect(content).toContain("Drop files here");
             expect(content).toContain("or click to browse your computer");
             expect(content).toContain("/api/v1/documents/upload");
@@ -124,13 +124,13 @@ describe("User Dashboard Documents Modals Redesign (Figma Parity)", () => {
         const css = readFileSync(cssPath, "utf-8");
 
         it("implements Figma backdrop styling with 7px blur and 0.2 dark tint", () => {
-            expect(css).toContain("background: rgba(0, 0, 0, 0.2);");
+            expect(css).toContain("background: var(--scrim);");
             expect(css).toContain("backdrop-filter: blur(7px);");
         });
 
         it("implements Figma outer glass card (400px width, rgba(255, 255, 255, 0.6), radius 16px, padding 16px)", () => {
             expect(css).toContain("width: 400px;");
-            expect(css).toContain("background: rgba(255, 255, 255, 0.6);");
+            expect(css).toContain("background: color-mix(in srgb, var(--surface-1) 60%, transparent);");
             expect(css).toContain("border-radius: 16px;");
             expect(css).toContain("padding: 16px;");
         });
@@ -145,15 +145,15 @@ describe("User Dashboard Documents Modals Redesign (Figma Parity)", () => {
             expect(css).toContain(".doc-delete-icon");
             expect(css).toContain("width: 68px");
             expect(css).toContain("height: 68px");
-            expect(css).toContain("background: #FEF2F2");
-            expect(css).toContain("color: #EF4444");
+            expect(css).toContain("background: var(--danger-bg)");
+            expect(css).toContain("color: var(--danger-bright)");
             expect(css).toContain("border-radius: 100px");
         });
 
         it("implements 336x70 preview target card with #FFFFFF, border #EBEBEB, radius 12px", () => {
             expect(css).toContain(".doc-delete-target");
             expect(css).toContain("height: 70px");
-            expect(css).toContain("border: 1px solid #EBEBEB");
+            expect(css).toContain("border: 1px solid var(--border-neutral)");
             expect(css).toContain("border-radius: 12px");
         });
 
@@ -161,18 +161,18 @@ describe("User Dashboard Documents Modals Redesign (Figma Parity)", () => {
             expect(css).toContain(".doc-delete-check input[type=\"checkbox\"]");
             expect(css).toContain("width: 20px");
             expect(css).toContain("height: 20px");
-            expect(css).toContain("border: 1.5px solid #EBEBEB");
+            expect(css).toContain("border: 1.5px solid var(--border-neutral)");
         });
 
         it("implements 336x140 dropzone with #F2F3F2, dashed border #E2E8F0, and 42x42 icon square", () => {
             expect(css).toContain(".doc-upload-drop");
             expect(css).toContain("height: 140px;");
-            expect(css).toContain("background: #F2F3F2;");
-            expect(css).toContain("border: 1px dashed #E2E8F0;");
+            expect(css).toContain("background: var(--x-bg-f2f3f2);");
+            expect(css).toContain("border: 1px dashed var(--border-default);");
             expect(css).toContain(".doc-upload-icon-sq");
             expect(css).toContain("width: 42px;");
             expect(css).toContain("height: 42px;");
-            expect(css).toContain("background: #E2E4E2;");
+            expect(css).toContain("background: var(--x-bg-e2e4e2);");
         });
 
         it("implements 48px input fields and 46px action buttons with radius 6px", () => {

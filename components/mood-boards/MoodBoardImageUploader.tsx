@@ -234,11 +234,11 @@ export default function MoodBoardImageUploader({
                 display: "flex",
                 alignItems: "center",
                 gap: 8,
-                background: "#FEF2F2",
-                border: "1px solid #FECACA",
+                background: "var(--danger-bg)",
+                border: "1px solid var(--danger-border)",
                 borderRadius: 6,
                 padding: "8px 12px",
-                color: "#B91C1C",
+                color: "var(--danger-fg)",
                 fontSize: 13,
               }}
             >
@@ -257,7 +257,7 @@ export default function MoodBoardImageUploader({
                   marginBottom: 10,
                   fontSize: 13,
                   fontWeight: 600,
-                  color: "#0F172A",
+                  color: "var(--text-primary)",
                 }}
               >
                 <span>Selected Images ({pendingFiles.length})</span>
@@ -267,7 +267,7 @@ export default function MoodBoardImageUploader({
                     style={{
                       background: "transparent",
                       border: "none",
-                      color: "#64748B",
+                      color: "var(--text-tertiary)",
                       fontSize: 12,
                       cursor: "pointer",
                       textDecoration: "underline",
@@ -299,8 +299,8 @@ export default function MoodBoardImageUploader({
                       position: "relative",
                       borderRadius: 6,
                       overflow: "hidden",
-                      border: "1px solid #E2E8F0",
-                      background: "#F8FAFC",
+                      border: "1px solid var(--border-default)",
+                      background: "var(--surface-2)",
                       aspectRatio: "1/1",
                     }}
                   >
@@ -316,12 +316,12 @@ export default function MoodBoardImageUploader({
                         style={{
                           position: "absolute",
                           inset: 0,
-                          background: "rgba(15, 23, 42, 0.55)",
+                          background: "color-mix(in srgb, var(--scrim-ink) 55%, transparent)",
                           display: "flex",
                           flexDirection: "column",
                           alignItems: "center",
                           justifyContent: "center",
-                          color: "#fff",
+                          color: "var(--on-brand)",
                           fontSize: 11,
                           gap: 4,
                         }}
@@ -338,8 +338,8 @@ export default function MoodBoardImageUploader({
                           position: "absolute",
                           top: 4,
                           right: 4,
-                          background: "rgba(15, 23, 42, 0.75)",
-                          color: "#fff",
+                          background: "color-mix(in srgb, var(--scrim-ink) 75%, transparent)",
+                          color: "var(--on-brand)",
                           border: "none",
                           borderRadius: "50%",
                           width: 20,
@@ -359,8 +359,8 @@ export default function MoodBoardImageUploader({
                         bottom: 0,
                         left: 0,
                         right: 0,
-                        background: "rgba(0,0,0,0.6)",
-                        color: "#fff",
+                        background: "color-mix(in srgb, var(--scrim-black) 60%, transparent)",
+                        color: "var(--on-brand)",
                         fontSize: 10,
                         padding: "2px 4px",
                         whiteSpace: "nowrap",

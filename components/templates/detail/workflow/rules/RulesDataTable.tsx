@@ -20,6 +20,7 @@ import {
   RulePriority,
   formatActionSummary,
 } from "@/lib/templates/rules-domain";
+import ActionMenu from "@/components/ui/ActionMenu";
 
 interface RulesDataTableProps {
   rules: WorkflowRule[];
@@ -128,10 +129,10 @@ export default function RulesDataTable({
           {paginatedRules.length === 0 ? (
             <tr>
               <td colSpan={10} style={{ textAlign: "center", padding: "48px 20px" }}>
-                <p style={{ margin: "0 0 8px 0", fontSize: 16, fontWeight: 600, color: "#0F172A" }}>
+                <p style={{ margin: "0 0 8px 0", fontSize: 16, fontWeight: 600, color: "var(--text-primary)" }}>
                   No workflow rules configured
                 </p>
-                <p style={{ margin: "0 0 20px 0", fontSize: 14, color: "#64748B" }}>
+                <p style={{ margin: "0 0 20px 0", fontSize: 14, color: "var(--text-tertiary)" }}>
                   Create your first workflow rule to automate actions for projects created from this template.
                 </p>
                 <button
@@ -162,14 +163,14 @@ export default function RulesDataTable({
                 >
                   {/* Column 1: Grip drag icon */}
                   <td style={{ width: "32px", padding: "8px 4px 8px 12px" }}>
-                    <div style={{ display: "flex", alignItems: "center", justifyContent: "center", color: "#B8B9B9", cursor: "grab" }}>
+                    <div style={{ display: "flex", alignItems: "center", justifyContent: "center", color: "var(--x-text-b8b9b9)", cursor: "grab" }}>
                       <GripVertical size={14} />
                     </div>
                   </td>
 
                   {/* Column 2: # */}
                   <td className="center" style={{ width: "32px", padding: "8px 8px" }}>
-                    <span style={{ fontSize: 14, fontWeight: 500, color: "#64748B" }}>
+                    <span style={{ fontSize: 14, fontWeight: 500, color: "var(--text-tertiary)" }}>
                       {String(rowNumber).padStart(2, "0")}
                     </span>
                   </td>
@@ -235,10 +236,10 @@ export default function RulesDataTable({
                             top: 26,
                             left: 0,
                             zIndex: 40,
-                            background: "#FFFFFF",
+                            background: "var(--surface-1)",
                             borderRadius: 6,
-                            border: "1px solid #E2E8F0",
-                            boxShadow: "0 4px 14px rgba(0,0,0,0.12)",
+                            border: "1px solid var(--border-default)",
+                            boxShadow: "0 4px 14px color-mix(in srgb, var(--shadow-black) 12%, transparent)",
                             minWidth: 110,
                             padding: "4px 0",
                           }}
@@ -300,7 +301,7 @@ export default function RulesDataTable({
                           background: "transparent",
                           border: "none",
                           cursor: "pointer",
-                          color: "#64748B",
+                          color: "var(--text-tertiary)",
                           display: "flex",
                           alignItems: "center",
                           justifyContent: "center",
@@ -315,139 +316,141 @@ export default function RulesDataTable({
                       </button>
 
                       {isKebabOpen && (
-                        <div
-                          style={{
-                            position: "absolute",
-                            top: 28,
-                            right: 0,
-                            zIndex: 50,
-                            background: "#FFFFFF",
-                            borderRadius: 6,
-                            border: "1px solid #E2E8F0",
-                            boxShadow: "0 4px 16px rgba(0,0,0,0.12)",
-                            minWidth: 150,
-                            padding: "6px 0",
-                          }}
-                        >
-                          <button
-                            type="button"
+                        <ActionMenu>
+                          <div
                             style={{
-                              width: "100%",
-                              display: "flex",
-                              alignItems: "center",
-                              gap: 8,
-                              padding: "8px 12px",
-                              border: "none",
-                              background: "transparent",
-                              cursor: "pointer",
-                              fontSize: 13,
-                              color: "#0F172A",
-                              textAlign: "left",
-                            }}
-                            onClick={() => {
-                              onSelectRule(rule);
-                              setOpenKebabId(null);
+                              position: "absolute",
+                              top: 28,
+                              right: 0,
+                              zIndex: 50,
+                              background: "var(--surface-1)",
+                              borderRadius: 6,
+                              border: "1px solid var(--border-default)",
+                              boxShadow: "0 4px 16px color-mix(in srgb, var(--shadow-black) 12%, transparent)",
+                              minWidth: 150,
+                              padding: "6px 0",
                             }}
                           >
-                            <Eye size={13} color="#64748B" />
-                            <span>View Details</span>
-                          </button>
-                          <button
-                            type="button"
-                            style={{
-                              width: "100%",
-                              display: "flex",
-                              alignItems: "center",
-                              gap: 8,
-                              padding: "8px 12px",
-                              border: "none",
-                              background: "transparent",
-                              cursor: "pointer",
-                              fontSize: 13,
-                              color: "#0F172A",
-                              textAlign: "left",
-                            }}
-                            onClick={() => {
-                              onEditRule(rule);
-                              setOpenKebabId(null);
-                            }}
-                          >
-                            <Edit3 size={13} color="#64748B" />
-                            <span>Edit Rule</span>
-                          </button>
-                          <button
-                            type="button"
-                            style={{
-                              width: "100%",
-                              display: "flex",
-                              alignItems: "center",
-                              gap: 8,
-                              padding: "8px 12px",
-                              border: "none",
-                              background: "transparent",
-                              cursor: "pointer",
-                              fontSize: 13,
-                              color: "#0F172A",
-                              textAlign: "left",
-                            }}
-                            onClick={() => {
-                              onDuplicateRule(rule);
-                              setOpenKebabId(null);
-                            }}
-                          >
-                            <Copy size={13} color="#64748B" />
-                            <span>Duplicate</span>
-                          </button>
-                          <button
-                            type="button"
-                            style={{
-                              width: "100%",
-                              display: "flex",
-                              alignItems: "center",
-                              gap: 8,
-                              padding: "8px 12px",
-                              border: "none",
-                              background: "transparent",
-                              cursor: "pointer",
-                              fontSize: 13,
-                              color: "#0F172A",
-                              textAlign: "left",
-                            }}
-                            onClick={() => {
-                              onToggleStatus(rule.id);
-                              setOpenKebabId(null);
-                            }}
-                          >
-                            <CheckCircle size={13} color="#64748B" />
-                            <span>
-                              {rule.status === "ACTIVE" ? "Deactivate" : "Activate"}
-                            </span>
-                          </button>
-                          <hr style={{ border: "none", borderTop: "1px solid #EBEBEB", margin: "4px 0" }} />
-                          <button
-                            type="button"
-                            style={{
-                              width: "100%",
-                              display: "flex",
-                              alignItems: "center",
-                              gap: 8,
-                              padding: "8px 12px",
-                              border: "none",
-                              background: "transparent",
-                              cursor: "pointer",
-                              fontSize: 13,
-                              color: "#DC2626",
-                              textAlign: "left",
-                            }}
-                            onClick={() => {
-                              onDeleteRule(rule.id);
-                              setOpenKebabId(null);
-                            }}
-                          >
-                            <Trash2 size={13} color="#DC2626" />
-                            <span>Delete Rule</span>
-                          </button>
-                        </div>
+                            <button
+                              type="button"
+                              style={{
+                                width: "100%",
+                                display: "flex",
+                                alignItems: "center",
+                                gap: 8,
+                                padding: "8px 12px",
+                                border: "none",
+                                background: "transparent",
+                                cursor: "pointer",
+                                fontSize: 13,
+                                color: "var(--text-primary)",
+                                textAlign: "left",
+                              }}
+                              onClick={() => {
+                                onSelectRule(rule);
+                                setOpenKebabId(null);
+                              }}
+                            >
+                              <Eye size={13} color="var(--text-tertiary)" />
+                              <span>View Details</span>
+                            </button>
+                            <button
+                              type="button"
+                              style={{
+                                width: "100%",
+                                display: "flex",
+                                alignItems: "center",
+                                gap: 8,
+                                padding: "8px 12px",
+                                border: "none",
+                                background: "transparent",
+                                cursor: "pointer",
+                                fontSize: 13,
+                                color: "var(--text-primary)",
+                                textAlign: "left",
+                              }}
+                              onClick={() => {
+                                onEditRule(rule);
+                                setOpenKebabId(null);
+                              }}
+                            >
+                              <Edit3 size={13} color="var(--text-tertiary)" />
+                              <span>Edit Rule</span>
+                            </button>
+                            <button
+                              type="button"
+                              style={{
+                                width: "100%",
+                                display: "flex",
+                                alignItems: "center",
+                                gap: 8,
+                                padding: "8px 12px",
+                                border: "none",
+                                background: "transparent",
+                                cursor: "pointer",
+                                fontSize: 13,
+                                color: "var(--text-primary)",
+                                textAlign: "left",
+                              }}
+                              onClick={() => {
+                                onDuplicateRule(rule);
+                                setOpenKebabId(null);
+                              }}
+                            >
+                              <Copy size={13} color="var(--text-tertiary)" />
+                              <span>Duplicate</span>
+                            </button>
+                            <button
+                              type="button"
+                              style={{
+                                width: "100%",
+                                display: "flex",
+                                alignItems: "center",
+                                gap: 8,
+                                padding: "8px 12px",
+                                border: "none",
+                                background: "transparent",
+                                cursor: "pointer",
+                                fontSize: 13,
+                                color: "var(--text-primary)",
+                                textAlign: "left",
+                              }}
+                              onClick={() => {
+                                onToggleStatus(rule.id);
+                                setOpenKebabId(null);
+                              }}
+                            >
+                              <CheckCircle size={13} color="var(--text-tertiary)" />
+                              <span>
+                                {rule.status === "ACTIVE" ? "Deactivate" : "Activate"}
+                              </span>
+                            </button>
+                            <hr style={{ border: "none", borderTop: "1px solid var(--border-neutral)", margin: "4px 0" }} />
+                            <button
+                              type="button"
+                              style={{
+                                width: "100%",
+                                display: "flex",
+                                alignItems: "center",
+                                gap: 8,
+                                padding: "8px 12px",
+                                border: "none",
+                                background: "transparent",
+                                cursor: "pointer",
+                                fontSize: 13,
+                                color: "var(--danger-solid)",
+                                textAlign: "left",
+                              }}
+                              onClick={() => {
+                                onDeleteRule(rule.id);
+                                setOpenKebabId(null);
+                              }}
+                            >
+                              <Trash2 size={13} color="var(--danger-solid)" />
+                              <span>Delete Rule</span>
+                            </button>
+                          </div>
+                        </ActionMenu>
                       )}
                     </div>
                   </td>

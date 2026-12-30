@@ -25,18 +25,18 @@ describe("Costing Scenarios Redesign (Figma CSS Accurate)", () => {
     it("uses scoped costing-page-shell and applies Figma atmospheric linear gradient", () => {
       expect(pageContent).toContain('import "./costing-redesign.css"');
       expect(cssContent).toContain(".costing-page-shell");
-      expect(cssContent).toContain("background: linear-gradient(180deg, #2563eb -371.16%, rgba(37, 99, 235, 0) 100%)");
+      expect(cssContent).toContain("background: linear-gradient(180deg, var(--brand) -371.16%, color-mix(in srgb, var(--info-solid) 0%, transparent) 100%)");
       expect(cssContent).toContain("opacity: 0.5");
     });
 
     it("maintains Urbanist typography and Figma color tokens", () => {
-      expect(cssContent).toContain("#2563EB"); // Primary blue
-      expect(cssContent).toContain("#0F172A"); // Dark text
-      expect(cssContent).toContain("#64748B"); // Slate label text
-      expect(cssContent).toContain("#E4ECFB"); // Table header background
-      expect(cssContent).toContain("#16A34A"); // Margin and favorable variance green
-      expect(cssContent).toContain("#EF4444"); // Unfavorable variance red
-      expect(cssContent).toContain("#EBEBEB"); // Row divider line
+      expect(cssContent).toContain("var(--link)"); // Primary blue
+      expect(cssContent).toContain("var(--text-primary)"); // Dark text
+      expect(cssContent).toContain("var(--text-tertiary)"); // Slate label text
+      expect(cssContent).toContain("var(--tint-blue-3)"); // Table header background
+      expect(cssContent).toContain("var(--success-solid)"); // Margin and favorable variance green
+      expect(cssContent).toContain("var(--danger-bright)"); // Unfavorable variance red
+      expect(cssContent).toContain("var(--border-neutral)"); // Row divider line
     });
   });
 
@@ -66,7 +66,7 @@ describe("Costing Scenarios Redesign (Figma CSS Accurate)", () => {
     it("renders costing-scenarios-card container matching Figma auto layout and glass styling", () => {
       expect(tabContent).toContain('className="costing-scenarios-card"');
       expect(cssContent).toContain(".costing-scenarios-card {");
-      expect(cssContent).toContain("background: rgba(255, 255, 255, 0.6);");
+      expect(cssContent).toContain("background: color-mix(in srgb, var(--surface-1) 60%, transparent);");
       expect(cssContent).toContain("border-radius: 6px;");
       expect(cssContent).toContain("padding: 20px;");
       expect(cssContent).toContain("gap: 12px;");
@@ -87,7 +87,7 @@ describe("Costing Scenarios Redesign (Figma CSS Accurate)", () => {
       expect(tabContent).toContain('className="costing-scenarios-table-header"');
       expect(cssContent).toContain(".costing-scenarios-table-header {");
       expect(cssContent).toContain("height: 36px;");
-      expect(cssContent).toContain("background: #E4ECFB;");
+      expect(cssContent).toContain("background: var(--tint-blue-3);");
       expect(cssContent).toContain("border-radius: 8px;");
     });
 
@@ -163,7 +163,7 @@ describe("Costing Scenarios Redesign (Figma CSS Accurate)", () => {
       expect(cssContent).toContain(".costing-scenarios-row {");
       expect(cssContent).toContain("height: 56px;");
       expect(cssContent).toContain(".costing-scenarios-td {");
-      expect(cssContent).toContain("border-bottom: 1px solid #EBEBEB;");
+      expect(cssContent).toContain("border-bottom: 1px solid var(--border-neutral);");
     });
 
     it("renders checkbox button with 20px x 20px dimensions, rounded 4px and #2563EB checked state", () => {
@@ -172,28 +172,28 @@ describe("Costing Scenarios Redesign (Figma CSS Accurate)", () => {
       expect(cssContent).toContain("height: 20px;");
       expect(cssContent).toContain("border-radius: 4px;");
       expect(cssContent).toContain(".costing-scenarios-checkbox-btn.is-checked {");
-      expect(cssContent).toContain("background: #2563EB;");
+      expect(cssContent).toContain("background: var(--brand);");
     });
 
     it("renders scenario type badge with subtle slate background", () => {
       expect(tabContent).toContain("costing-sc-type-badge");
       expect(cssContent).toContain(".costing-sc-type-badge {");
-      expect(cssContent).toContain("background: rgba(100, 116, 139, 0.12);");
+      expect(cssContent).toContain("background: color-mix(in srgb, var(--text-tertiary) 12%, transparent);");
       expect(cssContent).toContain("border-radius: 4px;");
     });
 
     it("renders status badges with proper pill background and color styles", () => {
       expect(tabContent).toContain("costing-sc-status-badge");
       expect(cssContent).toContain(".costing-sc-status-badge.status-active");
-      expect(cssContent).toContain("background: #ECFDF5;");
-      expect(cssContent).toContain("color: #16A34A;");
+      expect(cssContent).toContain("background: var(--x-bg-ecfdf5);");
+      expect(cssContent).toContain("color: var(--success-solid);");
       expect(cssContent).toContain(".costing-sc-status-badge.status-applied");
       expect(cssContent).toContain(".costing-sc-status-badge.status-quoted");
-      expect(cssContent).toContain("background: #EFF6FF;");
-      expect(cssContent).toContain("color: #2563EB;");
+      expect(cssContent).toContain("background: var(--info-bg);");
+      expect(cssContent).toContain("color: var(--link);");
       expect(cssContent).toContain(".costing-sc-status-badge.status-draft");
-      expect(cssContent).toContain("background: #F1F5F9;");
-      expect(cssContent).toContain("color: #64748B;");
+      expect(cssContent).toContain("background: var(--surface-3);");
+      expect(cssContent).toContain("color: var(--text-tertiary);");
     });
 
     it("renders row action menu with CostingMoreMenu", () => {

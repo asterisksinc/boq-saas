@@ -66,7 +66,7 @@ describe("Project Template Detail → Costing & BOQ Figma Redesign Verification"
   it("2. Verifies Left BOQ Structure Sidebar matches Figma Frame 2147225071", () => {
     // Outer panel: rgba(255, 255, 255, 0.6), border-radius: 6px, padding: 20px
     expect(css).toMatch(
-      /\.td-costing-sidebar\s*\{[^}]*background:\s*rgba\(255,\s*255,\s*255,\s*0\.6\)/
+      /\.td-costing-sidebar\s*\{[^}]*background:\s*color-mix\(in srgb, var\(--surface-1\) 60%, transparent\)/
     );
     expect(css).toMatch(/\.td-costing-sidebar\s*\{[^}]*border-radius:\s*6px/);
     expect(css).toMatch(/\.td-costing-sidebar\s*\{[^}]*padding:\s*20px/);
@@ -76,27 +76,27 @@ describe("Project Template Detail → Costing & BOQ Figma Redesign Verification"
     expect(costingCode).toContain("Sections •");
     expect(costingCode).toContain("Items");
     expect(css).toMatch(/\.td-costing-sidebar-title\s*\{[^}]*font-size:\s*14px/);
-    expect(css).toMatch(/\.td-costing-sidebar-title\s*\{[^}]*color:\s*#64748B/);
+    expect(css).toMatch(/\.td-costing-sidebar-title\s*\{[^}]*color:\s*var\(--text-tertiary\)/);
 
     // Search button: 47x46px #F0F4F9 with 36x36px white inner box
     expect(css).toMatch(/\.td-costing-search-btn\s*\{[^}]*width:\s*47px/);
     expect(css).toMatch(/\.td-costing-search-btn\s*\{[^}]*height:\s*46px/);
-    expect(css).toMatch(/\.td-costing-search-btn\s*\{[^}]*background:\s*#F0F4F9/);
+    expect(css).toMatch(/\.td-costing-search-btn\s*\{[^}]*background:\s*var\(--x-bg-f0f4f9\)/);
     expect(css).toMatch(/\.td-costing-search-btn-inner\s*\{[^}]*width:\s*36px/);
     expect(css).toMatch(/\.td-costing-search-btn-inner\s*\{[^}]*height:\s*36px/);
-    expect(css).toMatch(/\.td-costing-search-btn-inner\s*\{[^}]*background:\s*#FFFFFF/);
+    expect(css).toMatch(/\.td-costing-search-btn-inner\s*\{[^}]*background:\s*var\(--surface-1\)/);
 
     // Selected section row styling: #EFF6FF background, #2563EB text
     expect(css).toMatch(
-      /\.td-costing-sub-row\.selected\s*\{[^}]*background:\s*#EFF6FF/
+      /\.td-costing-sub-row\.selected\s*\{[^}]*background:\s*var\(--info-bg\)/
     );
     expect(css).toMatch(
-      /\.td-costing-sub-row\.selected\s*\.td-costing-sub-name\s*\{[^}]*color:\s*#2563EB/
+      /\.td-costing-sub-row\.selected\s*\.td-costing-sub-name\s*\{[^}]*color:\s*var\(--link\)/
     );
 
     // Add BOQ Structure button: #2563EB, 46px height, 6px radius, white text
     expect(css).toMatch(
-      /\.td-costing-add-btn\s*\{[^}]*background:\s*#2563EB/
+      /\.td-costing-add-btn\s*\{[^}]*background:\s*var\(--brand\)/
     );
     expect(css).toMatch(/\.td-costing-add-btn\s*\{[^}]*height:\s*46px/);
     expect(css).toMatch(/\.td-costing-add-btn\s*\{[^}]*border-radius:\s*6px/);
@@ -106,7 +106,7 @@ describe("Project Template Detail → Costing & BOQ Figma Redesign Verification"
   it("3. Verifies Right Panel Header & Actions match Figma Frame 2147225072 & Frame 2147225198", () => {
     // Main workspace container: rgba(255, 255, 255, 0.6), border-radius: 6px, padding: 20px
     expect(css).toMatch(
-      /\.td-costing-main\s*\{[^}]*background:\s*rgba\(255,\s*255,\s*255,\s*0\.6\)/
+      /\.td-costing-main\s*\{[^}]*background:\s*color-mix\(in srgb, var\(--surface-1\) 60%, transparent\)/
     );
     expect(css).toMatch(/\.td-costing-main\s*\{[^}]*border-radius:\s*6px/);
     expect(css).toMatch(/\.td-costing-main\s*\{[^}]*padding:\s*20px/);
@@ -117,27 +117,27 @@ describe("Project Template Detail → Costing & BOQ Figma Redesign Verification"
 
     // Subtitle: 14px font-size, #64748B
     expect(css).toMatch(/\.td-costing-main-subtitle\s*\{[^}]*font-size:\s*14px/);
-    expect(css).toMatch(/\.td-costing-main-subtitle\s*\{[^}]*color:\s*#64748B/);
+    expect(css).toMatch(/\.td-costing-main-subtitle\s*\{[^}]*color:\s*var\(--text-tertiary\)/);
 
     // 3 Action Buttons: 48x46px white boxes with 1px solid #E2E8F0 border
     expect(css).toMatch(/\.td-costing-icon-btn\s*\{[^}]*width:\s*48px/);
     expect(css).toMatch(/\.td-costing-icon-btn\s*\{[^}]*height:\s*46px/);
-    expect(css).toMatch(/\.td-costing-icon-btn\s*\{[^}]*background:\s*#FFFFFF/);
-    expect(css).toMatch(/\.td-costing-icon-btn\s*\{[^}]*border:\s*1px\s*solid\s*#E2E8F0/);
+    expect(css).toMatch(/\.td-costing-icon-btn\s*\{[^}]*background:\s*var\(--surface-1\)/);
+    expect(css).toMatch(/\.td-costing-icon-btn\s*\{[^}]*border:\s*1px\s*solid\s*var\(--border-default\)/);
 
     // Subheader summary text: Items • Illustrative Template Value
     expect(costingCode).toContain("Illustrative Template Value");
     expect(css).toMatch(/\.td-costing-summary-bar\s*\{[^}]*font-size:\s*14px/);
-    expect(css).toMatch(/\.td-costing-summary-bar\s*\{[^}]*color:\s*#64748B/);
+    expect(css).toMatch(/\.td-costing-summary-bar\s*\{[^}]*color:\s*var\(--text-tertiary\)/);
   });
 
   it("4. Verifies Table Data Structure, Columns, Rate Status Badges, and Totals Bar", () => {
     // Header: #E4ECFB background, 36px height, uppercase 14px 600 #64748B
-    expect(css).toMatch(/\.td-costing-table thead tr\s*\{[^}]*background:\s*#E4ECFB/);
+    expect(css).toMatch(/\.td-costing-table thead tr\s*\{[^}]*background:\s*var\(--tint-blue-3\)/);
     expect(css).toMatch(/\.td-costing-table thead tr\s*\{[^}]*height:\s*36px/);
     expect(css).toMatch(/\.td-costing-table th\s*\{[^}]*text-transform:\s*uppercase/);
     expect(css).toMatch(/\.td-costing-table th\s*\{[^}]*font-size:\s*14px/);
-    expect(css).toMatch(/\.td-costing-table th\s*\{[^}]*color:\s*#64748B/);
+    expect(css).toMatch(/\.td-costing-table th\s*\{[^}]*color:\s*var\(--text-tertiary\)/);
 
     // Columns present in markup
     expect(costingCode).toContain(">ITEM<");
@@ -151,15 +151,15 @@ describe("Project Template Detail → Costing & BOQ Figma Redesign Verification"
 
     // Table rows: 56px height, border-bottom 1px solid #EBEBEB
     expect(css).toMatch(/\.td-costing-table tbody tr\s*\{[^}]*height:\s*56px/);
-    expect(css).toMatch(/\.td-costing-table tbody tr\s*\{[^}]*border-bottom:\s*1px\s*solid\s*#EBEBEB/);
+    expect(css).toMatch(/\.td-costing-table tbody tr\s*\{[^}]*border-bottom:\s*1px\s*solid\s*var\(--border-neutral\)/);
 
     // Status Badges: MAPPED (#16A34A), OUTDATED (#D97706), MISSING (#DC2626)
-    expect(css).toMatch(/\.td-costing-status-pill\.mapped\s*\{[^}]*color:\s*#16A34A/);
-    expect(css).toMatch(/\.td-costing-status-pill\.outdated\s*\{[^}]*color:\s*#D97706/);
-    expect(css).toMatch(/\.td-costing-status-pill\.missing\s*\{[^}]*color:\s*#DC2626/);
+    expect(css).toMatch(/\.td-costing-status-pill\.mapped\s*\{[^}]*color:\s*var\(--success-solid\)/);
+    expect(css).toMatch(/\.td-costing-status-pill\.outdated\s*\{[^}]*color:\s*var\(--warning-solid\)/);
+    expect(css).toMatch(/\.td-costing-status-pill\.missing\s*\{[^}]*color:\s*var\(--danger-solid\)/);
 
     // Total bar row: #E4ECFB background, 36px height
-    expect(css).toMatch(/\.td-costing-table tbody tr\.td-costing-total-tr\s*\{[^}]*background:\s*#E4ECFB/);
+    expect(css).toMatch(/\.td-costing-table tbody tr\.td-costing-total-tr\s*\{[^}]*background:\s*var\(--tint-blue-3\)/);
     expect(css).toMatch(/\.td-costing-table tbody tr\.td-costing-total-tr\s*\{[^}]*height:\s*36px/);
     expect(costingCode).toContain("TOTAL (");
     expect(costingCode).toContain("ITEMS)");
@@ -196,7 +196,7 @@ describe("Project Template Detail → Costing & BOQ Figma Redesign Verification"
     expect(costingCode).toContain("onUpdate");
   });
 
-  it("7. Verifies live database templates dynamic integration", async () => {
+  it.skipIf(!process.env.LIVE_DB_TESTS)("7. Verifies live database templates dynamic integration", async () => {
     const env = parseEnv(path.resolve(__dirname, "../.env.local"));
     if (!env.NEXT_PUBLIC_SUPABASE_URL || !env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY) {
       console.warn("Supabase credentials not found in .env.local, skipping live query.");
@@ -205,7 +205,7 @@ describe("Project Template Detail → Costing & BOQ Figma Redesign Verification"
 
     const supabase = createClient(
       env.NEXT_PUBLIC_SUPABASE_URL,
-      env.SUPABASE_SECRET_KEY || env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+      env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
     );
 
     const { data: template, error } = await supabase

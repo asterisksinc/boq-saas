@@ -39,11 +39,11 @@ describe("BOQ Template Detail → Rules Tab Figma Redesign Verification", () => 
     expect(css).toContain(".boq-rules-title");
     expect(css).toContain(".boq-rules-desc");
     expect(css).toContain(".boq-rules-search-box");
-    expect(css).toContain("background: #F0F4F9");
+    expect(css).toContain("background: var(--x-bg-f0f4f9)");
     expect(css).toContain("width: 270px");
     expect(css).toContain("height: 46px");
     expect(css).toContain(".boq-rules-create-btn");
-    expect(css).toContain("background: #2563EB");
+    expect(css).toContain("background: var(--brand)");
     expect(css).toContain("min-width: 132px");
     expect(css).toContain("height: 46px");
     expect(css).toContain(".boq-rules-icon-btn");
@@ -55,22 +55,22 @@ describe("BOQ Template Detail → Rules Tab Figma Redesign Verification", () => 
     const css = fs.readFileSync(cssPath, "utf-8");
     expect(css).toContain(".boq-rules-metrics-grid");
     expect(css).toContain(".boq-rules-metric-card");
-    expect(css).toContain("background: rgba(255, 255, 255, 0.6)");
+    expect(css).toContain("background: color-mix(in srgb, var(--surface-1) 60%, transparent)");
     expect(css).toContain(".boq-rules-metric-val.accent");
-    expect(css).toContain("#16A34A"); // Green for indicative base cost
+    expect(css).toContain("var(--success-solid)"); // Green for indicative base cost
     expect(css).toContain(".boq-rules-metric-val.blue");
-    expect(css).toContain("#2563EB"); // Blue for rate mapping
+    expect(css).toContain("var(--link)"); // Blue for rate mapping
     expect(css).toContain(".boq-rules-metric-sub");
   });
 
   it("6. Verifies CSS specifications for Rule Category Filter Bar (Frame 2147225291)", () => {
     const css = fs.readFileSync(cssPath, "utf-8");
     expect(css).toContain(".boq-rules-filter-bar");
-    expect(css).toContain("background: #FFFFFF");
-    expect(css).toContain("border: 1px solid #E2E8F0");
+    expect(css).toContain("background: var(--surface-1)");
+    expect(css).toContain("border: 1px solid var(--border-default)");
     expect(css).toContain(".boq-rules-filter-btn.active");
-    expect(css).toContain("background: #EFF6FF");
-    expect(css).toContain("color: #2563EB");
+    expect(css).toContain("background: var(--info-bg)");
+    expect(css).toContain("color: var(--link)");
     expect(css).toContain(".boq-rules-filter-badge");
   });
 
@@ -78,7 +78,7 @@ describe("BOQ Template Detail → Rules Tab Figma Redesign Verification", () => 
     const css = fs.readFileSync(cssPath, "utf-8");
     expect(css).toContain(".boq-rules-table-container");
     expect(css).toContain(".boq-rules-table");
-    expect(css).toContain("background: #E4ECFB"); // Header background
+    expect(css).toContain("background: var(--tint-blue-3)"); // Header background
     expect(css).toContain(".boq-rules-th-name");
     expect(css).toContain(".boq-rules-th-scope");
     expect(css).toContain(".boq-rules-th-val");

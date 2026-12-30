@@ -94,7 +94,7 @@ describe("BOQ Redesign - Empty and Populated States Validation", () => {
 
         it("styles the empty state with a semi-transparent surface", () => {
             expect(cssContent).toContain(".boq-content-surface-redesign {");
-            expect(cssContent).toContain("background: rgba(255, 255, 255, 0.6);");
+            expect(cssContent).toContain("background: color-mix(in srgb, var(--surface-1) 60%, transparent);");
             expect(cssContent).toContain("border-radius: 6px;");
             expect(cssContent).toContain(".boq-empty-container-redesign {");
         });
@@ -119,7 +119,7 @@ describe("BOQ Redesign - Empty and Populated States Validation", () => {
 
         it("matches Figma table header styling (#E4ECFB background, 36px height, 8px radius)", () => {
             expect(cssContent).toContain(".boq-th-row-redesign {");
-            expect(cssContent).toContain("background: #E4ECFB;");
+            expect(cssContent).toContain("background: var(--tint-blue-3);");
             expect(cssContent).toContain("height: 36px;");
             expect(cssContent).toContain("border-radius: 8px;");
         });
@@ -127,27 +127,27 @@ describe("BOQ Redesign - Empty and Populated States Validation", () => {
         it("matches Figma table row styling (56px height, #EBEBEB divider)", () => {
             expect(cssContent).toContain(".boq-tr-redesign {");
             expect(cssContent).toContain("height: 56px;");
-            expect(cssContent).toContain("border-bottom: 1px solid #EBEBEB;");
+            expect(cssContent).toContain("border-bottom: 1px solid var(--border-neutral);");
         });
 
         it("matches Figma status badge pills with correct colors", () => {
             expect(cssContent).toContain(".boq-status-badge-redesign.draft {");
-            expect(cssContent).toContain("background: rgba(100, 116, 139, 0.12);");
-            expect(cssContent).toContain("color: #64748B;");
+            expect(cssContent).toContain("background: color-mix(in srgb, var(--text-tertiary) 12%, transparent);");
+            expect(cssContent).toContain("color: var(--text-tertiary);");
 
             expect(cssContent).toContain(".boq-status-badge-redesign.approved {");
-            expect(cssContent).toContain("background: rgba(22, 163, 74, 0.12);");
-            expect(cssContent).toContain("color: #16A34A;");
+            expect(cssContent).toContain("background: color-mix(in srgb, var(--success-solid) 12%, transparent);");
+            expect(cssContent).toContain("color: var(--success-solid);");
 
             expect(cssContent).toContain(".boq-status-badge-redesign.in-review {");
-            expect(cssContent).toContain("background: rgba(217, 119, 6, 0.12);");
-            expect(cssContent).toContain("color: #D97706;");
+            expect(cssContent).toContain("background: color-mix(in srgb, var(--warning-solid) 12%, transparent);");
+            expect(cssContent).toContain("color: var(--warning-solid);");
         });
 
         it("matches Frame 90 action dropdown menu specifications", () => {
             expect(actionMenuContent).toContain('width: "166px"');
             expect(actionMenuContent).toContain('height: "188px"');
-            expect(actionMenuContent).toContain('border: "1px solid #EBEBEB"');
+            expect(actionMenuContent).toContain('border: "1px solid var(--border-neutral)"');
             expect(actionMenuContent).toContain('borderRadius: "16px"');
             expect(actionMenuContent).toContain("Open Editor");
             expect(actionMenuContent).toContain("Duplicate BOQ");
@@ -161,8 +161,8 @@ describe("BOQ Redesign - Empty and Populated States Validation", () => {
             expect(pageContent).toContain("Show per Page:");
             expect(pageContent).toContain("boq-page-size-select-redesign");
             expect(cssContent).toContain(".boq-page-btn-redesign.active {");
-            expect(cssContent).toContain("background: #E4ECFB;");
-            expect(cssContent).toContain("border: 1px solid #2563EB;");
+            expect(cssContent).toContain("background: var(--tint-blue-3);");
+            expect(cssContent).toContain("border: 1px solid var(--brand);");
         });
     });
 

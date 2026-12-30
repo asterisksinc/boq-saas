@@ -30,21 +30,21 @@ describe("Create New Project UI Layout, Wizard Overlap & Width Alignment Fixes",
 
       // Active / Current step color
       expect(cssSource).toContain(".project-setup-step.current .project-setup-sub {");
-      expect(cssSource).toContain("color: #2563EB;");
+      expect(cssSource).toContain("color: var(--link);");
 
       // Done / Completed step color
       expect(cssSource).toContain(".project-setup-step.done .project-setup-sub {");
-      expect(cssSource).toContain("color: #16A34A;");
+      expect(cssSource).toContain("color: var(--success-solid);");
 
       // Pending step color
       expect(cssSource).toContain(".project-setup-step.pending .project-setup-sub {");
-      expect(cssSource).toContain("color: #94A3B8;");
+      expect(cssSource).toContain("color: var(--text-muted);");
     });
 
     it("includes connector line styling and active progress indicator", () => {
       expect(cssSource).toContain(".project-setup-line {");
       expect(cssSource).toContain(".project-setup-line.active {");
-      expect(cssSource).toContain("background: #2563EB;");
+      expect(cssSource).toContain("background: var(--brand);");
     });
 
     it("supports responsive horizontal scrolling for stepper on screens <= 1120px", () => {

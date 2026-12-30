@@ -11,12 +11,12 @@ describe("Invoices Redesign - Figma CSS & Architecture Verification", () => {
         const css = readFileSync(cssPath, "utf8");
 
         // Primary & Accent colors from Figma CSS
-        expect(css).toContain("#2563EB");
-        expect(css).toContain("#0F172A");
-        expect(css).toContain("#64748B");
-        expect(css).toContain("#E4ECFB"); // Table header background
-        expect(css).toContain("#EBEBEB"); // Table dividers
-        expect(css).toContain("#D90606"); // Overdue red emphasis
+        expect(css).toContain("var(--link)");
+        expect(css).toContain("var(--text-primary)");
+        expect(css).toContain("var(--text-tertiary)");
+        expect(css).toContain("var(--tint-blue-3)"); // Table header background
+        expect(css).toContain("var(--border-neutral)"); // Table dividers
+        expect(css).toContain("var(--x-text-d90606)"); // Overdue red emphasis
         expect(css).toContain("Urbanist");
 
         // Key Figma Auto-Layout Components & Dimensions
@@ -84,7 +84,7 @@ describe("Invoices Redesign - Figma CSS & Architecture Verification", () => {
     it("verifies row action dropdown menu supports all operational workflows", () => {
         const page = readFileSync(pagePath, "utf8");
 
-        expect(page).toContain("View Details");
+        expect(page).toContain("View Invoice");
         expect(page).toContain("Download PDF");
         expect(page).toContain("Send to Client");
         expect(page).toContain("Record Payment");
@@ -101,7 +101,7 @@ describe("Invoices Redesign - Figma CSS & Architecture Verification", () => {
         expect(css).toContain("blur(7px)");
         expect(css).toContain(".invoice-preview-drawer");
         expect(css).toContain("590px");
-        expect(css).toContain("rgba(255, 255, 255, 0.6)");
+        expect(css).toContain("color-mix(in srgb, var(--surface-1) 60%, transparent)");
         expect(css).toContain(".invoice-preview-paper");
         expect(css).toContain(".invoice-preview-paper-header");
         expect(css).toContain(".invoice-preview-meta-card");
@@ -194,7 +194,7 @@ describe("Invoices Redesign - Figma CSS & Architecture Verification", () => {
         expect(page).toContain("Add Item");
         expect(page).toContain("Additional Notes");
         expect(page).toContain("Add any additional notes or payment instructions...");
-        expect(page).toContain("INVOICE PREVIEW");
+        expect(page).toContain("Invoice Preview</h4>");
         expect(page).toContain("Change Template");
         expect(page).toContain("Total Amount");
         expect(page).toContain("/api/v1/boqs");

@@ -43,15 +43,15 @@ describe("BOQ Room Category & Subcategory Redesign (Master Bedroom Figma Fidelit
         it("uses correct Figma color specifications and dimensions", () => {
             // Category panel 310px width and translucent white card background
             expect(cssContent).toContain("width: 310px;");
-            expect(cssContent).toContain("background: rgba(255, 255, 255, 0.6);");
+            expect(cssContent).toContain("background: color-mix(in srgb, var(--surface-1) 60%, transparent);");
             // Primary Blue button #2563EB
-            expect(cssContent).toContain("background: #2563EB;");
+            expect(cssContent).toContain("background: var(--brand);");
             // Table header background #E4ECFB
-            expect(cssContent).toContain("background: #E4ECFB;");
+            expect(cssContent).toContain("background: var(--tint-blue-3);");
             // Amount green #16A34A
-            expect(cssContent).toContain("#16A34A");
+            expect(cssContent).toContain("var(--success-solid)");
             // Border divider #EBEBEB
-            expect(cssContent).toContain("#EBEBEB");
+            expect(cssContent).toContain("var(--border-neutral)");
         });
 
         it("applies Figma classes inside BoqRoomCategoryView component", () => {
@@ -90,7 +90,8 @@ describe("BOQ Room Category & Subcategory Redesign (Master Bedroom Figma Fidelit
 
         it("renders the room title header and Add More Category button", () => {
             expect(roomViewContent).toContain("boq-room-category-panel-title");
-            expect(roomViewContent).toContain("Add More Category");
+            // Figma #112
+            expect(roomViewContent).toContain("Add More Categories");
             expect(roomViewContent).toContain("boq-btn-add-more-category");
         });
 

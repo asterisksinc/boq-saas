@@ -1,4 +1,5 @@
 import { type SupabaseClient } from "@supabase/supabase-js";
+import { DEFAULT_PREFERENCE } from "@/lib/theme";
 import { NextResponse, type NextRequest } from "next/server";
 import { createHash, randomUUID, randomBytes } from "node:crypto";
 import * as XLSX from "xlsx";
@@ -91,8 +92,10 @@ import {
   boqStatusSchema,
   boqRoomSchema,
   boqCategorySchema,
+  boqCategoryBulkSchema,
   boqSubcategorySchema,
   boqItemSchema,
+  boqItemPatchSchema,
   boqTemplateSchema,
   boqTemplatePatchSchema,
   costingCategorySchema,
@@ -168,6 +171,9 @@ import { permissionsFor } from "@/lib/domain/permissions";
 import { handleExpensesApi } from "@/lib/server/expenses";
 import { handlePaymentsApi } from "@/lib/server/payments";
 import { handleAdminApi } from "@/lib/server/admin";
+import { compareAndSet } from "@/lib/server/compare-and-set";
+import { mergeClientApprovers } from "@/lib/activities/approvers";
+import { planCategoryInsert } from "@/lib/boq/categoryChecklist";
 import { computeLeadStats, handleLeadRelatedApi } from "@/lib/server/leads-related";
 
 export const dynamic = "force-dynamic";
@@ -646,7 +652,7 @@ async function preferences(request: Request, supabase: SupabaseClient, id: strin
       date_format: prefRow.date_format || userPreferencesFromMeta.dateFormat || "DD/MM/YYYY",
       currencyDisplay: prefRow.currency_display || userPreferencesFromMeta.currencyDisplay || "INR",
       currency_display: prefRow.currency_display || userPreferencesFromMeta.currencyDisplay || "INR",
-      theme: userPreferencesFromMeta.theme || "light",
+      theme: userPreferencesFromMeta.theme || DEFAULT_PREFERENCE,
       density: userPreferencesFromMeta.density || "comfortable",
       landingPage: userPreferencesFromMeta.landingPage || "dashboard",
       landing_page: userPreferencesFromMeta.landingPage || "dashboard",
@@ -725,7 +731,7 @@ async function preferences(request: Request, supabase: SupabaseClient, id: strin
     date_format: dbRow.date_format || updatedPreferences.dateFormat || "DD/MM/YYYY",
     currencyDisplay: dbRow.currency_display || updatedPreferences.currencyDisplay || "INR",
     currency_display: dbRow.currency_display || updatedPreferences.currencyDisplay || "INR",
-    theme: updatedPreferences.theme || "light",
+    theme: updatedPreferences.theme || DEFAULT_PREFERENCE,
     density: updatedPreferences.density || "comfortable",
     landingPage: updatedPreferences.landingPage || "dashboard",
     landing_page: updatedPreferences.landingPage || "dashboard",
@@ -4524,6 +4530,27 @@ function serializeItemMeta(spec: string | null | undefined, subcategoryId?: stri
 }
 
 
+type DescriptionRow = { id: string; description: string | null; updated_at: string };
+
+/** Sub-categories and item links live as JSON in `description`, so every rewrite of it is compare-and-set. */
+function rewriteDescription<Stop = never>(
+  supabase: SupabaseClient,
+  table: "boq_categories" | "boq_items",
+  match: Record<string, string>,
+  change: (row: DescriptionRow) => { values: Record<string, unknown> } | { stop: Stop },
+) {
+  return compareAndSet<DescriptionRow, Stop>({
+    read: async () => (await supabase.from(table).select("*").match(match).maybeSingle()).data as DescriptionRow | null,
+    change,
+    write: async (values, expected) => {
+      const res = await supabase.from(table).update(values).match(match).eq("updated_at", expected).select("*").maybeSingle();
+      return { row: res.data as DescriptionRow | null, failed: Boolean(res.error) };
+    },
+  });
+}
+
+const changedElsewhere = (id: string) => fail("CONFLICT", "Someone else was changing this at the same time. Please try again.", 409, id);
+
 function formatRoom(row: Record<string, unknown>) {
   const meta = parseRoomMeta(row.notes as string | null | undefined);
   const length = row.length != null ? Number(row.length) : null;
@@ -6228,20 +6255,23 @@ async function uploadBoqImport(request: Request, supabase: SupabaseClient, id: s
       let subcatId: string | null = null;
       let resolvedSubName: string | null = null;
       if (subcategoryName) {
-        const meta = parseCategoryMeta(catEntry.description);
-        const existingSub = (meta.subcategories || []).find((s: any) => String(s.name).toLowerCase() === subcategoryName.toLowerCase());
-        if (existingSub) {
-          subcatId = String(existingSub.id);
-          resolvedSubName = String(existingSub.name);
-        } else {
-          const newSub = { id: randomUUID(), category_id: catEntry.id, name: subcategoryName, description: null, sort_order: (meta.subcategories?.length ?? 0) + 1, items: [] };
-          const updatedSubcats = [...(meta.subcategories || []), newSub];
-          const updatedDesc = serializeCategoryMeta(meta.userDescription, updatedSubcats);
-          await supabase.from("boq_categories").update({ description: updatedDesc }).eq("id", catEntry.id).eq("workspace_id", scoped.access.workspaceId);
-          catEntry.description = updatedDesc;
-          subcatId = newSub.id;
-          resolvedSubName = subcategoryName;
+        const findByName = (description: string | null) =>
+          (parseCategoryMeta(description).subcategories || []).find((s: any) => String(s.name).toLowerCase() === subcategoryName.toLowerCase());
+        let sub = findByName(catEntry.description);
+        if (!sub) {
+          const outcome = await rewriteDescription<any>(supabase, "boq_categories", { workspace_id: scoped.access.workspaceId, id: catEntry.id }, (row) => {
+            const already = findByName(row.description);
+            if (already) return { stop: already };
+            const meta = parseCategoryMeta(row.description);
+            sub = { id: randomUUID(), category_id: catEntry.id, name: subcategoryName, description: null, sort_order: (meta.subcategories?.length ?? 0) + 1, items: [] };
+            return { values: { description: serializeCategoryMeta(meta.userDescription, [...(meta.subcategories || []), sub]) } };
+          });
+          if (outcome.status === "saved") catEntry.description = outcome.row.description;
+          else if (outcome.status === "stopped") sub = outcome.value;
+          else { skippedCount++; continue; }
         }
+        subcatId = String(sub.id);
+        resolvedSubName = String(sub.name);
       }
 
       const insItem = await supabase.from("boq_items").insert({
@@ -10793,6 +10823,22 @@ async function addBoqTemplateItem(request: NextRequest, supabase: SupabaseClient
   return ok(boqTemplateDto(updateRes.data as Record<string, unknown>, true), 200, id);
 }
 
+/** Figma #103: several categories in one insert, so they all arrive or none do. */
+async function createBoqCategoriesBulk(request: Request, supabase: SupabaseClient, id: string, boqId: string, roomId: string) {
+  const scoped = await workspaceAccess(supabase, id, true); if ("response" in scoped) return scoped.response;
+  const input = await parsed(request, boqCategoryBulkSchema, id); if (input.response) return input.response;
+  const workspaceId = scoped.access.workspaceId;
+  const room = await supabase.from("boq_rooms").select("id").eq("workspace_id", workspaceId).eq("boq_id", boqId).eq("id", roomId).maybeSingle();
+  if (!room.data) return fail("NOT_FOUND", "BOQ room was not found.", 404, id);
+  const existing = await supabase.from("boq_categories").select("name,sort_order").eq("workspace_id", workspaceId).eq("room_id", roomId);
+  if (existing.error) return fail("INTERNAL_ERROR", "Categories could not be added.", 500, id);
+  const plan = planCategoryInsert(input.data.names, existing.data ?? []);
+  if (plan.duplicates.length) return fail("CONFLICT", `Already in this room: ${plan.duplicates.join(", ")}.`, 409, id);
+  const result = await supabase.from("boq_categories").insert(plan.rows.map((row) => ({ ...row, workspace_id: workspaceId, boq_id: boqId, room_id: roomId }))).select("*");
+  if (result.error) return fail("VALIDATION_ERROR", "Categories could not be added.", 400, id);
+  return ok({ items: result.data }, 201, id);
+}
+
 async function boqChild(request: Request, supabase: SupabaseClient, id: string, boqId: string, kind: "room"|"category"|"item", parentId?: string, childId?: string) {
   const scoped = await workspaceAccess(supabase, id, request.method !== "GET", request.method === "DELETE"); if ("response" in scoped) return scoped.response;
   const config = kind === "room" ? { table: "boq_rooms", schema: boqRoomSchema } : kind === "category" ? { table: "boq_categories", schema: boqCategorySchema } : { table: "boq_items", schema: boqItemSchema };
@@ -10815,23 +10861,28 @@ async function boqChild(request: Request, supabase: SupabaseClient, id: string, 
     return ok(result.data, 201, id);
   }
   if (request.method === "PATCH" && childId) {
-    const input = await parsed(request, config.schema.partial().strict().refine((v) => Object.keys(v).length > 0), id); if (input.response) return input.response;
+    const patchSchema = kind === "item" ? boqItemPatchSchema : config.schema.partial().strict();
+    const input = await parsed(request, patchSchema.refine((v) => Object.keys(v).length > 0), id); if (input.response) return input.response;
     const data = input.data as Record<string, unknown>;
     let values = data;
     if (kind === "item") {
-      let rawDescription = data.description as string | undefined;
-      if (data.subcategoryId !== undefined || data.description !== undefined) {
-        const existing = await supabase.from("boq_items").select("description").eq("workspace_id", scoped.access.workspaceId).eq("id", childId).maybeSingle();
-        const currentMeta = parseItemMeta(existing.data?.description);
+      values = { name: data.name, unit: data.unit, quantity: data.quantity, rate: data.rate, waste_percent: data.wastePercent, tax_percent: data.taxPercent, sort_order: data.sortOrder };
+    }
+    const clean = Object.fromEntries(Object.entries(values).filter(([,v]) => v !== undefined));
+    let result: { data: any };
+    if (kind === "item" && (data.subcategoryId !== undefined || data.description !== undefined)) {
+      const outcome = await rewriteDescription(supabase, "boq_items", { workspace_id: scoped.access.workspaceId, boq_id: boqId, id: childId }, (row) => {
+        const currentMeta = parseItemMeta(row.description);
         const nextSpec = data.description !== undefined ? (data.description as string) : currentMeta.spec;
         const nextSubId = data.subcategoryId !== undefined ? (data.subcategoryId as string) : currentMeta.subcategoryId;
         const nextSubName = data.subcategoryName !== undefined ? (data.subcategoryName as string) : currentMeta.subcategoryName;
-        rawDescription = serializeItemMeta(nextSpec, nextSubId, nextSubName);
-      }
-      values = { name: data.name, description: rawDescription, unit: data.unit, quantity: data.quantity, rate: data.rate, waste_percent: data.wastePercent, tax_percent: data.taxPercent, sort_order: data.sortOrder };
+        return { values: { ...clean, description: serializeItemMeta(nextSpec, nextSubId, nextSubName) } };
+      });
+      if (outcome.status === "conflict") return changedElsewhere(id);
+      result = { data: outcome.status === "saved" ? outcome.row : null };
+    } else {
+      result = await supabase.from(config.table).update(clean).eq("workspace_id", scoped.access.workspaceId).eq("boq_id", boqId).eq("id", childId).select("*").maybeSingle();
     }
-    const clean = Object.fromEntries(Object.entries(values).filter(([,v]) => v !== undefined));
-    const result = await supabase.from(config.table).update(clean).eq("workspace_id", scoped.access.workspaceId).eq("boq_id", boqId).eq("id", childId).select("*").maybeSingle();
     if (!result.data) return fail("NOT_FOUND", `BOQ ${kind} was not found.`, 404, id);
     if (kind === "item") {
       const itemMeta = parseItemMeta(result.data.description);
@@ -10850,30 +10901,25 @@ async function createBoqSubcategory(request: Request, supabase: SupabaseClient, 
   const scoped = await workspaceAccess(supabase, id, true); if ("response" in scoped) return scoped.response;
   const input = await parsed(request, boqSubcategorySchema, id); if (input.response) return input.response;
   
-  const categoryRes = await supabase.from("boq_categories").select("id, room_id, description").eq("workspace_id", scoped.access.workspaceId).eq("boq_id", boqId).eq("id", categoryId).maybeSingle();
-  if (!categoryRes.data) return fail("NOT_FOUND", "BOQ category was not found.", 404, id);
-
-  const catMeta = parseCategoryMeta(categoryRes.data.description);
-  const existingSubcats = catMeta.subcategories || [];
-  
-  if (existingSubcats.some((s: any) => s.name.toLowerCase() === input.data.name.toLowerCase())) {
-    return fail("VALIDATION_ERROR", `Subcategory "${input.data.name}" already exists in this category.`, 400, id);
-  }
-
-  const newSubcat = {
-    id: randomUUID(),
-    category_id: categoryId,
-    name: input.data.name,
-    description: input.data.description || null,
-    sort_order: existingSubcats.length + 1,
-    items: [],
-  };
-
-  const updatedSubcats = [...existingSubcats, newSubcat];
-  const newRawDescription = serializeCategoryMeta(catMeta.userDescription, updatedSubcats);
-
-  const updateRes = await supabase.from("boq_categories").update({ description: newRawDescription }).eq("workspace_id", scoped.access.workspaceId).eq("boq_id", boqId).eq("id", categoryId).select("*").maybeSingle();
-  if (updateRes.error) return fail("INTERNAL_ERROR", "Failed to create subcategory.", 500, id);
+  let newSubcat: Record<string, unknown> = {};
+  const outcome = await rewriteDescription<"duplicate">(supabase, "boq_categories", { workspace_id: scoped.access.workspaceId, boq_id: boqId, id: categoryId }, (row) => {
+    const catMeta = parseCategoryMeta(row.description);
+    const existingSubcats = catMeta.subcategories || [];
+    if (existingSubcats.some((s: any) => s.name.toLowerCase() === input.data.name.toLowerCase())) return { stop: "duplicate" };
+    newSubcat = {
+      id: randomUUID(),
+      category_id: categoryId,
+      name: input.data.name,
+      description: input.data.description || null,
+      sort_order: existingSubcats.length + 1,
+      items: [],
+    };
+    return { values: { description: serializeCategoryMeta(catMeta.userDescription, [...existingSubcats, newSubcat]) } };
+  });
+  if (outcome.status === "missing") return fail("NOT_FOUND", "BOQ category was not found.", 404, id);
+  if (outcome.status === "stopped") return fail("VALIDATION_ERROR", `Subcategory "${input.data.name}" already exists in this category.`, 400, id);
+  if (outcome.status === "conflict") return changedElsewhere(id);
+  if (outcome.status === "error") return fail("INTERNAL_ERROR", "Failed to create subcategory.", 500, id);
 
   return ok(newSubcat, 201, id);
 }
@@ -10882,26 +10928,24 @@ async function updateBoqSubcategory(request: Request, supabase: SupabaseClient, 
   const scoped = await workspaceAccess(supabase, id, true); if ("response" in scoped) return scoped.response;
   const input = await parsed(request, boqSubcategorySchema.partial().strict().refine((v) => Object.keys(v).length > 0), id); if (input.response) return input.response;
 
-  const categoryRes = await supabase.from("boq_categories").select("id, room_id, description").eq("workspace_id", scoped.access.workspaceId).eq("boq_id", boqId).eq("id", categoryId).maybeSingle();
-  if (!categoryRes.data) return fail("NOT_FOUND", "BOQ category was not found.", 404, id);
-
-  const catMeta = parseCategoryMeta(categoryRes.data.description);
-  const existingSubcats = catMeta.subcategories || [];
-  const subcatIndex = existingSubcats.findIndex((s: any) => s.id === subcategoryId);
-  if (subcatIndex === -1) return fail("NOT_FOUND", "Subcategory was not found.", 404, id);
-
-  const current = existingSubcats[subcatIndex];
-  const updatedSubcat = {
-    ...current,
-    ...(input.data.name ? { name: input.data.name } : {}),
-    ...(input.data.description !== undefined ? { description: input.data.description } : {}),
-  };
-
-  existingSubcats[subcatIndex] = updatedSubcat;
-  const newRawDescription = serializeCategoryMeta(catMeta.userDescription, existingSubcats);
-
-  const updateRes = await supabase.from("boq_categories").update({ description: newRawDescription }).eq("workspace_id", scoped.access.workspaceId).eq("boq_id", boqId).eq("id", categoryId).select("*").maybeSingle();
-  if (updateRes.error) return fail("INTERNAL_ERROR", "Failed to update subcategory.", 500, id);
+  let updatedSubcat: Record<string, unknown> = {};
+  const outcome = await rewriteDescription<"gone">(supabase, "boq_categories", { workspace_id: scoped.access.workspaceId, boq_id: boqId, id: categoryId }, (row) => {
+    const catMeta = parseCategoryMeta(row.description);
+    const existingSubcats = catMeta.subcategories || [];
+    const subcatIndex = existingSubcats.findIndex((s: any) => s.id === subcategoryId);
+    if (subcatIndex === -1) return { stop: "gone" };
+    updatedSubcat = {
+      ...existingSubcats[subcatIndex],
+      ...(input.data.name ? { name: input.data.name } : {}),
+      ...(input.data.description !== undefined ? { description: input.data.description } : {}),
+    };
+    existingSubcats[subcatIndex] = updatedSubcat;
+    return { values: { description: serializeCategoryMeta(catMeta.userDescription, existingSubcats) } };
+  });
+  if (outcome.status === "missing") return fail("NOT_FOUND", "BOQ category was not found.", 404, id);
+  if (outcome.status === "stopped") return fail("NOT_FOUND", "Subcategory was not found.", 404, id);
+  if (outcome.status === "conflict") return changedElsewhere(id);
+  if (outcome.status === "error") return fail("INTERNAL_ERROR", "Failed to update subcategory.", 500, id);
 
   return ok(updatedSubcat, 200, id);
 }
@@ -10909,17 +10953,17 @@ async function updateBoqSubcategory(request: Request, supabase: SupabaseClient, 
 async function deleteBoqSubcategory(supabase: SupabaseClient, id: string, boqId: string, categoryId: string, subcategoryId: string) {
   const scoped = await workspaceAccess(supabase, id, true, true); if ("response" in scoped) return scoped.response;
 
-  const categoryRes = await supabase.from("boq_categories").select("id, room_id, description").eq("workspace_id", scoped.access.workspaceId).eq("boq_id", boqId).eq("id", categoryId).maybeSingle();
-  if (!categoryRes.data) return fail("NOT_FOUND", "BOQ category was not found.", 404, id);
-
-  const catMeta = parseCategoryMeta(categoryRes.data.description);
-  const existingSubcats = catMeta.subcategories || [];
-  const filteredSubcats = existingSubcats.filter((s: any) => s.id !== subcategoryId);
-  if (filteredSubcats.length === existingSubcats.length) return fail("NOT_FOUND", "Subcategory was not found.", 404, id);
-
-  const newRawDescription = serializeCategoryMeta(catMeta.userDescription, filteredSubcats);
-  const updateRes = await supabase.from("boq_categories").update({ description: newRawDescription }).eq("workspace_id", scoped.access.workspaceId).eq("boq_id", boqId).eq("id", categoryId).select("*").maybeSingle();
-  if (updateRes.error) return fail("INTERNAL_ERROR", "Failed to delete subcategory.", 500, id);
+  const outcome = await rewriteDescription<"gone">(supabase, "boq_categories", { workspace_id: scoped.access.workspaceId, boq_id: boqId, id: categoryId }, (row) => {
+    const catMeta = parseCategoryMeta(row.description);
+    const existingSubcats = catMeta.subcategories || [];
+    const filteredSubcats = existingSubcats.filter((s: any) => s.id !== subcategoryId);
+    if (filteredSubcats.length === existingSubcats.length) return { stop: "gone" };
+    return { values: { description: serializeCategoryMeta(catMeta.userDescription, filteredSubcats) } };
+  });
+  if (outcome.status === "missing") return fail("NOT_FOUND", "BOQ category was not found.", 404, id);
+  if (outcome.status === "stopped") return fail("NOT_FOUND", "Subcategory was not found.", 404, id);
+  if (outcome.status === "conflict") return changedElsewhere(id);
+  if (outcome.status === "error") return fail("INTERNAL_ERROR", "Failed to delete subcategory.", 500, id);
 
   const itemsRes = await supabase.from("boq_items").select("id, description").eq("workspace_id", scoped.access.workspaceId).eq("boq_id", boqId).eq("category_id", categoryId);
   const itemIdsToDelete: string[] = [];
@@ -11031,7 +11075,8 @@ async function costingCategories(request: NextRequest, supabase: SupabaseClient,
   if (search) query = query.or(`name.ilike.%${search}%,code.ilike.%${search}%`);
   let result = await query.range(from,to);
   if (result.error) return fail("INTERNAL_ERROR", "Costing categories could not be loaded.", 500, id);
-  if ((result.count ?? 0) === 0 && !search) {
+  // seed=0 lets a picker read the list without writing defaults into the workspace
+  if ((result.count ?? 0) === 0 && !search && request.nextUrl.searchParams.get("seed") !== "0") {
     await seedWorkspaceCostingCategories(supabase, scoped.access.workspaceId, scoped.access.userId);
     result = await supabase.from("costing_categories").select("*", { count:"exact" }).eq("workspace_id", scoped.access.workspaceId).order("updated_at", { ascending:false }).range(from, to);
   }
@@ -12627,14 +12672,6 @@ async function reportsPdf(request: NextRequest, supabase: SupabaseClient, id: st
       for (const b of report.boqSummary.boqs.slice(0, 15)) {
         lines.push(`* ${b.boqNumber} (${b.version}) - Status: ${b.status} | Markup: ${b.markupPercent}% | Tax: ${b.taxPercent}% | Date: ${new Date(b.createdAt).toLocaleDateString()}`);
       }
-    }
-  } else if (tab === "team") {
-    lines.push("SECTION: TEAM PERFORMANCE ANALYTICS");
-    lines.push(`Total Active Team Members: ${report.teamPerformance?.length ?? 0}`);
-    lines.push("");
-    lines.push("TEAM MEMBER SUMMARY:");
-    for (const t of report.teamPerformance ?? []) {
-      lines.push(`* ${t.name || t.userId} (${t.role}): ${t.projects} Projects | ${t.boqs} BOQs | Value: ${report.scope.currency} ${(t.revenue || t.projectValue).toLocaleString()} | Rating: ${t.rating || "N/A"}`);
     }
   } else if (tab === "clients" || tab === "client") {
     lines.push("SECTION: CLIENT ANALYSIS");
@@ -15720,7 +15757,7 @@ async function settingsApi(request: Request, supabase: SupabaseClient, id: strin
         locale: (userPref.data as any)?.locale ?? userPrefMeta.locale ?? "en-IN",
         dateFormat: (userPref.data as any)?.date_format ?? userPrefMeta.dateFormat ?? "DD/MM/YYYY",
         currencyDisplay: (userPref.data as any)?.currency_display ?? userPrefMeta.currencyDisplay ?? workspaceRow.data?.currency ?? "INR",
-        theme: userPrefMeta.theme ?? "light",
+        theme: userPrefMeta.theme ?? DEFAULT_PREFERENCE,
         density: userPrefMeta.density ?? "comfortable",
         landingPage: userPrefMeta.landingPage ?? "dashboard",
         projectView: userPrefMeta.projectView ?? "table",
@@ -16882,6 +16919,20 @@ async function tasksApi(request: NextRequest,supabase:SupabaseClient,id:string,t
   if(!taskId&&!await verifyActivityParents(supabase,wid,String(v.projectId),String(v.stageId)))return fail("VALIDATION_ERROR","projectId and stageId must belong to this workspace.",400,id);
   const values={...(v.name!==undefined?{name:v.name}:{}),...(v.stageId!==undefined?{stage_id:v.stageId}:{}),...(v.description!==undefined?{description:v.description}:{}),...(v.assignedTo!==undefined?{assigned_to:v.assignedTo}:{}),...(v.ownerId!==undefined?{owner_id:v.ownerId}:{}),...(v.dueDate!==undefined?{due_date:v.dueDate}:{}),...(v.priority!==undefined?{priority:v.priority}:{}),...(v.status!==undefined?{status:v.status}:{}),...(v.attachments!==undefined?{attachments:v.attachments}:{})};
   const q=taskId?supabase.from("activity_tasks").update(values).eq("workspace_id",wid).eq("id",taskId):supabase.from("activity_tasks").insert({workspace_id:wid,project_id:v.projectId,created_by:scoped.access.userId,...values});const r=await q.select("*,projects(project_code,name),activity_stages!activity_tasks_stage_id_fkey(name,color)").single();return r.error?fail("VALIDATION_ERROR","Task could not be saved.",400,id):ok(taskDto(r.data),taskId?200:201,id);
+}
+
+/** Figma #67: clients linked to projects, invited to the dashboard, or with access to it. Read-only. */
+async function approverClientsApi(supabase: SupabaseClient, id: string) {
+  const scoped = await workspaceAccess(supabase, id); if ("response" in scoped) return scoped.response; const wid = scoped.access.workspaceId;
+  const [projects, invitations, access] = await Promise.all([
+    supabase.from("projects").select("id,client_name,client_email").eq("workspace_id", wid),
+    supabase.from("project_client_invitations").select("project_id,email,client_name").eq("workspace_id", wid).in("status", ["pending", "accepted"]),
+    supabase.from("client_project_access").select("project_id,user_id").eq("workspace_id", wid).eq("access_status", "active"),
+  ]);
+  if (projects.error) return fail("INTERNAL_ERROR", "Clients could not be loaded.", 500, id);
+  const userIds = (access.data ?? []).map((row) => row.user_id);
+  const profiles = userIds.length ? await supabase.from("user_profiles").select("user_id,display_name").in("user_id", userIds) : { data: [] };
+  return ok({ items: mergeClientApprovers({ projects: projects.data ?? [], invitations: invitations.data ?? [], access: access.data ?? [], profiles: profiles.data ?? [] }) }, 200, id);
 }
 
 async function approvalsApi(request:NextRequest,supabase:SupabaseClient,id:string,approvalId?:string){
@@ -19262,6 +19313,7 @@ async function dispatch(request: NextRequest, path: string[]) {
   if (activityTaskMatch && ["GET", "PATCH", "DELETE"].includes(request.method)) return tasksApi(request, supabase, id, activityTaskMatch[1]);
   const taskCommentsMatch = route.match(/^activities\/tasks\/([0-9a-f-]{36})\/comments$/i);
   if (taskCommentsMatch && ["GET", "POST"].includes(request.method)) return commentsApi(request, supabase, id, "task", taskCommentsMatch[1]);
+  if (request.method === "GET" && route === "activities/approvers") return approverClientsApi(supabase, id);
   if (["GET", "POST"].includes(request.method) && route === "activities/approvals") return approvalsApi(request, supabase, id);
   const activityApprovalMatch = route.match(/^activities\/approvals\/([0-9a-f-]{36})$/i);
   if (activityApprovalMatch && ["GET", "PATCH"].includes(request.method)) return approvalsApi(request, supabase, id, activityApprovalMatch[1]);
@@ -19437,6 +19489,8 @@ async function dispatch(request: NextRequest, path: string[]) {
   if (boqRoomMatch && ["PATCH","DELETE"].includes(request.method)) return boqChild(request, supabase, id, boqRoomMatch[1], "room", undefined, boqRoomMatch[2]);
   const boqRoomDuplicateMatch = route.match(/^boqs\/([0-9a-f-]{36})\/rooms\/([0-9a-f-]{36})\/duplicate$/i);
   if (boqRoomDuplicateMatch && request.method === "POST") return duplicateBoqRoom(supabase, id, boqRoomDuplicateMatch[1], boqRoomDuplicateMatch[2]);
+  const boqCategoryBulkMatch = route.match(/^boqs\/([0-9a-f-]{36})\/rooms\/([0-9a-f-]{36})\/categories\/bulk$/i);
+  if (boqCategoryBulkMatch && request.method === "POST") return createBoqCategoriesBulk(request, supabase, id, boqCategoryBulkMatch[1], boqCategoryBulkMatch[2]);
   const boqCategoriesMatch = route.match(/^boqs\/([0-9a-f-]{36})\/rooms\/([0-9a-f-]{36})\/categories$/i);
   if (boqCategoriesMatch && request.method === "POST") return boqChild(request, supabase, id, boqCategoriesMatch[1], "category", boqCategoriesMatch[2]);
   const boqCategoryMatch = route.match(/^boqs\/([0-9a-f-]{36})\/categories\/([0-9a-f-]{36})$/i);

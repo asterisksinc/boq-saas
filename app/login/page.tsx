@@ -148,7 +148,7 @@ export default function LoginPage() {
                 </div>
 
                 {error ? <p className="error-banner" role="alert"><span className="error-banner-icon" aria-hidden="true">!</span>{error}</p> : null}
-                {notice ? <p className="auth-inline-notice" role="status" style={{ fontSize: 13, color: "#16A34A", marginBottom: 8 }}>{notice}</p> : null}
+                {notice ? <p className="auth-inline-notice" role="status" style={{ fontSize: 13, color: "var(--success-solid)", marginBottom: 8 }}>{notice}</p> : null}
 
                 <label className="field">
                     <span>Email Address <em>*</em></span>
@@ -161,7 +161,7 @@ export default function LoginPage() {
                         autoComplete="email"
                         aria-invalid={Boolean(fieldErrors.email)}
                     />
-                    {fieldErrors.email ? <small className="field-error" style={{ color: "#DC2626" }}>{fieldErrors.email}</small> : null}
+                    {fieldErrors.email ? <small className="field-error" style={{ color: "var(--danger-solid)" }}>{fieldErrors.email}</small> : null}
                 </label>
 
                 {mode === "password" ? (
@@ -181,7 +181,7 @@ export default function LoginPage() {
                                 <img src="/assets/password-visibility.svg" alt="" aria-hidden="true" />
                             </button>
                         </div>
-                        {fieldErrors.password ? <small className="field-error" style={{ color: "#DC2626" }}>{fieldErrors.password}</small> : null}
+                        {fieldErrors.password ? <small className="field-error" style={{ color: "var(--danger-solid)" }}>{fieldErrors.password}</small> : null}
                     </label>
                 ) : otpRequested ? (
                     <label className="field">
@@ -197,7 +197,7 @@ export default function LoginPage() {
                             autoComplete="one-time-code"
                             aria-invalid={Boolean(fieldErrors.otp)}
                         />
-                        {fieldErrors.otp ? <small className="field-error" style={{ color: "#DC2626" }}>{fieldErrors.otp}</small> : null}
+                        {fieldErrors.otp ? <small className="field-error" style={{ color: "var(--danger-solid)" }}>{fieldErrors.otp}</small> : null}
                     </label>
                 ) : null}
 

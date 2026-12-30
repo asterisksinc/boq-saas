@@ -862,6 +862,22 @@
   max-width: 565px;
 }
 
+.rv-feature-art {
+  display: block;
+  flex: 1 1 0;
+  width: 100%;
+  min-height: 220px;
+  font-family: inherit;
+}
+
+.rv-feature-row.is-top .rv-feature-art {
+  margin-top: 16px;
+}
+
+.rv-feature-row.is-bottom .rv-feature-art {
+  margin-bottom: 24px;
+}
+
 /* ---------- Smarter workflows ---------- */
 
 .rv-workflow {

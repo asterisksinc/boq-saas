@@ -19,9 +19,9 @@ describe("Module pages (Moodboards, Vendor Marketplace, Client Portal)", () => {
   it("keeps the copy structure from the doc", () => {
     for (const page of Object.values(MODULE_PAGES)) {
       expect(page.problem.cards).toHaveLength(3);
-      expect(page.bento.cards).toHaveLength(5);
+      expect(page.bento.cards).toHaveLength(page.slug === "vendor-marketplace" ? 4 : 5);
       expect(page.showcase.points).toHaveLength(3);
-      expect(page.faq.items).toHaveLength(8);
+      expect(page.faq.items).toHaveLength(page.slug === "vendor-marketplace" ? 7 : 8);
     }
     expect(MODULE_PAGES["client-portal"].steps?.steps).toHaveLength(7);
     expect(MODULE_PAGES["client-portal"].flow?.steps).toHaveLength(5);

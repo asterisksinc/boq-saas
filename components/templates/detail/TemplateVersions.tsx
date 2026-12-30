@@ -1,5 +1,6 @@
 "use client";
 
+import { InlineLoader } from "@/components/Preloader";
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import {
   Search,
@@ -29,6 +30,8 @@ import {
   TemplateVersionRecord,
   TemplateVersionStats,
 } from "@/lib/api/templates";
+import { toast } from "@/components/ui/Toast";
+import ActionMenu from "@/components/ui/ActionMenu";
 
 interface TemplateVersionsProps {
   templateId: string;
@@ -176,7 +179,7 @@ export default function TemplateVersions({
       await fetchVersions();
       if (onUpdate) onUpdate();
     } catch (err: any) {
-      alert(err?.message || "Failed to create version.");
+      toast.error(err?.message || "Failed to create version.");
     } finally {
       setIsSubmittingNewVersion(false);
     }
@@ -268,7 +271,7 @@ export default function TemplateVersions({
           {/* Search Box (Frame 76) */}
           <div className="td-ver-search-box">
             <div className="td-ver-search-icon-box">
-              <Search size={16} color="#475569" />
+              <Search size={16} color="var(--text-secondary)" />
             </div>
             <input
               type="text"
@@ -305,7 +308,7 @@ export default function TemplateVersions({
                     width: 6,
                     height: 6,
                     borderRadius: "50%",
-                    background: "#2563EB",
+                    background: "var(--brand)",
                   }}
                 />
               )}
@@ -319,10 +322,10 @@ export default function TemplateVersions({
                   right: 0,
                   marginTop: 6,
                   width: 240,
-                  background: "#FFFFFF",
-                  border: "1px solid #E2E8F0",
+                  background: "var(--surface-1)",
+                  border: "1px solid var(--border-default)",
                   borderRadius: 8,
-                  boxShadow: "0 8px 24px rgba(0,0,0,0.12)",
+                  boxShadow: "0 8px 24px color-mix(in srgb, var(--shadow-black) 12%, transparent)",
                   padding: 16,
                   zIndex: 50,
                   display: "flex",
@@ -331,7 +334,7 @@ export default function TemplateVersions({
                 }}
               >
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                  <span style={{ fontWeight: 600, fontSize: 13, color: "#0F172A" }}>Filters</span>
+                  <span style={{ fontWeight: 600, fontSize: 13, color: "var(--text-primary)" }}>Filters</span>
                   <button
                     type="button"
                     onClick={() => {
@@ -344,7 +347,7 @@ export default function TemplateVersions({
                       background: "none",
                       border: "none",
                       fontSize: 12,
-                      color: "#2563EB",
+                      color: "var(--link)",
                       cursor: "pointer",
                       fontWeight: 500,
                     }}
@@ -354,7 +357,7 @@ export default function TemplateVersions({
                 </div>
 
                 <div>
-                  <label style={{ display: "block", fontSize: 12, color: "#64748B", marginBottom: 6 }}>
+                  <label style={{ display: "block", fontSize: 12, color: "var(--text-tertiary)", marginBottom: 6 }}>
                     Change Impact
                   </label>
                   <select
@@ -365,9 +368,9 @@ export default function TemplateVersions({
                       height: 34,
                       padding: "0 8px",
                       borderRadius: 6,
-                      border: "1px solid #E2E8F0",
+                      border: "1px solid var(--border-default)",
                       fontSize: 13,
-                      color: "#0F172A",
+                      color: "var(--text-primary)",
                     }}
                   >
                     <option value="all">All Impacts</option>
@@ -383,8 +386,8 @@ export default function TemplateVersions({
                   style={{
                     width: "100%",
                     height: 34,
-                    background: "#2563EB",
-                    color: "#FFFFFF",
+                    background: "var(--brand)",
+                    color: "var(--on-brand)",
                     border: "none",
                     borderRadius: 6,
                     fontSize: 13,
@@ -420,93 +423,95 @@ export default function TemplateVersions({
             </button>
 
             {isMoreMenuOpen && (
-              <div
-                style={{
-                  position: "absolute",
-                  top: "100%",
-                  right: 0,
-                  marginTop: 6,
-                  width: 200,
-                  background: "#FFFFFF",
-                  border: "1px solid #E2E8F0",
-                  borderRadius: 8,
-                  boxShadow: "0 8px 24px rgba(0,0,0,0.12)",
-                  padding: "6px 0",
-                  zIndex: 50,
-                }}
-              >
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsMoreMenuOpen(false);
-                    handleOpenCompare();
-                  }}
+              <ActionMenu>
+                <div
                   style={{
-                    width: "100%",
-                    padding: "8px 16px",
-                    display: "flex",
-                    alignItems: "center",
-                    gap: 8,
-                    background: "none",
-                    border: "none",
-                    textAlign: "left",
-                    fontSize: 13,
-                    color: "#0F172A",
-                    cursor: "pointer",
+                    position: "absolute",
+                    top: "100%",
+                    right: 0,
+                    marginTop: 6,
+                    width: 200,
+                    background: "var(--surface-1)",
+                    border: "1px solid var(--border-default)",
+                    borderRadius: 8,
+                    boxShadow: "0 8px 24px color-mix(in srgb, var(--shadow-black) 12%, transparent)",
+                    padding: "6px 0",
+                    zIndex: 50,
                   }}
                 >
-                  <GitCompare size={14} color="#64748B" />
-                  <span>Compare Versions</span>
-                </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsMoreMenuOpen(false);
+                      handleOpenCompare();
+                    }}
+                    style={{
+                      width: "100%",
+                      padding: "8px 16px",
+                      display: "flex",
+                      alignItems: "center",
+                      gap: 8,
+                      background: "none",
+                      border: "none",
+                      textAlign: "left",
+                      fontSize: 13,
+                      color: "var(--text-primary)",
+                      cursor: "pointer",
+                    }}
+                  >
+                    <GitCompare size={14} color="var(--text-tertiary)" />
+                    <span>Compare Versions</span>
+                  </button>
 
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsMoreMenuOpen(false);
-                    handleExportCsv();
-                  }}
-                  style={{
-                    width: "100%",
-                    padding: "8px 16px",
-                    display: "flex",
-                    alignItems: "center",
-                    gap: 8,
-                    background: "none",
-                    border: "none",
-                    textAlign: "left",
-                    fontSize: 13,
-                    color: "#0F172A",
-                    cursor: "pointer",
-                  }}
-                >
-                  <Download size={14} color="#64748B" />
-                  <span>Export Versions CSV</span>
-                </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsMoreMenuOpen(false);
+                      handleExportCsv();
+                    }}
+                    style={{
+                      width: "100%",
+                      padding: "8px 16px",
+                      display: "flex",
+                      alignItems: "center",
+                      gap: 8,
+                      background: "none",
+                      border: "none",
+                      textAlign: "left",
+                      fontSize: 13,
+                      color: "var(--text-primary)",
+                      cursor: "pointer",
+                    }}
+                  >
+                    <Download size={14} color="var(--text-tertiary)" />
+                    <span>Export Versions CSV</span>
+                  </button>
 
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsMoreMenuOpen(false);
-                    fetchVersions();
-                  }}
-                  style={{
-                    width: "100%",
-                    padding: "8px 16px",
-                    display: "flex",
-                    alignItems: "center",
-                    gap: 8,
-                    background: "none",
-                    border: "none",
-                    textAlign: "left",
-                    fontSize: 13,
-                    color: "#0F172A",
-                    cursor: "pointer",
-                  }}
-                >
-                  <RotateCcw size={14} color="#64748B" />
-                  <span>Refresh List</span>
-                </button>
-              </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsMoreMenuOpen(false);
+                      fetchVersions();
+                    }}
+                    style={{
+                      width: "100%",
+                      padding: "8px 16px",
+                      display: "flex",
+                      alignItems: "center",
+                      gap: 8,
+                      background: "none",
+                      border: "none",
+                      textAlign: "left",
+                      fontSize: 13,
+                      color: "var(--text-primary)",
+                      cursor: "pointer",
+                    }}
+                  >
+                    <RotateCcw size={14} color="var(--text-tertiary)" />
+                    <span>Refresh List</span>
+                  </button>
+                </div>
+              </ActionMenu>
             )}
           </div>
         </div>
@@ -615,10 +620,10 @@ export default function TemplateVersions({
         <div
           style={{
             padding: "12px 16px",
-            background: "#FEF2F2",
-            border: "1px solid #F87171",
+            background: "var(--danger-bg)",
+            border: "1px solid var(--x-border-f87171)",
             borderRadius: 6,
-            color: "#B91C1C",
+            color: "var(--danger-fg)",
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
@@ -629,8 +634,8 @@ export default function TemplateVersions({
             type="button"
             onClick={fetchVersions}
             style={{
-              background: "#B91C1C",
-              color: "#FFFFFF",
+              background: "var(--x-bg-b91c1c)",
+              color: "var(--on-brand)",
               border: "none",
               padding: "4px 10px",
               borderRadius: 4,
@@ -673,18 +678,18 @@ export default function TemplateVersions({
                   {loading && displayVersions.length === 0 ? (
                     <tr>
                       <td colSpan={10} style={{ textAlign: "center", padding: "40px 16px" }}>
-                        <div style={{ color: "#64748B", fontSize: 14 }}>
-                          Loading template revisions…
+                        <div style={{ color: "var(--text-tertiary)", fontSize: 14 }}>
+                          <InlineLoader label="Loading template revisions…" />
                         </div>
                       </td>
                     </tr>
                   ) : displayVersions.length === 0 ? (
                     <tr>
                       <td colSpan={10} style={{ textAlign: "center", padding: "48px 16px" }}>
-                        <div style={{ color: "#0F172A", fontWeight: 600, fontSize: 16, marginBottom: 4 }}>
+                        <div style={{ color: "var(--text-primary)", fontWeight: 600, fontSize: 16, marginBottom: 4 }}>
                           No versions found
                         </div>
-                        <div style={{ color: "#64748B", fontSize: 14 }}>
+                        <div style={{ color: "var(--text-tertiary)", fontSize: 14 }}>
                           {search
                             ? `No template versions matching "${search}"`
                             : "No version revisions available for this filter."}
@@ -759,7 +764,7 @@ export default function TemplateVersions({
                                 <span className="td-ver-author-name">{ver.publishedBy.name}</span>
                               </div>
                             ) : (
-                              <span style={{ color: "#0F172A", fontSize: 14 }}>-</span>
+                              <span style={{ color: "var(--text-primary)", fontSize: 14 }}>-</span>
                             )}
                           </td>
 
@@ -801,7 +806,7 @@ export default function TemplateVersions({
                                 </span>
                               </div>
                             ) : (
-                              <span style={{ color: "#64748B", fontSize: 14 }}>-</span>
+                              <span style={{ color: "var(--text-tertiary)", fontSize: 14 }}>-</span>
                             )}
                           </td>
 
@@ -810,7 +815,7 @@ export default function TemplateVersions({
                             {ver.projectsCount ? (
                               <span className="td-ver-num-val">{ver.projectsCount}</span>
                             ) : (
-                              <span style={{ color: "#64748B", fontSize: 14 }}>-</span>
+                              <span style={{ color: "var(--text-tertiary)", fontSize: 14 }}>-</span>
                             )}
                           </td>
 
@@ -866,7 +871,7 @@ export default function TemplateVersions({
                     const hasGap = prev && p - prev > 1;
                     return (
                       <React.Fragment key={p}>
-                        {hasGap && <span style={{ padding: "0 4px", color: "#64748B" }}>...</span>}
+                        {hasGap && <span style={{ padding: "0 4px", color: "var(--text-tertiary)" }}>...</span>}
                         <button
                           type="button"
                           className={`td-ver-pagination-btn ${page === p ? "active" : ""}`}
@@ -923,7 +928,7 @@ export default function TemplateVersions({
                     {selectedVersion.status}
                   </span>
                 </div>
-                <span style={{ fontSize: 12, color: "#64748B" }}>
+                <span style={{ fontSize: 12, color: "var(--text-tertiary)" }}>
                   Template ID: {templateCode || "TEM-RES-2938"}
                 </span>
               </div>
@@ -942,7 +947,7 @@ export default function TemplateVersions({
             <div className="td-ver-side-card">
               <span className="td-ver-side-section-title">Change Summary</span>
               <p className="td-ver-side-summary-text">{selectedVersion.summaryTitle}</p>
-              <p style={{ margin: 0, fontSize: 13, color: "#64748B", lineHeight: "140%" }}>
+              <p style={{ margin: 0, fontSize: 13, color: "var(--text-tertiary)", lineHeight: "140%" }}>
                 {selectedVersion.summarySubtitle || selectedVersion.changeNote || "Standard revision updates."}
               </p>
             </div>
@@ -952,7 +957,7 @@ export default function TemplateVersions({
               <div className="td-ver-side-meta-item">
                 <span className="td-ver-side-meta-lbl">Created By</span>
                 <span className="td-ver-side-meta-val">{selectedVersion.createdBy.name}</span>
-                <span style={{ fontSize: 11, color: "#64748B" }}>
+                <span style={{ fontSize: 11, color: "var(--text-tertiary)" }}>
                   {new Date(selectedVersion.createdAt).toLocaleDateString("en-GB")}
                 </span>
               </div>
@@ -962,7 +967,7 @@ export default function TemplateVersions({
                 <span className="td-ver-side-meta-val">
                   {selectedVersion.publishedBy?.name || "Not Published"}
                 </span>
-                <span style={{ fontSize: 11, color: "#64748B" }}>
+                <span style={{ fontSize: 11, color: "var(--text-tertiary)" }}>
                   {selectedVersion.publishedAt
                     ? new Date(selectedVersion.publishedAt).toLocaleDateString("en-GB")
                     : "Draft Mode"}
@@ -992,40 +997,40 @@ export default function TemplateVersions({
               <span className="td-ver-side-section-title">Configuration Snapshot</span>
               <div className="td-ver-side-stats-row">
                 <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                  <Layers size={14} color="#2563EB" />
+                  <Layers size={14} color="var(--link)" />
                   <span>Structure Areas</span>
                 </div>
-                <span style={{ fontWeight: 600, color: "#0F172A" }}>
+                <span style={{ fontWeight: 600, color: "var(--text-primary)" }}>
                   {selectedVersion.snapshot?.areasCount ?? 8} Areas
                 </span>
               </div>
 
               <div className="td-ver-side-stats-row">
                 <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                  <Sparkles size={14} color="#16A34A" />
+                  <Sparkles size={14} color="var(--success-solid)" />
                   <span>BOQ Sections</span>
                 </div>
-                <span style={{ fontWeight: 600, color: "#0F172A" }}>
+                <span style={{ fontWeight: 600, color: "var(--text-primary)" }}>
                   {selectedVersion.snapshot?.boqSectionsCount ?? 18} Items
                 </span>
               </div>
 
               <div className="td-ver-side-stats-row">
                 <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                  <Workflow size={14} color="#FAB000" />
+                  <Workflow size={14} color="var(--x-text-fab000)" />
                   <span>Workflow Stages</span>
                 </div>
-                <span style={{ fontWeight: 600, color: "#0F172A" }}>
+                <span style={{ fontWeight: 600, color: "var(--text-primary)" }}>
                   {selectedVersion.snapshot?.workflowStagesCount ?? 7} Stages
                 </span>
               </div>
 
               <div className="td-ver-side-stats-row">
                 <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                  <FileText size={14} color="#64748B" />
+                  <FileText size={14} color="var(--text-tertiary)" />
                   <span>Documents Template</span>
                 </div>
-                <span style={{ fontWeight: 600, color: "#0F172A" }}>
+                <span style={{ fontWeight: 600, color: "var(--text-primary)" }}>
                   {selectedVersion.snapshot?.documentsCount ?? 6} Docs
                 </span>
               </div>
@@ -1040,7 +1045,7 @@ export default function TemplateVersions({
                   if (onUseTemplate) {
                     onUseTemplate(selectedVersion);
                   } else {
-                    alert(`Selected ${selectedVersion.versionLabel} to create project.`);
+                    toast.info(`Selected ${selectedVersion.versionLabel} to create project.`);
                   }
                 }}
               >
@@ -1069,7 +1074,7 @@ export default function TemplateVersions({
           style={{
             position: "fixed",
             inset: 0,
-            background: "rgba(15, 23, 42, 0.45)",
+            background: "var(--scrim)",
             backdropFilter: "blur(4px)",
             zIndex: 1000,
             display: "flex",
@@ -1079,13 +1084,13 @@ export default function TemplateVersions({
           }}
           onClick={() => setIsNewVersionModalOpen(false)}
         >
-          <div
+          <div className="dialog-panel"
             style={{
               width: "100%",
               maxWidth: 520,
-              background: "#FFFFFF",
+              background: "var(--surface-1)",
               borderRadius: 12,
-              boxShadow: "0 20px 40px rgba(0,0,0,0.15)",
+              boxShadow: "0 20px 40px color-mix(in srgb, var(--shadow-black) 15%, transparent)",
               padding: 24,
               display: "flex",
               flexDirection: "column",
@@ -1095,10 +1100,10 @@ export default function TemplateVersions({
           >
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
               <div>
-                <h3 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: "#0F172A" }}>
+                <h3 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: "var(--text-primary)" }}>
                   Create New Version
                 </h3>
-                <p style={{ margin: "4px 0 0", fontSize: 13, color: "#64748B" }}>
+                <p style={{ margin: "4px 0 0", fontSize: 13, color: "var(--text-tertiary)" }}>
                   Save a new snapshot of {templateName} ({templateCode || "TEM-RES-2938"}).
                 </p>
               </div>
@@ -1108,7 +1113,7 @@ export default function TemplateVersions({
                 style={{
                   background: "none",
                   border: "none",
-                  color: "#94A3B8",
+                  color: "var(--text-muted)",
                   cursor: "pointer",
                   padding: 4,
                 }}
@@ -1119,7 +1124,7 @@ export default function TemplateVersions({
 
             <form onSubmit={handleCreateVersion} style={{ display: "flex", flexDirection: "column", gap: 14 }}>
               <div>
-                <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "#334155", marginBottom: 6 }}>
+                <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "var(--text-body)", marginBottom: 6 }}>
                   Version Label (Optional)
                 </label>
                 <input
@@ -1132,16 +1137,16 @@ export default function TemplateVersions({
                     height: 42,
                     padding: "0 12px",
                     borderRadius: 6,
-                    border: "1px solid #CBD5E1",
+                    border: "1px solid var(--border-strong)",
                     fontSize: 14,
-                    color: "#0F172A",
+                    color: "var(--text-primary)",
                     boxSizing: "border-box",
                   }}
                 />
               </div>
 
               <div>
-                <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "#334155", marginBottom: 6 }}>
+                <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "var(--text-body)", marginBottom: 6 }}>
                   Change Summary Title *
                 </label>
                 <input
@@ -1155,16 +1160,16 @@ export default function TemplateVersions({
                     height: 42,
                     padding: "0 12px",
                     borderRadius: 6,
-                    border: "1px solid #CBD5E1",
+                    border: "1px solid var(--border-strong)",
                     fontSize: 14,
-                    color: "#0F172A",
+                    color: "var(--text-primary)",
                     boxSizing: "border-box",
                   }}
                 />
               </div>
 
               <div>
-                <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "#334155", marginBottom: 6 }}>
+                <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "var(--text-body)", marginBottom: 6 }}>
                   Detailed Description
                 </label>
                 <textarea
@@ -1176,9 +1181,9 @@ export default function TemplateVersions({
                     width: "100%",
                     padding: "8px 12px",
                     borderRadius: 6,
-                    border: "1px solid #CBD5E1",
+                    border: "1px solid var(--border-strong)",
                     fontSize: 14,
-                    color: "#0F172A",
+                    color: "var(--text-primary)",
                     boxSizing: "border-box",
                     fontFamily: "inherit",
                     resize: "vertical",
@@ -1188,7 +1193,7 @@ export default function TemplateVersions({
 
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
                 <div>
-                  <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "#334155", marginBottom: 6 }}>
+                  <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "var(--text-body)", marginBottom: 6 }}>
                     Change Impact
                   </label>
                   <select
@@ -1199,9 +1204,9 @@ export default function TemplateVersions({
                       height: 42,
                       padding: "0 10px",
                       borderRadius: 6,
-                      border: "1px solid #CBD5E1",
+                      border: "1px solid var(--border-strong)",
                       fontSize: 14,
-                      color: "#0F172A",
+                      color: "var(--text-primary)",
                     }}
                   >
                     <option value="HIGH">High Impact</option>
@@ -1211,7 +1216,7 @@ export default function TemplateVersions({
                 </div>
 
                 <div>
-                  <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "#334155", marginBottom: 6 }}>
+                  <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "var(--text-body)", marginBottom: 6 }}>
                     Release Status
                   </label>
                   <select
@@ -1222,9 +1227,9 @@ export default function TemplateVersions({
                       height: 42,
                       padding: "0 10px",
                       borderRadius: 6,
-                      border: "1px solid #CBD5E1",
+                      border: "1px solid var(--border-strong)",
                       fontSize: 14,
-                      color: "#0F172A",
+                      color: "var(--text-primary)",
                     }}
                   >
                     <option value="draft">Save as Draft</option>
@@ -1241,11 +1246,11 @@ export default function TemplateVersions({
                     height: 42,
                     padding: "0 18px",
                     borderRadius: 6,
-                    border: "1px solid #CBD5E1",
-                    background: "#FFFFFF",
+                    border: "1px solid var(--border-strong)",
+                    background: "var(--surface-1)",
                     fontSize: 14,
                     fontWeight: 500,
-                    color: "#475569",
+                    color: "var(--text-secondary)",
                     cursor: "pointer",
                   }}
                 >
@@ -1259,10 +1264,10 @@ export default function TemplateVersions({
                     padding: "0 22px",
                     borderRadius: 6,
                     border: "none",
-                    background: "#2563EB",
+                    background: "var(--brand)",
                     fontSize: 14,
                     fontWeight: 600,
-                    color: "#FFFFFF",
+                    color: "var(--on-brand)",
                     cursor: "pointer",
                     display: "flex",
                     alignItems: "center",
@@ -1285,7 +1290,7 @@ export default function TemplateVersions({
           style={{
             position: "fixed",
             inset: 0,
-            background: "rgba(15, 23, 42, 0.45)",
+            background: "var(--scrim)",
             backdropFilter: "blur(4px)",
             zIndex: 1000,
             display: "flex",
@@ -1295,13 +1300,13 @@ export default function TemplateVersions({
           }}
           onClick={() => setIsCompareModalOpen(false)}
         >
-          <div
+          <div className="dialog-panel"
             style={{
               width: "100%",
               maxWidth: 780,
-              background: "#FFFFFF",
+              background: "var(--surface-1)",
               borderRadius: 12,
-              boxShadow: "0 20px 40px rgba(0,0,0,0.15)",
+              boxShadow: "0 20px 40px color-mix(in srgb, var(--shadow-black) 15%, transparent)",
               padding: 24,
               display: "flex",
               flexDirection: "column",
@@ -1311,8 +1316,8 @@ export default function TemplateVersions({
           >
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
               <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                <GitCompare size={20} color="#2563EB" />
-                <h3 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: "#0F172A" }}>
+                <GitCompare size={20} color="var(--link)" />
+                <h3 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: "var(--text-primary)" }}>
                   Compare Revisions
                 </h3>
               </div>
@@ -1322,7 +1327,7 @@ export default function TemplateVersions({
                 style={{
                   background: "none",
                   border: "none",
-                  color: "#94A3B8",
+                  color: "var(--text-muted)",
                   cursor: "pointer",
                   padding: 4,
                 }}
@@ -1334,7 +1339,7 @@ export default function TemplateVersions({
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 20 }}>
               {/* Version 1 Picker */}
               <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-                <label style={{ fontSize: 13, fontWeight: 600, color: "#64748B" }}>Base Version</label>
+                <label style={{ fontSize: 13, fontWeight: 600, color: "var(--text-tertiary)" }}>Base Version</label>
                 <select
                   value={compareVersion1?.id || ""}
                   onChange={(e) => {
@@ -1344,10 +1349,10 @@ export default function TemplateVersions({
                   style={{
                     height: 38,
                     borderRadius: 6,
-                    border: "1px solid #CBD5E1",
+                    border: "1px solid var(--border-strong)",
                     padding: "0 8px",
                     fontWeight: 600,
-                    color: "#0F172A",
+                    color: "var(--text-primary)",
                   }}
                 >
                   {versions.map((v) => (
@@ -1360,9 +1365,9 @@ export default function TemplateVersions({
                 {compareVersion1 && (
                   <div
                     style={{
-                      background: "#F8FAFC",
+                      background: "var(--surface-2)",
                       borderRadius: 8,
-                      border: "1px solid #E2E8F0",
+                      border: "1px solid var(--border-default)",
                       padding: 14,
                       display: "flex",
                       flexDirection: "column",
@@ -1370,20 +1375,20 @@ export default function TemplateVersions({
                     }}
                   >
                     <div style={{ display: "flex", justifyContent: "space-between" }}>
-                      <span style={{ fontWeight: 700, fontSize: 16, color: "#0F172A" }}>
+                      <span style={{ fontWeight: 700, fontSize: 16, color: "var(--text-primary)" }}>
                         {compareVersion1.versionLabel}
                       </span>
                       <span className={`td-ver-pill-status ${getStatusClass(compareVersion1.status)}`}>
                         {compareVersion1.status}
                       </span>
                     </div>
-                    <span style={{ fontSize: 13, fontWeight: 500, color: "#0F172A" }}>
+                    <span style={{ fontSize: 13, fontWeight: 500, color: "var(--text-primary)" }}>
                       {compareVersion1.summaryTitle}
                     </span>
-                    <span style={{ fontSize: 12, color: "#64748B" }}>
+                    <span style={{ fontSize: 12, color: "var(--text-tertiary)" }}>
                       {compareVersion1.summarySubtitle}
                     </span>
-                    <div style={{ fontSize: 12, color: "#475569", marginTop: 4 }}>
+                    <div style={{ fontSize: 12, color: "var(--text-secondary)", marginTop: 4 }}>
                       Author: {compareVersion1.createdBy.name} · {compareVersion1.changesCount} modifications
                     </div>
                   </div>
@@ -1392,7 +1397,7 @@ export default function TemplateVersions({
 
               {/* Version 2 Picker */}
               <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-                <label style={{ fontSize: 13, fontWeight: 600, color: "#64748B" }}>Compare With</label>
+                <label style={{ fontSize: 13, fontWeight: 600, color: "var(--text-tertiary)" }}>Compare With</label>
                 <select
                   value={compareVersion2?.id || ""}
                   onChange={(e) => {
@@ -1402,10 +1407,10 @@ export default function TemplateVersions({
                   style={{
                     height: 38,
                     borderRadius: 6,
-                    border: "1px solid #CBD5E1",
+                    border: "1px solid var(--border-strong)",
                     padding: "0 8px",
                     fontWeight: 600,
-                    color: "#0F172A",
+                    color: "var(--text-primary)",
                   }}
                 >
                   {versions.map((v) => (
@@ -1418,9 +1423,9 @@ export default function TemplateVersions({
                 {compareVersion2 && (
                   <div
                     style={{
-                      background: "#F8FAFC",
+                      background: "var(--surface-2)",
                       borderRadius: 8,
-                      border: "1px solid #E2E8F0",
+                      border: "1px solid var(--border-default)",
                       padding: 14,
                       display: "flex",
                       flexDirection: "column",
@@ -1428,20 +1433,20 @@ export default function TemplateVersions({
                     }}
                   >
                     <div style={{ display: "flex", justifyContent: "space-between" }}>
-                      <span style={{ fontWeight: 700, fontSize: 16, color: "#0F172A" }}>
+                      <span style={{ fontWeight: 700, fontSize: 16, color: "var(--text-primary)" }}>
                         {compareVersion2.versionLabel}
                       </span>
                       <span className={`td-ver-pill-status ${getStatusClass(compareVersion2.status)}`}>
                         {compareVersion2.status}
                       </span>
                     </div>
-                    <span style={{ fontSize: 13, fontWeight: 500, color: "#0F172A" }}>
+                    <span style={{ fontSize: 13, fontWeight: 500, color: "var(--text-primary)" }}>
                       {compareVersion2.summaryTitle}
                     </span>
-                    <span style={{ fontSize: 12, color: "#64748B" }}>
+                    <span style={{ fontSize: 12, color: "var(--text-tertiary)" }}>
                       {compareVersion2.summarySubtitle}
                     </span>
-                    <div style={{ fontSize: 12, color: "#475569", marginTop: 4 }}>
+                    <div style={{ fontSize: 12, color: "var(--text-secondary)", marginTop: 4 }}>
                       Author: {compareVersion2.createdBy.name} · {compareVersion2.changesCount} modifications
                     </div>
                   </div>
@@ -1453,8 +1458,8 @@ export default function TemplateVersions({
             {compareVersion1 && compareVersion2 && (
               <div
                 style={{
-                  background: "#EFF6FF",
-                  border: "1px solid #BFDBFE",
+                  background: "var(--info-bg)",
+                  border: "1px solid var(--info-border)",
                   borderRadius: 8,
                   padding: 14,
                   display: "flex",
@@ -1462,10 +1467,10 @@ export default function TemplateVersions({
                   gap: 6,
                 }}
               >
-                <span style={{ fontWeight: 600, fontSize: 13, color: "#1E40AF" }}>
+                <span style={{ fontWeight: 600, fontSize: 13, color: "var(--info-deep)" }}>
                   Delta Between {compareVersion1.versionLabel} and {compareVersion2.versionLabel}
                 </span>
-                <span style={{ fontSize: 13, color: "#1E3A8A" }}>
+                <span style={{ fontSize: 13, color: "var(--x-text-1e3a8a)" }}>
                   {Math.abs((compareVersion1.changesCount || 0) - (compareVersion2.changesCount || 0))} net modifications difference · 
                   Status transition from {compareVersion2.status} to {compareVersion1.status}.
                 </span>
@@ -1479,8 +1484,8 @@ export default function TemplateVersions({
                 style={{
                   height: 40,
                   padding: "0 20px",
-                  background: "#2563EB",
-                  color: "#FFFFFF",
+                  background: "var(--brand)",
+                  color: "var(--on-brand)",
                   border: "none",
                   borderRadius: 6,
                   fontSize: 14,

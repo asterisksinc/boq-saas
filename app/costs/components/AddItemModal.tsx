@@ -392,11 +392,11 @@ export default function AddItemModal({ isOpen, onClose, onSuccess, existingVendo
                             style={{
                                 width: "100%",
                                 padding: "12px 14px",
-                                background: "#FEF2F2",
-                                color: "#B91C1C",
+                                background: "var(--danger-bg)",
+                                color: "var(--danger-fg)",
                                 borderRadius: "8px",
                                 fontSize: "13px",
-                                border: "1px solid #FECACA",
+                                border: "1px solid var(--danger-border)",
                                 boxSizing: "border-box",
                                 display: "flex",
                                 alignItems: "center",
@@ -449,13 +449,13 @@ export default function AddItemModal({ isOpen, onClose, onSuccess, existingVendo
                                     <img
                                         src={imagePreview}
                                         alt="Preview"
-                                        style={{ width: "52px", height: "52px", borderRadius: "8px", objectFit: "cover", border: "1px solid #E2E8F0" }}
+                                        style={{ width: "52px", height: "52px", borderRadius: "8px", objectFit: "cover", border: "1px solid var(--border-default)" }}
                                     />
                                     <div style={{ overflow: "hidden" }}>
-                                        <div style={{ fontSize: "14px", fontWeight: 600, color: "#0F172A", textOverflow: "ellipsis", overflow: "hidden", whiteSpace: "nowrap", maxWidth: "220px", fontFamily: "'Urbanist', sans-serif" }}>
+                                        <div style={{ fontSize: "14px", fontWeight: 600, color: "var(--text-primary)", textOverflow: "ellipsis", overflow: "hidden", whiteSpace: "nowrap", maxWidth: "220px", fontFamily: "'Urbanist', sans-serif" }}>
                                             {imageFile?.name || "Uploaded Image"}
                                         </div>
-                                        <div style={{ fontSize: "12px", color: "#64748B", fontFamily: "'Urbanist', sans-serif" }}>
+                                        <div style={{ fontSize: "12px", color: "var(--text-tertiary)", fontFamily: "'Urbanist', sans-serif" }}>
                                             {imageFile ? `${(imageFile.size / 1024).toFixed(1)} KB` : "Attached"}
                                         </div>
                                     </div>
@@ -464,11 +464,11 @@ export default function AddItemModal({ isOpen, onClose, onSuccess, existingVendo
                                     type="button"
                                     onClick={handleRemoveImage}
                                     style={{
-                                        background: "#FEE2E2",
+                                        background: "var(--danger-bg-strong)",
                                         border: "none",
                                         borderRadius: "6px",
                                         padding: "8px 12px",
-                                        color: "#EF4444",
+                                        color: "var(--danger-bright)",
                                         cursor: "pointer",
                                         display: "flex",
                                         alignItems: "center",
@@ -497,7 +497,7 @@ export default function AddItemModal({ isOpen, onClose, onSuccess, existingVendo
                                 }}
                             >
                                 <div className="costing-form-upload-icon-tile">
-                                    <UploadCloud size={24} color="#2563EB" />
+                                    <UploadCloud size={24} color="var(--link)" />
                                 </div>
                                 <p className="costing-form-upload-text">
                                     Drag & Drop Your File Here

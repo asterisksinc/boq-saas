@@ -43,18 +43,19 @@ import DashboardRail from "@/components/DashboardRail";
 import DashboardHeader from "@/components/DashboardHeader";
 import BillingScenarioBanner from "@/components/BillingScenarioBanner";
 import "./billing-redesign.css";
+import { toast } from "@/components/ui/Toast";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
 const planOrder = ["starter", "professional", "business", "enterprise"];
 
 const statusConfig: Record<string, { label: string; color: string; bg: string }> = {
-    trial: { label: "Trial", color: "#16A34A", bg: "rgba(22, 163, 74, 0.12)" },
-    active: { label: "Active", color: "#16A34A", bg: "rgba(22, 163, 74, 0.12)" },
-    past_due: { label: "Past Due", color: "#DC2626", bg: "#FEF2F2" },
-    suspended: { label: "Suspended", color: "#DC2626", bg: "#FEF2F2" },
-    cancelled_at_period_end: { label: "Cancelling", color: "#D97706", bg: "#FEF3C7" },
-    cancelled: { label: "Cancelled", color: "#64748B", bg: "#F1F5F9" },
+    trial: { label: "Trial", color: "var(--success-solid)", bg: "color-mix(in srgb, var(--success-solid) 12%, transparent)" },
+    active: { label: "Active", color: "var(--success-solid)", bg: "color-mix(in srgb, var(--success-solid) 12%, transparent)" },
+    past_due: { label: "Past Due", color: "var(--danger-solid)", bg: "var(--danger-bg)" },
+    suspended: { label: "Suspended", color: "var(--danger-solid)", bg: "var(--danger-bg)" },
+    cancelled_at_period_end: { label: "Cancelling", color: "var(--warning-solid)", bg: "var(--x-bg-fef3c7)" },
+    cancelled: { label: "Cancelled", color: "var(--text-tertiary)", bg: "var(--surface-3)" },
 };
 
 const cardBrands = ["Visa", "Mastercard", "American Express", "Discover", "RuPay"];
@@ -113,7 +114,6 @@ export default function BillingPage() {
     const [actionLoading, setActionLoading] = useState(false);
 
     // Toast
-    const [notice, setNotice] = useState<{ message: string; type: "success" | "error" } | null>(null);
 
     // ── Data Loading ──────────────────────────────────────────────────────────
 
@@ -174,8 +174,7 @@ export default function BillingPage() {
     // ── Helpers ───────────────────────────────────────────────────────────────
 
     const showNotice = (message: string, type: "success" | "error" = "success") => {
-        setNotice({ message, type });
-        setTimeout(() => setNotice(null), 5000);
+        toast[type](message);
     };
 
     // ── Contact Save ──────────────────────────────────────────────────────────
@@ -393,15 +392,15 @@ export default function BillingPage() {
                             <button
                                 onClick={loadOverview}
                                 style={{
-                                    background: "#FFFFFF",
-                                    border: "1px solid #FECACA",
+                                    background: "var(--surface-1)",
+                                    border: "1px solid var(--danger-border)",
                                     padding: "4px 10px",
                                     borderRadius: "4px",
                                     cursor: "pointer",
                                     display: "flex",
                                     alignItems: "center",
                                     gap: "4px",
-                                    color: "#DC2626",
+                                    color: "var(--danger-solid)",
                                     fontWeight: 600,
                                 }}
                             >
@@ -411,7 +410,7 @@ export default function BillingPage() {
                     )}
 
                     {!canManageBilling && (
-                        <div className="billing-error-banner" role="status" style={{ background: "#F8FAFC", borderColor: "#CBD5E1", color: "#475569" }}>
+                        <div className="billing-error-banner" role="status" style={{ background: "var(--surface-2)", borderColor: "var(--border-strong)", color: "var(--text-secondary)" }}>
                             <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
                                 <Info size={16} />
                                 <span>View-only billing access. Only workspace owners and administrators can modify plans, payment methods, or billing contacts.</span>
@@ -1002,16 +1001,6 @@ export default function BillingPage() {
                 />
             )}
 
-            {/* ── Toast Notification ── */}
-            {notice && (
-                <div className={`billing-toast ${notice.type}`}>
-                    {notice.type === "success" ? <Check size={16} /> : <AlertCircle size={16} />}
-                    <span>{notice.message}</span>
-                    <button type="button" onClick={() => setNotice(null)}>
-                        <X size={14} />
-                    </button>
-                </div>
-            )}
         </main>
     );
 }
@@ -1273,11 +1262,11 @@ function UpcomingChargeModal({
                             display: "flex",
                             justifyContent: "space-between",
                             padding: "12px 0",
-                            borderBottom: "1px solid #EBEBEB",
+                            borderBottom: "1px solid var(--border-neutral)",
                         }}
                     >
-                        <span style={{ color: "#64748B", fontSize: "14px" }}>Plan Base Price</span>
-                        <span style={{ fontWeight: 600, color: "#0F172A", fontSize: "14px" }}>
+                        <span style={{ color: "var(--text-tertiary)", fontSize: "14px" }}>Plan Base Price</span>
+                        <span style={{ fontWeight: 600, color: "var(--text-primary)", fontSize: "14px" }}>
                             {money(planPrice, currency)}
                         </span>
                     </div>
@@ -1286,11 +1275,11 @@ function UpcomingChargeModal({
                             display: "flex",
                             justifyContent: "space-between",
                             padding: "12px 0",
-                            borderBottom: "1px solid #EBEBEB",
+                            borderBottom: "1px solid var(--border-neutral)",
                         }}
                     >
-                        <span style={{ color: "#64748B", fontSize: "14px" }}>Applicable Taxes (18% GST)</span>
-                        <span style={{ fontWeight: 600, color: "#0F172A", fontSize: "14px" }}>
+                        <span style={{ color: "var(--text-tertiary)", fontSize: "14px" }}>Applicable Taxes (18% GST)</span>
+                        <span style={{ fontWeight: 600, color: "var(--text-primary)", fontSize: "14px" }}>
                             {money(taxAmount, currency)}
                         </span>
                     </div>
@@ -1299,37 +1288,37 @@ function UpcomingChargeModal({
                             display: "flex",
                             justifyContent: "space-between",
                             padding: "14px 0",
-                            borderBottom: "2px solid #E2E8F0",
+                            borderBottom: "2px solid var(--border-default)",
                         }}
                     >
-                        <span style={{ fontWeight: 700, color: "#0F172A", fontSize: "15px" }}>
+                        <span style={{ fontWeight: 700, color: "var(--text-primary)", fontSize: "15px" }}>
                             Estimated Total
                         </span>
-                        <span style={{ fontWeight: 700, color: "#2563EB", fontSize: "18px" }}>
+                        <span style={{ fontWeight: 700, color: "var(--link)", fontSize: "18px" }}>
                             {money(amount, currency)}
                         </span>
                     </div>
                     <div
                         style={{
-                            background: "#F8FAFC",
+                            background: "var(--surface-2)",
                             padding: "14px",
                             borderRadius: "8px",
                             display: "flex",
                             flexDirection: "column",
                             gap: "8px",
                             fontSize: "13px",
-                            color: "#64748B",
+                            color: "var(--text-tertiary)",
                         }}
                     >
                         <div style={{ display: "flex", justifyContent: "space-between" }}>
                             <span>Scheduled Renewal Date:</span>
-                            <strong style={{ color: "#0F172A" }}>
+                            <strong style={{ color: "var(--text-primary)" }}>
                                 {renewalDate ? fmtDate(renewalDate) : "14 September 2026"}
                             </strong>
                         </div>
                         <div style={{ display: "flex", justifyContent: "space-between" }}>
                             <span>Charging Method:</span>
-                            <strong style={{ color: "#0F172A" }}>
+                            <strong style={{ color: "var(--text-primary)" }}>
                                 {paymentMethod?.last4 ? `•••• ${paymentMethod.last4}` : "•••• 4242"}
                             </strong>
                         </div>
@@ -1392,45 +1381,45 @@ function RenewalInfoModal({
                 <div className="billing-modal-body">
                     <div style={{ display: "flex", flexDirection: "column", gap: "12px", fontSize: "14px" }}>
                         <div style={{ display: "flex", justifyContent: "space-between" }}>
-                            <span style={{ color: "#64748B" }}>Organization:</span>
-                            <strong style={{ color: "#0F172A" }}>{orgName}</strong>
+                            <span style={{ color: "var(--text-tertiary)" }}>Organization:</span>
+                            <strong style={{ color: "var(--text-primary)" }}>{orgName}</strong>
                         </div>
                         <div style={{ display: "flex", justifyContent: "space-between" }}>
-                            <span style={{ color: "#64748B" }}>Subscribed Tier:</span>
-                            <strong style={{ color: "#0F172A" }}>{planName}</strong>
+                            <span style={{ color: "var(--text-tertiary)" }}>Subscribed Tier:</span>
+                            <strong style={{ color: "var(--text-primary)" }}>{planName}</strong>
                         </div>
                         <div style={{ display: "flex", justifyContent: "space-between" }}>
-                            <span style={{ color: "#64748B" }}>Billing Frequency:</span>
-                            <strong style={{ color: "#0F172A" }}>
+                            <span style={{ color: "var(--text-tertiary)" }}>Billing Frequency:</span>
+                            <strong style={{ color: "var(--text-primary)" }}>
                                 {billingFrequency === "annual" ? "Annual" : "Monthly"}
                             </strong>
                         </div>
                         <div style={{ display: "flex", justifyContent: "space-between" }}>
-                            <span style={{ color: "#64748B" }}>Current Period:</span>
-                            <strong style={{ color: "#0F172A" }}>
+                            <span style={{ color: "var(--text-tertiary)" }}>Current Period:</span>
+                            <strong style={{ color: "var(--text-primary)" }}>
                                 {periodStart ? fmtDateShort(periodStart) : "14 Aug 2026"} –{" "}
                                 {periodEnd ? fmtDateShort(periodEnd) : "14 Sep 2026"}
                             </strong>
                         </div>
                         <div style={{ display: "flex", justifyContent: "space-between" }}>
-                            <span style={{ color: "#64748B" }}>Seats Included:</span>
-                            <strong style={{ color: "#0F172A" }}>
+                            <span style={{ color: "var(--text-tertiary)" }}>Seats Included:</span>
+                            <strong style={{ color: "var(--text-primary)" }}>
                                 {seatsUsed} of {seatLimit} utilized
                             </strong>
                         </div>
                         <div style={{ display: "flex", justifyContent: "space-between" }}>
-                            <span style={{ color: "#64748B" }}>Renewal Charge:</span>
-                            <strong style={{ color: "#2563EB" }}>{money(amount, currency)}</strong>
+                            <span style={{ color: "var(--text-tertiary)" }}>Renewal Charge:</span>
+                            <strong style={{ color: "var(--link)" }}>{money(amount, currency)}</strong>
                         </div>
                     </div>
 
                     <div
                         style={{
-                            background: "#F1F5F9",
+                            background: "var(--surface-3)",
                             padding: "14px",
                             borderRadius: "8px",
                             fontSize: "12px",
-                            color: "#475569",
+                            color: "var(--text-secondary)",
                             lineHeight: "1.5",
                         }}
                     >
@@ -1481,15 +1470,15 @@ function AllInvoicesModal({
                             style={{
                                 textAlign: "center",
                                 padding: "36px 16px",
-                                color: "#64748B",
+                                color: "var(--text-tertiary)",
                                 display: "flex",
                                 flexDirection: "column",
                                 alignItems: "center",
                                 gap: "8px",
                             }}
                         >
-                            <FileText size={32} style={{ color: "#CBD5E1" }} />
-                            <p style={{ margin: 0, fontWeight: 600, color: "#0F172A", fontSize: "15px" }}>
+                            <FileText size={32} style={{ color: "var(--text-faint)" }} />
+                            <p style={{ margin: 0, fontWeight: 600, color: "var(--text-primary)", fontSize: "15px" }}>
                                 No Platform Invoices Yet
                             </p>
                             <p style={{ margin: 0, fontSize: "13px" }}>
@@ -1506,9 +1495,9 @@ function AllInvoicesModal({
                                         justifyContent: "space-between",
                                         alignItems: "center",
                                         padding: "14px",
-                                        border: "1px solid #E2E8F0",
+                                        border: "1px solid var(--border-default)",
                                         borderRadius: "8px",
-                                        background: "#FFFFFF",
+                                        background: "var(--surface-1)",
                                     }}
                                 >
                                     <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
@@ -1521,12 +1510,12 @@ function AllInvoicesModal({
                                                     margin: 0,
                                                     fontWeight: 600,
                                                     fontSize: "14px",
-                                                    color: "#0F172A",
+                                                    color: "var(--text-primary)",
                                                 }}
                                             >
                                                 Invoice #{inv.invoiceNumber}
                                             </p>
-                                            <p style={{ margin: "2px 0 0", fontSize: "12px", color: "#64748B" }}>
+                                            <p style={{ margin: "2px 0 0", fontSize: "12px", color: "var(--text-tertiary)" }}>
                                                 {fmtDate(inv.issuedAt)} ·{" "}
                                                 {money(inv.amount + inv.taxAmount, inv.currency)}
                                             </p>
@@ -1595,17 +1584,17 @@ function InvoiceDetailModal({
                 </div>
                 <div className="billing-modal-body">
                     <div style={{ display: "flex", justifyContent: "space-between", fontSize: "14px" }}>
-                        <span style={{ color: "#64748B" }}>Organization:</span>
-                        <strong style={{ color: "#0F172A" }}>{orgName}</strong>
+                        <span style={{ color: "var(--text-tertiary)" }}>Organization:</span>
+                        <strong style={{ color: "var(--text-primary)" }}>{orgName}</strong>
                     </div>
                     <div style={{ display: "flex", justifyContent: "space-between", fontSize: "14px" }}>
-                        <span style={{ color: "#64748B" }}>Status:</span>
+                        <span style={{ color: "var(--text-tertiary)" }}>Status:</span>
                         <span
                             style={{
                                 padding: "2px 8px",
                                 borderRadius: "99px",
-                                background: "rgba(22, 163, 74, 0.12)",
-                                color: "#16A34A",
+                                background: "color-mix(in srgb, var(--success-solid) 12%, transparent)",
+                                color: "var(--success-solid)",
                                 fontSize: "12px",
                                 fontWeight: 600,
                             }}
@@ -1615,22 +1604,22 @@ function InvoiceDetailModal({
                     </div>
                     <hr className="billing-divider" />
                     <div style={{ display: "flex", justifyContent: "space-between", fontSize: "14px" }}>
-                        <span style={{ color: "#64748B" }}>Subscription Fee:</span>
-                        <strong style={{ color: "#0F172A" }}>{money(invoice.amount, invoice.currency)}</strong>
+                        <span style={{ color: "var(--text-tertiary)" }}>Subscription Fee:</span>
+                        <strong style={{ color: "var(--text-primary)" }}>{money(invoice.amount, invoice.currency)}</strong>
                     </div>
                     <div style={{ display: "flex", justifyContent: "space-between", fontSize: "14px" }}>
-                        <span style={{ color: "#64748B" }}>Tax:</span>
-                        <strong style={{ color: "#0F172A" }}>{money(invoice.taxAmount, invoice.currency)}</strong>
+                        <span style={{ color: "var(--text-tertiary)" }}>Tax:</span>
+                        <strong style={{ color: "var(--text-primary)" }}>{money(invoice.taxAmount, invoice.currency)}</strong>
                     </div>
                     <hr className="billing-divider" />
                     <div style={{ display: "flex", justifyContent: "space-between", fontSize: "16px" }}>
-                        <span style={{ fontWeight: 700, color: "#0F172A" }}>Total Amount:</span>
-                        <strong style={{ fontWeight: 700, color: "#2563EB" }}>
+                        <span style={{ fontWeight: 700, color: "var(--text-primary)" }}>Total Amount:</span>
+                        <strong style={{ fontWeight: 700, color: "var(--link)" }}>
                             {money(invoice.amount + invoice.taxAmount, invoice.currency)}
                         </strong>
                     </div>
                     {invoice.paidAt && (
-                        <p style={{ margin: "4px 0 0", fontSize: "12px", color: "#64748B" }}>
+                        <p style={{ margin: "4px 0 0", fontSize: "12px", color: "var(--text-tertiary)" }}>
                             Payment settled on {fmtDate(invoice.paidAt)}
                         </p>
                     )}

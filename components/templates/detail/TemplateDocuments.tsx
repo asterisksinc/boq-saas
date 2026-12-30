@@ -32,6 +32,8 @@ import {
   formatDateString,
   detectCategoryAndFormat,
 } from "@/lib/templates/default-documents";
+import { toast } from "@/components/ui/Toast";
+import ActionMenu from "@/components/ui/ActionMenu";
 
 interface TemplateDocumentsProps {
   templateId: string;
@@ -87,8 +89,6 @@ export default function TemplateDocuments({
 
   // Notification / Saving state
   const [saving, setSaving] = useState(false);
-  const [saveSuccess, setSaveSuccess] = useState(false);
-  const [saveError, setSaveError] = useState<string | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -130,15 +130,13 @@ export default function TemplateDocuments({
   const commitDocumentsChange = async (nextDocs: TemplateDocumentItem[]) => {
     try {
       setSaving(true);
-      setSaveError(null);
       await updateTemplateDocuments(templateId, nextDocs);
       setDocuments(nextDocs);
-      setSaveSuccess(true);
-      setTimeout(() => setSaveSuccess(false), 2500);
+      toast.success("Documents updated and saved successfully.");
       onUpdate?.();
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Failed to update documents.";
-      setSaveError(msg);
+      toast.error(msg);
     } finally {
       setSaving(false);
     }
@@ -265,18 +263,6 @@ export default function TemplateDocuments({
 
   return (
     <div className="td-documents-shell">
-      {/* ── Status Notifications ────────────────────────────────────────── */}
-      {saveSuccess && (
-        <div className="td-inspector-alert success" style={{ marginBottom: 4 }}>
-          <Check size={14} />
-          <span>Documents updated and saved successfully.</span>
-        </div>
-      )}
-      {saveError && (
-        <div className="td-inspector-alert error" style={{ marginBottom: 4 }}>
-          <span>{saveError}</span>
-        </div>
-      )}
 
       {/* ── 1. Section Header & Toolbar (Figma Frame 2147225198) ─────────── */}
       <div className="td-doc-header-row">
@@ -314,7 +300,7 @@ export default function TemplateDocuments({
                   background: "transparent",
                   border: "none",
                   cursor: "pointer",
-                  color: "#94A3B8",
+                  color: "var(--text-muted)",
                   padding: 2,
                 }}
                 title="Clear Search"
@@ -360,15 +346,15 @@ export default function TemplateDocuments({
                     top: 50,
                     right: 0,
                     zIndex: 50,
-                    background: "#FFFFFF",
-                    border: "1px solid #E2E8F0",
+                    background: "var(--surface-1)",
+                    border: "1px solid var(--border-default)",
                     borderRadius: 8,
-                    boxShadow: "0 10px 25px rgba(0,0,0,0.1)",
+                    boxShadow: "0 10px 25px color-mix(in srgb, var(--shadow-black) 10%, transparent)",
                     minWidth: 180,
                     padding: "6px 0",
                   }}
                 >
-                  <div style={{ padding: "6px 12px", fontSize: 11, fontWeight: 700, color: "#94A3B8", textTransform: "uppercase" }}>
+                  <div style={{ padding: "6px 12px", fontSize: 11, fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase" }}>
                     Filter by Category
                   </div>
                   {allCategories.map((cat) => (
@@ -380,8 +366,8 @@ export default function TemplateDocuments({
                         textAlign: "left",
                         padding: "8px 14px",
                         fontSize: 13,
-                        background: selectedCategory === cat ? "#EFF6FF" : "transparent",
-                        color: selectedCategory === cat ? "#2563EB" : "#0F172A",
+                        background: selectedCategory === cat ? "var(--info-bg)" : "transparent",
+                        color: selectedCategory === cat ? "var(--link)" : "var(--text-primary)",
                         fontWeight: selectedCategory === cat ? 600 : 400,
                         border: "none",
                         cursor: "pointer",
@@ -401,7 +387,7 @@ export default function TemplateDocuments({
                   ))}
                   {selectedCategory !== "All" && (
                     <>
-                      <hr style={{ border: "none", borderTop: "1px solid #E2E8F0", margin: "4px 0" }} />
+                      <hr style={{ border: "none", borderTop: "1px solid var(--border-default)", margin: "4px 0" }} />
                       <button
                         type="button"
                         style={{
@@ -409,7 +395,7 @@ export default function TemplateDocuments({
                           textAlign: "left",
                           padding: "8px 14px",
                           fontSize: 12,
-                          color: "#DC2626",
+                          color: "var(--danger-solid)",
                           background: "transparent",
                           border: "none",
                           cursor: "pointer",
@@ -473,10 +459,10 @@ export default function TemplateDocuments({
                 <tr>
                   <td colSpan={5} style={{ textAlign: "center", padding: "48px 20px" }}>
                     <div style={{ maxWidth: 360, margin: "0 auto" }}>
-                      <p style={{ fontSize: 16, fontWeight: 600, color: "#0F172A", margin: "0 0 6px 0" }}>
+                      <p style={{ fontSize: 16, fontWeight: 600, color: "var(--text-primary)", margin: "0 0 6px 0" }}>
                         No documents found
                       </p>
-                      <p style={{ fontSize: 14, color: "#64748B", margin: "0 0 16px 0" }}>
+                      <p style={{ fontSize: 14, color: "var(--text-tertiary)", margin: "0 0 16px 0" }}>
                         {searchQuery || selectedCategory !== "All"
                           ? "No template documents match your current filter criteria."
                           : "This template does not have any attached documents yet."}
@@ -542,108 +528,110 @@ export default function TemplateDocuments({
                           </button>
 
                           {isKebabOpen && (
-                            <div
-                              style={{
-                                position: "absolute",
-                                top: 28,
-                                right: 0,
-                                zIndex: 40,
-                                background: "#FFFFFF",
-                                border: "1px solid #E2E8F0",
-                                borderRadius: 8,
-                                boxShadow: "0 10px 25px rgba(0,0,0,0.12)",
-                                minWidth: 160,
-                                padding: "6px 0",
-                              }}
-                            >
-                              <button
-                                type="button"
+                            <ActionMenu>
+                              <div
                                 style={{
-                                  width: "100%",
-                                  display: "flex",
-                                  alignItems: "center",
-                                  gap: 8,
-                                  padding: "8px 14px",
-                                  fontSize: 13,
-                                  border: "none",
-                                  background: "transparent",
-                                  color: "#0F172A",
-                                  cursor: "pointer",
-                                  textAlign: "left",
-                                }}
-                                onClick={() => {
-                                  setPreviewDoc(doc);
-                                  setOpenKebabId(null);
+                                  position: "absolute",
+                                  top: 28,
+                                  right: 0,
+                                  zIndex: 40,
+                                  background: "var(--surface-1)",
+                                  border: "1px solid var(--border-default)",
+                                  borderRadius: 8,
+                                  boxShadow: "0 10px 25px color-mix(in srgb, var(--shadow-black) 12%, transparent)",
+                                  minWidth: 160,
+                                  padding: "6px 0",
                                 }}
                               >
-                                <Eye size={14} color="#64748B" />
-                                <span>Preview Document</span>
-                              </button>
-                              <button
-                                type="button"
-                                style={{
-                                  width: "100%",
-                                  display: "flex",
-                                  alignItems: "center",
-                                  gap: 8,
-                                  padding: "8px 14px",
-                                  fontSize: 13,
-                                  border: "none",
-                                  background: "transparent",
-                                  color: "#0F172A",
-                                  cursor: "pointer",
-                                  textAlign: "left",
-                                }}
-                                onClick={() => handleDownloadDocument(doc)}
-                              >
-                                <Download size={14} color="#64748B" />
-                                <span>Download</span>
-                              </button>
-                              <button
-                                type="button"
-                                style={{
-                                  width: "100%",
-                                  display: "flex",
-                                  alignItems: "center",
-                                  gap: 8,
-                                  padding: "8px 14px",
-                                  fontSize: 13,
-                                  border: "none",
-                                  background: "transparent",
-                                  color: "#0F172A",
-                                  cursor: "pointer",
-                                  textAlign: "left",
-                                }}
-                                onClick={() => {
-                                  setEditingDoc(doc);
-                                  setOpenKebabId(null);
-                                }}
-                              >
-                                <Edit2 size={14} color="#64748B" />
-                                <span>Edit Metadata</span>
-                              </button>
-                              <hr style={{ border: "none", borderTop: "1px solid #EBEBEB", margin: "4px 0" }} />
-                              <button
-                                type="button"
-                                style={{
-                                  width: "100%",
-                                  display: "flex",
-                                  alignItems: "center",
-                                  gap: 8,
-                                  padding: "8px 14px",
-                                  fontSize: 13,
-                                  border: "none",
-                                  background: "transparent",
-                                  color: "#DC2626",
-                                  cursor: "pointer",
-                                  textAlign: "left",
-                                }}
-                                onClick={() => handleDeleteDocument(doc.id)}
-                              >
-                                <Trash2 size={14} color="#DC2626" />
-                                <span>Remove Document</span>
-                              </button>
-                            </div>
+                                <button
+                                  type="button"
+                                  style={{
+                                    width: "100%",
+                                    display: "flex",
+                                    alignItems: "center",
+                                    gap: 8,
+                                    padding: "8px 14px",
+                                    fontSize: 13,
+                                    border: "none",
+                                    background: "transparent",
+                                    color: "var(--text-primary)",
+                                    cursor: "pointer",
+                                    textAlign: "left",
+                                  }}
+                                  onClick={() => {
+                                    setPreviewDoc(doc);
+                                    setOpenKebabId(null);
+                                  }}
+                                >
+                                  <Eye size={14} color="var(--text-tertiary)" />
+                                  <span>Preview Document</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  style={{
+                                    width: "100%",
+                                    display: "flex",
+                                    alignItems: "center",
+                                    gap: 8,
+                                    padding: "8px 14px",
+                                    fontSize: 13,
+                                    border: "none",
+                                    background: "transparent",
+                                    color: "var(--text-primary)",
+                                    cursor: "pointer",
+                                    textAlign: "left",
+                                  }}
+                                  onClick={() => handleDownloadDocument(doc)}
+                                >
+                                  <Download size={14} color="var(--text-tertiary)" />
+                                  <span>Download</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  style={{
+                                    width: "100%",
+                                    display: "flex",
+                                    alignItems: "center",
+                                    gap: 8,
+                                    padding: "8px 14px",
+                                    fontSize: 13,
+                                    border: "none",
+                                    background: "transparent",
+                                    color: "var(--text-primary)",
+                                    cursor: "pointer",
+                                    textAlign: "left",
+                                  }}
+                                  onClick={() => {
+                                    setEditingDoc(doc);
+                                    setOpenKebabId(null);
+                                  }}
+                                >
+                                  <Edit2 size={14} color="var(--text-tertiary)" />
+                                  <span>Edit Metadata</span>
+                                </button>
+                                <hr style={{ border: "none", borderTop: "1px solid var(--border-neutral)", margin: "4px 0" }} />
+                                <button
+                                  type="button"
+                                  style={{
+                                    width: "100%",
+                                    display: "flex",
+                                    alignItems: "center",
+                                    gap: 8,
+                                    padding: "8px 14px",
+                                    fontSize: 13,
+                                    border: "none",
+                                    background: "transparent",
+                                    color: "var(--danger-solid)",
+                                    cursor: "pointer",
+                                    textAlign: "left",
+                                  }}
+                                  onClick={() => handleDeleteDocument(doc.id)}
+                                >
+                                  <Trash2 size={14} color="var(--danger-solid)" />
+                                  <span>Remove Document</span>
+                                </button>
+                              </div>
+                            </ActionMenu>
                           )}
                         </div>
                       </td>
@@ -727,7 +715,7 @@ export default function TemplateDocuments({
             position: "fixed",
             inset: 0,
             zIndex: 1000,
-            background: "rgba(15, 23, 42, 0.6)",
+            background: "var(--scrim)",
             backdropFilter: "blur(4px)",
             display: "flex",
             alignItems: "center",
@@ -736,14 +724,14 @@ export default function TemplateDocuments({
           }}
           onClick={() => setIsUploadModalOpen(false)}
         >
-          <div
+          <div className="dialog-panel"
             style={{
               width: "100%",
               maxWidth: 520,
-              background: "#FFFFFF",
+              background: "var(--surface-1)",
               borderRadius: 12,
               padding: 24,
-              boxShadow: "0 20px 40px rgba(0,0,0,0.15)",
+              boxShadow: "0 20px 40px color-mix(in srgb, var(--shadow-black) 15%, transparent)",
               display: "flex",
               flexDirection: "column",
               gap: 16,
@@ -753,17 +741,17 @@ export default function TemplateDocuments({
             {/* Modal Header */}
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
               <div>
-                <h3 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: "#0F172A" }}>
+                <h3 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: "var(--text-primary)" }}>
                   Upload Template Document
                 </h3>
-                <p style={{ margin: "4px 0 0", fontSize: 13, color: "#64748B" }}>
+                <p style={{ margin: "4px 0 0", fontSize: 13, color: "var(--text-tertiary)" }}>
                   Attach blueprints, contracts, BOQ spreadsheets, or signoff forms.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setIsUploadModalOpen(false)}
-                style={{ background: "transparent", border: "none", cursor: "pointer", color: "#64748B" }}
+                style={{ background: "transparent", border: "none", cursor: "pointer", color: "var(--text-tertiary)" }}
                 aria-label="Close Modal"
               >
                 <X size={20} />
@@ -773,11 +761,11 @@ export default function TemplateDocuments({
             {/* Drag & Drop File Zone */}
             <div
               style={{
-                border: isDragging ? "2px dashed #2563EB" : "2px dashed #CBD5E1",
+                border: isDragging ? "2px dashed var(--brand)" : "2px dashed var(--border-strong)",
                 borderRadius: 8,
                 padding: "24px 16px",
                 textAlign: "center",
-                background: isDragging ? "#EFF6FF" : "#F8FAFC",
+                background: isDragging ? "var(--info-bg)" : "var(--surface-2)",
                 cursor: "pointer",
                 transition: "all 0.15s ease",
               }}
@@ -795,22 +783,22 @@ export default function TemplateDocuments({
               }}
               onClick={() => fileInputRef.current?.click()}
             >
-              <UploadCloud size={36} color="#2563EB" style={{ margin: "0 auto 8px" }} />
+              <UploadCloud size={36} color="var(--link)" style={{ margin: "0 auto 8px" }} />
               {selectedFile ? (
                 <div>
-                  <p style={{ margin: 0, fontSize: 14, fontWeight: 600, color: "#0F172A" }}>
+                  <p style={{ margin: 0, fontSize: 14, fontWeight: 600, color: "var(--text-primary)" }}>
                     {selectedFile.name}
                   </p>
-                  <p style={{ margin: "4px 0 0", fontSize: 12, color: "#64748B" }}>
+                  <p style={{ margin: "4px 0 0", fontSize: 12, color: "var(--text-tertiary)" }}>
                     {formatFileSize(selectedFile.size)} • Click to change file
                   </p>
                 </div>
               ) : (
                 <div>
-                  <p style={{ margin: 0, fontSize: 14, fontWeight: 600, color: "#0F172A" }}>
+                  <p style={{ margin: 0, fontSize: 14, fontWeight: 600, color: "var(--text-primary)" }}>
                     Click to select file or drag & drop here
                   </p>
-                  <p style={{ margin: "4px 0 0", fontSize: 12, color: "#64748B" }}>
+                  <p style={{ margin: "4px 0 0", fontSize: 12, color: "var(--text-tertiary)" }}>
                     Supports PDF, DWG, XLSX, DOCX, JPG up to 50MB
                   </p>
                 </div>
@@ -829,7 +817,7 @@ export default function TemplateDocuments({
 
             {/* Document Title */}
             <div>
-              <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: "#334155", marginBottom: 6 }}>
+              <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: "var(--text-body)", marginBottom: 6 }}>
                 Document Name *
               </label>
               <input
@@ -841,7 +829,7 @@ export default function TemplateDocuments({
                   width: "100%",
                   padding: "8px 12px",
                   fontSize: 14,
-                  border: "1px solid #CBD5E1",
+                  border: "1px solid var(--border-strong)",
                   borderRadius: 6,
                   outline: "none",
                   boxSizing: "border-box",
@@ -852,7 +840,7 @@ export default function TemplateDocuments({
             {/* Category */}
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
               <div>
-                <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: "#334155", marginBottom: 6 }}>
+                <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: "var(--text-body)", marginBottom: 6 }}>
                   Category
                 </label>
                 <select
@@ -862,7 +850,7 @@ export default function TemplateDocuments({
                     width: "100%",
                     padding: "8px 12px",
                     fontSize: 14,
-                    border: "1px solid #CBD5E1",
+                    border: "1px solid var(--border-strong)",
                     borderRadius: 6,
                     outline: "none",
                     boxSizing: "border-box",
@@ -881,7 +869,7 @@ export default function TemplateDocuments({
               </div>
 
               <div>
-                <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: "#334155", marginBottom: 6 }}>
+                <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: "var(--text-body)", marginBottom: 6 }}>
                   Requirement Scope
                 </label>
                 <input
@@ -892,10 +880,10 @@ export default function TemplateDocuments({
                     width: "100%",
                     padding: "8px 12px",
                     fontSize: 14,
-                    border: "1px solid #CBD5E1",
+                    border: "1px solid var(--border-strong)",
                     borderRadius: 6,
-                    background: "#F1F5F9",
-                    color: "#64748B",
+                    background: "var(--surface-3)",
+                    color: "var(--text-tertiary)",
                     boxSizing: "border-box",
                   }}
                 />
@@ -904,7 +892,7 @@ export default function TemplateDocuments({
 
             {/* Description */}
             <div>
-              <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: "#334155", marginBottom: 6 }}>
+              <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: "var(--text-body)", marginBottom: 6 }}>
                 Description (Optional)
               </label>
               <textarea
@@ -916,7 +904,7 @@ export default function TemplateDocuments({
                   width: "100%",
                   padding: "8px 12px",
                   fontSize: 14,
-                  border: "1px solid #CBD5E1",
+                  border: "1px solid var(--border-strong)",
                   borderRadius: 6,
                   outline: "none",
                   boxSizing: "border-box",
@@ -934,8 +922,8 @@ export default function TemplateDocuments({
                   padding: "9px 16px",
                   fontSize: 14,
                   fontWeight: 600,
-                  color: "#475569",
-                  background: "#F1F5F9",
+                  color: "var(--text-secondary)",
+                  background: "var(--surface-3)",
                   border: "none",
                   borderRadius: 6,
                   cursor: "pointer",
@@ -951,8 +939,8 @@ export default function TemplateDocuments({
                   padding: "9px 18px",
                   fontSize: 14,
                   fontWeight: 600,
-                  color: "#FFFFFF",
-                  background: (!uploadFileName.trim() && !selectedFile) || saving ? "#93C5FD" : "#2563EB",
+                  color: "var(--on-brand)",
+                  background: (!uploadFileName.trim() && !selectedFile) || saving ? "var(--x-bg-93c5fd)" : "var(--brand)",
                   border: "none",
                   borderRadius: 6,
                   cursor: (!uploadFileName.trim() && !selectedFile) || saving ? "not-allowed" : "pointer",
@@ -974,7 +962,7 @@ export default function TemplateDocuments({
             position: "fixed",
             inset: 0,
             zIndex: 1000,
-            background: "rgba(15, 23, 42, 0.6)",
+            background: "var(--scrim)",
             backdropFilter: "blur(4px)",
             display: "flex",
             alignItems: "center",
@@ -983,14 +971,14 @@ export default function TemplateDocuments({
           }}
           onClick={() => setPreviewDoc(null)}
         >
-          <div
+          <div className="dialog-panel"
             style={{
               width: "100%",
               maxWidth: 580,
-              background: "#FFFFFF",
+              background: "var(--surface-1)",
               borderRadius: 12,
               padding: 24,
-              boxShadow: "0 20px 40px rgba(0,0,0,0.18)",
+              boxShadow: "0 20px 40px color-mix(in srgb, var(--shadow-black) 18%, transparent)",
               display: "flex",
               flexDirection: "column",
               gap: 16,
@@ -1002,7 +990,7 @@ export default function TemplateDocuments({
               <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
                 {renderDocIcon(previewDoc.format, previewDoc.name)}
                 <div>
-                  <h3 style={{ margin: 0, fontSize: 16, fontWeight: 700, color: "#0F172A" }}>
+                  <h3 style={{ margin: 0, fontSize: 16, fontWeight: 700, color: "var(--text-primary)" }}>
                     {previewDoc.name}
                   </h3>
                   <span className="td-doc-category-badge" style={{ marginTop: 4 }}>
@@ -1013,38 +1001,38 @@ export default function TemplateDocuments({
               <button
                 type="button"
                 onClick={() => setPreviewDoc(null)}
-                style={{ background: "transparent", border: "none", cursor: "pointer", color: "#64748B" }}
+                style={{ background: "transparent", border: "none", cursor: "pointer", color: "var(--text-tertiary)" }}
                 aria-label="Close Preview"
               >
                 <X size={20} />
               </button>
             </div>
 
-            <hr style={{ border: "none", borderTop: "1px solid #EBEBEB", margin: 0 }} />
+            <hr style={{ border: "none", borderTop: "1px solid var(--border-neutral)", margin: 0 }} />
 
             {/* Document Metadata Grid */}
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16, background: "#F8FAFC", padding: 16, borderRadius: 8 }}>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16, background: "var(--surface-2)", padding: 16, borderRadius: 8 }}>
               <div>
-                <span style={{ fontSize: 12, fontWeight: 500, color: "#64748B" }}>File Size</span>
-                <p style={{ margin: "2px 0 0", fontSize: 14, fontWeight: 600, color: "#0F172A" }}>
+                <span style={{ fontSize: 12, fontWeight: 500, color: "var(--text-tertiary)" }}>File Size</span>
+                <p style={{ margin: "2px 0 0", fontSize: 14, fontWeight: 600, color: "var(--text-primary)" }}>
                   {previewDoc.size}
                 </p>
               </div>
               <div>
-                <span style={{ fontSize: 12, fontWeight: 500, color: "#64748B" }}>File Format</span>
-                <p style={{ margin: "2px 0 0", fontSize: 14, fontWeight: 600, color: "#0F172A" }}>
+                <span style={{ fontSize: 12, fontWeight: 500, color: "var(--text-tertiary)" }}>File Format</span>
+                <p style={{ margin: "2px 0 0", fontSize: 14, fontWeight: 600, color: "var(--text-primary)" }}>
                   {previewDoc.format || "PDF"}
                 </p>
               </div>
               <div>
-                <span style={{ fontSize: 12, fontWeight: 500, color: "#64748B" }}>Date Added</span>
-                <p style={{ margin: "2px 0 0", fontSize: 14, fontWeight: 600, color: "#0F172A" }}>
+                <span style={{ fontSize: 12, fontWeight: 500, color: "var(--text-tertiary)" }}>Date Added</span>
+                <p style={{ margin: "2px 0 0", fontSize: 14, fontWeight: 600, color: "var(--text-primary)" }}>
                   {previewDoc.date}
                 </p>
               </div>
               <div>
-                <span style={{ fontSize: 12, fontWeight: 500, color: "#64748B" }}>Uploaded By</span>
-                <p style={{ margin: "2px 0 0", fontSize: 14, fontWeight: 600, color: "#0F172A" }}>
+                <span style={{ fontSize: 12, fontWeight: 500, color: "var(--text-tertiary)" }}>Uploaded By</span>
+                <p style={{ margin: "2px 0 0", fontSize: 14, fontWeight: 600, color: "var(--text-primary)" }}>
                   {previewDoc.uploadedBy || "Admin User"}
                 </p>
               </div>
@@ -1052,10 +1040,10 @@ export default function TemplateDocuments({
 
             {/* Description */}
             <div>
-              <span style={{ fontSize: 12, fontWeight: 600, color: "#475569", display: "block", marginBottom: 4 }}>
+              <span style={{ fontSize: 12, fontWeight: 600, color: "var(--text-secondary)", display: "block", marginBottom: 4 }}>
                 Description
               </span>
-              <p style={{ margin: 0, fontSize: 14, color: "#334155", lineHeight: 1.5 }}>
+              <p style={{ margin: 0, fontSize: 14, color: "var(--text-body)", lineHeight: 1.5 }}>
                 {previewDoc.description ||
                   "Standard template attachment required for projects initiated from this template."}
               </p>
@@ -1074,7 +1062,7 @@ export default function TemplateDocuments({
                   display: "inline-flex",
                   alignItems: "center",
                   gap: 6,
-                  color: "#DC2626",
+                  color: "var(--danger-solid)",
                   background: "transparent",
                   border: "none",
                   cursor: "pointer",
@@ -1094,8 +1082,8 @@ export default function TemplateDocuments({
                     padding: "8px 16px",
                     fontSize: 13,
                     fontWeight: 600,
-                    color: "#475569",
-                    background: "#F1F5F9",
+                    color: "var(--text-secondary)",
+                    background: "var(--surface-3)",
                     border: "none",
                     borderRadius: 6,
                     cursor: "pointer",
@@ -1113,8 +1101,8 @@ export default function TemplateDocuments({
                     padding: "8px 16px",
                     fontSize: 13,
                     fontWeight: 600,
-                    color: "#FFFFFF",
-                    background: "#2563EB",
+                    color: "var(--on-brand)",
+                    background: "var(--brand)",
                     border: "none",
                     borderRadius: 6,
                     cursor: "pointer",
@@ -1138,7 +1126,7 @@ export default function TemplateDocuments({
             position: "fixed",
             inset: 0,
             zIndex: 1000,
-            background: "rgba(15, 23, 42, 0.6)",
+            background: "var(--scrim)",
             backdropFilter: "blur(4px)",
             display: "flex",
             alignItems: "center",
@@ -1147,14 +1135,14 @@ export default function TemplateDocuments({
           }}
           onClick={() => setEditingDoc(null)}
         >
-          <div
+          <div className="dialog-panel"
             style={{
               width: "100%",
               maxWidth: 480,
-              background: "#FFFFFF",
+              background: "var(--surface-1)",
               borderRadius: 12,
               padding: 24,
-              boxShadow: "0 20px 40px rgba(0,0,0,0.15)",
+              boxShadow: "0 20px 40px color-mix(in srgb, var(--shadow-black) 15%, transparent)",
               display: "flex",
               flexDirection: "column",
               gap: 16,
@@ -1162,13 +1150,13 @@ export default function TemplateDocuments({
             onClick={(e) => e.stopPropagation()}
           >
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-              <h3 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: "#0F172A" }}>
+              <h3 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: "var(--text-primary)" }}>
                 Edit Document Metadata
               </h3>
               <button
                 type="button"
                 onClick={() => setEditingDoc(null)}
-                style={{ background: "transparent", border: "none", cursor: "pointer", color: "#64748B" }}
+                style={{ background: "transparent", border: "none", cursor: "pointer", color: "var(--text-tertiary)" }}
                 aria-label="Close Modal"
               >
                 <X size={20} />
@@ -1176,7 +1164,7 @@ export default function TemplateDocuments({
             </div>
 
             <div>
-              <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: "#334155", marginBottom: 6 }}>
+              <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: "var(--text-body)", marginBottom: 6 }}>
                 Document Name *
               </label>
               <input
@@ -1187,7 +1175,7 @@ export default function TemplateDocuments({
                   width: "100%",
                   padding: "8px 12px",
                   fontSize: 14,
-                  border: "1px solid #CBD5E1",
+                  border: "1px solid var(--border-strong)",
                   borderRadius: 6,
                   outline: "none",
                   boxSizing: "border-box",
@@ -1196,7 +1184,7 @@ export default function TemplateDocuments({
             </div>
 
             <div>
-              <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: "#334155", marginBottom: 6 }}>
+              <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: "var(--text-body)", marginBottom: 6 }}>
                 Category
               </label>
               <select
@@ -1206,7 +1194,7 @@ export default function TemplateDocuments({
                   width: "100%",
                   padding: "8px 12px",
                   fontSize: 14,
-                  border: "1px solid #CBD5E1",
+                  border: "1px solid var(--border-strong)",
                   borderRadius: 6,
                   outline: "none",
                   boxSizing: "border-box",
@@ -1225,7 +1213,7 @@ export default function TemplateDocuments({
             </div>
 
             <div>
-              <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: "#334155", marginBottom: 6 }}>
+              <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: "var(--text-body)", marginBottom: 6 }}>
                 Description
               </label>
               <textarea
@@ -1236,7 +1224,7 @@ export default function TemplateDocuments({
                   width: "100%",
                   padding: "8px 12px",
                   fontSize: 14,
-                  border: "1px solid #CBD5E1",
+                  border: "1px solid var(--border-strong)",
                   borderRadius: 6,
                   outline: "none",
                   boxSizing: "border-box",
@@ -1253,8 +1241,8 @@ export default function TemplateDocuments({
                   padding: "8px 16px",
                   fontSize: 14,
                   fontWeight: 600,
-                  color: "#475569",
-                  background: "#F1F5F9",
+                  color: "var(--text-secondary)",
+                  background: "var(--surface-3)",
                   border: "none",
                   borderRadius: 6,
                   cursor: "pointer",
@@ -1270,8 +1258,8 @@ export default function TemplateDocuments({
                   padding: "8px 18px",
                   fontSize: 14,
                   fontWeight: 600,
-                  color: "#FFFFFF",
-                  background: !editingDoc.name.trim() || saving ? "#93C5FD" : "#2563EB",
+                  color: "var(--on-brand)",
+                  background: !editingDoc.name.trim() || saving ? "var(--x-bg-93c5fd)" : "var(--brand)",
                   border: "none",
                   borderRadius: 6,
                   cursor: !editingDoc.name.trim() || saving ? "not-allowed" : "pointer",

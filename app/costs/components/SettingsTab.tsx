@@ -1,5 +1,6 @@
 "use client";
 
+import { InlineLoader } from "@/components/Preloader";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -99,23 +100,23 @@ export default function SettingsTab() {
 
     if (loading) {
         return (
-            <div style={{ textAlign: "center", padding: "64px", color: "#6b7280", background: "#fff", borderRadius: "12px", border: "1px solid #e5e7eb" }}>
-                <RefreshCw size={24} className="animate-spin" style={{ margin: "0 auto 12px auto", color: "#2563eb" }} />
-                <div style={{ fontWeight: 500, color: "#1f2d3d" }}>Loading Costing Settings & Governance...</div>
+            <div style={{ textAlign: "center", padding: "64px", color: "var(--x-text-6b7280)", background: "var(--surface-1)", borderRadius: "12px", border: "1px solid var(--x-border-e5e7eb)" }}>
+                <RefreshCw size={24} className="animate-spin" style={{ margin: "0 auto 12px auto", color: "var(--link)" }} />
+                <div style={{ fontWeight: 500, color: "var(--x-text-1f2d3d)" }}><InlineLoader label="Loading Costing Settings & Governance..." /></div>
             </div>
         );
     }
 
     if (error || !data) {
         return (
-            <div style={{ padding: "16px 20px", background: "#fef2f2", color: "#b91c1c", borderRadius: "10px", border: "1px solid #fecaca", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+            <div style={{ padding: "16px 20px", background: "var(--danger-bg)", color: "var(--danger-fg)", borderRadius: "10px", border: "1px solid var(--danger-border)", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                 <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
                     <AlertCircle size={20} />
                     <span>{error || "Unable to load settings data"}</span>
                 </div>
                 <button
                     onClick={loadData}
-                    style={{ background: "#fff", border: "1px solid #fca5a5", color: "#b91c1c", borderRadius: "6px", padding: "6px 14px", fontWeight: 500, cursor: "pointer", display: "flex", alignItems: "center", gap: "6px", fontSize: "13px" }}
+                    style={{ background: "var(--surface-1)", border: "1px solid var(--x-border-fca5a5)", color: "var(--danger-fg)", borderRadius: "6px", padding: "6px 14px", fontWeight: 500, cursor: "pointer", display: "flex", alignItems: "center", gap: "6px", fontSize: "13px" }}
                 >
                     <RefreshCw size={14} /> Retry
                 </button>
@@ -150,95 +151,95 @@ export default function SettingsTab() {
         <div style={{ display: "flex", flexDirection: "column", gap: "24px" }}>
             {/* Page Header */}
             <div>
-                <h3 style={{ margin: "0 0 6px", fontSize: "20px", fontWeight: 700, color: "#0f172a" }}>
+                <h3 style={{ margin: "0 0 6px", fontSize: "20px", fontWeight: 700, color: "var(--text-primary)" }}>
                     Costing Configuration & Governance
                 </h3>
-                <p style={{ margin: 0, fontSize: "13.5px", color: "#64748b" }}>
+                <p style={{ margin: 0, fontSize: "13.5px", color: "var(--text-tertiary)" }}>
                     Configure defaults, pricing formulas, governance rules, and sync preferences across your organisation.
                 </p>
             </div>
 
             {/* Configuration Health Section matching Image 5 */}
-            <div style={{ background: "#fff", border: "1px solid #e5e7eb", borderRadius: "12px", padding: "20px 24px", boxShadow: "0 1px 3px rgba(0,0,0,0.04)" }}>
-                <div style={{ fontSize: "12px", fontWeight: 700, color: "#64748b", letterSpacing: "0.05em", textTransform: "uppercase", marginBottom: "16px" }}>
+            <div style={{ background: "var(--surface-1)", border: "1px solid var(--x-border-e5e7eb)", borderRadius: "12px", padding: "20px 24px", boxShadow: "0 1px 3px color-mix(in srgb, var(--shadow-black) 4%, transparent)" }}>
+                <div style={{ fontSize: "12px", fontWeight: 700, color: "var(--text-tertiary)", letterSpacing: "0.05em", textTransform: "uppercase", marginBottom: "16px" }}>
                     CONFIGURATION HEALTH
                 </div>
 
                 <div style={{ display: "grid", gridTemplateColumns: "repeat(6, 1fr)", gap: "16px" }}>
                     {/* 1. Completeness */}
-                    <div style={{ padding: "12px 14px", background: "#f8fafc", borderRadius: "8px", border: "1px solid #f1f5f9" }}>
-                        <div style={{ fontSize: "26px", fontWeight: 800, color: "#10b981", letterSpacing: "-0.5px" }}>
+                    <div style={{ padding: "12px 14px", background: "var(--surface-2)", borderRadius: "8px", border: "1px solid var(--border-subtle)" }}>
+                        <div style={{ fontSize: "26px", fontWeight: 800, color: "var(--x-text-10b981)", letterSpacing: "-0.5px" }}>
                             {health.completenessPercent}%
                         </div>
-                        <div style={{ fontSize: "12px", fontWeight: 600, color: "#1e293b", marginTop: "4px" }}>
+                        <div style={{ fontSize: "12px", fontWeight: 600, color: "var(--text-strong)", marginTop: "4px" }}>
                             Completeness
                         </div>
-                        <div style={{ fontSize: "11px", color: "#64748b", marginTop: "2px" }}>
+                        <div style={{ fontSize: "11px", color: "var(--text-tertiary)", marginTop: "2px" }}>
                             {health.completenessPercent >= 80 ? "Healthy configuration" : "Setup in progress"}
                         </div>
                     </div>
 
                     {/* 2. Active Rules */}
-                    <div style={{ padding: "12px 14px", background: "#f8fafc", borderRadius: "8px", border: "1px solid #f1f5f9" }}>
-                        <div style={{ fontSize: "26px", fontWeight: 800, color: "#2563eb", letterSpacing: "-0.5px" }}>
+                    <div style={{ padding: "12px 14px", background: "var(--surface-2)", borderRadius: "8px", border: "1px solid var(--border-subtle)" }}>
+                        <div style={{ fontSize: "26px", fontWeight: 800, color: "var(--link)", letterSpacing: "-0.5px" }}>
                             {health.activePricingRules ?? 0}
                         </div>
-                        <div style={{ fontSize: "12px", fontWeight: 600, color: "#1e293b", marginTop: "4px" }}>
+                        <div style={{ fontSize: "12px", fontWeight: 600, color: "var(--text-strong)", marginTop: "4px" }}>
                             Active Rules
                         </div>
-                        <div style={{ fontSize: "11px", color: "#64748b", marginTop: "2px" }}>
+                        <div style={{ fontSize: "11px", color: "var(--text-tertiary)", marginTop: "2px" }}>
                             Active pricing rules
                         </div>
                     </div>
 
                     {/* 3. Missing Defaults */}
-                    <div style={{ padding: "12px 14px", background: "#f8fafc", borderRadius: "8px", border: "1px solid #f1f5f9" }}>
-                        <div style={{ fontSize: "26px", fontWeight: 800, color: (health.missingCategoryDefaults || 0) > 0 ? "#f59e0b" : "#10b981", letterSpacing: "-0.5px" }}>
+                    <div style={{ padding: "12px 14px", background: "var(--surface-2)", borderRadius: "8px", border: "1px solid var(--border-subtle)" }}>
+                        <div style={{ fontSize: "26px", fontWeight: 800, color: (health.missingCategoryDefaults || 0) > 0 ? "var(--x-text-f59e0b)" : "var(--x-text-10b981)", letterSpacing: "-0.5px" }}>
                             {health.missingCategoryDefaults ?? 0}
                         </div>
-                        <div style={{ fontSize: "12px", fontWeight: 600, color: "#1e293b", marginTop: "4px" }}>
+                        <div style={{ fontSize: "12px", fontWeight: 600, color: "var(--text-strong)", marginTop: "4px" }}>
                             Missing Defaults
                         </div>
-                        <div style={{ fontSize: "11px", color: "#64748b", marginTop: "2px" }}>
+                        <div style={{ fontSize: "11px", color: "var(--text-tertiary)", marginTop: "2px" }}>
                             Categories needing setup
                         </div>
                     </div>
 
                     {/* 4. Expiring Tax Rules */}
-                    <div style={{ padding: "12px 14px", background: "#f8fafc", borderRadius: "8px", border: "1px solid #f1f5f9" }}>
-                        <div style={{ fontSize: "26px", fontWeight: 800, color: (health.expiringTaxRules || 0) > 0 ? "#ef4444" : "#10b981", letterSpacing: "-0.5px" }}>
+                    <div style={{ padding: "12px 14px", background: "var(--surface-2)", borderRadius: "8px", border: "1px solid var(--border-subtle)" }}>
+                        <div style={{ fontSize: "26px", fontWeight: 800, color: (health.expiringTaxRules || 0) > 0 ? "var(--danger-bright)" : "var(--x-text-10b981)", letterSpacing: "-0.5px" }}>
                             {health.expiringTaxRules ?? 0}
                         </div>
-                        <div style={{ fontSize: "12px", fontWeight: 600, color: "#1e293b", marginTop: "4px" }}>
+                        <div style={{ fontSize: "12px", fontWeight: 600, color: "var(--text-strong)", marginTop: "4px" }}>
                             Expiring Tax Rules
                         </div>
-                        <div style={{ fontSize: "11px", color: "#64748b", marginTop: "2px" }}>
+                        <div style={{ fontSize: "11px", color: "var(--text-tertiary)", marginTop: "2px" }}>
                             Within next 30 days
                         </div>
                     </div>
 
                     {/* 5. Pending Approvals */}
-                    <div style={{ padding: "12px 14px", background: "#f8fafc", borderRadius: "8px", border: "1px solid #f1f5f9" }}>
-                        <div style={{ fontSize: "26px", fontWeight: 800, color: (health.pendingApprovals || 0) > 0 ? "#f59e0b" : "#10b981", letterSpacing: "-0.5px" }}>
+                    <div style={{ padding: "12px 14px", background: "var(--surface-2)", borderRadius: "8px", border: "1px solid var(--border-subtle)" }}>
+                        <div style={{ fontSize: "26px", fontWeight: 800, color: (health.pendingApprovals || 0) > 0 ? "var(--x-text-f59e0b)" : "var(--x-text-10b981)", letterSpacing: "-0.5px" }}>
                             {health.pendingApprovals ?? 0}
                         </div>
-                        <div style={{ fontSize: "12px", fontWeight: 600, color: "#1e293b", marginTop: "4px" }}>
+                        <div style={{ fontSize: "12px", fontWeight: 600, color: "var(--text-strong)", marginTop: "4px" }}>
                             Pending Approvals
                         </div>
-                        <div style={{ fontSize: "11px", color: "#64748b", marginTop: "2px" }}>
+                        <div style={{ fontSize: "11px", color: "var(--text-tertiary)", marginTop: "2px" }}>
                             Awaiting sign-off
                         </div>
                     </div>
 
                     {/* 6. Unmapped Cost Codes */}
-                    <div style={{ padding: "12px 14px", background: "#f8fafc", borderRadius: "8px", border: "1px solid #f1f5f9" }}>
-                        <div style={{ fontSize: "26px", fontWeight: 800, color: (health.unmappedCostCodes || 0) > 0 ? "#f59e0b" : "#10b981", letterSpacing: "-0.5px" }}>
+                    <div style={{ padding: "12px 14px", background: "var(--surface-2)", borderRadius: "8px", border: "1px solid var(--border-subtle)" }}>
+                        <div style={{ fontSize: "26px", fontWeight: 800, color: (health.unmappedCostCodes || 0) > 0 ? "var(--x-text-f59e0b)" : "var(--x-text-10b981)", letterSpacing: "-0.5px" }}>
                             {health.unmappedCostCodes ?? 0}
                         </div>
-                        <div style={{ fontSize: "12px", fontWeight: 600, color: "#1e293b", marginTop: "4px" }}>
+                        <div style={{ fontSize: "12px", fontWeight: 600, color: "var(--text-strong)", marginTop: "4px" }}>
                             Unmapped Codes
                         </div>
-                        <div style={{ fontSize: "11px", color: "#64748b", marginTop: "2px" }}>
+                        <div style={{ fontSize: "11px", color: "var(--text-tertiary)", marginTop: "2px" }}>
                             Unmapped cost codes
                         </div>
                     </div>
@@ -248,7 +249,7 @@ export default function SettingsTab() {
             {/* Main Layout: Left Sidebar + Right Center Grid & Context Panels */}
             <div style={{ display: "grid", gridTemplateColumns: "240px 1fr", gap: "24px", alignItems: "flex-start" }}>
                 {/* ── Left Sidebar Navigation ── */}
-                <div style={{ background: "#fff", border: "1px solid #e5e7eb", borderRadius: "12px", padding: "16px 12px", display: "flex", flexDirection: "column", gap: "20px" }}>
+                <div style={{ background: "var(--surface-1)", border: "1px solid var(--x-border-e5e7eb)", borderRadius: "12px", padding: "16px 12px", display: "flex", flexDirection: "column", gap: "20px" }}>
                     <button
                         type="button"
                         onClick={() => {
@@ -261,8 +262,8 @@ export default function SettingsTab() {
                             justifyContent: "space-between",
                             width: "100%",
                             padding: "8px 12px",
-                            background: selectedCategory === "ALL" ? "#eff6ff" : "transparent",
-                            color: selectedCategory === "ALL" ? "#2563eb" : "#334155",
+                            background: selectedCategory === "ALL" ? "var(--info-bg)" : "transparent",
+                            color: selectedCategory === "ALL" ? "var(--link)" : "var(--text-body)",
                             fontWeight: selectedCategory === "ALL" ? 600 : 500,
                             fontSize: "13px",
                             borderRadius: "6px",
@@ -284,7 +285,7 @@ export default function SettingsTab() {
                                 style={{
                                     fontSize: "11px",
                                     fontWeight: 700,
-                                    color: selectedCategory === grp.group ? "#2563eb" : "#94a3b8",
+                                    color: selectedCategory === grp.group ? "var(--link)" : "var(--text-muted)",
                                     letterSpacing: "0.05em",
                                     padding: "4px 8px",
                                     cursor: "pointer",
@@ -311,8 +312,8 @@ export default function SettingsTab() {
                                             padding: "7px 10px",
                                             borderRadius: "6px",
                                             border: "none",
-                                            background: isSelected ? "#eff6ff" : "transparent",
-                                            color: isSelected ? "#2563eb" : "#475569",
+                                            background: isSelected ? "var(--info-bg)" : "transparent",
+                                            color: isSelected ? "var(--link)" : "var(--text-secondary)",
                                             fontWeight: isSelected ? 600 : 400,
                                             fontSize: "12.5px",
                                             cursor: "pointer",
@@ -320,7 +321,7 @@ export default function SettingsTab() {
                                         }}
                                         className="hover:bg-slate-50"
                                     >
-                                        <Icon size={14} color={isSelected ? "#2563eb" : "#64748b"} />
+                                        <Icon size={14} color={isSelected ? "var(--link)" : "var(--text-tertiary)"} />
                                         <span style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
                                             {item.label}
                                         </span>
@@ -336,10 +337,10 @@ export default function SettingsTab() {
                     {/* Settings Overview Cards Grid */}
                     <div>
                         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px" }}>
-                            <h4 style={{ margin: 0, fontSize: "16px", fontWeight: 600, color: "#0f172a" }}>
+                            <h4 style={{ margin: 0, fontSize: "16px", fontWeight: 600, color: "var(--text-primary)" }}>
                                 Settings Overview {selectedCategory !== "ALL" && `— ${selectedCategory}`}
                             </h4>
-                            <span style={{ fontSize: "12px", color: "#64748b" }}>
+                            <span style={{ fontSize: "12px", color: "var(--text-tertiary)" }}>
                                 Showing {filteredCards.length} of {cards.length} modules
                             </span>
                         </div>
@@ -351,11 +352,11 @@ export default function SettingsTab() {
                                     <div
                                         key={card.id}
                                         style={{
-                                            background: "#fff",
-                                            border: "1px solid #e5e7eb",
+                                            background: "var(--surface-1)",
+                                            border: "1px solid var(--x-border-e5e7eb)",
                                             borderRadius: "10px",
                                             padding: "18px 20px",
-                                            boxShadow: "0 1px 2px rgba(0,0,0,0.03)",
+                                            boxShadow: "0 1px 2px color-mix(in srgb, var(--shadow-black) 3%, transparent)",
                                             display: "flex",
                                             flexDirection: "column",
                                             justifyContent: "space-between",
@@ -364,13 +365,13 @@ export default function SettingsTab() {
                                     >
                                         <div>
                                             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "10px" }}>
-                                                <h5 style={{ margin: 0, fontSize: "14px", fontWeight: 600, color: "#111827" }}>
+                                                <h5 style={{ margin: 0, fontSize: "14px", fontWeight: 600, color: "var(--text-strongest)" }}>
                                                     {card.title}
                                                 </h5>
                                                 <span
                                                     style={{
-                                                        background: isConfigured ? "#ecfdf5" : "#fef3c7",
-                                                        color: isConfigured ? "#10b981" : "#d97706",
+                                                        background: isConfigured ? "var(--x-bg-ecfdf5)" : "var(--x-bg-fef3c7)",
+                                                        color: isConfigured ? "var(--x-text-10b981)" : "var(--warning-solid)",
                                                         padding: "2px 8px",
                                                         borderRadius: "10px",
                                                         fontSize: "10px",
@@ -381,13 +382,13 @@ export default function SettingsTab() {
                                                     {card.status}
                                                 </span>
                                             </div>
-                                            <p style={{ margin: "8px 0 0", fontSize: "12.5px", color: "#64748b", lineHeight: "1.4" }}>
+                                            <p style={{ margin: "8px 0 0", fontSize: "12.5px", color: "var(--text-tertiary)", lineHeight: "1.4" }}>
                                                 {card.description}
                                             </p>
                                         </div>
 
-                                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderTop: "1px solid #f8fafc", paddingTop: "10px" }}>
-                                            <span style={{ fontSize: "11px", color: "#9ca3af" }}>
+                                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderTop: "1px solid var(--x-border-f8fafc)", paddingTop: "10px" }}>
+                                            <span style={{ fontSize: "11px", color: "var(--x-text-9ca3af)" }}>
                                                 {card.subtitle || "Standard Baseline"}
                                             </span>
                                             <button
@@ -398,7 +399,7 @@ export default function SettingsTab() {
                                                 style={{
                                                     background: "none",
                                                     border: "none",
-                                                    color: "#2563eb",
+                                                    color: "var(--link)",
                                                     fontSize: "12px",
                                                     fontWeight: 600,
                                                     cursor: "pointer",
@@ -421,29 +422,29 @@ export default function SettingsTab() {
                     {/* Active Scope & Configuration Precedence & Recent Changes */}
                     <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "20px" }}>
                         {/* Active Scope */}
-                        <div style={{ background: "#fff", border: "1px solid #e5e7eb", borderRadius: "12px", padding: "20px", boxShadow: "0 1px 3px rgba(0,0,0,0.04)" }}>
-                            <div style={{ fontSize: "12px", fontWeight: 700, color: "#64748b", letterSpacing: "0.05em", textTransform: "uppercase", marginBottom: "14px" }}>
+                        <div style={{ background: "var(--surface-1)", border: "1px solid var(--x-border-e5e7eb)", borderRadius: "12px", padding: "20px", boxShadow: "0 1px 3px color-mix(in srgb, var(--shadow-black) 4%, transparent)" }}>
+                            <div style={{ fontSize: "12px", fontWeight: 700, color: "var(--text-tertiary)", letterSpacing: "0.05em", textTransform: "uppercase", marginBottom: "14px" }}>
                                 ACTIVE SCOPE
                             </div>
                             <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
                                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                                    <span style={{ fontSize: "13px", fontWeight: 500, color: "#1e293b" }}>Global Defaults</span>
-                                    <span style={{ fontSize: "12px", color: "#10b981", fontWeight: 600 }}>Active</span>
+                                    <span style={{ fontSize: "13px", fontWeight: 500, color: "var(--text-strong)" }}>Global Defaults</span>
+                                    <span style={{ fontSize: "12px", color: "var(--x-text-10b981)", fontWeight: 600 }}>Active</span>
                                 </div>
                                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                                    <span style={{ fontSize: "13px", color: "#64748b" }}>Project Overrides</span>
-                                    <span style={{ fontSize: "12px", color: "#2563eb", fontWeight: 600 }}>Active in 4 projects</span>
+                                    <span style={{ fontSize: "13px", color: "var(--text-tertiary)" }}>Project Overrides</span>
+                                    <span style={{ fontSize: "12px", color: "var(--link)", fontWeight: 600 }}>Active in 4 projects</span>
                                 </div>
                                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                                    <span style={{ fontSize: "13px", color: "#64748b" }}>Client Overrides</span>
-                                    <span style={{ fontSize: "12px", color: "#2563eb", fontWeight: 600 }}>2 client rate cards</span>
+                                    <span style={{ fontSize: "13px", color: "var(--text-tertiary)" }}>Client Overrides</span>
+                                    <span style={{ fontSize: "12px", color: "var(--link)", fontWeight: 600 }}>2 client rate cards</span>
                                 </div>
                             </div>
                         </div>
 
                         {/* Configuration Precedence */}
-                        <div style={{ background: "#fff", border: "1px solid #e5e7eb", borderRadius: "12px", padding: "20px", boxShadow: "0 1px 3px rgba(0,0,0,0.04)" }}>
-                            <div style={{ fontSize: "12px", fontWeight: 700, color: "#64748b", letterSpacing: "0.05em", textTransform: "uppercase", marginBottom: "14px" }}>
+                        <div style={{ background: "var(--surface-1)", border: "1px solid var(--x-border-e5e7eb)", borderRadius: "12px", padding: "20px", boxShadow: "0 1px 3px color-mix(in srgb, var(--shadow-black) 4%, transparent)" }}>
+                            <div style={{ fontSize: "12px", fontWeight: 700, color: "var(--text-tertiary)", letterSpacing: "0.05em", textTransform: "uppercase", marginBottom: "14px" }}>
                                 CONFIGURATION PRECEDENCE
                             </div>
                             <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
@@ -455,7 +456,7 @@ export default function SettingsTab() {
                                     "5. Client Rate Card",
                                     "6. Global Baseline"
                                 ].map((step, idx) => (
-                                    <div key={idx} style={{ fontSize: "12.5px", color: idx === 0 ? "#2563eb" : "#475569", fontWeight: idx === 0 ? 600 : 400, display: "flex", alignItems: "center", gap: "6px" }}>
+                                    <div key={idx} style={{ fontSize: "12.5px", color: idx === 0 ? "var(--link)" : "var(--text-secondary)", fontWeight: idx === 0 ? 600 : 400, display: "flex", alignItems: "center", gap: "6px" }}>
                                         {step}
                                     </div>
                                 ))}
@@ -464,27 +465,27 @@ export default function SettingsTab() {
                     </div>
 
                     {/* Recent Changes Section */}
-                    <div style={{ background: "#fff", border: "1px solid #e5e7eb", borderRadius: "12px", padding: "20px", boxShadow: "0 1px 3px rgba(0,0,0,0.04)" }}>
-                        <div style={{ fontSize: "12px", fontWeight: 700, color: "#64748b", letterSpacing: "0.05em", textTransform: "uppercase", marginBottom: "16px" }}>
+                    <div style={{ background: "var(--surface-1)", border: "1px solid var(--x-border-e5e7eb)", borderRadius: "12px", padding: "20px", boxShadow: "0 1px 3px color-mix(in srgb, var(--shadow-black) 4%, transparent)" }}>
+                        <div style={{ fontSize: "12px", fontWeight: 700, color: "var(--text-tertiary)", letterSpacing: "0.05em", textTransform: "uppercase", marginBottom: "16px" }}>
                             RECENT CONFIGURATION CHANGES
                         </div>
                         {recentChanges.length === 0 ? (
-                            <div style={{ color: "#9ca3af", fontSize: "13px", textAlign: "center", padding: "16px" }}>
+                            <div style={{ color: "var(--x-text-9ca3af)", fontSize: "13px", textAlign: "center", padding: "16px" }}>
                                 No recent changes recorded in audit logs.
                             </div>
                         ) : (
                             <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
                                 {recentChanges.map((chg) => (
-                                    <div key={chg.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "10px 14px", background: "#f8fafc", borderRadius: "8px" }}>
+                                    <div key={chg.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "10px 14px", background: "var(--surface-2)", borderRadius: "8px" }}>
                                         <div>
-                                            <div style={{ fontWeight: 600, color: "#1e293b", fontSize: "13px" }}>
+                                            <div style={{ fontWeight: 600, color: "var(--text-strong)", fontSize: "13px" }}>
                                                 {chg.action}
                                             </div>
-                                            <div style={{ color: "#64748b", fontSize: "12px" }}>
+                                            <div style={{ color: "var(--text-tertiary)", fontSize: "12px" }}>
                                                 {chg.details} &bull; by {chg.user || "Admin"}
                                             </div>
                                         </div>
-                                        <div style={{ fontSize: "11px", color: "#9ca3af" }}>
+                                        <div style={{ fontSize: "11px", color: "var(--x-text-9ca3af)" }}>
                                             {formatDate(chg.timestamp)}
                                         </div>
                                     </div>

@@ -49,7 +49,7 @@ export default function LoginHistorySection({
                 }}
                 data-testid="login-history-error"
             >
-                <p style={{ margin: 0, color: "#DC2626", fontSize: 14, fontFamily: "'Urbanist', sans-serif", fontWeight: 500 }}>
+                <p style={{ margin: 0, color: "var(--danger-solid)", fontSize: 14, fontFamily: "'Urbanist', sans-serif", fontWeight: 500 }}>
                     {error}
                 </p>
                 <button type="button" className="btn-advanced-action" onClick={onRetry}>
@@ -72,7 +72,7 @@ export default function LoginHistorySection({
                 }}
                 data-testid="login-history-empty"
             >
-                <p style={{ margin: 0, color: "#64748B", fontSize: 14, fontFamily: "'Urbanist', sans-serif", fontWeight: 500 }}>
+                <p style={{ margin: 0, color: "var(--text-tertiary)", fontSize: 14, fontFamily: "'Urbanist', sans-serif", fontWeight: 500 }}>
                     No login history found.
                 </p>
             </div>

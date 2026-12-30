@@ -1,5 +1,6 @@
 "use client";
 
+import { InlineLoader } from "@/components/Preloader";
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import {
   Search,
@@ -31,6 +32,7 @@ import type {
   TemplateActivityResponse,
   TemplateActivityChangeItem,
 } from "@/lib/api/templates";
+import { toast } from "@/components/ui/Toast";
 
 export interface BoqTemplateActivityProps {
   template: Record<string, any>;
@@ -117,7 +119,7 @@ export default function BoqTemplateActivity({
       if (onNotice) onNotice("Exported activity log to CSV.");
     } catch (e) {
       console.error("Export failed:", e);
-      if (onNotice) onNotice("Failed to export activity log.");
+      if (onNotice) toast.error("Failed to export activity log.");
     } finally {
       setExporting(false);
     }
@@ -229,7 +231,7 @@ export default function BoqTemplateActivity({
                     }}
                   >
                     <span style={{ textTransform: "capitalize" }}>{cat}</span>
-                    {category === cat && <CheckCircle2 size={14} color="#2563EB" />}
+                    {category === cat && <CheckCircle2 size={14} color="var(--link)" />}
                   </button>
                 ))}
               </div>
@@ -270,7 +272,7 @@ export default function BoqTemplateActivity({
                     }}
                   >
                     <span>{item.label}</span>
-                    {dateRange === item.id && <CheckCircle2 size={14} color="#2563EB" />}
+                    {dateRange === item.id && <CheckCircle2 size={14} color="var(--link)" />}
                   </button>
                 ))}
               </div>
@@ -399,7 +401,7 @@ export default function BoqTemplateActivity({
                 }}
               >
                 <span>Newest First</span>
-                {sort === "newest" && <CheckCircle2 size={14} color="#2563EB" />}
+                {sort === "newest" && <CheckCircle2 size={14} color="var(--link)" />}
               </button>
               <button
                 type="button"
@@ -410,7 +412,7 @@ export default function BoqTemplateActivity({
                 }}
               >
                 <span>Oldest First</span>
-                {sort === "oldest" && <CheckCircle2 size={14} color="#2563EB" />}
+                {sort === "oldest" && <CheckCircle2 size={14} color="var(--link)" />}
               </button>
             </div>
           )}
@@ -425,7 +427,7 @@ export default function BoqTemplateActivity({
           style={{ width: selectedActivity ? "calc(100% - 330px)" : "100%" }}
           data-testid="boq-activity-timeline-container"
         >
-          {loading && <div className="boq-act-loading">Loading template activity...</div>}
+          {loading && <div className="boq-act-loading"><InlineLoader label="Loading template activity..." /></div>}
 
           {error && <div className="boq-act-empty">{error}</div>}
 

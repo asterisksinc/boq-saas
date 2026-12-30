@@ -15,6 +15,7 @@ import {
   Plus,
 } from "lucide-react";
 import { BoqTemplateItem } from "./BoqTemplateGrid";
+import ActionMenu from "@/components/ui/ActionMenu";
 
 interface BoqTemplateTableProps {
   items: BoqTemplateItem[];
@@ -174,10 +175,10 @@ export default function BoqTemplateTable({
     return (
       <div className="boq-table-card">
         <div className="templates-empty" style={{ padding: "48px 20px", textAlign: "center", width: "100%" }}>
-          <h3 style={{ fontSize: 16, margin: "0 0 6px 0", color: "#0F172A", fontFamily: "'Urbanist', sans-serif", fontWeight: 600 }}>
+          <h3 style={{ fontSize: 16, margin: "0 0 6px 0", color: "var(--text-primary)", fontFamily: "'Urbanist', sans-serif", fontWeight: 600 }}>
             No BOQ templates found
           </h3>
-          <p style={{ fontSize: 14, color: "#64748B", margin: "0 0 16px 0", fontFamily: "'Urbanist', sans-serif" }}>
+          <p style={{ fontSize: 14, color: "var(--text-tertiary)", margin: "0 0 16px 0", fontFamily: "'Urbanist', sans-serif" }}>
             No templates match your current filters or search query.
           </p>
           {onCreateTemplate && (
@@ -340,57 +341,59 @@ export default function BoqTemplateTable({
                         </button>
 
                         {isMenuOpen && (
-                          <div
-                            className="boq-card-menu-dropdown target-table-dropdown"
-                            style={{ top: "100%", right: 0, zIndex: 50 }}
-                          >
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setMenuId(null);
-                                onUseTemplate(t);
-                              }}
+                          <ActionMenu>
+                            <div
+                              className="boq-card-menu-dropdown target-table-dropdown"
+                              style={{ top: "100%", right: 0, zIndex: 50 }}
                             >
-                              <Play size={14} /> Use Template
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setMenuId(null);
-                                router.push(`/templates/boq/${t.id}`);
-                              }}
-                            >
-                              <Eye size={14} /> View Details
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setMenuId(null);
-                                onEditTemplate(t);
-                              }}
-                            >
-                              <Edit3 size={14} /> Edit Template
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setMenuId(null);
-                                onDuplicateTemplate(t);
-                              }}
-                            >
-                              <Copy size={14} /> Duplicate
-                            </button>
-                            <button
-                              type="button"
-                              className="danger"
-                              onClick={() => {
-                                setMenuId(null);
-                                onArchiveTemplate(t);
-                              }}
-                            >
-                              <Trash2 size={14} /> Archive
-                            </button>
-                          </div>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setMenuId(null);
+                                  onUseTemplate(t);
+                                }}
+                              >
+                                <Play size={14} /> Use Template
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setMenuId(null);
+                                  router.push(`/templates/boq/${t.id}`);
+                                }}
+                              >
+                                <Eye size={14} /> View Details
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setMenuId(null);
+                                  onEditTemplate(t);
+                                }}
+                              >
+                                <Edit3 size={14} /> Edit Template
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setMenuId(null);
+                                  onDuplicateTemplate(t);
+                                }}
+                              >
+                                <Copy size={14} /> Duplicate
+                              </button>
+                              <button
+                                type="button"
+                                className="danger"
+                                onClick={() => {
+                                  setMenuId(null);
+                                  onArchiveTemplate(t);
+                                }}
+                              >
+                                <Trash2 size={14} /> Archive
+                              </button>
+                            </div>
+                          </ActionMenu>
                         )}
                       </div>
                     </td>
@@ -445,7 +448,7 @@ export default function BoqTemplateTable({
               <option value={20}>20</option>
               <option value={50}>50</option>
             </select>
-            <ChevronDown size={14} style={{ position: "absolute", right: 10, pointerEvents: "none", color: "#64748B" }} />
+            <ChevronDown size={14} style={{ position: "absolute", right: 10, pointerEvents: "none", color: "var(--text-tertiary)" }} />
           </div>
         </div>
       </div>

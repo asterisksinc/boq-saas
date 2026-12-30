@@ -57,7 +57,7 @@ describe("Project Template Detail → Structure Figma Redesign Verification", ()
   it("2. Verifies Left Project Structure Sidebar matches Figma Frame 2147225071", () => {
     // Outer panel: rgba(255, 255, 255, 0.6), border-radius: 6px, padding: 20px
     expect(css).toMatch(
-      /\.td-structure-sidebar\s*\{[^}]*background:\s*rgba\(255,\s*255,\s*255,\s*0\.6\)/
+      /\.td-structure-sidebar\s*\{[^}]*background:\s*color-mix\(in srgb, var\(--surface-1\) 60%, transparent\)/
     );
     expect(css).toMatch(/\.td-structure-sidebar\s*\{[^}]*border-radius:\s*6px/);
     expect(css).toMatch(/\.td-structure-sidebar\s*\{[^}]*padding:\s*20px/);
@@ -65,10 +65,10 @@ describe("Project Template Detail → Structure Figma Redesign Verification", ()
     // Section title PROJECT STRUCTURE
     expect(structureCode).toContain("PROJECT STRUCTURE");
     expect(css).toMatch(/\.td-struct-sidebar-title\s*\{[^}]*font-size:\s*14px/);
-    expect(css).toMatch(/\.td-struct-sidebar-title\s*\{[^}]*color:\s*#64748B/);
+    expect(css).toMatch(/\.td-struct-sidebar-title\s*\{[^}]*color:\s*var\(--text-tertiary\)/);
 
     // Search box: #F0F4F9, 46px height, 8px radius with 36x36 white icon box
-    expect(css).toMatch(/\.td-struct-search-box\s*\{[^}]*background:\s*#F0F4F9/);
+    expect(css).toMatch(/\.td-struct-search-box\s*\{[^}]*background:\s*var\(--x-bg-f0f4f9\)/);
     expect(css).toMatch(/\.td-struct-search-box\s*\{[^}]*height:\s*46px/);
     expect(css).toMatch(/\.td-struct-search-box\s*\{[^}]*border-radius:\s*8px/);
     expect(css).toMatch(
@@ -86,26 +86,26 @@ describe("Project Template Detail → Structure Figma Redesign Verification", ()
 
     // Selected row styling: #EFF6FF background, #2563EB text
     expect(css).toMatch(
-      /\.td-struct-area-row\.selected\s*\{[^}]*background:\s*#EFF6FF/
+      /\.td-struct-area-row\.selected\s*\{[^}]*background:\s*var\(--info-bg\)/
     );
     expect(css).toMatch(
-      /\.td-struct-area-row\.selected\s*\.td-struct-area-left\s*\.area-title\s*\{[^}]*color:\s*#2563EB/
+      /\.td-struct-area-row\.selected\s*\.td-struct-area-left\s*\.area-title\s*\{[^}]*color:\s*var\(--link\)/
     );
 
     // Add Structure Button: #2563EB, 46px height, 6px radius, white text
     expect(css).toMatch(
-      /\.td-add-structure-btn\s*\{[^}]*background:\s*#2563EB/
+      /\.td-add-structure-btn\s*\{[^}]*background:\s*var\(--brand\)/
     );
     expect(css).toMatch(/\.td-add-structure-btn\s*\{[^}]*height:\s*46px/);
     expect(css).toMatch(/\.td-add-structure-btn\s*\{[^}]*border-radius:\s*6px/);
-    expect(css).toMatch(/\.td-add-structure-btn\s*\{[^}]*color:\s*#FFFFFF/);
+    expect(css).toMatch(/\.td-add-structure-btn\s*\{[^}]*color:\s*var\(--on-brand\)/);
     expect(structureCode).toContain("Add Structure");
   });
 
   it("3. Verifies Middle BOQ Sections Panel matches Figma Frame 2147225072", () => {
     // Outer panel: rgba(255, 255, 255, 0.6), border-radius: 6px, padding: 20px
     expect(css).toMatch(
-      /\.td-structure-center\s*\{[^}]*background:\s*rgba\(255,\s*255,\s*255,\s*0\.6\)/
+      /\.td-structure-center\s*\{[^}]*background:\s*color-mix\(in srgb, var\(--surface-1\) 60%, transparent\)/
     );
     expect(css).toMatch(/\.td-structure-center\s*\{[^}]*border-radius:\s*6px/);
     expect(css).toMatch(/\.td-structure-center\s*\{[^}]*padding:\s*20px/);
@@ -113,14 +113,14 @@ describe("Project Template Detail → Structure Figma Redesign Verification", ()
     // Section title BOQ Sections with dynamic count
     expect(structureCode).toContain("BOQ Sections ({sectionsToRender.length})");
     expect(css).toMatch(/\.td-center-title\s*\{[^}]*font-size:\s*14px/);
-    expect(css).toMatch(/\.td-center-title\s*\{[^}]*color:\s*#64748B/);
+    expect(css).toMatch(/\.td-center-title\s*\{[^}]*color:\s*var\(--text-tertiary\)/);
 
     // BOQ Section Header Card (Frame 12): #FFFFFF, border 1px solid #E2E8F0, 48px height, 8px radius
     expect(css).toMatch(
-      /\.td-section-card-header\s*\{[^}]*background:\s*#FFFFFF/
+      /\.td-section-card-header\s*\{[^}]*background:\s*var\(--surface-1\)/
     );
     expect(css).toMatch(
-      /\.td-section-card-header\s*\{[^}]*border:\s*1px solid #E2E8F0/
+      /\.td-section-card-header\s*\{[^}]*border:\s*1px solid var\(--border-default\)/
     );
     expect(css).toMatch(/\.td-section-card-header\s*\{[^}]*height:\s*48px/);
     expect(css).toMatch(
@@ -129,13 +129,13 @@ describe("Project Template Detail → Structure Figma Redesign Verification", ()
 
     // Number badge (Frame 2147225014): rgba(100, 116, 139, 0.12), radius 4px
     expect(css).toMatch(
-      /\.td-sec-num-badge\s*\{[^}]*background:\s*rgba\(100,\s*116,\s*139,\s*0\.12\)/
+      /\.td-sec-num-badge\s*\{[^}]*background:\s*color-mix\(in srgb, var\(--text-tertiary\) 12%, transparent\)/
     );
     expect(css).toMatch(/\.td-sec-num-badge\s*\{[^}]*border-radius:\s*4px/);
 
     // Table Header (Frame 57): #E4ECFB, height 36px, border-radius 8px
     expect(css).toMatch(
-      /\.td-struct-table\s*thead\s*tr\s*\{[^}]*background:\s*#E4ECFB/
+      /\.td-struct-table\s*thead\s*tr\s*\{[^}]*background:\s*var\(--tint-blue-3\)/
     );
     expect(css).toMatch(
       /\.td-struct-table\s*thead\s*tr\s*\{[^}]*height:\s*36px/
@@ -157,25 +157,25 @@ describe("Project Template Detail → Structure Figma Redesign Verification", ()
       /\.td-struct-table\s*tbody\s*tr\s*\{[^}]*height:\s*56px/
     );
     expect(css).toMatch(
-      /\.td-struct-table\s*tbody\s*tr\s*\{[^}]*border-bottom:\s*1px solid #EBEBEB/
+      /\.td-struct-table\s*tbody\s*tr\s*\{[^}]*border-bottom:\s*1px solid var\(--border-neutral\)/
     );
 
     // Margin in green #16A34A
-    expect(css).toMatch(/\.td-struct-cell-margin\s*\{[^}]*color:\s*#16A34A/);
+    expect(css).toMatch(/\.td-struct-cell-margin\s*\{[^}]*color:\s*var\(--success-solid\)/);
 
     // Status pill
     expect(css).toMatch(
-      /\.td-struct-status-pill\.active\s*\{[^}]*color:\s*#16A34A/
+      /\.td-struct-status-pill\.active\s*\{[^}]*color:\s*var\(--success-solid\)/
     );
     expect(css).toMatch(
-      /\.td-struct-status-pill\.draft\s*\{[^}]*color:\s*#64748B/
+      /\.td-struct-status-pill\.draft\s*\{[^}]*color:\s*var\(--text-tertiary\)/
     );
   });
 
   it("4. Verifies Right Inspector Panel matches Figma Frame 2147225086", () => {
     // Outer panel: rgba(255, 255, 255, 0.6), border-radius: 6px, padding: 20px
     expect(css).toMatch(
-      /\.td-inspector-panel\s*\{[^}]*background:\s*rgba\(255,\s*255,\s*255,\s*0\.6\)/
+      /\.td-inspector-panel\s*\{[^}]*background:\s*color-mix\(in srgb, var\(--surface-1\) 60%, transparent\)/
     );
     expect(css).toMatch(/\.td-inspector-panel\s*\{[^}]*border-radius:\s*6px/);
     expect(css).toMatch(/\.td-inspector-panel\s*\{[^}]*padding:\s*20px/);
@@ -183,13 +183,13 @@ describe("Project Template Detail → Structure Figma Redesign Verification", ()
     // Header INSPECTOR
     expect(structureCode).toContain("INSPECTOR");
     expect(css).toMatch(/\.td-inspector-title\s*\{[^}]*font-size:\s*14px/);
-    expect(css).toMatch(/\.td-inspector-title\s*\{[^}]*color:\s*#64748B/);
+    expect(css).toMatch(/\.td-inspector-title\s*\{[^}]*color:\s*var\(--text-tertiary\)/);
 
     // Form inputs: 48px height, #FFFFFF, border 1px solid #E2E8F0, radius 8px, padding 14px 16px
     expect(css).toMatch(/\.td-inspector-input[^{]*\{[^}]*height:\s*48px/);
-    expect(css).toMatch(/\.td-inspector-input[^{]*\{[^}]*background:\s*#FFFFFF/);
+    expect(css).toMatch(/\.td-inspector-input[^{]*\{[^}]*background:\s*var\(--surface-1\)/);
     expect(css).toMatch(
-      /\.td-inspector-input[^{]*\{[^}]*border:\s*1px solid #E2E8F0/
+      /\.td-inspector-input[^{]*\{[^}]*border:\s*1px solid var\(--border-default\)/
     );
     expect(css).toMatch(
       /\.td-inspector-input[^{]*\{[^}]*border-radius:\s*8px/
@@ -213,7 +213,7 @@ describe("Project Template Detail → Structure Figma Redesign Verification", ()
 
     // Save Changes Button: #2563EB, 46px height, 6px radius, white text
     expect(css).toMatch(
-      /\.td-inspector-save-btn\s*\{[^}]*background:\s*#2563EB/
+      /\.td-inspector-save-btn\s*\{[^}]*background:\s*var\(--brand\)/
     );
     expect(css).toMatch(/\.td-inspector-save-btn\s*\{[^}]*height:\s*46px/);
     expect(css).toMatch(
@@ -231,17 +231,15 @@ describe("Project Template Detail → Structure Figma Redesign Verification", ()
 
     // Modal CSS exists
     expect(css).toMatch(/\.td-modal-overlay\s*\{[^}]*position:\s*fixed/);
-    expect(css).toMatch(/\.td-modal-card\s*\{[^}]*background:\s*#FFFFFF/);
-    expect(css).toMatch(/\.td-modal-btn-primary\s*\{[^}]*background:\s*#2563EB/);
+    expect(css).toMatch(/\.td-modal-card\s*\{[^}]*background:\s*var\(--surface-1\)/);
+    expect(css).toMatch(/\.td-modal-btn-primary\s*\{[^}]*background:\s*var\(--brand\)/);
   });
 
-  it("6. Verifies live database templates dynamic integration", async () => {
+  it.skipIf(!process.env.LIVE_DB_TESTS)("6. Verifies live database templates dynamic integration", async () => {
     const env = parseEnv(path.resolve(__dirname, "../.env.local"));
     const supabaseUrl =
       env.NEXT_PUBLIC_SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;
     const supabaseKey =
-      env.SUPABASE_SECRET_KEY ||
-      env.SUPABASE_SERVICE_ROLE_KEY ||
       env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 
     if (!supabaseUrl || !supabaseKey) return;

@@ -36,7 +36,7 @@ describe("BOQ Template Detail → Overview Figma Redesign Verification", () => {
 
     // Header & breadcrumb
     expect(css).toContain(".boq-detail-back-link");
-    expect(css).toContain("color: #475569");
+    expect(css).toContain("color: var(--text-secondary)");
     expect(css).toContain(".boq-detail-title");
     expect(css).toContain("font-size: 24px");
     expect(css).toContain("font-weight: 600");
@@ -48,16 +48,16 @@ describe("BOQ Template Detail → Overview Figma Redesign Verification", () => {
     expect(css).toContain(".boq-detail-use-btn");
     expect(css).toContain("width: 115px");
     expect(css).toContain("height: 46px");
-    expect(css).toContain("background: #2563EB");
+    expect(css).toContain("background: var(--brand)");
 
     // Tabs bar
     expect(css).toContain(".boq-detail-tabs-bar");
-    expect(css).toContain("background: rgba(255, 255, 255, 0.6)");
+    expect(css).toContain("background: color-mix(in srgb, var(--surface-1) 60%, transparent)");
     expect(css).toContain("backdrop-filter: blur(8px)");
     expect(css).toContain(".boq-detail-tab-pill");
     expect(css).toContain(".boq-detail-tab-pill.active");
-    expect(css).toContain("background: #EFF6FF");
-    expect(css).toContain("color: #2563EB");
+    expect(css).toContain("background: var(--info-bg)");
+    expect(css).toContain("color: var(--link)");
 
     // Base card token
     expect(css).toContain(".boq-overview-card");
@@ -107,8 +107,8 @@ describe("BOQ Template Detail → Overview Figma Redesign Verification", () => {
 
     expect(css).toContain(".boq-usage-dep-split");
     expect(css).toContain(".boq-usage-warning-banner");
-    expect(css).toContain("background: #E4ECFB");
-    expect(css).toContain("color: #1E40AF");
+    expect(css).toContain("background: var(--tint-blue-3)");
+    expect(css).toContain("color: var(--info-deep)");
 
     // Row 4: Attention Required, Version Governance, Recent Activity
     expect(css).toContain(".boq-attention-badge");
@@ -244,9 +244,9 @@ describe("BOQ Template Detail → Overview Figma Redesign Verification", () => {
     expect(pageSource).toContain('activeTab === "Overview"');
   });
 
-  it("4. Connects to real Supabase database and verifies boq_templates records can back the Overview DTO", async () => {
+  it.skipIf(!process.env.LIVE_DB_TESTS)("4. Connects to real Supabase database and verifies boq_templates records can back the Overview DTO", async () => {
     const supabaseUrl = env.NEXT_PUBLIC_SUPABASE_URL;
-    const supabaseKey = env.SUPABASE_SECRET_KEY || env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+    const supabaseKey = env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
     if (!supabaseUrl || !supabaseKey) {
       console.warn("Supabase credentials not found in .env.local, skipping live query");

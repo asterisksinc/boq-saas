@@ -33,10 +33,10 @@ describe("Templates - Project Templates - BOQ Template - Grid View Figma Redesig
     // Heading & subtitle typography
     expect(css).toMatch(/\.template-library-title\s*\{[^}]*font-family:\s*'Urbanist'/);
     expect(css).toMatch(/\.template-library-title\s*\{[^}]*font-size:\s*18px/);
-    expect(css).toMatch(/\.template-library-title\s*\{[^}]*color:\s*#0F172A/);
+    expect(css).toMatch(/\.template-library-title\s*\{[^}]*color:\s*var\(--text-primary\)/);
 
     expect(css).toMatch(/\.template-library-subtitle\s*\{[^}]*font-size:\s*15px/);
-    expect(css).toMatch(/\.template-library-subtitle\s*\{[^}]*color:\s*#64748B/);
+    expect(css).toMatch(/\.template-library-subtitle\s*\{[^}]*color:\s*var\(--text-tertiary\)/);
 
     // Primary action: New BOQ Template (blue action button)
     expect(pageCode).toContain("tab === \"boqs\" ? \"New BOQ Template\" : \"New Template\"");
@@ -45,13 +45,13 @@ describe("Templates - Project Templates - BOQ Template - Grid View Figma Redesig
 
   it("2. Verifies Segmented Navigation Tabs Bar (Figma Frame 2147225076)", () => {
     // Tab bar container styling
-    expect(css).toMatch(/\.template-category-tabs-bar\s*\{[^}]*background:\s*#FFFFFF/);
-    expect(css).toMatch(/\.template-category-tabs-bar\s*\{[^}]*border:\s*1px solid #E2E8F0/);
+    expect(css).toMatch(/\.template-category-tabs-bar\s*\{[^}]*background:\s*var\(--surface-1\)/);
+    expect(css).toMatch(/\.template-category-tabs-bar\s*\{[^}]*border:\s*1px solid var\(--border-default\)/);
     expect(css).toMatch(/\.template-category-tabs-bar\s*\{[^}]*border-radius:\s*6px/);
 
     // Active tab styling (light blue background & blue text)
-    expect(css).toMatch(/\.template-category-tab\.active\s*\{[^}]*background:\s*#EFF6FF/);
-    expect(css).toMatch(/\.template-category-tab\.active\s*\{[^}]*color:\s*#2563EB/);
+    expect(css).toMatch(/\.template-category-tab\.active\s*\{[^}]*background:\s*var\(--info-bg\)/);
+    expect(css).toMatch(/\.template-category-tab\.active\s*\{[^}]*color:\s*var\(--link\)/);
 
     // Navigation Tabs in JSX
     expect(pageCode).toContain("Overview");
@@ -65,7 +65,7 @@ describe("Templates - Project Templates - BOQ Template - Grid View Figma Redesig
     expect(css).toMatch(/\.template-search-box\s*\{[^}]*backdrop-filter:\s*blur\(20\.4px\)/);
     expect(css).toMatch(/\.template-search-icon-badge\s*\{[^}]*width:\s*36px/);
     expect(css).toMatch(/\.template-search-icon-badge\s*\{[^}]*height:\s*36px/);
-    expect(css).toMatch(/\.template-search-icon-badge\s*\{[^}]*background:\s*#FFFFFF/);
+    expect(css).toMatch(/\.template-search-icon-badge\s*\{[^}]*background:\s*var\(--surface-1\)/);
 
     // Search input placeholder
     expect(pageCode).toContain("placeholder=\"Search BOQ template by name…\"");
@@ -76,9 +76,9 @@ describe("Templates - Project Templates - BOQ Template - Grid View Figma Redesig
     expect(pageCode).toContain("<span>Filter</span>");
 
     // View toggle: grid vs list
-    expect(css).toMatch(/\.template-view-toggle-wrap\s*\{[^}]*background:\s*#FFFFFF/);
-    expect(css).toMatch(/\.template-view-toggle-btn\.active\s*\{[^}]*background:\s*#EFF6FF/);
-    expect(css).toMatch(/\.template-view-toggle-btn\.active\s*\{[^}]*color:\s*#2563EB/);
+    expect(css).toMatch(/\.template-view-toggle-wrap\s*\{[^}]*background:\s*var\(--surface-1\)/);
+    expect(css).toMatch(/\.template-view-toggle-btn\.active\s*\{[^}]*background:\s*var\(--info-bg\)/);
+    expect(css).toMatch(/\.template-view-toggle-btn\.active\s*\{[^}]*color:\s*var\(--link\)/);
   });
 
   it("4. Verifies Responsive Grid Layout (Figma Frame 2147225083)", () => {
@@ -95,7 +95,7 @@ describe("Templates - Project Templates - BOQ Template - Grid View Figma Redesig
 
   it("5. Verifies BOQ Template Card Design & Elements (Figma Frame 2147225078)", () => {
     // Card outer container
-    expect(css).toMatch(/\.boq-template-card[^{]*\{[^}]*background:\s*rgba\(255,\s*255,\s*255,\s*0\.6\)/);
+    expect(css).toMatch(/\.boq-template-card[^{]*\{[^}]*background:\s*color-mix\(in srgb, var\(--surface-1\) 60%, transparent\)/);
     expect(css).toMatch(/\.boq-template-card[^{]*\{[^}]*border-radius:\s*6px/);
     expect(css).toMatch(/\.boq-template-card[^{]*\{[^}]*padding:\s*12px/);
     expect(css).toMatch(/\.boq-template-card[^{]*\{[^}]*gap:\s*16px/);
@@ -108,32 +108,32 @@ describe("Templates - Project Templates - BOQ Template - Grid View Figma Redesig
     // Title & subtitle typography
     expect(css).toMatch(/\.boq-card-title[^{]*\{[^}]*font-family:\s*'Urbanist'/);
     expect(css).toMatch(/\.boq-card-title[^{]*\{[^}]*font-size:\s*16px/);
-    expect(css).toMatch(/\.boq-card-title[^{]*\{[^}]*color:\s*#0F172A/);
+    expect(css).toMatch(/\.boq-card-title[^{]*\{[^}]*color:\s*var\(--text-primary\)/);
 
     expect(css).toMatch(/\.boq-card-meta[^{]*\{[^}]*font-size:\s*14px/);
-    expect(css).toMatch(/\.boq-card-meta[^{]*\{[^}]*color:\s*#64748B/);
+    expect(css).toMatch(/\.boq-card-meta[^{]*\{[^}]*color:\s*var\(--text-tertiary\)/);
 
     // Badges: category pill & status pill
-    expect(css).toMatch(/\.boq-tag-pill\s*\{[^}]*background:\s*rgba\(71,\s*85,\s*105,\s*0\.1\)/);
+    expect(css).toMatch(/\.boq-tag-pill\s*\{[^}]*background:\s*color-mix\(in srgb, var\(--x-text-475569\) 10%, transparent\)/);
     expect(css).toMatch(/\.boq-tag-pill\s*\{[^}]*border-radius:\s*9999px/);
-    expect(css).toMatch(/\.boq-tag-pill\s*\{[^}]*color:\s*#475569/);
+    expect(css).toMatch(/\.boq-tag-pill\s*\{[^}]*color:\s*var\(--text-secondary\)/);
 
-    expect(css).toMatch(/\.boq-status-pill\.status-active[^{]*\{[^}]*background:\s*rgba\(22,\s*163,\s*74,\s*0\.12\)/);
-    expect(css).toMatch(/\.boq-status-pill\.status-active[^{]*\{[^}]*color:\s*#16A34A/);
+    expect(css).toMatch(/\.boq-status-pill\.status-active[^{]*\{[^}]*background:\s*color-mix\(in srgb, var\(--success-solid\) 12%, transparent\)/);
+    expect(css).toMatch(/\.boq-status-pill\.status-active[^{]*\{[^}]*color:\s*var\(--success-solid\)/);
 
     // Cost Mapping progress bar (8px track, 100px radius, 118px fill radius)
     expect(css).toMatch(/\.boq-progress-bar-bg[^{]*\{[^}]*height:\s*8px/);
-    expect(css).toMatch(/\.boq-progress-bar-bg[^{]*\{[^}]*background:\s*#E2E8F0/);
+    expect(css).toMatch(/\.boq-progress-bar-bg[^{]*\{[^}]*background:\s*var\(--fill-strong\)/);
     expect(css).toMatch(/\.boq-progress-bar-bg[^{]*\{[^}]*border-radius:\s*100px/);
-    expect(css).toMatch(/\.boq-progress-bar-fill[^{]*\{[^}]*background:\s*#16A34A/);
+    expect(css).toMatch(/\.boq-progress-bar-fill[^{]*\{[^}]*background:\s*var\(--x-bg-16a34a\)/);
     expect(css).toMatch(/\.boq-progress-text[^{]*\{[^}]*font-size:\s*14px/);
 
     // Separator line
-    expect(css).toMatch(/\.boq-card-divider\s*\{[^}]*background:\s*#EBEBEB/);
+    expect(css).toMatch(/\.boq-card-divider\s*\{[^}]*background:\s*var\(--x-bg-ebebeb\)/);
 
     // Footer row: version, usage, and action button
     expect(css).toMatch(/\.boq-card-used[^{]*\{[^}]*font-size:\s*14px/);
-    expect(css).toMatch(/\.boq-card-used[^{]*\{[^}]*color:\s*#64748B/);
+    expect(css).toMatch(/\.boq-card-used[^{]*\{[^}]*color:\s*var\(--text-tertiary\)/);
   });
 
   it("6. Verifies BOQ Template Card Dynamic Data Binding", () => {

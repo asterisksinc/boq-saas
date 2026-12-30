@@ -24,9 +24,9 @@ describe("User Dashboard Global Search UI & Figma Specifications", () => {
         expect(cssContent).toContain(".fig-dashboard-search {");
         expect(cssContent).toContain("width: 260px;");
         expect(cssContent).toContain("height: 46px;");
-        expect(cssContent).toContain("border: 1px solid rgba(255, 255, 255, .32);");
+        expect(cssContent).toContain("border: 1px solid color-mix(in srgb, var(--glass-edge) 32%, transparent);");
         expect(cssContent).toContain("border-radius: 8px;");
-        expect(cssContent).toContain("background: rgba(255, 255, 255, .36);");
+        expect(cssContent).toContain("background: color-mix(in srgb, var(--surface-1) 36%, transparent);");
         expect(cssContent).toContain("backdrop-filter: blur(20.4px);");
         expect(cssContent).toContain("padding: 5px 12px 5px 5px;");
         expect(cssContent).toContain("gap: 8px;");
@@ -43,7 +43,7 @@ describe("User Dashboard Global Search UI & Figma Specifications", () => {
         expect(cssContent).toContain("font-size: 14px;");
         expect(cssContent).toContain("font-weight: 400;");
         expect(cssContent).toContain(".fig-dashboard-search input::placeholder {");
-        expect(cssContent).toContain("color: #64748b;");
+        expect(cssContent).toContain("color: var(--text-tertiary);");
 
         // Header JSX contains input and asset
         expect(headerContent).toContain('className="fig-dashboard-search"');
@@ -58,12 +58,12 @@ describe("User Dashboard Global Search UI & Figma Specifications", () => {
         expect(cssContent).toContain(".fig-dashboard-search-popover {");
         expect(cssContent).toContain("width: 440px;");
         expect(cssContent).toContain("height: 315px;");
-        expect(cssContent).toContain("background: rgba(255, 255, 255, 0.6);");
+        expect(cssContent).toContain("background: color-mix(in srgb, var(--surface-1) 60%, transparent);");
         expect(cssContent).toContain("backdrop-filter: blur(5.5px);");
         expect(cssContent).toContain("border-radius: 16px;");
         expect(cssContent).toContain("padding: 16px;");
         expect(cssContent).toContain("gap: 16px;");
-        expect(cssContent).toContain("border: 1px solid rgba(255, 255, 255, 0.5);");
+        expect(cssContent).toContain("border: 1px solid color-mix(in srgb, var(--glass-edge) 50%, transparent);");
 
         expect(popoverContent).toContain('className="fig-dashboard-search-popover"');
     });
@@ -80,14 +80,14 @@ describe("User Dashboard Global Search UI & Figma Specifications", () => {
         expect(cssContent).toContain(".fig-search-heading {");
         expect(cssContent).toContain("font-size: 18px;");
         expect(cssContent).toContain("font-weight: 600;");
-        expect(cssContent).toContain("color: #0F172A;");
+        expect(cssContent).toContain("color: var(--text-primary);");
         expect(cssContent).toContain("text-transform: uppercase;");
 
         // CLEAR action button
         expect(cssContent).toContain(".fig-search-clear-btn {");
         expect(cssContent).toContain("font-size: 12px;");
         expect(cssContent).toContain("font-weight: 600;");
-        expect(cssContent).toContain("color: #2563EB;");
+        expect(cssContent).toContain("color: var(--link);");
         expect(cssContent).toContain("text-transform: uppercase;");
 
         // JSX structure
@@ -102,7 +102,7 @@ describe("User Dashboard Global Search UI & Figma Specifications", () => {
 
         expect(cssContent).toContain(".fig-search-card {");
         expect(cssContent).toContain("height: 245px;");
-        expect(cssContent).toContain("background: #FFFFFF;");
+        expect(cssContent).toContain("background: var(--surface-1);");
         expect(cssContent).toContain("border-radius: 14px;");
         expect(cssContent).toContain("padding: 16px;");
         expect(cssContent).toContain("overflow-y: auto;");
@@ -116,7 +116,7 @@ describe("User Dashboard Global Search UI & Figma Specifications", () => {
 
         // Dashed separator Line 1
         expect(cssContent).toContain(".fig-search-item {");
-        expect(cssContent).toContain("border-bottom: 1px dashed rgba(100, 116, 139, 0.2);");
+        expect(cssContent).toContain("border-bottom: 1px dashed color-mix(in srgb, var(--text-tertiary) 20%, transparent);");
         expect(cssContent).toContain(".fig-search-item:last-child {");
         expect(cssContent).toContain("border-bottom: none;");
 
@@ -124,23 +124,23 @@ describe("User Dashboard Global Search UI & Figma Specifications", () => {
         expect(cssContent).toContain(".fig-search-item-text {");
         expect(cssContent).toContain("font-size: 14px;");
         expect(cssContent).toContain("font-weight: 500;");
-        expect(cssContent).toContain("color: #0F172A;");
+        expect(cssContent).toContain("color: var(--text-primary);");
 
         // Icons Frame 16x16
         expect(cssContent).toContain(".fig-search-item-icon {");
         expect(cssContent).toContain("width: 16px;");
         expect(cssContent).toContain("height: 16px;");
-        expect(cssContent).toContain("color: #64748B;");
+        expect(cssContent).toContain("color: var(--text-tertiary);");
 
         expect(cssContent).toContain(".fig-search-item-arrow {");
         expect(cssContent).toContain("width: 16px;");
         expect(cssContent).toContain("height: 16px;");
-        expect(cssContent).toContain("color: #64748B;");
+        expect(cssContent).toContain("color: var(--text-tertiary);");
 
         // Active / Hover State
         expect(cssContent).toContain(".fig-search-item.is-selected {");
-        expect(cssContent).toContain("background: #EFF6FF;");
-        expect(cssContent).toContain("color: #2563EB;");
+        expect(cssContent).toContain("background: var(--info-bg);");
+        expect(cssContent).toContain("color: var(--link);");
 
         // JSX elements
         expect(popoverContent).toContain('className="fig-search-item-left"');

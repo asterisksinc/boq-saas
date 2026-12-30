@@ -281,7 +281,7 @@ export function DocumentSignModal({
                         {/* Document Information Table Cell */}
                         <div className="client-sign-doc-cell">
                             <div className="client-sign-doc-icon-circle" aria-hidden="true">
-                                <FileText size={20} color="#64748B" />
+                                <FileText size={20} color="var(--text-tertiary)" />
                             </div>
                             <div className="client-sign-doc-info">
                                 <h3 className="client-sign-doc-name">{document.title}</h3>
@@ -359,7 +359,7 @@ export function DocumentSignModal({
                                     Draw your signature below.
                                 </div>
 
-                                <div className="client-sign-canvas-frame">
+                                <div className="client-sign-canvas-frame" data-theme="light">
                                     <canvas
                                         ref={canvasRef}
                                         width={672}
@@ -447,7 +447,7 @@ export function DocumentSignModal({
                         {/* Document Information Table Cell */}
                         <div className="client-sign-doc-cell">
                             <div className="client-sign-doc-icon-circle" aria-hidden="true">
-                                <FileText size={20} color="#64748B" />
+                                <FileText size={20} color="var(--text-tertiary)" />
                             </div>
                             <div className="client-sign-doc-info">
                                 <h3 className="client-sign-doc-name">{document.title}</h3>
@@ -472,7 +472,7 @@ export function DocumentSignModal({
                                     {typedName}
                                 </span>
                             ) : (
-                                <span style={{ fontFamily: "Inter, sans-serif", fontSize: "14px", color: "#64748B" }}>
+                                <span style={{ fontFamily: "Inter, sans-serif", fontSize: "14px", color: "var(--text-tertiary)" }}>
                                     Your signature preview will appear here
                                 </span>
                             )}
@@ -523,7 +523,7 @@ export function DocumentSignModal({
                         <div className="client-sign-success-panel">
                             {/* Frame 2147225105: 68x68 Circular Success Icon Box */}
                             <div className="client-sign-success-icon-box" aria-hidden="true">
-                                <Check size={28} color="#16A34A" strokeWidth={2.8} />
+                                <Check size={28} color="var(--success-solid)" strokeWidth={2.8} />
                             </div>
 
                             {/* Frame 2147224969: Text Container (320x48px) */}

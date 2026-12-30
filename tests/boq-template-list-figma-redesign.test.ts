@@ -33,14 +33,14 @@ describe("BOQ Templates → List View & Filter Figma Redesign Verification", () 
     // Table container and layout
     expect(css).toContain(".boq-list-layout-wrap");
     expect(css).toContain(".boq-table-card");
-    expect(css).toContain("rgba(255, 255, 255, 0.6)");
+    expect(css).toContain("color-mix(in srgb, var(--surface-1) 60%, transparent)");
     expect(css).toContain("backdrop-filter: blur(8px)");
 
     // Table headers & row styling
     expect(css).toContain(".boq-list-table");
-    expect(css).toContain("background: #E4ECFB");
+    expect(css).toContain("background: var(--tint-blue-3)");
     expect(css).toContain("height: 78px");
-    expect(css).toContain("border-bottom: 1px solid #EBEBEB");
+    expect(css).toContain("border-bottom: 1px solid var(--border-neutral)");
 
     // Category pills & colors
     expect(css).toContain(".cat-interior");
@@ -48,16 +48,16 @@ describe("BOQ Templates → List View & Filter Figma Redesign Verification", () 
     expect(css).toContain(".cat-flooring");
     expect(css).toContain(".cat-painting");
     expect(css).toContain(".cat-commercial");
-    expect(css).toContain("#FAB000");
-    expect(css).toContain("#DC2626");
-    expect(css).toContain("#533AFD");
+    expect(css).toContain("var(--x-text-fab000)");
+    expect(css).toContain("var(--danger-solid)");
+    expect(css).toContain("var(--x-text-533afd)");
 
     // Cost Mapping progress bar
     expect(css).toContain(".boq-cell-mapping-track");
     expect(css).toContain("width: 158px");
     expect(css).toContain("height: 8px");
-    expect(css).toContain("#E2E8F0");
-    expect(css).toContain("#16A34A");
+    expect(css).toContain("var(--border-default)");
+    expect(css).toContain("var(--success-solid)");
 
     // Pagination row
     expect(css).toContain(".boq-pagination-bar");
@@ -180,9 +180,9 @@ describe("BOQ Templates → List View & Filter Figma Redesign Verification", () 
     expect(projectBoqRedirectSource).toContain("searchParams");
   });
 
-  it("7. Verifies live database templates contract for BOQ list view", async () => {
+  it.skipIf(!process.env.LIVE_DB_TESTS)("7. Verifies live database templates contract for BOQ list view", async () => {
     const supabaseUrl = env.NEXT_PUBLIC_SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;
-    const supabaseKey = env.SUPABASE_SECRET_KEY || env.SUPABASE_SERVICE_ROLE_KEY || env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+    const supabaseKey = env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
     expect(supabaseUrl).toBeDefined();
     expect(supabaseKey).toBeDefined();

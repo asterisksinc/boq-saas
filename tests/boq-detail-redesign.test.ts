@@ -87,7 +87,9 @@ describe("BOQ Details Page Redesign & In-Context Proposal Generation", () => {
             expect(detailContent).toContain("boq-room-count-title-tag");
             expect(detailContent).toContain("boq-rooms-search-box");
             expect(detailContent).toContain("boq-btn-toolbar-import");
-            expect(detailContent).toContain("boq-btn-toolbar-template");
+            // Figma #94: Use Template lives in the 3-dot menu
+            expect(detailContent).not.toContain("boq-btn-toolbar-template");
+            expect(detailContent).toContain("<span>Use Template</span>");
             expect(detailContent).toContain("boq-btn-toolbar-add-room");
         });
 
@@ -102,14 +104,14 @@ describe("BOQ Details Page Redesign & In-Context Proposal Generation", () => {
             expect(detailContent).toContain("boq-room-col-amount");
             expect(detailContent).toContain("boq-room-col-desc");
             expect(detailContent).toContain("boq-room-col-actions");
-            expect(cssContent).toContain("background: #E4ECFB;");
+            expect(cssContent).toContain("background: var(--tint-blue-3);");
             expect(cssContent).toContain("height: 36px;");
         });
 
         it("styles 56px table rows with #EBEBEB divider and hover effect", () => {
             expect(cssContent).toContain(".boq-rooms-tr-row {");
             expect(cssContent).toContain("height: 56px;");
-            expect(cssContent).toContain("border-bottom: 1px solid #EBEBEB;");
+            expect(cssContent).toContain("border-bottom: 1px solid var(--border-neutral);");
         });
     });
 
@@ -132,12 +134,18 @@ describe("BOQ Details Page Redesign & In-Context Proposal Generation", () => {
             expect(detailContent).toContain("Items");
             expect(cssContent).toContain(".boq-summary-stat-box {");
             expect(cssContent).toContain("height: 76px;");
-            expect(cssContent).toContain("background: #F2F3F2;");
-            expect(cssContent).toContain("border: 1px solid #E2E8F0;");
+            expect(cssContent).toContain("background: var(--x-bg-f2f3f2);");
+            expect(cssContent).toContain("border: 1px solid var(--border-default);");
         });
 
         it("includes the primary Generate Proposal button and hides Compare Vendors", () => {
             expect(detailContent).toContain("boq-btn-generate-proposal-primary");
+            // Generate BOQ saves a version and does not replace Generate Proposal
+            expect(detailContent).toContain("Generate BOQ");
+            // Hidden until version saving is fixed
+            expect(detailContent).toContain("const SHOW_GENERATE_BOQ: boolean = false;");
+            expect(detailContent).toContain("{SHOW_GENERATE_BOQ && (");
+            expect(detailContent).toContain("createBoqRevision(activeBoq.id)");
             expect(detailContent).toContain("Generate Proposal");
             expect(detailContent).toContain("boq-btn-compare-vendors-secondary");
             expect(cssContent).toContain(".boq-btn-compare-vendors-secondary {");

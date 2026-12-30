@@ -19,7 +19,7 @@ describe("Costing Categories → Category Detail → Pricing Defaults & Activity
 
     it("verifies clean background #F1F5F9 without blue wash", () => {
       expect(pageContent).toContain('className="fig-dashboard costing-dashboard"');
-      expect(cssContent).toMatch(/\.fig-dashboard\.costing-dashboard\s*\{[^}]*background:\s*#F1F5F9\s*!important;/);
+      expect(cssContent).toMatch(/\.fig-dashboard\.costing-dashboard\s*\{[^}]*background:\s*var\(--surface-3\)\s*!important;/);
     });
 
     it("renders shared 4 metric cards across all sub-tabs", () => {
@@ -37,7 +37,7 @@ describe("Costing Categories → Category Detail → Pricing Defaults & Activity
       expect(cssContent).toMatch(/\.costing-pricing-defaults-grid\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)\s*320px;/);
       expect(cssContent).toContain(".costing-pricing-panel");
       expect(cssContent).toContain(".costing-pricing-inner-card");
-      expect(cssContent).toMatch(/\.costing-pricing-inner-card\s*\{[^}]*box-shadow:\s*0px 0px 6px rgba\(0,\s*0,\s*0,\s*0\.06\);/);
+      expect(cssContent).toMatch(/\.costing-pricing-inner-card\s*\{[^}]*box-shadow:\s*0px 0px 6px color-mix\(in srgb, var\(--shadow-black\) 6%, transparent\);/);
       expect(cssContent).toMatch(/\.costing-pricing-inner-card\s*\{[^}]*border-radius:\s*14px;/);
       expect(detailContent).toContain('className="costing-pricing-defaults-grid"');
       expect(detailContent).toContain('className="costing-pricing-panel"');
@@ -91,7 +91,7 @@ describe("Costing Categories → Category Detail → Pricing Defaults & Activity
       expect(cssContent).toContain(".costing-activity-table-card");
       expect(cssContent).toContain(".costing-activity-table");
       expect(cssContent).toMatch(/\.costing-activity-th-row\s*\{[^}]*height:\s*36px;/);
-      expect(cssContent).toMatch(/\.costing-activity-th-row\s*\{[^}]*background:\s*#E4ECFB;/);
+      expect(cssContent).toMatch(/\.costing-activity-th-row\s*\{[^}]*background:\s*var\(--tint-blue-3\);/);
       expect(detailContent).toContain('className="costing-activity-table"');
       expect(detailContent).toContain("ACTION");
       expect(detailContent).toContain("DETAILS");
@@ -101,7 +101,7 @@ describe("Costing Categories → Category Detail → Pricing Defaults & Activity
 
     it("renders 56px table rows with #EBEBEB borders and exact column styling", () => {
       expect(cssContent).toMatch(/\.costing-activity-tr\s*\{[^}]*height:\s*56px;/);
-      expect(cssContent).toMatch(/\.costing-activity-tr\s*\{[^}]*border-bottom:\s*1px solid #EBEBEB;/);
+      expect(cssContent).toMatch(/\.costing-activity-tr\s*\{[^}]*border-bottom:\s*1px solid var\(--border-neutral\);/);
       expect(cssContent).toContain(".costing-activity-td.td-action");
       expect(cssContent).toContain(".costing-activity-td.td-details");
       expect(cssContent).toContain(".costing-activity-td.td-by");

@@ -51,7 +51,7 @@ describe("User Dashboard → Razorpay View All Transactions Figma Redesign", () 
 
         it("matches Figma Frame 2147225070 styling for back button", () => {
             expect(cssCode).toContain(".razorpay-back-btn {");
-            expect(cssCode).toContain("color: #475569;");
+            expect(cssCode).toContain("color: var(--text-secondary);");
             expect(cssCode).toContain("font-size: 16px;");
             expect(cssCode).toContain("font-weight: 500;");
         });
@@ -101,7 +101,7 @@ describe("User Dashboard → Razorpay View All Transactions Figma Redesign", () 
 
         it("applies #E4ECFB header background with 36px height", () => {
             expect(cssCode).toContain(".razorpay-table thead tr {");
-            expect(cssCode).toContain("background: #E4ECFB;");
+            expect(cssCode).toContain("background: var(--tint-blue-3);");
             expect(cssCode).toContain("height: 36px;");
         });
 
@@ -136,13 +136,13 @@ describe("User Dashboard → Razorpay View All Transactions Figma Redesign", () 
         it("configures 56px row height and #EBEBEB row divider", () => {
             expect(cssCode).toContain(".razorpay-table-row {");
             expect(cssCode).toContain("height: 56px;");
-            expect(cssCode).toContain("border-bottom: 1px solid #EBEBEB;");
+            expect(cssCode).toContain("border-bottom: 1px solid var(--border-neutral);");
         });
 
         it("renders ID with blue accent (#2563EB) in 'Urbanist' font", () => {
             expect(pageCode).toContain('className="razorpay-id-text"');
             expect(cssCode).toContain(".razorpay-all-table .razorpay-id-text {");
-            expect(cssCode).toContain("color: #2563EB;");
+            expect(cssCode).toContain("color: var(--link);");
         });
 
         it("renders PROJECT as 2-line vertical stack (Title 14px 500, Code 12px 400)", () => {
@@ -152,11 +152,11 @@ describe("User Dashboard → Razorpay View All Transactions Figma Redesign", () 
 
             expect(cssCode).toContain(".project-title {");
             expect(cssCode).toContain("font-weight: 500;");
-            expect(cssCode).toContain("color: #0F172A;");
+            expect(cssCode).toContain("color: var(--text-primary);");
 
             expect(cssCode).toContain(".project-sub {");
             expect(cssCode).toContain("font-size: 12px;");
-            expect(cssCode).toContain("color: #64748B;");
+            expect(cssCode).toContain("color: var(--text-tertiary);");
         });
 
         it("renders BY CLIENT with 24x24 rounded avatar (#D9D9D9) and client name", () => {
@@ -167,7 +167,7 @@ describe("User Dashboard → Razorpay View All Transactions Figma Redesign", () 
             expect(cssCode).toContain(".razorpay-client-avatar {");
             expect(cssCode).toContain("width: 24px;");
             expect(cssCode).toContain("height: 24px;");
-            expect(cssCode).toContain("background: #D9D9D9;");
+            expect(cssCode).toContain("background: var(--x-bg-d9d9d9);");
         });
 
         it("renders METHOD as pill badge with distinctive method colors", () => {
@@ -218,9 +218,11 @@ describe("User Dashboard → Razorpay View All Transactions Figma Redesign", () 
         });
 
         it("implements Figma pagination controls with 34x34px buttons and items per page selector", () => {
-            expect(paginationCode).toContain('className="custom-form-pagination intg-pagination"');
-            expect(paginationCode).toContain("custom-form-page-btn");
-            expect(paginationCode).toContain("custom-form-per-page-select");
+            expect(paginationCode).toContain("@/components/ui/Pagination");
+            expect(paginationCode).toContain("pageSizeOptions={[10, 25, 50]}");
+            const shared = readFileSync("components/ui/Pagination.tsx", "utf8");
+            expect(shared).toContain("className={styles.page}");
+            expect(shared).toContain("className={styles.select}");
         });
     });
 

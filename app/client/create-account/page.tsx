@@ -89,8 +89,8 @@ function CreateAccountContent() {
     if (loading) {
         return (
             <div style={{ textAlign: "center", padding: "60px 0" }}>
-                <Loader2 className="animate-spin" size={36} color="#2563EB" style={{ margin: "0 auto 16px auto" }} />
-                <h3 style={{ fontSize: "16px", color: "#1E293B", fontWeight: 500 }}>
+                <Loader2 className="animate-spin" size={36} color="var(--link)" style={{ margin: "0 auto 16px auto" }} />
+                <h3 style={{ fontSize: "16px", color: "var(--text-strong)", fontWeight: 500 }}>
                     Preparing account registration...
                 </h3>
             </div>
@@ -105,19 +105,19 @@ function CreateAccountContent() {
                         width: "56px",
                         height: "56px",
                         borderRadius: "16px",
-                        backgroundColor: "#FEF2F2",
+                        backgroundColor: "var(--danger-bg)",
                         display: "flex",
                         alignItems: "center",
                         justifyContent: "center",
                         margin: "0 auto 20px auto",
                     }}
                 >
-                    <AlertCircle size={28} color="#EF4444" />
+                    <AlertCircle size={28} color="var(--danger-bright)" />
                 </div>
-                <h2 style={{ fontSize: "22px", fontWeight: 700, color: "#0F172A", marginBottom: "8px" }}>
+                <h2 style={{ fontSize: "22px", fontWeight: 700, color: "var(--text-primary)", marginBottom: "8px" }}>
                     Registration Link Invalid
                 </h2>
-                <p style={{ fontSize: "14px", color: "#64748B", lineHeight: 1.6, marginBottom: "28px" }}>
+                <p style={{ fontSize: "14px", color: "var(--text-tertiary)", lineHeight: 1.6, marginBottom: "28px" }}>
                     {error}
                 </p>
                 <Link
@@ -126,8 +126,8 @@ function CreateAccountContent() {
                         display: "inline-block",
                         padding: "12px 24px",
                         borderRadius: "10px",
-                        backgroundColor: "#2563EB",
-                        color: "#ffffff",
+                        backgroundColor: "var(--brand)",
+                        color: "var(--on-brand)",
                         fontWeight: 600,
                         fontSize: "14px",
                         textDecoration: "none",
@@ -148,11 +148,11 @@ function CreateAccountContent() {
                         width: "40px",
                         height: "40px",
                         borderRadius: "10px",
-                        backgroundColor: "#2563EB",
+                        backgroundColor: "var(--brand)",
                         display: "flex",
                         alignItems: "center",
                         justifyContent: "center",
-                        boxShadow: "0 4px 10px rgba(37, 99, 235, 0.25)",
+                        boxShadow: "0 4px 10px color-mix(in srgb, var(--brand) 25%, transparent)",
                     }}
                 >
                     <Image
@@ -171,7 +171,7 @@ function CreateAccountContent() {
                     fontSize: "12px",
                     fontWeight: 700,
                     letterSpacing: "0.08em",
-                    color: "#2563EB",
+                    color: "var(--link)",
                     textTransform: "uppercase",
                     marginBottom: "8px",
                 }}
@@ -184,7 +184,7 @@ function CreateAccountContent() {
                 style={{
                     fontSize: "28px",
                     fontWeight: 700,
-                    color: "#0F172A",
+                    color: "var(--text-primary)",
                     lineHeight: 1.25,
                     letterSpacing: "-0.02em",
                     margin: "0 0 8px 0",
@@ -197,13 +197,13 @@ function CreateAccountContent() {
             <p
                 style={{
                     fontSize: "14px",
-                    color: "#64748B",
+                    color: "var(--text-tertiary)",
                     lineHeight: 1.5,
                     margin: "0 0 24px 0",
                 }}
             >
                 Enter your details to access your project dashboard and documents for{" "}
-                <strong style={{ color: "#1E293B" }}>{invite?.projectName || "your project"}</strong>.
+                <strong style={{ color: "var(--text-strong)" }}>{invite?.projectName || "your project"}</strong>.
             </p>
 
             {/* Error banner */}
@@ -212,9 +212,9 @@ function CreateAccountContent() {
                     style={{
                         padding: "12px 16px",
                         borderRadius: "8px",
-                        backgroundColor: "#FEF2F2",
-                        border: "1px solid #FCA5A5",
-                        color: "#B91C1C",
+                        backgroundColor: "var(--danger-bg)",
+                        border: "1px solid var(--x-border-fca5a5)",
+                        color: "var(--danger-fg)",
                         fontSize: "13px",
                         marginBottom: "20px",
                         display: "flex",
@@ -236,7 +236,7 @@ function CreateAccountContent() {
                             display: "block",
                             fontSize: "13px",
                             fontWeight: 600,
-                            color: "#334155",
+                            color: "var(--text-body)",
                             marginBottom: "6px",
                         }}
                     >
@@ -253,16 +253,16 @@ function CreateAccountContent() {
                                 boxSizing: "border-box",
                                 padding: "12px 38px 12px 14px",
                                 borderRadius: "8px",
-                                border: "1px solid #CBD5E1",
-                                backgroundColor: "#F8FAFC",
-                                color: "#475569",
+                                border: "1px solid var(--border-strong)",
+                                backgroundColor: "var(--surface-2)",
+                                color: "var(--text-secondary)",
                                 fontSize: "14px",
                                 cursor: "not-allowed",
                             }}
                         />
                         <Lock
                             size={16}
-                            color="#94A3B8"
+                            color="var(--text-muted)"
                             style={{
                                 position: "absolute",
                                 right: "12px",
@@ -271,7 +271,7 @@ function CreateAccountContent() {
                             }}
                         />
                     </div>
-                    <span style={{ fontSize: "11px", color: "#94A3B8", marginTop: "4px", display: "block" }}>
+                    <span style={{ fontSize: "11px", color: "var(--text-muted)", marginTop: "4px", display: "block" }}>
                         Bound to your project invitation link
                     </span>
                 </div>
@@ -284,7 +284,7 @@ function CreateAccountContent() {
                             display: "block",
                             fontSize: "13px",
                             fontWeight: 600,
-                            color: "#334155",
+                            color: "var(--text-body)",
                             marginBottom: "6px",
                         }}
                     >
@@ -302,9 +302,9 @@ function CreateAccountContent() {
                             boxSizing: "border-box",
                             padding: "12px 14px",
                             borderRadius: "8px",
-                            border: "1px solid #CBD5E1",
-                            backgroundColor: "#ffffff",
-                            color: "#0F172A",
+                            border: "1px solid var(--border-strong)",
+                            backgroundColor: "var(--surface-1)",
+                            color: "var(--text-primary)",
                             fontSize: "14px",
                             outline: "none",
                             transition: "border-color 0.15s ease",
@@ -320,7 +320,7 @@ function CreateAccountContent() {
                             display: "block",
                             fontSize: "13px",
                             fontWeight: 600,
-                            color: "#334155",
+                            color: "var(--text-body)",
                             marginBottom: "6px",
                         }}
                     >
@@ -339,9 +339,9 @@ function CreateAccountContent() {
                                 boxSizing: "border-box",
                                 padding: "12px 40px 12px 14px",
                                 borderRadius: "8px",
-                                border: "1px solid #CBD5E1",
-                                backgroundColor: "#ffffff",
-                                color: "#0F172A",
+                                border: "1px solid var(--border-strong)",
+                                backgroundColor: "var(--surface-1)",
+                                color: "var(--text-primary)",
                                 fontSize: "14px",
                                 outline: "none",
                             }}
@@ -359,7 +359,7 @@ function CreateAccountContent() {
                                 border: "none",
                                 padding: 0,
                                 cursor: "pointer",
-                                color: "#64748B",
+                                color: "var(--text-tertiary)",
                                 display: "flex",
                                 alignItems: "center",
                             }}
@@ -377,7 +377,7 @@ function CreateAccountContent() {
                             display: "block",
                             fontSize: "13px",
                             fontWeight: 600,
-                            color: "#334155",
+                            color: "var(--text-body)",
                             marginBottom: "6px",
                         }}
                     >
@@ -396,9 +396,9 @@ function CreateAccountContent() {
                                 boxSizing: "border-box",
                                 padding: "12px 40px 12px 14px",
                                 borderRadius: "8px",
-                                border: "1px solid #CBD5E1",
-                                backgroundColor: "#ffffff",
-                                color: "#0F172A",
+                                border: "1px solid var(--border-strong)",
+                                backgroundColor: "var(--surface-1)",
+                                color: "var(--text-primary)",
                                 fontSize: "14px",
                                 outline: "none",
                             }}
@@ -416,7 +416,7 @@ function CreateAccountContent() {
                                 border: "none",
                                 padding: 0,
                                 cursor: "pointer",
-                                color: "#64748B",
+                                color: "var(--text-tertiary)",
                                 display: "flex",
                                 alignItems: "center",
                             }}
@@ -436,8 +436,8 @@ function CreateAccountContent() {
                         padding: "14px 20px",
                         borderRadius: "10px",
                         border: "none",
-                        backgroundColor: "#2563EB",
-                        color: "#ffffff",
+                        backgroundColor: "var(--brand)",
+                        color: "var(--on-brand)",
                         fontSize: "15px",
                         fontWeight: 600,
                         cursor: submitting ? "not-allowed" : "pointer",
@@ -464,11 +464,11 @@ function CreateAccountContent() {
 
                 {/* Sign In link */}
                 <div style={{ textAlign: "center", marginTop: "4px" }}>
-                    <span style={{ fontSize: "13px", color: "#64748B" }}>
+                    <span style={{ fontSize: "13px", color: "var(--text-tertiary)" }}>
                         Already have an account?{" "}
                         <Link
                             href={`/login?next=${encodeURIComponent(`/client/invitation/${token}`)}`}
-                            style={{ color: "#2563EB", fontWeight: 600, textDecoration: "none" }}
+                            style={{ color: "var(--link)", fontWeight: 600, textDecoration: "none" }}
                         >
                             Sign In
                         </Link>
@@ -488,7 +488,7 @@ export default function ClientCreateAccountPage() {
                         <Loader2
                             className="animate-spin"
                             size={36}
-                            color="#2563EB"
+                            color="var(--link)"
                             style={{ margin: "0 auto 16px auto" }}
                         />
                     </div>

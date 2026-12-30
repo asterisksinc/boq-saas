@@ -94,27 +94,27 @@ describe("Client BOQ Page — Figma CSS Quick Mock Redesign Verification", () =>
 
         // Card styling matching Frame 2147225078
         expect(css).toContain(".client-boq-card");
-        expect(css).toContain("rgba(255, 255, 255, 0.6)");
+        expect(css).toContain("color-mix(in srgb, var(--surface-1) 60%, transparent)");
         expect(css).toContain("border-radius: 6px");
 
         // Inner details panel matching Frame 2147225077
         expect(css).toContain(".client-boq-details-panel");
-        expect(css).toContain("background: #FFFFFF");
-        expect(css).toContain("box-shadow: 0px 0px 6px rgba(0, 0, 0, 0.06)");
+        expect(css).toContain("background: var(--surface-1)");
+        expect(css).toContain("box-shadow: 0px 0px 6px color-mix(in srgb, var(--shadow-black) 6%, transparent)");
         expect(css).toContain("border-radius: 8px");
 
         // Amber progress fill matching Rectangle 68
         expect(css).toContain(".client-boq-progress-fill");
-        expect(css).toContain("background: #F59E0B");
+        expect(css).toContain("background: var(--x-bg-f59e0b)");
 
         // Status pills matching Frame 2147225014 & 2147225015
         expect(css).toContain(".client-boq-status-pill.approved");
-        expect(css).toContain("rgba(22, 163, 74, 0.12)");
-        expect(css).toContain("#16A34A");
+        expect(css).toContain("color-mix(in srgb, var(--success-solid) 12%, transparent)");
+        expect(css).toContain("var(--success-solid)");
 
         expect(css).toContain(".client-boq-status-pill.yet-to-approve");
-        expect(css).toContain("rgba(100, 116, 139, 0.12)");
-        expect(css).toContain("#64748B");
+        expect(css).toContain("color-mix(in srgb, var(--text-tertiary) 12%, transparent)");
+        expect(css).toContain("var(--text-tertiary)");
     });
 
     it("verifies card interactions and overflow menu options", () => {
@@ -188,7 +188,7 @@ describe("Client BOQ Page — Figma CSS Quick Mock Redesign Verification", () =>
         expect(code).toContain('className="client-boq-detail-table-card"');
         expect(code).toContain('className="client-boq-room-table"');
         expect(css).toContain(".client-boq-room-table thead tr");
-        expect(css).toContain("background: #E4ECFB");
+        expect(css).toContain("background: var(--tint-blue-3)");
         expect(css).toContain("border-radius: 8px");
 
         // Table Column Headers matching Figma Mock
@@ -212,7 +212,7 @@ describe("Client BOQ Page — Figma CSS Quick Mock Redesign Verification", () =>
         expect(code).toContain("GST (");
         expect(code).toContain("Grand Total");
         expect(css).toContain(".client-boq-summary-panel");
-        expect(css).toContain("background: rgba(255, 255, 255, 0.6)");
+        expect(css).toContain("background: color-mix(in srgb, var(--surface-1) 60%, transparent)");
         expect(css).toContain("border-radius: 6px");
 
         // Two Metric Cards (Frames 2147225090, 2147225089, 2147225087)
@@ -223,8 +223,8 @@ describe("Client BOQ Page — Figma CSS Quick Mock Redesign Verification", () =>
         expect(code).toContain("Rooms Covered");
         expect(code).toContain("Items");
         expect(css).toContain(".client-boq-summary-metric-card");
-        expect(css).toContain("background: #F2F3F2");
-        expect(css).toContain("border: 1px solid #E2E8F0");
+        expect(css).toContain("background: var(--x-bg-f2f3f2)");
+        expect(css).toContain("border: 1px solid var(--border-default)");
     });
 
     it("verifies Screen 3 (Room Detail / Master Bedroom mock) layout and components match the Figma CSS Quick Mock", () => {
@@ -250,7 +250,7 @@ describe("Client BOQ Page — Figma CSS Quick Mock Redesign Verification", () =>
         expect(code).toContain("Item {cat.items.length}");
         expect(css).toContain(".client-room-category-sidebar");
         expect(css).toContain(".client-room-category-btn.active");
-        expect(css).toContain("rgba(37, 99, 235, 0.1)");
+        expect(css).toContain("color-mix(in srgb, var(--info-solid) 10%, transparent)");
 
         // Right Items Panel (Frame 2147225072)
         expect(code).toContain('className="client-room-items-panel"');
@@ -275,7 +275,7 @@ describe("Client BOQ Page — Figma CSS Quick Mock Redesign Verification", () =>
         expect(code).toContain("TAX (%)</th>");
         expect(code).toContain("AMOUNT(₹)</th>");
         expect(css).toContain(".client-room-table thead tr");
-        expect(css).toContain("background: #E4ECFB");
+        expect(css).toContain("background: var(--tint-blue-3)");
 
         // Table Total Summary Bar (Frame 63)
         expect(code).toContain('className="client-room-table-total-bar"');
@@ -284,7 +284,7 @@ describe("Client BOQ Page — Figma CSS Quick Mock Redesign Verification", () =>
         expect(code).toContain("TOTAL (");
         expect(code).toContain("Qty:");
         expect(css).toContain(".client-room-table-total-bar");
-        expect(css).toContain("background: #E4ECFB");
+        expect(css).toContain("background: var(--tint-blue-3)");
 
         // Pagination Bar (Frame 2147225166)
         expect(code).toContain('className="client-room-pagination-bar"');
@@ -295,7 +295,7 @@ describe("Client BOQ Page — Figma CSS Quick Mock Redesign Verification", () =>
         expect(code).toContain("Show per Page:");
         expect(css).toContain(".client-room-pagination-bar");
         expect(css).toContain(".client-room-page-btn.active");
-        expect(css).toContain("border-color: #2563EB");
+        expect(css).toContain("border-color: var(--brand)");
     });
 
     it("verifies the Approve BOQ / Review Form modal matches the Figma CSS Quick Mock (Frame 2147225095)", () => {
@@ -309,7 +309,7 @@ describe("Client BOQ Page — Figma CSS Quick Mock Redesign Verification", () =>
         expect(css).toContain("backdrop-filter: blur(7px)");
         expect(css).toContain(".client-review-modal-dialog");
         expect(css).toContain("max-width: 590px");
-        expect(css).toContain("rgba(255, 255, 255, 0.6)");
+        expect(css).toContain("color-mix(in srgb, var(--surface-1) 60%, transparent)");
         expect(css).toContain("border-radius: 16px");
 
         // Modal Header (Frame 2147225093)
@@ -331,8 +331,8 @@ describe("Client BOQ Page — Figma CSS Quick Mock Redesign Verification", () =>
         expect(modalCode).toContain("TOTAL AMOUNT</span>");
         expect(modalCode).toContain("client-review-context-divider");
         expect(css).toContain(".client-review-context-box");
-        expect(css).toContain("background: #F2F3F2");
-        expect(css).toContain("border: 1px solid #E2E8F0");
+        expect(css).toContain("background: var(--x-bg-f2f3f2)");
+        expect(css).toContain("border: 1px solid var(--border-default)");
 
         // Choose One Action Section (Frame 2147225386)
         expect(modalCode).toContain("CHOOSE ONE ACTION");
@@ -352,14 +352,14 @@ describe("Client BOQ Page — Figma CSS Quick Mock Redesign Verification", () =>
 
         // Selected Option Styling in CSS (Frame 2147225092)
         expect(css).toContain(".client-review-option-card.selected");
-        expect(css).toContain("border: 1px solid #2563EB");
-        expect(css).toContain("box-shadow: 0px 0px 10px rgba(37, 99, 235, 0.25)");
+        expect(css).toContain("border: 1px solid var(--brand)");
+        expect(css).toContain("box-shadow: 0px 0px 10px color-mix(in srgb, var(--brand) 25%, transparent)");
 
         // Confirmation Checkbox Row (Frame 2147225087)
         expect(modalCode).toContain("client-review-confirm-row");
         expect(modalCode).toContain("I confirm that I have reviewed this BOQ and approve it as submitted.");
         expect(css).toContain(".client-review-confirm-row");
-        expect(css).toContain("border: 1px solid #E2E8F0");
+        expect(css).toContain("border: 1px solid var(--border-default)");
 
         // Conditional Revision & Rejection Form Fields
         expect(modalCode).toContain("Requested Changes");

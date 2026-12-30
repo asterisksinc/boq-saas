@@ -19,6 +19,7 @@ import { getCostingMargins, getCostingCategories } from "@/lib/api/costing";
 import type { MarginAnalysisResponse, MarginImpactDriver, MarginInsight, LowMarginItem, MarginTrendPoint } from "@/lib/types";
 import { formatFullCurrency } from "@/lib/costing-format";
 import type { FilterOption } from "@/components/costing/CostingFilterPopover";
+import TableEmptyState from "@/components/shared/TableEmptyState";
 
 interface MarginsTabProps {
     onNavigateTab?: (tab: "Library" | "Categories" | "Analysis" | "Margins") => void;
@@ -81,9 +82,9 @@ export default function MarginsTab({
                 <div className="costing-margins-kpi-grid">
                     {[1, 2, 3, 4].map((i) => (
                         <div key={i} className="costing-margins-kpi-card" style={{ opacity: 0.6 }}>
-                            <div style={{ width: "90px", height: "14px", background: "#E2E8F0", borderRadius: "4px" }} />
-                            <div style={{ width: "60px", height: "28px", background: "#CBD5E1", borderRadius: "4px" }} />
-                            <div style={{ width: "110px", height: "12px", background: "#E2E8F0", borderRadius: "4px" }} />
+                            <div style={{ width: "90px", height: "14px", background: "var(--fill-strong)", borderRadius: "4px" }} />
+                            <div style={{ width: "60px", height: "28px", background: "var(--fill-stronger)", borderRadius: "4px" }} />
+                            <div style={{ width: "110px", height: "12px", background: "var(--fill-strong)", borderRadius: "4px" }} />
                         </div>
                     ))}
                 </div>
@@ -92,8 +93,8 @@ export default function MarginsTab({
                 <div className="costing-margins-row2-grid">
                     {[1, 2, 3].map((i) => (
                         <div key={i} className="costing-margins-panel-card" style={{ opacity: 0.6 }}>
-                            <div style={{ width: "120px", height: "16px", background: "#E2E8F0", borderRadius: "4px" }} />
-                            <div style={{ flex: 1, width: "100%", background: "#F1F5F9", borderRadius: "4px" }} />
+                            <div style={{ width: "120px", height: "16px", background: "var(--fill-strong)", borderRadius: "4px" }} />
+                            <div style={{ flex: 1, width: "100%", background: "var(--surface-3)", borderRadius: "4px" }} />
                         </div>
                     ))}
                 </div>
@@ -101,12 +102,12 @@ export default function MarginsTab({
                 {/* Bottom Row Skeleton */}
                 <div className="costing-margins-row3-grid">
                     <div className="costing-impact-card" style={{ opacity: 0.6 }}>
-                        <div style={{ width: "180px", height: "16px", background: "#E2E8F0", borderRadius: "4px" }} />
-                        <div style={{ flex: 1, width: "100%", background: "#F1F5F9", borderRadius: "4px" }} />
+                        <div style={{ width: "180px", height: "16px", background: "var(--fill-strong)", borderRadius: "4px" }} />
+                        <div style={{ flex: 1, width: "100%", background: "var(--surface-3)", borderRadius: "4px" }} />
                     </div>
                     <div className="costing-insights-card" style={{ opacity: 0.6 }}>
-                        <div style={{ width: "120px", height: "16px", background: "#E2E8F0", borderRadius: "4px" }} />
-                        <div style={{ flex: 1, width: "100%", background: "#F1F5F9", borderRadius: "4px" }} />
+                        <div style={{ width: "120px", height: "16px", background: "var(--fill-strong)", borderRadius: "4px" }} />
+                        <div style={{ flex: 1, width: "100%", background: "var(--surface-3)", borderRadius: "4px" }} />
                     </div>
                 </div>
             </div>
@@ -118,10 +119,10 @@ export default function MarginsTab({
             <div
                 style={{
                     padding: "16px 20px",
-                    background: "#FEF2F2",
-                    color: "#B91C1C",
+                    background: "var(--danger-bg)",
+                    color: "var(--danger-fg)",
                     borderRadius: "8px",
-                    border: "1px solid #FECACA",
+                    border: "1px solid var(--danger-border)",
                     display: "flex",
                     justifyContent: "space-between",
                     alignItems: "center",
@@ -136,9 +137,9 @@ export default function MarginsTab({
                     type="button"
                     onClick={() => loadData(categoryFilter, projectFilter)}
                     style={{
-                        background: "#fff",
-                        border: "1px solid #FCA5A5",
-                        color: "#B91C1C",
+                        background: "var(--surface-1)",
+                        border: "1px solid var(--x-border-fca5a5)",
+                        color: "var(--danger-fg)",
                         borderRadius: "6px",
                         padding: "6px 14px",
                         fontWeight: 500,
@@ -289,15 +290,15 @@ export default function MarginsTab({
                                     style={{ overflow: "visible" }}
                                 >
                                     {/* Horizontal Grid lines */}
-                                    <line x1="0" y1="0" x2="350" y2="0" stroke="#E7E7E7" strokeWidth="1" strokeDasharray="2 2" />
-                                    <line x1="0" y1="35" x2="350" y2="35" stroke="#E7E7E7" strokeWidth="1" strokeDasharray="2 2" />
-                                    <line x1="0" y1="70" x2="350" y2="70" stroke="#E7E7E7" strokeWidth="1" strokeDasharray="2 2" />
-                                    <line x1="0" y1="105" x2="350" y2="105" stroke="#E7E7E7" strokeWidth="1" strokeDasharray="2 2" />
-                                    <line x1="0" y1="140" x2="350" y2="140" stroke="#E7E7E7" strokeWidth="1" />
+                                    <line x1="0" y1="0" x2="350" y2="0" stroke="var(--x-border-e7e7e7)" strokeWidth="1" strokeDasharray="2 2" />
+                                    <line x1="0" y1="35" x2="350" y2="35" stroke="var(--x-border-e7e7e7)" strokeWidth="1" strokeDasharray="2 2" />
+                                    <line x1="0" y1="70" x2="350" y2="70" stroke="var(--x-border-e7e7e7)" strokeWidth="1" strokeDasharray="2 2" />
+                                    <line x1="0" y1="105" x2="350" y2="105" stroke="var(--x-border-e7e7e7)" strokeWidth="1" strokeDasharray="2 2" />
+                                    <line x1="0" y1="140" x2="350" y2="140" stroke="var(--x-border-e7e7e7)" strokeWidth="1" />
 
                                     {/* Target Area and Line (Figma Stacked_area_2) */}
                                     <polygon
-                                        fill="rgba(37, 99, 235, 0.12)"
+                                        fill="color-mix(in srgb, var(--link) 12%, transparent)"
                                         points={`0,${140 - (targetMargin / 40) * 140} 350,${140 - (targetMargin / 40) * 140} 350,140 0,140`}
                                     />
                                     <line
@@ -305,7 +306,7 @@ export default function MarginsTab({
                                         y1={140 - (targetMargin / 40) * 140}
                                         x2="350"
                                         y2={140 - (targetMargin / 40) * 140}
-                                        stroke="#2563EB"
+                                        stroke="var(--link)"
                                         strokeWidth="1.5"
                                         strokeDasharray="4 4"
                                         opacity="0.5"
@@ -326,7 +327,7 @@ export default function MarginsTab({
                                             />
                                             <polyline
                                                 fill="none"
-                                                stroke="#2563EB"
+                                                stroke="var(--link)"
                                                 strokeWidth="2.5"
                                                 points={trendPoints
                                                     .map((p, i) => {
@@ -348,8 +349,8 @@ export default function MarginsTab({
                                                             cx={x}
                                                             cy={y}
                                                             r={isHovered ? 6 : 4}
-                                                            fill="#2563EB"
-                                                            stroke="#FFFFFF"
+                                                            fill="var(--link)"
+                                                            stroke="var(--on-brand)"
                                                             strokeWidth="2"
                                                             style={{ cursor: "pointer", transition: "r 0.15s ease" }}
                                                             onMouseEnter={() => setActiveHoverIndex(i)}
@@ -363,8 +364,8 @@ export default function MarginsTab({
 
                                     <defs>
                                         <linearGradient id="currentAreaGrad" x1="0" y1="0" x2="0" y2="1">
-                                            <stop offset="0%" stopColor="#2563EB" stopOpacity="0.25" />
-                                            <stop offset="100%" stopColor="#2563EB" stopOpacity="0.0" />
+                                            <stop offset="0%" stopColor="var(--link)" stopOpacity="0.25" />
+                                            <stop offset="100%" stopColor="var(--link)" stopOpacity="0.0" />
                                         </linearGradient>
                                     </defs>
                                 </svg>
@@ -407,7 +408,7 @@ export default function MarginsTab({
                             <div
                                 style={{
                                     textAlign: "center",
-                                    color: "#64748B",
+                                    color: "var(--text-tertiary)",
                                     padding: "40px 0",
                                     fontSize: "13px",
                                     fontFamily: "'Urbanist', sans-serif",
@@ -420,10 +421,10 @@ export default function MarginsTab({
                                 const fillWidth = Math.min(100, Math.max(6, (cat.marginPercent / 40) * 100));
                                 const barColor =
                                     cat.marginPercent >= 24
-                                        ? "#16A34A"
+                                        ? "var(--success-solid)"
                                         : cat.marginPercent >= 18
-                                        ? "#F59E0B"
-                                        : "#DC2626";
+                                        ? "var(--x-text-f59e0b)"
+                                        : "var(--danger-solid)";
                                 const isDeltaPositive = (cat.vsLastMonth ?? 0) >= 0;
 
                                 return (
@@ -450,7 +451,7 @@ export default function MarginsTab({
                                         <div className="costing-catmargin-delta">
                                             <span
                                                 className="costing-catmargin-delta-val"
-                                                style={{ color: isDeltaPositive ? "#16A34A" : "#DC2626" }}
+                                                style={{ color: isDeltaPositive ? "var(--success-solid)" : "var(--danger-solid)" }}
                                             >
                                                 {isDeltaPositive
                                                     ? `+${Math.abs(cat.vsLastMonth ?? 0).toFixed(1)}% ↑`
@@ -474,7 +475,7 @@ export default function MarginsTab({
                             <div
                                 style={{
                                     textAlign: "center",
-                                    color: "#16A34A",
+                                    color: "var(--success-solid)",
                                     padding: "36px 0",
                                     fontSize: "13px",
                                     display: "flex",
@@ -484,7 +485,7 @@ export default function MarginsTab({
                                     fontFamily: "'Urbanist', sans-serif",
                                 }}
                             >
-                                <CheckCircle2 size={24} color="#16A34A" />
+                                <CheckCircle2 size={24} color="var(--success-solid)" />
                                 <span>All items meet profitability target!</span>
                             </div>
                         ) : (
@@ -535,18 +536,11 @@ export default function MarginsTab({
 
                     <div className="costing-impact-table-wrapper">
                         {impactDrivers.length === 0 ? (
-                            <div
-                                style={{
-                                    padding: "36px 0",
-                                    textAlign: "center",
-                                    color: "#64748B",
-                                    fontSize: "13px",
-                                    fontFamily: "'Urbanist', sans-serif",
-                                    width: "100%",
-                                }}
-                            >
-                                No negative margin variance drivers recorded.
-                            </div>
+                            <TableEmptyState
+                                small
+                                title="No Variance Drivers found"
+                                text="No negative margin variance drivers recorded."
+                            />
                         ) : (
                             <table className="costing-impact-table">
                                 <thead>
@@ -599,7 +593,7 @@ export default function MarginsTab({
                             <div
                                 style={{
                                     textAlign: "center",
-                                    color: "#64748B",
+                                    color: "var(--text-tertiary)",
                                     padding: "36px 0",
                                     fontSize: "13px",
                                     fontFamily: "'Urbanist', sans-serif",
@@ -613,10 +607,10 @@ export default function MarginsTab({
                                 <div key={ins.id || i} className="costing-insight-item">
                                     <div className="costing-insight-left">
                                         <span className="costing-insight-icon">
-                                            {ins.icon === "info" && <AlertCircle size={18} color="#1C1B1F" />}
-                                            {ins.icon === "trending" && <TrendingDown size={18} color="#DC2626" />}
-                                            {ins.icon === "percent" && <Percent size={18} color="#1C1B1F" />}
-                                            {ins.icon === "flag" && <Flag size={18} color="#1C1B1F" />}
+                                            {ins.icon === "info" && <AlertCircle size={18} color="var(--x-text-1c1b1f)" />}
+                                            {ins.icon === "trending" && <TrendingDown size={18} color="var(--danger-solid)" />}
+                                            {ins.icon === "percent" && <Percent size={18} color="var(--x-text-1c1b1f)" />}
+                                            {ins.icon === "flag" && <Flag size={18} color="var(--x-text-1c1b1f)" />}
                                         </span>
                                         <span className="costing-insight-text">{ins.text}</span>
                                     </div>
@@ -656,7 +650,7 @@ export default function MarginsTab({
                                     margin: 0,
                                     fontSize: "16px",
                                     fontWeight: 600,
-                                    color: "#0F172A",
+                                    color: "var(--text-primary)",
                                     fontFamily: "'Urbanist', sans-serif",
                                 }}
                             >
@@ -666,7 +660,7 @@ export default function MarginsTab({
                                 style={{
                                     margin: "2px 0 0 0",
                                     fontSize: "13px",
-                                    color: "#64748B",
+                                    color: "var(--text-tertiary)",
                                     fontFamily: "'Urbanist', sans-serif",
                                 }}
                             >
@@ -688,7 +682,7 @@ export default function MarginsTab({
                                     background: "none",
                                     border: "none",
                                     cursor: "pointer",
-                                    color: "#64748B",
+                                    color: "var(--text-tertiary)",
                                     padding: "4px",
                                 }}
                                 title="Close table"
@@ -714,16 +708,12 @@ export default function MarginsTab({
                             <tbody>
                                 {filteredDetailedItems.length === 0 ? (
                                     <tr>
-                                        <td
-                                            colSpan={7}
-                                            style={{
-                                                textAlign: "center",
-                                                padding: "36px",
-                                                color: "#64748B",
-                                                fontFamily: "'Urbanist', sans-serif",
-                                            }}
-                                        >
-                                            No low margin items match your search.
+                                        <td colSpan={7}>
+                                            <TableEmptyState
+                                                small
+                                                title="No Items found"
+                                                text="No low margin items match your search."
+                                            />
                                         </td>
                                     </tr>
                                 ) : (
@@ -778,7 +768,7 @@ export default function MarginsTab({
                                                         style={{
                                                             background: "none",
                                                             border: "none",
-                                                            color: "#2563EB",
+                                                            color: "var(--link)",
                                                             cursor: "pointer",
                                                             fontSize: "12px",
                                                             fontWeight: 600,

@@ -13,14 +13,14 @@ import {
   GripVertical,
   ChevronLeft,
   X,
-  Check,
   Trash2,
   Copy,
-  AlertCircle,
   Layers,
   ArrowUpDown,
 } from "lucide-react";
 import { updateTemplateSection } from "@/lib/api/templates";
+import { toast } from "@/components/ui/Toast";
+import ActionMenu from "@/components/ui/ActionMenu";
 
 export interface BoqItem {
   id: string;
@@ -347,8 +347,6 @@ export default function TemplateCostingBoq({
 
   // Save / Persistence states
   const [saving, setSaving] = useState(false);
-  const [saveSuccess, setSaveSuccess] = useState(false);
-  const [saveError, setSaveError] = useState<string | null>(null);
 
   // Drag and drop state for items
   const [draggedItemIndex, setDraggedItemIndex] = useState<number | null>(null);
@@ -408,7 +406,6 @@ export default function TemplateCostingBoq({
   const persistChanges = async (nextRooms: BoqRoom[]) => {
     try {
       setSaving(true);
-      setSaveError(null);
 
       // Collect all sections flattened for costing_boq
       const allSections = nextRooms.flatMap((r) =>
@@ -435,12 +432,11 @@ export default function TemplateCostingBoq({
       });
 
       setRooms(nextRooms);
-      setSaveSuccess(true);
-      setTimeout(() => setSaveSuccess(false), 2500);
+      toast.success("BOQ changes saved successfully.");
       onUpdate?.();
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Failed to save BOQ changes.";
-      setSaveError(msg);
+      toast.error(msg);
     } finally {
       setSaving(false);
     }
@@ -837,7 +833,7 @@ export default function TemplateCostingBoq({
         {/* Inline Search Bar */}
         {isSearchOpen && (
           <div className="td-costing-search-bar">
-            <Search size={15} color="#94A3B8" />
+            <Search size={15} color="var(--text-muted)" />
             <input
               type="text"
               placeholder="Search areas & sections..."
@@ -849,7 +845,7 @@ export default function TemplateCostingBoq({
               <button
                 type="button"
                 onClick={() => setSidebarSearch("")}
-                style={{ background: "none", border: "none", cursor: "pointer", color: "#94a3b8", padding: 0 }}
+                style={{ background: "none", border: "none", cursor: "pointer", color: "var(--text-muted)", padding: 0 }}
               >
                 <X size={14} />
               </button>
@@ -862,7 +858,7 @@ export default function TemplateCostingBoq({
         {/* Structure Tree List (Figma Frame 2147225181) */}
         <div className="td-costing-tree-list">
           {filteredRooms.length === 0 ? (
-            <div style={{ textAlign: "center", padding: "24px 8px", color: "#94A3B8", fontSize: 13 }}>
+            <div style={{ textAlign: "center", padding: "24px 8px", color: "var(--text-muted)", fontSize: 13 }}>
               {sidebarSearch ? "No matching areas or sections." : "No BOQ areas defined."}
             </div>
           ) : (
@@ -966,18 +962,6 @@ export default function TemplateCostingBoq({
 
       {/* ── Right Panel: Costing Main Workspace (Figma Frame 2147225072) ─── */}
       <section className="td-costing-main">
-        {saveSuccess && (
-          <div className="td-inspector-alert success" style={{ marginBottom: 4 }}>
-            <Check size={14} />
-            <span>BOQ changes saved successfully.</span>
-          </div>
-        )}
-        {saveError && (
-          <div className="td-inspector-alert error" style={{ marginBottom: 4 }}>
-            <AlertCircle size={14} />
-            <span>{saveError}</span>
-          </div>
-        )}
 
         {/* Main Section Header (Figma Frame 2147225198) */}
         <div className="td-costing-main-header">
@@ -1026,33 +1010,35 @@ export default function TemplateCostingBoq({
               </button>
 
               {isSectionMenuOpen && (
-                <div
-                  className="td-row-kebab-dropdown"
-                  style={{
-                    position: "absolute",
-                    right: 0,
-                    top: 50,
-                    zIndex: 50,
-                    minWidth: 160,
-                  }}
-                >
-                  <button type="button" onClick={handleOpenRenameSection}>
-                    <Edit3 size={13} style={{ marginRight: 6 }} />
-                    Rename Section
-                  </button>
-                  <button type="button" onClick={handleOpenAddItem}>
-                    <Plus size={13} style={{ marginRight: 6 }} />
-                    Add Item
-                  </button>
-                  <button
-                    type="button"
-                    className="danger"
-                    onClick={handleDeleteSection}
+                <ActionMenu>
+                  <div
+                    className="td-row-kebab-dropdown"
+                    style={{
+                      position: "absolute",
+                      right: 0,
+                      top: 50,
+                      zIndex: 50,
+                      minWidth: 160,
+                    }}
                   >
-                    <Trash2 size={13} style={{ marginRight: 6 }} />
-                    Delete Section
-                  </button>
-                </div>
+                    <button type="button" onClick={handleOpenRenameSection}>
+                      <Edit3 size={13} style={{ marginRight: 6 }} />
+                      Rename Section
+                    </button>
+                    <button type="button" onClick={handleOpenAddItem}>
+                      <Plus size={13} style={{ marginRight: 6 }} />
+                      Add Item
+                    </button>
+                    <button
+                      type="button"
+                      className="danger"
+                      onClick={handleDeleteSection}
+                    >
+                      <Trash2 size={13} style={{ marginRight: 6 }} />
+                      Delete Section
+                    </button>
+                  </div>
+                </ActionMenu>
               )}
             </div>
           </div>
@@ -1087,7 +1073,7 @@ export default function TemplateCostingBoq({
                 <tr>
                   <td colSpan={10}>
                     <div className="td-costing-empty-state">
-                      <Layers size={32} color="#94A3B8" />
+                      <Layers size={32} color="var(--text-muted)" />
                       <h4 className="td-costing-empty-title">
                         No items in this section
                       </h4>
@@ -1212,19 +1198,19 @@ export default function TemplateCostingBoq({
                               type="button"
                               onClick={() => handleRateStatusChange(item, "MAPPED")}
                             >
-                              <span style={{ color: "#16A34A", fontWeight: 600 }}>● MAPPED</span>
+                              <span style={{ color: "var(--success-solid)", fontWeight: 600 }}>● MAPPED</span>
                             </button>
                             <button
                               type="button"
                               onClick={() => handleRateStatusChange(item, "OUTDATED")}
                             >
-                              <span style={{ color: "#D97706", fontWeight: 600 }}>● OUTDATED</span>
+                              <span style={{ color: "var(--warning-solid)", fontWeight: 600 }}>● OUTDATED</span>
                             </button>
                             <button
                               type="button"
                               onClick={() => handleRateStatusChange(item, "MISSING")}
                             >
-                              <span style={{ color: "#DC2626", fontWeight: 600 }}>● MISSING</span>
+                              <span style={{ color: "var(--danger-solid)", fontWeight: 600 }}>● MISSING</span>
                             </button>
                           </div>
                         )}
@@ -1243,41 +1229,43 @@ export default function TemplateCostingBoq({
                           </button>
 
                           {isActionOpen && (
-                            <div
-                              className="td-row-kebab-dropdown"
-                              style={{
-                                position: "absolute",
-                                right: 0,
-                                top: 32,
-                                zIndex: 45,
-                              }}
-                            >
-                              <button
-                                type="button"
-                                disabled={saving}
-                                onClick={() => handleOpenEditItem(item)}
+                            <ActionMenu>
+                              <div
+                                className="td-row-kebab-dropdown"
+                                style={{
+                                  position: "absolute",
+                                  right: 0,
+                                  top: 32,
+                                  zIndex: 45,
+                                }}
                               >
-                                <Edit3 size={13} style={{ marginRight: 6 }} />
-                                Edit Item
-                              </button>
-                              <button
-                                type="button"
-                                disabled={saving}
-                                onClick={() => handleDuplicateItem(item)}
-                              >
-                                <Copy size={13} style={{ marginRight: 6 }} />
-                                Duplicate
-                              </button>
-                              <button
-                                type="button"
-                                disabled={saving}
-                                className="danger"
-                                onClick={() => handleDeleteItem(item.id)}
-                              >
-                                <Trash2 size={13} style={{ marginRight: 6 }} />
-                                Delete
-                              </button>
-                            </div>
+                                <button
+                                  type="button"
+                                  disabled={saving}
+                                  onClick={() => handleOpenEditItem(item)}
+                                >
+                                  <Edit3 size={13} style={{ marginRight: 6 }} />
+                                  Edit Item
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={saving}
+                                  onClick={() => handleDuplicateItem(item)}
+                                >
+                                  <Copy size={13} style={{ marginRight: 6 }} />
+                                  Duplicate
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={saving}
+                                  className="danger"
+                                  onClick={() => handleDeleteItem(item.id)}
+                                >
+                                  <Trash2 size={13} style={{ marginRight: 6 }} />
+                                  Delete
+                                </button>
+                              </div>
+                            </ActionMenu>
                           )}
                         </div>
                       </td>
@@ -1300,7 +1288,7 @@ export default function TemplateCostingBoq({
                   <td></td>
                   <td></td>
                   <td>
-                    <strong style={{ color: "#0F172A" }}>
+                    <strong style={{ color: "var(--text-primary)" }}>
                       ₹{currentSectionTotalAmount.toLocaleString("en-IN")}
                     </strong>
                   </td>
@@ -1375,7 +1363,7 @@ export default function TemplateCostingBoq({
                     right: 8,
                     top: "calc(50% - 7px)",
                     pointerEvents: "none",
-                    color: "#64748B",
+                    color: "var(--text-tertiary)",
                   }}
                 />
               </div>
@@ -1519,8 +1507,8 @@ export default function TemplateCostingBoq({
               {/* Calculated Amount Preview Box */}
               <div
                 style={{
-                  background: "#F8FAFC",
-                  border: "1px solid #E2E8F0",
+                  background: "var(--surface-2)",
+                  border: "1px solid var(--border-default)",
                   padding: "12px 16px",
                   borderRadius: 8,
                   display: "flex",
@@ -1528,14 +1516,14 @@ export default function TemplateCostingBoq({
                   alignItems: "center",
                 }}
               >
-                <span style={{ fontSize: 13, color: "#64748B", fontFamily: "'Urbanist', sans-serif" }}>
+                <span style={{ fontSize: 13, color: "var(--text-tertiary)", fontFamily: "'Urbanist', sans-serif" }}>
                   Calculated Amount:
                 </span>
                 <span
                   style={{
                     fontSize: 16,
                     fontWeight: 700,
-                    color: "#16A34A",
+                    color: "var(--success-solid)",
                     fontFamily: "'Urbanist', sans-serif",
                   }}
                 >

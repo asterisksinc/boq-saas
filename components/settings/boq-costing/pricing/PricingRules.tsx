@@ -119,7 +119,7 @@ export const PricingRules: React.FC<PricingRulesProps> = ({
                     <div className="boq-pricing-divider-600" />
                     <div className="boq-pricing-field-600 boq-form-group">
                         <label htmlFor="default-markup-input" className="boq-pricing-label boq-form-label">
-                            Default Markup (%) <span className="boq-required" style={{ color: "#EF4444" }}>*</span>
+                            Default Markup (%) <span className="boq-required" style={{ color: "var(--danger-bright)" }}>*</span>
                         </label>
                         <input
                             id="default-markup-input"
@@ -162,7 +162,7 @@ export const PricingRules: React.FC<PricingRulesProps> = ({
                     <div className="boq-pricing-row-2col">
                         <div className="boq-pricing-field-290 boq-form-group">
                             <label htmlFor="discount-limit-input" className="boq-pricing-label boq-form-label">
-                                Discount Limit (max %) <span className="boq-required" style={{ color: "#EF4444" }}>*</span>
+                                Discount Limit (max %) <span className="boq-required" style={{ color: "var(--danger-bright)" }}>*</span>
                             </label>
                             <input
                                 id="discount-limit-input"
@@ -181,7 +181,7 @@ export const PricingRules: React.FC<PricingRulesProps> = ({
 
                         <div className="boq-pricing-field-290 boq-form-group">
                             <label htmlFor="margin-threshold-input" className="boq-pricing-label boq-form-label">
-                                Margin Threshold (min %) <span className="boq-required" style={{ color: "#EF4444" }}>*</span>
+                                Margin Threshold (min %) <span className="boq-required" style={{ color: "var(--danger-bright)" }}>*</span>
                             </label>
                             <input
                                 id="margin-threshold-input"
@@ -203,7 +203,7 @@ export const PricingRules: React.FC<PricingRulesProps> = ({
                     <div className="boq-pricing-row-2col">
                         <div className="boq-pricing-field-290 boq-form-group">
                             <label htmlFor="wastage-input" className="boq-pricing-label boq-form-label">
-                                Wastage (%) <span className="boq-required" style={{ color: "#EF4444" }}>*</span>
+                                Wastage (%) <span className="boq-required" style={{ color: "var(--danger-bright)" }}>*</span>
                             </label>
                             <input
                                 id="wastage-input"
@@ -222,7 +222,7 @@ export const PricingRules: React.FC<PricingRulesProps> = ({
 
                         <div className="boq-pricing-field-290 boq-form-group">
                             <label htmlFor="contingency-input" className="boq-pricing-label boq-form-label">
-                                Contingency (%) <span className="boq-required" style={{ color: "#EF4444" }}>*</span>
+                                Contingency (%) <span className="boq-required" style={{ color: "var(--danger-bright)" }}>*</span>
                             </label>
                             <input
                                 id="contingency-input"
@@ -244,7 +244,7 @@ export const PricingRules: React.FC<PricingRulesProps> = ({
                     <div className="boq-pricing-row-2col">
                         <div className="boq-pricing-field-290 boq-form-group">
                             <label htmlFor="rounding-select" className="boq-pricing-label boq-form-label">
-                                Rounding <span className="boq-required" style={{ color: "#EF4444" }}>*</span>
+                                Rounding <span className="boq-required" style={{ color: "var(--danger-bright)" }}>*</span>
                             </label>
                             <select
                                 id="rounding-select"

@@ -56,8 +56,6 @@ export default function BoqDetailsModal({
 
     // Form inputs for BOQ Creation (preserved across nested flows)
     const [projectId, setProjectId] = useState(initialProjectId || "");
-    const [boqNumber, setBoqNumber] = useState("BOQ-{NUMBER}");
-    const [version, setVersion] = useState("v1");
     const [assignedTo, setAssignedTo] = useState("");
     const [templateId, setTemplateId] = useState(initialTemplateId || "");
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -124,34 +122,6 @@ export default function BoqDetailsModal({
             setTemplateId(templates[0].id);
         }
     }, [initialTemplateId, templates, templateId]);
-
-    useEffect(() => {
-        if (!isOpen) return;
-
-        let cancelled = false;
-        const previewIdentity = async () => {
-            try {
-                const params = new URLSearchParams();
-                if (projectId) params.set("projectId", projectId);
-                const identity = await apiRequest<{ boqNumber?: string; version?: string }>(
-                    `/api/v1/boqs/identity${params.size ? `?${params}` : ""}`
-                );
-                if (cancelled) return;
-                setBoqNumber(identity.boqNumber || "BOQ-{NUMBER}");
-                setVersion(identity.version || "v1");
-            } catch {
-                if (!cancelled) {
-                    setBoqNumber("BOQ-{NUMBER}");
-                    setVersion("v1");
-                }
-            }
-        };
-
-        void previewIdentity();
-        return () => {
-            cancelled = true;
-        };
-    }, [isOpen, projectId]);
 
     useEffect(() => {
         if (localUsers.length > 0 && !assignedTo) {
@@ -383,7 +353,7 @@ export default function BoqDetailsModal({
                         onClick={onClose}
                         aria-label="Close modal"
                     >
-                        <X size={20} color="#0F172A" />
+                        <X size={20} color="var(--text-primary)" />
                     </button>
                 </div>
 
@@ -397,22 +367,6 @@ export default function BoqDetailsModal({
                 <form onSubmit={handleBoqSubmit} style={{ width: "100%", display: "flex", flexDirection: "column", gap: "16px" }}>
                     {/* Inner Form Panel (Frame 2147225027) */}
                     <div className="boq-details-form-panel-redesign">
-                        {/* Field 1: BOQ Number (System-Generated, Read-only per requirements) */}
-                        <div className="boq-form-field-redesign">
-                            <label htmlFor="boq-number-field" className="boq-form-label-redesign">
-                                <span>BOQ Number</span>
-                                <span className="boq-required-star-redesign">*</span>
-                            </label>
-                            <input
-                                id="boq-number-field"
-                                type="text"
-                                className="boq-form-input-redesign boq-form-input-readonly"
-                                value={boqNumber}
-                                readOnly
-                                disabled
-                            />
-                        </div>
-
                         {/* Field 2: Project Dropdown with persistent "+ Add Project" action */}
                         <div className="boq-form-field-redesign" ref={projectSelectRef}>
                             <label className="boq-form-label-redesign">
@@ -430,7 +384,7 @@ export default function BoqDetailsModal({
                                 <span className="boq-selected-value-text">
                                     {activeProject ? activeProject.name : "Select accessible project…"}
                                 </span>
-                                <ChevronDown size={18} color="#0F172A" className={`boq-select-chevron ${projectDropdownOpen ? "rotated" : ""}`} />
+                                <ChevronDown size={18} color="var(--text-primary)" className={`boq-select-chevron ${projectDropdownOpen ? "rotated" : ""}`} />
                             </div>
 
                             {/* Dropdown Popup */}
@@ -438,7 +392,7 @@ export default function BoqDetailsModal({
                                 <div className="boq-dropdown-popup-redesign" role="listbox">
                                     {localProjects.length > 4 && (
                                         <div className="boq-dropdown-search-wrap">
-                                            <Search size={14} color="#64748B" />
+                                            <Search size={14} color="var(--text-tertiary)" />
                                             <input
                                                 type="text"
                                                 className="boq-dropdown-search-input"
@@ -471,7 +425,7 @@ export default function BoqDetailsModal({
                                                             <div className="boq-option-subtitle">{proj.clientName}</div>
                                                         )}
                                                     </div>
-                                                    {proj.id === projectId && <Check size={16} color="#2563EB" />}
+                                                    {proj.id === projectId && <Check size={16} color="var(--link)" />}
                                                 </div>
                                             ))
                                         )}
@@ -487,30 +441,15 @@ export default function BoqDetailsModal({
                                             setShowAddProjectDialog(true);
                                         }}
                                     >
-                                        <Plus size={16} color="#2563EB" strokeWidth={2.5} />
+                                        <Plus size={16} color="var(--link)" strokeWidth={2.5} />
                                         <span>Add Project</span>
                                     </button>
                                 </div>
                             )}
                         </div>
 
-                        {/* Two-Column Row (Frame 2147225098): Version (Left) & Assigned To (Right) */}
+                        {/* Two-Column Row (Frame 2147225098): Assigned To */}
                         <div className="boq-form-row-2col-redesign">
-                            {/* Field 3: Version (System-Generated, Read-only per requirements) */}
-                            <div className="boq-form-field-redesign" style={{ flex: 1 }}>
-                                <label htmlFor="boq-version-field" className="boq-form-label-redesign">
-                                    <span>Version</span>
-                                    <span className="boq-required-star-redesign">*</span>
-                                </label>
-                                <input
-                                    id="boq-version-field"
-                                    type="text"
-                                    className="boq-form-input-redesign boq-form-input-readonly"
-                                    value={version}
-                                    readOnly
-                                    disabled
-                                />
-                            </div>
 
                             {/* Field 4: Assigned To Dropdown with persistent "+ Add Team Member" */}
                             <div className="boq-form-field-redesign" style={{ flex: 1 }} ref={assignedSelectRef}>
@@ -531,7 +470,7 @@ export default function BoqDetailsModal({
                                             ? activeUser.displayName || `${activeUser.firstName || ""} ${activeUser.lastName || ""}`.trim() || activeUser.email
                                             : "Select team member…"}
                                     </span>
-                                    <ChevronDown size={18} color="#0F172A" className={`boq-select-chevron ${assignedDropdownOpen ? "rotated" : ""}`} />
+                                    <ChevronDown size={18} color="var(--text-primary)" className={`boq-select-chevron ${assignedDropdownOpen ? "rotated" : ""}`} />
                                 </div>
 
                                 {/* Dropdown Popup */}
@@ -539,7 +478,7 @@ export default function BoqDetailsModal({
                                     <div className="boq-dropdown-popup-redesign" role="listbox">
                                         {localUsers.length > 4 && (
                                             <div className="boq-dropdown-search-wrap">
-                                                <Search size={14} color="#64748B" />
+                                                <Search size={14} color="var(--text-tertiary)" />
                                                 <input
                                                     type="text"
                                                     className="boq-dropdown-search-input"
@@ -573,7 +512,7 @@ export default function BoqDetailsModal({
                                                                 <div className="boq-option-title">{name}</div>
                                                                 {u.role && <div className="boq-option-subtitle">{u.role}</div>}
                                                             </div>
-                                                            {uId === assignedTo && <Check size={16} color="#2563EB" />}
+                                                            {uId === assignedTo && <Check size={16} color="var(--link)" />}
                                                         </div>
                                                     );
                                                 })
@@ -590,7 +529,7 @@ export default function BoqDetailsModal({
                                                 setShowAddMemberDialog(true);
                                             }}
                                         >
-                                            <Plus size={16} color="#2563EB" strokeWidth={2.5} />
+                                            <Plus size={16} color="var(--link)" strokeWidth={2.5} />
                                             <span>Add Team Member</span>
                                         </button>
                                     </div>
@@ -616,7 +555,7 @@ export default function BoqDetailsModal({
                                         style={{
                                             background: "none",
                                             border: "none",
-                                            color: "#2563EB",
+                                            color: "var(--link)",
                                             fontSize: "13px",
                                             fontWeight: 600,
                                             cursor: "pointer",
@@ -638,14 +577,14 @@ export default function BoqDetailsModal({
                                     <span className={activeTemplate ? "boq-selected-value-text" : "boq-placeholder-text"}>
                                         {activeTemplate ? activeTemplate.name : "Select template"}
                                     </span>
-                                    <ChevronDown size={18} color="#0F172A" className={`boq-select-chevron ${templateDropdownOpen ? "rotated" : ""}`} />
+                                    <ChevronDown size={18} color="var(--text-primary)" className={`boq-select-chevron ${templateDropdownOpen ? "rotated" : ""}`} />
                                 </div>
 
                                 {templateDropdownOpen && (
                                     <div className="boq-dropdown-popup-redesign" role="listbox">
                                         {templates.length > 4 && (
                                             <div className="boq-dropdown-search-wrap">
-                                                <Search size={14} color="#64748B" />
+                                                <Search size={14} color="var(--text-tertiary)" />
                                                 <input
                                                     type="text"
                                                     className="boq-dropdown-search-input"
@@ -678,7 +617,7 @@ export default function BoqDetailsModal({
                                                                 <div className="boq-option-subtitle">{t.description}</div>
                                                             )}
                                                         </div>
-                                                        {t.id === templateId && <Check size={16} color="#2563EB" />}
+                                                        {t.id === templateId && <Check size={16} color="var(--link)" />}
                                                     </div>
                                                 ))
                                             )}
@@ -693,7 +632,7 @@ export default function BoqDetailsModal({
                                                 setShowTemplateDrawer(true);
                                             }}
                                         >
-                                            <Search size={15} color="#2563EB" strokeWidth={2.5} />
+                                            <Search size={15} color="var(--link)" strokeWidth={2.5} />
                                             <span>Open Templates Drawer & Preview</span>
                                         </button>
                                     </div>
@@ -769,7 +708,7 @@ export default function BoqDetailsModal({
                                 className="boq-close-btn-redesign"
                                 onClick={() => setShowAddProjectDialog(false)}
                             >
-                                <X size={20} color="#0F172A" />
+                                <X size={20} color="var(--text-primary)" />
                             </button>
                         </div>
 
@@ -921,7 +860,7 @@ export default function BoqDetailsModal({
                                 className="boq-close-btn-redesign"
                                 onClick={() => setShowAddMemberDialog(false)}
                             >
-                                <X size={20} color="#0F172A" />
+                                <X size={20} color="var(--text-primary)" />
                             </button>
                         </div>
 

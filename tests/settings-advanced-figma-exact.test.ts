@@ -18,7 +18,7 @@ describe("Settings → Advanced Figma Exact Design Specification", () => {
             expect(cssContent).toMatch(/\.advanced-subnav-panel\s*\{[^}]*width:\s*258px;/);
             expect(cssContent).toMatch(/\.advanced-subnav-panel\s*\{[^}]*height:\s*169px;/);
             expect(cssContent).toMatch(/\.advanced-subnav-panel\s*\{[^}]*border-radius:\s*6px;/);
-            expect(cssContent).toMatch(/\.advanced-subnav-panel\s*\{[^}]*background:\s*rgba\(255,\s*255,\s*255,\s*0\.6\);/);
+            expect(cssContent).toMatch(/\.advanced-subnav-panel\s*\{[^}]*background:\s*color-mix\(in srgb, var\(--surface-1\) 60%, transparent\);/);
             expect(cssContent).toMatch(/\.advanced-subnav-panel\s*\{[^}]*backdrop-filter:\s*blur\(20\.4px\);/);
         });
 
@@ -27,7 +27,7 @@ describe("Settings → Advanced Figma Exact Design Specification", () => {
             expect(cssContent).toMatch(/\.advanced-main-content\s*\{[^}]*border-radius:\s*6px;/);
             expect(cssContent).toMatch(/\.advanced-main-content\s*\{[^}]*padding:\s*20px;/);
             expect(cssContent).toMatch(/\.advanced-main-content\s*\{[^}]*gap:\s*16px;/);
-            expect(cssContent).toMatch(/\.advanced-main-content\s*\{[^}]*background:\s*rgba\(255,\s*255,\s*255,\s*0\.6\);/);
+            expect(cssContent).toMatch(/\.advanced-main-content\s*\{[^}]*background:\s*color-mix\(in srgb, var\(--surface-1\) 60%, transparent\);/);
         });
 
         it("verifies login history panel uses the taller 514px reference layout", () => {
@@ -53,7 +53,7 @@ describe("Settings → Advanced Figma Exact Design Specification", () => {
     describe("2. Sub-Navigation Design (Frame 2147225543 & Frame 2147225533)", () => {
         it("verifies subnav header has uppercase SELECT MENU styling with Urbanist 14px 500 #64748B", () => {
             expect(cssContent).toMatch(/\.advanced-subnav-header\s*\{[^}]*text-transform:\s*uppercase;/);
-            expect(cssContent).toMatch(/\.advanced-subnav-header\s*\{[^}]*color:\s*#64748B;/);
+            expect(cssContent).toMatch(/\.advanced-subnav-header\s*\{[^}]*color:\s*var\(--text-tertiary\);/);
             expect(cssContent).toMatch(/\.advanced-subnav-header\s*\{[^}]*font-size:\s*14px;/);
             expect(cssContent).toMatch(/\.advanced-subnav-header\s*\{[^}]*font-weight:\s*500;/);
         });
@@ -62,19 +62,19 @@ describe("Settings → Advanced Figma Exact Design Specification", () => {
             expect(cssContent).toMatch(/\.advanced-subnav-item\s*\{[^}]*width:\s*238px;/);
             expect(cssContent).toMatch(/\.advanced-subnav-item\s*\{[^}]*height:\s*36px;/);
             expect(cssContent).toMatch(/\.advanced-subnav-item\s*\{[^}]*border-radius:\s*4px;/);
-            expect(cssContent).toMatch(/\.advanced-subnav-item\s*\{[^}]*background:\s*#FFFFFF;/);
+            expect(cssContent).toMatch(/\.advanced-subnav-item\s*\{[^}]*background:\s*var\(--surface-1\);/);
         });
 
         it("verifies active subnav item has 1px solid #2563EB border and #2563EB font color", () => {
-            expect(cssContent).toMatch(/\.advanced-subnav-item\.is-active\s*\{[^}]*border:\s*1px solid #2563EB;/);
-            expect(cssContent).toMatch(/\.advanced-subnav-item\.is-active\s*\{[^}]*color:\s*#2563EB;/);
+            expect(cssContent).toMatch(/\.advanced-subnav-item\.is-active\s*\{[^}]*border:\s*1px solid var\(--brand\);/);
+            expect(cssContent).toMatch(/\.advanced-subnav-item\.is-active\s*\{[^}]*color:\s*var\(--link\);/);
             expect(cssContent).toMatch(/\.advanced-subnav-item\.is-active\s*\{[^}]*font-weight:\s*600;/);
         });
 
         it("verifies chevron icon uses 18px x 18px dimensions with #0F172A color", () => {
             expect(cssContent).toMatch(/\.advanced-subnav-chevron\s*\{[^}]*width:\s*18px;/);
             expect(cssContent).toMatch(/\.advanced-subnav-chevron\s*\{[^}]*height:\s*18px;/);
-            expect(cssContent).toMatch(/\.advanced-subnav-chevron\s*\{[^}]*color:\s*#0F172A;/);
+            expect(cssContent).toMatch(/\.advanced-subnav-chevron\s*\{[^}]*color:\s*var\(--text-primary\);/);
         });
     });
 
@@ -82,30 +82,30 @@ describe("Settings → Advanced Figma Exact Design Specification", () => {
         it("verifies setting row cards are 1020px x 82px with 1px solid #E2E8F0, 6px radius, and 20px padding", () => {
             expect(cssContent).toMatch(/\.advanced-card\s*\{[^}]*width:\s*1020px;/);
             expect(cssContent).toMatch(/\.advanced-card\s*\{[^}]*height:\s*82px;/);
-            expect(cssContent).toMatch(/\.advanced-card\s*\{[^}]*border:\s*1px solid #E2E8F0;/);
+            expect(cssContent).toMatch(/\.advanced-card\s*\{[^}]*border:\s*1px solid var\(--border-default\);/);
             expect(cssContent).toMatch(/\.advanced-card\s*\{[^}]*border-radius:\s*6px;/);
             expect(cssContent).toMatch(/\.advanced-card\s*\{[^}]*padding:\s*20px;/);
             expect(cssContent).toMatch(/\.advanced-card\s*\{[^}]*gap:\s*12px;/);
-            expect(cssContent).toMatch(/\.advanced-card\s*\{[^}]*background:\s*rgba\(255,\s*255,\s*255,\s*0\.6\);/);
+            expect(cssContent).toMatch(/\.advanced-card\s*\{[^}]*background:\s*color-mix\(in srgb, var\(--surface-1\) 60%, transparent\);/);
         });
 
         it("verifies typography: title is Urbanist 16px 500 #0F172A, subtitle is Urbanist 14px 500 #64748B", () => {
             expect(cssContent).toMatch(/\.advanced-card-title\s*\{[^}]*font-size:\s*16px;/);
             expect(cssContent).toMatch(/\.advanced-card-title\s*\{[^}]*font-weight:\s*500;/);
-            expect(cssContent).toMatch(/\.advanced-card-title\s*\{[^}]*color:\s*#0F172A;/);
+            expect(cssContent).toMatch(/\.advanced-card-title\s*\{[^}]*color:\s*var\(--text-primary\);/);
 
             expect(cssContent).toMatch(/\.advanced-card-subtitle\s*\{[^}]*font-size:\s*14px;/);
             expect(cssContent).toMatch(/\.advanced-card-subtitle\s*\{[^}]*font-weight:\s*500;/);
-            expect(cssContent).toMatch(/\.advanced-card-subtitle\s*\{[^}]*color:\s*#64748B;/);
+            expect(cssContent).toMatch(/\.advanced-card-subtitle\s*\{[^}]*color:\s*var\(--text-tertiary\);/);
         });
 
         it("verifies Change button is 82px x 34px with #FFFFFF background and #E2E8F0 border", () => {
             expect(cssContent).toMatch(/\.btn-advanced-action\s*\{[^}]*width:\s*82px;/);
             expect(cssContent).toMatch(/\.btn-advanced-action\s*\{[^}]*height:\s*34px;/);
-            expect(cssContent).toMatch(/\.btn-advanced-action\s*\{[^}]*background:\s*#FFFFFF;/);
-            expect(cssContent).toMatch(/\.btn-advanced-action\s*\{[^}]*border:\s*1px solid #E2E8F0;/);
+            expect(cssContent).toMatch(/\.btn-advanced-action\s*\{[^}]*background:\s*var\(--surface-1\);/);
+            expect(cssContent).toMatch(/\.btn-advanced-action\s*\{[^}]*border:\s*1px solid var\(--border-default\);/);
             expect(cssContent).toMatch(/\.btn-advanced-action\s*\{[^}]*border-radius:\s*6px;/);
-            expect(cssContent).toMatch(/\.btn-advanced-action\s*\{[^}]*color:\s*#0F172A;/);
+            expect(cssContent).toMatch(/\.btn-advanced-action\s*\{[^}]*color:\s*var\(--text-primary\);/);
         });
 
         it("verifies Manage button is 85px wide", () => {
@@ -121,14 +121,14 @@ describe("Settings → Advanced Figma Exact Design Specification", () => {
         });
 
         it("verifies success status dot uses #16A34A green and warning uses #D97706", () => {
-            expect(cssContent).toMatch(/\.login-status-dot\.is-success\s*\{[^}]*background:\s*#16A34A;/);
-            expect(cssContent).toMatch(/\.login-status-dot\.is-warning\s*\{[^}]*background:\s*#D97706;/);
+            expect(cssContent).toMatch(/\.login-status-dot\.is-success\s*\{[^}]*background:\s*var\(--x-bg-16a34a\);/);
+            expect(cssContent).toMatch(/\.login-status-dot\.is-warning\s*\{[^}]*background:\s*var\(--x-bg-d97706\);/);
         });
 
         it("verifies timestamp uses Urbanist 14px 500 #64748B", () => {
             expect(cssContent).toMatch(/\.advanced-timestamp\s*\{[^}]*font-size:\s*14px;/);
             expect(cssContent).toMatch(/\.advanced-timestamp\s*\{[^}]*font-weight:\s*500;/);
-            expect(cssContent).toMatch(/\.advanced-timestamp\s*\{[^}]*color:\s*#64748B;/);
+            expect(cssContent).toMatch(/\.advanced-timestamp\s*\{[^}]*color:\s*var\(--text-tertiary\);/);
         });
     });
 
@@ -136,9 +136,9 @@ describe("Settings → Advanced Figma Exact Design Specification", () => {
         it("verifies CURRENT badge is 65px x 18px with 9999px radius and rgba(22, 163, 74, 0.12) background", () => {
             expect(cssContent).toMatch(/\.advanced-badge-current\s*\{[^}]*width:\s*65px;/);
             expect(cssContent).toMatch(/\.advanced-badge-current\s*\{[^}]*height:\s*18px;/);
-            expect(cssContent).toMatch(/\.advanced-badge-current\s*\{[^}]*background:\s*rgba\(22,\s*163,\s*74,\s*0\.12\);/);
+            expect(cssContent).toMatch(/\.advanced-badge-current\s*\{[^}]*background:\s*color-mix\(in srgb, var\(--success-solid\) 12%, transparent\);/);
             expect(cssContent).toMatch(/\.advanced-badge-current\s*\{[^}]*border-radius:\s*9999px;/);
-            expect(cssContent).toMatch(/\.advanced-badge-current\s*\{[^}]*color:\s*#16A34A;/);
+            expect(cssContent).toMatch(/\.advanced-badge-current\s*\{[^}]*color:\s*var\(--success-solid\);/);
             expect(cssContent).toMatch(/\.advanced-badge-current\s*\{[^}]*font-size:\s*12px;/);
             expect(cssContent).toMatch(/\.advanced-badge-current\s*\{[^}]*font-weight:\s*500;/);
         });
@@ -146,10 +146,10 @@ describe("Settings → Advanced Figma Exact Design Specification", () => {
         it("verifies Revoke button is 77px x 34px with #FFFFFF background, #E2E8F0 border and #DC2626 text", () => {
             expect(cssContent).toMatch(/\.btn-advanced-revoke\s*\{[^}]*width:\s*77px;/);
             expect(cssContent).toMatch(/\.btn-advanced-revoke\s*\{[^}]*height:\s*34px;/);
-            expect(cssContent).toMatch(/\.btn-advanced-revoke\s*\{[^}]*background:\s*#FFFFFF;/);
-            expect(cssContent).toMatch(/\.btn-advanced-revoke\s*\{[^}]*border:\s*1px solid #E2E8F0;/);
+            expect(cssContent).toMatch(/\.btn-advanced-revoke\s*\{[^}]*background:\s*var\(--surface-1\);/);
+            expect(cssContent).toMatch(/\.btn-advanced-revoke\s*\{[^}]*border:\s*1px solid var\(--border-default\);/);
             expect(cssContent).toMatch(/\.btn-advanced-revoke\s*\{[^}]*border-radius:\s*6px;/);
-            expect(cssContent).toMatch(/\.btn-advanced-revoke\s*\{[^}]*color:\s*#DC2626;/);
+            expect(cssContent).toMatch(/\.btn-advanced-revoke\s*\{[^}]*color:\s*var\(--danger-solid\);/);
             expect(cssContent).toMatch(/\.btn-advanced-revoke\s*\{[^}]*font-weight:\s*600;/);
             expect(cssContent).toMatch(/\.btn-advanced-revoke\s*\{[^}]*font-size:\s*14px;/);
         });

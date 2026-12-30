@@ -18,6 +18,7 @@ import {
     ChevronDown,
 } from "lucide-react";
 import { formatMoney, formatFullCurrency } from "@/lib/costing-format";
+import { toast } from "@/components/ui/Toast";
 
 export { formatMoney, formatFullCurrency };
 export type SubTab = "Cost Overview" | "Vendor Comparison" | "Variance Analysis";
@@ -88,11 +89,11 @@ export default function AnalysisTab({
                     {[1, 2, 3, 4, 5].map((i) => (
                         <div key={i} className="costing-kpi-card" style={{ opacity: 0.6 }}>
                             <div className="costing-kpi-text-group">
-                                <div style={{ width: "80px", height: "14px", background: "#E2E8F0", borderRadius: "4px" }} />
-                                <div style={{ width: "100px", height: "24px", background: "#CBD5E1", borderRadius: "4px" }} />
+                                <div style={{ width: "80px", height: "14px", background: "var(--fill-strong)", borderRadius: "4px" }} />
+                                <div style={{ width: "100px", height: "24px", background: "var(--fill-stronger)", borderRadius: "4px" }} />
                             </div>
                             <div className="costing-kpi-track">
-                                <div className="costing-kpi-fill" style={{ width: "50%", background: "#CBD5E1" }} />
+                                <div className="costing-kpi-fill" style={{ width: "50%", background: "var(--fill-stronger)" }} />
                             </div>
                         </div>
                     ))}
@@ -100,15 +101,15 @@ export default function AnalysisTab({
 
                 {/* Subnav Skeleton */}
                 <div className="costing-analysis-subnav" style={{ opacity: 0.6 }}>
-                    <div style={{ width: "120px", height: "16px", background: "#E2E8F0", borderRadius: "4px", margin: "6px 16px" }} />
-                    <div style={{ width: "140px", height: "16px", background: "#E2E8F0", borderRadius: "4px", margin: "6px 16px" }} />
-                    <div style={{ width: "140px", height: "16px", background: "#E2E8F0", borderRadius: "4px", margin: "6px 16px" }} />
+                    <div style={{ width: "120px", height: "16px", background: "var(--fill-strong)", borderRadius: "4px", margin: "6px 16px" }} />
+                    <div style={{ width: "140px", height: "16px", background: "var(--fill-strong)", borderRadius: "4px", margin: "6px 16px" }} />
+                    <div style={{ width: "140px", height: "16px", background: "var(--fill-strong)", borderRadius: "4px", margin: "6px 16px" }} />
                 </div>
 
                 {/* Content Grid Skeleton */}
                 <div className="costing-overview-grid" style={{ opacity: 0.6 }}>
                     <div className="costing-overview-chart-card" style={{ minHeight: "333px", display: "flex", alignItems: "center", justifyContent: "center" }}>
-                        <RefreshCw size={24} className="animate-spin" style={{ color: "#2563EB" }} />
+                        <RefreshCw size={24} className="animate-spin" style={{ color: "var(--link)" }} />
                     </div>
                     <div className="costing-overview-utilization-card" style={{ minHeight: "333px" }} />
                 </div>
@@ -121,14 +122,14 @@ export default function AnalysisTab({
 
     if (error || !data) {
         return (
-            <div style={{ padding: "16px 20px", background: "#fef2f2", color: "#b91c1c", borderRadius: "10px", border: "1px solid #fecaca", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+            <div style={{ padding: "16px 20px", background: "var(--danger-bg)", color: "var(--danger-fg)", borderRadius: "10px", border: "1px solid var(--danger-border)", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                 <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
                     <AlertCircle size={20} />
                     <span>{error || "Unable to load costing analysis data."}</span>
                 </div>
                 <button
                     onClick={() => loadData(effectiveProjectId)}
-                    style={{ background: "#fff", border: "1px solid #fca5a5", color: "#b91c1c", borderRadius: "6px", padding: "6px 14px", fontWeight: 500, cursor: "pointer", display: "flex", alignItems: "center", gap: "6px", fontSize: "13px" }}
+                    style={{ background: "var(--surface-1)", border: "1px solid var(--x-border-fca5a5)", color: "var(--danger-fg)", borderRadius: "6px", padding: "6px 14px", fontWeight: 500, cursor: "pointer", display: "flex", alignItems: "center", gap: "6px", fontSize: "13px" }}
                 >
                     <RefreshCw size={14} /> Retry
                 </button>
@@ -151,31 +152,31 @@ export default function AnalysisTab({
                     title="Total Budget"
                     amount={formatMoney(summary.totalBudget)}
                     progress={summary.totalBudget > 0 ? 100 : 0}
-                    progressColor="#2563EB"
+                    progressColor="var(--link)"
                 />
                 <MetricCard
                     title="Actual Cost"
                     amount={formatMoney(summary.actualCost)}
                     progress={actualCostProgress}
-                    progressColor="#2563EB"
+                    progressColor="var(--link)"
                 />
                 <MetricCard
                     title="Committed"
                     amount={formatMoney(summary.committed)}
                     progress={committedProgress}
-                    progressColor="#2563EB"
+                    progressColor="var(--link)"
                 />
                 <MetricCard
                     title="Forecast"
                     amount={formatMoney(summary.forecast)}
                     progress={forecastProgress}
-                    progressColor="#2563EB"
+                    progressColor="var(--link)"
                 />
                 <MetricCard
                     title="Variance"
                     amount={summary.variance < 0 ? `-${formatMoney(Math.abs(summary.variance))}` : formatMoney(summary.variance)}
                     progress={varianceProgress}
-                    progressColor="#2563EB"
+                    progressColor="var(--link)"
                 />
             </div>
 
@@ -243,7 +244,7 @@ function MetricCard({
     title,
     amount,
     progress,
-    progressColor = "#2563EB",
+    progressColor = "var(--link)",
 }: {
     title: string;
     amount: string;
@@ -358,7 +359,7 @@ function CostOverview({
                         </div>
 
                         {!hasData ? (
-                            <div style={{ position: "absolute", inset: "0 0 24px 60px", display: "flex", alignItems: "center", justifyContent: "center", color: "#64748B", fontSize: "13px" }}>
+                            <div style={{ position: "absolute", inset: "0 0 24px 60px", display: "flex", alignItems: "center", justifyContent: "center", color: "var(--text-tertiary)", fontSize: "13px" }}>
                                 No costing records available yet.
                             </div>
                         ) : (
@@ -423,7 +424,7 @@ function CostOverview({
                     <h3 className="costing-utilization-title">Budget Utilization</h3>
 
                     {!hasData ? (
-                        <div style={{ color: "#64748B", fontSize: "13px", padding: "16px 0" }}>
+                        <div style={{ color: "var(--text-tertiary)", fontSize: "13px", padding: "16px 0" }}>
                             No category budget data available.
                         </div>
                     ) : (
@@ -543,7 +544,7 @@ function VendorComparison({
             await selectVendorQuote(quoteId, select);
             onRefresh();
         } catch (err) {
-            alert(err instanceof Error ? err.message : "Failed to update vendor selection");
+            toast.error(err instanceof Error ? err.message : "Failed to update vendor selection");
         } finally {
             setSelectingId(null);
         }
@@ -734,21 +735,21 @@ function VarianceAnalysis({ data, formatMoney }: { data: CostingAnalysisResponse
     const totalVariance = totalBudget - totalForecast;
 
     return (
-        <div style={{ background: "#fff", borderRadius: "12px", border: "1px solid #e5e7eb", overflow: "hidden", boxShadow: "0 1px 3px rgba(0,0,0,0.02)" }}>
+        <div style={{ background: "var(--surface-1)", borderRadius: "12px", border: "1px solid var(--x-border-e5e7eb)", overflow: "hidden", boxShadow: "0 1px 3px color-mix(in srgb, var(--shadow-black) 2%, transparent)" }}>
             {/* Header with Project Title & Filters */}
-            <div style={{ padding: "20px 24px", borderBottom: "1px solid #e5e7eb", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "16px" }}>
+            <div style={{ padding: "20px 24px", borderBottom: "1px solid var(--x-border-e5e7eb)", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "16px" }}>
                 <div>
-                    <h3 style={{ margin: 0, fontSize: "16px", fontWeight: 600, color: "#1f2d3d" }}>
-                        Cost Variance Analysis <span style={{ fontWeight: 400, color: "#6b7280" }}>{data.projectName || "All Projects"}</span>
+                    <h3 style={{ margin: 0, fontSize: "16px", fontWeight: 600, color: "var(--x-text-1f2d3d)" }}>
+                        Cost Variance Analysis <span style={{ fontWeight: 400, color: "var(--x-text-6b7280)" }}>{data.projectName || "All Projects"}</span>
                     </h3>
-                    <div style={{ fontSize: "12px", color: "#9ca3af", marginTop: "2px" }}>
+                    <div style={{ fontSize: "12px", color: "var(--x-text-9ca3af)", marginTop: "2px" }}>
                         Tracking live budget allocation against actual and committed contractor spend
                     </div>
                 </div>
 
                 <div style={{ display: "flex", gap: "12px", alignItems: "center" }}>
-                    <label style={{ display: "flex", alignItems: "center", background: "#f9fafb", border: "1px solid #e5e7eb", borderRadius: "8px", padding: "0 10px", width: "180px" }}>
-                        <Search size={14} color="#6b7280" />
+                    <label style={{ display: "flex", alignItems: "center", background: "var(--x-bg-f9fafb)", border: "1px solid var(--x-border-e5e7eb)", borderRadius: "8px", padding: "0 10px", width: "180px" }}>
+                        <Search size={14} color="var(--x-text-6b7280)" />
                         <input
                             placeholder="Filter category..."
                             value={search}
@@ -758,7 +759,7 @@ function VarianceAnalysis({ data, formatMoney }: { data: CostingAnalysisResponse
                     </label>
 
                     {/* Status Pill Filters */}
-                    <div style={{ display: "flex", gap: "6px", background: "#f3f4f6", padding: "3px", borderRadius: "8px" }}>
+                    <div style={{ display: "flex", gap: "6px", background: "var(--x-bg-f3f4f6)", padding: "3px", borderRadius: "8px" }}>
                         {["ALL", "ON TRACK", "AT RISK", "OVER BUDGET"].map(st => (
                             <button
                                 key={st}
@@ -770,9 +771,9 @@ function VarianceAnalysis({ data, formatMoney }: { data: CostingAnalysisResponse
                                     fontSize: "11px",
                                     fontWeight: 600,
                                     cursor: "pointer",
-                                    background: statusFilter === st ? "#fff" : "transparent",
-                                    color: statusFilter === st ? "#1f2d3d" : "#6b7280",
-                                    boxShadow: statusFilter === st ? "0 1px 2px rgba(0,0,0,0.05)" : "none",
+                                    background: statusFilter === st ? "var(--surface-1)" : "transparent",
+                                    color: statusFilter === st ? "var(--x-text-1f2d3d)" : "var(--x-text-6b7280)",
+                                    boxShadow: statusFilter === st ? "0 1px 2px color-mix(in srgb, var(--shadow-black) 5%, transparent)" : "none",
                                     transition: "all 0.15s"
                                 }}
                             >
@@ -787,7 +788,7 @@ function VarianceAnalysis({ data, formatMoney }: { data: CostingAnalysisResponse
             <div style={{ overflowX: "auto" }}>
                 <table style={{ width: "100%", borderCollapse: "collapse", textAlign: "left", fontSize: "13px" }}>
                     <thead>
-                        <tr style={{ background: "#f9fafb", color: "#4b5563", borderBottom: "1px solid #e5e7eb" }}>
+                        <tr style={{ background: "var(--x-bg-f9fafb)", color: "var(--x-text-4b5563)", borderBottom: "1px solid var(--x-border-e5e7eb)" }}>
                             <th style={{ padding: "14px 18px", fontWeight: 600 }}>CATEGORY</th>
                             <th style={{ padding: "14px 18px", fontWeight: 600 }}>BUDGET</th>
                             <th style={{ padding: "14px 18px", fontWeight: 600 }}>ACTUAL</th>
@@ -801,8 +802,12 @@ function VarianceAnalysis({ data, formatMoney }: { data: CostingAnalysisResponse
                     <tbody>
                         {filteredRows.length === 0 ? (
                             <tr>
-                                <td colSpan={8} style={{ textAlign: "center", padding: "36px", color: "#6b7280" }}>
-                                    No variance rows matching criteria.
+                                <td colSpan={8}>
+                                    <TableEmptyState
+                                        small
+                                        title="No Variance Rows found"
+                                        text="No variance rows matching criteria."
+                                    />
                                 </td>
                             </tr>
                         ) : (
@@ -812,43 +817,43 @@ function VarianceAnalysis({ data, formatMoney }: { data: CostingAnalysisResponse
                                     <tr
                                         key={row.id || i}
                                         style={{
-                                            borderBottom: "1px solid #f3f4f6",
+                                            borderBottom: "1px solid var(--x-border-f3f4f6)",
                                             transition: "background 0.15s"
                                         }}
                                     >
                                         {/* Category */}
                                         <td style={{ padding: "14px 18px" }}>
-                                            <div style={{ fontWeight: 600, color: "#111827" }}>{row.category}</div>
+                                            <div style={{ fontWeight: 600, color: "var(--text-strongest)" }}>{row.category}</div>
                                             {row.code && (
-                                                <div style={{ fontSize: "11px", color: "#6b7280", fontFamily: "monospace", marginTop: "2px" }}>
+                                                <div style={{ fontSize: "11px", color: "var(--x-text-6b7280)", fontFamily: "monospace", marginTop: "2px" }}>
                                                     {row.code}
                                                 </div>
                                             )}
                                         </td>
 
                                         {/* Budget */}
-                                        <td style={{ padding: "14px 18px", color: "#374151", fontWeight: 500 }}>
+                                        <td style={{ padding: "14px 18px", color: "var(--x-text-374151)", fontWeight: 500 }}>
                                             {formatMoney(row.budget)}
                                         </td>
 
                                         {/* Actual */}
-                                        <td style={{ padding: "14px 18px", color: "#374151" }}>
+                                        <td style={{ padding: "14px 18px", color: "var(--x-text-374151)" }}>
                                             {formatMoney(row.actual)}
                                         </td>
 
                                         {/* Committed */}
-                                        <td style={{ padding: "14px 18px", color: "#374151" }}>
+                                        <td style={{ padding: "14px 18px", color: "var(--x-text-374151)" }}>
                                             {formatMoney(row.committed)}
                                         </td>
 
                                         {/* Forecast */}
-                                        <td style={{ padding: "14px 18px", color: "#374151" }}>
+                                        <td style={{ padding: "14px 18px", color: "var(--x-text-374151)" }}>
                                             {formatMoney(row.forecast)}
                                         </td>
 
                                         {/* Variance */}
                                         <td style={{ padding: "14px 18px" }}>
-                                            <span style={{ fontWeight: 600, color: isPositive ? "#059669" : "#dc2626" }}>
+                                            <span style={{ fontWeight: 600, color: isPositive ? "var(--x-text-059669)" : "var(--danger-solid)" }}>
                                                 {isPositive ? `+${formatMoney(row.variance)}` : formatMoney(row.variance)}
                                             </span>
                                         </td>
@@ -856,16 +861,16 @@ function VarianceAnalysis({ data, formatMoney }: { data: CostingAnalysisResponse
                                         {/* Utilization */}
                                         <td style={{ padding: "14px 18px" }}>
                                             <div style={{ display: "flex", alignItems: "center", gap: "8px", minWidth: "90px" }}>
-                                                <div style={{ flex: 1, height: "5px", background: "#f3f4f6", borderRadius: "3px", overflow: "hidden" }}>
+                                                <div style={{ flex: 1, height: "5px", background: "var(--x-bg-f3f4f6)", borderRadius: "3px", overflow: "hidden" }}>
                                                     <div
                                                         style={{
                                                             width: `${Math.min(100, Math.max(0, row.utilization))}%`,
                                                             height: "100%",
-                                                            background: row.status === "OVER BUDGET" ? "#ef4444" : row.status === "AT RISK" ? "#f59e0b" : "#2563eb"
+                                                            background: row.status === "OVER BUDGET" ? "var(--danger-badge)" : row.status === "AT RISK" ? "var(--x-bg-f59e0b)" : "var(--brand)"
                                                         }}
                                                     />
                                                 </div>
-                                                <span style={{ fontSize: "11px", color: "#6b7280", width: "32px", textAlign: "right", fontWeight: 600 }}>
+                                                <span style={{ fontSize: "11px", color: "var(--x-text-6b7280)", width: "32px", textAlign: "right", fontWeight: 600 }}>
                                                     {row.utilization}%
                                                 </span>
                                             </div>
@@ -877,22 +882,22 @@ function VarianceAnalysis({ data, formatMoney }: { data: CostingAnalysisResponse
                                                 style={{
                                                     background:
                                                         row.status === "ON TRACK"
-                                                            ? "#ecfdf5"
+                                                            ? "var(--x-bg-ecfdf5)"
                                                             : row.status === "AT RISK"
-                                                            ? "#fffbeb"
-                                                            : "#fef2f2",
+                                                            ? "var(--warning-bg)"
+                                                            : "var(--danger-bg)",
                                                     color:
                                                         row.status === "ON TRACK"
-                                                            ? "#059669"
+                                                            ? "var(--x-text-059669)"
                                                             : row.status === "AT RISK"
-                                                            ? "#d97706"
-                                                            : "#dc2626",
+                                                            ? "var(--warning-solid)"
+                                                            : "var(--danger-solid)",
                                                     border: `1px solid ${
                                                         row.status === "ON TRACK"
-                                                            ? "#a7f3d0"
+                                                            ? "var(--x-border-a7f3d0)"
                                                             : row.status === "AT RISK"
-                                                            ? "#fde68a"
-                                                            : "#fecaca"
+                                                            ? "var(--warning-border)"
+                                                            : "var(--danger-border)"
                                                     }`,
                                                     padding: "3px 8px",
                                                     borderRadius: "12px",
@@ -913,7 +918,7 @@ function VarianceAnalysis({ data, formatMoney }: { data: CostingAnalysisResponse
                     {/* Totals Footer Row */}
                     {filteredRows.length > 0 && (
                         <tfoot>
-                            <tr style={{ background: "#f9fafb", borderTop: "2px solid #e5e7eb", fontWeight: 700, color: "#111827" }}>
+                            <tr style={{ background: "var(--x-bg-f9fafb)", borderTop: "2px solid var(--x-border-e5e7eb)", fontWeight: 700, color: "var(--text-strongest)" }}>
                                 <td style={{ padding: "14px 18px" }}>
                                     Total ({filteredRows.length} Categories)
                                 </td>
@@ -921,7 +926,7 @@ function VarianceAnalysis({ data, formatMoney }: { data: CostingAnalysisResponse
                                 <td style={{ padding: "14px 18px" }}>{formatMoney(totalActual)}</td>
                                 <td style={{ padding: "14px 18px" }}>{formatMoney(totalCommitted)}</td>
                                 <td style={{ padding: "14px 18px" }}>{formatMoney(totalForecast)}</td>
-                                <td style={{ padding: "14px 18px", color: totalVariance >= 0 ? "#059669" : "#dc2626" }}>
+                                <td style={{ padding: "14px 18px", color: totalVariance >= 0 ? "var(--x-text-059669)" : "var(--danger-solid)" }}>
                                     {totalVariance >= 0 ? `+${formatMoney(totalVariance)}` : formatMoney(totalVariance)}
                                 </td>
                                 <td style={{ padding: "14px 18px" }}>
@@ -930,8 +935,8 @@ function VarianceAnalysis({ data, formatMoney }: { data: CostingAnalysisResponse
                                 <td style={{ padding: "14px 18px" }}>
                                     <span
                                         style={{
-                                            background: totalVariance >= 0 ? "#ecfdf5" : "#fef2f2",
-                                            color: totalVariance >= 0 ? "#059669" : "#dc2626",
+                                            background: totalVariance >= 0 ? "var(--x-bg-ecfdf5)" : "var(--danger-bg)",
+                                            color: totalVariance >= 0 ? "var(--x-text-059669)" : "var(--danger-solid)",
                                             padding: "3px 8px",
                                             borderRadius: "12px",
                                             fontSize: "11px",
@@ -1011,7 +1016,7 @@ function AddVendorQuoteModal({
             style={{
                 position: "fixed",
                 inset: 0,
-                background: "rgba(15, 23, 42, 0.5)",
+                background: "var(--scrim)",
                 backdropFilter: "blur(4px)",
                 display: "flex",
                 alignItems: "center",
@@ -1020,41 +1025,41 @@ function AddVendorQuoteModal({
                 padding: "20px"
             }}
         >
-            <div
+            <div className="dialog-panel"
                 style={{
-                    background: "#fff",
+                    background: "var(--surface-1)",
                     borderRadius: "16px",
                     width: "100%",
                     maxWidth: "500px",
-                    boxShadow: "0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)",
+                    boxShadow: "0 20px 25px -5px color-mix(in srgb, var(--shadow-black) 10%, transparent), 0 10px 10px -5px color-mix(in srgb, var(--shadow-black) 4%, transparent)",
                     overflow: "hidden"
                 }}
             >
-                <div style={{ padding: "20px 24px", borderBottom: "1px solid #e5e7eb", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                <div style={{ padding: "20px 24px", borderBottom: "1px solid var(--x-border-e5e7eb)", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                     <div>
-                        <h3 style={{ margin: 0, fontSize: "17px", fontWeight: 600, color: "#111827" }}>Add Vendor Quotation</h3>
-                        <p style={{ margin: "2px 0 0 0", fontSize: "12px", color: "#6b7280" }}>Compare alternative vendor rates and lead times</p>
+                        <h3 style={{ margin: 0, fontSize: "17px", fontWeight: 600, color: "var(--text-strongest)" }}>Add Vendor Quotation</h3>
+                        <p style={{ margin: "2px 0 0 0", fontSize: "12px", color: "var(--x-text-6b7280)" }}>Compare alternative vendor rates and lead times</p>
                     </div>
-                    <button onClick={onClose} style={{ background: "none", border: "none", cursor: "pointer", color: "#6b7280", padding: "4px" }}>
+                    <button onClick={onClose} style={{ background: "none", border: "none", cursor: "pointer", color: "var(--x-text-6b7280)", padding: "4px" }}>
                         <X size={20} />
                     </button>
                 </div>
 
                 <form onSubmit={handleSubmit} style={{ padding: "24px", display: "flex", flexDirection: "column", gap: "16px" }}>
                     {error && (
-                        <div style={{ background: "#fef2f2", color: "#b91c1c", padding: "10px 14px", borderRadius: "8px", fontSize: "13px", border: "1px solid #fecaca" }}>
+                        <div style={{ background: "var(--danger-bg)", color: "var(--danger-fg)", padding: "10px 14px", borderRadius: "8px", fontSize: "13px", border: "1px solid var(--danger-border)" }}>
                             {error}
                         </div>
                     )}
 
                     <div>
-                        <label style={{ display: "block", fontSize: "13px", fontWeight: 500, color: "#374151", marginBottom: "6px" }}>
+                        <label style={{ display: "block", fontSize: "13px", fontWeight: 500, color: "var(--x-text-374151)", marginBottom: "6px" }}>
                             Select Costing Item *
                         </label>
                         <select
                             value={selectedItemId}
                             onChange={(e) => setSelectedItemId(e.target.value)}
-                            style={{ width: "100%", padding: "10px 12px", borderRadius: "8px", border: "1px solid #d1d5db", fontSize: "13px", color: "#111827", outline: "none" }}
+                            style={{ width: "100%", padding: "10px 12px", borderRadius: "8px", border: "1px solid var(--x-border-d1d5db)", fontSize: "13px", color: "var(--text-strongest)", outline: "none" }}
                             required
                         >
                             {items.map(item => (
@@ -1066,7 +1071,7 @@ function AddVendorQuoteModal({
                     </div>
 
                     <div>
-                        <label style={{ display: "block", fontSize: "13px", fontWeight: 500, color: "#374151", marginBottom: "6px" }}>
+                        <label style={{ display: "block", fontSize: "13px", fontWeight: 500, color: "var(--x-text-374151)", marginBottom: "6px" }}>
                             Vendor Name *
                         </label>
                         <input
@@ -1074,14 +1079,14 @@ function AddVendorQuoteModal({
                             placeholder="e.g. Royal Woods Ltd, Precision Steel"
                             value={vendorName}
                             onChange={(e) => setVendorName(e.target.value)}
-                            style={{ width: "100%", padding: "10px 12px", borderRadius: "8px", border: "1px solid #d1d5db", fontSize: "13px", color: "#111827", outline: "none", boxSizing: "border-box" }}
+                            style={{ width: "100%", padding: "10px 12px", borderRadius: "8px", border: "1px solid var(--x-border-d1d5db)", fontSize: "13px", color: "var(--text-strongest)", outline: "none", boxSizing: "border-box" }}
                             required
                         />
                     </div>
 
                     <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "14px" }}>
                         <div>
-                            <label style={{ display: "block", fontSize: "13px", fontWeight: 500, color: "#374151", marginBottom: "6px" }}>
+                            <label style={{ display: "block", fontSize: "13px", fontWeight: 500, color: "var(--x-text-374151)", marginBottom: "6px" }}>
                                 Quoted Price (₹) *
                             </label>
                             <input
@@ -1090,13 +1095,13 @@ function AddVendorQuoteModal({
                                 placeholder="e.g. 14500"
                                 value={quotePrice}
                                 onChange={(e) => setQuotePrice(e.target.value)}
-                                style={{ width: "100%", padding: "10px 12px", borderRadius: "8px", border: "1px solid #d1d5db", fontSize: "13px", color: "#111827", outline: "none", boxSizing: "border-box" }}
+                                style={{ width: "100%", padding: "10px 12px", borderRadius: "8px", border: "1px solid var(--x-border-d1d5db)", fontSize: "13px", color: "var(--text-strongest)", outline: "none", boxSizing: "border-box" }}
                                 required
                             />
                         </div>
 
                         <div>
-                            <label style={{ display: "block", fontSize: "13px", fontWeight: 500, color: "#374151", marginBottom: "6px" }}>
+                            <label style={{ display: "block", fontSize: "13px", fontWeight: 500, color: "var(--x-text-374151)", marginBottom: "6px" }}>
                                 Lead Time (Days)
                             </label>
                             <input
@@ -1104,13 +1109,13 @@ function AddVendorQuoteModal({
                                 placeholder="e.g. 7"
                                 value={leadTimeDays}
                                 onChange={(e) => setLeadTimeDays(e.target.value)}
-                                style={{ width: "100%", padding: "10px 12px", borderRadius: "8px", border: "1px solid #d1d5db", fontSize: "13px", color: "#111827", outline: "none", boxSizing: "border-box" }}
+                                style={{ width: "100%", padding: "10px 12px", borderRadius: "8px", border: "1px solid var(--x-border-d1d5db)", fontSize: "13px", color: "var(--text-strongest)", outline: "none", boxSizing: "border-box" }}
                             />
                         </div>
                     </div>
 
                     <div>
-                        <label style={{ display: "block", fontSize: "13px", fontWeight: 500, color: "#374151", marginBottom: "6px" }}>
+                        <label style={{ display: "block", fontSize: "13px", fontWeight: 500, color: "var(--x-text-374151)", marginBottom: "6px" }}>
                             Vendor Rating (1.0 to 5.0)
                         </label>
                         <input
@@ -1121,22 +1126,22 @@ function AddVendorQuoteModal({
                             placeholder="e.g. 4.5"
                             value={rating}
                             onChange={(e) => setRating(e.target.value)}
-                            style={{ width: "100%", padding: "10px 12px", borderRadius: "8px", border: "1px solid #d1d5db", fontSize: "13px", color: "#111827", outline: "none", boxSizing: "border-box" }}
+                            style={{ width: "100%", padding: "10px 12px", borderRadius: "8px", border: "1px solid var(--x-border-d1d5db)", fontSize: "13px", color: "var(--text-strongest)", outline: "none", boxSizing: "border-box" }}
                         />
                     </div>
 
-                    <div style={{ display: "flex", justifyContent: "flex-end", gap: "10px", marginTop: "12px", paddingTop: "16px", borderTop: "1px solid #f3f4f6" }}>
+                    <div style={{ display: "flex", justifyContent: "flex-end", gap: "10px", marginTop: "12px", paddingTop: "16px", borderTop: "1px solid var(--x-border-f3f4f6)" }}>
                         <button
                             type="button"
                             onClick={onClose}
-                            style={{ background: "#fff", border: "1px solid #d1d5db", padding: "8px 16px", borderRadius: "8px", fontSize: "13px", color: "#4b5563", cursor: "pointer", fontWeight: 500 }}
+                            style={{ background: "var(--surface-1)", border: "1px solid var(--x-border-d1d5db)", padding: "8px 16px", borderRadius: "8px", fontSize: "13px", color: "var(--x-text-4b5563)", cursor: "pointer", fontWeight: 500 }}
                         >
                             Cancel
                         </button>
                         <button
                             type="submit"
                             disabled={submitting}
-                            style={{ background: "#2563eb", border: "none", padding: "8px 20px", borderRadius: "8px", fontSize: "13px", color: "#fff", cursor: "pointer", fontWeight: 500 }}
+                            style={{ background: "var(--brand)", border: "none", padding: "8px 20px", borderRadius: "8px", fontSize: "13px", color: "var(--on-brand)", cursor: "pointer", fontWeight: 500 }}
                         >
                             {submitting ? "Saving..." : "Save Quote"}
                         </button>

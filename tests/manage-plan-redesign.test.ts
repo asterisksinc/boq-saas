@@ -37,19 +37,19 @@ describe("User Dashboard → Billing → Manage Plan Redesign (Figma CSS Alignme
             const css = readFileSync(cssPath, "utf8");
 
             // Colors
-            expect(css).toContain("#F1F5F9"); // Page background
-            expect(css).toContain("#2563EB"); // Primary blue
-            expect(css).toContain("#0F172A"); // Primary dark text
-            expect(css).toContain("#64748B"); // Secondary muted text
-            expect(css).toContain("#E4ECFB"); // Add-on circle icon background
-            expect(css).toContain("#E2E8F0"); // Border color
-            expect(css).toContain("#EBEBEB"); // Divider line
-            expect(css).toContain("#16A34A"); // Success / active badge green
+            expect(css).toContain("var(--surface-3)"); // Page background
+            expect(css).toContain("var(--link)"); // Primary blue
+            expect(css).toContain("var(--text-primary)"); // Primary dark text
+            expect(css).toContain("var(--text-tertiary)"); // Secondary muted text
+            expect(css).toContain("var(--tint-blue-3)"); // Add-on circle icon background
+            expect(css).toContain("var(--border-default)"); // Border color
+            expect(css).toContain("var(--border-neutral)"); // Divider line
+            expect(css).toContain("var(--success-solid)"); // Success / active badge green
 
             // Translucency & gradients
-            expect(css).toContain("rgba(255, 255, 255, 0.6)");
-            expect(css).toContain("linear-gradient(0deg, #FFFFFF, #FFFFFF)");
-            expect(css).toContain("0px 0px 6px rgba(0, 0, 0, 0.06)");
+            expect(css).toContain("color-mix(in srgb, var(--surface-1) 60%, transparent)");
+            expect(css).toContain("linear-gradient(0deg, var(--surface-1), var(--surface-1))");
+            expect(css).toContain("0px 0px 6px color-mix(in srgb, var(--shadow-black) 6%, transparent)");
 
             // Radii
             expect(css).toContain("border-radius: 6px"); // Outer section and button radius
@@ -240,7 +240,7 @@ describe("User Dashboard → Billing → Manage Plan Redesign (Figma CSS Alignme
             expect(page).toContain("PaymentEditModal");
 
             // Toast notification
-            expect(page).toContain("billing-toast");
+            expect(page).toContain("toast[type](message)");
         });
     });
 
@@ -276,9 +276,9 @@ describe("User Dashboard → Billing → Manage Plan Redesign (Figma CSS Alignme
 
             // Bar container: White, blue border, rounded, box shadow, max-width 1028px
             expect(css).toContain(".plan-change-bar {");
-            expect(css).toContain("background: #FFFFFF;");
-            expect(css).toContain("border: 1px solid #2563EB;");
-            expect(css).toContain("box-shadow: 0px 10px 20px -4px rgba(2, 6, 23, 0.1);");
+            expect(css).toContain("background: var(--surface-1);");
+            expect(css).toContain("border: 1px solid var(--brand);");
+            expect(css).toContain("box-shadow: 0px 10px 20px -4px color-mix(in srgb, var(--x-bg-020617) 10%, transparent);");
             expect(css).toContain("border-radius: 6px;");
             expect(css).toContain("max-width: 1028px;");
             expect(css).toContain("min-height: 71px;");
@@ -287,25 +287,25 @@ describe("User Dashboard → Billing → Manage Plan Redesign (Figma CSS Alignme
 
             // Typography & Colors
             expect(css).toContain(".plan-change-bar-label {");
-            expect(css).toContain("color: #64748B;");
+            expect(css).toContain("color: var(--text-tertiary);");
             expect(css).toContain(".plan-change-bar-label.target {");
-            expect(css).toContain("color: #2563EB;");
+            expect(css).toContain("color: var(--link);");
             expect(css).toContain(".plan-change-bar-val {");
-            expect(css).toContain("color: #0F172A;");
+            expect(css).toContain("color: var(--text-primary);");
             expect(css).toContain(".plan-change-bar-cancel {");
-            expect(css).toContain("color: #0F172A;");
+            expect(css).toContain("color: var(--text-primary);");
 
             // Review Change button: Primary blue #2563EB, 32px height, 6px radius, min-width 136px
             expect(css).toContain(".plan-change-bar-review {");
-            expect(css).toContain("background: #2563EB;");
-            expect(css).toContain("color: #FFFFFF;");
+            expect(css).toContain("background: var(--brand);");
+            expect(css).toContain("color: var(--on-brand);");
             expect(css).toContain("border-radius: 6px;");
             expect(css).toContain("min-width: 136px;");
             expect(css).toContain("height: 32px;");
 
             // Selected card styling & page body spacing
             expect(css).toContain(".mp-plan-card.mp-plan-selected {");
-            expect(css).toContain("border-color: #2563EB;");
+            expect(css).toContain("border-color: var(--brand);");
             expect(css).toContain(".billing-page-body.mp-page-body.has-plan-bar");
         });
 
@@ -364,52 +364,52 @@ describe("User Dashboard → Billing → Manage Plan Redesign (Figma CSS Alignme
 
             // Modal Overlay (Rectangle 69)
             expect(css).toContain(".plan-modal-overlay {");
-            expect(css).toContain("background: rgba(0, 0, 0, 0.2);");
+            expect(css).toContain("background: var(--scrim);");
             expect(css).toContain("backdrop-filter: blur(7px);");
 
             // Outer modal container (Frame 2147225092): 590px width, frosted glass surface
             expect(css).toContain(".pcm-modal {");
             expect(css).toContain("max-width: 590px;");
-            expect(css).toContain("background: rgba(255, 255, 255, 0.6);");
+            expect(css).toContain("background: color-mix(in srgb, var(--surface-1) 60%, transparent);");
             expect(css).toContain("border-radius: 16px;");
             expect(css).toContain("padding: 16px;");
             expect(css).toContain("gap: 16px;");
 
             // Inner white container (Frame 2147225027): 14px radius, pure white background
             expect(css).toContain(".pcm-inner-card {");
-            expect(css).toContain("background: #FFFFFF;");
+            expect(css).toContain("background: var(--surface-1);");
             expect(css).toContain("border-radius: 14px;");
             expect(css).toContain("padding: 16px;");
             expect(css).toContain("gap: 16px;");
 
             // Current Plan vs New Plan header pair (Frame 2147225505)
             expect(css).toContain(".pcm-plan-card {");
-            expect(css).toContain("border: 1px solid #E2E8F0;");
+            expect(css).toContain("border: 1px solid var(--border-default);");
             expect(css).toContain("border-radius: 8px;");
             expect(css).toContain("min-height: 72px;");
             expect(css).toContain(".pcm-plan-card.new-plan {");
-            expect(css).toContain("background: rgba(37, 99, 235, 0.1);");
-            expect(css).toContain("border: 1px solid #2563EB;");
+            expect(css).toContain("background: color-mix(in srgb, var(--info-solid) 10%, transparent);");
+            expect(css).toContain("border: 1px solid var(--brand);");
 
             // Inner section boxes: 14px radius, 1px #E2E8F0 border, 20px padding
             expect(css).toContain(".pcm-section-box {");
-            expect(css).toContain("border: 1px solid #E2E8F0;");
+            expect(css).toContain("border: 1px solid var(--border-default);");
             expect(css).toContain("border-radius: 14px;");
             expect(css).toContain("padding: 20px;");
 
             // Price Breakdown dividers
             expect(css).toContain(".pcm-divider {");
-            expect(css).toContain("background: #EBEBEB;");
+            expect(css).toContain("background: var(--x-bg-ebebeb);");
 
             // Change row blue arrow icon
             expect(css).toContain(".pcm-change-arrow-icon {");
-            expect(css).toContain("color: #2563EB;");
+            expect(css).toContain("color: var(--link);");
 
             // Payment method button (width: 188px, height: 46px, radius: 6px, background: #2563EB)
             expect(css).toContain(".pcm-pm-btn {");
             expect(css).toContain("min-width: 188px;");
             expect(css).toContain("height: 46px;");
-            expect(css).toContain("background: #2563EB;");
+            expect(css).toContain("background: var(--brand);");
             expect(css).toContain("border-radius: 6px;");
 
             // Footer Actions (Frame 2147225069)
@@ -422,7 +422,7 @@ describe("User Dashboard → Billing → Manage Plan Redesign (Figma CSS Alignme
             expect(css).toContain(".pcm-btn-confirm {");
             expect(css).toContain("min-width: 241px;");
             expect(css).toContain("height: 46px;");
-            expect(css).toContain("background: #2563EB;");
+            expect(css).toContain("background: var(--brand);");
             expect(css).toContain("border-radius: 6px;");
         });
 
@@ -483,7 +483,7 @@ describe("User Dashboard → Billing → Manage Plan Redesign (Figma CSS Alignme
             expect(css).toContain(".psm-modal {");
             expect(css).toContain("max-width: 590px;");
             expect(css).toContain("min-height: 343px;");
-            expect(css).toContain("background: rgba(255, 255, 255, 0.6);");
+            expect(css).toContain("background: color-mix(in srgb, var(--surface-1) 60%, transparent);");
             expect(css).toContain("border-radius: 16px;");
             expect(css).toContain("padding: 16px;");
             expect(css).toContain("gap: 16px;");
@@ -492,7 +492,7 @@ describe("User Dashboard → Billing → Manage Plan Redesign (Figma CSS Alignme
             // Inner White Panel (Frame 2147225096)
             expect(css).toContain(".psm-inner-card {");
             expect(css).toContain("min-height: 249px;");
-            expect(css).toContain("background: #FFFFFF;");
+            expect(css).toContain("background: var(--surface-1);");
             expect(css).toContain("border-radius: 14px;");
             expect(css).toContain("padding: 24px 16px;");
             expect(css).toContain("gap: 16px;");
@@ -501,12 +501,12 @@ describe("User Dashboard → Billing → Manage Plan Redesign (Figma CSS Alignme
             expect(css).toContain(".psm-icon-circle {");
             expect(css).toContain("width: 68px;");
             expect(css).toContain("height: 68px;");
-            expect(css).toContain("background: rgba(22, 163, 74, 0.12);");
+            expect(css).toContain("background: color-mix(in srgb, var(--success-solid) 12%, transparent);");
             expect(css).toContain("border-radius: 100px;");
             expect(css).toContain(".psm-check-icon {");
             expect(css).toContain("width: 28px;");
             expect(css).toContain("height: 28px;");
-            expect(css).toContain("color: #16A34A;");
+            expect(css).toContain("color: var(--success-solid);");
 
             // Title & Subtitle Group (Frame 2147224969)
             expect(css).toContain(".psm-title-group {");
@@ -517,20 +517,20 @@ describe("User Dashboard → Billing → Manage Plan Redesign (Figma CSS Alignme
             expect(css).toContain(".psm-title {");
             expect(css).toContain("font-size: 18px;");
             expect(css).toContain("font-weight: 600;");
-            expect(css).toContain("color: #0F172A;");
+            expect(css).toContain("color: var(--text-primary);");
 
             // Subtitle typography
             expect(css).toContain(".psm-subtitle {");
             expect(css).toContain("font-size: 14px;");
             expect(css).toContain("font-weight: 500;");
-            expect(css).toContain("color: #64748B;");
+            expect(css).toContain("color: var(--text-tertiary);");
             expect(css).toContain("text-align: center;");
 
             // Metadata Info Box (Frame 2147225460)
             expect(css).toContain(".psm-meta-box {");
             expect(css).toContain("min-height: 53px;");
-            expect(css).toContain("background: rgba(226, 232, 240, 0.2);");
-            expect(css).toContain("border: 1px solid #E2E8F0;");
+            expect(css).toContain("background: color-mix(in srgb, var(--x-bg-e2e8f0) 20%, transparent);");
+            expect(css).toContain("border: 1px solid var(--border-default);");
             expect(css).toContain("border-radius: 6px;");
             expect(css).toContain("padding: 8px 12px;");
             expect(css).toContain("gap: 16px;");
@@ -540,10 +540,10 @@ describe("User Dashboard → Billing → Manage Plan Redesign (Figma CSS Alignme
             expect(css).toContain("gap: 4px;");
             expect(css).toContain(".psm-meta-label {");
             expect(css).toContain("font-size: 12px;");
-            expect(css).toContain("color: #64748B;");
+            expect(css).toContain("color: var(--text-tertiary);");
             expect(css).toContain(".psm-meta-val {");
             expect(css).toContain("font-size: 14px;");
-            expect(css).toContain("color: #0F172A;");
+            expect(css).toContain("color: var(--text-primary);");
 
             // Footer Actions (Frame 2147225095)
             expect(css).toContain(".psm-footer {");
@@ -554,19 +554,19 @@ describe("User Dashboard → Billing → Manage Plan Redesign (Figma CSS Alignme
             expect(css).toContain(".psm-btn-back {");
             expect(css).toContain("min-width: 105px;");
             expect(css).toContain("height: 46px;");
-            expect(css).toContain("background: #FFFFFF;");
-            expect(css).toContain("border: 1px solid #E2E8F0;");
+            expect(css).toContain("background: var(--surface-1);");
+            expect(css).toContain("border: 1px solid var(--border-default);");
             expect(css).toContain("border-radius: 6px;");
-            expect(css).toContain("color: #0F172A;");
+            expect(css).toContain("color: var(--text-primary);");
 
             // View Subscription Button
             expect(css).toContain(".psm-btn-view {");
             expect(css).toContain("min-width: 141px;");
             expect(css).toContain("height: 46px;");
-            expect(css).toContain("background: #2563EB;");
-            expect(css).toContain("border: 1px solid #2563EB;");
+            expect(css).toContain("background: var(--brand);");
+            expect(css).toContain("border: 1px solid var(--brand);");
             expect(css).toContain("border-radius: 6px;");
-            expect(css).toContain("color: #FFFFFF;");
+            expect(css).toContain("color: var(--on-brand);");
         });
 
         it("verifies PlanChangeSuccessModal component structure and data formatting in page.tsx", () => {

@@ -1,11 +1,10 @@
 "use client";
 
+import { InlineLoader } from "@/components/Preloader";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
     AlertCircle,
-    ArrowDown,
-    ArrowUp,
     Building2,
     CheckCircle2,
     ChevronDown,
@@ -27,6 +26,7 @@ import {
 } from "lucide-react";
 import ContextualAddAction from "@/components/shared/ContextualAddAction";
 import { apiRequest, getApiErrorMessage } from "@/lib/api/client";
+import BoqMultiSelect from "@/components/proposals/BoqMultiSelect";
 import {
     createProposal,
     getProposal,
@@ -53,6 +53,7 @@ import {
     recalculateRoomRowFromItems,
     reconcilePaymentSchedule,
 } from "@/lib/proposals/calculations";
+import { toast } from "@/components/ui/Toast";
 
 type SourceType = "scratch" | "boq" | "duplicate" | "template";
 type EditorTab = "info" | "boq" | "payment" | "terms";
@@ -96,7 +97,6 @@ export default function ProposalEditorModal({
     const [savingDefaults, setSavingDefaults] = useState(false);
     const [loadingBoqRooms, setLoadingBoqRooms] = useState(false);
     const [error, setError] = useState("");
-    const [notice, setNotice] = useState("");
 
     // Reference lookup data
     const [projects, setProjects] = useState<
@@ -135,16 +135,13 @@ export default function ProposalEditorModal({
     const [projectName, setProjectName] = useState(initialTemplate ? `${initialTemplate.name} Proposal` : "");
     const [sourceId, setSourceId] = useState(initialTemplate?.id || initialBoqId || "");
     const [sourceLabel, setSourceLabel] = useState("");
-    const [internalNotes, setInternalNotes] = useState(
-        initialTemplate ? `Generated from template: ${initialTemplate.name}` : ""
-    );
+    const [internalNotes, setInternalNotes] = useState("");
     const [scopeItems, setScopeItems] = useState<string[]>([]);
     const [createdProposal, setCreatedProposal] = useState<Proposal | null>(null);
 
     // Expanded room item editor state
     const [expandedRoomIds, setExpandedRoomIds] = useState<Record<string, boolean>>({});
     const [companyExpanded, setCompanyExpanded] = useState(false);
-    const [newTermText, setNewTermText] = useState("");
 
     // Full QuotationData state
     const [quotation, setQuotation] = useState<QuotationData>(() =>
@@ -357,35 +354,44 @@ export default function ProposalEditorModal({
                 fetchedDetails.map((b) => `${b.boqNumber || "BOQ"} - ${b.version || "v1"}`).join(", ")
             );
 
-            setQuotation((prev) => ({
-                ...prev,
-                selectedBoqIds: cleanIds,
-                rooms: combinedRooms,
-                manualBaseValue: null,
-                gstPercent:
-                    typeof primary?.taxPercent === "number" && primary.taxPercent >= 0
-                        ? primary.taxPercent
-                        : prev.gstPercent,
-                client: {
-                    ...prev.client,
-                    clientName: resolvedClientName || prev.client.clientName,
-                    contactNumber: pd.contactNumber || pd.clientContact || matchingProj?.clientContact || prev.client.contactNumber,
-                    email: pd.email || pd.clientEmail || matchingProj?.clientEmail || prev.client.email,
-                    propertyName: prev.client.propertyName || resolvedProjName || prev.client.propertyName,
-                    configuration: pd.projectType || matchingProj?.projectType || prev.client.configuration,
-                    siteLocation: pd.location || matchingProj?.location || prev.client.siteLocation,
-                },
-                quote: {
-                    ...prev.quote,
-                    proposalTitle:
-                        prev.quote.proposalTitle && prev.quote.proposalTitle !== "Interior Works Quotation"
-                            ? prev.quote.proposalTitle
-                            : resolvedProjName
-                            ? `Interior Works - ${resolvedProjName}`
-                            : prev.quote.proposalTitle,
-                },
-                introGreeting: resolvedClientName ? `Dear ${resolvedClientName},` : prev.introGreeting,
-            }));
+            setQuotation((prev) => {
+                // Figma #135: rooms already here (typed in, or from a BOQ still picked) keep their edits
+                const kept = (prev.rooms || []).filter((r) => !r.sourceBoqId || cleanIds.includes(r.sourceBoqId));
+                const loaded = new Set(kept.map((r) => r.sourceBoqId));
+                const next = {
+                    ...prev,
+                    selectedBoqIds: cleanIds,
+                    rooms: [...kept, ...combinedRooms.filter((r) => !loaded.has(r.sourceBoqId))],
+                    manualBaseValue: null,
+                    gstPercent:
+                        typeof primary?.taxPercent === "number" && primary.taxPercent >= 0
+                            ? primary.taxPercent
+                            : prev.gstPercent,
+                    client: {
+                        ...prev.client,
+                        clientName: resolvedClientName || prev.client.clientName,
+                        contactNumber: pd.contactNumber || pd.clientContact || matchingProj?.clientContact || prev.client.contactNumber,
+                        email: pd.email || pd.clientEmail || matchingProj?.clientEmail || prev.client.email,
+                        propertyName: prev.client.propertyName || resolvedProjName || prev.client.propertyName,
+                        configuration: pd.projectType || matchingProj?.projectType || prev.client.configuration,
+                        siteLocation: pd.location || matchingProj?.location || prev.client.siteLocation,
+                    },
+                    quote: {
+                        ...prev.quote,
+                        proposalTitle:
+                            prev.quote.proposalTitle && prev.quote.proposalTitle !== "Interior Works Quotation"
+                                ? prev.quote.proposalTitle
+                                : resolvedProjName
+                                ? `Interior Works - ${resolvedProjName}`
+                                : prev.quote.proposalTitle,
+                    },
+                    introGreeting: resolvedClientName ? `Dear ${resolvedClientName},` : prev.introGreeting,
+                };
+                // Client, title and tax are filled from the first BOQ only, so later picks leave edits alone
+                return kept.some((r) => r.sourceBoqId)
+                    ? { ...prev, selectedBoqIds: next.selectedBoqIds, rooms: next.rooms }
+                    : next;
+            });
         } catch (err) {
             setError(getApiErrorMessage(err));
         } finally {
@@ -393,7 +399,30 @@ export default function ProposalEditorModal({
         }
     };
 
+    const pickBoqs = (ids: string[]) => {
+        if (ids.length === 0) {
+            setQuotation((prev) => ({ ...prev, selectedBoqIds: [], rooms: (prev.rooms || []).filter((r) => !r.sourceBoqId) }));
+            return;
+        }
+        // Tick the box at once; the rooms follow when they arrive
+        setQuotation((prev) => ({ ...prev, selectedBoqIds: ids }));
+        void loadRoomsFromBoqIds(ids);
+    };
+
+    // Figma #134: only the chosen project's BOQs; a custom project gets those with no project
+    const projectBoqs = boqs.filter((b) =>
+        isCustomProject ? !b.projectId : Boolean(projectId) && (b.projectId === projectId || (!b.projectId && b.projectName === projectName))
+    );
+
     const handleProjectSelect = (val: string) => {
+        if (val !== projectId) {
+            // Rooms from another project's BOQs do not belong in this proposal
+            setQuotation((prev) => ({
+                ...prev,
+                selectedBoqIds: [],
+                rooms: (prev.rooms || []).filter((r) => !r.sourceBoqId),
+            }));
+        }
         if (val === "__custom__") {
             setIsCustomProject(true);
             setProjectId("");
@@ -547,28 +576,9 @@ export default function ProposalEditorModal({
         }));
     };
 
-    const addTerm = () => {
-        if (!newTermText.trim()) return;
-        setQuotation((prev) => ({
-            ...prev,
-            termsAndConditions: [...prev.termsAndConditions, newTermText.trim()],
-        }));
-        setNewTermText("");
-    };
-
-    const moveTerm = (idx: number, dir: -1 | 1) => {
-        const target = idx + dir;
-        setQuotation((prev) => {
-            if (target < 0 || target >= prev.termsAndConditions.length) return prev;
-            const copy = [...prev.termsAndConditions];
-            const [item] = copy.splice(idx, 1);
-            copy.splice(target, 0, item);
-            return { ...prev, termsAndConditions: copy };
-        });
-    };
-
     const buildFinalQuotationPayload = (): QuotationData => ({
         ...quotation,
+        termsAndConditions: quotation.termsAndConditions.map((term) => term.trim()).filter(Boolean),
         paymentSchedule: paymentCalc.stages,
     });
 
@@ -582,7 +592,7 @@ export default function ProposalEditorModal({
                 defaultGstPercent: quotation.gstPercent,
                 defaultPriceVersion: quotation.quote.priceVersion,
                 defaultScopeNotes: quotation.scopeNotes,
-                defaultTermsAndConditions: quotation.termsAndConditions,
+                defaultTermsAndConditions: quotation.termsAndConditions.map((term) => term.trim()).filter(Boolean),
                 defaultPaymentSchedule: quotation.paymentSchedule.map((s) => ({
                     stage: s.stage,
                     duePercent: s.duePercent,
@@ -591,8 +601,7 @@ export default function ProposalEditorModal({
                 defaultFooterNote: quotation.footerNote,
                 bankDetails: quotation.bankDetails,
             });
-            setNotice("Company quotation defaults saved successfully.");
-            setTimeout(() => setNotice(""), 3500);
+            toast.success("Company quotation defaults saved successfully.");
         } catch (err) {
             setError(getApiErrorMessage(err));
         } finally {
@@ -737,25 +746,6 @@ export default function ProposalEditorModal({
 
                                 <button
                                     type="button"
-                                    className={`proposal-option-card ${selectedType === "boq" ? "selected" : ""}`}
-                                    onClick={() => setSelectedType("boq")}
-                                    onDoubleClick={() => {
-                                        setSourceType("boq");
-                                        setStep("editor");
-                                        setActiveTab("boq");
-                                    }}
-                                >
-                                    <div className="proposal-option-icon">
-                                        <img src="/assets/proposal-from-boq.svg" alt="" width={20} height={20} />
-                                    </div>
-                                    <div className="proposal-option-text">
-                                        <h3 className="proposal-option-title">From BOQ</h3>
-                                        <p className="proposal-option-desc">Auto-populate rooms & pricing from BOQs</p>
-                                    </div>
-                                </button>
-
-                                <button
-                                    type="button"
                                     className={`proposal-option-card ${selectedType === "duplicate" ? "selected" : ""}`}
                                     onClick={() => setSelectedType("duplicate")}
                                     onDoubleClick={() => {
@@ -772,23 +762,6 @@ export default function ProposalEditorModal({
                                     </div>
                                 </button>
 
-                                <button
-                                    type="button"
-                                    className={`proposal-option-card ${selectedType === "template" ? "selected" : ""}`}
-                                    onClick={() => setSelectedType("template")}
-                                    onDoubleClick={() => {
-                                        setSourceType("template");
-                                        setStep("editor");
-                                    }}
-                                >
-                                    <div className="proposal-option-icon">
-                                        <img src="/assets/proposal-from-template.svg" alt="" width={20} height={20} />
-                                    </div>
-                                    <div className="proposal-option-text">
-                                        <h3 className="proposal-option-title">From Template</h3>
-                                        <p className="proposal-option-desc">Use a saved project template</p>
-                                    </div>
-                                </button>
                             </div>
                         </div>
 
@@ -908,11 +881,6 @@ export default function ProposalEditorModal({
                             </button>
                         </div>
 
-                        {notice && (
-                            <div className="proposals-inline-toast" role="status">
-                                {notice}
-                            </div>
-                        )}
                         {error && (
                             <div className="proposals-error-banner" role="alert">
                                 <span style={{ display: "flex", alignItems: "center", gap: 8 }}>
@@ -927,10 +895,7 @@ export default function ProposalEditorModal({
 
                         {initializing ? (
                             <div className="proposal-modal-inner-card" style={{ alignItems: "center", padding: 48 }}>
-                                <Loader2 size={28} className="spin" color="#2563EB" />
-                                <p style={{ margin: 0, color: "#64748B", fontSize: 14 }}>
-                                    Loading quotation data, projects, BOQs, and company defaults...
-                                </p>
+                                <InlineLoader label="Loading quotation data, projects, BOQs, and company defaults..." />
                             </div>
                         ) : (
                             <form id="proposal-create-form" onSubmit={handleSubmit} className="proposal-editor-scroll-area">
@@ -1051,7 +1016,7 @@ export default function ProposalEditorModal({
                                                     <span className="proposal-section-num">2</span>
                                                     <div>
                                                         <h3>Project Information & Introduction</h3>
-                                                        <p>Link project or BOQ/template source and customize the client greeting</p>
+                                                        <p>Link project or BOQ/template source</p>
                                                     </div>
                                                 </div>
                                             </div>
@@ -1138,7 +1103,7 @@ export default function ProposalEditorModal({
                                                                 </option>
                                                             ))}
                                                         </select>
-                                                        {loadingBoqRooms && <Loader2 size={16} className="spin" color="#2563EB" />}
+                                                        {loadingBoqRooms && <Loader2 size={16} className="spin" color="var(--link)" />}
                                                     </div>
                                                 </div>
                                             )}
@@ -1189,28 +1154,6 @@ export default function ProposalEditorModal({
                                                 </div>
                                             )}
 
-                                            <div className="proposal-grid-2" style={{ marginTop: 12 }}>
-                                                <div className="proposal-field">
-                                                    <label>Client Greeting</label>
-                                                    <input
-                                                        type="text"
-                                                        value={quotation.introGreeting}
-                                                        onChange={(e) =>
-                                                            setQuotation((prev) => ({ ...prev, introGreeting: e.target.value }))
-                                                        }
-                                                    />
-                                                </div>
-                                                <div className="proposal-field">
-                                                    <label>Introduction Line</label>
-                                                    <input
-                                                        type="text"
-                                                        value={quotation.introBody}
-                                                        onChange={(e) =>
-                                                            setQuotation((prev) => ({ ...prev, introBody: e.target.value }))
-                                                        }
-                                                    />
-                                                </div>
-                                            </div>
                                         </section>
 
                                         {/* SECTION 3: Proposal Information & Company Settings */}
@@ -1220,7 +1163,7 @@ export default function ProposalEditorModal({
                                                     <span className="proposal-section-num">3</span>
                                                     <div>
                                                         <h3>Proposal Information</h3>
-                                                        <p>Quote number, dates, price version, author, and revision</p>
+                                                        <p>Quote number, dates and author</p>
                                                     </div>
                                                 </div>
                                                 <button
@@ -1250,7 +1193,7 @@ export default function ProposalEditorModal({
                                                     />
                                                 </div>
                                                 <div className="proposal-field">
-                                                    <label>Quotation Date</label>
+                                                    <label>Proposal Date</label>
                                                     <input
                                                         type="date"
                                                         value={quotation.quote.quotationDate}
@@ -1276,20 +1219,6 @@ export default function ProposalEditorModal({
                                                     />
                                                 </div>
                                                 <div className="proposal-field">
-                                                    <label>Price Version</label>
-                                                    <input
-                                                        type="text"
-                                                        placeholder="e.g. February, 2026"
-                                                        value={quotation.quote.priceVersion}
-                                                        onChange={(e) =>
-                                                            setQuotation((prev) => ({
-                                                                ...prev,
-                                                                quote: { ...prev.quote, priceVersion: e.target.value },
-                                                            }))
-                                                        }
-                                                    />
-                                                </div>
-                                                <div className="proposal-field">
                                                     <label>Prepared By</label>
                                                     <input
                                                         type="text"
@@ -1299,20 +1228,6 @@ export default function ProposalEditorModal({
                                                             setQuotation((prev) => ({
                                                                 ...prev,
                                                                 quote: { ...prev.quote, preparedBy: e.target.value },
-                                                            }))
-                                                        }
-                                                    />
-                                                </div>
-                                                <div className="proposal-field">
-                                                    <label>Revision Number</label>
-                                                    <input
-                                                        type="text"
-                                                        placeholder="R0"
-                                                        value={quotation.quote.revisionNumber}
-                                                        onChange={(e) =>
-                                                            setQuotation((prev) => ({
-                                                                ...prev,
-                                                                quote: { ...prev.quote, revisionNumber: e.target.value },
                                                             }))
                                                         }
                                                     />
@@ -1453,51 +1368,17 @@ export default function ProposalEditorModal({
                                             {boqs.length > 0 && (
                                                 <div className="proposal-boq-picker-bar">
                                                     <div className="proposal-boq-picker-label">
-                                                        <FileText size={15} color="#2563EB" />
+                                                        <FileText size={15} color="var(--link)" />
                                                         <span>Import / Combine BOQs (snapshot only — original BOQ stays unchanged):</span>
                                                     </div>
-                                                    <div className="proposal-boq-chips">
-                                                        {boqs.slice(0, 12).map((b) => {
-                                                            const checked = (quotation.selectedBoqIds || []).includes(b.id);
-                                                            return (
-                                                                <label
-                                                                    key={b.id}
-                                                                    className={`proposal-boq-chip ${checked ? "is-selected" : ""}`}
-                                                                >
-                                                                    <input
-                                                                        type="checkbox"
-                                                                        checked={checked}
-                                                                        onChange={(e) => {
-                                                                            const cur = quotation.selectedBoqIds || [];
-                                                                            const next = e.target.checked
-                                                                                ? [...cur, b.id]
-                                                                                : cur.filter((x) => x !== b.id);
-                                                                            setQuotation((prev) => ({
-                                                                                ...prev,
-                                                                                selectedBoqIds: next,
-                                                                            }));
-                                                                        }}
-                                                                    />
-                                                                    <span>{b.name}</span>
-                                                                </label>
-                                                            );
-                                                        })}
-                                                    </div>
-                                                    <button
-                                                        type="button"
-                                                        className="proposal-btn-sync-boq"
-                                                        disabled={loadingBoqRooms || (quotation.selectedBoqIds || []).length === 0}
-                                                        onClick={() => void loadRoomsFromBoqIds(quotation.selectedBoqIds || [])}
-                                                    >
-                                                        {loadingBoqRooms ? (
-                                                            <>
-                                                                <Loader2 size={14} className="spin" />
-                                                                <span>Syncing...</span>
-                                                            </>
-                                                        ) : (
-                                                            <span>Populate Room Summary from Selected BOQ(s)</span>
-                                                        )}
-                                                    </button>
+                                                    <BoqMultiSelect
+                                                        options={projectBoqs}
+                                                        selected={quotation.selectedBoqIds || []}
+                                                        disabled={loadingBoqRooms}
+                                                        emptyText={projectId || isCustomProject ? "This project has no BOQs." : "Select a project to see its BOQs."}
+                                                        onChange={pickBoqs}
+                                                    />
+                                                    {loadingBoqRooms && <p className="proposal-boq-empty" role="status">Adding rooms...</p>}
                                                 </div>
                                             )}
 
@@ -1645,7 +1526,7 @@ export default function ProposalEditorModal({
                                                                                                         onChange={() => toggleRoomItem(rIdx, iIdx)}
                                                                                                     />
                                                                                                     <span>{it.name}</span>
-                                                                                                    <small style={{ color: "#64748B" }}>
+                                                                                                    <small style={{ color: "var(--text-tertiary)" }}>
                                                                                                         ({it.category})
                                                                                                     </small>
                                                                                                 </label>
@@ -1725,44 +1606,47 @@ export default function ProposalEditorModal({
                                                     <span className="proposal-section-num">5</span>
                                                     <div>
                                                         <h3>Discount & Tax (Financial Summary)</h3>
-                                                        <p>Apply percentage, fixed, category-specific, or overall discounts and configure GST</p>
+                                                        <p>Apply a percentage or fixed discount and configure GST</p>
                                                     </div>
                                                 </div>
-                                                <div className="proposal-discount-mode-pills">
-                                                    <button
-                                                        type="button"
-                                                        className={quotation.discount.mode !== "category" ? "is-active" : ""}
-                                                        onClick={() =>
-                                                            setQuotation((prev) => ({
-                                                                ...prev,
-                                                                discount: { ...prev.discount, mode: "single" },
-                                                            }))
-                                                        }
-                                                    >
-                                                        Single Discount
-                                                    </button>
-                                                    <button
-                                                        type="button"
-                                                        className={quotation.discount.mode === "category" ? "is-active" : ""}
-                                                        onClick={() =>
-                                                            setQuotation((prev) => ({
-                                                                ...prev,
-                                                                discount: {
-                                                                    ...prev.discount,
-                                                                    mode: "category",
-                                                                    categoryDiscounts: prev.discount.categoryDiscounts || {
-                                                                        woodwork: { type: "percentage", value: 0 },
-                                                                        accessories: { type: "percentage", value: 0 },
-                                                                        services: { type: "percentage", value: 0 },
-                                                                        overall: { type: "percentage", value: 0 },
+                                                {/* Figma #137: offered only so an older category-wise proposal can switch back */}
+                                                {quotation.discount.mode === "category" && (
+                                                    <div className="proposal-discount-mode-pills">
+                                                        <button
+                                                            type="button"
+                                                            className={quotation.discount.mode !== "category" ? "is-active" : ""}
+                                                            onClick={() =>
+                                                                setQuotation((prev) => ({
+                                                                    ...prev,
+                                                                    discount: { ...prev.discount, mode: "single" },
+                                                                }))
+                                                            }
+                                                        >
+                                                            Single Discount
+                                                        </button>
+                                                        <button
+                                                            type="button"
+                                                            className={quotation.discount.mode === "category" ? "is-active" : ""}
+                                                            onClick={() =>
+                                                                setQuotation((prev) => ({
+                                                                    ...prev,
+                                                                    discount: {
+                                                                        ...prev.discount,
+                                                                        mode: "category",
+                                                                        categoryDiscounts: prev.discount.categoryDiscounts || {
+                                                                            woodwork: { type: "percentage", value: 0 },
+                                                                            accessories: { type: "percentage", value: 0 },
+                                                                            services: { type: "percentage", value: 0 },
+                                                                            overall: { type: "percentage", value: 0 },
+                                                                        },
                                                                     },
-                                                                },
-                                                            }))
-                                                        }
-                                                    >
-                                                        Category-Wise Discounts
-                                                    </button>
-                                                </div>
+                                                                }))
+                                                            }
+                                                        >
+                                                            Category-Wise Discounts
+                                                        </button>
+                                                    </div>
+                                                )}
                                             </div>
 
                                             <div className="proposal-financial-grid">
@@ -2128,7 +2012,7 @@ export default function ProposalEditorModal({
                                                         <p>Reused from Organization settings; displayed alongside Payment Schedule on Page 2</p>
                                                     </div>
                                                 </div>
-                                                <Landmark size={18} color="#64748B" />
+                                                <Landmark size={18} color="var(--text-tertiary)" />
                                             </div>
 
                                             <div className="proposal-grid-3">
@@ -2226,7 +2110,7 @@ export default function ProposalEditorModal({
                                                     <span className="proposal-section-num">8</span>
                                                     <div>
                                                         <h3>Scope of Work</h3>
-                                                        <p>Scope notes printed on Page 2 plus internal quotation notes</p>
+                                                        <p>Scope notes printed on Page 2</p>
                                                     </div>
                                                 </div>
                                                 <button
@@ -2250,15 +2134,13 @@ export default function ProposalEditorModal({
                                                     }
                                                 />
                                             </div>
-                                            <div className="proposal-field" style={{ marginTop: 12 }}>
-                                                <label>Internal Notes (Private — not printed on client PDF)</label>
-                                                <textarea
-                                                    rows={2}
-                                                    placeholder="Internal estimator notes or reminder log..."
-                                                    value={internalNotes}
-                                                    onChange={(e) => setInternalNotes(e.target.value)}
-                                                />
-                                            </div>
+                                            {/* Figma #140 removed the input; notes saved earlier stay readable */}
+                                            {internalNotes.trim() && (
+                                                <div className="proposal-field" style={{ marginTop: 12 }}>
+                                                    <label>Internal Notes (saved earlier, not printed on the PDF)</label>
+                                                    <p style={{ margin: 0, whiteSpace: "pre-wrap", color: "var(--text-secondary)" }}>{internalNotes}</p>
+                                                </div>
+                                            )}
                                         </section>
 
                                         {/* SECTION 9: Terms and Conditions */}
@@ -2268,7 +2150,7 @@ export default function ProposalEditorModal({
                                                     <span className="proposal-section-num">9</span>
                                                     <div>
                                                         <h3>Terms & Conditions</h3>
-                                                        <p>Add, edit, delete, or reorder numbered quotation terms</p>
+                                                        <p>Write each term on its own line</p>
                                                     </div>
                                                 </div>
                                                 <button
@@ -2286,78 +2168,16 @@ export default function ProposalEditorModal({
                                                 </button>
                                             </div>
 
-                                            <div className="proposal-terms-editor-list">
-                                                {quotation.termsAndConditions.map((term, idx) => (
-                                                    <div key={idx} className="proposal-term-editor-row">
-                                                        <span className="proposal-term-num">{idx + 1}.</span>
-                                                        <input
-                                                            type="text"
-                                                            value={term}
-                                                            onChange={(e) =>
-                                                                setQuotation((prev) => {
-                                                                    const copy = [...prev.termsAndConditions];
-                                                                    copy[idx] = e.target.value;
-                                                                    return { ...prev, termsAndConditions: copy };
-                                                                })
-                                                            }
-                                                        />
-                                                        <div className="proposal-term-actions">
-                                                            <button
-                                                                type="button"
-                                                                className="proposal-icon-mini-btn"
-                                                                disabled={idx === 0}
-                                                                title="Move up"
-                                                                onClick={() => moveTerm(idx, -1)}
-                                                            >
-                                                                <ArrowUp size={13} />
-                                                            </button>
-                                                            <button
-                                                                type="button"
-                                                                className="proposal-icon-mini-btn"
-                                                                disabled={idx === quotation.termsAndConditions.length - 1}
-                                                                title="Move down"
-                                                                onClick={() => moveTerm(idx, 1)}
-                                                            >
-                                                                <ArrowDown size={13} />
-                                                            </button>
-                                                            <button
-                                                                type="button"
-                                                                className="proposal-icon-mini-btn danger"
-                                                                title="Remove term"
-                                                                onClick={() =>
-                                                                    setQuotation((prev) => ({
-                                                                        ...prev,
-                                                                        termsAndConditions: prev.termsAndConditions.filter(
-                                                                            (_, i) => i !== idx
-                                                                        ),
-                                                                    }))
-                                                                }
-                                                            >
-                                                                <Trash2 size={13} />
-                                                            </button>
-                                                        </div>
-                                                    </div>
-                                                ))}
-                                            </div>
-
-                                            <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
-                                                <input
-                                                    type="text"
-                                                    className="proposal-add-term-input"
-                                                    placeholder="Add a new term or condition..."
-                                                    value={newTermText}
-                                                    onChange={(e) => setNewTermText(e.target.value)}
-                                                    onKeyDown={(e) => {
-                                                        if (e.key === "Enter") {
-                                                            e.preventDefault();
-                                                            addTerm();
-                                                        }
-                                                    }}
+                                            <div className="proposal-field">
+                                                <label htmlFor="proposal-terms">Terms (one point per line)</label>
+                                                <textarea
+                                                    id="proposal-terms"
+                                                    rows={10}
+                                                    value={quotation.termsAndConditions.join("\n")}
+                                                    onChange={(e) =>
+                                                        setQuotation((prev) => ({ ...prev, termsAndConditions: e.target.value.split("\n") }))
+                                                    }
                                                 />
-                                                <button type="button" className="proposal-btn-secondary-outline" onClick={addTerm}>
-                                                    <Plus size={14} />
-                                                    <span>Add Term</span>
-                                                </button>
                                             </div>
                                         </section>
 
@@ -2445,7 +2265,7 @@ export default function ProposalEditorModal({
                                             </div>
                                             {quotation.signature.companySignatureUrl && (
                                                 <div className="proposal-sig-preview-chip">
-                                                    <ShieldCheck size={14} color="#16A34A" />
+                                                    <ShieldCheck size={14} color="var(--success-solid)" />
                                                     <span>Company branding signature will be included automatically.</span>
                                                 </div>
                                             )}

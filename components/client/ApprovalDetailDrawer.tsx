@@ -23,6 +23,7 @@ import {
     type ClientApprovalItem,
 } from "@/lib/api/client";
 import "@/app/client/client-redesign.css";
+import { toast } from "@/components/ui/Toast";
 
 function formatDate(dateStr?: string | null): string {
     if (!dateStr) return "—";
@@ -90,39 +91,39 @@ function getStatusBadgeStyle(status: string) {
     if (s === "approved") {
         return {
             slug: "approved",
-            bg: "rgba(22, 163, 74, 0.12)",
-            color: "#16a34a",
+            bg: "color-mix(in srgb, var(--success-solid) 12%, transparent)",
+            color: "var(--success-solid)",
             label: "Approved",
         };
     }
     if (["draft", "sent", "in_review", "pending", "yet_to_approve"].includes(s)) {
         return {
             slug: "yet-to-approve",
-            bg: "rgba(100, 116, 139, 0.12)",
-            color: "#475569",
+            bg: "color-mix(in srgb, var(--text-tertiary) 12%, transparent)",
+            color: "var(--text-secondary)",
             label: "Yet-To Approve",
         };
     }
     if (s === "changes_required" || s === "revision_requested") {
         return {
             slug: "changes-required",
-            bg: "rgba(217, 119, 6, 0.12)",
-            color: "#d97706",
+            bg: "color-mix(in srgb, var(--warning-solid) 12%, transparent)",
+            color: "var(--warning-solid)",
             label: "Changes Required",
         };
     }
     if (s === "rejected") {
         return {
             slug: "rejected",
-            bg: "rgba(220, 38, 38, 0.12)",
-            color: "#dc2626",
+            bg: "color-mix(in srgb, var(--danger-solid) 12%, transparent)",
+            color: "var(--danger-solid)",
             label: "Rejected",
         };
     }
     return {
         slug: "yet-to-approve",
-        bg: "rgba(100, 116, 139, 0.12)",
-        color: "#64748b",
+        bg: "color-mix(in srgb, var(--text-tertiary) 12%, transparent)",
+        color: "var(--text-tertiary)",
         label: status.replace("_", " "),
     };
 }
@@ -235,7 +236,7 @@ export default function ApprovalDetailDrawer({
                 commentsEndRef.current?.scrollIntoView({ behavior: "smooth" });
             }, 100);
         } catch (err: any) {
-            alert(err.message || "Failed to submit feedback.");
+            toast.error(err.message || "Failed to submit feedback.");
         } finally {
             setSubmittingComment(false);
         }
@@ -326,7 +327,7 @@ export default function ApprovalDetailDrawer({
                                         {dueDateInfo.subtext && (
                                             <span
                                                 style={{
-                                                    color: dueDateInfo.isOverdue ? "#DC2626" : "#2563EB",
+                                                    color: dueDateInfo.isOverdue ? "var(--danger-solid)" : "var(--link)",
                                                     fontWeight: 600,
                                                     fontSize: "13px",
                                                     marginLeft: "6px",
@@ -406,7 +407,7 @@ export default function ApprovalDetailDrawer({
                                                 onClick={(e) => {
                                                     if (!att.url || att.url === "#") {
                                                         e.preventDefault();
-                                                        alert(`Downloading ${att.name}...`);
+                                                        toast.info(`Downloading ${att.name}...`);
                                                     }
                                                 }}
                                                 aria-label={`Download ${att.name}`}
@@ -432,10 +433,10 @@ export default function ApprovalDetailDrawer({
                         {isPending && !confirmAction && (
                             <div className="client-approval-drawer-decision-card">
                                 <div>
-                                    <div style={{ fontSize: "14px", fontWeight: 600, color: "#0F172A", fontFamily: "Urbanist, sans-serif" }}>
+                                    <div style={{ fontSize: "14px", fontWeight: 600, color: "var(--text-primary)", fontFamily: "Urbanist, sans-serif" }}>
                                         Authorize This Request
                                     </div>
-                                    <div style={{ fontSize: "12px", color: "#64748B", marginTop: "2px" }}>
+                                    <div style={{ fontSize: "12px", color: "var(--text-tertiary)", marginTop: "2px" }}>
                                         Record your formal client authorization or request specific adjustments from the team.
                                     </div>
                                 </div>
@@ -469,8 +470,8 @@ export default function ApprovalDetailDrawer({
                         {confirmAction && (
                             <div
                                 style={{
-                                    background: confirmAction === "approved" ? "rgba(240, 253, 244, 0.95)" : "rgba(254, 242, 242, 0.95)",
-                                    border: confirmAction === "approved" ? "1px solid #BBF7D0" : "1px solid #FECACA",
+                                    background: confirmAction === "approved" ? "color-mix(in srgb, var(--x-bg-f0fdf4) 95%, transparent)" : "color-mix(in srgb, var(--x-bg-fef2f2) 95%, transparent)",
+                                    border: confirmAction === "approved" ? "1px solid var(--success-border)" : "1px solid var(--danger-border)",
                                     borderRadius: "14px",
                                     padding: "16px",
                                     display: "flex",
@@ -480,15 +481,15 @@ export default function ApprovalDetailDrawer({
                             >
                                 <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
                                     {confirmAction === "approved" ? (
-                                        <CheckCircle2 size={18} color="#16A34A" />
+                                        <CheckCircle2 size={18} color="var(--success-solid)" />
                                     ) : (
-                                        <AlertTriangle size={18} color="#DC2626" />
+                                        <AlertTriangle size={18} color="var(--danger-solid)" />
                                     )}
                                     <div
                                         style={{
                                             fontSize: "14px",
                                             fontWeight: 600,
-                                            color: confirmAction === "approved" ? "#15803D" : "#B91C1C",
+                                            color: confirmAction === "approved" ? "var(--success-fg)" : "var(--danger-fg)",
                                             fontFamily: "Urbanist, sans-serif",
                                             textTransform: "capitalize",
                                         }}
@@ -498,7 +499,7 @@ export default function ApprovalDetailDrawer({
                                 </div>
 
                                 {decisionError && (
-                                    <div style={{ fontSize: "12px", color: "#B91C1C" }}>
+                                    <div style={{ fontSize: "12px", color: "var(--danger-fg)" }}>
                                         {decisionError}
                                     </div>
                                 )}
@@ -541,17 +542,17 @@ export default function ApprovalDetailDrawer({
                         {/* Feedback & Notes History */}
                         {currentApproval.comments && currentApproval.comments.length > 0 && (
                             <div className="client-approval-drawer-comments-card">
-                                <div style={{ fontSize: "14px", fontWeight: 600, color: "#0F172A", fontFamily: "Urbanist, sans-serif" }}>
+                                <div style={{ fontSize: "14px", fontWeight: 600, color: "var(--text-primary)", fontFamily: "Urbanist, sans-serif" }}>
                                     Feedback &amp; Notes ({currentApproval.comments.length})
                                 </div>
                                 <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
                                     {currentApproval.comments.map((c) => (
                                         <div key={c.id} className="client-approval-drawer-comment-bubble">
-                                            <div style={{ display: "flex", justifyContent: "space-between", color: "#64748B", fontSize: "11px" }}>
+                                            <div style={{ display: "flex", justifyContent: "space-between", color: "var(--text-tertiary)", fontSize: "11px" }}>
                                                 <span style={{ fontWeight: 600 }}>{c.author_id ? "Client Feedback" : "Team Update"}</span>
                                                 <span>{formatDate(c.createdAt || c.created_at)}</span>
                                             </div>
-                                            <div style={{ fontSize: "13px", color: "#0F172A", lineHeight: 1.4 }}>
+                                            <div style={{ fontSize: "13px", color: "var(--text-primary)", lineHeight: 1.4 }}>
                                                 {c.body}
                                             </div>
                                         </div>
@@ -578,7 +579,8 @@ export default function ApprovalDetailDrawer({
                             {/* Paperclip attachment icon button */}
                             <button
                                 type="button"
-                                onClick={() => alert("File attachment upload will be supported in the next update.")}
+                                disabled
+                                title="File attachment upload will be supported in the next update."
                                 aria-label="Attach file"
                                 className="client-approval-drawer-attach-icon-btn"
                             >

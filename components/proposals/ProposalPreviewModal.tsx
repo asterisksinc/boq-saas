@@ -24,6 +24,7 @@ import { getApiErrorMessage } from "@/lib/api/auth";
 import type { Proposal } from "@/lib/types";
 import type { QuotationData } from "@/lib/proposals/types";
 import { formatIndianRupee } from "@/lib/proposals/calculations";
+import { toast } from "@/components/ui/Toast";
 
 interface ProposalPreviewModalProps {
     proposalId?: string | null;
@@ -50,7 +51,6 @@ export default function ProposalPreviewModal({
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
     const [actionLoading, setActionLoading] = useState(false);
-    const [toast, setToast] = useState<string | null>(null);
     const activeBlobUrlRef = useRef<string | null>(null);
     const onRefreshRef = useRef(onRefresh);
     const onViewRecordedRef = useRef(onViewRecorded);
@@ -149,10 +149,9 @@ export default function ProposalPreviewModal({
             link.click();
             document.body.removeChild(link);
             URL.revokeObjectURL(url);
-            setToast("PDF downloaded.");
-            setTimeout(() => setToast(null), 3000);
+            toast.success("PDF downloaded.");
         } catch (err) {
-            setError(getApiErrorMessage(err));
+            toast.error(getApiErrorMessage(err));
         } finally {
             setActionLoading(false);
         }
@@ -165,10 +164,10 @@ export default function ProposalPreviewModal({
         try {
             const updated = await changeProposalStatus(proposal.id, "sent");
             setProposal((prev) => (prev ? { ...prev, ...updated, status: "sent" } : updated));
-            setToast("Quotation sent to client.");
+            toast.success("Quotation sent to client.");
             onRefresh?.();
         } catch (err) {
-            setError(getApiErrorMessage(err));
+            toast.error(getApiErrorMessage(err));
         } finally {
             setActionLoading(false);
         }
@@ -180,11 +179,11 @@ export default function ProposalPreviewModal({
         setError("");
         try {
             const rev = await createProposalRevision(proposal.id);
-            setToast(`Created revision ${rev.revisionNumber || "R1"}.`);
+            toast.success(`Created revision ${rev.revisionNumber || "R1"}.`);
             onRefresh?.();
             onRevisionCreated?.(rev);
         } catch (err) {
-            setError(getApiErrorMessage(err));
+            toast.error(getApiErrorMessage(err));
         } finally {
             setActionLoading(false);
         }
@@ -226,11 +225,6 @@ export default function ProposalPreviewModal({
                     </button>
                 </div>
 
-                {toast && (
-                    <div className="proposals-inline-toast" role="status">
-                        {toast}
-                    </div>
-                )}
 
                 {error && (
                     <div className="proposals-error-banner" role="alert">
@@ -248,7 +242,7 @@ export default function ProposalPreviewModal({
                 <div className="proposal-pdf-viewport-card">
                     {loading ? (
                         <div className="proposal-pdf-loading-state">
-                            <Loader2 size={28} className="spin" color="#2563EB" />
+                            <Loader2 size={28} className="spin" color="var(--link)" />
                             <span>Generating quotation PDF preview...</span>
                         </div>
                     ) : pdfUrl ? (

@@ -17,6 +17,7 @@ import {
   SlidersHorizontal,
 } from "lucide-react";
 import { updateTemplateSection } from "@/lib/api/templates";
+import { toast } from "@/components/ui/Toast";
 export interface StructureItem {
   id: string;
   name: string;
@@ -315,8 +316,6 @@ export default function TemplateStructure({
   const [isDocumentsExpanded, setIsDocumentsExpanded] = useState(false);
   const [isInspectorOpen, setIsInspectorOpen] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [saveSuccess, setSaveSuccess] = useState(false);
-  const [saveError, setSaveError] = useState<string | null>(null);
 
   // Inspector form states
   const selectedArea = useMemo(() => {
@@ -366,8 +365,6 @@ export default function TemplateStructure({
       setAllowRename(selectedArea.allowRename ?? true);
       setRequiredArea(selectedArea.requiredArea ?? true);
       setExcludeByDefault(false);
-      setSaveSuccess(false);
-      setSaveError(null);
 
       if (selectedArea.sections && selectedArea.sections.length > 0) {
         setExpandedSectionIds({ [selectedArea.sections[0].id]: true });
@@ -424,7 +421,6 @@ export default function TemplateStructure({
     if (!selectedArea) return;
     try {
       setSaving(true);
-      setSaveError(null);
 
       const updatedAreas = areas.map((a) => {
         if (a.id === selectedArea.id) {
@@ -449,13 +445,12 @@ export default function TemplateStructure({
         data: { areas: updatedAreas },
       });
 
-      setSaveSuccess(true);
-      setTimeout(() => setSaveSuccess(false), 3000);
+      toast.success("Changes saved to backend.");
       onUpdate?.();
     } catch (err: unknown) {
       const msg =
         err instanceof Error ? err.message : "Failed to save structure changes";
-      setSaveError(msg);
+      toast.error(msg);
     } finally {
       setSaving(false);
     }
@@ -635,7 +630,7 @@ export default function TemplateStructure({
                     style={{
                       padding: "10px 8px",
                       fontSize: "13px",
-                      color: "#64748B",
+                      color: "var(--text-tertiary)",
                       textAlign: "center",
                     }}
                   >
@@ -785,10 +780,10 @@ export default function TemplateStructure({
                 style={{
                   padding: "36px 16px",
                   textAlign: "center",
-                  color: "#64748B",
-                  background: "#FFFFFF",
+                  color: "var(--text-tertiary)",
+                  background: "var(--surface-1)",
                   borderRadius: "8px",
-                  border: "1px dashed #CBD5E1",
+                  border: "1px dashed var(--border-strong)",
                   width: "100%",
                 }}
               >
@@ -951,7 +946,7 @@ export default function TemplateStructure({
                                   style={{
                                     textAlign: "center",
                                     padding: "24px 0",
-                                    color: "#94A3B8",
+                                    color: "var(--text-muted)",
                                   }}
                                 >
                                   No items in this section. Click the &ldquo;+&rdquo; button above to add an item.
@@ -1120,39 +1115,7 @@ export default function TemplateStructure({
             <hr className="td-struct-divider" />
 
             <div className="td-inspector-body">
-              {saveSuccess && (
-                <div
-                  className="td-inspector-alert success"
-                  style={{
-                    background: "#ECFDF5",
-                    color: "#059669",
-                    padding: "8px 12px",
-                    borderRadius: "6px",
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "6px",
-                    fontSize: "13px",
-                  }}
-                >
-                  <Check size={16} />
-                  <span>Changes saved to backend.</span>
-                </div>
-              )}
 
-              {saveError && (
-                <div
-                  className="td-inspector-alert error"
-                  style={{
-                    background: "#FEF2F2",
-                    color: "#DC2626",
-                    padding: "8px 12px",
-                    borderRadius: "6px",
-                    fontSize: "13px",
-                  }}
-                >
-                  <span>{saveError}</span>
-                </div>
-              )}
 
               {/* General Section */}
               <div className="td-inspector-section">
@@ -1389,8 +1352,8 @@ export default function TemplateStructure({
             {createError && (
               <div
                 style={{
-                  background: "#FEF2F2",
-                  color: "#DC2626",
+                  background: "var(--danger-bg)",
+                  color: "var(--danger-solid)",
                   padding: "8px 12px",
                   borderRadius: "6px",
                   fontSize: "13px",

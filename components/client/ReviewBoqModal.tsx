@@ -256,7 +256,7 @@ export default function ReviewBoqModal({
                                         </div>
                                         <div className="client-review-option-indicator">
                                             {isSelected ? (
-                                                <CheckCircle2 size={22} color="#2563EB" />
+                                                <CheckCircle2 size={22} color="var(--link)" />
                                             ) : (
                                                 <div className="client-review-radio-circle" />
                                             )}
@@ -287,7 +287,7 @@ export default function ReviewBoqModal({
                     {(isMinor || isMajor) && (
                         <div className="client-review-feedback-group">
                             <label className="client-review-feedback-label">
-                                Requested Changes <span style={{ color: "#DC2626" }}>*</span>
+                                Requested Changes <span style={{ color: "var(--danger-solid)" }}>*</span>
                             </label>
                             <textarea
                                 className="client-review-textarea"
@@ -304,7 +304,7 @@ export default function ReviewBoqModal({
                     {isReject && (
                         <div className="client-review-feedback-group">
                             <label className="client-review-feedback-label">
-                                Rejection Reason <span style={{ color: "#DC2626" }}>*</span>
+                                Rejection Reason <span style={{ color: "var(--danger-solid)" }}>*</span>
                             </label>
                             <textarea
                                 className="client-review-textarea"

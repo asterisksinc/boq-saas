@@ -26,7 +26,7 @@ describe("User Dashboard Documents — Folder Grid View & Card Open Folder View 
         // Card surface matching Frame 93 (20px padding, 16px gap, 6px radius, rgba background)
         expect(css).toContain(".doc-grid-card");
         expect(css).toContain(".folder-grid-card");
-        expect(css).toContain("background: rgba(255, 255, 255, 0.6);");
+        expect(css).toContain("background: color-mix(in srgb, var(--surface-1) 60%, transparent);");
         expect(css).toContain("border-radius: 6px;");
         expect(css).toContain("padding: 20px;");
         expect(css).toContain("gap: 16px;");
@@ -34,8 +34,8 @@ describe("User Dashboard Documents — Folder Grid View & Card Open Folder View 
 
         // Card hover state
         expect(css).toContain(".doc-grid-card:hover");
-        expect(css).toContain("background: #FFFFFF;");
-        expect(css).toContain("border-color: rgba(37, 99, 235, 0.3);");
+        expect(css).toContain("background: var(--surface-1);");
+        expect(css).toContain("border-color: color-mix(in srgb, var(--info-solid) 30%, transparent);");
 
         // Card top with 40px height for icon badge & 3-dot action
         expect(css).toContain(".doc-grid-card-top");

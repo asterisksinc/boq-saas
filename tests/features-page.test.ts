@@ -12,7 +12,6 @@ describe("Features marketing page", () => {
     for (const text of [
       "Built for Design Businesses",
       "One platform to run your interior design business.",
-      "Trusted by interior design businesses",
       "The complete operating system for interior design businesses",
       "Connect the tools your business already uses.",
       "Run your interior design business with confidence.",

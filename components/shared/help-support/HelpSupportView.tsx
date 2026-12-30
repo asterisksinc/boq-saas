@@ -39,6 +39,7 @@ import ArticleDetailView from "./ArticleDetailView";
 import TicketsTableView from "./TicketsTableView";
 import TicketDetailView from "./TicketDetailView";
 import { getArticleCategory } from "./help-helpers";
+import { toast } from "@/components/ui/Toast";
 
 export const DEFAULT_CATEGORIES: HelpCategoryItem[] = [
     {
@@ -335,12 +336,10 @@ export function HelpSupportView({
     const [sendingReply, setSendingReply] = useState(false);
 
     // Feedback Notice
-    const [notice, setNotice] = useState<{ message: string; type: "success" | "error" } | null>(null);
     const [articleFeedbackGiven, setArticleFeedbackGiven] = useState(false);
 
     const showNotice = (message: string, type: "success" | "error" = "success") => {
-        setNotice({ message, type });
-        setTimeout(() => setNotice(null), 4000);
+        toast[type](message);
     };
 
     // Load Help Center Overview
@@ -550,7 +549,6 @@ export function HelpSupportView({
         <HelpSupportLayout
             rail={rail}
             header={header}
-            notice={notice}
             drawer={
                 <TicketWizardDrawer
                     isOpen={isTicketDrawerOpen}
@@ -580,7 +578,7 @@ export function HelpSupportView({
                                     void loadTickets();
                                 }}
                             >
-                                <Ticket size={20} color="#0F172A" />
+                                <Ticket size={20} color="var(--text-primary)" />
                                 <span>View My Ticket</span>
                             </button>
                             <button
@@ -588,7 +586,7 @@ export function HelpSupportView({
                                 className="btn-raise-ticket"
                                 onClick={() => handleOpenNewTicket()}
                             >
-                                <Plus size={20} color="#FFFFFF" />
+                                <Plus size={20} color="var(--on-brand)" />
                                 <span>Raise a Ticket</span>
                             </button>
                         </div>
@@ -625,11 +623,11 @@ export function HelpSupportView({
                                 <HelpSkeleton />
                             ) : searchResults.length === 0 ? (
                                 <div className="empty-state" style={{ width: "100%", padding: "40px 20px" }}>
-                                    <Search size={44} style={{ color: "#64748B", opacity: 0.7 }} />
-                                    <h3 style={{ fontFamily: "Urbanist", fontWeight: 600, fontSize: "18px", color: "#0F172A", margin: "12px 0 6px" }}>
+                                    <Search size={44} style={{ color: "var(--text-tertiary)", opacity: 0.7 }} />
+                                    <h3 style={{ fontFamily: "Urbanist", fontWeight: 600, fontSize: "18px", color: "var(--text-primary)", margin: "12px 0 6px" }}>
                                         No articles match your search
                                     </h3>
-                                    <p style={{ fontFamily: "Urbanist", fontSize: "14px", color: "#64748B", margin: "0 0 20px", maxWidth: "420px" }}>
+                                    <p style={{ fontFamily: "Urbanist", fontSize: "14px", color: "var(--text-tertiary)", margin: "0 0 20px", maxWidth: "420px" }}>
                                         We couldn&apos;t find any articles matching &ldquo;{searchQuery}&rdquo;. Try using different keywords, browse by product area, or reach out to our support team.
                                     </p>
                                     <div style={{ display: "flex", gap: "12px", flexWrap: "wrap", justifyContent: "center" }}>
@@ -687,11 +685,11 @@ export function HelpSupportView({
                                     <HelpSkeleton />
                                 ) : helpError && popularArticles.length === 0 ? (
                                     <div className="empty-state" style={{ width: "100%", padding: "40px 20px" }}>
-                                        <AlertCircle size={40} style={{ color: "#EF4444" }} />
-                                        <h3 style={{ fontFamily: "Urbanist", fontWeight: 600, fontSize: "18px", color: "#0F172A", margin: "12px 0 6px" }}>
+                                        <AlertCircle size={40} style={{ color: "var(--danger-bright)" }} />
+                                        <h3 style={{ fontFamily: "Urbanist", fontWeight: 600, fontSize: "18px", color: "var(--text-primary)", margin: "12px 0 6px" }}>
                                             Unable to load articles
                                         </h3>
-                                        <p style={{ fontFamily: "Urbanist", fontSize: "14px", color: "#64748B", margin: "0 0 16px" }}>{helpError}</p>
+                                        <p style={{ fontFamily: "Urbanist", fontSize: "14px", color: "var(--text-tertiary)", margin: "0 0 16px" }}>{helpError}</p>
                                         <button
                                             type="button"
                                             className="section-action-btn"
@@ -814,11 +812,11 @@ export function HelpSupportView({
                         <HelpSkeleton />
                     ) : filteredArticles.length === 0 ? (
                         <div className="empty-state" style={{ width: "100%", padding: "40px 20px" }}>
-                            <FileText size={44} style={{ color: "#64748B", opacity: 0.7 }} />
-                            <h3 style={{ fontFamily: "Urbanist", fontWeight: 600, fontSize: "18px", color: "#0F172A", margin: "12px 0 6px" }}>
+                            <FileText size={44} style={{ color: "var(--text-tertiary)", opacity: 0.7 }} />
+                            <h3 style={{ fontFamily: "Urbanist", fontWeight: 600, fontSize: "18px", color: "var(--text-primary)", margin: "12px 0 6px" }}>
                                 No articles found
                             </h3>
-                            <p style={{ fontFamily: "Urbanist", fontSize: "14px", color: "#64748B", margin: "0 0 20px" }}>
+                            <p style={{ fontFamily: "Urbanist", fontSize: "14px", color: "var(--text-tertiary)", margin: "0 0 20px" }}>
                                 No articles match your current filter or search criteria.
                             </p>
                             <button

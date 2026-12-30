@@ -22,6 +22,8 @@ import {
   Layers,
 } from "lucide-react";
 import BoqVersionInfoModal from "./BoqVersionInfoModal";
+import { toast } from "@/components/ui/Toast";
+import ActionMenu from "@/components/ui/ActionMenu";
 
 export type BoqVersionRecord = {
   version: string;
@@ -567,7 +569,7 @@ export default function BoqTemplateVersions({
   const handleCreateNewVersion = (e: React.FormEvent) => {
     e.preventDefault();
     if (!newVerSummary.trim()) {
-      onNotice?.("Please provide a change summary for the new version.");
+      toast.error("Please provide a change summary for the new version.");
       return;
     }
 
@@ -669,7 +671,7 @@ export default function BoqTemplateVersions({
               <button
                 type="button"
                 onClick={() => setSearchQuery("")}
-                style={{ background: "none", border: "none", cursor: "pointer", color: "#64748B", padding: 0 }}
+                style={{ background: "none", border: "none", cursor: "pointer", color: "var(--text-tertiary)", padding: 0 }}
               >
                 <X size={14} />
               </button>
@@ -691,7 +693,7 @@ export default function BoqTemplateVersions({
 
               {filterMenuOpen && (
                 <div className="boq-versions-menu-popover" style={{ width: 200, top: "110%" }}>
-                  <div style={{ padding: "8px 12px", fontSize: 11, fontWeight: 700, color: "#94A3B8", textTransform: "uppercase" }}>
+                  <div style={{ padding: "8px 12px", fontSize: 11, fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase" }}>
                     Filter by Status
                   </div>
                   {["ALL", "PUBLISHED", "DRAFT", "SUPERSEDED", "ARCHIVED"].map((st) => (
@@ -704,7 +706,7 @@ export default function BoqTemplateVersions({
                         setCurrentPage(1);
                       }}
                     >
-                      {statusFilter === st && <Check size={14} color="#2563EB" />}
+                      {statusFilter === st && <Check size={14} color="var(--link)" />}
                       <span style={{ marginLeft: statusFilter === st ? 0 : 22 }}>
                         {st === "ALL" ? "All Statuses" : st}
                       </span>
@@ -736,54 +738,56 @@ export default function BoqTemplateVersions({
               </button>
 
               {actionMenuVersion === "toolbar" && (
-                <div className="boq-versions-menu-popover" ref={menuRef}>
-                  <button
-                    className="boq-versions-menu-item"
-                    onClick={() => {
-                      setSideBySide(!sideBySide);
-                      setActionMenuVersion(null);
-                    }}
-                  >
-                    <Sidebar size={14} /> {sideBySide ? "Full Table View" : "Split Panel View"}
-                  </button>
-                  <button
-                    className="boq-versions-menu-item"
-                    onClick={() => {
-                      handleExportHistory("csv");
-                      setActionMenuVersion(null);
-                    }}
-                  >
-                    <Download size={14} /> Export CSV
-                  </button>
-                  <button
-                    className="boq-versions-menu-item"
-                    onClick={() => {
-                      handleExportHistory("json");
-                      setActionMenuVersion(null);
-                    }}
-                  >
-                    <FileText size={14} /> Export JSON
-                  </button>
-                  <button
-                    className="boq-versions-menu-item"
-                    onClick={() => {
-                      setCompareModalOpen(true);
-                      setActionMenuVersion(null);
-                    }}
-                  >
-                    <GitCompare size={14} /> Compare Versions
-                  </button>
-                  <button
-                    className="boq-versions-menu-item"
-                    onClick={() => {
-                      onRefresh?.();
-                      onNotice?.("Refreshed template versions list.");
-                      setActionMenuVersion(null);
-                    }}
-                  >
-                    <RotateCcw size={14} /> Refresh List
-                  </button>
-                </div>
+                <ActionMenu>
+                  <div className="boq-versions-menu-popover" ref={menuRef}>
+                    <button
+                      className="boq-versions-menu-item"
+                      onClick={() => {
+                        setSideBySide(!sideBySide);
+                        setActionMenuVersion(null);
+                      }}
+                    >
+                      <Sidebar size={14} /> {sideBySide ? "Full Table View" : "Split Panel View"}
+                    </button>
+                    <button
+                      className="boq-versions-menu-item"
+                      onClick={() => {
+                        handleExportHistory("csv");
+                        setActionMenuVersion(null);
+                      }}
+                    >
+                      <Download size={14} /> Export CSV
+                    </button>
+                    <button
+                      className="boq-versions-menu-item"
+                      onClick={() => {
+                        handleExportHistory("json");
+                        setActionMenuVersion(null);
+                      }}
+                    >
+                      <FileText size={14} /> Export JSON
+                    </button>
+                    <button
+                      className="boq-versions-menu-item"
+                      onClick={() => {
+                        setCompareModalOpen(true);
+                        setActionMenuVersion(null);
+                      }}
+                    >
+                      <GitCompare size={14} /> Compare Versions
+                    </button>
+                    <button
+                      className="boq-versions-menu-item"
+                      onClick={() => {
+                        onRefresh?.();
+                        onNotice?.("Refreshed template versions list.");
+                        setActionMenuVersion(null);
+                      }}
+                    >
+                      <RotateCcw size={14} /> Refresh List
+                    </button>
+                  </div>
+                </ActionMenu>
               )}
             </div>
           </div>
@@ -907,7 +911,7 @@ export default function BoqTemplateVersions({
               <tbody>
                 {paginatedVersions.length === 0 ? (
                   <tr>
-                    <td colSpan={10} style={{ textAlign: "center", padding: "48px 20px", color: "#64748B" }}>
+                    <td colSpan={10} style={{ textAlign: "center", padding: "48px 20px", color: "var(--text-tertiary)" }}>
                       No versions found matching your filters.
                     </td>
                   </tr>
@@ -1048,64 +1052,66 @@ export default function BoqTemplateVersions({
                             </button>
 
                             {actionMenuVersion === v.version && (
-                              <div className="boq-versions-menu-popover" ref={menuRef}>
-                                <button
-                                  className="boq-versions-menu-item"
-                                  onClick={() => {
-                                    setSelectedVersion(v);
-                                    setDetailsModalOpen(true);
-                                    setActionMenuVersion(null);
-                                  }}
-                                >
-                                  <FileText size={14} /> View Details
-                                </button>
-                                <button
-                                  className="boq-versions-menu-item"
-                                  onClick={() => {
-                                    setSelectedVersion(v);
-                                    setDrawerOpen(true);
-                                    setActionMenuVersion(null);
-                                  }}
-                                >
-                                  <Eye size={14} /> Open Side Panel
-                                </button>
-                                <button
-                                  className="boq-versions-menu-item"
-                                  onClick={() => {
-                                    setSelectedVersion(v);
-                                    setCompareModalOpen(true);
-                                    setActionMenuVersion(null);
-                                  }}
-                                >
-                                  <GitCompare size={14} /> Compare vs Current
-                                </button>
-                                {v.status !== "PUBLISHED" && (
+                              <ActionMenu>
+                                <div className="boq-versions-menu-popover" ref={menuRef}>
                                   <button
                                     className="boq-versions-menu-item"
                                     onClick={() => {
-                                      onNotice?.(`Version ${v.version} restored as base template.`);
+                                      setSelectedVersion(v);
+                                      setDetailsModalOpen(true);
                                       setActionMenuVersion(null);
                                     }}
                                   >
-                                    <RotateCcw size={14} /> Restore Version
+                                    <FileText size={14} /> View Details
                                   </button>
-                                )}
-                                <button
-                                  className="boq-versions-menu-item"
-                                  onClick={() => {
-                                    const blob = new Blob([JSON.stringify(v, null, 2)], { type: "application/json" });
-                                    const url = URL.createObjectURL(blob);
-                                    const a = document.createElement("a");
-                                    a.href = url;
-                                    a.download = `version_${v.version}.json`;
-                                    a.click();
-                                    URL.revokeObjectURL(url);
-                                    setActionMenuVersion(null);
-                                  }}
-                                >
-                                  <Download size={14} /> Export JSON
-                                </button>
-                              </div>
+                                  <button
+                                    className="boq-versions-menu-item"
+                                    onClick={() => {
+                                      setSelectedVersion(v);
+                                      setDrawerOpen(true);
+                                      setActionMenuVersion(null);
+                                    }}
+                                  >
+                                    <Eye size={14} /> Open Side Panel
+                                  </button>
+                                  <button
+                                    className="boq-versions-menu-item"
+                                    onClick={() => {
+                                      setSelectedVersion(v);
+                                      setCompareModalOpen(true);
+                                      setActionMenuVersion(null);
+                                    }}
+                                  >
+                                    <GitCompare size={14} /> Compare vs Current
+                                  </button>
+                                  {v.status !== "PUBLISHED" && (
+                                    <button
+                                      className="boq-versions-menu-item"
+                                      onClick={() => {
+                                        onNotice?.(`Version ${v.version} restored as base template.`);
+                                        setActionMenuVersion(null);
+                                      }}
+                                    >
+                                      <RotateCcw size={14} /> Restore Version
+                                    </button>
+                                  )}
+                                  <button
+                                    className="boq-versions-menu-item"
+                                    onClick={() => {
+                                      const blob = new Blob([JSON.stringify(v, null, 2)], { type: "application/json" });
+                                      const url = URL.createObjectURL(blob);
+                                      const a = document.createElement("a");
+                                      a.href = url;
+                                      a.download = `version_${v.version}.json`;
+                                      a.click();
+                                      URL.revokeObjectURL(url);
+                                      setActionMenuVersion(null);
+                                    }}
+                                  >
+                                    <Download size={14} /> Export JSON
+                                  </button>
+                                </div>
+                              </ActionMenu>
                             )}
                           </div>
                         </td>
@@ -1185,7 +1191,7 @@ export default function BoqTemplateVersions({
                 <button
                   type="button"
                   onClick={() => setSideBySide(false)}
-                  style={{ background: "none", border: "none", cursor: "pointer", color: "#64748B" }}
+                  style={{ background: "none", border: "none", cursor: "pointer", color: "var(--text-tertiary)" }}
                 >
                   <X size={16} />
                 </button>
@@ -1351,14 +1357,14 @@ export default function BoqTemplateVersions({
                     setSideBySide(true);
                     setDrawerOpen(false);
                   }}
-                  style={{ background: "none", border: "none", cursor: "pointer", color: "#64748B" }}
+                  style={{ background: "none", border: "none", cursor: "pointer", color: "var(--text-tertiary)" }}
                 >
                   <Sidebar size={18} />
                 </button>
                 <button
                   type="button"
                   onClick={() => setDrawerOpen(false)}
-                  style={{ background: "none", border: "none", cursor: "pointer", color: "#64748B" }}
+                  style={{ background: "none", border: "none", cursor: "pointer", color: "var(--text-tertiary)" }}
                 >
                   <X size={20} />
                 </button>
@@ -1556,7 +1562,7 @@ export default function BoqTemplateVersions({
                 <button
                   type="button"
                   onClick={() => setNewVersionModalOpen(false)}
-                  style={{ background: "none", border: "none", cursor: "pointer", color: "#64748B" }}
+                  style={{ background: "none", border: "none", cursor: "pointer", color: "var(--text-tertiary)" }}
                 >
                   <X size={18} />
                 </button>
@@ -1564,7 +1570,7 @@ export default function BoqTemplateVersions({
 
               <div className="boq-versions-modal-body">
                 <div>
-                  <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "#0F172A", marginBottom: 6 }}>
+                  <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "var(--text-primary)", marginBottom: 6 }}>
                     Version Tag
                   </label>
                   <input
@@ -1578,7 +1584,7 @@ export default function BoqTemplateVersions({
                       height: 40,
                       padding: "0 12px",
                       borderRadius: 6,
-                      border: "1px solid #CBD5E1",
+                      border: "1px solid var(--border-strong)",
                       fontSize: 14,
                       outline: "none",
                     }}
@@ -1587,7 +1593,7 @@ export default function BoqTemplateVersions({
                 </div>
 
                 <div>
-                  <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "#0F172A", marginBottom: 6 }}>
+                  <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "var(--text-primary)", marginBottom: 6 }}>
                     Change Summary
                   </label>
                   <input
@@ -1601,7 +1607,7 @@ export default function BoqTemplateVersions({
                       height: 40,
                       padding: "0 12px",
                       borderRadius: 6,
-                      border: "1px solid #CBD5E1",
+                      border: "1px solid var(--border-strong)",
                       fontSize: 14,
                       outline: "none",
                     }}
@@ -1610,7 +1616,7 @@ export default function BoqTemplateVersions({
                 </div>
 
                 <div>
-                  <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "#0F172A", marginBottom: 6 }}>
+                  <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "var(--text-primary)", marginBottom: 6 }}>
                     Change Detail (Optional)
                   </label>
                   <textarea
@@ -1622,7 +1628,7 @@ export default function BoqTemplateVersions({
                       boxSizing: "border-box",
                       padding: "10px 12px",
                       borderRadius: 6,
-                      border: "1px solid #CBD5E1",
+                      border: "1px solid var(--border-strong)",
                       fontSize: 14,
                       fontFamily: "inherit",
                       outline: "none",
@@ -1636,7 +1642,7 @@ export default function BoqTemplateVersions({
                 <button
                   type="button"
                   className="boq-versions-btn"
-                  style={{ background: "transparent", border: "1px solid #CBD5E1", color: "#64748B", padding: "0 16px" }}
+                  style={{ background: "transparent", border: "1px solid var(--border-strong)", color: "var(--text-tertiary)", padding: "0 16px" }}
                   onClick={() => setNewVersionModalOpen(false)}
                 >
                   Cancel
@@ -1662,7 +1668,7 @@ export default function BoqTemplateVersions({
               <button
                 type="button"
                 onClick={() => setCompareModalOpen(false)}
-                style={{ background: "none", border: "none", cursor: "pointer", color: "#64748B" }}
+                style={{ background: "none", border: "none", cursor: "pointer", color: "var(--text-tertiary)" }}
               >
                 <X size={18} />
               </button>
@@ -1671,12 +1677,12 @@ export default function BoqTemplateVersions({
             <div className="boq-versions-modal-body">
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
                 {/* Current Published */}
-                <div style={{ background: "#F8FAFC", border: "1px solid #E2E8F0", borderRadius: 8, padding: 14 }}>
+                <div style={{ background: "var(--surface-2)", border: "1px solid var(--border-default)", borderRadius: 8, padding: 14 }}>
                   <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 8 }}>
                     <span className="boq-ver-tag">{currentPublishedVer}</span>
                     <span className="boq-ver-badge published">PUBLISHED</span>
                   </div>
-                  <div style={{ fontSize: 13, color: "#64748B", marginBottom: 12 }}>Current Baseline</div>
+                  <div style={{ fontSize: 13, color: "var(--text-tertiary)", marginBottom: 12 }}>Current Baseline</div>
                   <div style={{ fontSize: 13, display: "flex", flexDirection: "column", gap: 6 }}>
                     <div><b>Sections:</b> {template.sections || 18}</div>
                     <div><b>Items:</b> {template.items || 186}</div>
@@ -1686,14 +1692,14 @@ export default function BoqTemplateVersions({
                 </div>
 
                 {/* Selected Version */}
-                <div style={{ background: "#EFF6FF", border: "1px solid #BFDBFE", borderRadius: 8, padding: 14 }}>
+                <div style={{ background: "var(--info-bg)", border: "1px solid var(--info-border)", borderRadius: 8, padding: 14 }}>
                   <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 8 }}>
                     <span className="boq-ver-tag">{selectedVersion?.version}</span>
                     <span className={`boq-ver-badge ${selectedVersion?.status.toLowerCase()}`}>
                       {selectedVersion?.status}
                     </span>
                   </div>
-                  <div style={{ fontSize: 13, color: "#2563EB", marginBottom: 12 }}>Comparison Target</div>
+                  <div style={{ fontSize: 13, color: "var(--link)", marginBottom: 12 }}>Comparison Target</div>
                   <div style={{ fontSize: 13, display: "flex", flexDirection: "column", gap: 6 }}>
                     <div><b>Sections:</b> {template.sections || 18}</div>
                     <div><b>Items:</b> {(template.items || 186) + (typeof selectedVersion?.changes === "number" ? selectedVersion.changes : 0)}</div>
@@ -1703,9 +1709,9 @@ export default function BoqTemplateVersions({
                 </div>
               </div>
 
-              <div style={{ borderTop: "1px solid #E2E8F0", paddingTop: 14 }}>
-                <span style={{ fontSize: 13, fontWeight: 600, color: "#0F172A" }}>Change Deltas</span>
-                <p style={{ fontSize: 13, color: "#64748B", margin: "4px 0 0 0" }}>
+              <div style={{ borderTop: "1px solid var(--border-default)", paddingTop: 14 }}>
+                <span style={{ fontSize: 13, fontWeight: 600, color: "var(--text-primary)" }}>Change Deltas</span>
+                <p style={{ fontSize: 13, color: "var(--text-tertiary)", margin: "4px 0 0 0" }}>
                   {selectedVersion?.changeDetail || selectedVersion?.changeSummary}
                 </p>
               </div>

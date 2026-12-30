@@ -11,6 +11,9 @@ import {
 import PreferenceSegmentedControl, {
     SegmentedOption,
 } from "./PreferenceSegmentedControl";
+import { toast } from "@/components/ui/Toast";
+import { useTheme } from "@/components/ThemeProvider";
+import { DARK_ENABLED } from "@/lib/theme";
 
 interface PreferencesSettingsProps {
     overview?: SettingsOverview | null;
@@ -57,7 +60,10 @@ export default function PreferencesSettings({
     overview,
     onPreferencesUpdated,
 }: PreferencesSettingsProps) {
-    const [theme, setTheme] = useState<ThemeType>("light");
+    const [savedTheme, setTheme] = useState<ThemeType>("light");
+    const themeEngine = useTheme();
+    // With dark mode on, the engine holds the choice; otherwise this form does, as before.
+    const theme = DARK_ENABLED ? themeEngine.preference : savedTheme;
     const [density, setDensity] = useState<DensityType>("comfortable");
     const [landingPage, setLandingPage] = useState("dashboard");
     const [projectView, setProjectView] = useState<ProjectViewType>("table");
@@ -65,8 +71,6 @@ export default function PreferencesSettings({
 
     const [loading, setLoading] = useState(false);
     const [saving, setSaving] = useState(false);
-    const [errorMsg, setErrorMsg] = useState<string | null>(null);
-    const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
     // Populate initial state from overview or fetch
     useEffect(() => {
@@ -109,18 +113,21 @@ export default function PreferencesSettings({
         landingPage?: string;
         projectView?: ProjectViewType;
         emailDigest?: string;
-    }) => {
+    }, rollback?: () => void) => {
         setSaving(true);
-        setErrorMsg(null);
         try {
             await updateUserPreferences(patch);
-            setSuccessMsg("Preferences saved");
-            setTimeout(() => setSuccessMsg(null), 2500);
+            toast.success("Preferences saved");
             if (onPreferencesUpdated) {
                 onPreferencesUpdated();
             }
         } catch (err: unknown) {
-            setErrorMsg(err instanceof Error ? err.message : "Failed to update preferences.");
+            rollback?.();
+            toast.error(
+                typeof navigator !== "undefined" && navigator.onLine === false
+                    ? "You're offline, so the change was not saved."
+                    : err instanceof Error ? err.message : "Failed to update preferences."
+            );
         } finally {
             setSaving(false);
         }
@@ -128,7 +135,13 @@ export default function PreferencesSettings({
 
     const handleThemeChange = (newTheme: ThemeType) => {
         setTheme(newTheme);
-        handleSaveField({ theme: newTheme });
+        if (!DARK_ENABLED) {
+            handleSaveField({ theme: newTheme });
+            return;
+        }
+        const previous = themeEngine.preference;
+        themeEngine.setPreference(newTheme);
+        handleSaveField({ theme: newTheme }, () => themeEngine.setPreference(previous));
     };
 
     const handleDensityChange = (newDensity: DensityType) => {
@@ -153,7 +166,6 @@ export default function PreferencesSettings({
 
     const handleSaveAllPreferences = async () => {
         setSaving(true);
-        setErrorMsg(null);
         try {
             await updateUserPreferences({
                 theme,
@@ -162,13 +174,12 @@ export default function PreferencesSettings({
                 projectView,
                 emailDigest,
             });
-            setSuccessMsg("Changes saved successfully.");
-            setTimeout(() => setSuccessMsg(null), 3000);
+            toast.success("Changes saved successfully.");
             if (onPreferencesUpdated) {
                 onPreferencesUpdated();
             }
         } catch (err: unknown) {
-            setErrorMsg(err instanceof Error ? err.message : "Failed to update preferences.");
+            toast.error(err instanceof Error ? err.message : "Failed to update preferences.");
         } finally {
             setSaving(false);
         }
@@ -186,16 +197,6 @@ export default function PreferencesSettings({
 
     return (
         <div className="preferences-cards-stack">
-            {errorMsg && (
-                <div className="notice-banner error" role="alert" style={{ marginBottom: 16 }}>
-                    <span>{errorMsg}</span>
-                </div>
-            )}
-            {successMsg && (
-                <div className="notice-banner success" role="status" style={{ marginBottom: 16 }}>
-                    <span>{successMsg}</span>
-                </div>
-            )}
 
             {/* ── CARD 1: DISPLAY ── */}
             <section className="preferences-target-card">
@@ -217,6 +218,13 @@ export default function PreferencesSettings({
                                     disabled={saving}
                                 />
                             </div>
+                            {DARK_ENABLED && (
+                                <span className="pref-theme-hint" aria-live="polite">
+                                    {theme === "system"
+                                        ? `Follows your device. Showing ${themeEngine.resolved} now.`
+                                        : `Always ${theme}, whatever your device is set to.`}
+                                </span>
+                            )}
                         </div>
 
                         {/* Density Box */}

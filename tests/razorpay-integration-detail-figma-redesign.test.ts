@@ -43,14 +43,14 @@ describe("Razorpay Integration Details Page Figma Redesign Test Suite", () => {
         it("renders back button with ArrowLeft icon, Urbanist 500 font, and #475569 color", () => {
             expect(integrationDetailCode).toContain("intg-detail-back-btn");
             expect(integrationDetailCode).toContain("<ArrowLeft");
-            expect(cssContent).toMatch(/\.intg-detail-back-btn\s*\{[^}]*color:\s*#475569/);
+            expect(cssContent).toMatch(/\.intg-detail-back-btn\s*\{[^}]*color:\s*var\(--text-secondary\)/);
             expect(cssContent).toMatch(/\.intg-detail-back-btn\s*\{[^}]*font-family:\s*'Urbanist'/);
         });
 
         it("renders 52x52px white icon wrap with 8px radius and 24x24px icon inside", () => {
             expect(cssContent).toMatch(/\.razorpay-integration-page\s+\.intg-detail-icon-wrap\s*\{[^}]*width:\s*52px/);
             expect(cssContent).toMatch(/\.razorpay-integration-page\s+\.intg-detail-icon-wrap\s*\{[^}]*height:\s*52px/);
-            expect(cssContent).toMatch(/\.intg-detail-icon-wrap\s*\{[^}]*background:\s*#FFFFFF/);
+            expect(cssContent).toMatch(/\.intg-detail-icon-wrap\s*\{[^}]*background:\s*var\(--surface-1\)/);
             expect(cssContent).toMatch(/\.intg-detail-icon-wrap\s*\{[^}]*border-radius:\s*8px/);
             expect(cssContent).toMatch(/\.razorpay-integration-page\s+\.intg-detail-icon-img\s*\{[^}]*width:\s*24px/);
             expect(cssContent).toMatch(/\.razorpay-integration-page\s+\.intg-detail-icon-img\s*\{[^}]*height:\s*24px/);
@@ -60,9 +60,9 @@ describe("Razorpay Integration Details Page Figma Redesign Test Suite", () => {
             expect(integrationDetailCode).toContain("Razorpay Integration");
             expect(integrationDetailCode).toContain("Start receiving payments from your clients on the invoices created.");
             expect(cssContent).toMatch(/\.intg-detail-title\s*\{[^}]*font-size:\s*24px/);
-            expect(cssContent).toMatch(/\.intg-detail-title\s*\{[^}]*color:\s*#0F172A/);
-            expect(cssContent).toMatch(/\.intg-detail-status-connected\s*\{[^}]*background:\s*rgba\(22,\s*163,\s*74,\s*0\.12\)/);
-            expect(cssContent).toMatch(/\.intg-detail-status-connected\s*\{[^}]*color:\s*#16A34A/);
+            expect(cssContent).toMatch(/\.intg-detail-title\s*\{[^}]*color:\s*var\(--text-primary\)/);
+            expect(cssContent).toMatch(/\.intg-detail-status-connected\s*\{[^}]*background:\s*color-mix\(in srgb, var\(--success-solid\) 12%, transparent\)/);
+            expect(cssContent).toMatch(/\.intg-detail-status-connected\s*\{[^}]*color:\s*var\(--success-solid\)/);
         });
 
         it("renders sync status and Pause / Resume integration actions with mutation handlers", () => {
@@ -86,7 +86,7 @@ describe("Razorpay Integration Details Page Figma Redesign Test Suite", () => {
             expect(cssContent).toMatch(/\.razorpay-kpi-card\s*\{[^}]*height:\s*120px/);
             expect(cssContent).toMatch(/\.razorpay-kpi-card\s*\{[^}]*padding:\s*20px/);
             expect(cssContent).toMatch(/\.razorpay-kpi-card\s*\{[^}]*border-radius:\s*6px/);
-            expect(cssContent).toMatch(/\.razorpay-kpi-card\s*\{[^}]*background:\s*rgba\(255,\s*255,\s*255,\s*0\.6\)/);
+            expect(cssContent).toMatch(/\.razorpay-kpi-card\s*\{[^}]*background:\s*color-mix\(in srgb, var\(--surface-1\) 60%, transparent\)/);
         });
 
         it("renders all four KPI categories: Account Received, Amount Due, Total Pending, Failed Payments", () => {
@@ -95,9 +95,9 @@ describe("Razorpay Integration Details Page Figma Redesign Test Suite", () => {
             expect(paymentDashboardCode).toContain("Total Pending");
             expect(paymentDashboardCode).toContain("Failed Payments");
             expect(cssContent).toMatch(/\.razorpay-kpi-label\s*\{[^}]*font-size:\s*14px/);
-            expect(cssContent).toMatch(/\.razorpay-kpi-label\s*\{[^}]*color:\s*#64748B/);
+            expect(cssContent).toMatch(/\.razorpay-kpi-label\s*\{[^}]*color:\s*var\(--text-tertiary\)/);
             expect(cssContent).toMatch(/\.razorpay-kpi-value\s*\{[^}]*font-size:\s*24px/);
-            expect(cssContent).toMatch(/\.razorpay-kpi-value\s*\{[^}]*color:\s*#0F172A/);
+            expect(cssContent).toMatch(/\.razorpay-kpi-value\s*\{[^}]*color:\s*var\(--text-primary\)/);
         });
 
         it("renders dynamic period-over-period comparison trends with vs last month subtitle", () => {
@@ -119,7 +119,7 @@ describe("Razorpay Integration Details Page Figma Redesign Test Suite", () => {
 
         it("styles both chart cards with frosted surface, 20px padding, and 335px minimum height", () => {
             expect(cssContent).toContain(".razorpay-chart-card");
-            expect(cssContent).toMatch(/\.razorpay-chart-card\s*\{[^}]*background:\s*rgba\(255,\s*255,\s*255,\s*0\.6\)/);
+            expect(cssContent).toMatch(/\.razorpay-chart-card\s*\{[^}]*background:\s*color-mix\(in srgb, var\(--surface-1\) 60%, transparent\)/);
             expect(cssContent).toMatch(/\.razorpay-chart-card\s*\{[^}]*border-radius:\s*6px/);
             expect(cssContent).toMatch(/\.razorpay-chart-card\s*\{[^}]*min-height:\s*335px/);
             expect(cssContent).toMatch(/\.razorpay-chart-card\s*\{[^}]*padding:\s*20px/);
@@ -132,7 +132,7 @@ describe("Razorpay Integration Details Page Figma Redesign Test Suite", () => {
             expect(paymentBarChartCode).toContain("This Month");
             expect(paymentBarChartCode).toContain("Last 6 Months");
             expect(paymentBarChartCode).toContain("This Year");
-            expect(cssContent).toMatch(/\.razorpay-dropdown-btn\s*\{[^}]*border:\s*1px\s*solid\s*#E2E8F0/);
+            expect(cssContent).toMatch(/\.razorpay-dropdown-btn\s*\{[^}]*border:\s*1px\s*solid\s*var\(--border-default\)/);
             expect(cssContent).toMatch(/\.razorpay-dropdown-btn\s*\{[^}]*border-radius:\s*8px/);
         });
 
@@ -140,9 +140,9 @@ describe("Razorpay Integration Details Page Figma Redesign Test Suite", () => {
             expect(paymentBarChartCode).toContain("Amount Received");
             expect(paymentBarChartCode).toContain("Amount Due");
             expect(paymentBarChartCode).toContain("Total Pending");
-            expect(cssContent).toMatch(/\.swatch-green\s*\{[^}]*background:\s*#16A34A/);
-            expect(cssContent).toMatch(/\.swatch-amber\s*\{[^}]*background:\s*#FAB000/);
-            expect(cssContent).toMatch(/\.swatch-blue\s*\{[^}]*background:\s*#2563EB/);
+            expect(cssContent).toMatch(/\.swatch-green\s*\{[^}]*background:\s*var\(--x-bg-16a34a\)/);
+            expect(cssContent).toMatch(/\.swatch-amber\s*\{[^}]*background:\s*var\(--x-bg-fab000\)/);
+            expect(cssContent).toMatch(/\.swatch-blue\s*\{[^}]*background:\s*var\(--brand\)/);
         });
 
         it("renders dynamic multi-bar chart with Y-axis scale, #E7E7E7 grid lines, and grouped bars", () => {
@@ -152,7 +152,7 @@ describe("Razorpay Integration Details Page Figma Redesign Test Suite", () => {
             expect(paymentBarChartCode).toContain("bar-green");
             expect(paymentBarChartCode).toContain("bar-amber");
             expect(paymentBarChartCode).toContain("bar-blue");
-            expect(cssContent).toMatch(/\.razorpay-grid-line\s*\{[^}]*background:\s*#E7E7E7/);
+            expect(cssContent).toMatch(/\.razorpay-grid-line\s*\{[^}]*background:\s*var\(--x-bg-e7e7e7\)/);
             expect(cssContent).toMatch(/\.razorpay-bar\s*\{[^}]*border-radius:\s*2px\s*2px\s*0\s*0/);
         });
 
@@ -163,16 +163,16 @@ describe("Razorpay Integration Details Page Figma Redesign Test Suite", () => {
             expect(paymentStatusDonutCode).toContain("razorpay-donut-count");
             expect(paymentStatusDonutCode).toContain("Transactions");
             expect(cssContent).toMatch(/\.razorpay-donut-count\s*\{[^}]*font-size:\s*16px/);
-            expect(cssContent).toMatch(/\.razorpay-donut-count\s*\{[^}]*color:\s*#0F172A/);
+            expect(cssContent).toMatch(/\.razorpay-donut-count\s*\{[^}]*color:\s*var\(--text-primary\)/);
         });
 
         it("renders Payment by Status legend with Successful #24A967, Pending #FD9536, and Failed #DC2626 counts and percentages (Frame 92)", () => {
             expect(paymentStatusDonutCode).toContain("Successful");
             expect(paymentStatusDonutCode).toContain("Pending");
             expect(paymentStatusDonutCode).toContain("Failed");
-            expect(cssContent).toMatch(/\.dot-successful\s*\{[^}]*background:\s*#24A967/);
-            expect(cssContent).toMatch(/\.dot-pending\s*\{[^}]*background:\s*#FD9536/);
-            expect(cssContent).toMatch(/\.dot-failed\s*\{[^}]*background:\s*#DC2626/);
+            expect(cssContent).toMatch(/\.dot-successful\s*\{[^}]*background:\s*var\(--x-bg-24a967\)/);
+            expect(cssContent).toMatch(/\.dot-pending\s*\{[^}]*background:\s*var\(--x-bg-fd9536\)/);
+            expect(cssContent).toMatch(/\.dot-failed\s*\{[^}]*background:\s*var\(--danger-fill\)/);
         });
     });
 
@@ -181,7 +181,7 @@ describe("Razorpay Integration Details Page Figma Redesign Test Suite", () => {
             expect(transactionsTableCode).toContain("Recent Transactions");
             expect(transactionsTableCode).toContain("View All Transactions");
             expect(transactionsTableCode).toContain('href="/invoices"');
-            expect(cssContent).toMatch(/\.razorpay-view-all-link\s*\{[^}]*color:\s*#2563EB/);
+            expect(cssContent).toMatch(/\.razorpay-view-all-link\s*\{[^}]*color:\s*var\(--link\)/);
         });
 
         it("renders table header matching Figma Frame 57 with #E4ECFB background, 36px height, and uppercase titles", () => {
@@ -194,15 +194,15 @@ describe("Razorpay Integration Details Page Figma Redesign Test Suite", () => {
             expect(transactionsTableCode).toContain("th-method");
             expect(transactionsTableCode).toContain("th-timestamp");
             expect(transactionsTableCode).toContain("th-status");
-            expect(cssContent).toMatch(/\.razorpay-table thead tr\s*\{[^}]*background:\s*#E4ECFB/);
+            expect(cssContent).toMatch(/\.razorpay-table thead tr\s*\{[^}]*background:\s*var\(--tint-blue-3\)/);
             expect(cssContent).toMatch(/\.razorpay-table thead tr\s*\{[^}]*height:\s*36px/);
             expect(cssContent).toMatch(/\.razorpay-table th\s*\{[^}]*text-transform:\s*uppercase/);
-            expect(cssContent).toMatch(/\.razorpay-table th\s*\{[^}]*color:\s*#64748B/);
+            expect(cssContent).toMatch(/\.razorpay-table th\s*\{[^}]*color:\s*var\(--text-tertiary\)/);
         });
 
         it("renders table rows with 56px height and #EBEBEB divider", () => {
             expect(cssContent).toMatch(/\.razorpay-table-row\s*\{[^}]*height:\s*56px/);
-            expect(cssContent).toMatch(/\.razorpay-table-row\s*\{[^}]*border-bottom:\s*1px\s*solid\s*#EBEBEB/);
+            expect(cssContent).toMatch(/\.razorpay-table-row\s*\{[^}]*border-bottom:\s*1px\s*solid\s*var\(--border-neutral\)/);
         });
 
         it("renders Method badges (Card, UPI, Net Banking, Wallet) with dedicated Figma color themes", () => {
@@ -211,27 +211,27 @@ describe("Razorpay Integration Details Page Figma Redesign Test Suite", () => {
             expect(transactionsTableCode).toContain("method-upi");
             expect(transactionsTableCode).toContain("method-netbanking");
             expect(transactionsTableCode).toContain("method-wallet");
-            expect(cssContent).toMatch(/\.method-card\s*\{[^}]*color:\s*#2563EB/);
-            expect(cssContent).toMatch(/\.method-upi\s*\{[^}]*color:\s*#533AFD/);
-            expect(cssContent).toMatch(/\.method-netbanking\s*\{[^}]*color:\s*#D97706/);
-            expect(cssContent).toMatch(/\.method-wallet\s*\{[^}]*color:\s*#16A34A/);
+            expect(cssContent).toMatch(/\.method-card\s*\{[^}]*color:\s*var\(--link\)/);
+            expect(cssContent).toMatch(/\.method-upi\s*\{[^}]*color:\s*var\(--x-text-533afd\)/);
+            expect(cssContent).toMatch(/\.method-netbanking\s*\{[^}]*color:\s*var\(--warning-solid\)/);
+            expect(cssContent).toMatch(/\.method-wallet\s*\{[^}]*color:\s*var\(--success-solid\)/);
         });
 
         it("renders Status chips (SUCCESS, PENDING, FAILED) matching Figma badges", () => {
             expect(transactionsTableCode).toContain("chip-successful");
             expect(transactionsTableCode).toContain("chip-pending");
             expect(transactionsTableCode).toContain("chip-failed");
-            expect(cssContent).toMatch(/\.chip-successful\s*\{[^}]*color:\s*#16A34A/);
-            expect(cssContent).toMatch(/\.chip-pending\s*\{[^}]*color:\s*#D97706/);
-            expect(cssContent).toMatch(/\.chip-failed\s*\{[^}]*color:\s*#DC2626/);
+            expect(cssContent).toMatch(/\.chip-successful\s*\{[^}]*color:\s*var\(--success-solid\)/);
+            expect(cssContent).toMatch(/\.chip-pending\s*\{[^}]*color:\s*var\(--warning-solid\)/);
+            expect(cssContent).toMatch(/\.chip-failed\s*\{[^}]*color:\s*var\(--danger-solid\)/);
         });
 
         it("renders 2-line timestamp with 14px 500 date and 12px 400 time", () => {
             expect(transactionsTableCode).toContain("timestamp-stack");
             expect(transactionsTableCode).toContain("timestamp-date");
             expect(transactionsTableCode).toContain("timestamp-time");
-            expect(cssContent).toMatch(/\.timestamp-date\s*\{[^}]*color:\s*#0F172A/);
-            expect(cssContent).toMatch(/\.timestamp-time\s*\{[^}]*color:\s*#64748B/);
+            expect(cssContent).toMatch(/\.timestamp-date\s*\{[^}]*color:\s*var\(--text-primary\)/);
+            expect(cssContent).toMatch(/\.timestamp-time\s*\{[^}]*color:\s*var\(--text-tertiary\)/);
         });
 
         it("integrates Pagination with Total Transactions label and items per page selector", () => {

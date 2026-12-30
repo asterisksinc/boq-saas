@@ -51,8 +51,8 @@ export default function DeleteConfirmDialog({
                 width: 36,
                 height: 36,
                 borderRadius: "50%",
-                background: "#FEF2F2",
-                color: "#EF4444",
+                background: "var(--danger-bg)",
+                color: "var(--danger-bright)",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
@@ -75,9 +75,9 @@ export default function DeleteConfirmDialog({
         </div>
 
         <div className="mb-modal-body">
-          <p style={{ margin: 0, fontSize: 14, color: "#64748B", lineHeight: 1.5 }}>
+          <p style={{ margin: 0, fontSize: 14, color: "var(--text-tertiary)", lineHeight: 1.5 }}>
             Are you sure you want to permanently delete{" "}
-            <strong style={{ color: "#0F172A" }}>{moodBoard.name}</strong>?
+            <strong style={{ color: "var(--text-primary)" }}>{moodBoard.name}</strong>?
             This will remove all associated concept images and cannot be undone.
           </p>
         </div>

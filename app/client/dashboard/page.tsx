@@ -1,5 +1,6 @@
 "use client";
 
+import { InlineLoader } from "@/components/Preloader";
 import { useEffect, useState, useMemo, useCallback, Suspense } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -80,30 +81,30 @@ function AnalyticsEmptyIllustration() {
             <div className="fig-illustration-card">
                 <div className="fig-illustration-badge">
                     <svg width="17" height="17" viewBox="0 0 17 17" fill="none">
-                        <path d="M2.5 12.5L6.5 8.5L9.5 11.5L14.5 4.5" stroke="#2563EB" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-                        <path d="M10.5 4.5H14.5V8.5" stroke="#2563EB" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                        <path d="M2.5 12.5L6.5 8.5L9.5 11.5L14.5 4.5" stroke="var(--link)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                        <path d="M10.5 4.5H14.5V8.5" stroke="var(--link)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
                     </svg>
                 </div>
                 <svg width="147" height="92" viewBox="0 0 146.36 92" fill="none" className="fig-illustration-svg">
-                    <rect x="10.45" y="57.55" width="6.97" height="24.39" rx="1" fill="#2563EB" fillOpacity="0.1" />
-                    <rect x="34.15" y="48.48" width="6.97" height="33.45" rx="1" fill="#2563EB" fillOpacity="0.1" />
-                    <rect x="57.85" y="57.55" width="6.97" height="24.39" rx="1" fill="#2563EB" fillOpacity="0.1" />
-                    <rect x="81.55" y="45.70" width="6.97" height="36.24" rx="1" fill="#2563EB" fillOpacity="0.1" />
-                    <rect x="105.24" y="54.76" width="6.97" height="27.18" rx="1" fill="#2563EB" fillOpacity="0.1" />
-                    <rect x="128.94" y="37.33" width="6.97" height="44.61" rx="1" fill="#2563EB" fillOpacity="0.1" />
+                    <rect x="10.45" y="57.55" width="6.97" height="24.39" rx="1" fill="var(--link)" fillOpacity="0.1" />
+                    <rect x="34.15" y="48.48" width="6.97" height="33.45" rx="1" fill="var(--link)" fillOpacity="0.1" />
+                    <rect x="57.85" y="57.55" width="6.97" height="24.39" rx="1" fill="var(--link)" fillOpacity="0.1" />
+                    <rect x="81.55" y="45.70" width="6.97" height="36.24" rx="1" fill="var(--link)" fillOpacity="0.1" />
+                    <rect x="105.24" y="54.76" width="6.97" height="27.18" rx="1" fill="var(--link)" fillOpacity="0.1" />
+                    <rect x="128.94" y="37.33" width="6.97" height="44.61" rx="1" fill="var(--link)" fillOpacity="0.1" />
                     <polyline
                         points="13.94,52.67 37.64,43.61 61.33,52.67 85.03,40.82 108.73,49.88 132.42,32.45"
-                        stroke="#2563EB"
+                        stroke="var(--link)"
                         strokeWidth="0.7"
                         strokeOpacity="0.2"
                         fill="none"
                     />
-                    <circle cx="13.94" cy="52.67" r="2.09" fill="#2563EB" />
-                    <circle cx="37.64" cy="43.61" r="2.09" fill="#2563EB" />
-                    <circle cx="61.33" cy="52.67" r="2.09" fill="#2563EB" />
-                    <circle cx="85.03" cy="40.82" r="2.09" fill="#2563EB" />
-                    <circle cx="108.73" cy="49.88" r="2.09" fill="#2563EB" />
-                    <circle cx="132.42" cy="32.45" r="2.09" fill="#2563EB" />
+                    <circle cx="13.94" cy="52.67" r="2.09" fill="var(--link)" />
+                    <circle cx="37.64" cy="43.61" r="2.09" fill="var(--link)" />
+                    <circle cx="61.33" cy="52.67" r="2.09" fill="var(--link)" />
+                    <circle cx="85.03" cy="40.82" r="2.09" fill="var(--link)" />
+                    <circle cx="108.73" cy="49.88" r="2.09" fill="var(--link)" />
+                    <circle cx="132.42" cy="32.45" r="2.09" fill="var(--link)" />
                 </svg>
             </div>
             <span className="fig-ambient-pill right" />
@@ -133,11 +134,11 @@ function Metric({
                     <small className={`fig-metric-trend ${trend}`}>
                         {trend === "up" ? (
                             <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
-                                <path d="M7 11V3M7 3L3.5 6.5M7 3L10.5 6.5" stroke="#16A34A" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                                <path d="M7 11V3M7 3L3.5 6.5M7 3L10.5 6.5" stroke="var(--success-solid)" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
                             </svg>
                         ) : (
                             <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
-                                <path d="M7 3V11M7 11L3.5 7.5M7 11L10.5 7.5" stroke="#DC2626" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                                <path d="M7 3V11M7 11L3.5 7.5M7 11L10.5 7.5" stroke="var(--danger-solid)" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
                             </svg>
                         )}
                         <span>{trendValue}</span>
@@ -192,8 +193,8 @@ function DynamicChart({ data, currency }: { data: ChartPoint[]; currency: string
             <svg viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none" aria-label="Estimated and actual values">
                 <defs>
                     <linearGradient id="clientActualFill" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="#2563eb" stopOpacity="0.28" />
-                        <stop offset="100%" stopColor="#2563eb" stopOpacity="0.02" />
+                        <stop offset="0%" stopColor="var(--link)" stopOpacity="0.28" />
+                        <stop offset="100%" stopColor="var(--link)" stopOpacity="0.02" />
                     </linearGradient>
                 </defs>
                 {actualFillPath && <path className="fig-actual-fill" d={actualFillPath} fill="url(#clientActualFill)" />}
@@ -223,9 +224,9 @@ function DynamicChart({ data, currency }: { data: ChartPoint[]; currency: string
                             />
                             {isHovered && (
                                 <>
-                                    <line x1={x} y1={0} x2={x} y2={chartHeight} stroke="#2563eb" strokeDasharray="3 3" opacity={0.5} />
-                                    <circle cx={x} cy={yAct} r={5} fill="#ffffff" stroke="#2563eb" strokeWidth={2.5} />
-                                    <circle cx={x} cy={toY(d.estimated)} r={4} fill="#ffffff" stroke="#64748b" strokeWidth={2} />
+                                    <line x1={x} y1={0} x2={x} y2={chartHeight} stroke="var(--link)" strokeDasharray="3 3" opacity={0.5} />
+                                    <circle cx={x} cy={yAct} r={5} fill="var(--on-brand)" stroke="var(--link)" strokeWidth={2.5} />
+                                    <circle cx={x} cy={toY(d.estimated)} r={4} fill="var(--on-brand)" stroke="var(--text-tertiary)" strokeWidth={2} />
                                 </>
                             )}
                         </g>
@@ -294,7 +295,7 @@ function ClientQuickActions() {
             <div>
                 {actions.map(({ Icon, label, path }) => (
                     <button type="button" key={label} onClick={() => router.push(path)}>
-                        <Icon size={20} color="#64748B" />
+                        <Icon size={20} color="var(--text-tertiary)" />
                         <span>{label}</span>
                     </button>
                 ))}
@@ -415,12 +416,11 @@ function ClientDashboardContent() {
                     <div className="fig-dashboard-layout fig-dashboard-loading" aria-label="Loading dashboard">
                         <div className="fig-dashboard-left">
                             <div className="client-loading-card" style={{ minHeight: 471 }}>
-                                <Loader2 className="animate-spin" size={32} color="#2563EB" />
-                                <span>Loading analytics...</span>
+                                <InlineLoader label="Loading analytics..." />
                             </div>
                             <div className="fig-dashboard-bottom">
                                 <div className="client-loading-card" style={{ minHeight: 299 }}>
-                                    <Loader2 className="animate-spin" size={28} color="#2563EB" />
+                                    <Loader2 className="animate-spin" size={28} color="var(--link)" />
                                 </div>
                                 <div className="fig-dashboard-stack">
                                     <div className="client-loading-card" style={{ minHeight: 145 }} />
@@ -731,7 +731,7 @@ export default function ClientDashboardPage() {
                         <div className="fig-dashboard-layout fig-dashboard-loading">
                             <div className="fig-dashboard-left">
                                 <div className="client-loading-card" style={{ minHeight: 471 }}>
-                                    <Loader2 className="animate-spin" size={36} color="#2563EB" />
+                                    <Loader2 className="animate-spin" size={36} color="var(--link)" />
                                     <span>Opening Overview...</span>
                                 </div>
                             </div>

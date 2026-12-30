@@ -1,5 +1,6 @@
 "use client";
 
+import { InlineLoader } from "@/components/Preloader";
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -205,7 +206,7 @@ export default function TemplateActivity({ templateId }: TemplateActivityProps) 
                     }}
                   >
                     <span style={{ textTransform: "capitalize" }}>{cat}</span>
-                    {category === cat && <CheckCircle2 size={14} color="#2563EB" />}
+                    {category === cat && <CheckCircle2 size={14} color="var(--link)" />}
                   </button>
                 ))}
               </div>
@@ -246,7 +247,7 @@ export default function TemplateActivity({ templateId }: TemplateActivityProps) 
                     }}
                   >
                     <span>{item.label}</span>
-                    {dateRange === item.id && <CheckCircle2 size={14} color="#2563EB" />}
+                    {dateRange === item.id && <CheckCircle2 size={14} color="var(--link)" />}
                   </button>
                 ))}
               </div>
@@ -374,7 +375,7 @@ export default function TemplateActivity({ templateId }: TemplateActivityProps) 
                 }}
               >
                 <span>Newest First</span>
-                {sort === "newest" && <CheckCircle2 size={14} color="#2563EB" />}
+                {sort === "newest" && <CheckCircle2 size={14} color="var(--link)" />}
               </button>
               <button
                 type="button"
@@ -385,7 +386,7 @@ export default function TemplateActivity({ templateId }: TemplateActivityProps) 
                 }}
               >
                 <span>Oldest First</span>
-                {sort === "oldest" && <CheckCircle2 size={14} color="#2563EB" />}
+                {sort === "oldest" && <CheckCircle2 size={14} color="var(--link)" />}
               </button>
             </div>
           )}
@@ -400,7 +401,7 @@ export default function TemplateActivity({ templateId }: TemplateActivityProps) 
           style={{ width: selectedActivity ? "calc(100% - 334px)" : "100%" }}
           data-testid="activity-timeline-container"
         >
-          {loading && <div className="td-act-loading">Loading template activity...</div>}
+          {loading && <div className="td-act-loading"><InlineLoader label="Loading template activity..." /></div>}
 
           {error && <div className="td-act-empty">{error}</div>}
 

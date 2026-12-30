@@ -70,7 +70,7 @@ describe("User Dashboard → Projects Module: Grid, List & Kanban Views with Bac
     it("styles Kanban columns matching Figma Frame 2147225078 with 340px width and glass background", () => {
       expect(cssSource).toContain(".kanban-column");
       expect(cssSource).toContain("width: 340px");
-      expect(cssSource).toContain("background: rgba(255, 255, 255, 0.6)");
+      expect(cssSource).toContain("background: color-mix(in srgb, var(--surface-1) 60%, transparent)");
       expect(cssSource).toContain("border-radius: 6px");
       expect(cssSource).toContain("padding: 12px");
     });
@@ -106,14 +106,14 @@ describe("User Dashboard → Projects Module: Grid, List & Kanban Views with Bac
 
     it("styles Kanban card with white background, subtle shadow, and 8px border-radius", () => {
       expect(cssSource).toContain(".kanban-card");
-      expect(cssSource).toContain("background: #FFFFFF");
-      expect(cssSource).toContain("box-shadow: 0px 0px 6px rgba(0, 0, 0, 0.06)");
+      expect(cssSource).toContain("background: var(--surface-1)");
+      expect(cssSource).toContain("box-shadow: 0px 0px 6px color-mix(in srgb, var(--shadow-black) 6%, transparent)");
       expect(cssSource).toContain("border-radius: 8px");
     });
 
     it("highlights project ID in primary blue #2563EB", () => {
       expect(cssSource).toContain(".kanban-card-id");
-      expect(cssSource).toContain("color: #2563EB");
+      expect(cssSource).toContain("color: var(--link)");
     });
 
     it("styles progress bar with 8px height and rounded track", () => {
@@ -141,7 +141,7 @@ describe("User Dashboard → Projects Module: Grid, List & Kanban Views with Bac
       expect(cssSource).toContain(".kanban-card.is-dragging");
       expect(cssSource).toContain("opacity: 0.45");
       expect(cssSource).toContain(".kanban-column.drag-over");
-      expect(cssSource).toContain("border: 1.5px dashed #2563EB");
+      expect(cssSource).toContain("border: 1.5px dashed var(--brand)");
     });
 
     it("provides menu action fallback for moving stages on touch or mobile devices", () => {

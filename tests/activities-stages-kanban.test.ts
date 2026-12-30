@@ -52,7 +52,7 @@ describe("User Dashboard → Activities → Stages: Dynamic Kanban Board with Ba
         it("renders project card with Figma rounded card style and hover lift", () => {
             expect(pageContent).toContain('className="activities-project-card"');
             expect(cssContent).toContain(".activities-project-card");
-            expect(cssContent).toContain("background: rgba(255, 255, 255, 0.8)");
+            expect(cssContent).toContain("background: color-mix(in srgb, var(--surface-1) 80%, transparent)");
             expect(cssContent).toContain("border-radius: 6px");
             expect(cssContent).toContain("padding: 12px");
         });
@@ -106,7 +106,7 @@ describe("User Dashboard → Activities → Stages: Dynamic Kanban Board with Ba
             expect(pageContent).toContain('data-dragging={draggedProjectId === proj.id ? "true" : "false"}');
             expect(cssContent).toContain(".activities-project-card[data-dragging=\"true\"]");
             expect(cssContent).toContain("opacity: 0.45");
-            expect(cssContent).toContain("border: 2px dashed #2563EB");
+            expect(cssContent).toContain("border: 2px dashed var(--brand)");
         });
 
         it("makes column body a drop target with onDragOver, onDragLeave, and onDrop", () => {
@@ -115,8 +115,8 @@ describe("User Dashboard → Activities → Stages: Dynamic Kanban Board with Ba
             expect(pageContent).toContain("onDrop=");
             expect(pageContent).toContain('data-drag-over={dragOverStageId === stage.id ? "true" : "false"}');
             expect(cssContent).toContain(".activities-stage-column-body[data-drag-over=\"true\"]");
-            expect(cssContent).toContain("background: #E4ECFB");
-            expect(cssContent).toContain("outline: 2px dashed #2563EB");
+            expect(cssContent).toContain("background: var(--tint-blue-3)");
+            expect(cssContent).toContain("outline: 2px dashed var(--brand)");
         });
 
         it("keeps empty stages droppable with clean empty placeholder", () => {
@@ -146,7 +146,7 @@ describe("User Dashboard → Activities → Stages: Dynamic Kanban Board with Ba
 
         it("implements state rollback on backend API failure with notice toast", () => {
             expect(pageContent).toContain("setProjects(previousProjects)");
-            expect(pageContent).toContain('setNotice("Failed to move project. Reverting changes.")');
+            expect(pageContent).toContain('toast.error("Failed to move project. Reverting changes.")');
         });
     });
 

@@ -115,7 +115,7 @@ export function ClientOnboardingLayout({
                                     }`}
                                 >
                                     {isDone ? (
-                                        <Check size={12} strokeWidth={2.5} color="#FFFFFF" />
+                                        <Check size={12} strokeWidth={2.5} color="var(--on-brand)" />
                                     ) : isCurrent ? (
                                         <div className="client-step-dot" />
                                     ) : null}

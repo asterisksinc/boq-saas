@@ -81,7 +81,7 @@ describe("Redesigned Moodboard Creation Workflow — Category-Based Image Collec
       expect(cssContent).toContain(".mb-step-indicator");
       expect(cssContent).toContain(".mb-action-btn-draft");
       expect(cssContent).toContain(".mb-action-btn-create");
-      expect(cssContent).toContain("background: #2563EB");
+      expect(cssContent).toContain("background: var(--brand)");
     });
 
     it("fits the editor to the dashboard tab and keeps the header flush and aligned", () => {

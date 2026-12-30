@@ -1,7 +1,10 @@
 "use client";
 
+import { createPortal } from "react-dom";
+import { Spinner } from "@/components/Preloader";
 import React, { useState, useMemo, useEffect, useRef } from "react";
 import {
+    FolderPlus,
     ChevronRight,
     ChevronLeft,
     ChevronDown,
@@ -16,10 +19,19 @@ import {
     Loader2,
     CheckCircle2,
     AlertCircle,
+    ChevronUp,
+    FolderOpen,
 } from "lucide-react";
 import { type BoqListItem, formatFullIndianCurrency } from "@/lib/domain/boq-data";
 import { apiRequest, getApiErrorMessage } from "@/lib/api/client";
 import type { BoqItem, BoqSubcategory, BoqCategory } from "@/lib/types";
+import AddCategoriesModal from "@/components/boqs/AddCategoriesModal";
+import PickItemsDrawer from "@/components/boqs/PickItemsDrawer";
+import PickSubcategoriesModal from "@/components/boqs/PickSubcategoriesModal";
+import { getCostingCategories } from "@/lib/api/costing";
+import { itemCategories, pickedItemPayload, subcategoryOptions, type PickerCategory, type PickerItem } from "@/lib/boq/pickers";
+import InlineNumberCell from "@/components/boqs/InlineNumberCell";
+import ActionMenu from "@/components/ui/ActionMenu";
 
 interface BoqRoom {
     id: string;
@@ -32,9 +44,14 @@ interface BoqRoom {
 interface BoqRoomCategoryViewProps {
     activeBoq: BoqListItem;
     room: BoqRoom;
+    /** Every room in the BOQ, listed in the side panel */
+    rooms?: BoqRoom[];
+    onSelectRoom?: (roomId: string) => void;
     onBackToBoq: () => void;
     onBackToList: () => void;
     onRefreshBoq: () => Promise<void>;
+    /** Where the page header shows the breadcrumb */
+    headerSlot: HTMLElement | null;
 }
 
 // Calculate total item price based on rate, qty, waste %, tax %
@@ -59,9 +76,12 @@ function computeItemAmount(item: {
 export default function BoqRoomCategoryView({
     activeBoq,
     room,
+    rooms,
+    onSelectRoom,
     onBackToBoq,
     onBackToList,
     onRefreshBoq,
+    headerSlot,
 }: BoqRoomCategoryViewProps) {
     const categories = useMemo(() => room.categories || [], [room.categories]);
 
@@ -122,10 +142,12 @@ export default function BoqRoomCategoryView({
         return activeCategoryItems.reduce((acc, it) => acc + (Number(it.quantity) || 0), 0);
     }, [activeCategoryItems]);
 
+    // Side panel: the open room shows its categories and can be folded
+    const navRooms = rooms?.length ? rooms : [room];
+    const [roomFolded, setRoomFolded] = useState(false);
+
     // ── Modals State ──
     const [showAddCategoryModal, setShowAddCategoryModal] = useState(false);
-    const [newCategoryName, setNewCategoryName] = useState("");
-    const [newCategoryDesc, setNewCategoryDesc] = useState("");
 
     const [showEditCategoryModal, setShowEditCategoryModal] = useState(false);
     const [editCategoryName, setEditCategoryName] = useState("");
@@ -201,42 +223,31 @@ export default function BoqRoomCategoryView({
 
     // ──────────────── Category Handlers ────────────────
 
-    const handleCreateCategory = async (e: React.FormEvent) => {
-        e.preventDefault();
-        const trimmed = newCategoryName.trim();
-        if (!trimmed) {
-            setFeedbackError("Category name cannot be empty.");
-            return;
-        }
+    const openAddCategoryModal = () => {
+        setFeedbackError("");
+        setShowAddCategoryModal(true);
+    };
 
-        if (categories.some((c) => c.name.toLowerCase() === trimmed.toLowerCase())) {
-            setFeedbackError(`Category "${trimmed}" already exists in ${room.name}.`);
-            return;
-        }
-
+    const handleAddCategories = async (names: string[]) => {
         setLoadingAction(true);
         setFeedbackError("");
         try {
-            const data = await apiRequest<{ id?: string }>(`/api/v1/boqs/${activeBoq.id}/rooms/${room.id}/categories`, {
+            const data = await apiRequest<{ items?: { id: string; name: string }[] }>(`/api/v1/boqs/${activeBoq.id}/rooms/${room.id}/categories/bulk`, {
                 method: "POST",
-                body: JSON.stringify({
-                    name: trimmed,
-                    description: newCategoryDesc.trim() || undefined,
-                }),
+                body: JSON.stringify({ names }),
             });
 
-            setNewCategoryName("");
-            setNewCategoryDesc("");
             setShowAddCategoryModal(false);
-            setFeedbackSuccess(`Category "${trimmed}" created successfully.`);
+            setFeedbackSuccess(names.length === 1 ? `Category "${names[0]}" added.` : `${names.length} categories added.`);
             setTimeout(() => setFeedbackSuccess(""), 4000);
 
             await onRefreshBoq();
-            if (data?.id) {
-                setSelectedCategoryId(data.id);
+            const first = data?.items?.find((c) => c.name === names[0]);
+            if (first) {
+                setSelectedCategoryId(first.id);
             }
         } catch (err) {
-            setFeedbackError(getApiErrorMessage(err) || "Failed to create category.");
+            setFeedbackError(getApiErrorMessage(err) || "Failed to add categories.");
         } finally {
             setLoadingAction(false);
         }
@@ -298,6 +309,66 @@ export default function BoqRoomCategoryView({
             setFeedbackError(getApiErrorMessage(err) || "Failed to delete category.");
         } finally {
             setLoadingAction(false);
+        }
+    };
+
+    // ──────────────── Library pickers (figma #114, #115) ────────────────
+    const [costingCategories, setCostingCategories] = useState<PickerCategory[]>([]);
+    const [showSubcategoryPicker, setShowSubcategoryPicker] = useState(false);
+    /** null is closed; `sub` is the sub-category the items go under */
+    const [itemPicker, setItemPicker] = useState<{ sub: BoqSubcategory | null } | null>(null);
+
+    useEffect(() => {
+        let cancelled = false;
+        // seed: false, so opening a BOQ never writes default categories to the workspace
+        getCostingCategories({ pageSize: 100, seed: false })
+            .then((res) => { if (!cancelled) setCostingCategories((res?.items ?? []) as PickerCategory[]); })
+            .catch(() => undefined);
+        return () => { cancelled = true; };
+    }, []);
+
+    const subcategoryChoices = subcategoryOptions(costingCategories, activeCategory?.name ?? "", subcategories.map((s) => s.name));
+
+    const openCustomSubcategory = () => {
+        setShowSubcategoryPicker(false);
+        setNewSubcategoryName("");
+        setNewSubcategoryDesc("");
+        setFeedbackError("");
+        setShowAddSubcategoryModal(true);
+    };
+
+    // With nothing to tick, go straight to typing a name
+    const openSubcategoryPicker = () => {
+        if (!subcategoryChoices.length) return openCustomSubcategory();
+        setFeedbackError("");
+        setShowSubcategoryPicker(true);
+    };
+
+    const openAddItemModal = (sub: BoqSubcategory | null) => {
+        setFeedbackError("");
+        setItemPicker({ sub });
+    };
+
+    /** One request at a time through the existing endpoints; a failure says how many got in. */
+    const addPicked = async (path: string, bodies: object[], noun: string, close: () => void) => {
+        setLoadingAction(true);
+        setFeedbackError("");
+        let added = 0;
+        try {
+            for (const body of bodies) {
+                await apiRequest(path, { method: "POST", body: JSON.stringify(body) });
+                added += 1;
+            }
+            close();
+            setFeedbackSuccess(`${added} ${added === 1 ? noun : noun.replace(/y$/, "ie") + "s"} added.`);
+            setTimeout(() => setFeedbackSuccess(""), 4000);
+        } catch (err) {
+            // Close after a partial add, so retrying cannot add the same ones twice
+            if (added) close();
+            setFeedbackError(`${added} of ${bodies.length} ${noun.replace(/y$/, "ie")}s added. ${getApiErrorMessage(err) || ""}`.trim());
+        } finally {
+            setLoadingAction(false);
+            if (added) await onRefreshBoq();
         }
     };
 
@@ -409,7 +480,7 @@ export default function BoqRoomCategoryView({
 
     // ──────────────── Item Handlers ────────────────
 
-    const openAddItemModal = (subcat?: BoqSubcategory | null) => {
+    const openNewItemForm = (subcat?: BoqSubcategory | null) => {
         setTargetSubcategoryForAdd(subcat || null);
         setAddItemSubcatId(subcat?.id || "");
         setItemName("");
@@ -537,6 +608,41 @@ export default function BoqRoomCategoryView({
         }
     };
 
+    // Save one value typed straight into the table; the server leaves the rest alone
+    const saveItemField = async (itemId: string, patch: { quantity: number } | { rate: number }) => {
+        setFeedbackError("");
+        try {
+            await apiRequest(`/api/v1/boqs/${activeBoq.id}/items/${itemId}`, {
+                method: "PATCH",
+                body: JSON.stringify(patch),
+            });
+            await onRefreshBoq();
+        } catch (err) {
+            setFeedbackError(getApiErrorMessage(err) || "Failed to update item.");
+        }
+    };
+
+    const quantityCell = (item: BoqItem) => (
+        <InlineNumberCell
+            value={Number(item.quantity) || 0}
+            display={String(item.quantity)}
+            label={`Quantity of ${item.name}`}
+            onInvalid={setFeedbackError}
+            onSave={(quantity) => saveItemField(item.id, { quantity })}
+        />
+    );
+
+    const rateCell = (item: BoqItem) => (
+        <InlineNumberCell
+            value={Number(item.rate) || 0}
+            display={new Intl.NumberFormat("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Number(item.rate) || 0)}
+            label={`Rate of ${item.name}`}
+            allowZero
+            onInvalid={setFeedbackError}
+            onSave={(rate) => saveItemField(item.id, { rate })}
+        />
+    );
+
     const confirmDeleteItem = (item: BoqItem) => {
         setDeleteTarget({
             type: "item",
@@ -580,7 +686,8 @@ export default function BoqRoomCategoryView({
             {/* Ambient blue gradient matching Figma Rectangle 14 */}
             <div className="boq-room-gradient-ambient" aria-hidden="true" />
 
-            {/* Breadcrumb Navigation (Frame 240) */}
+            {/* Breadcrumb Navigation (Frame 240), shown in the page header */}
+            {headerSlot && createPortal(
             <nav className="boq-room-breadcrumb-redesign" aria-label="Breadcrumb">
                 <button
                     type="button"
@@ -599,17 +706,18 @@ export default function BoqRoomCategoryView({
                 </button>
                 <ChevronRight size={18} className="boq-room-breadcrumb-sep" />
                 <span className="boq-room-breadcrumb-active">{room.name}</span>
-            </nav>
+            </nav>,
+            headerSlot)}
 
             {/* Notifications */}
             {feedbackError && (
                 <div
                     style={{
                         padding: "10px 14px",
-                        background: "#fef2f2",
-                        border: "1px solid #fecaca",
+                        background: "var(--danger-bg)",
+                        border: "1px solid var(--danger-border)",
                         borderRadius: "6px",
-                        color: "#991b1b",
+                        color: "var(--x-text-991b1b)",
                         fontSize: "14px",
                         display: "flex",
                         alignItems: "center",
@@ -625,10 +733,10 @@ export default function BoqRoomCategoryView({
                 <div
                     style={{
                         padding: "10px 14px",
-                        background: "#f0fdf4",
-                        border: "1px solid #bbf7d0",
+                        background: "var(--success-bg)",
+                        border: "1px solid var(--success-border)",
                         borderRadius: "6px",
-                        color: "#166534",
+                        color: "var(--x-text-166534)",
                         fontSize: "14px",
                         display: "flex",
                         alignItems: "center",
@@ -647,31 +755,61 @@ export default function BoqRoomCategoryView({
                 <aside className="boq-room-category-panel">
                     <h3 className="boq-room-category-panel-title">{room.name}</h3>
 
-                    {/* Prominent Add More Category Button (46px, full width) */}
+                    {/* Prominent Add More Categories Button (46px, full width) */}
                     <button
                         type="button"
                         className="boq-btn-add-more-category"
-                        onClick={() => {
-                            setNewCategoryName("");
-                            setNewCategoryDesc("");
-                            setFeedbackError("");
-                            setShowAddCategoryModal(true);
-                        }}
+                        onClick={openAddCategoryModal}
                     >
-                        <span>Add More Category</span>
+                        <span>{categories.length === 0 ? "Add Categories" : "Add More Categories"}</span>
                         <Plus size={18} />
                     </button>
 
                     {/* Divider */}
                     <div className="boq-room-panel-divider" />
 
+                    {/* Rooms, with the open room's categories under it (figma #116, #120) */}
+                    <nav className="boq-room-nav" aria-label="Rooms and categories">
+                        {navRooms.map((navRoom) => {
+                            const isOpenRoom = navRoom.id === room.id;
+                            const expanded = isOpenRoom && !roomFolded;
+                            const roomItemCount = (navRoom.categories || []).reduce((n, c) => n + (c.items?.length || 0), 0);
+                            const RoomFolder = isOpenRoom ? FolderOpen : Folder;
+                            return (
+                                <div key={navRoom.id} className="boq-room-nav-group">
+                                    <div className="boq-room-nav-row">
+                                        <button
+                                            type="button"
+                                            className="boq-room-nav-toggle"
+                                            aria-expanded={expanded}
+                                            aria-current={isOpenRoom ? "true" : undefined}
+                                            onClick={() => (isOpenRoom ? setRoomFolded((f) => !f) : onSelectRoom?.(navRoom.id))}
+                                        >
+                                            {expanded ? <ChevronUp size={20} /> : <ChevronDown size={20} />}
+                                            <RoomFolder size={20} />
+                                            <span className="boq-room-nav-name">{navRoom.name}</span>
+                                        </button>
+                                        {isOpenRoom && (
+                                            <button
+                                                type="button"
+                                                className="boq-room-nav-add"
+                                                aria-label={`Add category to ${navRoom.name}`}
+                                                onClick={openAddCategoryModal}
+                                            >
+                                                <Plus size={20} />
+                                            </button>
+                                        )}
+                                        <span className="boq-room-category-item-badge">{roomItemCount}</span>
+                                    </div>
+                                    {expanded && (
+                    <>
                     {/* Category List (Frame 2147225387) */}
                     <div className="boq-room-category-list">
                         {categories.length === 0 ? (
-                            <div style={{ color: "#64748B", fontSize: "14px", padding: "12px 0" }}>
+                            <div style={{ color: "var(--text-tertiary)", fontSize: "14px", padding: "12px 0" }}>
                                 <p style={{ margin: "0 0 6px", fontWeight: 600 }}>No categories yet</p>
                                 <span style={{ fontSize: "13px" }}>
-                                    Click "Add More Category" to create one.
+                                    Click "Add Categories" to create one.
                                 </span>
                             </div>
                         ) : (
@@ -699,14 +837,18 @@ export default function BoqRoomCategoryView({
                                             <Folder className="boq-room-category-item-icon" />
                                             <span className="boq-room-category-item-name">{cat.name}</span>
                                         </div>
-                                        <span className="boq-room-category-item-badge">
-                                            Item {itemCount}
-                                        </span>
+                                        <span className="boq-room-category-item-badge">{itemCount}</span>
                                     </div>
                                 );
                             })
                         )}
                     </div>
+                    </>
+                                    )}
+                                </div>
+                            );
+                        })}
+                    </nav>
                 </aside>
 
                 {/* ── Right Main Content Panel (Frame 2147225072) ── */}
@@ -719,9 +861,6 @@ export default function BoqRoomCategoryView({
                                     <h2 className="boq-room-category-heading-title">
                                         {activeCategory.name}
                                     </h2>
-                                    <p className="boq-room-category-heading-sub">
-                                        {room.name} • BOQ Section
-                                    </p>
                                 </div>
 
                                 {/* Category Actions: Edit, Add Subcategory, More */}
@@ -737,19 +876,14 @@ export default function BoqRoomCategoryView({
                                             setShowEditCategoryModal(true);
                                         }}
                                     >
-                                        <Edit2 size={18} color="#1C1B1F" />
+                                        <Edit2 size={18} color="var(--x-text-1c1b1f)" />
                                     </button>
 
                                     {/* Prominent Add Subcategory Primary Button */}
                                     <button
                                         type="button"
                                         className="boq-btn-add-subcategory-primary project-create-continue-btn"
-                                        onClick={() => {
-                                            setNewSubcategoryName("");
-                                            setNewSubcategoryDesc("");
-                                            setFeedbackError("");
-                                            setShowAddSubcategoryModal(true);
-                                        }}
+                                        onClick={openSubcategoryPicker}
                                     >
                                         <Plus size={18} />
                                         <span>Add Subcategory</span>
@@ -770,86 +904,93 @@ export default function BoqRoomCategoryView({
                                                 setOpenCategoryMenu(!openCategoryMenu);
                                             }}
                                         >
-                                            <MoreVertical size={18} color="#1C1B1F" />
+                                            <MoreVertical size={18} color="var(--x-text-1c1b1f)" />
                                         </button>
 
                                         {openCategoryMenu && (
-                                            <div
-                                                style={{
-                                                    position: "fixed",
-                                                    right: "auto",
-                                                    top: `${categoryMenuPosition.top}px`,
-                                                    left: `${categoryMenuPosition.left}px`,
-                                                    width: "160px",
-                                                    background: "#FFFFFF",
-                                                    border: "1px solid #E2E8F0",
-                                                    borderRadius: "8px",
-                                                    boxShadow: "0 10px 25px -5px rgba(0,0,0,0.1)",
-                                                    padding: "6px",
-                                                    zIndex: 100,
-                                                    display: "flex",
-                                                    flexDirection: "column",
-                                                    gap: "2px",
-                                                }}
-                                            >
-                                                <button
-                                                    type="button"
-                                                    style={{
-                                                        display: "flex",
-                                                        alignItems: "center",
-                                                        gap: "8px",
-                                                        width: "100%",
-                                                        padding: "8px 10px",
-                                                        background: "none",
-                                                        border: "none",
-                                                        borderRadius: "4px",
-                                                        fontSize: "13px",
-                                                        fontFamily: "Urbanist, sans-serif",
-                                                        color: "#0F172A",
-                                                        cursor: "pointer",
-                                                        textAlign: "left",
-                                                    }}
-                                                    onClick={() => {
-                                                        setOpenCategoryMenu(false);
-                                                        setEditCategoryName(activeCategory.name);
-                                                        setShowEditCategoryModal(true);
-                                                    }}
-                                                >
-                                                    <Edit2 size={14} color="#64748B" />
-                                                    <span>Rename Category</span>
-                                                </button>
-                                                <button
-                                                    type="button"
-                                                    style={{
-                                                        display: "flex",
-                                                        alignItems: "center",
-                                                        gap: "8px",
-                                                        width: "100%",
-                                                        padding: "8px 10px",
-                                                        background: "none",
-                                                        border: "none",
-                                                        borderRadius: "4px",
-                                                        fontSize: "13px",
-                                                        fontFamily: "Urbanist, sans-serif",
-                                                        color: "#DC2626",
-                                                        cursor: "pointer",
-                                                        textAlign: "left",
-                                                    }}
-                                                    onClick={confirmDeleteCategory}
-                                                >
-                                                    <Trash2 size={14} color="#DC2626" />
-                                                    <span>Delete Category</span>
-                                                </button>
-                                            </div>
+                                            <ActionMenu>
+                                              <div
+                                                  style={{
+                                                      position: "fixed",
+                                                      right: "auto",
+                                                      top: `${categoryMenuPosition.top}px`,
+                                                      left: `${categoryMenuPosition.left}px`,
+                                                      width: "160px",
+                                                      background: "var(--surface-1)",
+                                                      border: "1px solid var(--border-default)",
+                                                      borderRadius: "8px",
+                                                      boxShadow: "0 10px 25px -5px color-mix(in srgb, var(--shadow-black) 10%, transparent)",
+                                                      padding: "6px",
+                                                      zIndex: 100,
+                                                      display: "flex",
+                                                      flexDirection: "column",
+                                                      gap: "2px",
+                                                  }}
+                                              >
+                                                  <button
+                                                      type="button"
+                                                      style={{
+                                                          display: "flex",
+                                                          alignItems: "center",
+                                                          gap: "8px",
+                                                          width: "100%",
+                                                          padding: "8px 10px",
+                                                          background: "none",
+                                                          border: "none",
+                                                          borderRadius: "4px",
+                                                          fontSize: "13px",
+                                                          fontFamily: "Urbanist, sans-serif",
+                                                          color: "var(--text-primary)",
+                                                          cursor: "pointer",
+                                                          textAlign: "left",
+                                                      }}
+                                                      onClick={() => {
+                                                          setOpenCategoryMenu(false);
+                                                          setEditCategoryName(activeCategory.name);
+                                                          setShowEditCategoryModal(true);
+                                                      }}
+                                                  >
+                                                      <Edit2 size={14} color="var(--text-tertiary)" />
+                                                      <span>Rename Category</span>
+                                                  </button>
+                                                  <button
+                                                      type="button"
+                                                      style={{
+                                                          display: "flex",
+                                                          alignItems: "center",
+                                                          gap: "8px",
+                                                          width: "100%",
+                                                          padding: "8px 10px",
+                                                          background: "none",
+                                                          border: "none",
+                                                          borderRadius: "4px",
+                                                          fontSize: "13px",
+                                                          fontFamily: "Urbanist, sans-serif",
+                                                          color: "var(--danger-solid)",
+                                                          cursor: "pointer",
+                                                          textAlign: "left",
+                                                      }}
+                                                      onClick={confirmDeleteCategory}
+                                                  >
+                                                      <Trash2 size={14} color="var(--danger-solid)" />
+                                                      <span>Delete Category</span>
+                                                  </button>
+                                              </div>
+                                            </ActionMenu>
                                         )}
                                     </div>
                                 </div>
                             </div>
 
                             {/* Summary Stats Line */}
-                            <p className="boq-room-category-stats-banner">
-                                {totalCategoryItems} Items • {formatFullIndianCurrency(totalCategoryAmount)} illustrative Template Value
-                            </p>
+                            <div className="boq-room-category-stats-banner">
+                                <span className="boq-subcategory-count-pill">
+                                    {totalCategoryItems} {totalCategoryItems === 1 ? "Item" : "Items"}
+                                </span>
+                                <span className="boq-subcategory-subtotal-val">
+                                    {formatFullIndianCurrency(totalCategoryAmount)}
+                                </span>
+                            </div>
 
                             {/* Divider */}
                             <div className="boq-room-panel-divider" />
@@ -858,6 +999,7 @@ export default function BoqRoomCategoryView({
                             <div className="boq-subcategories-stack">
                                 {subcategories.length === 0 && (!activeCategory.unassignedItems || activeCategory.unassignedItems.length === 0) ? (
                                     <div className="boq-empty-subcategories-box">
+                                        <FolderPlus size={32} className="boq-empty-subcategories-icon" aria-hidden="true" />
                                         <p>No subcategories created in {activeCategory.name} yet</p>
                                         <span>
                                             Organize your items into subcategories (e.g., Wardrobes, Beds, Side Tables)
@@ -866,11 +1008,7 @@ export default function BoqRoomCategoryView({
                                             type="button"
                                             className="boq-btn-add-subcategory-primary project-create-continue-btn"
                                             style={{ marginTop: "8px" }}
-                                            onClick={() => {
-                                                setNewSubcategoryName("");
-                                                setNewSubcategoryDesc("");
-                                                setShowAddSubcategoryModal(true);
-                                            }}
+                                            onClick={openSubcategoryPicker}
                                         >
                                             <Plus size={16} />
                                             <span>Add First Subcategory</span>
@@ -1010,13 +1148,8 @@ export default function BoqRoomCategoryView({
                                                                                         </div>
                                                                                     </td>
                                                                                     <td className="col-unit">{item.unit || "Nos"}</td>
-                                                                                    <td className="col-qty">{item.quantity}</td>
-                                                                                    <td className="col-rate">
-                                                                                        {new Intl.NumberFormat("en-IN", {
-                                                                                            minimumFractionDigits: 2,
-                                                                                            maximumFractionDigits: 2,
-                                                                                        }).format(Number(item.rate) || 0)}
-                                                                                    </td>
+                                                                                    <td className="col-qty">{quantityCell(item)}</td>
+                                                                                    <td className="col-rate">{rateCell(item)}</td>
                                                                                     <td className="col-waste">{item.waste_percent ?? (item as any).wastePercent ?? 0}%</td>
                                                                                     <td className="col-tax">{item.tax_percent ?? (item as any).taxPercent ?? 18}%</td>
                                                                                     <td className="col-amount">
@@ -1041,74 +1174,76 @@ export default function BoqRoomCategoryView({
                                                                                         </button>
 
                                                                                         {isMenuOpen && (
-                                                                                            <div
-                                                                                                style={{
-                                                                                                    position: "fixed",
-                                                                                                    right: "auto",
-                                                                                                    top: `${itemMenuPosition.top}px`,
-                                                                                                    left: `${itemMenuPosition.left}px`,
-                                                                                                    width: "140px",
-                                                                                                    background: "#FFFFFF",
-                                                                                                    border: "1px solid #E2E8F0",
-                                                                                                    borderRadius: "8px",
-                                                                                                    boxShadow: "0 10px 25px -5px rgba(0,0,0,0.1)",
-                                                                                                    padding: "6px",
-                                                                                                    zIndex: 100,
-                                                                                                    display: "flex",
-                                                                                                    flexDirection: "column",
-                                                                                                    gap: "2px",
-                                                                                                    textAlign: "left",
-                                                                                                }}
-                                                                                                onClick={(e) => e.stopPropagation()}
-                                                                                            >
-                                                                                                <button
-                                                                                                    type="button"
-                                                                                                    style={{
-                                                                                                        display: "flex",
-                                                                                                        alignItems: "center",
-                                                                                                        gap: "8px",
-                                                                                                        width: "100%",
-                                                                                                        padding: "7px 10px",
-                                                                                                        background: "none",
-                                                                                                        border: "none",
-                                                                                                        borderRadius: "4px",
-                                                                                                        fontSize: "13px",
-                                                                                                        fontFamily: "Urbanist, sans-serif",
-                                                                                                        color: "#0F172A",
-                                                                                                        cursor: "pointer",
-                                                                                                        textAlign: "left",
-                                                                                                    }}
-                                                                                                    onClick={() => {
-                                                                                                        setActiveItemMenuId(null);
-                                                                                                        openEditItemModal(item);
-                                                                                                    }}
-                                                                                                >
-                                                                                                    <Edit2 size={14} color="#64748B" />
-                                                                                                    <span>Edit Item</span>
-                                                                                                </button>
-                                                                                                <button
-                                                                                                    type="button"
-                                                                                                    style={{
-                                                                                                        display: "flex",
-                                                                                                        alignItems: "center",
-                                                                                                        gap: "8px",
-                                                                                                        width: "100%",
-                                                                                                        padding: "7px 10px",
-                                                                                                        background: "none",
-                                                                                                        border: "none",
-                                                                                                        borderRadius: "4px",
-                                                                                                        fontSize: "13px",
-                                                                                                        fontFamily: "Urbanist, sans-serif",
-                                                                                                        color: "#DC2626",
-                                                                                                        cursor: "pointer",
-                                                                                                        textAlign: "left",
-                                                                                                    }}
-                                                                                                    onClick={() => confirmDeleteItem(item)}
-                                                                                                >
-                                                                                                    <Trash2 size={14} color="#DC2626" />
-                                                                                                    <span>Delete Item</span>
-                                                                                                </button>
-                                                                                            </div>
+                                                                                            <ActionMenu>
+                                                                                              <div
+                                                                                                  style={{
+                                                                                                      position: "fixed",
+                                                                                                      right: "auto",
+                                                                                                      top: `${itemMenuPosition.top}px`,
+                                                                                                      left: `${itemMenuPosition.left}px`,
+                                                                                                      width: "140px",
+                                                                                                      background: "var(--surface-1)",
+                                                                                                      border: "1px solid var(--border-default)",
+                                                                                                      borderRadius: "8px",
+                                                                                                      boxShadow: "0 10px 25px -5px color-mix(in srgb, var(--shadow-black) 10%, transparent)",
+                                                                                                      padding: "6px",
+                                                                                                      zIndex: 100,
+                                                                                                      display: "flex",
+                                                                                                      flexDirection: "column",
+                                                                                                      gap: "2px",
+                                                                                                      textAlign: "left",
+                                                                                                  }}
+                                                                                                  onClick={(e) => e.stopPropagation()}
+                                                                                              >
+                                                                                                  <button
+                                                                                                      type="button"
+                                                                                                      style={{
+                                                                                                          display: "flex",
+                                                                                                          alignItems: "center",
+                                                                                                          gap: "8px",
+                                                                                                          width: "100%",
+                                                                                                          padding: "7px 10px",
+                                                                                                          background: "none",
+                                                                                                          border: "none",
+                                                                                                          borderRadius: "4px",
+                                                                                                          fontSize: "13px",
+                                                                                                          fontFamily: "Urbanist, sans-serif",
+                                                                                                          color: "var(--text-primary)",
+                                                                                                          cursor: "pointer",
+                                                                                                          textAlign: "left",
+                                                                                                      }}
+                                                                                                      onClick={() => {
+                                                                                                          setActiveItemMenuId(null);
+                                                                                                          openEditItemModal(item);
+                                                                                                      }}
+                                                                                                  >
+                                                                                                      <Edit2 size={14} color="var(--text-tertiary)" />
+                                                                                                      <span>Edit Item</span>
+                                                                                                  </button>
+                                                                                                  <button
+                                                                                                      type="button"
+                                                                                                      style={{
+                                                                                                          display: "flex",
+                                                                                                          alignItems: "center",
+                                                                                                          gap: "8px",
+                                                                                                          width: "100%",
+                                                                                                          padding: "7px 10px",
+                                                                                                          background: "none",
+                                                                                                          border: "none",
+                                                                                                          borderRadius: "4px",
+                                                                                                          fontSize: "13px",
+                                                                                                          fontFamily: "Urbanist, sans-serif",
+                                                                                                          color: "var(--danger-solid)",
+                                                                                                          cursor: "pointer",
+                                                                                                          textAlign: "left",
+                                                                                                      }}
+                                                                                                      onClick={() => confirmDeleteItem(item)}
+                                                                                                  >
+                                                                                                      <Trash2 size={14} color="var(--danger-solid)" />
+                                                                                                      <span>Remove Item</span>
+                                                                                                  </button>
+                                                                                              </div>
+                                                                                            </ActionMenu>
                                                                                         )}
                                                                                     </td>
                                                                                 </tr>
@@ -1125,13 +1260,13 @@ export default function BoqRoomCategoryView({
 
                                         {/* Backward compatibility: Direct category items without a subcategory */}
                                         {activeCategory.unassignedItems && activeCategory.unassignedItems.length > 0 && (
-                                            <div className="boq-subcategory-card" style={{ borderColor: "#CBD5E1" }}>
-                                                <div className="boq-subcategory-header-bar" style={{ background: "#F1F5F9" }}>
+                                            <div className="boq-subcategory-card" style={{ borderColor: "var(--border-strong)" }}>
+                                                <div className="boq-subcategory-header-bar" style={{ background: "var(--surface-3)" }}>
                                                     <div className="boq-subcategory-header-left">
-                                                        <h4 className="boq-subcategory-title-text" style={{ color: "#475569" }}>
+                                                        <h4 className="boq-subcategory-title-text" style={{ color: "var(--text-secondary)" }}>
                                                             General / Direct Items
                                                         </h4>
-                                                        <span className="boq-subcategory-count-pill" style={{ background: "#E2E8F0", color: "#475569" }}>
+                                                        <span className="boq-subcategory-count-pill" style={{ background: "var(--fill-strong)", color: "var(--text-secondary)" }}>
                                                             {activeCategory.unassignedItems.length} Items
                                                         </span>
                                                     </div>
@@ -1177,13 +1312,8 @@ export default function BoqRoomCategoryView({
                                                                             </div>
                                                                         </td>
                                                                         <td className="col-unit">{item.unit || "Nos"}</td>
-                                                                        <td className="col-qty">{item.quantity}</td>
-                                                                        <td className="col-rate">
-                                                                            {new Intl.NumberFormat("en-IN", {
-                                                                                minimumFractionDigits: 2,
-                                                                                maximumFractionDigits: 2,
-                                                                            }).format(Number(item.rate) || 0)}
-                                                                        </td>
+                                                                        <td className="col-qty">{quantityCell(item)}</td>
+                                                                        <td className="col-rate">{rateCell(item)}</td>
                                                                         <td className="col-waste">{item.waste_percent ?? (item as any).wastePercent ?? 0}%</td>
                                                                         <td className="col-tax">{item.tax_percent ?? (item as any).taxPercent ?? 18}%</td>
                                                                         <td className="col-amount">
@@ -1206,38 +1336,40 @@ export default function BoqRoomCategoryView({
                                                                                 <MoreHorizontal size={18} />
                                                                             </button>
                                                                             {isMenuOpen && (
-                                                                                <div
-                                                                                    style={{
-                                                                                        position: "fixed",
-                                                                                        right: "auto",
-                                                                                        top: `${itemMenuPosition.top}px`,
-                                                                                        left: `${itemMenuPosition.left}px`,
-                                                                                        width: "140px",
-                                                                                        background: "#FFFFFF",
-                                                                                        border: "1px solid #E2E8F0",
-                                                                                        borderRadius: "8px",
-                                                                                        padding: "6px",
-                                                                                        zIndex: 100,
-                                                                                    }}
-                                                                                >
-                                                                                    <button
-                                                                                        type="button"
-                                                                                        style={{ width: "100%", padding: "6px", border: "none", background: "none", textAlign: "left", cursor: "pointer" }}
-                                                                                        onClick={() => {
-                                                                                            setActiveItemMenuId(null);
-                                                                                            openEditItemModal(item);
-                                                                                        }}
-                                                                                    >
-                                                                                        Edit Item
-                                                                                    </button>
-                                                                                    <button
-                                                                                        type="button"
-                                                                                        style={{ width: "100%", padding: "6px", border: "none", background: "none", color: "#DC2626", textAlign: "left", cursor: "pointer" }}
-                                                                                        onClick={() => confirmDeleteItem(item)}
-                                                                                    >
-                                                                                        Delete Item
-                                                                                    </button>
-                                                                                </div>
+                                                                                <ActionMenu>
+                                                                                  <div
+                                                                                      style={{
+                                                                                          position: "fixed",
+                                                                                          right: "auto",
+                                                                                          top: `${itemMenuPosition.top}px`,
+                                                                                          left: `${itemMenuPosition.left}px`,
+                                                                                          width: "140px",
+                                                                                          background: "var(--surface-1)",
+                                                                                          border: "1px solid var(--border-default)",
+                                                                                          borderRadius: "8px",
+                                                                                          padding: "6px",
+                                                                                          zIndex: 100,
+                                                                                      }}
+                                                                                  >
+                                                                                      <button
+                                                                                          type="button"
+                                                                                          style={{ width: "100%", padding: "6px", border: "none", background: "none", textAlign: "left", cursor: "pointer" }}
+                                                                                          onClick={() => {
+                                                                                              setActiveItemMenuId(null);
+                                                                                              openEditItemModal(item);
+                                                                                          }}
+                                                                                      >
+                                                                                          Edit Item
+                                                                                      </button>
+                                                                                      <button
+                                                                                          type="button"
+                                                                                          style={{ width: "100%", padding: "6px", border: "none", background: "none", color: "var(--danger-solid)", textAlign: "left", cursor: "pointer" }}
+                                                                                          onClick={() => confirmDeleteItem(item)}
+                                                                                      >
+                                                                                          Remove Item
+                                                                                      </button>
+                                                                                  </div>
+                                                                                </ActionMenu>
                                                                             )}
                                                                         </td>
                                                                     </tr>
@@ -1252,12 +1384,14 @@ export default function BoqRoomCategoryView({
                                 )}
                             </div>
 
+                            {totalCategoryItems > 0 && (
+                            <>
                             {/* Category Subtotal / Summary Row (Figma Frame 63) */}
                             <div
                                 style={{
                                     width: "100%",
                                     height: "36px",
-                                    background: "#E4ECFB",
+                                    background: "var(--tint-blue-3)",
                                     borderRadius: "8px",
                                     display: "flex",
                                     alignItems: "center",
@@ -1267,7 +1401,7 @@ export default function BoqRoomCategoryView({
                                     fontFamily: "Urbanist, sans-serif",
                                     fontWeight: 600,
                                     fontSize: "14px",
-                                    color: "#0F172A",
+                                    color: "var(--text-primary)",
                                     marginTop: "8px",
                                 }}
                             >
@@ -1335,20 +1469,22 @@ export default function BoqRoomCategoryView({
                                     </select>
                                 </div>
                             </div>
+                            </>
+                            )}
                         </>
                     ) : (
-                        <div style={{ textAlign: "center", padding: "60px 20px", width: "100%", color: "#64748B" }}>
-                            <p style={{ fontSize: "16px", fontWeight: 600, color: "#0F172A" }}>
+                        <div style={{ textAlign: "center", padding: "60px 20px", width: "100%", color: "var(--text-tertiary)" }}>
+                            <p style={{ fontSize: "16px", fontWeight: 600, color: "var(--text-primary)" }}>
                                 No category selected
                             </p>
                             <p style={{ fontSize: "14px", margin: "4px 0 16px" }}>
-                                Select a category from the left panel or click "Add More Category".
+                                Select a category from the left panel or click "{categories.length === 0 ? "Add Categories" : "Add More Categories"}".
                             </p>
                             <button
                                 type="button"
                                 className="boq-btn-add-more-category"
                                 style={{ maxWidth: "240px", margin: "0 auto" }}
-                                onClick={() => setShowAddCategoryModal(true)}
+                                onClick={openAddCategoryModal}
                             >
                                 <Plus size={18} />
                                 <span>Add Category</span>
@@ -1360,73 +1496,16 @@ export default function BoqRoomCategoryView({
 
             {/* ── MODALS ── */}
 
-            {/* 1. Add Category Modal */}
+            {/* 1. Add Categories */}
             {showAddCategoryModal && (
-                <div className="boq-modal-backdrop" onClick={() => setShowAddCategoryModal(false)}>
-                    <div className="boq-create-modal boq-category-form-modal" onClick={(e) => e.stopPropagation()} style={{ maxWidth: "480px" }}>
-                        <div className="boq-create-header">
-                            <div>
-                                <h3 className="boq-category-form-title" style={{ margin: 0 }}>
-                                    Add More Category
-                                </h3>
-                                <p style={{ margin: "4px 0 0", color: "#64748B" }}>
-                                    Create a new category for <strong>{room.name}</strong>
-                                </p>
-                            </div>
-                            <button
-                                type="button"
-                                className="boq-close-button"
-                                onClick={() => setShowAddCategoryModal(false)}
-                            >
-                                <X size={18} />
-                            </button>
-                        </div>
-
-                        <form onSubmit={handleCreateCategory} className="boq-category-form" style={{ marginTop: "16px" }}>
-                            <div className="boq-category-form-field" style={{ marginBottom: "14px" }}>
-                                <label className="boq-category-form-label">Category Name *</label>
-                                <input
-                                    type="text"
-                                    className="boq-category-form-control"
-                                    placeholder="e.g. Furniture, Electrical, Painting"
-                                    value={newCategoryName}
-                                    onChange={(e) => setNewCategoryName(e.target.value)}
-                                    autoFocus
-                                    required
-                                />
-                            </div>
-
-                            <div className="boq-category-form-field" style={{ marginBottom: "20px" }}>
-                                <label className="boq-category-form-label">Notes / Description (Optional)</label>
-                                <textarea
-                                    className="boq-category-form-control"
-                                    rows={2}
-                                    placeholder="Optional category description or notes"
-                                    value={newCategoryDesc}
-                                    onChange={(e) => setNewCategoryDesc(e.target.value)}
-                                />
-                            </div>
-
-                            <div style={{ display: "flex", justifyContent: "flex-end", gap: "10px" }}>
-                                <button
-                                    type="button"
-                                    className="project-create-cancel-btn"
-                                    onClick={() => setShowAddCategoryModal(false)}
-                                    disabled={loadingAction}
-                                >
-                                    Cancel
-                                </button>
-                                <button
-                                    type="submit"
-                                    className="project-create-continue-btn"
-                                    disabled={loadingAction || !newCategoryName.trim()}
-                                >
-                                    {loadingAction ? "Creating..." : "Create Category"}
-                                </button>
-                            </div>
-                        </form>
-                    </div>
-                </div>
+                <AddCategoriesModal
+                    roomName={room.name}
+                    existingNames={categories.map((c) => c.name)}
+                    saving={loadingAction}
+                    error={feedbackError}
+                    onClose={() => setShowAddCategoryModal(false)}
+                    onSubmit={handleAddCategories}
+                />
             )}
 
             {/* 2. Edit Category Modal */}
@@ -1434,7 +1513,7 @@ export default function BoqRoomCategoryView({
                 <div className="boq-modal-backdrop" onClick={() => setShowEditCategoryModal(false)}>
                     <div className="boq-create-modal" onClick={(e) => e.stopPropagation()} style={{ maxWidth: "440px" }}>
                         <div className="boq-create-header">
-                            <h3 style={{ margin: 0, fontSize: "18px", fontWeight: 700, color: "#0F172A" }}>
+                            <h3 style={{ margin: 0, fontSize: "18px", fontWeight: 700, color: "var(--text-primary)" }}>
                                 Rename Category
                             </h3>
                             <button
@@ -1490,7 +1569,7 @@ export default function BoqRoomCategoryView({
                                 <h3 className="boq-category-form-title" style={{ margin: 0 }}>
                                     Add Subcategory
                                 </h3>
-                                <p style={{ margin: "4px 0 0", color: "#64748B" }}>
+                                <p style={{ margin: "4px 0 0", color: "var(--text-tertiary)" }}>
                                     Parent: <strong>{room.name} → {activeCategory.name}</strong>
                                 </p>
                             </div>
@@ -1542,7 +1621,9 @@ export default function BoqRoomCategoryView({
                                     className="project-create-continue-btn"
                                     disabled={loadingAction || !newSubcategoryName.trim()}
                                 >
-                                    {loadingAction ? "Adding..." : "Add Subcategory"}
+                                    {loadingAction ? (
+                                        <span className="boq-addcat-saving"><Spinner size={16} /> Adding...</span>
+                                    ) : "Add Subcategory"}
                                 </button>
                             </div>
                         </form>
@@ -1555,7 +1636,7 @@ export default function BoqRoomCategoryView({
                 <div className="boq-modal-backdrop" onClick={() => setShowEditSubcategoryModal(false)}>
                     <div className="boq-create-modal" onClick={(e) => e.stopPropagation()} style={{ maxWidth: "440px" }}>
                         <div className="boq-create-header">
-                            <h3 style={{ margin: 0, fontSize: "18px", fontWeight: 700, color: "#0F172A" }}>
+                            <h3 style={{ margin: 0, fontSize: "18px", fontWeight: 700, color: "var(--text-primary)" }}>
                                 Rename Subcategory
                             </h3>
                             <button
@@ -1602,16 +1683,54 @@ export default function BoqRoomCategoryView({
                 </div>
             )}
 
+            {showSubcategoryPicker && activeCategory && (
+                <PickSubcategoriesModal
+                    categoryName={activeCategory.name}
+                    options={subcategoryChoices}
+                    saving={loadingAction}
+                    error={feedbackError}
+                    onClose={() => setShowSubcategoryPicker(false)}
+                    onCustom={openCustomSubcategory}
+                    onSubmit={(names) => void addPicked(
+                        `/api/v1/boqs/${activeBoq.id}/categories/${activeCategory.id}/subcategories`,
+                        names.map((name) => ({ name })),
+                        "sub-category",
+                        () => setShowSubcategoryPicker(false),
+                    )}
+                />
+            )}
+
+            {itemPicker && activeCategory && (
+                <PickItemsDrawer
+                    categoryIds={itemCategories(costingCategories, activeCategory.name, itemPicker.sub?.name).map((c) => c.id)}
+                    context={`${activeCategory.name}${itemPicker.sub ? ` → ${itemPicker.sub.name}` : ""}`}
+                    saving={loadingAction}
+                    error={feedbackError}
+                    onClose={() => setItemPicker(null)}
+                    onNewItem={() => {
+                        const { sub } = itemPicker;
+                        setItemPicker(null);
+                        openNewItemForm(sub);
+                    }}
+                    onSubmit={(picked: PickerItem[]) => void addPicked(
+                        `/api/v1/boqs/${activeBoq.id}/categories/${activeCategory.id}/items`,
+                        picked.map((item) => pickedItemPayload(item, costingCategories, itemPicker.sub)),
+                        "item",
+                        () => setItemPicker(null),
+                    )}
+                />
+            )}
+
             {/* 5. Add Item Modal (Contextual to Selected Subcategory) */}
             {showAddItemModal && activeCategory && (
                 <div className="boq-modal-backdrop boq-costing-form-backdrop" onClick={() => setShowAddItemModal(false)}>
                     <div className="boq-create-modal boq-costing-form-modal" onClick={(e) => e.stopPropagation()} style={{ maxWidth: "540px" }}>
                         <div className="boq-create-header">
                             <div>
-                                <h3 style={{ margin: 0, fontSize: "18px", fontWeight: 700, color: "#0F172A" }}>
+                                <h3 style={{ margin: 0, fontSize: "18px", fontWeight: 700, color: "var(--text-primary)" }}>
                                     Add New Item
                                 </h3>
-                                <p style={{ margin: "4px 0 0", fontSize: "13px", color: "#64748B" }}>
+                                <p style={{ margin: "4px 0 0", fontSize: "13px", color: "var(--text-tertiary)" }}>
                                     Context: <strong>{room.name} → {activeCategory.name}</strong>
                                     {targetSubcategoryForAdd ? ` → ${targetSubcategoryForAdd.name}` : ""}
                                 </p>
@@ -1743,8 +1862,8 @@ export default function BoqRoomCategoryView({
                             <div
                                 style={{
                                     padding: "10px 14px",
-                                    background: "#F8FAFC",
-                                    border: "1px solid #E2E8F0",
+                                    background: "var(--surface-2)",
+                                    border: "1px solid var(--border-default)",
                                     borderRadius: "6px",
                                     marginBottom: "20px",
                                     display: "flex",
@@ -1752,10 +1871,10 @@ export default function BoqRoomCategoryView({
                                     alignItems: "center",
                                 }}
                             >
-                                <span style={{ fontSize: "13px", color: "#64748B", fontWeight: 500 }}>
+                                <span style={{ fontSize: "13px", color: "var(--text-tertiary)", fontWeight: 500 }}>
                                     Estimated Amount (Qty × Rate + Waste + Tax):
                                 </span>
-                                <strong style={{ fontSize: "16px", color: "#16A34A" }}>
+                                <strong style={{ fontSize: "16px", color: "var(--success-solid)" }}>
                                     {formatFullIndianCurrency(liveItemAmount)}
                                 </strong>
                             </div>
@@ -1788,10 +1907,10 @@ export default function BoqRoomCategoryView({
                     <div className="boq-create-modal" onClick={(e) => e.stopPropagation()} style={{ maxWidth: "540px" }}>
                         <div className="boq-create-header">
                             <div>
-                                <h3 style={{ margin: 0, fontSize: "18px", fontWeight: 700, color: "#0F172A" }}>
+                                <h3 style={{ margin: 0, fontSize: "18px", fontWeight: 700, color: "var(--text-primary)" }}>
                                     Edit Item
                                 </h3>
-                                <p style={{ margin: "4px 0 0", fontSize: "13px", color: "#64748B" }}>
+                                <p style={{ margin: "4px 0 0", fontSize: "13px", color: "var(--text-tertiary)" }}>
                                     Update details for <strong>{editingItem.name}</strong>
                                 </p>
                             </div>
@@ -1916,8 +2035,8 @@ export default function BoqRoomCategoryView({
                             <div
                                 style={{
                                     padding: "10px 14px",
-                                    background: "#F8FAFC",
-                                    border: "1px solid #E2E8F0",
+                                    background: "var(--surface-2)",
+                                    border: "1px solid var(--border-default)",
                                     borderRadius: "6px",
                                     marginBottom: "20px",
                                     display: "flex",
@@ -1925,10 +2044,10 @@ export default function BoqRoomCategoryView({
                                     alignItems: "center",
                                 }}
                             >
-                                <span style={{ fontSize: "13px", color: "#64748B", fontWeight: 500 }}>
+                                <span style={{ fontSize: "13px", color: "var(--text-tertiary)", fontWeight: 500 }}>
                                     Estimated Amount (Qty × Rate + Waste + Tax):
                                 </span>
-                                <strong style={{ fontSize: "16px", color: "#16A34A" }}>
+                                <strong style={{ fontSize: "16px", color: "var(--success-solid)" }}>
                                     {formatFullIndianCurrency(liveItemAmount)}
                                 </strong>
                             </div>
@@ -1960,7 +2079,7 @@ export default function BoqRoomCategoryView({
                 <div className="boq-modal-backdrop" onClick={() => setDeleteTarget(null)}>
                     <div className="boq-create-modal" onClick={(e) => e.stopPropagation()} style={{ maxWidth: "440px" }}>
                         <div className="boq-create-header">
-                            <h3 style={{ margin: 0, fontSize: "18px", fontWeight: 700, color: "#DC2626" }}>
+                            <h3 style={{ margin: 0, fontSize: "18px", fontWeight: 700, color: "var(--danger-solid)" }}>
                                 Delete {deleteTarget.type === "category" ? "Category" : deleteTarget.type === "subcategory" ? "Subcategory" : "Item"}
                             </h3>
                             <button
@@ -1972,16 +2091,16 @@ export default function BoqRoomCategoryView({
                             </button>
                         </div>
 
-                        <div style={{ marginTop: "14px", color: "#334155", fontSize: "14px", lineHeight: "150%" }}>
+                        <div style={{ marginTop: "14px", color: "var(--text-body)", fontSize: "14px", lineHeight: "150%" }}>
                             <p style={{ margin: "0 0 10px" }}>
                                 Are you sure you want to delete <strong>"{deleteTarget.name}"</strong>?
                             </p>
                             {deleteTarget.count !== undefined && deleteTarget.count > 0 && (
-                                <p style={{ margin: "0 0 10px", color: "#B91C1C", background: "#FEF2F2", padding: "8px 12px", borderRadius: "6px" }}>
+                                <p style={{ margin: "0 0 10px", color: "var(--danger-fg)", background: "var(--danger-bg)", padding: "8px 12px", borderRadius: "6px" }}>
                                     Warning: This will also permanently delete all {deleteTarget.count} items contained inside it!
                                 </p>
                             )}
-                            <p style={{ margin: 0, color: "#64748B", fontSize: "13px" }}>
+                            <p style={{ margin: 0, color: "var(--text-tertiary)", fontSize: "13px" }}>
                                 This action cannot be undone.
                             </p>
                         </div>
@@ -2000,8 +2119,8 @@ export default function BoqRoomCategoryView({
                                 style={{
                                     height: "38px",
                                     padding: "0 16px",
-                                    background: "#DC2626",
-                                    color: "#FFFFFF",
+                                    background: "var(--danger-fill)",
+                                    color: "var(--on-brand)",
                                     border: "none",
                                     borderRadius: "6px",
                                     fontWeight: 600,

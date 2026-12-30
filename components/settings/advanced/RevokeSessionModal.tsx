@@ -32,7 +32,7 @@ export default function RevokeSessionModal({
             >
                 <div className="password-modal-header">
                     <div className="password-modal-title-wrap">
-                        <div className="password-modal-icon" style={{ background: "#fef2f2", color: "#dc2626" }}>
+                        <div className="password-modal-icon" style={{ background: "var(--danger-bg)", color: "var(--danger-solid)" }}>
                             <ShieldAlert size={18} />
                         </div>
                         <div>
@@ -52,23 +52,23 @@ export default function RevokeSessionModal({
                 </div>
 
                 <div className="password-modal-body" style={{ padding: "18px 24px" }}>
-                    <p style={{ margin: "0 0 12px 0", fontSize: 13.5, color: "#334155" }}>
+                    <p style={{ margin: "0 0 12px 0", fontSize: 13.5, color: "var(--text-body)" }}>
                         Are you sure you want to revoke the session on <strong>{session.device}</strong>?
                     </p>
                     <div
                         style={{
-                            background: "#f8fafc",
-                            border: "1px solid #e2e8f0",
+                            background: "var(--surface-2)",
+                            border: "1px solid var(--border-default)",
                             borderRadius: 8,
                             padding: "10px 14px",
                             fontSize: 12.5,
-                            color: "#64748b",
+                            color: "var(--text-tertiary)",
                         }}
                     >
                         <div><strong>Device:</strong> {session.device}</div>
                         <div><strong>Location:</strong> {session.location}</div>
                     </div>
-                    <p style={{ margin: "12px 0 0 0", fontSize: 12.5, color: "#94a3b8" }}>
+                    <p style={{ margin: "12px 0 0 0", fontSize: 12.5, color: "var(--text-muted)" }}>
                         The user will be immediately logged out of this device and required to sign in again.
                     </p>
                 </div>
@@ -85,7 +85,7 @@ export default function RevokeSessionModal({
                     <button
                         type="button"
                         className="btn-modal-submit"
-                        style={{ background: "#dc2626" }}
+                        style={{ background: "var(--danger-fill)" }}
                         onClick={onConfirm}
                         disabled={loading}
                     >

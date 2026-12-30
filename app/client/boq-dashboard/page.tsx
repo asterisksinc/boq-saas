@@ -1,5 +1,6 @@
 "use client";
 
+import { InlineLoader } from "@/components/Preloader";
 import { useEffect, useState, useMemo, useCallback, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
@@ -32,6 +33,7 @@ import {
     type ClientDocumentItem,
 } from "@/lib/api/client";
 import "@/app/client/client-redesign.css";
+import TableEmptyState from "@/components/shared/TableEmptyState";
 
 type DashboardTab = "overview" | "boq" | "invoices" | "documents";
 
@@ -180,12 +182,11 @@ function ClientDashboardContent() {
 
                 {loading ? (
                     <div className="client-loading-card">
-                        <Loader2 className="animate-spin" size={36} color="#2563EB" />
-                        <span>Loading BOQ Dashboard...</span>
+                        <InlineLoader label="Loading BOQ Dashboard..." />
                     </div>
                 ) : !project ? (
                     <div className="client-empty-card">
-                        <CheckCircle2 size={40} color="#94A3B8" style={{ margin: "0 auto 8px auto" }} />
+                        <CheckCircle2 size={40} color="var(--text-muted)" style={{ margin: "0 auto 8px auto" }} />
                         <div className="client-empty-title">No Active Project Found</div>
                         <p className="client-empty-desc">
                             There are currently no active projects linked to this client workspace.
@@ -206,7 +207,7 @@ function ClientDashboardContent() {
                                         </span>
                                     </div>
                                     <p className="client-page-subtitle" style={{ fontSize: "14px" }}>
-                                        Project Code: <strong style={{ color: "#0F172A" }}>{project.projectCode || "—"}</strong>
+                                        Project Code: <strong style={{ color: "var(--text-primary)" }}>{project.projectCode || "—"}</strong>
                                         {project.location ? ` · ${project.location}` : ""}
                                         {project.projectType ? ` · ${project.projectType}` : ""}
                                     </p>
@@ -214,10 +215,10 @@ function ClientDashboardContent() {
 
                                 <div className="client-header-actions">
                                     <div style={{ textAlign: "right", marginRight: "8px" }}>
-                                        <div style={{ fontSize: "13px", fontWeight: 600, color: "#0F172A" }}>
+                                        <div style={{ fontSize: "13px", fontWeight: 600, color: "var(--text-primary)" }}>
                                             {project.projectManager || "—"}
                                         </div>
-                                        <div style={{ fontSize: "12px", color: "#64748B" }}>
+                                        <div style={{ fontSize: "12px", color: "var(--text-tertiary)" }}>
                                             {project.companyName || "—"}
                                         </div>
                                     </div>
@@ -238,7 +239,7 @@ function ClientDashboardContent() {
                             <div className="client-kpi-card">
                                 <div className="client-kpi-label">
                                     <span>Total Est. Value</span>
-                                    <DollarSign size={16} color="#2563EB" />
+                                    <DollarSign size={16} color="var(--link)" />
                                 </div>
                                 <div className="client-kpi-value">
                                     {totalEstValue > 0 ? formatMoney(totalEstValue) : "—"}
@@ -252,7 +253,7 @@ function ClientDashboardContent() {
                             <div className="client-kpi-card">
                                 <div className="client-kpi-label">
                                     <span>Documents</span>
-                                    <FileText size={16} color="#2563EB" />
+                                    <FileText size={16} color="var(--link)" />
                                 </div>
                                 <div className="client-kpi-value">
                                     {signedDocsCount} / {documents.length}
@@ -266,7 +267,7 @@ function ClientDashboardContent() {
                             <div className="client-kpi-card">
                                 <div className="client-kpi-label">
                                     <span>Invoices</span>
-                                    <Receipt size={16} color="#2563EB" />
+                                    <Receipt size={16} color="var(--link)" />
                                 </div>
                                 <div className="client-kpi-value">
                                     {invoices.length > 0 ? formatMoney(totalInvoicesAmount) : "₹0"}
@@ -280,7 +281,7 @@ function ClientDashboardContent() {
                             <div className="client-kpi-card">
                                 <div className="client-kpi-label">
                                     <span>Project Lead</span>
-                                    <User size={16} color="#2563EB" />
+                                    <User size={16} color="var(--link)" />
                                 </div>
                                 <div className="client-kpi-value" style={{ fontSize: "18px" }}>
                                     {project.projectManager || "Assigned Manager"}
@@ -296,7 +297,7 @@ function ClientDashboardContent() {
                             style={{
                                 display: "flex",
                                 gap: "6px",
-                                borderBottom: "1px solid #E2E8F0",
+                                borderBottom: "1px solid var(--border-default)",
                                 paddingBottom: "2px",
                             }}
                         >
@@ -315,9 +316,9 @@ function ClientDashboardContent() {
                                         style={{
                                             padding: "10px 16px",
                                             border: "none",
-                                            borderBottom: active ? "2.5px solid #2563EB" : "2.5px solid transparent",
+                                            borderBottom: active ? "2.5px solid var(--brand)" : "2.5px solid transparent",
                                             backgroundColor: "transparent",
-                                            color: active ? "#2563EB" : "#64748B",
+                                            color: active ? "var(--link)" : "var(--text-tertiary)",
                                             fontSize: "14px",
                                             fontWeight: active ? 600 : 500,
                                             cursor: "pointer",
@@ -350,14 +351,14 @@ function ClientDashboardContent() {
                                                 display: "flex",
                                                 alignItems: "center",
                                                 justifyContent: "space-between",
-                                                borderBottom: "1px solid #EBEBEB",
+                                                borderBottom: "1px solid var(--border-neutral)",
                                             }}
                                         >
                                             <div>
-                                                <h2 style={{ margin: 0, fontSize: "16px", fontWeight: 600, color: "#0F172A" }}>
+                                                <h2 style={{ margin: 0, fontSize: "16px", fontWeight: 600, color: "var(--text-primary)" }}>
                                                     Bill of Quantities
                                                 </h2>
-                                                <p style={{ margin: "2px 0 0 0", fontSize: "13px", color: "#64748B" }}>
+                                                <p style={{ margin: "2px 0 0 0", fontSize: "13px", color: "var(--text-tertiary)" }}>
                                                     Recent cost estimates for your approval
                                                 </p>
                                             </div>
@@ -384,8 +385,12 @@ function ClientDashboardContent() {
                                                 <tbody>
                                                     {boqs.length === 0 ? (
                                                         <tr>
-                                                            <td colSpan={5} style={{ padding: "32px", textAlign: "center", color: "#94A3B8" }}>
-                                                                No BOQs assigned yet.
+                                                            <td colSpan={5}>
+                                                                <TableEmptyState
+                                                                    small
+                                                                    title="No BOQs found"
+                                                                    text="No BOQs assigned yet."
+                                                                />
                                                             </td>
                                                         </tr>
                                                     ) : (
@@ -415,7 +420,7 @@ function ClientDashboardContent() {
                                                                     <td style={{ textAlign: "right", fontWeight: 600 }}>
                                                                         {totalVal > 0 ? formatMoney(totalVal) : "—"}
                                                                     </td>
-                                                                    <td style={{ textAlign: "center", color: "#94A3B8" }}>
+                                                                    <td style={{ textAlign: "center", color: "var(--text-muted)" }}>
                                                                         <ChevronRight size={15} />
                                                                     </td>
                                                                 </tr>
@@ -435,14 +440,14 @@ function ClientDashboardContent() {
                                                 display: "flex",
                                                 alignItems: "center",
                                                 justifyContent: "space-between",
-                                                borderBottom: "1px solid #EBEBEB",
+                                                borderBottom: "1px solid var(--border-neutral)",
                                             }}
                                         >
                                             <div>
-                                                <h2 style={{ margin: 0, fontSize: "16px", fontWeight: 600, color: "#0F172A" }}>
+                                                <h2 style={{ margin: 0, fontSize: "16px", fontWeight: 600, color: "var(--text-primary)" }}>
                                                     Recent Invoices
                                                 </h2>
-                                                <p style={{ margin: "2px 0 0 0", fontSize: "13px", color: "#64748B" }}>
+                                                <p style={{ margin: "2px 0 0 0", fontSize: "13px", color: "var(--text-tertiary)" }}>
                                                     Milestone billing and payment status
                                                 </p>
                                             </div>
@@ -469,8 +474,12 @@ function ClientDashboardContent() {
                                                 <tbody>
                                                     {invoices.length === 0 ? (
                                                         <tr>
-                                                            <td colSpan={5} style={{ padding: "32px", textAlign: "center", color: "#94A3B8" }}>
-                                                                No commercial invoices issued yet.
+                                                            <td colSpan={5}>
+                                                                <TableEmptyState
+                                                                    small
+                                                                    title="No Invoices found"
+                                                                    text="No commercial invoices issued yet."
+                                                                />
                                                             </td>
                                                         </tr>
                                                     ) : (
@@ -498,7 +507,7 @@ function ClientDashboardContent() {
                                                                     <td style={{ textAlign: "right", fontWeight: 600 }}>
                                                                         {formatMoney(totalVal)}
                                                                     </td>
-                                                                    <td style={{ textAlign: "center", color: "#94A3B8" }}>
+                                                                    <td style={{ textAlign: "center", color: "var(--text-muted)" }}>
                                                                         <ChevronRight size={15} />
                                                                     </td>
                                                                 </tr>
@@ -520,8 +529,8 @@ function ClientDashboardContent() {
                                                 margin: "0 0 14px 0",
                                                 fontSize: "15px",
                                                 fontWeight: 600,
-                                                color: "#0F172A",
-                                                borderBottom: "1px solid #E2E8F0",
+                                                color: "var(--text-primary)",
+                                                borderBottom: "1px solid var(--border-default)",
                                                 paddingBottom: "10px",
                                             }}
                                         >
@@ -530,28 +539,28 @@ function ClientDashboardContent() {
 
                                         <div style={{ display: "flex", flexDirection: "column", gap: "10px", fontSize: "13px" }}>
                                             <div style={{ display: "flex", justifyContent: "space-between" }}>
-                                                <span style={{ color: "#64748B" }}>Client Name</span>
-                                                <span style={{ fontWeight: 600, color: "#0F172A" }}>{project.clientName || "Client"}</span>
+                                                <span style={{ color: "var(--text-tertiary)" }}>Client Name</span>
+                                                <span style={{ fontWeight: 600, color: "var(--text-primary)" }}>{project.clientName || "Client"}</span>
                                             </div>
                                             <div style={{ display: "flex", justifyContent: "space-between" }}>
-                                                <span style={{ color: "#64748B" }}>Organization</span>
-                                                <span style={{ fontWeight: 600, color: "#0F172A" }}>{project.companyName || "—"}</span>
+                                                <span style={{ color: "var(--text-tertiary)" }}>Organization</span>
+                                                <span style={{ fontWeight: 600, color: "var(--text-primary)" }}>{project.companyName || "—"}</span>
                                             </div>
                                             <div style={{ display: "flex", justifyContent: "space-between" }}>
-                                                <span style={{ color: "#64748B" }}>Project Location</span>
-                                                <span style={{ fontWeight: 600, color: "#0F172A" }}>{project.location || "—"}</span>
+                                                <span style={{ color: "var(--text-tertiary)" }}>Project Location</span>
+                                                <span style={{ fontWeight: 600, color: "var(--text-primary)" }}>{project.location || "—"}</span>
                                             </div>
                                             <div style={{ display: "flex", justifyContent: "space-between" }}>
-                                                <span style={{ color: "#64748B" }}>Project Type</span>
-                                                <span style={{ fontWeight: 600, color: "#0F172A" }}>{project.projectType || "—"}</span>
+                                                <span style={{ color: "var(--text-tertiary)" }}>Project Type</span>
+                                                <span style={{ fontWeight: 600, color: "var(--text-primary)" }}>{project.projectType || "—"}</span>
                                             </div>
                                             <div style={{ display: "flex", justifyContent: "space-between" }}>
-                                                <span style={{ color: "#64748B" }}>Start Date</span>
-                                                <span style={{ fontWeight: 600, color: "#0F172A" }}>{formatDate(project.startDate)}</span>
+                                                <span style={{ color: "var(--text-tertiary)" }}>Start Date</span>
+                                                <span style={{ fontWeight: 600, color: "var(--text-primary)" }}>{formatDate(project.startDate)}</span>
                                             </div>
                                             <div style={{ display: "flex", justifyContent: "space-between" }}>
-                                                <span style={{ color: "#64748B" }}>Target Delivery</span>
-                                                <span style={{ fontWeight: 600, color: "#0F172A" }}>{formatDate(project.targetCompletionDate)}</span>
+                                                <span style={{ color: "var(--text-tertiary)" }}>Target Delivery</span>
+                                                <span style={{ fontWeight: 600, color: "var(--text-primary)" }}>{formatDate(project.targetCompletionDate)}</span>
                                             </div>
                                         </div>
                                     </div>
@@ -559,12 +568,12 @@ function ClientDashboardContent() {
                                     {/* Documents Sign / View Card */}
                                     <div className="client-surface-glass" style={{ padding: "20px" }}>
                                         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "14px" }}>
-                                            <h3 style={{ margin: 0, fontSize: "15px", fontWeight: 600, color: "#0F172A" }}>
+                                            <h3 style={{ margin: 0, fontSize: "15px", fontWeight: 600, color: "var(--text-primary)" }}>
                                                 Required Documents
                                             </h3>
                                             <Link
                                                 href="/client/documents"
-                                                style={{ fontSize: "13px", color: "#2563EB", fontWeight: 600, textDecoration: "none" }}
+                                                style={{ fontSize: "13px", color: "var(--link)", fontWeight: 600, textDecoration: "none" }}
                                             >
                                                 Documents Hub
                                             </Link>
@@ -572,7 +581,7 @@ function ClientDashboardContent() {
 
                                         <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
                                             {documents.length === 0 ? (
-                                                <p style={{ fontSize: "13px", color: "#94A3B8", margin: 0 }}>
+                                                <p style={{ fontSize: "13px", color: "var(--text-muted)", margin: 0 }}>
                                                     No documents requiring attention.
                                                 </p>
                                             ) : (
@@ -587,17 +596,17 @@ function ClientDashboardContent() {
                                                                 justifyContent: "space-between",
                                                                 padding: "12px",
                                                                 borderRadius: "6px",
-                                                                border: "1px solid #E2E8F0",
-                                                                backgroundColor: "#FFFFFF",
+                                                                border: "1px solid var(--border-default)",
+                                                                backgroundColor: "var(--surface-1)",
                                                             }}
                                                         >
                                                             <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-                                                                <FileText size={18} color="#2563EB" />
+                                                                <FileText size={18} color="var(--link)" />
                                                                 <div>
-                                                                    <div style={{ fontSize: "13px", fontWeight: 600, color: "#0F172A" }}>
+                                                                    <div style={{ fontSize: "13px", fontWeight: 600, color: "var(--text-primary)" }}>
                                                                         {doc.title}
                                                                     </div>
-                                                                    <div style={{ fontSize: "11px", color: "#64748B" }}>
+                                                                    <div style={{ fontSize: "11px", color: "var(--text-tertiary)" }}>
                                                                         {doc.reference} · {isSigned ? "Signed" : "Awaiting Signature"}
                                                                     </div>
                                                                 </div>
@@ -634,12 +643,12 @@ function ClientDashboardContent() {
                         {/* TAB 2: BOQS LIST */}
                         {activeTab === "boq" && (
                             <div className="client-table-container">
-                                <div style={{ padding: "16px 20px", display: "flex", justifyContent: "space-between", alignItems: "center", borderBottom: "1px solid #EBEBEB" }}>
+                                <div style={{ padding: "16px 20px", display: "flex", justifyContent: "space-between", alignItems: "center", borderBottom: "1px solid var(--border-neutral)" }}>
                                     <div>
-                                        <h2 style={{ margin: 0, fontSize: "16px", fontWeight: 600, color: "#0F172A" }}>
+                                        <h2 style={{ margin: 0, fontSize: "16px", fontWeight: 600, color: "var(--text-primary)" }}>
                                             Bill of Quantities
                                         </h2>
-                                        <p style={{ margin: "2px 0 0 0", fontSize: "13px", color: "#64748B" }}>
+                                        <p style={{ margin: "2px 0 0 0", fontSize: "13px", color: "var(--text-tertiary)" }}>
                                             {boqs.length} BOQs registered for {project.name}
                                         </p>
                                     </div>
@@ -680,7 +689,7 @@ function ClientDashboardContent() {
                                                             {totalVal > 0 ? formatMoney(totalVal) : "—"}
                                                         </td>
                                                         <td style={{ textAlign: "right" }}>
-                                                            <span style={{ color: "#2563EB", fontWeight: 600, fontSize: "13px" }}>
+                                                            <span style={{ color: "var(--link)", fontWeight: 600, fontSize: "13px" }}>
                                                                 Open Details →
                                                             </span>
                                                         </td>
@@ -696,12 +705,12 @@ function ClientDashboardContent() {
                         {/* TAB 3: INVOICES LIST */}
                         {activeTab === "invoices" && (
                             <div className="client-table-container">
-                                <div style={{ padding: "16px 20px", display: "flex", justifyContent: "space-between", alignItems: "center", borderBottom: "1px solid #EBEBEB" }}>
+                                <div style={{ padding: "16px 20px", display: "flex", justifyContent: "space-between", alignItems: "center", borderBottom: "1px solid var(--border-neutral)" }}>
                                     <div>
-                                        <h2 style={{ margin: 0, fontSize: "16px", fontWeight: 600, color: "#0F172A" }}>
+                                        <h2 style={{ margin: 0, fontSize: "16px", fontWeight: 600, color: "var(--text-primary)" }}>
                                             Commercial Invoices
                                         </h2>
-                                        <p style={{ margin: "2px 0 0 0", fontSize: "13px", color: "#64748B" }}>
+                                        <p style={{ margin: "2px 0 0 0", fontSize: "13px", color: "var(--text-tertiary)" }}>
                                             {invoices.length} billing statements for {project.name}
                                         </p>
                                     </div>
@@ -741,7 +750,7 @@ function ClientDashboardContent() {
                                                             {formatMoney(Number(inv.total) || 0)}
                                                         </td>
                                                         <td style={{ textAlign: "right" }}>
-                                                            <span style={{ color: "#2563EB", fontWeight: 600, fontSize: "13px" }}>
+                                                            <span style={{ color: "var(--link)", fontWeight: 600, fontSize: "13px" }}>
                                                                 View →
                                                             </span>
                                                         </td>
@@ -757,12 +766,12 @@ function ClientDashboardContent() {
                         {/* TAB 4: DOCUMENTS LIST */}
                         {activeTab === "documents" && (
                             <div className="client-table-container">
-                                <div style={{ padding: "16px 20px", display: "flex", justifyContent: "space-between", alignItems: "center", borderBottom: "1px solid #EBEBEB" }}>
+                                <div style={{ padding: "16px 20px", display: "flex", justifyContent: "space-between", alignItems: "center", borderBottom: "1px solid var(--border-neutral)" }}>
                                     <div>
-                                        <h2 style={{ margin: 0, fontSize: "16px", fontWeight: 600, color: "#0F172A" }}>
+                                        <h2 style={{ margin: 0, fontSize: "16px", fontWeight: 600, color: "var(--text-primary)" }}>
                                             Project Documents
                                         </h2>
-                                        <p style={{ margin: "2px 0 0 0", fontSize: "13px", color: "#64748B" }}>
+                                        <p style={{ margin: "2px 0 0 0", fontSize: "13px", color: "var(--text-tertiary)" }}>
                                             {documents.length} contracts, proposals, and agreements
                                         </p>
                                     </div>
@@ -869,7 +878,7 @@ export default function ClientDashboardPage() {
                     <ClientDashboardRail current="/client/boq-dashboard" />
                     <div className="client-main-area">
                         <div className="client-loading-card">
-                            <Loader2 className="animate-spin" size={36} color="#2563EB" />
+                            <Loader2 className="animate-spin" size={36} color="var(--link)" />
                             <span>Opening BOQ Dashboard...</span>
                         </div>
                     </div>

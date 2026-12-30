@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Search, Users, Briefcase, FileSpreadsheet, DollarSign, Star } from "lucide-react";
 import { formatMoney } from "@/lib/costing-format";
 import type { AnalyticsResponse } from "@/lib/types";
+import TableEmptyState from "@/components/shared/TableEmptyState";
 
 interface TeamPerformanceReportProps {
     data: AnalyticsResponse;
@@ -74,7 +75,7 @@ export default function TeamPerformanceReport({ data }: TeamPerformanceReportPro
                 <div className="rep-table-search-row">
                     <h3 className="rep-card-title">Team Member Performance Breakdown</h3>
                     <div className="rep-table-search-input">
-                        <Search size={14} color="#64748B" />
+                        <Search size={14} color="var(--text-tertiary)" />
                         <input
                             type="text"
                             placeholder="Search by member name, role..."
@@ -86,12 +87,11 @@ export default function TeamPerformanceReport({ data }: TeamPerformanceReportPro
 
                 <div className="rep-table-inner-wrap">
                     {filteredMembers.length === 0 ? (
-                        <div className="rep-empty-state">
-                            <span className="rep-empty-title">No team members found</span>
-                            <span className="rep-empty-sub">
-                                {search ? "Try adjusting your search query." : "Workspace members will be listed here with their assigned project metrics."}
-                            </span>
-                        </div>
+                        <TableEmptyState
+                            compact
+                            title="No Team Members found"
+                            text={search ? "Try adjusting your search query." : "Workspace members will be listed here with their assigned project metrics."}
+                        />
                     ) : (
                         <table className="rep-table">
                             <thead>
@@ -131,7 +131,7 @@ export default function TeamPerformanceReport({ data }: TeamPerformanceReportPro
                                                 </div>
                                             </td>
                                             <td>
-                                                <span style={{ textTransform: "capitalize", color: "#64748B", fontSize: "13px" }}>
+                                                <span style={{ textTransform: "capitalize", color: "var(--text-tertiary)", fontSize: "13px" }}>
                                                     {member.role || "Member"}
                                                 </span>
                                             </td>
@@ -142,7 +142,7 @@ export default function TeamPerformanceReport({ data }: TeamPerformanceReportPro
                                             </td>
                                             <td className="text-center">
                                                 <div style={{ display: "inline-flex", alignItems: "center", gap: "4px" }} className="rep-rating-cell">
-                                                    <Star size={14} fill="#D97706" color="#D97706" />
+                                                    <Star size={14} fill="var(--warning-solid)" color="var(--warning-solid)" />
                                                     <span>{rating.toFixed(1)}</span>
                                                 </div>
                                             </td>

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import FaqList from "@/components/home/FaqList";
 import HomeNav from "@/components/home/HomeNav";
-import { CtaBand, IntegrationsSection, SiteFooter, Tag, TrustedLogos } from "@/components/home/MarketingBlocks";
+import { CtaBand, IntegrationsSection, SiteFooter, Tag } from "@/components/home/MarketingBlocks";
 import { FEATURE_DETAILS, type FeatureSlug } from "@/lib/marketing/features";
 import "../../home.css";
 import "./feature-detail.css";
@@ -68,7 +68,6 @@ export default async function FeatureDetailPage({ params }: Params) {
         </div>
       </section>
 
-      <TrustedLogos>Trusted by interior design businesses</TrustedLogos>
 
       {/* Core workflow: two rows of two step cards, then one wide card. */}
       <section className="fd-workflow rv-container" id="workflow">

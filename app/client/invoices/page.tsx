@@ -1,5 +1,6 @@
 "use client";
 
+import { InlineLoader } from "@/components/Preloader";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -29,6 +30,9 @@ import {
     type ClientProjectDetails,
 } from "@/lib/api/client";
 import "@/app/client/client-redesign.css";
+import { toast } from "@/components/ui/Toast";
+import TableEmptyState from "@/components/shared/TableEmptyState";
+import ActionMenu from "@/components/ui/ActionMenu";
 
 function formatCompactMoney(value: number, currency = "INR"): string {
     if (value === null || value === undefined || isNaN(value)) return "₹0";
@@ -144,7 +148,7 @@ export default function ClientInvoicesPage() {
                 loadInvoices();
             }, 1200);
         } catch (err: any) {
-            alert(err.message || "Payment could not be completed.");
+            toast.error(err.message || "Payment could not be completed.");
         } finally {
             setPaymentSubmitting(false);
         }
@@ -234,25 +238,19 @@ export default function ClientInvoicesPage() {
                                         <tr>
                                             <td colSpan={10} style={{ textAlign: "center", padding: "56px 16px" }}>
                                                 <div className="client-loading-card" style={{ padding: "20px" }}>
-                                                    <Loader2 className="animate-spin" size={32} color="#2563EB" />
-                                                    <span>Loading invoices...</span>
+                                                    <InlineLoader label="Loading invoices..." />
                                                 </div>
                                             </td>
                                         </tr>
                                     ) : invoices.length === 0 ? (
                                         <tr>
                                             <td colSpan={10} style={{ textAlign: "center", padding: "64px 16px" }}>
-                                                <div className="client-empty-card" style={{ border: "none" }}>
-                                                    <Receipt size={42} color="#94A3B8" style={{ margin: "0 auto 12px auto" }} />
-                                                    <h4 className="client-empty-title">
-                                                        No Invoices Found
-                                                    </h4>
-                                                    <p className="client-empty-desc">
-                                                        {searchQuery
-                                                            ? "No invoices match the search query."
-                                                            : "No commercial statements have been issued for your project yet."}
-                                                    </p>
-                                                </div>
+                                                <TableEmptyState
+                                                    compact
+                                                    icon={<Receipt size={40} />}
+                                                    title="No Invoices found"
+                                                    text={searchQuery ? "No invoices match the search query." : "No commercial statements have been issued for your project yet."}
+                                                />
                                             </td>
                                         </tr>
                                     ) : (
@@ -363,43 +361,45 @@ export default function ClientInvoicesPage() {
 
                                                         {/* Floating Action Menu matching Reference 1 */}
                                                         {isMenuOpen && (
-                                                            <div ref={menuRef} className="client-menu-popover" style={{ width: "160px" }}>
-                                                                <button
-                                                                    type="button"
-                                                                    className="client-menu-item"
-                                                                    onClick={() => {
-                                                                        setActiveMenuId(null);
-                                                                        router.push(`/client/invoices/${inv.id}`);
-                                                                    }}
-                                                                >
-                                                                    <Eye size={14} color="#64748B" /> View Invoice
-                                                                </button>
+                                                            <ActionMenu>
+                                                              <div ref={menuRef} className="client-menu-popover" style={{ width: "160px" }}>
+                                                                  <button
+                                                                      type="button"
+                                                                      className="client-menu-item"
+                                                                      onClick={() => {
+                                                                          setActiveMenuId(null);
+                                                                          router.push(`/client/invoices/${inv.id}`);
+                                                                      }}
+                                                                  >
+                                                                      <Eye size={14} color="var(--text-tertiary)" /> View Invoice
+                                                                  </button>
 
-                                                                <button
-                                                                    type="button"
-                                                                    className="client-menu-item"
-                                                                    onClick={() => {
-                                                                        setActiveMenuId(null);
-                                                                        window.open(`/api/v1/client/invoices/${inv.id}/pdf`, "_blank");
-                                                                    }}
-                                                                >
-                                                                    <Download size={14} color="#64748B" /> Download PDF
-                                                                </button>
+                                                                  <button
+                                                                      type="button"
+                                                                      className="client-menu-item"
+                                                                      onClick={() => {
+                                                                          setActiveMenuId(null);
+                                                                          window.open(`/api/v1/client/invoices/${inv.id}/pdf`, "_blank");
+                                                                      }}
+                                                                  >
+                                                                      <Download size={14} color="var(--text-tertiary)" /> Download PDF
+                                                                  </button>
 
-                                                                {inv.status !== "paid" && (inv.outstanding > 0 || !inv.totalPaid) && (
-                                                                    <button
-                                                                        type="button"
-                                                                        className="client-menu-item"
-                                                                        style={{ color: "#2563EB", fontWeight: 600, borderTop: "1px solid #F1F5F9" }}
-                                                                        onClick={() => {
-                                                                            setActiveMenuId(null);
-                                                                            setPayingInvoice(inv);
-                                                                        }}
-                                                                    >
-                                                                        <CreditCard size={14} color="#2563EB" /> Pay Invoice
-                                                                    </button>
-                                                                )}
-                                                            </div>
+                                                                  {inv.status !== "paid" && (inv.outstanding > 0 || !inv.totalPaid) && (
+                                                                      <button
+                                                                          type="button"
+                                                                          className="client-menu-item"
+                                                                          style={{ color: "var(--link)", fontWeight: 600, borderTop: "1px solid var(--border-subtle)" }}
+                                                                          onClick={() => {
+                                                                              setActiveMenuId(null);
+                                                                              setPayingInvoice(inv);
+                                                                          }}
+                                                                      >
+                                                                          <CreditCard size={14} color="var(--link)" /> Pay Invoice
+                                                                      </button>
+                                                                  )}
+                                                              </div>
+                                                            </ActionMenu>
                                                         )}
                                                     </td>
                                                 </tr>
@@ -481,10 +481,10 @@ export default function ClientInvoicesPage() {
                     <div className="client-modal-card" onClick={(e) => e.stopPropagation()}>
                         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
                             <div>
-                                <h3 style={{ margin: 0, fontSize: "18px", fontWeight: 600, color: "#0F172A" }}>
+                                <h3 style={{ margin: 0, fontSize: "18px", fontWeight: 600, color: "var(--text-primary)" }}>
                                     Pay Invoice {payingInvoice.invoiceNumber}
                                 </h3>
-                                <p style={{ margin: "4px 0 0 0", fontSize: "14px", color: "#64748B" }}>
+                                <p style={{ margin: "4px 0 0 0", fontSize: "14px", color: "var(--text-tertiary)" }}>
                                     {payingInvoice.projectName} · Due: {formatDate(payingInvoice.dueDate)}
                                 </p>
                             </div>
@@ -500,11 +500,11 @@ export default function ClientInvoicesPage() {
 
                         {paymentSuccess ? (
                             <div style={{ padding: "32px 16px", textAlign: "center" }}>
-                                <CheckCircle2 size={48} color="#16A34A" style={{ margin: "0 auto 12px auto" }} />
-                                <h4 style={{ fontSize: "17px", fontWeight: 700, color: "#0F172A", margin: "0 0 6px 0" }}>
+                                <CheckCircle2 size={48} color="var(--success-solid)" style={{ margin: "0 auto 12px auto" }} />
+                                <h4 style={{ fontSize: "17px", fontWeight: 700, color: "var(--text-primary)", margin: "0 0 6px 0" }}>
                                     Payment Successful!
                                 </h4>
-                                <p style={{ fontSize: "14px", color: "#64748B", margin: 0 }}>
+                                <p style={{ fontSize: "14px", color: "var(--text-tertiary)", margin: 0 }}>
                                     Your payment for {formatCompactMoney(payingInvoice.outstanding || payingInvoice.totalAmount, payingInvoice.currency)} has been recorded.
                                 </p>
                             </div>
@@ -514,21 +514,21 @@ export default function ClientInvoicesPage() {
                                     style={{
                                         padding: "16px",
                                         borderRadius: "6px",
-                                        backgroundColor: "#F8FAFC",
-                                        border: "1px solid #E2E8F0",
+                                        backgroundColor: "var(--surface-2)",
+                                        border: "1px solid var(--border-default)",
                                         display: "flex",
                                         justifyContent: "space-between",
                                         alignItems: "center",
                                     }}
                                 >
-                                    <span style={{ fontSize: "14px", color: "#64748B" }}>Amount to Pay</span>
-                                    <span style={{ fontSize: "20px", fontWeight: 700, color: "#0F172A" }}>
+                                    <span style={{ fontSize: "14px", color: "var(--text-tertiary)" }}>Amount to Pay</span>
+                                    <span style={{ fontSize: "20px", fontWeight: 700, color: "var(--text-primary)" }}>
                                         {formatCompactMoney(payingInvoice.outstanding || payingInvoice.totalAmount, payingInvoice.currency)}
                                     </span>
                                 </div>
 
                                 <div>
-                                    <label style={{ display: "block", fontSize: "13px", fontWeight: 600, color: "#0F172A", marginBottom: "8px" }}>
+                                    <label style={{ display: "block", fontSize: "13px", fontWeight: 600, color: "var(--text-primary)", marginBottom: "8px" }}>
                                         Select Payment Method
                                     </label>
                                     <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "10px" }}>
@@ -544,9 +544,9 @@ export default function ClientInvoicesPage() {
                                                 style={{
                                                     padding: "12px 10px",
                                                     borderRadius: "6px",
-                                                    border: paymentMethod === m.id ? "1.5px solid #2563EB" : "1px solid #E2E8F0",
-                                                    backgroundColor: paymentMethod === m.id ? "#EFF6FF" : "#FFFFFF",
-                                                    color: paymentMethod === m.id ? "#2563EB" : "#334155",
+                                                    border: paymentMethod === m.id ? "1.5px solid var(--brand)" : "1px solid var(--border-default)",
+                                                    backgroundColor: paymentMethod === m.id ? "var(--info-bg)" : "var(--surface-1)",
+                                                    color: paymentMethod === m.id ? "var(--link)" : "var(--text-body)",
                                                     fontSize: "13px",
                                                     fontWeight: 600,
                                                     cursor: "pointer",

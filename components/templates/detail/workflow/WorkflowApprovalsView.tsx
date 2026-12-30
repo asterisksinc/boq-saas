@@ -9,12 +9,10 @@ import {
   ChevronRight,
   MoreHorizontal,
   X,
-  Check,
   Plus,
   Copy,
   Edit2,
   Trash2,
-  AlertCircle,
   AlertTriangle,
   RotateCcw,
   Sparkles,
@@ -32,6 +30,7 @@ import type {
   MockApprovalStepPreview,
 } from "@/lib/templates/types";
 import { DEFAULT_WORKFLOW_APPROVALS } from "@/lib/templates/default-approvals";
+import ActionMenu from "@/components/ui/ActionMenu";
 
 interface WorkflowApprovalsViewProps {
   templateId?: string;
@@ -42,8 +41,6 @@ interface WorkflowApprovalsViewProps {
   onUpdateApprovals?: (approvals: MockApprovalFlow[]) => void;
   onAddApprovalClick?: () => void;
   saving?: boolean;
-  saveSuccess?: boolean;
-  saveError?: string | null;
 }
 
 export default function WorkflowApprovalsView({
@@ -55,8 +52,6 @@ export default function WorkflowApprovalsView({
   onUpdateApprovals,
   onAddApprovalClick,
   saving = false,
-  saveSuccess = false,
-  saveError = null,
 }: WorkflowApprovalsViewProps) {
   const searchParams = useSearchParams();
   const flowParam = searchParams?.get("flow") || searchParams?.get("approvalId");
@@ -501,19 +496,6 @@ export default function WorkflowApprovalsView({
 
   return (
     <div className="td-wf-approvals-container">
-      {/* ── Status / Save Feedback Alerts ───────────────────────────── */}
-      {saveSuccess && (
-        <div className="td-inspector-alert success" style={{ marginBottom: 4 }}>
-          <Check size={14} />
-          <span>Approval flows updated and saved to template workflow.</span>
-        </div>
-      )}
-      {saveError && (
-        <div className="td-inspector-alert error" style={{ marginBottom: 4 }}>
-          <AlertCircle size={14} />
-          <span>{saveError}</span>
-        </div>
-      )}
 
       {/* ── 4 KPI Summary Cards (Figma Frame 2147225138) ─────────────── */}
       <div className="td-wf-approvals-kpi-grid">
@@ -597,7 +579,7 @@ export default function WorkflowApprovalsView({
                   <tr>
                     <td colSpan={10} className="td-table-empty-row" style={{ padding: "40px 16px" }}>
                       <div className="empty-state-content">
-                        <p style={{ color: "#64748B", fontSize: 14, margin: "0 0 10px 0" }}>
+                        <p style={{ color: "var(--text-tertiary)", fontSize: 14, margin: "0 0 10px 0" }}>
                           No approval flows found matching &ldquo;{searchQuery || effectiveFilter}&rdquo;.
                         </p>
                         <button
@@ -735,68 +717,70 @@ export default function WorkflowApprovalsView({
                             </button>
 
                             {isActionOpen && (
-                              <div className="td-wf-action-menu">
-                                <button
-                                  type="button"
-                                  className="item"
-                                  onClick={() => {
-                                    handleSelectFlow(flow);
-                                    setOpenActionMenuId(null);
-                                  }}
-                                >
-                                  <ExternalLink size={13} />
-                                  <span>View Approval</span>
-                                </button>
-                                <button
-                                  type="button"
-                                  className="item"
-                                  onClick={() => {
-                                    setSelectedFlowId(flow.id);
-                                    setIsViewFlowModalOpen(true);
-                                    setOpenActionMenuId(null);
-                                  }}
-                                >
-                                  <Layers size={13} />
-                                  <span>View Flow Diagram</span>
-                                </button>
-                                <button
-                                  type="button"
-                                  className="item"
-                                  onClick={() => handleOpenDrawer(flow)}
-                                >
-                                  <Edit2 size={13} />
-                                  <span>Edit Flow</span>
-                                </button>
-                                <button
-                                  type="button"
-                                  className="item"
-                                  onClick={() => handleDuplicateFlow(flow)}
-                                >
-                                  <Copy size={13} />
-                                  <span>Duplicate</span>
-                                </button>
-                                <button
-                                  type="button"
-                                  className="item"
-                                  onClick={() => handleToggleStatus(flow)}
-                                >
-                                  <Sparkles size={13} />
-                                  <span>
-                                    {flow.status === "ACTIVE" ? "Set to Draft" : "Activate Flow"}
-                                  </span>
-                                </button>
-                                <button
-                                  type="button"
-                                  className="item danger"
-                                  onClick={() => {
-                                    setFlowToDelete(flow);
-                                    setOpenActionMenuId(null);
-                                  }}
-                                >
-                                  <Trash2 size={13} />
-                                  <span>Delete Flow</span>
-                                </button>
-                              </div>
+                              <ActionMenu>
+                                <div className="td-wf-action-menu">
+                                  <button
+                                    type="button"
+                                    className="item"
+                                    onClick={() => {
+                                      handleSelectFlow(flow);
+                                      setOpenActionMenuId(null);
+                                    }}
+                                  >
+                                    <ExternalLink size={13} />
+                                    <span>View Approval</span>
+                                  </button>
+                                  <button
+                                    type="button"
+                                    className="item"
+                                    onClick={() => {
+                                      setSelectedFlowId(flow.id);
+                                      setIsViewFlowModalOpen(true);
+                                      setOpenActionMenuId(null);
+                                    }}
+                                  >
+                                    <Layers size={13} />
+                                    <span>View Flow Diagram</span>
+                                  </button>
+                                  <button
+                                    type="button"
+                                    className="item"
+                                    onClick={() => handleOpenDrawer(flow)}
+                                  >
+                                    <Edit2 size={13} />
+                                    <span>Edit Flow</span>
+                                  </button>
+                                  <button
+                                    type="button"
+                                    className="item"
+                                    onClick={() => handleDuplicateFlow(flow)}
+                                  >
+                                    <Copy size={13} />
+                                    <span>Duplicate</span>
+                                  </button>
+                                  <button
+                                    type="button"
+                                    className="item"
+                                    onClick={() => handleToggleStatus(flow)}
+                                  >
+                                    <Sparkles size={13} />
+                                    <span>
+                                      {flow.status === "ACTIVE" ? "Set to Draft" : "Activate Flow"}
+                                    </span>
+                                  </button>
+                                  <button
+                                    type="button"
+                                    className="item danger"
+                                    onClick={() => {
+                                      setFlowToDelete(flow);
+                                      setOpenActionMenuId(null);
+                                    }}
+                                  >
+                                    <Trash2 size={13} />
+                                    <span>Delete Flow</span>
+                                  </button>
+                                </div>
+                              </ActionMenu>
                             )}
                           </div>
                         </td>
@@ -1647,8 +1631,8 @@ export default function WorkflowApprovalsView({
           >
             <div className="modal-header">
               <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                <AlertTriangle size={20} color="#DC2626" />
-                <h3 className="modal-title" style={{ color: "#DC2626" }}>
+                <AlertTriangle size={20} color="var(--danger-solid)" />
+                <h3 className="modal-title" style={{ color: "var(--danger-solid)" }}>
                   Delete Approval Flow
                 </h3>
               </div>
@@ -1662,10 +1646,10 @@ export default function WorkflowApprovalsView({
             </div>
 
             <div className="modal-body">
-              <p style={{ color: "#334155", fontSize: 14, margin: "0 0 12px 0" }}>
+              <p style={{ color: "var(--text-body)", fontSize: 14, margin: "0 0 12px 0" }}>
                 Are you sure you want to delete <strong>{flowToDelete.name}</strong> ({flowToDelete.code})?
               </p>
-              <p style={{ color: "#64748B", fontSize: 13, margin: 0 }}>
+              <p style={{ color: "var(--text-tertiary)", fontSize: 13, margin: 0 }}>
                 Projects created from this template will no longer inherit this approval workflow checkpoint.
               </p>
             </div>

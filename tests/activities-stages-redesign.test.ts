@@ -18,11 +18,11 @@ describe("User Dashboard → Activities → Stages & New Stage Redesign", () => 
 
         it("uses Urbanist font and consistent palette tokens in CSS", () => {
             expect(cssContent).toContain("'Urbanist'");
-            expect(cssContent).toContain("#2563EB"); // Primary blue
-            expect(cssContent).toContain("#0F172A"); // Dark text
-            expect(cssContent).toContain("#64748B"); // Muted text
-            expect(cssContent).toContain("#E2E8F0"); // Border
-            expect(cssContent).toContain("#EEF2F6"); // Column bg
+            expect(cssContent).toContain("var(--link)"); // Primary blue
+            expect(cssContent).toContain("var(--text-primary)"); // Dark text
+            expect(cssContent).toContain("var(--text-tertiary)"); // Muted text
+            expect(cssContent).toContain("var(--border-default)"); // Border
+            expect(cssContent).toContain("var(--x-bg-eef2f6)"); // Column bg
         });
     });
 
@@ -30,7 +30,7 @@ describe("User Dashboard → Activities → Stages & New Stage Redesign", () => 
         it("renders white segmented tabs pill with 6px border radius and 1px #E2E8F0 border", () => {
             expect(pageContent).toContain('className="activities-tabs-pill"');
             expect(cssContent).toContain(".activities-tabs-pill");
-            expect(cssContent).toContain("border: 1px solid #E2E8F0");
+            expect(cssContent).toContain("border: 1px solid var(--border-default)");
             expect(cssContent).toContain("border-radius: 6px");
         });
 
@@ -39,8 +39,8 @@ describe("User Dashboard → Activities → Stages & New Stage Redesign", () => 
             expect(pageContent).toContain("Tasks");
             expect(pageContent).toContain("Approvals");
             expect(cssContent).toContain(".activities-tab-item.active");
-            expect(cssContent).toContain("background: #EFF6FF");
-            expect(cssContent).toContain("color: #2563EB");
+            expect(cssContent).toContain("background: var(--info-bg)");
+            expect(cssContent).toContain("color: var(--link)");
         });
     });
 
@@ -50,10 +50,10 @@ describe("User Dashboard → Activities → Stages & New Stage Redesign", () => 
             expect(pageContent).toContain('className="activities-search-icon-box"');
             expect(pageContent).toContain('placeholder="Search stage by name…"');
             expect(cssContent).toContain(".activities-stage-search");
-            expect(cssContent).toContain("background: rgba(255, 255, 255, 0.36)");
+            expect(cssContent).toContain("background: color-mix(in srgb, var(--surface-1) 36%, transparent)");
             expect(cssContent).toContain("backdrop-filter: blur(20.4px)");
             expect(cssContent).toContain(".activities-search-icon-box");
-            expect(cssContent).toContain("background: #FFFFFF");
+            expect(cssContent).toContain("background: var(--surface-1)");
             expect(cssContent).toContain("border-radius: 6px");
         });
 
@@ -70,10 +70,10 @@ describe("User Dashboard → Activities → Stages & New Stage Redesign", () => 
             expect(pageContent).toContain('className="activities-new-stage-btn"');
             expect(pageContent).toContain("New Stage");
             expect(cssContent).toContain(".activities-new-stage-btn");
-            expect(cssContent).toContain("background: #2563EB");
+            expect(cssContent).toContain("background: var(--brand)");
             expect(cssContent).toContain("border-radius: 6px");
             expect(cssContent).toContain("height: 46px");
-            expect(cssContent).toContain("color: #FFFFFF");
+            expect(cssContent).toContain("color: var(--on-brand)");
         });
     });
 
@@ -81,7 +81,7 @@ describe("User Dashboard → Activities → Stages & New Stage Redesign", () => 
         it("renders outer glassmorphism frame with 6px border radius and 20px padding", () => {
             expect(pageContent).toContain('className="activities-stages-outer-frame"');
             expect(cssContent).toContain(".activities-stages-outer-frame");
-            expect(cssContent).toContain("background: rgba(255, 255, 255, 0.6)");
+            expect(cssContent).toContain("background: color-mix(in srgb, var(--surface-1) 60%, transparent)");
             expect(cssContent).toContain("border-radius: 6px");
             expect(cssContent).toContain("padding: 20px");
         });
@@ -92,7 +92,7 @@ describe("User Dashboard → Activities → Stages & New Stage Redesign", () => 
             expect(pageContent).toContain('className="activities-stage-summary-count"');
             expect(cssContent).toContain(".activities-stage-summary-card");
             expect(cssContent).toContain("height: 82px");
-            expect(cssContent).toContain("background: rgba(255, 255, 255, 0.6)");
+            expect(cssContent).toContain("background: color-mix(in srgb, var(--surface-1) 60%, transparent)");
             expect(cssContent).toContain("border-radius: 6px");
         });
 
@@ -109,14 +109,14 @@ describe("User Dashboard → Activities → Stages & New Stage Redesign", () => 
         it("renders stage column body with #EEF2F6 background and 6px border radius", () => {
             expect(pageContent).toContain('className="activities-stage-column-body"');
             expect(cssContent).toContain(".activities-stage-column-body");
-            expect(cssContent).toContain("background: #EEF2F6");
+            expect(cssContent).toContain("background: var(--x-bg-eef2f6)");
             expect(cssContent).toContain("border-radius: 6px");
         });
 
         it("renders project card with rgba(255, 255, 255, 0.8) surface, 6px radius, and 12px padding", () => {
             expect(pageContent).toContain('className="activities-project-card"');
             expect(cssContent).toContain(".activities-project-card");
-            expect(cssContent).toContain("background: rgba(255, 255, 255, 0.8)");
+            expect(cssContent).toContain("background: color-mix(in srgb, var(--surface-1) 80%, transparent)");
             expect(cssContent).toContain("border-radius: 6px");
             expect(cssContent).toContain("padding: 12px");
         });
@@ -144,11 +144,11 @@ describe("User Dashboard → Activities → Stages & New Stage Redesign", () => 
             expect(pageContent).toContain('className="activities-card-badge overdue"');
             expect(pageContent).toContain('className="activities-card-badge pending"');
             expect(cssContent).toContain(".activities-card-badge.overdue");
-            expect(cssContent).toContain("background: rgba(220, 38, 38, 0.12)");
-            expect(cssContent).toContain("color: #DC2626");
+            expect(cssContent).toContain("background: color-mix(in srgb, var(--danger-solid) 12%, transparent)");
+            expect(cssContent).toContain("color: var(--danger-solid)");
             expect(cssContent).toContain(".activities-card-badge.pending");
-            expect(cssContent).toContain("background: rgba(217, 119, 6, 0.12)");
-            expect(cssContent).toContain("color: #D97706");
+            expect(cssContent).toContain("background: color-mix(in srgb, var(--warning-solid) 12%, transparent)");
+            expect(cssContent).toContain("color: var(--warning-solid)");
         });
 
         it("renders divider and assignee avatar with initials circle and options menu", () => {
@@ -160,10 +160,10 @@ describe("User Dashboard → Activities → Stages & New Stage Redesign", () => 
             expect(cssContent).toContain(".activities-card-avatar");
             expect(cssContent).toContain("width: 26px");
             expect(cssContent).toContain("height: 26px");
-            expect(cssContent).toContain("background: #EFF6FF");
-            expect(cssContent).toContain("color: #2563EB");
+            expect(cssContent).toContain("background: var(--info-bg)");
+            expect(cssContent).toContain("color: var(--link)");
             expect(cssContent).toContain(".activities-card-divider");
-            expect(cssContent).toContain("background: #EBEBEB");
+            expect(cssContent).toContain("background: var(--x-bg-ebebeb)");
         });
     });
 
@@ -171,7 +171,7 @@ describe("User Dashboard → Activities → Stages & New Stage Redesign", () => 
         it("renders centered modal with blurred backdrop (rgba(0, 0, 0, 0.25) and blur(4.25px))", () => {
             expect(pageContent).toContain('className="activities-modal-backdrop"');
             expect(cssContent).toContain(".activities-modal-backdrop");
-            expect(cssContent).toContain("background: rgba(0, 0, 0, 0.25)");
+            expect(cssContent).toContain("background: var(--scrim)");
             expect(cssContent).toContain("backdrop-filter: blur(4.25px)");
         });
 
@@ -180,7 +180,7 @@ describe("User Dashboard → Activities → Stages & New Stage Redesign", () => 
             expect(cssContent).toContain(".activities-stage-modal-container");
             expect(cssContent).toContain("width: 400px");
             expect(cssContent).toContain("border-radius: 16px");
-            expect(cssContent).toContain("background: rgba(255, 255, 255, 0.6)");
+            expect(cssContent).toContain("background: color-mix(in srgb, var(--surface-1) 60%, transparent)");
             expect(cssContent).toContain("backdrop-filter: blur(16px)");
         });
 
@@ -196,7 +196,7 @@ describe("User Dashboard → Activities → Stages & New Stage Redesign", () => 
         it("renders inner white card (Frame 2147225091) with 14px radius and #FFFFFF background", () => {
             expect(pageContent).toContain('className="activities-modal-inner-card"');
             expect(cssContent).toContain(".activities-modal-inner-card");
-            expect(cssContent).toContain("background: #FFFFFF");
+            expect(cssContent).toContain("background: var(--surface-1)");
             expect(cssContent).toContain("border-radius: 14px");
             expect(cssContent).toContain("padding: 16px");
         });
@@ -209,7 +209,7 @@ describe("User Dashboard → Activities → Stages & New Stage Redesign", () => 
             expect(pageContent).toContain('placeholder="ex. Concept Design"');
             expect(cssContent).toContain(".activities-modal-input");
             expect(cssContent).toContain("height: 48px");
-            expect(cssContent).toContain("border: 1px solid #E2E8F0");
+            expect(cssContent).toContain("border: 1px solid var(--border-default)");
             expect(cssContent).toContain("border-radius: 8px");
         });
 
@@ -218,13 +218,13 @@ describe("User Dashboard → Activities → Stages & New Stage Redesign", () => 
             expect(pageContent).toContain('className="activities-modal-cancel-btn"');
             expect(pageContent).toContain('className="activities-modal-save-btn"');
             expect(cssContent).toContain(".activities-modal-cancel-btn");
-            expect(cssContent).toContain("background: #FFFFFF");
-            expect(cssContent).toContain("border: 1px solid #E2E8F0");
+            expect(cssContent).toContain("background: var(--surface-1)");
+            expect(cssContent).toContain("border: 1px solid var(--border-default)");
             expect(cssContent).toContain("border-radius: 6px");
             expect(cssContent).toContain(".activities-modal-save-btn");
-            expect(cssContent).toContain("background: #2563EB");
+            expect(cssContent).toContain("background: var(--brand)");
             expect(cssContent).toContain("border-radius: 6px");
-            expect(cssContent).toContain("color: #FFFFFF");
+            expect(cssContent).toContain("color: var(--on-brand)");
         });
     });
 
@@ -267,11 +267,10 @@ describe("User Dashboard → Activities → Stages & New Stage Redesign", () => 
         });
 
         it("renders toast feedback notification with dismiss button", () => {
-            expect(pageContent).toContain('className="activities-toast"');
-            expect(pageContent).toContain('className="activities-toast-close"');
-            expect(cssContent).toContain(".activities-toast");
-            expect(cssContent).toContain("background: #0F172A");
-            expect(cssContent).toContain("color: #FFFFFF");
+            // The shared toast (components/ui/Toast.tsx) draws it and owns the dismiss button.
+            expect(pageContent).toContain('from "@/components/ui/Toast"');
+            const toastContent = fs.readFileSync(path.join(process.cwd(), "components/ui/Toast.tsx"), "utf-8");
+            expect(toastContent).toContain('aria-label="Dismiss notification"');
         });
     });
 });

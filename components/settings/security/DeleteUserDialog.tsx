@@ -46,8 +46,8 @@ export default function DeleteUserDialog({
                                 width: 36,
                                 height: 36,
                                 borderRadius: "50%",
-                                background: "#fee2e2",
-                                color: "#dc2626",
+                                background: "var(--danger-bg-strong)",
+                                color: "var(--danger-solid)",
                                 display: "flex",
                                 alignItems: "center",
                                 justifyContent: "center",
@@ -78,7 +78,7 @@ export default function DeleteUserDialog({
                 )}
 
                 <div className="security-modal-inner-card">
-                    <p style={{ fontSize: "14px", fontFamily: "Urbanist, sans-serif", color: "#475569", lineHeight: 1.5, margin: 0 }}>
+                    <p style={{ fontSize: "14px", fontFamily: "Urbanist, sans-serif", color: "var(--text-secondary)", lineHeight: 1.5, margin: 0 }}>
                         Are you sure you want to remove <strong>{user.displayName}</strong> from the workspace? They will lose
                         access to all workspace resources, projects, and permissions.
                     </p>

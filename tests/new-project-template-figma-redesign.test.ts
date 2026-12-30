@@ -9,14 +9,14 @@ describe("New Project Template Figma Redesign Specs", () => {
   it("verifies outer modal container matches Figma Frame 2147225095 (590px width, blur 20.4px, 16px radius)", () => {
     // Backdrop
     expect(css).toContain(".new-template-modal-overlay");
-    expect(css).toMatch(/background:\s*rgba\(15,\s*23,\s*42,\s*0\.4\)/);
+    expect(css).toMatch(/background:\s*var\(--scrim\)/);
     expect(css).toMatch(/backdrop-filter:\s*blur\(4px\)/);
     expect(css).toMatch(/z-index:\s*1050/);
 
     // Modal Card: Frame 2147225095
     expect(css).toContain(".new-template-modal-card");
     expect(css).toMatch(/width:\s*590px/);
-    expect(css).toMatch(/background:\s*rgba\(255,\s*255,\s*255,\s*0\.6\)/);
+    expect(css).toMatch(/background:\s*color-mix\(in srgb, var\(--surface-1\) 60%, transparent\)/);
     expect(css).toMatch(/backdrop-filter:\s*blur\(20\.4px\)/);
     expect(css).toMatch(/border-radius:\s*16px/);
     expect(css).toMatch(/padding:\s*16px/);
@@ -38,12 +38,12 @@ describe("New Project Template Figma Redesign Specs", () => {
     expect(css).toContain(".ntm-header-info h2");
     expect(css).toMatch(/\.ntm-header-info\s+h2[^{]*\{[\s\S]*?font-weight:\s*600/);
     expect(css).toMatch(/\.ntm-header-info\s+h2[^{]*\{[\s\S]*?font-size:\s*18px/);
-    expect(css).toMatch(/\.ntm-header-info\s+h2[^{]*\{[\s\S]*?color:\s*#0F172A/);
+    expect(css).toMatch(/\.ntm-header-info\s+h2[^{]*\{[\s\S]*?color:\s*var\(--text-primary\)/);
 
     expect(css).toContain(".ntm-header-info p");
     expect(css).toMatch(/\.ntm-header-info\s+p[^{]*\{[\s\S]*?font-weight:\s*500/);
     expect(css).toMatch(/\.ntm-header-info\s+p[^{]*\{[\s\S]*?font-size:\s*16px/);
-    expect(css).toMatch(/\.ntm-header-info\s+p[^{]*\{[\s\S]*?color:\s*#64748B/);
+    expect(css).toMatch(/\.ntm-header-info\s+p[^{]*\{[\s\S]*?color:\s*var\(--text-tertiary\)/);
 
     // Close button: 24px x 24px
     expect(css).toMatch(/\.ntm-close-btn[^{]*\{[\s\S]*?width:\s*24px/);
@@ -52,9 +52,9 @@ describe("New Project Template Figma Redesign Specs", () => {
 
   it("verifies inner white form surface matches Figma Frame 2147225027 (#FFFFFF, 14px radius, 16px padding)", () => {
     expect(css).toContain(".ntm-form-surface");
-    expect(css).toMatch(/background:\s*#FFFFFF/);
+    expect(css).toMatch(/background:\s*var\(--surface-1\)/);
     expect(css).toMatch(/border-radius:\s*14px/);
-    expect(css).toMatch(/border:\s*1px solid #E2E8F0/);
+    expect(css).toMatch(/border:\s*1px solid var\(--border-default\)/);
     expect(css).toMatch(/padding:\s*16px/);
     expect(css).toMatch(/gap:\s*16px/);
 
@@ -71,8 +71,8 @@ describe("New Project Template Figma Redesign Specs", () => {
     expect(css).toContain(".ntm-cover-box");
     expect(css).toMatch(/width:\s*162px/);
     expect(css).toMatch(/height:\s*162px/);
-    expect(css).toMatch(/background:\s*#F2F3F2/);
-    expect(css).toMatch(/border:\s*1px dashed #E2E8F0/);
+    expect(css).toMatch(/background:\s*var\(--x-bg-f2f3f2\)/);
+    expect(css).toMatch(/border:\s*1px dashed var\(--border-default\)/);
     expect(css).toMatch(/border-radius:\s*8px/);
 
     // TSX copy & functionality
@@ -86,8 +86,8 @@ describe("New Project Template Figma Redesign Specs", () => {
 
   it("verifies Template Name & Template ID match Figma Frame 2147225611 (48px inputs, #E2E8F0, read-only ID)", () => {
     // Inputs standard height & style
-    expect(css).toMatch(/\.ntm-input[^{]*\{[\s\S]*?height:\s*48px[\s\S]*?border:\s*1px solid #E2E8F0[\s\S]*?border-radius:\s*8px/);
-    expect(css).toMatch(/\.ntm-input-disabled[^{]*\{[\s\S]*?background:\s*#F2F3F2[\s\S]*?color:\s*#64748B[\s\S]*?cursor:\s*not-allowed/);
+    expect(css).toMatch(/\.ntm-input[^{]*\{[\s\S]*?height:\s*48px[\s\S]*?border:\s*1px solid var\(--border-default\)[\s\S]*?border-radius:\s*8px/);
+    expect(css).toMatch(/\.ntm-input-disabled[^{]*\{[\s\S]*?background:\s*var\(--x-bg-f2f3f2\)[\s\S]*?color:\s*var\(--text-tertiary\)[\s\S]*?cursor:\s*not-allowed/);
 
     // TSX labels & placeholders
     expect(modalTsx).toContain("Template Name");
@@ -102,7 +102,7 @@ describe("New Project Template Figma Redesign Specs", () => {
     expect(css).toMatch(/gap:\s*16px/);
 
     // Select input styling
-    expect(css).toMatch(/\.ntm-select[^{]*\{[\s\S]*?height:\s*48px[\s\S]*?border:\s*1px solid #E2E8F0[\s\S]*?border-radius:\s*8px/);
+    expect(css).toMatch(/\.ntm-select[^{]*\{[\s\S]*?height:\s*48px[\s\S]*?border:\s*1px solid var\(--border-default\)[\s\S]*?border-radius:\s*8px/);
 
     // TSX dropdown labels and placeholders
     expect(modalTsx).toContain("Template Type");
@@ -118,12 +118,12 @@ describe("New Project Template Figma Redesign Specs", () => {
   it("verifies Tags chip input and keyboard Enter support", () => {
     expect(css).toContain(".ntm-tags-container");
     expect(css).toMatch(/min-height:\s*48px/);
-    expect(css).toMatch(/border:\s*1px solid #E2E8F0/);
+    expect(css).toMatch(/border:\s*1px solid var\(--border-default\)/);
     expect(css).toMatch(/border-radius:\s*8px/);
 
     expect(css).toContain(".ntm-tag-pill");
-    expect(css).toMatch(/background:\s*rgba\(37,\s*99,\s*235,\s*0\.1\)/);
-    expect(css).toMatch(/color:\s*#2563EB/);
+    expect(css).toMatch(/background:\s*color-mix\(in srgb, var\(--info-solid\) 10%, transparent\)/);
+    expect(css).toMatch(/color:\s*var\(--link\)/);
 
     // TSX logic
     expect(modalTsx).toContain('placeholder={tags.length === 0 ? "Add tags and press Enter" : ""}');
@@ -142,13 +142,13 @@ describe("New Project Template Figma Redesign Specs", () => {
     expect(css).toMatch(/border-radius:\s*8px/);
 
     // Active token
-    expect(css).toMatch(/\.ntm-radio-pill\.selected[^{]*\{[\s\S]*?background:\s*rgba\(37,\s*99,\s*235,\s*0\.1\)/);
-    expect(css).toMatch(/\.ntm-radio-pill\.selected[^{]*\{[\s\S]*?border-color:\s*#2563EB/);
-    expect(css).toMatch(/\.ntm-radio-pill\.selected[^{]*\{[\s\S]*?color:\s*#0F172A/);
+    expect(css).toMatch(/\.ntm-radio-pill\.selected[^{]*\{[\s\S]*?background:\s*color-mix\(in srgb, var\(--info-solid\) 10%, transparent\)/);
+    expect(css).toMatch(/\.ntm-radio-pill\.selected[^{]*\{[\s\S]*?border-color:\s*var\(--brand\)/);
+    expect(css).toMatch(/\.ntm-radio-pill\.selected[^{]*\{[\s\S]*?color:\s*var\(--text-primary\)/);
     expect(css).toMatch(/\.ntm-radio-pill\.selected[^{]*\{[\s\S]*?font-weight:\s*600/);
 
     // Active indicator dot
-    expect(css).toMatch(/\.ntm-radio-pill\.selected\s+\.ntm-radio-dot[^{]*\{[\s\S]*?background:\s*#2563EB/);
+    expect(css).toMatch(/\.ntm-radio-pill\.selected\s+\.ntm-radio-dot[^{]*\{[\s\S]*?background:\s*var\(--brand\)/);
 
     // TSX options
     expect(modalTsx).toContain("Organisation");
@@ -160,7 +160,7 @@ describe("New Project Template Figma Redesign Specs", () => {
     expect(css).toContain(".ntm-textarea");
     expect(css).toMatch(/height:\s*85px/);
     expect(css).toMatch(/min-height:\s*85px/);
-    expect(css).toMatch(/border:\s*1px solid #E2E8F0/);
+    expect(css).toMatch(/border:\s*1px solid var\(--border-default\)/);
     expect(css).toMatch(/border-radius:\s*8px/);
 
     // TSX
@@ -176,12 +176,12 @@ describe("New Project Template Figma Redesign Specs", () => {
     // Cancel: 71px x 46px
     expect(css).toMatch(/\.ntm-btn-cancel[^{]*\{[\s\S]*?width:\s*71px/);
     expect(css).toMatch(/\.ntm-btn-cancel[^{]*\{[\s\S]*?height:\s*46px/);
-    expect(css).toMatch(/\.ntm-btn-cancel[^{]*\{[\s\S]*?background:\s*#FFFFFF/);
+    expect(css).toMatch(/\.ntm-btn-cancel[^{]*\{[\s\S]*?background:\s*var\(--surface-1\)/);
 
     // Next: 84px x 46px #2563EB
     expect(css).toMatch(/\.ntm-btn-next[^{]*\{[\s\S]*?min-width:\s*84px/);
     expect(css).toMatch(/\.ntm-btn-next[^{]*\{[\s\S]*?height:\s*46px/);
-    expect(css).toMatch(/\.ntm-btn-next[^{]*\{[\s\S]*?background:\s*#2563EB/);
+    expect(css).toMatch(/\.ntm-btn-next[^{]*\{[\s\S]*?background:\s*var\(--brand\)/);
 
     // TSX buttons
     expect(modalTsx).toContain("Cancel");

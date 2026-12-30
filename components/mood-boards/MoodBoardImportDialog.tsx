@@ -245,7 +245,7 @@ export default function MoodBoardImportDialog({
       >
         <div className="mb-modal-header">
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-            <FileSpreadsheet size={22} color="#2563EB" />
+            <FileSpreadsheet size={22} color="var(--link)" />
             <div>
               <h2 id="import-mb-title" className="mb-modal-title">
                 Import Mood Boards from Excel
@@ -272,13 +272,13 @@ export default function MoodBoardImportDialog({
               display: "flex",
               justifyContent: "space-between",
               alignItems: "center",
-              background: "#F8FAFC",
-              border: "1px solid #E2E8F0",
+              background: "var(--surface-2)",
+              border: "1px solid var(--border-default)",
               borderRadius: 6,
               padding: "10px 14px",
             }}
           >
-            <span style={{ fontSize: 13, color: "#64748B" }}>
+            <span style={{ fontSize: 13, color: "var(--text-tertiary)" }}>
               Need the template format? Download our sample spreadsheet.
             </span>
             <button
@@ -333,15 +333,15 @@ export default function MoodBoardImportDialog({
                 display: "flex",
                 justifyContent: "space-between",
                 alignItems: "center",
-                background: "#EFF6FF",
-                border: "1px solid #BFDBFE",
+                background: "var(--info-bg)",
+                border: "1px solid var(--info-border)",
                 borderRadius: 6,
                 padding: "10px 14px",
               }}
             >
               <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                <FileSpreadsheet size={20} color="#2563EB" />
-                <span style={{ fontSize: 14, fontWeight: 600, color: "#1E3A8A" }}>
+                <FileSpreadsheet size={20} color="var(--link)" />
+                <span style={{ fontSize: 14, fontWeight: 600, color: "var(--x-text-1e3a8a)" }}>
                   {file.name}
                 </span>
               </div>
@@ -351,7 +351,7 @@ export default function MoodBoardImportDialog({
                   background: "transparent",
                   border: "none",
                   cursor: "pointer",
-                  color: "#64748B",
+                  color: "var(--text-tertiary)",
                   fontSize: 12,
                   textDecoration: "underline",
                 }}
@@ -393,8 +393,8 @@ export default function MoodBoardImportDialog({
           {/* Loading Indicator */}
           {loading && (
             <div style={{ display: "flex", alignItems: "center", gap: 8, padding: 20 }}>
-              <Loader2 size={18} className="animate-spin" color="#2563EB" />
-              <span style={{ fontSize: 14, color: "#64748B" }}>
+              <Loader2 size={18} className="animate-spin" color="var(--link)" />
+              <span style={{ fontSize: 14, color: "var(--text-tertiary)" }}>
                 Reading spreadsheet...
               </span>
             </div>
@@ -407,11 +407,11 @@ export default function MoodBoardImportDialog({
                 display: "flex",
                 alignItems: "center",
                 gap: 8,
-                background: "#FEF2F2",
-                border: "1px solid #FECACA",
+                background: "var(--danger-bg)",
+                border: "1px solid var(--danger-border)",
                 borderRadius: 6,
                 padding: "10px 14px",
-                color: "#B91C1C",
+                color: "var(--danger-fg)",
                 fontSize: 13,
               }}
             >
@@ -432,16 +432,16 @@ export default function MoodBoardImportDialog({
                 }}
               >
                 <div style={{ display: "flex", gap: 12 }}>
-                  <span style={{ color: "#16A34A", fontWeight: 600 }}>
+                  <span style={{ color: "var(--success-solid)", fontWeight: 600 }}>
                     ✓ {validRows.length} Valid {validRows.length === 1 ? "row" : "rows"}
                   </span>
                   {invalidRows.length > 0 && (
-                    <span style={{ color: "#EF4444", fontWeight: 600 }}>
+                    <span style={{ color: "var(--danger-bright)", fontWeight: 600 }}>
                       ✕ {invalidRows.length} Invalid {invalidRows.length === 1 ? "row" : "rows"}
                     </span>
                   )}
                 </div>
-                <span style={{ color: "#64748B" }}>
+                <span style={{ color: "var(--text-tertiary)" }}>
                   Total: {parsedRows.length} rows found
                 </span>
               </div>
@@ -470,10 +470,10 @@ export default function MoodBoardImportDialog({
                           )}
                         </td>
                         <td style={{ fontWeight: 500 }}>
-                          {row.name || <em style={{ color: "#94A3B8" }}>(missing)</em>}
+                          {row.name || <em style={{ color: "var(--text-muted)" }}>(missing)</em>}
                         </td>
-                        <td>{row.projectName || <em style={{ color: "#94A3B8" }}>(missing)</em>}</td>
-                        <td>{row.clientName || <em style={{ color: "#94A3B8" }}>(missing)</em>}</td>
+                        <td>{row.projectName || <em style={{ color: "var(--text-muted)" }}>(missing)</em>}</td>
+                        <td>{row.clientName || <em style={{ color: "var(--text-muted)" }}>(missing)</em>}</td>
                         <td>{row.status}</td>
                       </tr>
                     ))}

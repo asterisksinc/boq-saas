@@ -1,15 +1,51 @@
 "use client";
 
-import React, { useState } from "react";
-import { Loader2, Trash2, Upload, X } from "lucide-react";
+import React, { useEffect, useRef, useState } from "react";
+import { Trash2, Upload, X } from "lucide-react";
 import { FolderItem, formatSize } from "./types";
-import { apiUploadFormData, getApiErrorMessage } from "@/lib/api/client";
+import { getApiErrorMessage } from "@/lib/api/client";
+import { toast } from "@/components/ui/Toast";
+import UploadQueue, { type UploadQueueItem } from "./UploadQueue";
 
 interface UploadModalProps {
     folders: FolderItem[];
     selectedFolder: FolderItem | null;
     onClose: () => void;
     onUploaded: (count: number) => void;
+}
+
+/** Sends one file with XMLHttpRequest, which reports progress and can be stopped. */
+function sendFile(
+    file: File,
+    folderId: string,
+    xhrRef: React.MutableRefObject<XMLHttpRequest | null>,
+    onProgress: (percent: number) => void,
+) {
+    return new Promise<void>((resolve, reject) => {
+        const form = new FormData();
+        form.append("folderId", folderId);
+        form.append("file", file);
+        const xhr = new XMLHttpRequest();
+        xhrRef.current = xhr;
+        xhr.open("POST", "/api/v1/documents/upload");
+        xhr.withCredentials = true;
+        xhr.upload.onprogress = (event) => {
+            if (event.lengthComputable && event.total > 0) {
+                onProgress(Math.min(100, Math.round((event.loaded / event.total) * 100)));
+            }
+        };
+        xhr.onload = () => {
+            if (xhr.status >= 200 && xhr.status < 300) return resolve();
+            let message = "";
+            try {
+                message = JSON.parse(xhr.responseText)?.error?.message || "";
+            } catch {}
+            reject(new Error(message || `Failed to upload ${file.name}.`));
+        };
+        xhr.onerror = () => reject(new Error(`Failed to upload ${file.name}.`));
+        xhr.onabort = () => reject(new DOMException("Upload cancelled", "AbortError"));
+        xhr.send(form);
+    });
 }
 
 export default function UploadModal({
@@ -24,7 +60,15 @@ export default function UploadModal({
     const [files, setFiles] = useState<File[]>([]);
     const [isDragging, setIsDragging] = useState(false);
     const [loading, setLoading] = useState(false);
-    const [uploadProgress, setUploadProgress] = useState<string>("");
+    const [queue, setQueue] = useState<UploadQueueItem[]>([]);
+    const xhrRef = useRef<XMLHttpRequest | null>(null);
+    const cancelledRef = useRef<Set<number>>(new Set());
+    const savedRef = useRef(0);
+    // The page can move to another folder during an upload: always call its latest handler
+    const onUploadedRef = useRef(onUploaded);
+    useEffect(() => {
+        onUploadedRef.current = onUploaded;
+    });
     const [error, setError] = useState("");
 
     const handleDragOver = (e: React.DragEvent) => {
@@ -60,6 +104,24 @@ export default function UploadModal({
         setFiles((prev) => prev.filter((_, i) => i !== index));
     };
 
+    const setItem = (index: number, change: Partial<UploadQueueItem>) =>
+        setQueue((prev) => prev.map((item, i) => (i === index ? { ...item, ...change } : item)));
+
+    /** Closing after some files were saved still has to refresh the folder. */
+    const close = () => (savedRef.current > 0 ? onUploadedRef.current(savedRef.current) : onClose());
+
+    const cancelFile = (index: number) => {
+        cancelledRef.current.add(index);
+        // Only the file in flight has a request to stop
+        if (queue[index]?.status === "uploading") xhrRef.current?.abort();
+        setItem(index, { status: "cancelled" });
+    };
+
+    const cancelAll = () => {
+        files.forEach((_, index) => cancelledRef.current.add(index));
+        xhrRef.current?.abort();
+    };
+
     async function submit(event: React.FormEvent) {
         event.preventDefault();
         if (files.length === 0 || !folderId) {
@@ -67,31 +129,38 @@ export default function UploadModal({
             return;
         }
 
+        cancelledRef.current = new Set();
+        setQueue(files.map((file) => ({ name: file.name, status: "waiting", percent: 0 })));
         setLoading(true);
         setError("");
 
-        try {
-            for (let i = 0; i < files.length; i++) {
-                const file = files[i];
-                setUploadProgress(`Uploading ${i + 1} of ${files.length} (${file.name})...`);
-                const form = new FormData();
-                form.append("folderId", folderId);
-                form.append("file", file);
-
-                await apiUploadFormData("/api/v1/documents/upload", form);
+        for (let i = 0; i < files.length; i++) {
+            if (cancelledRef.current.has(i)) continue;
+            setItem(i, { status: "uploading" });
+            try {
+                await sendFile(files[i], folderId, xhrRef, (percent) => setItem(i, { percent }));
+                savedRef.current += 1;
+                setItem(i, { status: "done", percent: 100 });
+            } catch (sendError) {
+                if (cancelledRef.current.has(i)) continue;
+                // Back to the dialog with only the files that still need sending
+                setFiles(files.filter((_, index) => index >= i && !cancelledRef.current.has(index)));
+                setError(getApiErrorMessage(sendError));
+                setLoading(false);
+                return;
             }
-
-            onUploaded(files.length);
-        } catch (submitError) {
-            setError(getApiErrorMessage(submitError));
-        } finally {
-            setLoading(false);
-            setUploadProgress("");
         }
+
+        if (savedRef.current === 0) toast.info("Upload cancelled.");
+        close();
+    }
+
+    if (loading) {
+        return <UploadQueue items={queue} onCancel={cancelFile} onCancelAll={cancelAll} />;
     }
 
     return (
-        <div className="doc-modal-backdrop" onClick={onClose}>
+        <div className="doc-modal-backdrop" onClick={close}>
             <form
                 className="doc-modal upload-modal"
                 onSubmit={submit}
@@ -105,7 +174,7 @@ export default function UploadModal({
                     <button
                         type="button"
                         className="doc-modal-close"
-                        onClick={onClose}
+                        onClick={close}
                         aria-label="Close dialog"
                     >
                         <X size={18} />
@@ -128,7 +197,6 @@ export default function UploadModal({
                             className="doc-field-select"
                             value={folderId}
                             onChange={(event) => setFolderId(event.target.value)}
-                            disabled={loading}
                         >
                             {folders.map((folder) => (
                                 <option key={folder.id} value={folder.id}>
@@ -149,11 +217,10 @@ export default function UploadModal({
                                 type="file"
                                 multiple
                                 onChange={handleFileInput}
-                                disabled={loading}
                                 aria-label="Choose files to upload"
                             />
                             <div className="doc-upload-icon-sq">
-                                <Upload size={20} color="#64748B" />
+                                <Upload size={20} color="var(--text-tertiary)" />
                             </div>
                             <div className="doc-upload-text">
                                 <strong>Drop files here</strong>
@@ -169,14 +236,13 @@ export default function UploadModal({
                                             <span style={{ fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                                                 {file.name}
                                             </span>
-                                            <span style={{ fontSize: 11, color: "#64748B" }}>
+                                            <span style={{ fontSize: 11, color: "var(--text-tertiary)" }}>
                                                 {formatSize(file.size)}
                                             </span>
                                         </div>
                                         <button
                                             type="button"
                                             onClick={() => removeFile(idx)}
-                                            disabled={loading}
                                             aria-label={`Remove ${file.name}`}
                                         >
                                             <Trash2 size={16} />
@@ -192,24 +258,16 @@ export default function UploadModal({
                     <button
                         type="button"
                         className="doc-modal-btn-cancel"
-                        onClick={onClose}
-                        disabled={loading}
+                        onClick={close}
                     >
                         Cancel
                     </button>
                     <button
                         type="submit"
                         className="doc-modal-btn-primary"
-                        disabled={loading || files.length === 0 || !folderId}
+                        disabled={files.length === 0 || !folderId}
                     >
-                        {loading ? (
-                            <>
-                                <Loader2 size={16} className="animate-spin" />
-                                <span>{uploadProgress || "Uploading..."}</span>
-                            </>
-                        ) : (
-                            "Save & Upload"
-                        )}
+                        Save & Upload
                     </button>
                 </div>
             </form>

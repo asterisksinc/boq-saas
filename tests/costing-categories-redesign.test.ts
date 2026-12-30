@@ -54,8 +54,8 @@ describe("Costing Categories Redesign (Figma CSS Accurate & Gap-Free)", () => {
   describe("Left Panel: Category Structure Card & Tree (Frame 2147225071)", () => {
     it("renders the 310px card with exact background, border, and border-radius", () => {
       expect(cssContent).toContain(".costing-categories-tree-card");
-      expect(cssContent).toContain("background: rgba(255, 255, 255, 0.6);");
-      expect(cssContent).toContain("border: 1px solid #E2E8F0;");
+      expect(cssContent).toContain("background: color-mix(in srgb, var(--surface-1) 60%, transparent);");
+      expect(cssContent).toContain("border: 1px solid var(--border-default);");
       expect(cssContent).toContain("border-radius: 6px;");
       expect(tabContent).toContain('className="costing-categories-tree-card"');
     });
@@ -112,7 +112,7 @@ describe("Costing Categories Redesign (Figma CSS Accurate & Gap-Free)", () => {
 
     it("styles header row with #E4ECFB background and 36px height", () => {
       expect(cssContent).toContain(".costing-categories-th-row");
-      expect(cssContent).toContain("background: #E4ECFB;");
+      expect(cssContent).toContain("background: var(--tint-blue-3);");
       expect(cssContent).toContain("height: 36px;");
       expect(cssContent).toContain(".costing-categories-th");
     });
@@ -120,14 +120,14 @@ describe("Costing Categories Redesign (Figma CSS Accurate & Gap-Free)", () => {
     it("styles table rows with 56px height, divider, and hover states", () => {
       expect(cssContent).toContain(".costing-categories-tr");
       expect(cssContent).toContain("height: 56px;");
-      expect(cssContent).toContain("border-bottom: 1px solid #EBEBEB;");
+      expect(cssContent).toContain("border-bottom: 1px solid var(--border-neutral);");
       expect(tabContent).toContain('className={`costing-categories-tr');
     });
 
     it("renders active status badge with #16A34A green pill", () => {
       expect(cssContent).toContain(".costing-status-pill");
-      expect(cssContent).toContain("color: #16A34A;");
-      expect(cssContent).toContain("background: rgba(22, 163, 74, 0.12);");
+      expect(cssContent).toContain("color: var(--success-solid);");
+      expect(cssContent).toContain("background: color-mix(in srgb, var(--success-solid) 12%, transparent);");
       expect(cssContent).toContain("border-radius: 9999px;");
       expect(tabContent).toContain('className={`costing-status-pill');
     });
@@ -137,7 +137,7 @@ describe("Costing Categories Redesign (Figma CSS Accurate & Gap-Free)", () => {
     it("renders CostingPagination with label='Categories' matching Frame 2147225166", () => {
       expect(tabContent).toContain("<CostingPagination");
       expect(tabContent).toContain('label="Categories"');
-      expect(paginationContent).toContain("Total {label}:");
+      expect(paginationContent).toContain("totalLabel={`Total ${label}`}");
     });
 
     it("connects dynamic backend API methods for load, delete, duplicate, and update", () => {

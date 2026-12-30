@@ -113,12 +113,12 @@ export default function MoodBoardPdfPreviewModal({
 
         <div className="mb-modal-body" style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column", padding: 16 }}>
           {loading ? (
-            <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 12, color: "#475569" }}>
-              <Loader2 size={28} className="animate-spin" color="#2563EB" />
+            <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 12, color: "var(--text-secondary)" }}>
+              <Loader2 size={28} className="animate-spin" color="var(--link)" />
               <span>Rendering high-resolution A4 landscape PDF...</span>
             </div>
           ) : error ? (
-            <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 12, color: "#B91C1C" }}>
+            <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 12, color: "var(--danger-fg)" }}>
               <AlertCircle size={28} />
               <span>{error}</span>
               <button type="button" className="mb-btn mb-btn-secondary" onClick={generatePreview}>
@@ -129,13 +129,13 @@ export default function MoodBoardPdfPreviewModal({
             <iframe
               src={`${pdfUrl}#toolbar=1&navpanes=0&view=Fit`}
               title="Moodboard PDF Preview"
-              style={{ width: "100%", flex: 1, border: "1px solid #E2E8F0", borderRadius: 8, background: "#1C1C1C" }}
+              style={{ width: "100%", flex: 1, border: "1px solid var(--border-default)", borderRadius: 8, background: "var(--x-bg-1c1c1c)" }}
             />
           ) : null}
         </div>
 
         <div className="mb-modal-footer" style={{ justifyContent: "space-between" }}>
-          <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 12, color: "#64748B" }}>
+          <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 12, color: "var(--text-tertiary)" }}>
             <FileText size={14} />
             <span>Embedded fonts & storage images included</span>
           </span>

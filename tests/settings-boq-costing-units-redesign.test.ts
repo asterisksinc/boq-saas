@@ -31,13 +31,13 @@ describe("Settings -> BOQ & Costing -> Units Redesign (Figma CSS Verification)",
         expect(globalsCss).toMatch(/\.boq-subnav-card\s*\{[^}]*width:\s*258px/);
         expect(globalsCss).toMatch(/\.boq-subnav-card\s*\{[^}]*padding:\s*10px/);
         expect(globalsCss).toMatch(/\.boq-subnav-card\s*\{[^}]*gap:\s*12px/);
-        expect(globalsCss).toMatch(/\.boq-subnav-card\s*\{[^}]*background:\s*rgba\(255,\s*255,\s*255,\s*0\.6\)/);
+        expect(globalsCss).toMatch(/\.boq-subnav-card\s*\{[^}]*background:\s*color-mix\(in srgb, var\(--surface-1\) 60%, transparent\)/);
         expect(globalsCss).toMatch(/\.boq-subnav-card\s*\{[^}]*border-radius:\s*6px/);
 
         // Submenu items: 36px height, 4px border-radius, Urbanist font
         expect(globalsCss).toMatch(/\.boq-subnav-item\s*\{[^}]*height:\s*36px/);
         expect(globalsCss).toMatch(/\.boq-subnav-item\s*\{[^}]*border-radius:\s*4px/);
-        expect(globalsCss).toMatch(/\.boq-subnav-item\.is-active\s*\{[^}]*border:\s*1px\s+solid\s+#2563EB/i);
+        expect(globalsCss).toMatch(/\.boq-subnav-item\.is-active\s*\{[^}]*border:\s*1px\s+solid\s+var\(--brand\)/i);
 
         // Navigation component markup
         expect(boqNavCode).toContain("SELECT MENU");
@@ -50,37 +50,37 @@ describe("Settings -> BOQ & Costing -> Units Redesign (Figma CSS Verification)",
         // Outer panel card: padding 20px, gap 20px, rgba(255, 255, 255, 0.6), radius 6px
         expect(globalsCss).toMatch(/\.boq-content-card,\s*\.boq-units-panel\s*\{[^}]*padding:\s*20px/);
         expect(globalsCss).toMatch(/\.boq-content-card,\s*\.boq-units-panel\s*\{[^}]*gap:\s*20px/);
-        expect(globalsCss).toMatch(/\.boq-content-card,\s*\.boq-units-panel\s*\{[^}]*background:\s*rgba\(255,\s*255,\s*255,\s*0\.6\)/);
+        expect(globalsCss).toMatch(/\.boq-content-card,\s*\.boq-units-panel\s*\{[^}]*background:\s*color-mix\(in srgb, var\(--surface-1\) 60%, transparent\)/);
         expect(globalsCss).toMatch(/\.boq-content-card,\s*\.boq-units-panel\s*\{[^}]*border-radius:\s*6px/);
 
         // Header: title BOQ & Costing (16px 600 #0F172A)
         expect(globalsCss).toMatch(/\.boq-card-title\s*\{[^}]*font-size:\s*16px/);
         expect(globalsCss).toMatch(/\.boq-card-title\s*\{[^}]*font-weight:\s*600/);
-        expect(globalsCss).toMatch(/\.boq-card-title\s*\{[^}]*color:\s*#0F172A/i);
+        expect(globalsCss).toMatch(/\.boq-card-title\s*\{[^}]*color:\s*var\(--text-primary\)/i);
 
         // Add Custom Unit button: 38px height, 157px min-width, #2563EB, radius 6px
         expect(globalsCss).toMatch(/\.boq-btn-add-unit[^{]*\{[^}]*min-width:\s*157px/);
         expect(globalsCss).toMatch(/\.boq-btn-add-unit[^{]*\{[^}]*height:\s*38px/);
-        expect(globalsCss).toMatch(/\.boq-btn-add-unit[^{]*\{[^}]*background:\s*#2563EB/i);
+        expect(globalsCss).toMatch(/\.boq-btn-add-unit[^{]*\{[^}]*background:\s*var\(--brand\)/i);
         expect(globalsCss).toMatch(/\.boq-btn-add-unit[^{]*\{[^}]*border-radius:\s*6px/);
     });
 
     it("verifies Units table header and row specifications (Frame 57 & Frame 61)", () => {
         // Table header row: 36px height, background #E4ECFB, radius 8px
         expect(globalsCss).toMatch(/\.boq-table-header-row\s*\{[^}]*height:\s*36px/);
-        expect(globalsCss).toMatch(/\.boq-table-header-row\s*\{[^}]*background:\s*#E4ECFB/i);
+        expect(globalsCss).toMatch(/\.boq-table-header-row\s*\{[^}]*background:\s*var\(--tint-blue-3\)/i);
         expect(globalsCss).toMatch(/\.boq-table\s+th\s*\{[^}]*text-transform:\s*uppercase/);
-        expect(globalsCss).toMatch(/\.boq-table\s+th\s*\{[^}]*color:\s*#64748B/i);
+        expect(globalsCss).toMatch(/\.boq-table\s+th\s*\{[^}]*color:\s*var\(--text-tertiary\)/i);
 
         // Table body rows: 56px height, divider 1px #EBEBEB
         expect(globalsCss).toMatch(/\.boq-table-row\s*\{[^}]*height:\s*56px/);
-        expect(globalsCss).toMatch(/\.boq-table-row\s*\{[^}]*border-bottom:\s*1px\s+solid\s+#EBEBEB/i);
+        expect(globalsCss).toMatch(/\.boq-table-row\s*\{[^}]*border-bottom:\s*1px\s+solid\s+var\(--border-neutral\)/i);
 
         // Toggle switch: 40px x 22px, pill radius 77.5px, #2563EB active, 16px thumb
         expect(globalsCss).toMatch(/\.boq-toggle\s*\{[^}]*width:\s*40px/);
         expect(globalsCss).toMatch(/\.boq-toggle\s*\{[^}]*height:\s*22px/);
         expect(globalsCss).toMatch(/\.boq-toggle\s*\{[^}]*border-radius:\s*77\.5px/);
-        expect(globalsCss).toMatch(/\.boq-toggle\.is-active\s*\{[^}]*background:\s*#2563EB/i);
+        expect(globalsCss).toMatch(/\.boq-toggle\.is-active\s*\{[^}]*background:\s*var\(--brand\)/i);
         expect(globalsCss).toMatch(/\.boq-toggle-thumb\s*\{[^}]*width:\s*16px/);
         expect(globalsCss).toMatch(/\.boq-toggle-thumb\s*\{[^}]*height:\s*16px/);
         expect(globalsCss).toMatch(/\.boq-toggle\.is-active\s+\.boq-toggle-thumb\s*\{[^}]*transform:\s*translateX\(18px\)/);
@@ -97,16 +97,16 @@ describe("Settings -> BOQ & Costing -> Units Redesign (Figma CSS Verification)",
 
     it("verifies Add Custom Unit Modal specifications (Frame 2147225094, 2147225093, 2147225027, 2147225095)", () => {
         // Modal backdrop: rgba(0, 0, 0, 0.25), blur 4.25px
-        expect(globalsCss).toMatch(/\.boq-modal-backdrop\s*\{[^}]*background:\s*rgba\(0,\s*0,\s*0,\s*0\.25\)/);
+        expect(globalsCss).toMatch(/\.boq-modal-backdrop\s*\{[^}]*background:\s*color-mix\(in srgb, var\(--scrim-black\) 25%, transparent\)/);
         expect(globalsCss).toMatch(/\.boq-modal-backdrop\s*\{[^}]*backdrop-filter:\s*blur\(4\.25px\)/);
 
         // Modal container: width 590px, radius 16px, rgba(255, 255, 255, 0.6)
         expect(globalsCss).toMatch(/\.boq-modal-container\s*\{[^}]*width:\s*590px/);
         expect(globalsCss).toMatch(/\.boq-modal-container\s*\{[^}]*border-radius:\s*16px/);
-        expect(globalsCss).toMatch(/\.boq-modal-container\s*\{[^}]*background:\s*rgba\(255,\s*255,\s*255,\s*0\.6\)/);
+        expect(globalsCss).toMatch(/\.boq-modal-container\s*\{[^}]*background:\s*color-mix\(in srgb, var\(--surface-1\) 60%, transparent\)/);
 
         // Inner white card: #FFFFFF, radius 14px, padding 16px, gap 16px
-        expect(globalsCss).toMatch(/\.boq-modal-inner-card\s*\{[^}]*background:\s*#FFFFFF/i);
+        expect(globalsCss).toMatch(/\.boq-modal-inner-card\s*\{[^}]*background:\s*var\(--surface-1\)/i);
         expect(globalsCss).toMatch(/\.boq-modal-inner-card\s*\{[^}]*border-radius:\s*14px/);
         expect(globalsCss).toMatch(/\.boq-modal-inner-card\s*\{[^}]*padding:\s*16px/);
         expect(globalsCss).toMatch(/\.boq-modal-inner-card\s*\{[^}]*gap:\s*16px/);
@@ -114,19 +114,19 @@ describe("Settings -> BOQ & Costing -> Units Redesign (Figma CSS Verification)",
         // Type pills: height 42px, radius 8px, selected rgba(37, 99, 235, 0.1) & 1px solid #2563EB
         expect(globalsCss).toMatch(/\.boq-type-pill\s*\{[^}]*height:\s*42px/);
         expect(globalsCss).toMatch(/\.boq-type-pill\s*\{[^}]*border-radius:\s*8px/);
-        expect(globalsCss).toMatch(/\.boq-type-pill\.is-selected\s*\{[^}]*background:\s*rgba\(37,\s*99,\s*235,\s*0\.1\)/);
-        expect(globalsCss).toMatch(/\.boq-type-pill\.is-selected\s*\{[^}]*border:\s*1px\s+solid\s+#2563EB/i);
+        expect(globalsCss).toMatch(/\.boq-type-pill\.is-selected\s*\{[^}]*background:\s*color-mix\(in srgb, var\(--info-solid\) 10%, transparent\)/);
+        expect(globalsCss).toMatch(/\.boq-type-pill\.is-selected\s*\{[^}]*border:\s*1px\s+solid\s+var\(--brand\)/i);
 
         // Footer buttons: Cancel 71px x 46px (#FFFFFF, 14px 600 #0F172A), Add Unit 83px x 46px (#2563EB, 14px 600 #FFFFFF)
         expect(globalsCss).toMatch(/\.boq-modal-btn-cancel\s*\{[^}]*min-width:\s*71px/);
         expect(globalsCss).toMatch(/\.boq-modal-btn-cancel\s*\{[^}]*height:\s*46px/);
-        expect(globalsCss).toMatch(/\.boq-modal-btn-cancel\s*\{[^}]*background:\s*#FFFFFF/i);
-        expect(globalsCss).toMatch(/\.boq-modal-btn-cancel\s*\{[^}]*color:\s*#0F172A/i);
+        expect(globalsCss).toMatch(/\.boq-modal-btn-cancel\s*\{[^}]*background:\s*var\(--surface-1\)/i);
+        expect(globalsCss).toMatch(/\.boq-modal-btn-cancel\s*\{[^}]*color:\s*var\(--text-primary\)/i);
 
         expect(globalsCss).toMatch(/\.boq-modal-btn-submit\s*\{[^}]*min-width:\s*83px/);
         expect(globalsCss).toMatch(/\.boq-modal-btn-submit\s*\{[^}]*height:\s*46px/);
-        expect(globalsCss).toMatch(/\.boq-modal-btn-submit\s*\{[^}]*background:\s*#2563EB/i);
-        expect(globalsCss).toMatch(/\.boq-modal-btn-submit\s*\{[^}]*color:\s*#FFFFFF/i);
+        expect(globalsCss).toMatch(/\.boq-modal-btn-submit\s*\{[^}]*background:\s*var\(--brand\)/i);
+        expect(globalsCss).toMatch(/\.boq-modal-btn-submit\s*\{[^}]*color:\s*var\(--on-brand\)/i);
 
         // Modal component markup
         expect(unitModalCode).toContain("Add Custom Unit");

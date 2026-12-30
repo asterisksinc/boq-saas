@@ -1,5 +1,6 @@
 "use client";
 
+import { InlineLoader } from "@/components/Preloader";
 import { useState, useEffect, useMemo } from "react";
 import {
     ChevronRight,
@@ -13,9 +14,13 @@ import {
 import { getCostingCategories, deleteCostingCategory, duplicateCostingCategory } from "@/lib/api/costing";
 import type { CostingCategoryBackend } from "@/lib/types";
 import NewCategoryModal from "./NewCategoryModal";
+import NewSubCategoryModal from "./NewSubCategoryModal";
 import CategoryDetail from "./CategoryDetail";
 import CostingMoreMenu from "@/components/costing/CostingMoreMenu";
 import CostingPagination from "@/components/costing/CostingPagination";
+import BulkActionBar from "@/components/ui/BulkActionBar";
+import { toast } from "@/components/ui/Toast";
+import TableEmptyState from "@/components/shared/TableEmptyState";
 
 interface CategoriesTabProps {
     searchQuery?: string;
@@ -39,8 +44,9 @@ export default function CategoriesTab({
     const showModal = isNewCategoryOpen !== undefined ? isNewCategoryOpen : internalModalOpen;
     const setShowModal = setIsNewCategoryOpen || setInternalModalOpen;
 
-    // Parent ID to pre-populate when clicking '+' on a tree item
     const [modalParentId, setModalParentId] = useState<string | null>(null);
+    // Set by the '+' on a tree item; opens the sub-category dialog under it
+    const [subCategoryParentId, setSubCategoryParentId] = useState<string | null>(null);
     const [categoryToEdit, setCategoryToEdit] = useState<CostingCategoryBackend | null>(null);
 
     // Tree state
@@ -193,11 +199,9 @@ export default function CategoriesTab({
         }
     };
 
-    const openCreateWithParent = (parentId: string | null, e: React.MouseEvent) => {
+    const openSubCategory = (parentId: string, e: React.MouseEvent) => {
         e.stopPropagation();
-        setCategoryToEdit(null);
-        setModalParentId(parentId);
-        setShowModal(true);
+        setSubCategoryParentId(parentId);
     };
 
     const handleEditCategory = (cat: CostingCategoryBackend) => {
@@ -230,13 +234,13 @@ export default function CategoriesTab({
                 <div
                     style={{
                         padding: "16px",
-                        background: "#fef2f2",
-                        color: "#b91c1c",
+                        background: "var(--danger-bg)",
+                        color: "var(--danger-fg)",
                         borderRadius: "8px",
                         display: "flex",
                         justifyContent: "space-between",
                         alignItems: "center",
-                        border: "1px solid #fecaca"
+                        border: "1px solid var(--danger-border)"
                     }}
                 >
                     <span>{error}</span>
@@ -246,7 +250,7 @@ export default function CategoriesTab({
                         style={{
                             background: "none",
                             border: "none",
-                            color: "#b91c1c",
+                            color: "var(--danger-fg)",
                             cursor: "pointer",
                             display: "flex",
                             alignItems: "center",
@@ -280,7 +284,7 @@ export default function CategoriesTab({
                             aria-label="Filter category structure"
                         >
                             <div className="costing-categories-tree-search-inner">
-                                <Search size={16} color="#475569" />
+                                <Search size={16} color="var(--text-secondary)" />
                             </div>
                         </button>
                     </div>
@@ -312,7 +316,7 @@ export default function CategoriesTab({
                         aria-label="View all categories"
                     >
                         <div className="costing-categories-tree-row-left">
-                            <Folder size={18} color={selectedTreeId === null ? "#2563EB" : "#475569"} />
+                            <Folder size={18} color={selectedTreeId === null ? "var(--link)" : "var(--text-secondary)"} />
                             <span className="costing-categories-tree-label">All Categories</span>
                         </div>
                         <span className="costing-categories-tree-badge">{categories.length}</span>
@@ -321,11 +325,11 @@ export default function CategoriesTab({
                     {/* Tree List (Frame 2147225181) */}
                     <div className="costing-categories-tree-list">
                         {loading ? (
-                            <div style={{ padding: "20px", textAlign: "center", color: "#64748B", fontSize: "14px" }}>
-                                Loading structure...
+                            <div style={{ padding: "20px", textAlign: "center", color: "var(--text-tertiary)", fontSize: "14px" }}>
+                                <InlineLoader label="Loading structure..." />
                             </div>
                         ) : filteredRoots.length === 0 ? (
-                            <div style={{ padding: "20px", textAlign: "center", color: "#64748B", fontSize: "14px" }}>
+                            <div style={{ padding: "20px", textAlign: "center", color: "var(--text-tertiary)", fontSize: "14px" }}>
                                 No categories found
                             </div>
                         ) : (
@@ -353,7 +357,7 @@ export default function CategoriesTab({
                                                 >
                                                     {isExpanded ? <ChevronDown size={18} /> : <ChevronRight size={18} />}
                                                 </button>
-                                                <Folder size={18} color={isSelected ? "#2563EB" : "#1C1B1F"} />
+                                                <Folder size={18} color={isSelected ? "var(--link)" : "var(--x-text-1c1b1f)"} />
                                                 <span className="costing-categories-tree-label" title={root.name}>
                                                     {root.name}
                                                 </span>
@@ -362,14 +366,14 @@ export default function CategoriesTab({
                                             <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
                                                 <button
                                                     type="button"
-                                                    onClick={(e) => openCreateWithParent(root.id, e)}
+                                                    onClick={(e) => openSubCategory(root.id, e)}
                                                     title={`Add subcategory to ${root.name}`}
                                                     style={{
                                                         background: "none",
                                                         border: "none",
                                                         padding: "2px",
                                                         cursor: "pointer",
-                                                        color: isSelected ? "#2563EB" : "#64748B",
+                                                        color: isSelected ? "var(--link)" : "var(--text-tertiary)",
                                                         display: "flex",
                                                         alignItems: "center",
                                                         borderRadius: "4px"
@@ -398,8 +402,8 @@ export default function CategoriesTab({
                                                             tabIndex={0}
                                                         >
                                                             <div style={{ display: "flex", alignItems: "center", gap: "6px", minWidth: 0 }}>
-                                                                <GripVertical size={14} color="#94A3B8" style={{ flexShrink: 0 }} />
-                                                                <Folder size={16} color={isChildSelected ? "#2563EB" : "#475569"} style={{ flexShrink: 0 }} />
+                                                                <GripVertical size={14} color="var(--text-muted)" style={{ flexShrink: 0 }} />
+                                                                <Folder size={16} color={isChildSelected ? "var(--link)" : "var(--text-secondary)"} style={{ flexShrink: 0 }} />
                                                                 <span className="costing-categories-tree-label" title={child.name}>
                                                                     {child.name}
                                                                 </span>
@@ -419,6 +423,8 @@ export default function CategoriesTab({
 
                 {/* ── Right Panel: Categories Table Card (Frame 2147225072) ── */}
                 <div className="costing-categories-table-card">
+                    <BulkActionBar count={selectedRowIds.size} noun="category" plural="categories" onClear={() => setSelectedRowIds(new Set())} />
+
                     {/* Responsive Horizontal Scroll Container */}
                     <div className="costing-categories-table-scroll">
                         <table className="costing-categories-table">
@@ -432,13 +438,13 @@ export default function CategoriesTab({
                                                 paginatedCategories.every((c) => selectedRowIds.has(c.id))
                                             }
                                             onChange={handleSelectAll}
-                                            style={{ width: "18px", height: "18px", cursor: "pointer", accentColor: "#2563EB" }}
+                                            style={{ width: "18px", height: "18px", cursor: "pointer", accentColor: "var(--brand)" }}
                                             aria-label="Select all categories"
                                         />
                                     </th>
                                     <th className="costing-categories-th" style={{ width: "113px" }}>
                                         <div style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
-                                            <Folder size={16} color="#64748B" />
+                                            <Folder size={16} color="var(--text-tertiary)" />
                                             <span>CATEGORY</span>
                                         </div>
                                     </th>
@@ -456,14 +462,18 @@ export default function CategoriesTab({
                             <tbody>
                                 {loading ? (
                                     <tr>
-                                        <td colSpan={11} style={{ padding: "40px", textAlign: "center", color: "#64748B" }}>
-                                            Loading categories...
+                                        <td colSpan={11} style={{ padding: "40px", textAlign: "center", color: "var(--text-tertiary)" }}>
+                                            <InlineLoader label="Loading categories..." />
                                         </td>
                                     </tr>
                                 ) : paginatedCategories.length === 0 ? (
                                     <tr>
-                                        <td colSpan={11} style={{ padding: "40px", textAlign: "center", color: "#64748B" }}>
-                                            No categories match your criteria.
+                                        <td colSpan={11}>
+                                            <TableEmptyState
+                                                compact
+                                                title="No Categories found"
+                                                text="No categories match your criteria."
+                                            />
                                         </td>
                                     </tr>
                                 ) : (
@@ -487,7 +497,7 @@ export default function CategoriesTab({
                                                         type="checkbox"
                                                         checked={isChecked}
                                                         onChange={() => handleSelectRow(cat.id)}
-                                                        style={{ width: "18px", height: "18px", cursor: "pointer", accentColor: "#2563EB" }}
+                                                        style={{ width: "18px", height: "18px", cursor: "pointer", accentColor: "var(--brand)" }}
                                                         aria-label={`Select category ${cat.name}`}
                                                     />
                                                 </td>
@@ -509,8 +519,8 @@ export default function CategoriesTab({
                                                         role="button"
                                                         tabIndex={0}
                                                     >
-                                                        <Folder size={18} color="#0F172A" style={{ flexShrink: 0 }} />
-                                                        <span style={{ fontWeight: 500, color: "#0F172A" }}>{cat.name}</span>
+                                                        <Folder size={18} color="var(--text-primary)" style={{ flexShrink: 0 }} />
+                                                        <span style={{ fontWeight: 500, color: "var(--text-primary)" }}>{cat.name}</span>
                                                     </div>
                                                 </td>
 
@@ -556,7 +566,7 @@ export default function CategoriesTab({
                                                                 await duplicateCostingCategory(cat.id);
                                                                 await loadData();
                                                             } catch (err) {
-                                                                alert(err instanceof Error ? err.message : "Failed to duplicate category");
+                                                                toast.error(err instanceof Error ? err.message : "Failed to duplicate category");
                                                             }
                                                         }}
                                                         onDelete={async () => {
@@ -565,7 +575,7 @@ export default function CategoriesTab({
                                                                 await deleteCostingCategory(cat.id);
                                                                 setCategories((prev) => prev.filter((c) => c.id !== cat.id));
                                                             } catch (err) {
-                                                                alert(err instanceof Error ? err.message : "Failed to delete category");
+                                                                toast.error(err instanceof Error ? err.message : "Failed to delete category");
                                                             }
                                                         }}
                                                     />
@@ -608,6 +618,16 @@ export default function CategoriesTab({
                 categories={categories}
                 initialParentId={modalParentId}
                 categoryToEdit={categoryToEdit}
+            />
+
+            <NewSubCategoryModal
+                isOpen={subCategoryParentId !== null}
+                onClose={() => setSubCategoryParentId(null)}
+                onSuccess={() => {
+                    void loadData();
+                }}
+                categories={categories}
+                initialParentId={subCategoryParentId}
             />
         </div>
     );

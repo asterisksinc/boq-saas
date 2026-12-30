@@ -1,5 +1,6 @@
 "use client";
 
+import { InlineLoader } from "@/components/Preloader";
 import { Suspense, useCallback, useEffect, useState, type ReactNode } from "react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { ArrowLeft, ArrowRight, Award, BadgeCheck, Bookmark, BookmarkCheck, BookOpen, Box, Flag, FolderOpen, ImageIcon, Layers, ListChecks, ListPlus, Lock, Mail, MapPin, Phone, ShieldCheck, UserRound } from "lucide-react";
@@ -12,6 +13,7 @@ import { isOpenNow } from "@/lib/vendors/search";
 import { fetchVendorProfile, getUnlockedContact, isSaved, reportVendor, saveNote, toggleSaved } from "@/lib/vendors/store";
 import { usageLabel } from "@/lib/vendors/credits";
 import "../vendors.css";
+import { toast as toaster } from "@/components/ui/Toast";
 
 type ProfileTab = "overview" | "business" | "coverage";
 
@@ -95,7 +97,7 @@ function VendorProfileInner() {
     if (loading) {
         return shell(
             <div className="vm-emptyblock vm-emptyblock--page">
-                <strong>Loading vendor profile…</strong>
+                <InlineLoader label="Loading vendor profile…" />
                 <p>Fetching verified business details.</p>
             </div>,
         );
@@ -167,7 +169,7 @@ function VendorProfileInner() {
                                 const nowSaved = await toggleSaved(vendor.id, vendor);
                                 notify(nowSaved ? `${vendor.name} saved.` : "Removed from saved vendors.");
                             } catch (err) {
-                                notify(err instanceof Error ? err.message : "Could not update saved vendors.");
+                                toaster.error(err instanceof Error ? err.message : "Could not update saved vendors.");
                             } finally {
                                 setSavingFavorite(false);
                             }
@@ -246,7 +248,7 @@ function VendorProfileInner() {
                     {revealed ? (
                         <div className="vm-panel vm-side-card">
                             <h3>Contact Information</h3>
-                            <ContactDetails contact={revealed} onCopy={(t) => { void navigator.clipboard?.writeText(t).then(() => notify("Number copied."), () => notify("Couldn't copy.")); }} />
+                            <ContactDetails contact={revealed} onCopy={(t) => { void navigator.clipboard?.writeText(t).then(() => notify("Number copied."), () => toaster.error("Couldn't copy.")); }} />
                             <p className="vm-fine">Access recorded in Contact Requests. Disclosure does not select or appoint this vendor for a project.</p>
                         </div>
                     ) : (
@@ -288,7 +290,7 @@ function VendorProfileInner() {
                                     if (note !== (store.notes[vendor.id] ?? "")) {
                                         void saveNote(vendor.id, note)
                                             .then(() => notify("Note saved."))
-                                            .catch((err) => notify(err instanceof Error ? err.message : "Failed to save note."));
+                                            .catch((err) => toaster.error(err instanceof Error ? err.message : "Failed to save note."));
                                     }
                                 }}
                                 placeholder="e.g. Visited showroom, need to confirm bulk pricing"

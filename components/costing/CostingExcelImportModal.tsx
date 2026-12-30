@@ -206,7 +206,7 @@ export default function CostingExcelImportModal({
       style={{
         position: "fixed",
         inset: 0,
-        backgroundColor: "rgba(15, 23, 42, 0.45)",
+        backgroundColor: "var(--scrim)",
         backdropFilter: "blur(4px)",
         display: "flex",
         alignItems: "center",
@@ -218,13 +218,13 @@ export default function CostingExcelImportModal({
         if (e.target === e.currentTarget && !importing) onClose();
       }}
     >
-      <div
+      <div className="dialog-panel"
         style={{
-          background: "#ffffff",
+          background: "var(--surface-1)",
           borderRadius: "16px",
           width: "100%",
           maxWidth: "600px",
-          boxShadow: "0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1)",
+          boxShadow: "0 20px 25px -5px color-mix(in srgb, var(--shadow-black) 10%, transparent), 0 8px 10px -6px color-mix(in srgb, var(--shadow-black) 10%, transparent)",
           overflow: "hidden",
           display: "flex",
           flexDirection: "column",
@@ -234,15 +234,15 @@ export default function CostingExcelImportModal({
         <div
           style={{
             padding: "20px 24px",
-            borderBottom: "1px solid #f1f5f9",
+            borderBottom: "1px solid var(--border-subtle)",
             display: "flex",
             justifyContent: "space-between",
             alignItems: "center",
           }}
         >
           <div>
-            <h3 style={{ margin: 0, fontSize: "17px", fontWeight: 700, color: "#1e293b" }}>{getTitle()}</h3>
-            <p style={{ margin: "4px 0 0 0", fontSize: "13px", color: "#64748b" }}>
+            <h3 style={{ margin: 0, fontSize: "17px", fontWeight: 700, color: "var(--text-strong)" }}>{getTitle()}</h3>
+            <p style={{ margin: "4px 0 0 0", fontSize: "13px", color: "var(--text-tertiary)" }}>
               Upload an Excel (.xlsx, .xls) or CSV spreadsheet to populate data.
             </p>
           </div>
@@ -254,7 +254,7 @@ export default function CostingExcelImportModal({
               background: "none",
               border: "none",
               cursor: "pointer",
-              color: "#94a3b8",
+              color: "var(--text-muted)",
               padding: "4px",
               borderRadius: "6px",
             }}
@@ -269,10 +269,10 @@ export default function CostingExcelImportModal({
             <div
               style={{
                 padding: "12px 16px",
-                background: "#fef2f2",
-                color: "#b91c1c",
+                background: "var(--danger-bg)",
+                color: "var(--danger-fg)",
                 borderRadius: "8px",
-                border: "1px solid #fecaca",
+                border: "1px solid var(--danger-border)",
                 fontSize: "13px",
                 display: "flex",
                 alignItems: "center",
@@ -288,10 +288,10 @@ export default function CostingExcelImportModal({
             <div
               style={{
                 padding: "12px 16px",
-                background: "#ecfdf5",
-                color: "#059669",
+                background: "var(--x-bg-ecfdf5)",
+                color: "var(--x-text-059669)",
                 borderRadius: "8px",
-                border: "1px solid #a7f3d0",
+                border: "1px solid var(--x-border-a7f3d0)",
                 fontSize: "13px",
                 display: "flex",
                 alignItems: "center",
@@ -309,12 +309,12 @@ export default function CostingExcelImportModal({
             onDrop={handleDrop}
             onClick={() => fileInputRef.current?.click()}
             style={{
-              border: "2px dashed #cbd5e1",
+              border: "2px dashed var(--border-strong)",
               borderRadius: "12px",
               padding: "32px 20px",
               textAlign: "center",
               cursor: "pointer",
-              background: "#f8fafc",
+              background: "var(--surface-2)",
               transition: "border 0.15s ease",
             }}
           >
@@ -330,8 +330,8 @@ export default function CostingExcelImportModal({
                 width: "48px",
                 height: "48px",
                 borderRadius: "12px",
-                background: "#eff6ff",
-                color: "#2563eb",
+                background: "var(--info-bg)",
+                color: "var(--link)",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
@@ -340,10 +340,10 @@ export default function CostingExcelImportModal({
             >
               <UploadCloud size={24} />
             </div>
-            <div style={{ fontSize: "14px", fontWeight: 600, color: "#1e293b" }}>
+            <div style={{ fontSize: "14px", fontWeight: 600, color: "var(--text-strong)" }}>
               {fileName ? fileName : "Click to upload or drag and drop spreadsheet"}
             </div>
-            <div style={{ fontSize: "12px", color: "#64748b", marginTop: "4px" }}>
+            <div style={{ fontSize: "12px", color: "var(--text-tertiary)", marginTop: "4px" }}>
               Supports .XLSX, .XLS, or .CSV (up to 10MB)
             </div>
           </div>
@@ -359,7 +359,7 @@ export default function CostingExcelImportModal({
                   marginBottom: "8px",
                   fontSize: "13px",
                   fontWeight: 600,
-                  color: "#475569",
+                  color: "var(--text-secondary)",
                 }}
               >
                 <span>Found {rowCount} data rows</span>
@@ -370,7 +370,7 @@ export default function CostingExcelImportModal({
                     style={{
                       padding: "4px 8px",
                       borderRadius: "6px",
-                      border: "1px solid #d1d5db",
+                      border: "1px solid var(--x-border-d1d5db)",
                       fontSize: "12px",
                     }}
                   >
@@ -386,15 +386,15 @@ export default function CostingExcelImportModal({
                 style={{
                   maxHeight: "160px",
                   overflowY: "auto",
-                  border: "1px solid #e2e8f0",
+                  border: "1px solid var(--border-default)",
                   borderRadius: "8px",
                 }}
               >
                 <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "12px" }}>
-                  <thead style={{ background: "#f1f5f9", position: "sticky", top: 0 }}>
+                  <thead style={{ background: "var(--surface-3)", position: "sticky", top: 0 }}>
                     <tr>
                       {columns.slice(0, 5).map((col) => (
-                        <th key={col} style={{ padding: "6px 10px", textAlign: "left", color: "#475569" }}>
+                        <th key={col} style={{ padding: "6px 10px", textAlign: "left", color: "var(--text-secondary)" }}>
                           {col}
                         </th>
                       ))}
@@ -402,9 +402,9 @@ export default function CostingExcelImportModal({
                   </thead>
                   <tbody>
                     {previewRows.map((r, i) => (
-                      <tr key={i} style={{ borderBottom: "1px solid #f1f5f9" }}>
+                      <tr key={i} style={{ borderBottom: "1px solid var(--border-subtle)" }}>
                         {columns.slice(0, 5).map((col) => (
-                          <td key={col} style={{ padding: "6px 10px", color: "#1e293b" }}>
+                          <td key={col} style={{ padding: "6px 10px", color: "var(--text-strong)" }}>
                             {String(r[col] || "-")}
                           </td>
                         ))}
@@ -421,8 +421,8 @@ export default function CostingExcelImportModal({
         <div
           style={{
             padding: "16px 24px",
-            borderTop: "1px solid #f1f5f9",
-            background: "#f8fafc",
+            borderTop: "1px solid var(--border-subtle)",
+            background: "var(--surface-2)",
             display: "flex",
             justifyContent: "flex-end",
             gap: "10px",
@@ -435,9 +435,9 @@ export default function CostingExcelImportModal({
             style={{
               padding: "8px 16px",
               borderRadius: "8px",
-              border: "1px solid #e2e8f0",
-              background: "#ffffff",
-              color: "#475569",
+              border: "1px solid var(--border-default)",
+              background: "var(--surface-1)",
+              color: "var(--text-secondary)",
               fontSize: "13.5px",
               fontWeight: 500,
               cursor: "pointer",
@@ -453,8 +453,8 @@ export default function CostingExcelImportModal({
               padding: "8px 20px",
               borderRadius: "8px",
               border: "none",
-              background: "#2563eb",
-              color: "#ffffff",
+              background: "var(--brand)",
+              color: "var(--on-brand)",
               fontSize: "13.5px",
               fontWeight: 600,
               cursor: importing || !file ? "not-allowed" : "pointer",

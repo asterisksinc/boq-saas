@@ -10,6 +10,8 @@ import CostingMoreMenu from "@/components/costing/CostingMoreMenu";
 import CostingFilterPopover from "@/components/costing/CostingFilterPopover";
 import CostingPagination from "@/components/costing/CostingPagination";
 import CostingExcelImportModal from "@/components/costing/CostingExcelImportModal";
+import { toast } from "@/components/ui/Toast";
+import TableEmptyState from "@/components/shared/TableEmptyState";
 
 type SubCatTab = "Overview" | "Items" | "Pricing Defaults" | "Activity";
 
@@ -108,7 +110,7 @@ export default function SubCategoryDetail({
             await deleteCostingItem(itemId);
             setItems((prev) => prev.filter((i) => i.id !== itemId));
         } catch (err) {
-            alert(err instanceof Error ? err.message : "Failed to delete item");
+            toast.error(err instanceof Error ? err.message : "Failed to delete item");
         }
     };
 
@@ -130,13 +132,13 @@ export default function SubCategoryDetail({
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: "16px" }}>
                 <div>
                     <div style={{ display: "flex", alignItems: "center", gap: "12px", flexWrap: "wrap" }}>
-                        <h2 style={{ fontSize: "24px", fontWeight: 700, color: "#0f172a", margin: 0 }}>
+                        <h2 style={{ fontSize: "24px", fontWeight: 700, color: "var(--text-primary)", margin: 0 }}>
                             {activeSub.name}
                         </h2>
                         <span
                             style={{
-                                background: "#ecfdf5",
-                                color: "#10b981",
+                                background: "var(--x-bg-ecfdf5)",
+                                color: "var(--x-text-10b981)",
                                 padding: "3px 10px",
                                 borderRadius: "12px",
                                 fontSize: "11px",
@@ -150,8 +152,8 @@ export default function SubCategoryDetail({
                         {activeSub.code && (
                             <span
                                 style={{
-                                    background: "#f1f5f9",
-                                    color: "#475569",
+                                    background: "var(--surface-3)",
+                                    color: "var(--text-secondary)",
                                     padding: "3px 8px",
                                     borderRadius: "6px",
                                     fontSize: "12px",
@@ -166,8 +168,8 @@ export default function SubCategoryDetail({
                                 display: "inline-flex",
                                 alignItems: "center",
                                 gap: "4px",
-                                background: "#eff6ff",
-                                color: "#2563eb",
+                                background: "var(--info-bg)",
+                                color: "var(--link)",
                                 padding: "3px 10px",
                                 borderRadius: "6px",
                                 fontSize: "12px",
@@ -177,7 +179,7 @@ export default function SubCategoryDetail({
                             <Folder size={12} /> Parent: {parentCategory.name}
                         </span>
                     </div>
-                    <p style={{ fontSize: "13px", color: "#64748b", margin: "6px 0 0 0" }}>
+                    <p style={{ fontSize: "13px", color: "var(--text-tertiary)", margin: "6px 0 0 0" }}>
                         Sub-category under {parentCategory.name} &bull; Created on {formatDate(activeSub.created_at)}
                     </p>
                 </div>
@@ -187,13 +189,13 @@ export default function SubCategoryDetail({
                 <div
                     style={{
                         padding: "14px 16px",
-                        background: "#fef2f2",
-                        color: "#b91c1c",
+                        background: "var(--danger-bg)",
+                        color: "var(--danger-fg)",
                         borderRadius: "10px",
                         display: "flex",
                         justifyContent: "space-between",
                         alignItems: "center",
-                        border: "1px solid #fecaca"
+                        border: "1px solid var(--danger-border)"
                     }}
                 >
                     <span>{error}</span>
@@ -202,7 +204,7 @@ export default function SubCategoryDetail({
                         style={{
                             background: "none",
                             border: "none",
-                            color: "#b91c1c",
+                            color: "var(--danger-fg)",
                             cursor: "pointer",
                             display: "flex",
                             alignItems: "center",
@@ -226,15 +228,15 @@ export default function SubCategoryDetail({
                 {/* 1. Items */}
                 <div
                     style={{
-                        background: "#fff",
-                        border: "1px solid #e5e7eb",
+                        background: "var(--surface-1)",
+                        border: "1px solid var(--x-border-e5e7eb)",
                         borderRadius: "12px",
                         padding: "20px",
-                        boxShadow: "0 1px 3px rgba(0,0,0,0.04)"
+                        boxShadow: "0 1px 3px color-mix(in srgb, var(--shadow-black) 4%, transparent)"
                     }}
                 >
-                    <div style={{ color: "#6b7280", fontSize: "13px", fontWeight: 500, marginBottom: "8px" }}>Items</div>
-                    <div style={{ fontSize: "28px", fontWeight: 700, color: "#111827", marginBottom: "8px" }}>
+                    <div style={{ color: "var(--x-text-6b7280)", fontSize: "13px", fontWeight: 500, marginBottom: "8px" }}>Items</div>
+                    <div style={{ fontSize: "28px", fontWeight: 700, color: "var(--text-strongest)", marginBottom: "8px" }}>
                         {items.length}
                     </div>
                     <button
@@ -244,7 +246,7 @@ export default function SubCategoryDetail({
                             background: "none",
                             border: "none",
                             padding: 0,
-                            color: "#2563eb",
+                            color: "var(--link)",
                             fontSize: "13px",
                             fontWeight: 600,
                             cursor: "pointer"
@@ -257,21 +259,21 @@ export default function SubCategoryDetail({
                 {/* 2. Used in BOQs */}
                 <div
                     style={{
-                        background: "#fff",
-                        border: "1px solid #e5e7eb",
+                        background: "var(--surface-1)",
+                        border: "1px solid var(--x-border-e5e7eb)",
                         borderRadius: "12px",
                         padding: "20px",
-                        boxShadow: "0 1px 3px rgba(0,0,0,0.04)"
+                        boxShadow: "0 1px 3px color-mix(in srgb, var(--shadow-black) 4%, transparent)"
                     }}
                 >
-                    <div style={{ color: "#6b7280", fontSize: "13px", fontWeight: 500, marginBottom: "8px" }}>Used in BOQs</div>
-                    <div style={{ fontSize: "28px", fontWeight: 700, color: "#111827", marginBottom: "8px" }}>
+                    <div style={{ color: "var(--x-text-6b7280)", fontSize: "13px", fontWeight: 500, marginBottom: "8px" }}>Used in BOQs</div>
+                    <div style={{ fontSize: "28px", fontWeight: 700, color: "var(--text-strongest)", marginBottom: "8px" }}>
                         {detail?.usedInBoqs ?? 0}
                     </div>
                     <a
                         href="/boqs"
                         style={{
-                            color: "#2563eb",
+                            color: "var(--link)",
                             fontSize: "13px",
                             fontWeight: 600,
                             textDecoration: "none"
@@ -284,21 +286,21 @@ export default function SubCategoryDetail({
                 {/* 3. Used in Projects */}
                 <div
                     style={{
-                        background: "#fff",
-                        border: "1px solid #e5e7eb",
+                        background: "var(--surface-1)",
+                        border: "1px solid var(--x-border-e5e7eb)",
                         borderRadius: "12px",
                         padding: "20px",
-                        boxShadow: "0 1px 3px rgba(0,0,0,0.04)"
+                        boxShadow: "0 1px 3px color-mix(in srgb, var(--shadow-black) 4%, transparent)"
                     }}
                 >
-                    <div style={{ color: "#6b7280", fontSize: "13px", fontWeight: 500, marginBottom: "8px" }}>Used in Projects</div>
-                    <div style={{ fontSize: "28px", fontWeight: 700, color: "#111827", marginBottom: "8px" }}>
+                    <div style={{ color: "var(--x-text-6b7280)", fontSize: "13px", fontWeight: 500, marginBottom: "8px" }}>Used in Projects</div>
+                    <div style={{ fontSize: "28px", fontWeight: 700, color: "var(--text-strongest)", marginBottom: "8px" }}>
                         {detail?.usedInProjects ?? 0}
                     </div>
                     <a
                         href="/projects"
                         style={{
-                            color: "#2563eb",
+                            color: "var(--link)",
                             fontSize: "13px",
                             fontWeight: 600,
                             textDecoration: "none"
@@ -322,11 +324,11 @@ export default function SubCategoryDetail({
                 <div
                     style={{
                         display: "flex",
-                        background: "#fff",
+                        background: "var(--surface-1)",
                         padding: "4px",
                         borderRadius: "8px",
-                        border: "1px solid #e5e7eb",
-                        boxShadow: "0 1px 2px rgba(0,0,0,0.04)"
+                        border: "1px solid var(--x-border-e5e7eb)",
+                        boxShadow: "0 1px 2px color-mix(in srgb, var(--shadow-black) 4%, transparent)"
                     }}
                 >
                     {tabs.map((tab) => (
@@ -336,8 +338,8 @@ export default function SubCategoryDetail({
                             onClick={() => setActiveTab(tab)}
                             style={{
                                 padding: "8px 22px",
-                                background: activeTab === tab ? "#eff6ff" : "transparent",
-                                color: activeTab === tab ? "#2563eb" : "#64748b",
+                                background: activeTab === tab ? "var(--info-bg)" : "transparent",
+                                color: activeTab === tab ? "var(--link)" : "var(--text-tertiary)",
                                 fontWeight: activeTab === tab ? 600 : 500,
                                 border: "none",
                                 borderRadius: "6px",
@@ -357,13 +359,13 @@ export default function SubCategoryDetail({
                             style={{
                                 display: "flex",
                                 alignItems: "center",
-                                background: "#fff",
-                                border: "1px solid #e5e7eb",
+                                background: "var(--surface-1)",
+                                border: "1px solid var(--x-border-e5e7eb)",
                                 borderRadius: "8px",
                                 padding: "0 10px"
                             }}
                         >
-                            <Search size={15} color="#6b7280" />
+                            <Search size={15} color="var(--x-text-6b7280)" />
                             <input
                                 placeholder="Search items..."
                                 value={searchQuery}
@@ -380,14 +382,14 @@ export default function SubCategoryDetail({
                             type="button"
                             onClick={() => setIsImportOpen(true)}
                             style={{
-                                background: "#fff",
-                                border: "1px solid #e5e7eb",
+                                background: "var(--surface-1)",
+                                border: "1px solid var(--x-border-e5e7eb)",
                                 padding: "8px 14px",
                                 borderRadius: "8px",
                                 fontWeight: 500,
                                 fontSize: "13px",
                                 cursor: "pointer",
-                                color: "#374151"
+                                color: "var(--x-text-374151)"
                             }}
                         >
                             Import Excel
@@ -399,8 +401,8 @@ export default function SubCategoryDetail({
                                 display: "flex",
                                 alignItems: "center",
                                 gap: "6px",
-                                background: "#2563eb",
-                                color: "#fff",
+                                background: "var(--brand)",
+                                color: "var(--on-brand)",
                                 border: "none",
                                 padding: "8px 16px",
                                 borderRadius: "8px",
@@ -428,16 +430,16 @@ export default function SubCategoryDetail({
                         {/* Sub-Category Information Card */}
                         <div
                             style={{
-                                background: "#fff",
-                                border: "1px solid #e5e7eb",
+                                background: "var(--surface-1)",
+                                border: "1px solid var(--x-border-e5e7eb)",
                                 borderRadius: "12px",
                                 padding: "24px",
-                                boxShadow: "0 1px 3px rgba(0,0,0,0.04)"
+                                boxShadow: "0 1px 3px color-mix(in srgb, var(--shadow-black) 4%, transparent)"
                             }}
                         >
                             <div
                                 style={{
-                                    color: "#6b7280",
+                                    color: "var(--x-text-6b7280)",
                                     fontSize: "12px",
                                     fontWeight: 700,
                                     letterSpacing: "0.05em",
@@ -450,28 +452,28 @@ export default function SubCategoryDetail({
 
                             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "20px 24px" }}>
                                 <div>
-                                    <div style={{ color: "#6b7280", fontSize: "12px", marginBottom: "4px" }}>Sub-Category Name</div>
-                                    <div style={{ color: "#111827", fontSize: "14px", fontWeight: 600 }}>{activeSub.name}</div>
+                                    <div style={{ color: "var(--x-text-6b7280)", fontSize: "12px", marginBottom: "4px" }}>Sub-Category Name</div>
+                                    <div style={{ color: "var(--text-strongest)", fontSize: "14px", fontWeight: 600 }}>{activeSub.name}</div>
                                 </div>
                                 <div>
-                                    <div style={{ color: "#6b7280", fontSize: "12px", marginBottom: "4px" }}>Sub-Category Code</div>
-                                    <div style={{ color: "#111827", fontSize: "14px", fontWeight: 600 }}>{activeSub.code || "-"}</div>
+                                    <div style={{ color: "var(--x-text-6b7280)", fontSize: "12px", marginBottom: "4px" }}>Sub-Category Code</div>
+                                    <div style={{ color: "var(--text-strongest)", fontSize: "14px", fontWeight: 600 }}>{activeSub.code || "-"}</div>
                                 </div>
                                 <div>
-                                    <div style={{ color: "#6b7280", fontSize: "12px", marginBottom: "4px" }}>Parent Category</div>
-                                    <div style={{ color: "#111827", fontSize: "14px", fontWeight: 500 }}>{parentCategory.name}</div>
+                                    <div style={{ color: "var(--x-text-6b7280)", fontSize: "12px", marginBottom: "4px" }}>Parent Category</div>
+                                    <div style={{ color: "var(--text-strongest)", fontSize: "14px", fontWeight: 500 }}>{parentCategory.name}</div>
                                 </div>
                                 <div>
-                                    <div style={{ color: "#6b7280", fontSize: "12px", marginBottom: "4px" }}>Default Unit</div>
-                                    <div style={{ color: "#111827", fontSize: "14px", fontWeight: 500 }}>{activeSub.default_unit || parentCategory.default_unit || "Nos"}</div>
+                                    <div style={{ color: "var(--x-text-6b7280)", fontSize: "12px", marginBottom: "4px" }}>Default Unit</div>
+                                    <div style={{ color: "var(--text-strongest)", fontSize: "14px", fontWeight: 500 }}>{activeSub.default_unit || parentCategory.default_unit || "Nos"}</div>
                                 </div>
                                 <div>
-                                    <div style={{ color: "#6b7280", fontSize: "12px", marginBottom: "4px" }}>Created On</div>
-                                    <div style={{ color: "#111827", fontSize: "14px", fontWeight: 500 }}>{formatDate(activeSub.created_at)}</div>
+                                    <div style={{ color: "var(--x-text-6b7280)", fontSize: "12px", marginBottom: "4px" }}>Created On</div>
+                                    <div style={{ color: "var(--text-strongest)", fontSize: "14px", fontWeight: 500 }}>{formatDate(activeSub.created_at)}</div>
                                 </div>
                                 <div>
-                                    <div style={{ color: "#6b7280", fontSize: "12px", marginBottom: "4px" }}>Updated On</div>
-                                    <div style={{ color: "#111827", fontSize: "14px", fontWeight: 500 }}>{formatDate(activeSub.updated_at || activeSub.created_at)}</div>
+                                    <div style={{ color: "var(--x-text-6b7280)", fontSize: "12px", marginBottom: "4px" }}>Updated On</div>
+                                    <div style={{ color: "var(--text-strongest)", fontSize: "14px", fontWeight: 500 }}>{formatDate(activeSub.updated_at || activeSub.created_at)}</div>
                                 </div>
                             </div>
                         </div>
@@ -479,16 +481,16 @@ export default function SubCategoryDetail({
                         {/* Hierarchy Card */}
                         <div
                             style={{
-                                background: "#fff",
-                                border: "1px solid #e5e7eb",
+                                background: "var(--surface-1)",
+                                border: "1px solid var(--x-border-e5e7eb)",
                                 borderRadius: "12px",
                                 padding: "20px 24px",
-                                boxShadow: "0 1px 3px rgba(0,0,0,0.04)"
+                                boxShadow: "0 1px 3px color-mix(in srgb, var(--shadow-black) 4%, transparent)"
                             }}
                         >
                             <div
                                 style={{
-                                    color: "#6b7280",
+                                    color: "var(--x-text-6b7280)",
                                     fontSize: "12px",
                                     fontWeight: 700,
                                     letterSpacing: "0.05em",
@@ -501,16 +503,16 @@ export default function SubCategoryDetail({
                             <div
                                 style={{
                                     padding: "16px",
-                                    background: "#f8fafc",
+                                    background: "var(--surface-2)",
                                     borderRadius: "8px",
-                                    border: "1px solid #e2e8f0",
+                                    border: "1px solid var(--border-default)",
                                     display: "flex",
                                     flexDirection: "column",
                                     gap: "10px"
                                 }}
                             >
-                                <div style={{ display: "flex", alignItems: "center", gap: "8px", color: "#64748b", fontSize: "13px" }}>
-                                    <Folder size={15} color="#94a3b8" />
+                                <div style={{ display: "flex", alignItems: "center", gap: "8px", color: "var(--text-tertiary)", fontSize: "13px" }}>
+                                    <Folder size={15} color="var(--text-muted)" />
                                     <span>{parentCategory.name}</span>
                                 </div>
                                 <div
@@ -518,13 +520,13 @@ export default function SubCategoryDetail({
                                         display: "flex",
                                         alignItems: "center",
                                         gap: "8px",
-                                        color: "#2563eb",
+                                        color: "var(--link)",
                                         fontSize: "14px",
                                         fontWeight: 600,
                                         paddingLeft: "16px"
                                     }}
                                 >
-                                    <Layers size={16} color="#2563eb" />
+                                    <Layers size={16} color="var(--link)" />
                                     <span>{activeSub.name}</span>
                                 </div>
                             </div>
@@ -533,16 +535,16 @@ export default function SubCategoryDetail({
                         {/* Pricing Defaults Card */}
                         <div
                             style={{
-                                background: "#fff",
-                                border: "1px solid #e5e7eb",
+                                background: "var(--surface-1)",
+                                border: "1px solid var(--x-border-e5e7eb)",
                                 borderRadius: "12px",
                                 padding: "20px 24px",
-                                boxShadow: "0 1px 3px rgba(0,0,0,0.04)"
+                                boxShadow: "0 1px 3px color-mix(in srgb, var(--shadow-black) 4%, transparent)"
                             }}
                         >
                             <div
                                 style={{
-                                    color: "#6b7280",
+                                    color: "var(--x-text-6b7280)",
                                     fontSize: "12px",
                                     fontWeight: 700,
                                     letterSpacing: "0.05em",
@@ -554,20 +556,20 @@ export default function SubCategoryDetail({
                             </div>
                             <div style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
                                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                                    <span style={{ color: "#6b7280", fontSize: "13px" }}>Default Markup</span>
-                                    <span style={{ color: "#111827", fontSize: "14px", fontWeight: 600 }}>
+                                    <span style={{ color: "var(--x-text-6b7280)", fontSize: "13px" }}>Default Markup</span>
+                                    <span style={{ color: "var(--text-strongest)", fontSize: "14px", fontWeight: 600 }}>
                                         {activeSub.default_markup_percent ?? parentCategory.default_markup_percent ?? 20}%
                                     </span>
                                 </div>
                                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                                    <span style={{ color: "#6b7280", fontSize: "13px" }}>Default Tax</span>
-                                    <span style={{ color: "#111827", fontSize: "14px", fontWeight: 600 }}>
+                                    <span style={{ color: "var(--x-text-6b7280)", fontSize: "13px" }}>Default Tax</span>
+                                    <span style={{ color: "var(--text-strongest)", fontSize: "14px", fontWeight: 600 }}>
                                         GST {activeSub.default_tax_percent ?? parentCategory.default_tax_percent ?? 18}%
                                     </span>
                                 </div>
                                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                                    <span style={{ color: "#6b7280", fontSize: "13px" }}>Default Wastage</span>
-                                    <span style={{ color: "#111827", fontSize: "14px", fontWeight: 600 }}>
+                                    <span style={{ color: "var(--x-text-6b7280)", fontSize: "13px" }}>Default Wastage</span>
+                                    <span style={{ color: "var(--text-strongest)", fontSize: "14px", fontWeight: 600 }}>
                                         {activeSub.default_waste_percent ?? parentCategory.default_waste_percent ?? 5}%
                                     </span>
                                 </div>
@@ -577,11 +579,11 @@ export default function SubCategoryDetail({
                 )}
 
                 {activeTab === "Items" && (
-                    <div style={{ background: "#fff", borderRadius: "12px", border: "1px solid #e5e7eb", overflow: "hidden", boxShadow: "0 1px 3px rgba(0,0,0,0.04)" }}>
+                    <div style={{ background: "var(--surface-1)", borderRadius: "12px", border: "1px solid var(--x-border-e5e7eb)", overflow: "hidden", boxShadow: "0 1px 3px color-mix(in srgb, var(--shadow-black) 4%, transparent)" }}>
                         <div style={{ overflowX: "auto" }}>
                             <table style={{ width: "100%", borderCollapse: "collapse", textAlign: "left", fontSize: "13px", minWidth: "950px" }}>
                                 <thead>
-                                    <tr style={{ background: "#f8fafc", color: "#64748b", borderBottom: "1px solid #e2e8f0" }}>
+                                    <tr style={{ background: "var(--surface-2)", color: "var(--text-tertiary)", borderBottom: "1px solid var(--border-default)" }}>
                                         <th style={{ padding: "14px 16px", fontWeight: 600, fontSize: "11px", letterSpacing: "0.05em" }}>ITEM</th>
                                         <th style={{ padding: "14px 16px", fontWeight: 600, fontSize: "11px", letterSpacing: "0.05em" }}>CODE</th>
                                         <th style={{ padding: "14px 16px", fontWeight: 600, fontSize: "11px", letterSpacing: "0.05em" }}>UNIT</th>
@@ -597,8 +599,12 @@ export default function SubCategoryDetail({
                                 <tbody>
                                     {paginatedItems.length === 0 ? (
                                         <tr>
-                                            <td colSpan={10} style={{ padding: "48px", textAlign: "center", color: "#9ca3af" }}>
-                                                No items under {activeSub.name} yet.
+                                            <td colSpan={10}>
+                                                <TableEmptyState
+                                                    compact
+                                                    title="No Items found"
+                                                    text={`No items under ${activeSub.name} yet.`}
+                                                />
                                             </td>
                                         </tr>
                                     ) : (
@@ -608,7 +614,7 @@ export default function SubCategoryDetail({
                                             const margin = sell > 0 ? Math.round(((sell - base) * 100) / sell) : 0;
 
                                             return (
-                                                <tr key={item.id} style={{ borderBottom: "1px solid #f1f5f9" }} className="hover:bg-slate-50">
+                                                <tr key={item.id} style={{ borderBottom: "1px solid var(--border-subtle)" }} className="hover:bg-slate-50">
                                                     <td style={{ padding: "14px 16px" }}>
                                                         <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
                                                             {item.image_url ? (
@@ -623,31 +629,31 @@ export default function SubCategoryDetail({
                                                                         width: "32px",
                                                                         height: "32px",
                                                                         borderRadius: "6px",
-                                                                        background: "#f1f5f9",
+                                                                        background: "var(--surface-3)",
                                                                         display: "flex",
                                                                         alignItems: "center",
                                                                         justifyContent: "center",
-                                                                        color: "#94a3b8"
+                                                                        color: "var(--text-muted)"
                                                                     }}
                                                                 >
                                                                     <Tag size={15} />
                                                                 </div>
                                                             )}
-                                                            <span style={{ fontWeight: 600, color: "#111827" }}>{item.name}</span>
+                                                            <span style={{ fontWeight: 600, color: "var(--text-strongest)" }}>{item.name}</span>
                                                         </div>
                                                     </td>
-                                                    <td style={{ padding: "14px 16px", color: "#64748b" }}>{item.code || "-"}</td>
-                                                    <td style={{ padding: "14px 16px", color: "#475569" }}>{item.unit || "Nos"}</td>
-                                                    <td style={{ padding: "14px 16px", color: "#111827", fontWeight: 500 }}>
+                                                    <td style={{ padding: "14px 16px", color: "var(--text-tertiary)" }}>{item.code || "-"}</td>
+                                                    <td style={{ padding: "14px 16px", color: "var(--text-secondary)" }}>{item.unit || "Nos"}</td>
+                                                    <td style={{ padding: "14px 16px", color: "var(--text-strongest)", fontWeight: 500 }}>
                                                         ₹{formatMoney(base)}
                                                     </td>
-                                                    <td style={{ padding: "14px 16px", color: "#111827", fontWeight: 600 }}>
+                                                    <td style={{ padding: "14px 16px", color: "var(--text-strongest)", fontWeight: 600 }}>
                                                         ₹{formatMoney(sell)}
                                                     </td>
-                                                    <td style={{ padding: "14px 16px", color: margin >= 0 ? "#10b981" : "#ef4444", fontWeight: 600 }}>
+                                                    <td style={{ padding: "14px 16px", color: margin >= 0 ? "var(--x-text-10b981)" : "var(--danger-bright)", fontWeight: 600 }}>
                                                         {margin}%
                                                     </td>
-                                                    <td style={{ padding: "14px 16px", color: "#475569" }}>
+                                                    <td style={{ padding: "14px 16px", color: "var(--text-secondary)" }}>
                                                         {item.preferred_vendor || item.preferredVendor || "-"}
                                                     </td>
                                                     <td style={{ padding: "14px 16px" }}>
@@ -661,7 +667,7 @@ export default function SubCategoryDetail({
                                                             }}
                                                         />
                                                     </td>
-                                                    <td style={{ padding: "14px 16px", color: "#64748b" }}>{formatDate(item.updated_at)}</td>
+                                                    <td style={{ padding: "14px 16px", color: "var(--text-tertiary)" }}>{formatDate(item.updated_at)}</td>
                                                     <td style={{ padding: "14px 16px" }}>
                                                         <CostingMoreMenu
                                                             entityName="Item"
@@ -693,11 +699,11 @@ export default function SubCategoryDetail({
                 )}
 
                 {activeTab === "Pricing Defaults" && (
-                    <div style={{ background: "#fff", borderRadius: "12px", border: "1px solid #e5e7eb", padding: "24px" }}>
-                        <h4 style={{ margin: "0 0 16px 0", fontSize: "16px", fontWeight: 600, color: "#111827" }}>
+                    <div style={{ background: "var(--surface-1)", borderRadius: "12px", border: "1px solid var(--x-border-e5e7eb)", padding: "24px" }}>
+                        <h4 style={{ margin: "0 0 16px 0", fontSize: "16px", fontWeight: 600, color: "var(--text-strongest)" }}>
                             Pricing Rules & Overrides for {activeSub.name}
                         </h4>
-                        <p style={{ color: "#64748b", fontSize: "14px", lineHeight: "1.6" }}>
+                        <p style={{ color: "var(--text-tertiary)", fontSize: "14px", lineHeight: "1.6" }}>
                             Inherited from parent category: <strong>{parentCategory.name}</strong>.
                             Items under this sub-category apply a baseline markup of {activeSub.default_markup_percent ?? parentCategory.default_markup_percent ?? 20}% and GST rate of {activeSub.default_tax_percent ?? parentCategory.default_tax_percent ?? 18}%.
                         </p>
@@ -705,17 +711,17 @@ export default function SubCategoryDetail({
                 )}
 
                 {activeTab === "Activity" && (
-                    <div style={{ background: "#fff", borderRadius: "12px", border: "1px solid #e5e7eb", padding: "24px" }}>
-                        <h4 style={{ margin: "0 0 16px 0", fontSize: "16px", fontWeight: 600, color: "#111827" }}>
+                    <div style={{ background: "var(--surface-1)", borderRadius: "12px", border: "1px solid var(--x-border-e5e7eb)", padding: "24px" }}>
+                        <h4 style={{ margin: "0 0 16px 0", fontSize: "16px", fontWeight: 600, color: "var(--text-strongest)" }}>
                             Activity Log
                         </h4>
                         <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
-                            <div style={{ display: "flex", justifyContent: "space-between", padding: "12px", background: "#f8fafc", borderRadius: "8px" }}>
+                            <div style={{ display: "flex", justifyContent: "space-between", padding: "12px", background: "var(--surface-2)", borderRadius: "8px" }}>
                                 <div>
-                                    <div style={{ fontWeight: 600, color: "#1e293b", fontSize: "13px" }}>Sub-Category Registered</div>
-                                    <div style={{ color: "#64748b", fontSize: "12px" }}>Created under {parentCategory.name}</div>
+                                    <div style={{ fontWeight: 600, color: "var(--text-strong)", fontSize: "13px" }}>Sub-Category Registered</div>
+                                    <div style={{ color: "var(--text-tertiary)", fontSize: "12px" }}>Created under {parentCategory.name}</div>
                                 </div>
-                                <div style={{ color: "#94a3b8", fontSize: "12px" }}>{formatDate(activeSub.created_at)}</div>
+                                <div style={{ color: "var(--text-muted)", fontSize: "12px" }}>{formatDate(activeSub.created_at)}</div>
                             </div>
                         </div>
                     </div>
