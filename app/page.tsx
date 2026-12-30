@@ -4,15 +4,17 @@ import DashboardView from "@/components/illustrations/DashboardView";
 import Scene from "@/components/illustrations/Scene";
 import TableView from "@/components/illustrations/TableView";
 import { CARD_SCENE } from "@/lib/illustrations/scenes";
+import { INTEGRATIONS } from "@/lib/marketing/integrations";
 import { pageMeta } from "@/lib/site/seo";
 import DarkWorkflowIndex from "@/components/home/DarkWorkflowIndex";
+import HeroCards from "@/components/home/HeroCards";
 import HomePricing from "@/components/home/HomePricing";
 import { CtaBand, IntegrationsSection, Tag } from "@/components/home/MarketingBlocks";
 import { Testimonials } from "@/components/site/Proof";
 import SiteShell from "@/components/site/SiteShell";
 
 // Rebuilt from Figma "BOQ DESIGN ARENA" › PUBLIC PAGES › Home (node 327:10705).
-// Images live in /public/assets/home (exported from Figma); the hero background (/public/assets/home/hero-bg.jpg) is a web-sized copy of /public/assets/herosection-ryvo-image.png.
+// The hero background (/public/assets/home/hero-bg-*.webp) is a web-sized copy of /public/assets/herosection-ryvo-image.png.
 
 // Copy: "Landing Page Copy" doc (sections 01–08).
 const topFeatures = [
@@ -57,8 +59,8 @@ const darkBlocks = [
 ];
 
 // Positions are the icon-cell centres in integrations.png (850×446), as percentages.
-// Hero background bands (fractions of herosection-ryvo-image.png height). Each band is a slice of
-// /assets/home/hero-bg.jpg that stretches leftward and eases back in a staggered 4s loop (see design/hero-loop-animation.html).
+// Hero background bands (fractions of the image height). Each band is a slice of the hero image that eases in once and
+// then stretches leftward with the scroll position (see .rv-hero-band-art in home.css).
 const heroBandCuts = [0, 0.195, 0.391, 0.585, 0.78, 0.975, 1];
 const heroBands = heroBandCuts.slice(0, -1).map((top, index) => {
   const height = heroBandCuts[index + 1] - top;
@@ -77,14 +79,14 @@ export default function Home() {
     <SiteShell onHome>
 
       {/* Hero */}
-      <section className="rv-hero" id="product">
-        <div className="rv-hero-anim" aria-hidden="true">
+      <section className="rv-hero" id="product" data-depth-area>
+        <div className="rv-hero-anim" aria-hidden="true" data-parallax>
           <div className="rv-hero-stage">
             {heroBands.map(({ top, height, index }) => (
               <div className="rv-hero-band" key={index} style={{ top: `${top * 100}%`, height: `${height * 100}%` }}>
                 <div
                   className="rv-hero-band-art"
-                  style={{ top: `${(-top / height) * 100}%`, height: `${100 / height}%`, animationDelay: `${index * -0.5}s` }}
+                  style={{ top: `${(-top / height) * 100}%`, height: `${100 / height}%`, ["--b" as string]: index }}
                 />
               </div>
             ))}
@@ -94,9 +96,8 @@ export default function Home() {
           <div className="rv-hero-copy">
             <Tag arrow>Interior Design OS</Tag>
             <h1>
-              Run your Interior Design
-              <br />
-              Business with clarity.
+              Run your interior design <br />
+              business with clarity.
             </h1>
             <p className="rv-lead">
               Manage leads, BOQs, costs, vendors, projects, invoices, and client communication in one connected platform.
@@ -111,8 +112,22 @@ export default function Home() {
               </a>
             </div>
           </div>
+          <HeroCards />
           <div className="rv-hero-dashboard">
             <DashboardView />
+          </div>
+          <div className="rv-hero-tools">
+            <p>Connect the tools you already use to capture leads, communicate with clients, and collect payments.</p>
+            <ul>
+              {INTEGRATIONS.map(({ slug, name, icon }) => (
+                <li key={slug}>
+                  <a href={`/connect/${slug}`}>
+                    <img src={icon} alt="" width={22} height={22} />
+                    {name}
+                  </a>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
       </section>

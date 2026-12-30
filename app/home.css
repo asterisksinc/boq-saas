@@ -347,8 +347,8 @@
   background: #ffffff;
 }
 
-/* Animated hero background: the hero image sliced into its five bands, each stretching leftward
-   and easing back in a staggered loop. The stage covers the hero like background-size: cover. */
+/* Hero background: the image sliced into bands that ease in once, then stretch leftward at slightly different rates as
+   the page scrolls (--p from MotionController). The stage covers the hero like background-size: cover. */
 .rv-hero-anim {
   position: absolute;
   inset: 0;
@@ -378,65 +378,30 @@
   position: absolute;
   left: 0;
   width: 100%;
-  background: url("/assets/home/hero-bg.jpg") center / 100% 100% no-repeat;
+  background: url("/assets/home/hero-bg-1920.webp") center / 100% 100% no-repeat;
+  transform: scaleX(calc(1 + max(0, var(--p, 0) + 0.25) * (0.1 + var(--b, 0) * 0.035)));
   transform-origin: 100% 50%;
-  animation: rv-hero-reach 4s ease-in-out infinite alternate;
-  will-change: transform;
+  animation: rv-hero-reach calc(var(--rv-t-deliberate) * 2) var(--rv-ease) calc(var(--b, 0) * var(--rv-stagger)) backwards;
 }
 
 @keyframes rv-hero-reach {
   from {
-    transform: scaleX(1);
-  }
-  to {
-    transform: scaleX(1.22);
+    transform: scaleX(0.82);
   }
 }
 
-.rv-hero-stage::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(100deg, transparent 35%, rgba(255, 255, 255, 0.18) 50%, transparent 65%);
-  background-size: 250% 100%;
-  animation: rv-hero-sweep 8s linear infinite;
-  mix-blend-mode: screen;
-}
-
-@keyframes rv-hero-sweep {
-  from {
-    background-position: 150% 0;
-  }
-  to {
-    background-position: -100% 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .rv-hero-band-art,
-  .rv-hero-stage::after {
-    animation: none;
-  }
-}
-
-.rv-hero::after {
+/* The background fades to white under the lower half of the dashboard, as in the design. It sits behind the content. */
+.rv-hero-anim::after {
   content: "";
   position: absolute;
   inset: auto 0 0;
-  z-index: 1;
-  height: 320px;
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0) 0%,
-    rgba(255, 255, 255, 0.35) 40%,
-    rgba(255, 255, 255, 0.8) 75%,
-    #ffffff 100%
-  );
-  pointer-events: none;
+  height: 420px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, #ffffff 68%);
 }
 
 .rv-hero-inner {
   position: relative;
+  z-index: 1;
   width: min(var(--rv-container), calc(100% - 32px));
   margin-inline: auto;
 }
@@ -455,6 +420,12 @@
   font-weight: 500;
   line-height: 1.04;
   letter-spacing: -0.047em;
+  text-wrap: balance;
+}
+@media (max-width: 480px) {
+  .rv-hero h1 br {
+    display: none;
+  }
 }
 
 .rv-hero-copy .rv-lead {
@@ -469,63 +440,209 @@
 }
 
 .rv-hero-dashboard {
+  position: relative;
   margin-top: 80px;
-  overflow: hidden;
-  border-radius: 8px 8px 0 0;
 }
 
-
-.rv-trusted-wrap {
-  padding: 32px 0 0;
-  background: #ffffff;
+/* Entrance: the headline is there from the first paint (it is the largest element); the rest follows it in. */
+.rv-hero-copy > :not(h1) {
+  animation: rv-hero-in var(--rv-t-slow) var(--rv-ease-in) backwards;
 }
-
-.rv-trusted {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  flex-direction: column;
-  gap: 32px;
-  text-align: center;
+.rv-hero-copy > .rv-lead {
+  animation-delay: var(--rv-stagger);
 }
-
-.rv-trusted p {
-  color: var(--rv-muted);
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 16px;
-  letter-spacing: -0.02em;
+.rv-hero-copy > .rv-hero-actions {
+  animation-delay: calc(var(--rv-stagger) * 2);
 }
-
-.rv-trusted p span {
-  color: var(--rv-brand);
+.rv-hero-dashboard {
+  animation: rv-hero-lift calc(var(--rv-t-deliberate) * 1.3) var(--rv-ease-in) backwards;
 }
-
-.rv-logos {
-  position: relative;
-  overflow: hidden;
-  padding: 6px 0;
-  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 25%, #000 75%, transparent 100%);
-  mask-image: linear-gradient(90deg, transparent 0, #000 25%, #000 75%, transparent 100%);
-}
-
-.rv-logos-track {
-  display: flex;
-  width: max-content;
-  animation: rv-marquee 38s linear infinite;
-}
-
-.rv-logos-track img {
-  width: 1265px;
-  height: 30px;
-  max-width: none;
-}
-
-@keyframes rv-marquee {
-  to {
-    transform: translateX(-50%);
+@keyframes rv-hero-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
   }
 }
+@keyframes rv-hero-lift {
+  from {
+    transform: perspective(1400px) translate3d(0, 56px, 0) rotateX(9deg);
+  }
+}
+
+/* Floating cards in the free space beside the headline. The last one is tucked behind the dashboard. */
+.rv-hero-cards {
+  position: absolute;
+  top: -8px;
+  right: 0;
+  display: none;
+  width: 420px;
+  height: 380px;
+  font-size: 13px;
+  line-height: 18px;
+}
+.rv-hero-card {
+  position: absolute;
+}
+.rv-hero-card--lead {
+  --depth: -34px;
+  top: 0;
+  right: 0;
+}
+.rv-hero-card--boq {
+  --depth: -56px;
+  top: 88px;
+  left: 0;
+  z-index: 1;
+  width: 318px;
+}
+.rv-hero-card--paid {
+  --depth: -20px;
+  top: 274px;
+  right: 8px;
+}
+.rv-hero-card-in {
+  --depth: 8px;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 14px 18px 14px 14px;
+  border: 1px solid var(--rv-line);
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow: 0 24px 48px -20px rgba(2, 26, 84, 0.45);
+}
+.rv-hero-card--boq .rv-hero-card-in {
+  --depth: 14px;
+  display: block;
+  padding: 16px;
+}
+.rv-hero-card {
+  animation: rv-hero-card var(--rv-t-deliberate) var(--rv-ease-spring) calc(var(--rv-t-moderate) + var(--c, 0) * var(--rv-stagger) * 3) backwards;
+}
+.rv-hero-card--boq { --c: 1; }
+.rv-hero-card--paid { --c: 2; }
+@keyframes rv-hero-card {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 32px, 0) scale(0.94);
+  }
+}
+.rv-hero-card b {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+}
+.rv-hero-card small {
+  color: var(--rv-muted);
+  font-size: 13px;
+}
+.rv-hero-card-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: var(--rv-tint);
+  color: var(--rv-brand);
+}
+.rv-hero-card-icon.is-good {
+  background: var(--rv-good-tint);
+  color: var(--rv-good);
+}
+.rv-hero-card-icon svg {
+  width: 18px;
+  height: 18px;
+}
+.rv-hero-card-head {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.rv-hero-card-head .il-pill {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+}
+.rv-hero-card-head .il-pill svg {
+  width: 12px;
+  height: 12px;
+  stroke-width: 3;
+}
+.rv-hero-card dl {
+  margin: 0;
+}
+.rv-hero-card dl > div {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 0;
+  border-top: 1px solid var(--rv-line);
+}
+.rv-hero-card dl > div:last-child {
+  padding-bottom: 0;
+}
+.rv-hero-card dd {
+  margin: 0;
+  font-weight: 600;
+}
+@media (min-width: 1160px) {
+  .rv-hero-cards {
+    display: block;
+  }
+}
+
+/* Trust strip: the platforms RYVO really connects to. */
+.rv-hero-tools {
+  display: flex;
+  gap: 24px 48px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 40px 0 8px;
+}
+.rv-hero-tools p {
+  flex: 0 1 380px;
+  color: var(--rv-muted);
+  font-size: 14px;
+  line-height: 20px;
+}
+.rv-hero-tools ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+}
+.rv-hero-tools a {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 40px;
+  color: var(--rv-ink);
+  font-size: 14px;
+  font-weight: 500;
+  transition: color var(--rv-t-base) var(--rv-ease);
+}
+.rv-hero-tools a:hover {
+  color: var(--rv-brand);
+}
+.rv-hero-tools img {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+}
+@media (max-width: 960px) {
+  .rv-hero-tools {
+    flex-direction: column;
+    gap: 12px;
+    align-items: flex-start;
+    padding-top: 28px;
+  }
+  .rv-hero-tools p {
+    flex: none;
+  }
+}
+
 
 /* ---------- Core features ---------- */
 
@@ -1557,16 +1674,12 @@
     padding-top: 64px;
   }
 
-  .rv-hero::after {
-    height: 200px;
+  .rv-hero-band-art {
+    background-image: url("/assets/home/hero-bg-900.webp");
   }
 
   .rv-hero-dashboard {
     margin-top: 48px;
-  }
-
-  .rv-trusted {
-    margin-top: 24px;
   }
 
   .rv-features,
@@ -1637,9 +1750,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .rv-logos-track {
-    animation: none;
-  }
 
   .rv-btn,
   .rv-play {

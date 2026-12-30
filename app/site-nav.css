@@ -422,6 +422,9 @@ html:has(.rv-drawer[open]) {
   .rv-nav-right {
     gap: 12px;
   }
+  .rv-nav-cta--dark {
+    margin-left: -4px;
+  }
 }
 @media (max-width: 600px) {
   .rv-nav-right > .rv-nav-cta--dark {
