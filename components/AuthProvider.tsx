@@ -5,7 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { AuthContext, AuthUser, getCurrentUser } from "@/lib/api/auth";
 import { registerAuthFailureHandler } from "@/lib/api/client";
 import { permissionsFor } from "@/lib/domain/permissions";
-import { isPublicPage } from "@/lib/public-routes";
+import { isPublicPage, isWebsitePage } from "@/lib/public-routes";
 
 export type AuthState = {
     user: (AuthUser & { emailVerified?: boolean; status?: string }) | null;
@@ -71,9 +71,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         }
     }, []);
 
+    // Website pages never use the session, so the request waits until the visitor reaches a page that does.
+    const needsSession = !isWebsitePage(pathname);
     useEffect(() => {
-        void refreshAuth();
-    }, [refreshAuth]);
+        if (needsSession) void refreshAuth();
+    }, [needsSession, refreshAuth]);
 
     useEffect(() => {
         return registerAuthFailureHandler(clearAuth);

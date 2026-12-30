@@ -40,3 +40,11 @@ export function isPublicPage(pathname: string): boolean {
     if (pathname === "/") return true;
     return PUBLIC_PREFIXES.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`) || (prefix.endsWith("/") && pathname.startsWith(prefix)));
 }
+
+/** Public pages that still belong to an account: sign-in helpers, invitations and the client area. */
+const ACCOUNT_PREFIXES = ["/auth", "/client", "/forgot-password", "/invite", "/reset-password"];
+
+/** True for public website pages, which never read the signed-in user. AuthProvider skips its session request there. */
+export function isWebsitePage(pathname: string): boolean {
+    return isPublicPage(pathname) && !ACCOUNT_PREFIXES.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
+}
