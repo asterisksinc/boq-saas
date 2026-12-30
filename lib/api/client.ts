@@ -192,7 +192,7 @@ function clearAuthAndRedirectToLogin() {
         if (!isPublic) {
             const loginPath = pathname.startsWith("/client") ? "/client/login" : "/login";
             const nextParam = encodeURIComponent(`${pathname}${window.location.search || ""}`);
-            window.location.assign(`${loginPath}?next=${nextParam}`);
+            window.location.assign(`${loginPath}?reason=expired&next=${nextParam}`);
         }
     }
 }

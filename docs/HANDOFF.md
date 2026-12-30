@@ -16,8 +16,11 @@ Read this and `TASKS.md` first when resuming. Branch: `feature/public-website`.
 
 Hashes: `git log --oneline main..feature/public-website`.
 
-## In progress
-Entry journey Phase 1: the sign-in screens. The audit and defaults are in `docs/entry-journey/README.md`. Next step: shared parts in `components/auth/` (layout, field, password meter, code input), then each page.
+## In progress (PAUSED by the owner on 31 December 2026 to plan the design direction)
+Do not build screens until the direction is agreed. The sign-in server work is saved; the five screens still have their old look.
+- Done, but not tried against a live database: neutral sign-up answer, no accounts created by asking for a code, attempt counted before a code is compared, session cookies without "Keep me signed in", RYVO name in emails.
+- Written, not used by a page yet: `lib/auth/{landing,password}.ts`, `lib/analytics/track.ts`, `saveRememberChoice` in `lib/auth/remember.ts`. `safeNextPath` is used by `/auth/callback` only, so `/login` and `/verify-email` still accept `//other-site.com`.
+- Next step once agreed: shared layout, fields and code input in `components/auth/`, then `app/{login,register,verify-email,forgot-password,reset-password}/page.tsx`, with unit tests for the helpers above.
 
 ## Remaining
 See `TASKS.md`, in order.
@@ -26,6 +29,7 @@ See `TASKS.md`, in order.
 - Product name RYVO, web typeface Urbanist, `#195CF1` only in the logo.
 - No quotes, customer logos, badges or certifications without proof (`lib/marketing/proof.ts` hides those sections until filled).
 - Product windows are live HTML with a "Sample data" label, not screenshots.
+- Plans: Free and Premium, as on the website (owner, 31 December 2026). Premium cannot be bought until its price is given.
 - No animation library: CSS, IntersectionObserver and SVG.
 - `--rv-muted` and `--rv-good` were darkened slightly to reach 4.5:1 contrast.
 - `main` fails 47 to 48 tests by itself. "Green" here means type-check and build pass and no test fails that passes on `main`.

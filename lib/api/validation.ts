@@ -15,6 +15,7 @@ export const registerSchema = z
     password,
     displayName: z.string().trim().min(1).max(120).optional(),
     companyName: z.string().trim().min(1).max(160).optional(),
+    termsAccepted: z.literal(true).optional(),
   })
   .strict();
 

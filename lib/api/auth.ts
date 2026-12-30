@@ -92,8 +92,8 @@ export async function login(input: { email: string; password?: string; otp?: str
     return payload;
 }
 
-export async function register(input: { email: string; password: string; displayName?: string; companyName?: string }) {
-    const payload = await request<{ user: AuthUser; emailVerificationRequired: boolean }>("/api/v1/auth/register", {
+export async function register(input: { email: string; password: string; displayName?: string; companyName?: string; termsAccepted?: true }) {
+    const payload = await request<{ emailVerificationRequired: boolean }>("/api/v1/auth/register", {
         method: "POST",
         body: JSON.stringify(input),
     });

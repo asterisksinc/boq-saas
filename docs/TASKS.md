@@ -3,7 +3,8 @@
 Branch: `feature/public-website`. Keep this in step with `HANDOFF.md`.
 
 ## In progress
-- [ ] Phase 1: sign in, sign up, forgot and reset password, code screens, account states
+- [ ] PAUSED: agree the design direction with the owner
+- [ ] Phase 1 (server part saved, screens not started): sign in, sign up, forgot and reset password, code screens, account states
 
 ## Next
 - [ ] Phase 2: interactive onboarding and personalised first dashboard

@@ -1,4 +1,4 @@
-import { createHmac, randomBytes, randomInt, timingSafeEqual } from "node:crypto";
+import { createHmac, randomInt, timingSafeEqual } from "node:crypto";
 import nodemailer from "nodemailer";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 
@@ -30,34 +30,42 @@ function hashOtp(email: string, otp: string) {
     .digest("hex");
 }
 
-async function findOrCreateUser(email: string) {
-  const admin = createSupabaseAdminClient();
-  const { data: existing, error: findError } = await admin.rpc("find_auth_user_id_by_email", { p_email: email });
-  if (findError) throw new EmailOtpError("INTERNAL_ERROR", "Unable to look up the authentication user.");
-  if (typeof existing === "string" && existing) return existing;
-
-  const password = randomBytes(48).toString("base64url");
-  const { data, error } = await admin.auth.admin.createUser({ email, password, email_confirm: false });
-  if (error || !data.user) throw new EmailOtpError("INTERNAL_ERROR", "Unable to create the authentication user.");
-  return data.user.id;
+async function findUserId(email: string) {
+  const { data, error } = await createSupabaseAdminClient().rpc("find_auth_user_id_by_email", { p_email: email });
+  if (error) throw new EmailOtpError("INTERNAL_ERROR", "Unable to look up the authentication user.");
+  return typeof data === "string" && data ? data : null;
 }
 
-async function sendGmailOtp(email: string, otp: string) {
+async function sendGmail(to: string, message: { subject: string; text: string; html: string }) {
   const user = required("GMAIL_SMTP_USER");
   const transporter = nodemailer.createTransport({
     service: "gmail",
     auth: { user, pass: required("GMAIL_SMTP_APP_PASSWORD") },
   });
+  await transporter.sendMail({ from: `"RYVO" <${user}>`, to, ...message });
+}
 
-  await transporter.sendMail({
-    from: `"BOQ Design Arena" <${user}>`,
-    to: email,
-    subject: `${otp} is your BOQ Design Arena login code`,
-    text: `Your BOQ Design Arena login code is ${otp}. It expires in 10 minutes.`,
-    html: `<h2>Your login code</h2><p>Enter this one-time code to sign in:</p><p style="font-size:32px;font-weight:700;letter-spacing:8px">${otp}</p><p>This code expires in 10 minutes.</p>`,
+function sendGmailOtp(email: string, otp: string) {
+  return sendGmail(email, {
+    subject: `${otp} is your RYVO code`,
+    text: `Your RYVO code is ${otp}. It works for 10 minutes. If you did not ask for it, you can ignore this email. Never share this code with anyone.`,
+    html: `<div style="font-family:Arial,sans-serif;color:#171717"><h2 style="font-size:20px">Your RYVO code</h2><p>Enter this code to continue:</p><p style="font-size:32px;font-weight:700;letter-spacing:8px">${otp}</p><p>It works for 10 minutes. If you did not ask for it, you can ignore this email. Never share this code with anyone.</p></div>`,
   });
 }
 
+/** Tells the owner of an existing account that someone tried to sign up with it. The sign-up screen itself never says so. */
+export async function sendExistingAccountEmail(email: string, signInUrl: string) {
+  await sendGmail(normalizeEmail(email), {
+    subject: "You already have a RYVO account",
+    text: `Someone, probably you, tried to create a RYVO account with this email. You already have one. Sign in here: ${signInUrl}\n\nIf this was not you, you can ignore this email.`,
+    html: `<div style="font-family:Arial,sans-serif;color:#171717"><h2 style="font-size:20px">You already have a RYVO account</h2><p>Someone, probably you, tried to create an account with this email.</p><p><a href="${signInUrl}">Sign in to RYVO</a></p><p>If this was not you, you can ignore this email.</p></div>`,
+  });
+}
+
+/**
+ * Sends a sign-in code. Without `knownUserId` the address is looked up first, and an unknown address is skipped
+ * silently: the caller answers the same way in both cases, so nobody can test which emails have an account.
+ */
 export async function issueEmailOtp(emailInput: string, knownUserId?: string) {
   const email = normalizeEmail(emailInput);
   const admin = createSupabaseAdminClient();
@@ -71,7 +79,8 @@ export async function issueEmailOtp(emailInput: string, knownUserId?: string) {
     throw new EmailOtpError("RATE_LIMITED", "Please wait before requesting another OTP.");
   }
 
-  const userId = knownUserId ?? await findOrCreateUser(email);
+  const userId = knownUserId ?? await findUserId(email);
+  if (!userId) return;
   const otp = randomInt(100000, 1000000).toString();
   const now = new Date();
   const { error: writeError } = await admin.from("email_login_otps").upsert({
@@ -101,15 +110,25 @@ export async function verifyEmailOtp(emailInput: string, otp: string) {
     .eq("email", email)
     .maybeSingle();
   if (error) throw new EmailOtpError("INTERNAL_ERROR", "Unable to access the OTP store.");
+  // The row stays after too many attempts, so the wait before a new code still applies.
   if (!record || new Date(record.expires_at).getTime() <= Date.now() || record.attempts >= OTP_MAX_ATTEMPTS) {
-    if (record) await admin.from("email_login_otps").delete().eq("email", email);
     throw new EmailOtpError("INVALID_OTP", "Invalid or expired OTP.");
   }
+
+  // Use up the attempt before comparing. The match on `attempts` lets only one of several parallel requests through.
+  const { data: claimed, error: claimError } = await admin
+    .from("email_login_otps")
+    .update({ attempts: record.attempts + 1 })
+    .eq("email", email)
+    .eq("code_hash", record.code_hash)
+    .eq("attempts", record.attempts)
+    .select("email");
+  if (claimError) throw new EmailOtpError("INTERNAL_ERROR", "Unable to access the OTP store.");
+  if (!claimed?.length) throw new EmailOtpError("INVALID_OTP", "Invalid or expired OTP.");
 
   const expected = Buffer.from(record.code_hash, "hex");
   const received = Buffer.from(hashOtp(email, otp), "hex");
   if (expected.length !== received.length || !timingSafeEqual(expected, received)) {
-    await admin.from("email_login_otps").update({ attempts: record.attempts + 1 }).eq("email", email);
     throw new EmailOtpError("INVALID_OTP", "Invalid or expired OTP.");
   }
 

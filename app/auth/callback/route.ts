@@ -1,20 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { safeNextPath } from "@/lib/auth/next-path";
 import { isClientPortalUser, isPlatformAdminUser } from "@/lib/auth/roles";
-
-function safeNextPath(value: string | null, origin: string) {
-  if (!value?.startsWith("/") || value.startsWith("//") || value.includes("\\")) return null;
-  try {
-    const parsed = new URL(value, origin);
-    return parsed.origin === origin ? `${parsed.pathname}${parsed.search}${parsed.hash}` : null;
-  } catch {
-    return null;
-  }
-}
 
 export async function GET(request: NextRequest) {
   const source = request.nextUrl.searchParams.get("source") === "signup" ? "signup" : "login";
-  const nextPath = safeNextPath(request.nextUrl.searchParams.get("next"), request.nextUrl.origin);
+  const nextPath = safeNextPath(request.nextUrl.searchParams.get("next"));
   const errorUrl = new URL(source === "signup" ? "/register" : "/login", request.nextUrl.origin);
   errorUrl.searchParams.set("authError", "google");
 

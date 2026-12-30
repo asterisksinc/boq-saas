@@ -24,7 +24,7 @@ import {
 } from "@/lib/proposals/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
-import { EmailOtpError, issueEmailOtp, verifyEmailOtp } from "@/lib/auth/email-otp";
+import { EmailOtpError, issueEmailOtp, sendExistingAccountEmail, verifyEmailOtp } from "@/lib/auth/email-otp";
 import { isOtpBypassedUser } from "@/lib/auth/otp-bypass";
 import { pagination } from "@/lib/domain/dashboard";
 import {
@@ -245,7 +245,11 @@ async function context(supabase: SupabaseClient, id: string) {
 
 function limited(request: Request, action: string, id: string, limit = 5) {
   const result = consumeRateLimit(rateLimitKey(request, action), limit, 15 * 60_000);
-  return result.allowed ? null : fail("RATE_LIMITED", "Too many attempts. Try again later.", 429, id);
+  if (result.allowed) return null;
+  const minutes = Math.ceil(result.retryAfter / 60);
+  const response = fail("RATE_LIMITED", `Too many attempts. Try again in ${minutes} ${minutes === 1 ? "minute" : "minutes"}.`, 429, id);
+  response.headers.set("Retry-After", String(result.retryAfter));
+  return response;
 }
 
 async function audit(supabase: SupabaseClient, action: string, id: string) {
@@ -265,7 +269,21 @@ function emailOtpFailure(error: unknown, id: string) {
     event: "custom_email_otp_failed",
     reason: error instanceof Error ? error.message : "unknown",
   }));
-  return fail("OTP_SEND_FAILED", "Gmail could not send the OTP. Check the SMTP configuration.", 500, id);
+  return fail("OTP_SEND_FAILED", "We could not send the code. Please try again in a few minutes.", 500, id);
+}
+
+const CODE_SENT = "If this email has an account, a 6-digit code is on its way.";
+
+/** Sends a code. Asking again too soon is not an error: the code sent a moment ago still works. */
+async function sendCode(email: string, userId?: string) {
+  try { await issueEmailOtp(email, userId); }
+  catch (error) {
+    if (!(error instanceof EmailOtpError && error.code === "RATE_LIMITED")) throw error;
+  }
+}
+
+function isBanned(error: { code?: string; message?: string } | null | undefined) {
+  return error?.code === "user_banned" || /banned/i.test(error?.message ?? "");
 }
 
 async function register(request: Request, supabase: SupabaseClient, id: string) {
@@ -278,20 +296,34 @@ async function register(request: Request, supabase: SupabaseClient, id: string) 
     email: input.data.email,
     password: input.data.password,
     email_confirm: false,
-    user_metadata: { display_name: input.data.displayName, company_name: input.data.companyName },
+    user_metadata: {
+      display_name: input.data.displayName,
+      company_name: input.data.companyName,
+      ...(input.data.termsAccepted ? { terms_accepted_at: new Date().toISOString() } : {}),
+    },
   });
+  // The answer is the same whether or not the email already has an account, so sign-up cannot be used to test emails.
+  const accepted = () => ok({ emailVerificationRequired: true, otpSent: true, message: "We sent a 6-digit code to your email." }, 201, id);
   if (error) {
-    const duplicate = /already|registered|exists/i.test(error.message);
-    return fail(duplicate ? "CONFLICT" : "VALIDATION_ERROR", duplicate ? "An account with this email already exists." : "Registration could not be completed.", duplicate ? 409 : 400, id);
+    if (!/already|registered|exists/i.test(error.message)) {
+      return fail("VALIDATION_ERROR", "Registration could not be completed.", 400, id);
+    }
+    try {
+      const { data: existingId } = await admin.rpc("find_auth_user_id_by_email", { p_email: input.data.email });
+      const existing = typeof existingId === "string" ? (await admin.auth.admin.getUserById(existingId)).data.user : null;
+      if (existing && !existing.email_confirmed_at) {
+        // Nobody has proven this address yet, so the newest sign-up sets the password.
+        await admin.auth.admin.updateUserById(existing.id, { password: input.data.password });
+        await sendCode(input.data.email, existing.id);
+      } else if (existing) {
+        await sendExistingAccountEmail(input.data.email, `${process.env.APP_URL ?? new URL(request.url).origin}/login`);
+      }
+    } catch (sendError) { return emailOtpFailure(sendError, id); }
+    return accepted();
   }
-  try { await issueEmailOtp(input.data.email, data.user.id); }
+  try { await sendCode(input.data.email, data.user.id); }
   catch (otpError) { return emailOtpFailure(otpError, id); }
-  return ok({
-    user: { id: data.user.id, email: data.user.email },
-    emailVerificationRequired: true,
-    otpSent: true,
-    message: "A 6-digit verification code has been sent through Gmail.",
-  }, 201, id);
+  return accepted();
 }
 
 async function login(request: Request, supabase: SupabaseClient, id: string) {
@@ -299,9 +331,9 @@ async function login(request: Request, supabase: SupabaseClient, id: string) {
   const input = await parsed(request, loginSchema, id); if (input.response) return input.response;
 
   if (!("password" in input.data) && !("otp" in input.data)) {
-    try { await issueEmailOtp(input.data.email); }
+    try { await sendCode(input.data.email); }
     catch (error) { return emailOtpFailure(error, id); }
-    return ok({ otpSent: true, message: "A 6-digit login code has been sent through Gmail." }, 200, id);
+    return ok({ otpSent: true, message: CODE_SENT }, 200, id);
   }
 
   let result;
@@ -316,6 +348,8 @@ async function login(request: Request, supabase: SupabaseClient, id: string) {
     const tokenHash = link.data?.properties?.hashed_token;
     if (link.error || !tokenHash) return fail("INTERNAL_ERROR", "Login session could not be created.", 500, id);
     result = await supabase.auth.verifyOtp({ token_hash: tokenHash, type: "magiclink" });
+    // Safe to say here: the code has already proven who is asking.
+    if (isBanned(result.error)) return fail("FORBIDDEN", "This account is locked. Contact support to unlock it.", 403, id);
   } else {
     result = await supabase.auth.signInWithPassword(input.data);
   }
@@ -332,10 +366,11 @@ async function login(request: Request, supabase: SupabaseClient, id: string) {
   }
   if (!data.user) return fail("UNAUTHENTICATED", "Invalid email or password.", 401, id);
   if (!("otp" in input.data) && !isOtpBypassedUser(input.data.email, data.user.app_metadata)) {
-    try { await issueEmailOtp(input.data.email, data.user.id); }
-    catch (otpError) { return emailOtpFailure(otpError, id); }
+    // Drop the password-only session first, so a failed email cannot leave the person signed in without the code.
     await supabase.auth.signOut({ scope: "local" });
-    return ok({ otpRequired: true, otpSent: true, message: "A 6-digit login code has been sent through Gmail." }, 200, id);
+    try { await sendCode(input.data.email, data.user.id); }
+    catch (otpError) { return emailOtpFailure(otpError, id); }
+    return ok({ otpRequired: true, otpSent: true, message: "We sent a 6-digit code to your email." }, 200, id);
   }
   const ctx = await context(supabase, id); if ("response" in ctx) return ctx.response;
   await audit(supabase, "auth.login.succeeded", id);
@@ -378,7 +413,12 @@ async function resetPassword(request: Request, supabase: SupabaseClient, id: str
   const exchanged = await supabase.auth.exchangeCodeForSession(input.data.code);
   if (exchanged.error) return fail("VALIDATION_ERROR", "Reset link is invalid, expired, or already used.", 400, id);
   const updated = await supabase.auth.updateUser({ password: input.data.password });
-  if (updated.error) return fail("VALIDATION_ERROR", "Password could not be updated.", 400, id);
+  if (updated.error) {
+    // The link is used up by now, so end the session it opened and ask for a new one.
+    await supabase.auth.signOut({ scope: "local" });
+    const samePassword = updated.error.code === "same_password";
+    return fail("CONFLICT", samePassword ? "That is your current password. Ask for a new link and choose a different one." : "Your password could not be changed. Ask for a new link and try again.", 409, id);
+  }
   await supabase.auth.signOut({ scope: "others" });
   await audit(supabase, "auth.password.reset", id);
   return ok({ passwordReset: true }, 200, id);
@@ -431,9 +471,9 @@ async function verifyEmail(request: NextRequest, supabase: SupabaseClient, id: s
 async function resendVerification(request: Request, supabase: SupabaseClient, id: string) {
   const blocked = limited(request, "resend-verification", id, 4); if (blocked) return blocked;
   const input = await parsed(request, resendVerificationSchema, id); if (input.response) return input.response;
-  try { await issueEmailOtp(input.data.email); }
+  try { await sendCode(input.data.email); }
   catch (error) { return emailOtpFailure(error, id); }
-  return ok({ message: "If verification is pending, a new Gmail OTP has been sent." }, 200, id);
+  return ok({ message: CODE_SENT }, 200, id);
 }
 
 async function getMe(supabase: SupabaseClient, id: string) {
@@ -616,7 +656,12 @@ async function changePassword(request: Request, supabase: SupabaseClient, id: st
   const verified = await supabase.auth.signInWithPassword({ email: auth.user.email, password: input.data.currentPassword });
   if (verified.error) return fail("UNAUTHENTICATED", "Current password is incorrect.", 401, id);
   const updated = await supabase.auth.updateUser({ password: input.data.newPassword });
-  if (updated.error) return fail("VALIDATION_ERROR", "Password could not be updated.", 400, id);
+  if (updated.error) {
+    // The link is used up by now, so end the session it opened and ask for a new one.
+    await supabase.auth.signOut({ scope: "local" });
+    const samePassword = updated.error.code === "same_password";
+    return fail("CONFLICT", samePassword ? "That is your current password. Ask for a new link and choose a different one." : "Your password could not be changed. Ask for a new link and try again.", 409, id);
+  }
   await supabase.auth.signOut({ scope: "others" });
   await audit(supabase, "auth.password.changed", id);
   return ok({ passwordChanged: true }, 200, id);

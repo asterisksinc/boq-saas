@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { REMEMBER_COOKIE, sessionCookieOptions } from "@/lib/auth/remember";
 import { isClientPortalUser, isPlatformAdminUser } from "@/lib/auth/roles";
 
 const publicPaths = new Set([
@@ -73,7 +74,7 @@ export async function middleware(request: NextRequest) {
                 setAll: (cookies) => {
                     cookies.forEach(({ name, value, options }) => request.cookies.set(name, value));
                     response = NextResponse.next({ request });
-                    cookies.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
+                    cookies.forEach(({ name, value, options }) => response.cookies.set(name, value, sessionCookieOptions(options, request.cookies.get(REMEMBER_COOKIE)?.value)));
                 },
             },
         },

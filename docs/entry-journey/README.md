@@ -67,7 +67,7 @@ Plan choice, checkout, billing details, payment processing, success, failed, pen
 - Sign-in pages load the whole signed-in app's CSS.
 
 ## Conflicts
-1. **Plans.** The website offers Start Free and RYVO Premium (no price). The app's sample data has Starter ₹4,999, Professional ₹9,999, Business ₹18,000 and Enterprise. These cannot both be right.
+1. **Plans.** The website offers Start Free and RYVO Premium (no price). The app's sample data has Starter ₹4,999, Professional ₹9,999, Business ₹18,000 and Enterprise. Decided 31 December 2026: Free and Premium, as on the website.
 2. **Password plus code.** A password sign-in also needs an emailed code today. Kept, because removing it lowers security.
 
 ## Defaults used until answered
