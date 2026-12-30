@@ -1,0 +1,71 @@
+/* Motion tokens and shared behaviour for the public website. Every duration, easing and stagger is defined here, once.
+   Only transform and opacity are animated. Reduced motion is handled at the token level at the end of this file. */
+
+.rv-home {
+  --rv-t-instant: 50ms;
+  --rv-t-fast: 100ms;
+  --rv-t-base: 200ms;
+  --rv-t-moderate: 300ms;
+  --rv-t-slow: 400ms;
+  --rv-t-deliberate: 600ms;
+  --rv-stagger: 40ms;
+
+  --rv-ease: cubic-bezier(0.2, 0, 0, 1);
+  --rv-ease-in: cubic-bezier(0, 0, 0.2, 1);
+  --rv-ease-out: cubic-bezier(0.3, 0, 1, 0.3);
+  --rv-ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+
+/* Press feedback on every button and link-button. */
+.rv-home .rv-btn {
+  transition:
+    background-color var(--rv-t-base) var(--rv-ease),
+    transform var(--rv-t-base) var(--rv-ease);
+}
+.rv-home .rv-btn:active {
+  transform: scale(0.97);
+  transition-duration: var(--rv-t-instant);
+}
+.rv-home .rv-btn .rv-btn-dot {
+  transition: transform var(--rv-t-moderate) var(--rv-ease-spring);
+}
+@media (hover: hover) {
+  .rv-home .rv-btn:hover .rv-btn-dot {
+    transform: scale(1.5);
+  }
+}
+
+/* Parallax: MotionController sets --p from -1 (below) to 1 (above) while the element is on screen. */
+.rv-home [data-parallax] {
+  transform: translate3d(0, calc(var(--p, 0) * var(--depth, 20px)), 0);
+}
+
+/* Cursor depth: MotionController sets --mx and --my from -1 to 1 on the element under the pointer. */
+.rv-home [data-depth] {
+  transform: translate3d(calc(var(--mx, 0) * var(--depth, 6px)), calc(var(--my, 0) * var(--depth, 6px)), 0);
+  transition: transform var(--rv-t-slow) var(--rv-ease-in);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rv-home {
+    --rv-t-instant: 1ms;
+    --rv-t-fast: 1ms;
+    --rv-t-base: 1ms;
+    --rv-t-moderate: 1ms;
+    --rv-t-slow: 1ms;
+    --rv-t-deliberate: 1ms;
+    --rv-stagger: 0ms;
+    scroll-behavior: auto;
+  }
+  .rv-home [data-parallax],
+  .rv-home [data-depth] {
+    transform: none;
+  }
+  .rv-home *,
+  .rv-home *::before,
+  .rv-home *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

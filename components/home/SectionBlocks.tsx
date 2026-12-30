@@ -1,6 +1,7 @@
-import { ArrowRight, LayoutGrid, MonitorSmartphone, Plug, Store, type LucideIcon } from "lucide-react";
+import { ArrowRight } from "lucide-react";
+import Scene from "@/components/illustrations/Scene";
+import { sceneForHref } from "@/lib/illustrations/scenes";
 import { Tag } from "@/components/home/MarketingBlocks";
-import { FEATURE_CARDS, featureHref } from "@/lib/marketing/features";
 import { integrationBySlug, type IntegrationSlug } from "@/lib/marketing/integrations";
 import { PRODUCT_INTEGRATIONS } from "@/lib/marketing/product-overview";
 
@@ -103,19 +104,6 @@ export function IntegrationCards({
   );
 }
 
-const EXTRA_ICONS: Record<string, LucideIcon> = {
-  "/features/mood-boards": FEATURE_CARDS.find((card) => card.href === "/features/mood-boards")?.icon ?? LayoutGrid,
-  "/vendor-marketplace": Store,
-  "/client-portal": MonitorSmartphone,
-  "/connect": Plug,
-};
-
-/** Icon for a related-feature card, taken from the feature list so it matches /features. */
-export function iconForHref(href: string): LucideIcon {
-  const card = FEATURE_CARDS.find((c) => (c.slug ? featureHref(c.slug) : c.href) === href);
-  return card?.icon ?? EXTRA_ICONS[href] ?? LayoutGrid;
-}
-
 /** Figma "Built-in capabilities designed for maximum impact": centred heading, 3-column cards with an art panel. */
 export function RelatedCards({
   tag,
@@ -132,15 +120,11 @@ export function RelatedCards({
     <section className="mp-section rv-container" id="related">
       <SectionHead tag={tag} title={title} text={text} layout="center" />
       <ul className="mp-related">
-        {cards.map((card) => {
-          const Icon = iconForHref(card.href);
-          return (
+        {cards.map((card) => (
             <li key={card.tag}>
               <a href={card.href}>
-                <div className="mp-art mp-art--sm" aria-hidden="true">
-                  <span className="mp-tile">
-                    <Icon />
-                  </span>
+                <div className="mp-art" aria-hidden="true">
+                  <Scene scene={sceneForHref(card.href)} size="sm" />
                 </div>
                 <div className="mp-related-body">
                   <h3>{card.tag}</h3>
@@ -151,8 +135,7 @@ export function RelatedCards({
                 </div>
               </a>
             </li>
-          );
-        })}
+        ))}
       </ul>
     </section>
   );

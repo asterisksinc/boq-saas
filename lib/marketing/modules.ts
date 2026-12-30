@@ -1,6 +1,5 @@
 import type { LucideIcon } from "lucide-react";
 import {
-  BadgeCheck,
   Building,
   ChartGantt,
   CircleCheck,
@@ -59,11 +58,11 @@ export type ModulePage = {
   meta: { title: string; description: string };
   /** Line under the hero, used in place of a customer logo strip. */
   strip: string;
-  hero: { tag: string; title: string; text: string; secondary: { label: string; href: string }; image: string; imageAlt: string };
+  hero: { tag: string; title: string; text: string; secondary: { label: string; href: string } };
   problem: { tag: string; title: string; text: string; cards: IconCard[] };
   bento: { id: string; tag: string; title: string; text?: string; cards: IconCard[] };
   steps?: StepsSection;
-  showcase: { tag: string; title: string; text: string; cta: string; ctaHref: string; image: string; imageAlt: string; points: IconCard[] };
+  showcase: { tag: string; title: string; text: string; cta: string; ctaHref: string; points: IconCard[] };
   flow?: StepsSection;
   integrations?: {
     tag: string;
@@ -111,8 +110,6 @@ export const MODULE_PAGES: Record<ModuleSlug, ModulePage> = {
       title: "Build client-ready moodboards in minutes, not hours.",
       text: "Pick a project, add your references, choose a template, and export. Edit anytime from your browser or the RYVO mobile app, without carrying your laptop.",
       secondary: { label: "See How It Works", href: "#workflow" },
-      image: "/assets/home/workflow-mood-boards.jpg",
-      imageAlt: "RYVO moodboard builder",
     },
     problem: {
       tag: "The Moodboard Mess",
@@ -143,8 +140,6 @@ export const MODULE_PAGES: Record<ModuleSlug, ModulePage> = {
       text: "A clean canvas, ready-made templates, and quick edits, so you spend time designing, not formatting.",
       cta: "See How It Works",
       ctaHref: "#workflow",
-      image: "/assets/home/workflow-mood-boards.jpg",
-      imageAlt: "RYVO moodboard builder with project and room selector, canvas, and templates",
       points: [
         { icon: LayoutTemplate, tag: "Multiple Templates", text: "Choose from several ready formats instead of designing every layout from scratch." },
         { icon: MousePointer, tag: "Easy to Use", text: "A simple, intuitive canvas that you can figure out in minutes, with no training needed." },
@@ -217,8 +212,6 @@ export const MODULE_PAGES: Record<ModuleSlug, ModulePage> = {
       title: "Find the right vendor in any city, without guessing.",
       text: "Search by category and location, view vendor profiles, and get contact details securely with OTP verification, so your project never stalls on procurement.",
       secondary: { label: "Book a Demo", href: "/book-a-demo" },
-      image: "/assets/home/hero-dashboard.png",
-      imageAlt: "RYVO workspace",
     },
     problem: {
       tag: "The Vendor Problem",
@@ -259,8 +252,6 @@ export const MODULE_PAGES: Record<ModuleSlug, ModulePage> = {
       text: "Filter, browse, verify, and connect, all in one interface.",
       cta: "See How It Works",
       ctaHref: "#workflow",
-      image: "/assets/features/admin.jpg",
-      imageAlt: "RYVO Vendor Marketplace interface",
       points: [
         { icon: MapPin, tag: "City & Category Filters", text: "Narrow your search to the exact city and category your project needs." },
         { icon: UserCheck, tag: "Vendor Detail Page", text: "See each vendor's profile and offerings before you reach out." },
@@ -335,8 +326,6 @@ export const MODULE_PAGES: Record<ModuleSlug, ModulePage> = {
       title: "Give your client one place to see the project, not ten places to ask about it.",
       text: "Invite clients to their project, share BOQs, proposals, and invoices, track approvals, and collect payments online, all in one portal.",
       secondary: { label: "Book a Demo", href: "/book-a-demo" },
-      image: "/assets/home/hero-dashboard.png",
-      imageAlt: "RYVO workspace",
     },
     problem: {
       tag: "The Client Communication Problem",
@@ -382,8 +371,6 @@ export const MODULE_PAGES: Record<ModuleSlug, ModulePage> = {
       text: "A clear timeline, a live approvals list, and payment status, all in one view.",
       cta: "See How It Works",
       ctaHref: "#workflow",
-      image: "/assets/features/insights.jpg",
-      imageAlt: "RYVO Client Portal interface",
       points: [
         { icon: ChartGantt, tag: "Project Timeline", text: "Your client sees the project stage at a glance, so they always know where things stand." },
         { icon: CircleCheck, tag: "Approvals List", text: "Every approval request and its status is visible, so nothing gets lost." },

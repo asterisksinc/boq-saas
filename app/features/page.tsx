@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { pageMeta } from "@/lib/site/seo";
 import FaqList from "@/components/home/FaqList";
+import DashboardView from "@/components/illustrations/DashboardView";
 import FeatureGrid from "@/components/home/FeatureGrid";
 import { CtaBand, IntegrationsSection, Tag } from "@/components/home/MarketingBlocks";
 import SiteShell from "@/components/site/SiteShell";
@@ -28,7 +29,7 @@ export default function FeaturesPage() {
           <p className="rv-lead">Manage leads, projects, BOQs, proposals, invoices, expenses, and client communication in one connected workspace.</p>
         </div>
         <div className="fx-hero-shot rv-container">
-          <img src="/assets/features/hero-dashboard.png" alt="RYVO Expenses & Profitability dashboard with revenue trend and expense breakdown" width={1222} height={571} />
+          <DashboardView />
         </div>
       </section>
 

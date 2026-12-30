@@ -52,14 +52,6 @@
   width: min(var(--rv-container), calc(100% - 64px));
   margin-inline: auto;
 }
-.fd-summary-shot img {
-  display: block;
-  width: 100%;
-  height: auto;
-  border: 1px solid var(--rv-line);
-  border-radius: 12px;
-  box-shadow: 0 30px 80px -40px rgba(15, 23, 42, 0.35);
-}
 .fd-summary-copy {
   display: flex;
   flex-direction: column;
@@ -158,8 +150,8 @@
   position: relative;
   display: grid;
   flex: 1;
-  place-items: center;
   margin: 0 24px 24px;
+  overflow: hidden;
   border: 1px solid var(--rv-line);
   border-radius: 8px;
   background:
@@ -167,24 +159,12 @@
     radial-gradient(circle, #d9dde5 1px, transparent 1.2px) 0 0 / 18px 18px,
     #ffffff;
 }
+.fd-step-art .il {
+  height: 100%;
+  min-height: 236px;
+}
 .fd-step:last-child .fd-step-art {
   margin: 24px 24px 24px 0;
-}
-.fd-step-icon {
-  display: grid;
-  width: 88px;
-  height: 88px;
-  place-items: center;
-  border: 1px solid var(--rv-line);
-  border-radius: 20px;
-  background: #ffffff;
-  box-shadow: 0 18px 40px -18px rgba(4, 62, 191, 0.45);
-  color: var(--rv-brand);
-}
-.fd-step-icon svg {
-  width: 36px;
-  height: 36px;
-  stroke-width: 1.5;
 }
 
 /* ---------- Product experience ---------- */
@@ -193,14 +173,6 @@
 }
 .fd-experience-shot {
   margin-top: 56px;
-}
-.fd-experience-shot img {
-  display: block;
-  width: 100%;
-  height: auto;
-  border: 1px solid var(--rv-line);
-  border-radius: 12px;
-  box-shadow: 0 30px 80px -40px rgba(15, 23, 42, 0.35);
 }
 
 /* ---------- Responsive ---------- */

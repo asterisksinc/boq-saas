@@ -4,23 +4,22 @@ import {
   ArrowRight,
   ArrowUpRight,
   CircleAlert,
-  Copy,
-  EyeOff,
-  FileCheck2,
   FileSpreadsheet,
   FileText,
-  FolderKanban,
-  Gauge,
   Hash,
   History,
   ListChecks,
   Receipt,
   Repeat,
   TrendingUp,
-  Unplug,
   UserPlus,
   Wallet,
 } from "lucide-react";
+import DashboardView from "@/components/illustrations/DashboardView";
+import FlowView from "@/components/illustrations/FlowView";
+import Scene from "@/components/illustrations/Scene";
+import TodayView from "@/components/illustrations/TodayView";
+import { CARD_SCENE, S } from "@/lib/illustrations/scenes";
 import { FaqSection } from "@/components/home/IntegrationBlocks";
 import { CtaBand, Tag, TrustedLogos } from "@/components/home/MarketingBlocks";
 import { Testimonials } from "@/components/site/Proof";
@@ -58,18 +57,26 @@ const CONNECT_STEPS: [string, string][] = [
 ];
 
 const problems = [
-  { icon: Unplug, tag: "Scattered Tools", text: "Leads, files, approvals, and payments sit in different apps, so nobody sees the full picture of a project." },
-  { icon: Copy, tag: "Retyped Data", text: "The same estimate is rebuilt for the proposal and again for the invoice, and every copy invites mistakes." },
-  { icon: EyeOff, tag: "Hidden Margins", text: "Costs, payments, and expenses live apart, so you only learn what a project earned after it's over." },
+  { tag: "Scattered Tools", text: "Leads, files, approvals, and payments sit in different apps, so nobody sees the full picture of a project." },
+  { tag: "Retyped Data", text: "The same estimate is rebuilt for the proposal and again for the invoice, and every copy invites mistakes." },
+  { tag: "Hidden Margins", text: "Costs, payments, and expenses live apart, so you only learn what a project earned after it's over." },
 ];
+
+// Stage names come from the copy: Lead, BOQ, Proposal and Approval, Project, Invoice and Payment, Margin and Report.
+const FLOW_STEPS = [
+  ["Lead", S.leads],
+  ["BOQ", S.boq],
+  ["Proposal", S.proposal],
+  ["Project", S.project],
+  ["Invoice", S.payments],
+  ["Margin", S.costs],
+] as const;
 
 const FLOW_POINTS = [
   { icon: Repeat, tag: "Build Once, Reuse Everywhere", text: "Your approved BOQ feeds the proposal and invoice, so nothing is retyped between stages." },
   { icon: History, tag: "Every Decision on Record", text: "Client approvals, tasks, and activity stay linked to the project, so you can always trace what happened." },
   { icon: TrendingUp, tag: "Know Your Real Profit", text: "Payments, expenses, and margins roll into reports, so profitability is visible while projects are still running." },
 ];
-
-const deepDiveIcons = [FolderKanban, FileSpreadsheet, FileCheck2, Wallet, Gauge];
 
 const dashboardPoints = [
   { icon: CircleAlert, tag: "Priority Actions", text: "See what is urgent today, so important follow-ups never slip." },
@@ -100,7 +107,7 @@ export default function ProductOverviewPage() {
           </div>
         </div>
         <div className="po-hero-shot rv-container">
-          <img src="/assets/home/hero-dashboard.png" alt="RYVO overview dashboard with analytics, projects and BOQs" width={1222} height={655} />
+          <DashboardView />
         </div>
       </section>
 
@@ -116,12 +123,10 @@ export default function ProductOverviewPage() {
           <p className="rv-lead">Every handoff between tools costs time, accuracy, and margin, and the cost compounds with every project.</p>
         </div>
         <ul className="po-cards po-cards--3">
-          {problems.map(({ icon: Icon, tag, text }) => (
+          {problems.map(({ tag, text }) => (
             <li className="po-card" key={tag}>
-              <div className="po-card-art po-card-art--warn" aria-hidden="true">
-                <span className="po-art-tile">
-                  <Icon />
-                </span>
+              <div className="po-card-art" aria-hidden="true">
+                <Scene scene={CARD_SCENE[tag]} />
               </div>
               <h3>{tag}</h3>
               <p>{text}</p>
@@ -142,9 +147,7 @@ export default function ProductOverviewPage() {
             <p className="rv-lead">Follow a project through RYVO: Lead, BOQ, Proposal and Approval, Project, Invoice and Payment, Margin and Report.</p>
           </div>
         </div>
-        <div className="po-shot po-shot--tall">
-          <img src="/assets/features/costing.jpg" alt="RYVO costing library with rates, margins and suppliers" loading="lazy" />
-        </div>
+        <FlowView steps={FLOW_STEPS.map(([label, scene]) => ({ label, scene: <Scene scene={scene} /> }))} />
         <ul className="po-points">
           {FLOW_POINTS.map(({ icon: Icon, tag, text }) => (
             <li key={tag}>
@@ -248,15 +251,12 @@ export default function ProductOverviewPage() {
           <p className="rv-lead">Five groups of modules, each solving a real problem in how design and build businesses work.</p>
         </div>
         <ul className="po-bento">
-          {DEEP_DIVES.map((card, i) => {
-            const Icon = deepDiveIcons[i];
+          {DEEP_DIVES.map((card) => {
             const group = PLATFORM_MAP.find((g) => g.name === card.group);
             return (
               <li className="po-bento-card" key={card.tag}>
                 <div className="po-bento-art" aria-hidden="true">
-                  <span className="po-art-tile">
-                    <Icon />
-                  </span>
+                  <Scene scene={CARD_SCENE[card.tag]} />
                   <div className="po-chips">
                     {group?.modules.map((m) => (
                       <span key={m.slug}>{m.name}</span>
@@ -294,7 +294,7 @@ export default function ProductOverviewPage() {
             </div>
           </div>
           <div className="po-shot">
-            <img src="/assets/home/hero-dashboard.png" alt="RYVO home dashboard" loading="lazy" />
+            <TodayView />
           </div>
           <ul className="po-points">
             {dashboardPoints.map(({ icon: Icon, tag, text }) => (

@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { ArrowRight } from "lucide-react";
+import Scene from "@/components/illustrations/Scene";
+import { sceneForHref } from "@/lib/illustrations/scenes";
 import { FEATURE_CARDS, FEATURE_GROUPS, featureHref, type FeatureGroup } from "@/lib/marketing/features";
 
 // Features page capability grid — Figma "BOQ DESIGN ARENA" › Features. Styles in app/features/features.css.
@@ -15,13 +17,12 @@ export default function FeatureGrid() {
 
   return (
     <>
-      <div className="fx-tabs" role="tablist" aria-label="Filter features">
+      <div className="fx-tabs" role="group" aria-label="Filter features">
         {TABS.map((name) => (
           <button
             key={name}
             type="button"
-            role="tab"
-            aria-selected={tab === name}
+            aria-pressed={tab === name}
             className={tab === name ? "is-active" : undefined}
             onClick={() => setTab(name)}
           >
@@ -30,16 +31,13 @@ export default function FeatureGrid() {
         ))}
       </div>
 
-      <ul className="fx-grid" role="tabpanel" aria-label={`${tab} features`}>
-        {cards.map(({ name, text, icon: Icon, slug, href }) => {
+      <ul className="fx-grid" aria-label={`${tab} features`}>
+        {cards.map(({ name, text, slug, href }) => {
           const link = slug ? featureHref(slug) : href;
           return (
           <li className="fx-grid-card" key={name}>
             <div className="fx-grid-media" aria-hidden="true">
-              <span className="fx-grid-icon">
-                <Icon />
-              </span>
-              <span className="fx-grid-mark">{name}</span>
+              <Scene scene={sceneForHref(link)} size="sm" />
             </div>
             <div className="fx-grid-body">
               <h3>{name}</h3>

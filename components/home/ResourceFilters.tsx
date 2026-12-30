@@ -12,12 +12,11 @@ export function FilterableGrid({ groups, items, label }: { groups: readonly stri
   const shown = group === "All" ? items : items.filter((item) => item.group === group);
   return (
     <>
-      <div className="rs-chips" role="tablist" aria-label={label}>
+      <div className="rs-chips" role="group" aria-label={label}>
         {["All", ...groups].map((option) => (
           <button
             type="button"
-            role="tab"
-            aria-selected={group === option}
+            aria-pressed={group === option}
             className={`rs-filter ${group === option ? "is-active" : ""}`}
             key={option}
             onClick={() => setGroup(option)}
@@ -47,12 +46,11 @@ export function BoqTemplateGrid({ templates, types }: { templates: TemplateCard[
 
   return (
     <>
-      <div className="rs-chips" role="tablist" aria-label="Template type">
+      <div className="rs-chips" role="group" aria-label="Template type">
         {["All", ...types].map((option) => (
           <button
             type="button"
-            role="tab"
-            aria-selected={type === option}
+            aria-pressed={type === option}
             className={`rs-filter ${type === option ? "is-active" : ""}`}
             key={option}
             onClick={() => setType(option)}

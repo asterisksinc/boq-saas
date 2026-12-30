@@ -32,6 +32,10 @@ import {
   Zap,
   type LucideIcon,
 } from "lucide-react";
+import DashboardView from "@/components/illustrations/DashboardView";
+import Scene from "@/components/illustrations/Scene";
+import TodayView from "@/components/illustrations/TodayView";
+import { sceneForIcon } from "@/lib/illustrations/scenes";
 import FaqList from "@/components/home/FaqList";
 import { CtaBand, Tag, TrustedLogos } from "@/components/home/MarketingBlocks";
 import SiteShell from "@/components/site/SiteShell";
@@ -128,7 +132,7 @@ export default async function SolutionPage({ params }: { params: Promise<{ slug:
           </div>
         </div>
         <div className="mp-hero-shot rv-container">
-          <img src="/assets/home/hero-dashboard.png" alt="RYVO dashboard" />
+          <DashboardView />
         </div>
       </section>
 
@@ -154,22 +158,17 @@ export default async function SolutionPage({ params }: { params: Promise<{ slug:
       <section className="mp-section rv-container" id="overview">
         <SectionHead tag="The RYVO Way" title={overview.title} text={overview.text} layout="center" />
         <ul className="mp-bento">
-          {overview.cards.map(([name, title, text]) => {
-            const Icon = icon(name);
-            return (
+          {overview.cards.map(([name, title, text]) => (
               <li className="mp-bento-card" key={title}>
                 <div className="mp-art" aria-hidden="true">
-                  <span className="mp-tile">
-                    <Icon />
-                  </span>
+                  <Scene scene={sceneForIcon(name)} />
                 </div>
                 <div className="mp-bento-body">
                   <h3>{title}</h3>
                   <p>{text}</p>
                 </div>
               </li>
-            );
-          })}
+          ))}
         </ul>
       </section>
 
@@ -208,7 +207,7 @@ export default async function SolutionPage({ params }: { params: Promise<{ slug:
         <div className="rv-container">
           <SectionHead tag="Inside RYVO" title={showcase.title} text={showcase.text} cta={{ label: "Explore the Platform", href: "/product" }} layout="split" />
           <div className="mp-shot">
-            <img src="/assets/features/insights.jpg" alt="RYVO dashboard with projects, tasks, and finances" loading="lazy" />
+            <TodayView />
           </div>
           <ul className="mp-points">
             {showcase.cards.map(([name, title, text]) => {

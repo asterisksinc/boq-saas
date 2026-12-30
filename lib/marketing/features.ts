@@ -3,54 +3,7 @@
 // Images are stand-ins from existing product screenshots until per-feature screenshots exist.
 
 import type { LucideIcon } from "lucide-react";
-import {
-  BarChart3,
-  Calculator,
-  CalendarCheck,
-  CalendarDays,
-  ClipboardCheck,
-  Contact,
-  CreditCard,
-  Download,
-  Eye,
-  FileCheck2,
-  FileDown,
-  FilePlus2,
-  FileSpreadsheet,
-  FileText,
-  FolderKanban,
-  FolderOpen,
-  FolderPlus,
-  History,
-  Home,
-  Images,
-  KanbanSquare,
-  Landmark,
-  LayoutGrid,
-  LayoutTemplate,
-  Library,
-  Link2,
-  ListChecks,
-  ListPlus,
-  MessageSquareText,
-  Milestone,
-  MousePointerClick,
-  PenLine,
-  Percent,
-  ReceiptIndianRupee,
-  Repeat,
-  Save,
-  Search,
-  Send,
-  Shapes,
-  Share2,
-  Signature,
-  Tags,
-  TrendingUp,
-  Upload,
-  UserPlus,
-  Wallet,
-} from "lucide-react";
+import { BarChart3, Calculator, CalendarCheck, ClipboardCheck, CreditCard, FileDown, FileSpreadsheet, FileText, FolderKanban, FolderPlus, Images, LayoutTemplate, Library, ReceiptIndianRupee, TrendingUp, UserPlus, Wallet } from "lucide-react";
 
 export type FeatureSlug =
   | "boq-creation"
@@ -69,15 +22,15 @@ export type FeatureSlug =
   | "margins-tracking"
   | "reporting";
 
-export type FeatureStep = { title: string; text: string; icon: LucideIcon };
+export type FeatureStep = { title: string; text: string };
 
 export type FeatureDetail = {
   slug: FeatureSlug;
   name: string;
   hero: { tag: string; title: string; text: string; primary: string; secondary: string };
-  summary: { paragraphs: string[]; image: string; imageAlt: string };
+  summary: { paragraphs: string[] };
   workflow: { tag: string; title: string; cta: string; steps: FeatureStep[] };
-  experience: { tag: string; title: string; text: string; cta: string; image: string; imageAlt: string };
+  experience: { tag: string; title: string; text: string; cta: string };
   integrations: { tag: string; title: string; text: string };
   faq: { tag: string; title: string; text: string; items: { q: string; a: string }[] };
   cta: { title: string; text: string; primary: string; secondary: string };
@@ -106,19 +59,17 @@ export const FEATURE_DETAILS: Record<FeatureSlug, FeatureDetail> = {
         "Instead of managing estimates across spreadsheets, WhatsApp messages, and disconnected files, you can create a BOQ in one organised workspace. Add project and room details, organise work into categories and sub-categories, calculate values, track versions, and move approved BOQs into client-ready proposals.",
         "RYVO gives you a structured way to estimate, revise, and present project costs—so you can protect margins, reduce errors, and communicate scope with confidence.",
       ],
-      image: "/assets/features/costing.jpg",
-      imageAlt: "RYVO item list with categories, units, base cost, selling rate and margin",
     },
     workflow: {
       tag: "Core Workflow",
       title: "From project details to client-ready BOQ in five clear steps.",
       cta: "See How It Works",
       steps: [
-        { icon: Home, title: "Project & Room Information", text: "Start by adding the project and room details. This creates the foundation for a structured, room-wise BOQ." },
-        { icon: Shapes, title: "Add Categories & Sub Categories", text: "Organise the scope into clear categories and sub-categories, such as civil, electrical, carpentry, flooring, and painting." },
-        { icon: Calculator, title: "Calculate BOQ Value", text: "Add items, quantities, rates, and taxes to calculate the total BOQ value with clarity and accuracy." },
-        { icon: History, title: "Version Tracking", text: "Track revisions and changes so you always know what changed, when it changed, and why." },
-        { icon: FileCheck2, title: "Approve BOQ & Create Proposals", text: "Review and approve the BOQ, then turn it into a client-ready proposal with clear scope, pricing, and terms." },
+        { title: "Project & Room Information", text: "Start by adding the project and room details. This creates the foundation for a structured, room-wise BOQ." },
+        { title: "Add Categories & Sub Categories", text: "Organise the scope into clear categories and sub-categories, such as civil, electrical, carpentry, flooring, and painting." },
+        { title: "Calculate BOQ Value", text: "Add items, quantities, rates, and taxes to calculate the total BOQ value with clarity and accuracy." },
+        { title: "Version Tracking", text: "Track revisions and changes so you always know what changed, when it changed, and why." },
+        { title: "Approve BOQ & Create Proposals", text: "Review and approve the BOQ, then turn it into a client-ready proposal with clear scope, pricing, and terms." },
       ],
     },
     experience: {
@@ -126,8 +77,6 @@ export const FEATURE_DETAILS: Record<FeatureSlug, FeatureDetail> = {
       title: "See how RYVO makes BOQ creation simple.",
       text: "Create structured BOQs with items, quantities, rates, and revisions in one connected workspace.",
       cta: "See How It Works",
-      image: "/assets/home/hero-dashboard.png",
-      imageAlt: "RYVO project dashboard with BOQ value, margins and project analytics",
     },
     integrations,
     faq: {
@@ -169,19 +118,17 @@ export const FEATURE_DETAILS: Record<FeatureSlug, FeatureDetail> = {
         "Instead of entering records one by one, you can download a ready-to-fill Excel template, add your data, and upload it back into RYVO. This makes it easier to migrate information from spreadsheets, existing files, or other tools into a structured workspace.",
         "RYVO gives you a simple, guided import flow so you can bring your data into the platform with clarity, reduce manual work, and get started faster.",
       ],
-      image: "/assets/features/costing.jpg",
-      imageAlt: "RYVO costing library with the Import Excel button and imported items",
     },
     workflow: {
       tag: "Core Workflow",
       title: "From spreadsheet to RYVO in five clear steps.",
       cta: "See How It Works",
       steps: [
-        { icon: LayoutGrid, title: "Choose a Module", text: "Select the module you want to import data into, such as BOQ, leads, projects, invoices, or expenses." },
-        { icon: MousePointerClick, title: "Click on Excel Import", text: "Open the Excel Import option within the selected module to begin the import process." },
-        { icon: Download, title: "Download Our Template", text: "Download the ready-to-fill Excel template designed for the module you selected." },
-        { icon: FileSpreadsheet, title: "Fill the Sheet", text: "Add your data into the template, following the required columns and format." },
-        { icon: Upload, title: "Upload Back to Our Portal", text: "Upload the completed file back into RYVO to import your data into the platform." },
+        { title: "Choose a Module", text: "Select the module you want to import data into, such as BOQ, leads, projects, invoices, or expenses." },
+        { title: "Click on Excel Import", text: "Open the Excel Import option within the selected module to begin the import process." },
+        { title: "Download Our Template", text: "Download the ready-to-fill Excel template designed for the module you selected." },
+        { title: "Fill the Sheet", text: "Add your data into the template, following the required columns and format." },
+        { title: "Upload Back to Our Portal", text: "Upload the completed file back into RYVO to import your data into the platform." },
       ],
     },
     experience: {
@@ -189,8 +136,6 @@ export const FEATURE_DETAILS: Record<FeatureSlug, FeatureDetail> = {
       title: "See how RYVO makes Excel import simple.",
       text: "Download a template, fill your data, and upload it back into RYVO in a few clear steps.",
       cta: "See How It Works",
-      image: "/assets/home/hero-dashboard.png",
-      imageAlt: "RYVO project dashboard after importing data",
     },
     integrations,
     faq: {
@@ -232,19 +177,17 @@ export const FEATURE_DETAILS: Record<FeatureSlug, FeatureDetail> = {
         "Instead of rebuilding a BOQ from scratch for every project, you can create a template with the right rooms, categories, sub-categories, and items. Once saved, you can reuse the same structure for similar projects, saving time and keeping your estimates consistent.",
         "RYVO gives you a simple, guided way to create, save, and apply BOQ templates—so you can standardise your estimation workflow, reduce manual work, and move faster from project to proposal.",
       ],
-      image: "/assets/features/costing.jpg",
-      imageAlt: "RYVO items organised by category, ready to save as a BOQ template",
     },
     workflow: {
       tag: "Core Workflow",
       title: "From project type to reusable template in five clear steps.",
       cta: "See How It Works",
       steps: [
-        { icon: LayoutTemplate, title: "Select Project Type", text: "Choose the project type you want to create a template for, such as residential, commercial, or renovation." },
-        { icon: LayoutGrid, title: "Set BOQ Format", text: "Define the BOQ format you want to use, including the structure and layout for your estimate." },
-        { icon: Shapes, title: "Categorise Rooms & Categories", text: "Organise the template by rooms and categories, such as living room, bedroom, civil, electrical, and carpentry." },
-        { icon: ListPlus, title: "Add Items", text: "Add the items, quantities, and rates you want to include in the template." },
-        { icon: Save, title: "Save as Template & Use", text: "Save the BOQ as a template and reuse it for future projects with similar scope." },
+        { title: "Select Project Type", text: "Choose the project type you want to create a template for, such as residential, commercial, or renovation." },
+        { title: "Set BOQ Format", text: "Define the BOQ format you want to use, including the structure and layout for your estimate." },
+        { title: "Categorise Rooms & Categories", text: "Organise the template by rooms and categories, such as living room, bedroom, civil, electrical, and carpentry." },
+        { title: "Add Items", text: "Add the items, quantities, and rates you want to include in the template." },
+        { title: "Save as Template & Use", text: "Save the BOQ as a template and reuse it for future projects with similar scope." },
       ],
     },
     experience: {
@@ -252,8 +195,6 @@ export const FEATURE_DETAILS: Record<FeatureSlug, FeatureDetail> = {
       title: "See how RYVO makes BOQ templates simple.",
       text: "Create, save, and reuse BOQ templates for project types, rooms, and categories in one connected workspace.",
       cta: "See How It Works",
-      image: "/assets/home/hero-dashboard.png",
-      imageAlt: "RYVO project dashboard built from a reusable BOQ template",
     },
     integrations,
     faq: {
@@ -295,19 +236,17 @@ export const FEATURE_DETAILS: Record<FeatureSlug, FeatureDetail> = {
         "Instead of chasing approvals across WhatsApp, email, and calls, you can create a clear approval request, add the necessary information, link it to a project or lead, and share it with your client. RYVO keeps the request, feedback, and decision in one place.",
         "This makes it easier to keep clients aligned, reduce delays, and maintain a clear record of what was approved, when it was approved, and why.",
       ],
-      image: "/assets/features/admin.jpg",
-      imageAlt: "RYVO workspace overview with pending client approvals",
     },
     workflow: {
       tag: "Core Workflow",
       title: "From request to client feedback in five clear steps.",
       cta: "See How It Works",
       steps: [
-        { icon: FilePlus2, title: "Create Approval Request", text: "Start by creating a new approval request for the item or decision you need client sign-off on." },
-        { icon: PenLine, title: "Add Information", text: "Add the details, context, and supporting information the client needs to review and respond." },
-        { icon: FolderKanban, title: "Choose Project", text: "Link the approval request to the relevant project so it stays connected to the right work." },
-        { icon: UserPlus, title: "Choose Lead", text: "Link the approval request to the relevant lead or client contact for clear ownership and follow-up." },
-        { icon: MessageSquareText, title: "Receive Feedback", text: "Share the request with the client and track their feedback, approval, or requested changes in one place." },
+        { title: "Create Approval Request", text: "Start by creating a new approval request for the item or decision you need client sign-off on." },
+        { title: "Add Information", text: "Add the details, context, and supporting information the client needs to review and respond." },
+        { title: "Choose Project", text: "Link the approval request to the relevant project so it stays connected to the right work." },
+        { title: "Choose Lead", text: "Link the approval request to the relevant lead or client contact for clear ownership and follow-up." },
+        { title: "Receive Feedback", text: "Share the request with the client and track their feedback, approval, or requested changes in one place." },
       ],
     },
     experience: {
@@ -315,8 +254,6 @@ export const FEATURE_DETAILS: Record<FeatureSlug, FeatureDetail> = {
       title: "See how RYVO makes client approvals simple.",
       text: "Create approval requests, share them with clients, and track feedback in one connected workflow.",
       cta: "See How It Works",
-      image: "/assets/home/hero-dashboard.png",
-      imageAlt: "RYVO project dashboard with approvals linked to each project",
     },
     integrations,
     faq: {
@@ -358,19 +295,17 @@ export const FEATURE_DETAILS: Record<FeatureSlug, FeatureDetail> = {
         "Instead of searching through WhatsApp chats, email threads, and scattered folders, you can create project folders, upload files, and keep everything connected to the right project. This makes it easier to find the latest drawing, BOQ, invoice, mood board, or client-approved document when you need it.",
         "RYVO gives you a simple, structured way to manage project files—so your team stays aligned, your clients stay informed, and your project context never gets lost.",
       ],
-      image: "/assets/features/admin.jpg",
-      imageAlt: "RYVO workspace overview where project documents are organised",
     },
     workflow: {
       tag: "Core Workflow",
       title: "From folder to client access in five clear steps.",
       cta: "See How It Works",
       steps: [
-        { icon: FolderPlus, title: "Create Folder", text: "Start by creating a folder for the project or document type you want to organise." },
-        { icon: Upload, title: "Upload Files", text: "Upload the files you need, such as drawings, BOQs, invoices, mood boards, or client-approved documents." },
-        { icon: Search, title: "Track & Manage and Access Files", text: "Track, manage, and access your files from one organised view, so you always know what is available." },
-        { icon: Eye, title: "View Your Documents and Files All at Once", text: "See all your project documents and files in one place, making it easy to find what you need." },
-        { icon: Share2, title: "Your Client Also Can View Documents Uploaded in the Project", text: "Share project documents with your client so they can view the files uploaded in the project." },
+        { title: "Create Folder", text: "Start by creating a folder for the project or document type you want to organise." },
+        { title: "Upload Files", text: "Upload the files you need, such as drawings, BOQs, invoices, mood boards, or client-approved documents." },
+        { title: "Track & Manage and Access Files", text: "Track, manage, and access your files from one organised view, so you always know what is available." },
+        { title: "View Your Documents and Files All at Once", text: "See all your project documents and files in one place, making it easy to find what you need." },
+        { title: "Your Client Also Can View Documents Uploaded in the Project", text: "Share project documents with your client so they can view the files uploaded in the project." },
       ],
     },
     experience: {
@@ -378,8 +313,6 @@ export const FEATURE_DETAILS: Record<FeatureSlug, FeatureDetail> = {
       title: "See how RYVO makes document management simple.",
       text: "Upload, organise, and share project documents in one connected workspace.",
       cta: "See How It Works",
-      image: "/assets/home/hero-dashboard.png",
-      imageAlt: "RYVO project dashboard with linked project documents",
     },
     integrations,
     faq: {
@@ -421,19 +354,17 @@ export const FEATURE_DETAILS: Record<FeatureSlug, FeatureDetail> = {
         "Instead of rebuilding item details, rates, and specifications every time you create a BOQ, proposal, or invoice, you can save each item once and reuse it anywhere in RYVO. This makes it easier to standardise your costing, reduce manual work, and keep your estimates consistent.",
         "RYVO gives you a simple, structured way to create, categorise, and manage costing items—so you can build a reliable library that grows with your business and supports faster, clearer estimation.",
       ],
-      image: "/assets/features/costing.jpg",
-      imageAlt: "RYVO costing library with base cost, selling rate and margin per item",
     },
     workflow: {
       tag: "Core Workflow",
       title: "From item creation to reusable costing in five clear steps.",
       cta: "See How It Works",
       steps: [
-        { icon: ListPlus, title: "Create Item", text: "Start by creating a new item, either from the global add option or directly within the Costing Library module." },
-        { icon: Shapes, title: "Categorise the Item", text: "Assign the item to a category so it is easy to find and reuse across projects." },
-        { icon: PenLine, title: "Add All the Details", text: "Add the details you need for the item, such as name, description, rate, unit, and specifications." },
-        { icon: Library, title: "Add Item to Your Library", text: "Save the item to your library so it is ready to reuse across your workspace." },
-        { icon: Repeat, title: "Use Your Item Anywhere in BOQs, Proposals, Invoices", text: "Use the saved item across BOQs, proposals, and invoices so your costing stays consistent." },
+        { title: "Create Item", text: "Start by creating a new item, either from the global add option or directly within the Costing Library module." },
+        { title: "Categorise the Item", text: "Assign the item to a category so it is easy to find and reuse across projects." },
+        { title: "Add All the Details", text: "Add the details you need for the item, such as name, description, rate, unit, and specifications." },
+        { title: "Add Item to Your Library", text: "Save the item to your library so it is ready to reuse across your workspace." },
+        { title: "Use Your Item Anywhere in BOQs, Proposals, Invoices", text: "Use the saved item across BOQs, proposals, and invoices so your costing stays consistent." },
       ],
     },
     experience: {
@@ -441,8 +372,6 @@ export const FEATURE_DETAILS: Record<FeatureSlug, FeatureDetail> = {
       title: "See how RYVO makes costing simple.",
       text: "Create, categorise, and reuse costing items across BOQs, proposals, and invoices in one connected workspace.",
       cta: "See How It Works",
-      image: "/assets/home/hero-dashboard.png",
-      imageAlt: "RYVO project dashboard with BOQ value and margins",
     },
     integrations,
     faq: {
@@ -484,19 +413,17 @@ export const FEATURE_DETAILS: Record<FeatureSlug, FeatureDetail> = {
         "Instead of jumping between spreadsheets, chats, and separate tools, you can keep project details, BOQs, costing, expenses, documents, payments, and activity in one place. This makes it easier to see where each project stands, what needs attention, and what has already been completed.",
         "RYVO gives you a simple, structured way to manage projects from start to finish—so your team stays aligned, your clients stay informed, and your project context never gets lost.",
       ],
-      image: "/assets/home/hero-dashboard.png",
-      imageAlt: "RYVO project dashboard with projects, BOQ value and analytics",
     },
     workflow: {
       tag: "Core Workflow",
       title: "From project setup to full visibility in one connected flow.",
       cta: "See How It Works",
       steps: [
-        { icon: FolderKanban, title: "Project Details", text: "Track and manage the core details of each project, so your team always has the right context." },
-        { icon: Calculator, title: "BOQs", text: "Track and manage the BOQs linked to each project, so your estimates stay connected to the work." },
-        { icon: Wallet, title: "Costing & Expenses", text: "Track and manage project costing and expenses in one place, so you always know where your budget stands." },
-        { icon: FolderOpen, title: "Project Workspace & Documents", text: "Use the project workspace to manage documents, files, and project context in one organised view." },
-        { icon: History, title: "Payments & Activity Log", text: "Track payments and review the activity log to see what has happened across the project." },
+        { title: "Project Details", text: "Track and manage the core details of each project, so your team always has the right context." },
+        { title: "BOQs", text: "Track and manage the BOQs linked to each project, so your estimates stay connected to the work." },
+        { title: "Costing & Expenses", text: "Track and manage project costing and expenses in one place, so you always know where your budget stands." },
+        { title: "Project Workspace & Documents", text: "Use the project workspace to manage documents, files, and project context in one organised view." },
+        { title: "Payments & Activity Log", text: "Track payments and review the activity log to see what has happened across the project." },
       ],
     },
     experience: {
@@ -504,8 +431,6 @@ export const FEATURE_DETAILS: Record<FeatureSlug, FeatureDetail> = {
       title: "See how RYVO makes project management simple.",
       text: "Track project details, BOQs, costing, expenses, documents, payments, and activity in one organised view.",
       cta: "See How It Works",
-      image: "/assets/features/insights.jpg",
-      imageAlt: "RYVO analytics overview with project value and margin trends",
     },
     integrations,
     faq: {
@@ -547,19 +472,17 @@ export const FEATURE_DETAILS: Record<FeatureSlug, FeatureDetail> = {
         "Instead of losing context across WhatsApp, email, and spreadsheets, you can keep lead information, projects, BOQs, proposals, invoices, mood boards, tasks, approvals, call logs, and notes connected to the right lead. This makes it easier to see where each lead stands, what needs attention, and what has already been done.",
         "RYVO gives you a simple, structured way to manage your pipeline—so you can track lead status, move leads through stages, and keep every opportunity moving forward with clarity.",
       ],
-      image: "/assets/home/workflow-leads.jpg",
-      imageAlt: "RYVO lead detail with linked projects, BOQs, proposals and invoices",
     },
     workflow: {
       tag: "Core Workflow",
       title: "From lead creation to full pipeline visibility in one connected flow.",
       cta: "See How It Works",
       steps: [
-        { icon: UserPlus, title: "Create Lead", text: "Start by creating a new lead and adding the core information you need to follow up." },
-        { icon: Contact, title: "Manage Lead Information", text: "Track and manage lead information, including contact details, requirements, and context." },
-        { icon: Link2, title: "Link Projects, BOQs & Proposals", text: "Link projects, BOQs, proposals, invoices, and mood boards to the lead so everything stays connected." },
-        { icon: ListChecks, title: "Track Tasks, Approvals & Call Logs", text: "Track tasks, approvals, call logs, and notes linked to the lead so nothing gets missed." },
-        { icon: KanbanSquare, title: "Manage Lead Status & Pipeline Stage", text: "Track the lead status and the stage the lead is in within your pipeline, so you always know what needs attention." },
+        { title: "Create Lead", text: "Start by creating a new lead and adding the core information you need to follow up." },
+        { title: "Manage Lead Information", text: "Track and manage lead information, including contact details, requirements, and context." },
+        { title: "Link Projects, BOQs & Proposals", text: "Link projects, BOQs, proposals, invoices, and mood boards to the lead so everything stays connected." },
+        { title: "Track Tasks, Approvals & Call Logs", text: "Track tasks, approvals, call logs, and notes linked to the lead so nothing gets missed." },
+        { title: "Manage Lead Status & Pipeline Stage", text: "Track the lead status and the stage the lead is in within your pipeline, so you always know what needs attention." },
       ],
     },
     experience: {
@@ -567,8 +490,6 @@ export const FEATURE_DETAILS: Record<FeatureSlug, FeatureDetail> = {
       title: "See how RYVO makes lead management simple.",
       text: "Create leads, track their status, and manage every project, BOQ, proposal, and payment linked to them in one connected workspace.",
       cta: "See How It Works",
-      image: "/assets/home/hero-dashboard.png",
-      imageAlt: "RYVO dashboard with active leads, projects and pending approvals",
     },
     integrations,
     faq: {
@@ -610,19 +531,17 @@ export const FEATURE_DETAILS: Record<FeatureSlug, FeatureDetail> = {
         "Instead of managing progress across chats, spreadsheets, and separate tools, you can create stages, assign tasks to your team, and track what has been completed and what still needs attention. This makes it easier to see where each project stands and keep the work moving forward.",
         "RYVO also lets you manage, track, and request approvals from clients linked to the project—so you can collect feedback or obtain the information you need without losing context.",
       ],
-      image: "/assets/features/admin.jpg",
-      imageAlt: "RYVO workspace overview with team members and pending approvals",
     },
     workflow: {
       tag: "Core Workflow",
       title: "From project stages to client approvals in one connected flow.",
       cta: "See How It Works",
       steps: [
-        { icon: Milestone, title: "Create Project Stages", text: "Start by creating the stages of your project so you can track progress from start to finish." },
-        { icon: ListPlus, title: "Create Tasks for the Team", text: "Create tasks for your team and company so everyone knows what needs to be done." },
-        { icon: ListChecks, title: "Track Tasks & Progress", text: "Track the tasks linked to each stage so you always know what has been completed and what is pending." },
-        { icon: ClipboardCheck, title: "Request Client Approvals", text: "Request approvals from clients linked to the project for feedback or to obtain any information you need." },
-        { icon: MessageSquareText, title: "Manage Approvals & Feedback", text: "Manage and track client approvals and feedback so your project stays aligned and moving forward." },
+        { title: "Create Project Stages", text: "Start by creating the stages of your project so you can track progress from start to finish." },
+        { title: "Create Tasks for the Team", text: "Create tasks for your team and company so everyone knows what needs to be done." },
+        { title: "Track Tasks & Progress", text: "Track the tasks linked to each stage so you always know what has been completed and what is pending." },
+        { title: "Request Client Approvals", text: "Request approvals from clients linked to the project for feedback or to obtain any information you need." },
+        { title: "Manage Approvals & Feedback", text: "Manage and track client approvals and feedback so your project stays aligned and moving forward." },
       ],
     },
     experience: {
@@ -630,8 +549,6 @@ export const FEATURE_DETAILS: Record<FeatureSlug, FeatureDetail> = {
       title: "See how RYVO makes project activities simple.",
       text: "Create project stages, assign tasks, and request client approvals in one connected workspace.",
       cta: "See How It Works",
-      image: "/assets/home/hero-dashboard.png",
-      imageAlt: "RYVO project dashboard with project progress by stage",
     },
     integrations,
     faq: {
@@ -673,19 +590,17 @@ export const FEATURE_DETAILS: Record<FeatureSlug, FeatureDetail> = {
         "Instead of copying rooms, items, and values from one document to another, you can select a project, choose the relevant BOQ, and let RYVO fetch the information from the approved BOQ. This makes it easier to create accurate invoices, reduce manual work, and keep your billing connected to the work.",
         "Once the invoice is created, you can set pricing, adjust discounts, add rules, terms and conditions, and payment notes. You can also link your GST number and send GST-ready invoices with the standard 18% GST or the rate applicable to your services under the Indian GST Act. After that, you can record payments received against the invoice and track every payment record in one place.",
       ],
-      image: "/assets/home/workflow-invoices.jpg",
-      imageAlt: "RYVO invoices with totals collected, outstanding and overdue",
     },
     workflow: {
       tag: "Core Workflow",
       title: "From approved BOQ to paid invoice in five clear steps.",
       cta: "See How It Works",
       steps: [
-        { icon: FileCheck2, title: "Create Invoice from Approved BOQ", text: "Select the project and BOQ, and let RYVO fetch the information from the approved BOQ to create your invoice quickly." },
-        { icon: PenLine, title: "Set Pricing, Discounts, Rules & Terms", text: "Set pricing, adjust discounts, add rules, terms and conditions, and payment notes to make the invoice clear and complete." },
-        { icon: ReceiptIndianRupee, title: "Create GST-Ready Invoices", text: "Link your GST number and send invoices with the standard 18% GST or the rate applicable to your services under the Indian GST Act." },
-        { icon: Wallet, title: "Record Payments Received Against the Invoice", text: "Once the invoice is created, record payments received from the client through the Payments module in a few clicks." },
-        { icon: Send, title: "Send Invoice & Let Client Pay via Razorpay", text: "Send the invoice directly to your client through RYVO’s built-in automations and integrations, and let them pay directly through Razorpay if it is integrated." },
+        { title: "Create Invoice from Approved BOQ", text: "Select the project and BOQ, and let RYVO fetch the information from the approved BOQ to create your invoice quickly." },
+        { title: "Set Pricing, Discounts, Rules & Terms", text: "Set pricing, adjust discounts, add rules, terms and conditions, and payment notes to make the invoice clear and complete." },
+        { title: "Create GST-Ready Invoices", text: "Link your GST number and send invoices with the standard 18% GST or the rate applicable to your services under the Indian GST Act." },
+        { title: "Record Payments Received Against the Invoice", text: "Once the invoice is created, record payments received from the client through the Payments module in a few clicks." },
+        { title: "Send Invoice & Let Client Pay via Razorpay", text: "Send the invoice directly to your client through RYVO’s built-in automations and integrations, and let them pay directly through Razorpay if it is integrated." },
       ],
     },
     experience: {
@@ -693,8 +608,6 @@ export const FEATURE_DETAILS: Record<FeatureSlug, FeatureDetail> = {
       title: "See how RYVO makes invoicing simple.",
       text: "Create GST-ready invoices from approved BOQs, add pricing and terms, and track every payment record in one connected workflow.",
       cta: "See How It Works",
-      image: "/assets/home/hero-dashboard.png",
-      imageAlt: "RYVO project dashboard with BOQ value and payments",
     },
     integrations,
     faq: {
@@ -735,19 +648,17 @@ export const FEATURE_DETAILS: Record<FeatureSlug, FeatureDetail> = {
         "Instead of copying rooms, items, and values from one document to another, you can create a proposal and let RYVO auto-fetch the data from the selected BOQ. This makes it easier to create accurate proposals, reduce manual work, and keep your sales documents connected to the work.",
         "Once the proposal is created, you can sign it, track and manage it, and share it with your client. You can also download the proposal and share it easily, so your client always has a clear, professional document to review.",
       ],
-      image: "/assets/home/workflow-leads.jpg",
-      imageAlt: "RYVO lead detail with linked BOQs and proposals",
     },
     workflow: {
       tag: "Core Workflow",
       title: "From approved BOQ to shared proposal in five clear steps.",
       cta: "See How It Works",
       steps: [
-        { icon: FilePlus2, title: "Create Proposal", text: "Start by creating a new proposal for the project you want to share with your client." },
-        { icon: Signature, title: "Sign Proposal", text: "Sign the proposal to confirm the details and move it forward." },
-        { icon: FolderOpen, title: "Track & Manage and Access Proposals", text: "Track, manage, and access your proposals from one organised view, so you always know where things stand." },
-        { icon: Download, title: "Data Auto-Fetched from Selected BOQ", text: "The data is auto-fetched from the selected BOQ, so you do not have to rebuild the same details again." },
-        { icon: Share2, title: "Share, Download & Share Proposal with Client", text: "Share your proposal with your client, download it, and share it easily so your client always has a clear document to review." },
+        { title: "Create Proposal", text: "Start by creating a new proposal for the project you want to share with your client." },
+        { title: "Sign Proposal", text: "Sign the proposal to confirm the details and move it forward." },
+        { title: "Track & Manage and Access Proposals", text: "Track, manage, and access your proposals from one organised view, so you always know where things stand." },
+        { title: "Data Auto-Fetched from Selected BOQ", text: "The data is auto-fetched from the selected BOQ, so you do not have to rebuild the same details again." },
+        { title: "Share, Download & Share Proposal with Client", text: "Share your proposal with your client, download it, and share it easily so your client always has a clear document to review." },
       ],
     },
     experience: {
@@ -755,8 +666,6 @@ export const FEATURE_DETAILS: Record<FeatureSlug, FeatureDetail> = {
       title: "See how RYVO makes proposals simple.",
       text: "Create, sign, share, and track proposals in one connected workflow—without rebuilding the same details again.",
       cta: "See How It Works",
-      image: "/assets/home/hero-dashboard.png",
-      imageAlt: "RYVO project dashboard with BOQ value and project status",
     },
     integrations,
     faq: {
@@ -798,19 +707,17 @@ export const FEATURE_DETAILS: Record<FeatureSlug, FeatureDetail> = {
         "Instead of losing track of spending across receipts, spreadsheets, and chats, you can record each expense, choose its type, and link it to the right project or BOQ. This makes it easier to see where your money is going, which projects are costing more, and what still needs attention.",
         "RYVO gives you a clear view of your expenses and revenue, so you can tally your expenses against the project received amount and understand your total net profit. This helps you make better decisions, protect your margins, and keep your business financially clear.",
       ],
-      image: "/assets/features/insights.jpg",
-      imageAlt: "RYVO analytics overview with revenue, expenses and margin trends",
     },
     workflow: {
       tag: "Core Workflow",
       title: "From expense entry to net profit visibility in five clear steps.",
       cta: "See How It Works",
       steps: [
-        { icon: Wallet, title: "Add Expenses", text: "Start by adding the expenses you need to track, so nothing gets missed." },
-        { icon: Tags, title: "Choose Expense Type & Link Projects / BOQs", text: "Choose the type of expense—vendor, fixed, or project expense—and link it to the projects and BOQs it is connected to." },
-        { icon: ListChecks, title: "Track & Manage Expenses", text: "Track and manage your expenses in one organised view, so you always know where your money is going." },
-        { icon: BarChart3, title: "Get Detailed Expense & Revenue Reports", text: "Get a detailed report of your expenses and revenue so you can see the full financial picture." },
-        { icon: TrendingUp, title: "Tally Expenses & Received Amount for Net Profit", text: "Tally your expenses against the project received amount to understand your total net profit." },
+        { title: "Add Expenses", text: "Start by adding the expenses you need to track, so nothing gets missed." },
+        { title: "Choose Expense Type & Link Projects / BOQs", text: "Choose the type of expense—vendor, fixed, or project expense—and link it to the projects and BOQs it is connected to." },
+        { title: "Track & Manage Expenses", text: "Track and manage your expenses in one organised view, so you always know where your money is going." },
+        { title: "Get Detailed Expense & Revenue Reports", text: "Get a detailed report of your expenses and revenue so you can see the full financial picture." },
+        { title: "Tally Expenses & Received Amount for Net Profit", text: "Tally your expenses against the project received amount to understand your total net profit." },
       ],
     },
     experience: {
@@ -818,8 +725,6 @@ export const FEATURE_DETAILS: Record<FeatureSlug, FeatureDetail> = {
       title: "See how RYVO makes expense management simple.",
       text: "Add, categorise, and link expenses to projects and BOQs—so you can see where your money is going and what your project is actually earning.",
       cta: "See How It Works",
-      image: "/assets/home/hero-dashboard.png",
-      imageAlt: "RYVO project dashboard with project value and gross margin",
     },
     integrations,
     faq: {
@@ -861,19 +766,17 @@ export const FEATURE_DETAILS: Record<FeatureSlug, FeatureDetail> = {
         "Instead of chasing payments across chats, spreadsheets, and bank statements, you can create a payment, link it to the right project, BOQ, or invoice, and send an invoice or payment request to your client. This makes it easier to see what has been requested, what has been received, and what still needs follow-up.",
         "RYVO gives you a clear view of your payments, so you can track what has been received, export the data when you need it, and keep your cash flow organised.",
       ],
-      image: "/assets/home/workflow-invoices.jpg",
-      imageAlt: "RYVO invoices with totals collected, outstanding and overdue",
     },
     workflow: {
       tag: "Core Workflow",
       title: "From payment creation to clear cash flow visibility in five steps.",
       cta: "See How It Works",
       steps: [
-        { icon: CreditCard, title: "Create Payments", text: "Start by creating a new payment record for the amount you need to track." },
-        { icon: Link2, title: "Link Payments to Projects, BOQs & Invoices", text: "Link the payment to the relevant project, BOQ, or invoice so it stays connected to the right work." },
-        { icon: Send, title: "Manage Payment & Send Invoice / Payment Request", text: "Manage your payment and send an invoice or payment request to your client so they know what is due." },
-        { icon: Landmark, title: "Integrate Razorpay to Receive Payments", text: "Integrate Razorpay to start receiving your payments directly to your bank account." },
-        { icon: FileSpreadsheet, title: "Export Payment Report & Tally Received Payments", text: "Export the payment report as an Excel file and tally your payments received so you always know where your cash flow stands." },
+        { title: "Create Payments", text: "Start by creating a new payment record for the amount you need to track." },
+        { title: "Link Payments to Projects, BOQs & Invoices", text: "Link the payment to the relevant project, BOQ, or invoice so it stays connected to the right work." },
+        { title: "Manage Payment & Send Invoice / Payment Request", text: "Manage your payment and send an invoice or payment request to your client so they know what is due." },
+        { title: "Integrate Razorpay to Receive Payments", text: "Integrate Razorpay to start receiving your payments directly to your bank account." },
+        { title: "Export Payment Report & Tally Received Payments", text: "Export the payment report as an Excel file and tally your payments received so you always know where your cash flow stands." },
       ],
     },
     experience: {
@@ -881,8 +784,6 @@ export const FEATURE_DETAILS: Record<FeatureSlug, FeatureDetail> = {
       title: "See how RYVO makes payments tracking simple.",
       text: "Create payments, link them to projects and invoices, and track what has been received in one connected workflow.",
       cta: "See How It Works",
-      image: "/assets/home/hero-dashboard.png",
-      imageAlt: "RYVO project dashboard with BOQ value and payments",
     },
     integrations,
     faq: {
@@ -924,19 +825,17 @@ export const FEATURE_DETAILS: Record<FeatureSlug, FeatureDetail> = {
         "Instead of guessing whether a project is profitable, RYVO tracks margins using BOQs, project information, payments, and expenses across the platform. This gives you a clearer view of what you are charging, what you are spending, and what you are actually earning.",
         "You can also track margins from the Costing Library by comparing the cost of the items you source with the selling price you keep them at. Along with the overall margin percentage of the BOQ, this helps you see where your profit is coming from and where it may be slipping.",
       ],
-      image: "/assets/features/costing.jpg",
-      imageAlt: "RYVO costing library with base cost, selling rate and margin per item",
     },
     workflow: {
       tag: "Core Workflow",
       title: "From BOQ to net profit visibility in five clear steps.",
       cta: "See How It Works",
       steps: [
-        { icon: Calculator, title: "Track Margins from BOQs & Project Information", text: "Track the margins of your business using BOQs and project information across the platform." },
-        { icon: Library, title: "Track Item-Level Margins from Costing Library", text: "Track margins from the Costing Library by comparing the cost of the items you source with the selling price you keep them at." },
-        { icon: Percent, title: "Track Overall BOQ Margin Percentage", text: "Track the overall margin percentage of the BOQ so you can see how profitable each estimate is." },
-        { icon: Wallet, title: "Track Payments Received & Expenses", text: "Using the Payments and Expenses modules, track the payments received and the expenses incurred in a month." },
-        { icon: TrendingUp, title: "Understand Earnings, Expenditure & Net Profit", text: "Get an overall understanding of your earnings and expenditure so you can see your net profit with clarity." },
+        { title: "Track Margins from BOQs & Project Information", text: "Track the margins of your business using BOQs and project information across the platform." },
+        { title: "Track Item-Level Margins from Costing Library", text: "Track margins from the Costing Library by comparing the cost of the items you source with the selling price you keep them at." },
+        { title: "Track Overall BOQ Margin Percentage", text: "Track the overall margin percentage of the BOQ so you can see how profitable each estimate is." },
+        { title: "Track Payments Received & Expenses", text: "Using the Payments and Expenses modules, track the payments received and the expenses incurred in a month." },
+        { title: "Understand Earnings, Expenditure & Net Profit", text: "Get an overall understanding of your earnings and expenditure so you can see your net profit with clarity." },
       ],
     },
     experience: {
@@ -944,8 +843,6 @@ export const FEATURE_DETAILS: Record<FeatureSlug, FeatureDetail> = {
       title: "See how RYVO makes margin tracking simple.",
       text: "Track margins across BOQs, costing, payments, and expenses—so you always know what you are earning and where your money is going.",
       cta: "See How It Works",
-      image: "/assets/home/hero-dashboard.png",
-      imageAlt: "RYVO project dashboard with total BOQ value and gross margin",
     },
     integrations,
     faq: {
@@ -987,19 +884,17 @@ export const FEATURE_DETAILS: Record<FeatureSlug, FeatureDetail> = {
         "Instead of pulling information from multiple tools and rebuilding it manually, you can get reports across projects, BOQs, payments, expenses, call logs, proposals, invoices, mood boards, leads, notes, and more. This makes it easier to see what is happening across your business and share the right information with the right people.",
         "RYVO also gives you business reporting and finance reporting, so you can support your finance team with the information they need. Every module has a dedicated report option at the top—just choose your dates and export a PDF-ready report quickly.",
       ],
-      image: "/assets/features/insights.jpg",
-      imageAlt: "RYVO analytics overview with project value and margin trends",
     },
     workflow: {
       tag: "Core Workflow",
       title: "From module data to ready-to-share reports in five clear steps.",
       cta: "See How It Works",
       steps: [
-        { icon: FolderOpen, title: "Open the Module You Want to Report On", text: "Go to the module you want to report on, such as projects, BOQs, payments, expenses, or leads." },
-        { icon: MousePointerClick, title: "Click on the Dedicated Report Option", text: "Click on the dedicated report option at the top of the module to begin creating your report." },
-        { icon: CalendarDays, title: "Choose Your Dates", text: "Choose the date range you want to report on so you get the information you need." },
-        { icon: BarChart3, title: "Generate the Report", text: "Generate the report based on the module and date range you selected." },
-        { icon: FileDown, title: "Export a PDF-Ready Report", text: "Export the report as a PDF-ready file so you can share it quickly with your team, clients, or finance people." },
+        { title: "Open the Module You Want to Report On", text: "Go to the module you want to report on, such as projects, BOQs, payments, expenses, or leads." },
+        { title: "Click on the Dedicated Report Option", text: "Click on the dedicated report option at the top of the module to begin creating your report." },
+        { title: "Choose Your Dates", text: "Choose the date range you want to report on so you get the information you need." },
+        { title: "Generate the Report", text: "Generate the report based on the module and date range you selected." },
+        { title: "Export a PDF-Ready Report", text: "Export the report as a PDF-ready file so you can share it quickly with your team, clients, or finance people." },
       ],
     },
     experience: {
@@ -1007,8 +902,6 @@ export const FEATURE_DETAILS: Record<FeatureSlug, FeatureDetail> = {
       title: "See how RYVO makes reporting simple.",
       text: "Generate reports across projects, BOQs, payments, expenses, leads, and more—then choose your dates and export a PDF-ready report in minutes.",
       cta: "See How It Works",
-      image: "/assets/home/hero-dashboard.png",
-      imageAlt: "RYVO project dashboard with analytics across projects and BOQs",
     },
     integrations,
     faq: {

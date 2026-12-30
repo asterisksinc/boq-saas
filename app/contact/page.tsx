@@ -2,12 +2,15 @@ import type { Metadata } from "next";
 import { pageMeta } from "@/lib/site/seo";
 import { FaqSection } from "@/components/home/IntegrationBlocks";
 import LeadForm from "@/components/home/LeadForm";
-import { IntegrationsSection, Tag } from "@/components/home/MarketingBlocks";
+import { SectionHead } from "@/components/home/SectionBlocks";
+import DashboardView from "@/components/illustrations/DashboardView";
+import { Tag } from "@/components/home/MarketingBlocks";
 import SiteShell from "@/components/site/SiteShell";
 import { DEMO_HREF } from "@/lib/marketing/lead-form";
 import { PRODUCT_FAQS } from "@/lib/marketing/product-overview";
 import "../connect/connect.css";
 import "../lead-page.css";
+import "../module-page.css";
 
 // Figma "BOQ DESIGN ARENA" › Contact: hero with the form card, FAQ with the help card, integrations.
 // Hero copy is a draft (the doc has no Contact tab yet); the FAQ reuses the approved Product Overview FAQ.
@@ -44,11 +47,19 @@ export default function ContactPage() {
         }}
       />
 
-      <IntegrationsSection
-        tag="Smart Integrations"
-        title="Connect the tools your business already uses."
-        text="RYVO connects with the platforms you rely on to capture leads, communicate with clients, collect payments, and run your design business."
-      />
+      <section className="mp-section" id="integrations">
+        <div className="rv-container">
+          <SectionHead
+            tag="Smart Integrations"
+            title="Connect the tools your business already uses."
+            text="RYVO connects with the platforms you rely on to capture leads, communicate with clients, collect payments, and run your design business."
+            cta={{ label: "Explore Integrations", href: "/connect", brand: true }}
+          />
+          <div className="mp-shot">
+            <DashboardView />
+          </div>
+        </div>
+      </section>
     </SiteShell>
   );
 }

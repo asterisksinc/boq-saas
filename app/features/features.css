@@ -33,23 +33,6 @@
   position: relative;
   margin-top: 80px;
 }
-/* The hero image is a transparent, tilted mockup with its own soft edges,
-   so it needs no frame, radius or shadow. */
-.fx-hero-shot img {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-/* Light white fade into the logos row; the image already fades at the bottom. */
-.fx-hero-shot::after {
-  content: "";
-  position: absolute;
-  inset: auto -1px 0;
-  height: 20%;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, #ffffff 92%);
-  pointer-events: none;
-}
-
 /* ---------- Capability grid ---------- */
 .fx-capabilities {
   padding: 140px 0 40px;
@@ -103,38 +86,12 @@
   background: var(--rv-soft);
 }
 .fx-grid-media {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 14px;
-  height: 192px;
-  padding: 0 20px;
+  overflow: hidden;
   border: 1px solid var(--rv-line);
   border-radius: 8px;
-  background: #ffffff;
-}
-.fx-grid-icon {
-  display: grid;
-  flex: none;
-  width: 52px;
-  height: 52px;
-  place-items: center;
-  border-radius: 12px;
-  background: linear-gradient(145deg, #2f6bf2, var(--rv-brand));
-  box-shadow: 6px 6px 0 -1px rgba(4, 62, 191, 0.16);
-  color: #ffffff;
-}
-.fx-grid-icon svg {
-  width: 26px;
-  height: 26px;
-  stroke-width: 1.75;
-}
-.fx-grid-mark {
-  color: var(--rv-ink);
-  font-size: 26px;
-  font-weight: 600;
-  line-height: 1.1;
-  letter-spacing: -0.04em;
+  background:
+    radial-gradient(circle, rgba(10, 10, 10, 0.08) 1px, transparent 1.4px) 0 0 / 14px 14px,
+    #ffffff;
 }
 .fx-grid-body {
   display: flex;
@@ -194,8 +151,5 @@
   }
   .fx-grid {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .fx-grid-media {
-    height: 150px;
   }
 }

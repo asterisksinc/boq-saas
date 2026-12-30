@@ -1,12 +1,12 @@
 import { ChevronRight } from "lucide-react";
+import Scene from "@/components/illustrations/Scene";
+import { S } from "@/lib/illustrations/scenes";
 import { marketingSolutions } from "@/lib/marketing-solutions";
 import { FEATURE_LINKS, featureHref } from "@/lib/marketing/features";
 import { modulePath } from "@/lib/marketing/modules";
 import { CONTACT_HREF, DEMO_HREF } from "@/lib/marketing/lead-form";
 
 // Shared building blocks for the RYVO marketing pages (Home, Features). Styles live in app/home.css under .rv-home.
-
-/** Store listings for the mobile apps. Placeholders until the listings are live. */
 
 export function Tag({ children, arrow = false }: { children: React.ReactNode; arrow?: boolean }) {
   return (
@@ -44,7 +44,7 @@ const integrationIcons: { name: string; file: string; ext?: string; x: number; y
 /** Tile grid with the RYVO hub in the middle and the six integration icons around it. */
 export function IntegrationsArt({ className = "" }: { className?: string }) {
   return (
-    <div className={`rv-integrations-art ${className}`.trim()}>
+    <div className={`rv-integrations-art ${className}`.trim()} data-scene>
       <img src="/assets/home/integrations.png" alt="" width={850} height={446} loading="lazy" />
       <ul aria-label="Integrations">
         {integrationIcons.map((icon) => (
@@ -53,6 +53,9 @@ export function IntegrationsArt({ className = "" }: { className?: string }) {
           </li>
         ))}
       </ul>
+      {integrationIcons.map((icon, i) => (
+        <i className="rv-signal" aria-hidden="true" key={icon.file} style={{ left: `${icon.x}%`, top: `${icon.y}%`, "--dx": 50 - icon.x, "--dy": 50 - icon.y, "--i": i } as React.CSSProperties} />
+      ))}
       <span className="rv-integrations-hub">
         <img src="/assets/home/rvyo-logo.png" alt="RYVO" />
       </span>
@@ -119,8 +122,12 @@ export function CtaBand({
         </div>
         <div className="rv-cta-split-art" aria-hidden="true">
           <span className="rv-cta-split-checker" />
-          <img className="rv-cta-split-shot rv-cta-split-shot--top" src="/assets/home/workflow-leads.jpg" alt="" loading="lazy" />
-          <img className="rv-cta-split-shot rv-cta-split-shot--bottom" src="/assets/features/costing.jpg" alt="" loading="lazy" />
+          <div className="rv-cta-split-shot rv-cta-split-shot--top" data-parallax style={{ "--depth": "26px" } as React.CSSProperties}>
+            <Scene scene={S.payments} />
+          </div>
+          <div className="rv-cta-split-shot rv-cta-split-shot--bottom" data-parallax style={{ "--depth": "-18px" } as React.CSSProperties}>
+            <Scene scene={S.boq} />
+          </div>
         </div>
       </section>
     );

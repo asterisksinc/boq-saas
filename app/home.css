@@ -5,14 +5,14 @@
   --rv-brand: #043ebf;
   --rv-brand-hover: #03339e;
   --rv-ink: #171717;
-  --rv-muted: #6d717c;
+  --rv-muted: #666a75;
   --rv-line: #e3e3e3;
   --rv-grid-line: #cccccc;
   --rv-soft: #f9f9f9;
   --rv-footer-ink: #061b31;
   --rv-footer-muted: #50617a;
   --rv-tint: #e8eefc;
-  --rv-good: #12805c;
+  --rv-good: #0f7453;
   --rv-good-tint: #e3f4ec;
   --rv-warn: #96500a;
   --rv-warn-tint: #fdf0dc;
@@ -763,10 +763,6 @@
   border-radius: 8px 8px 0 0;
 }
 
-.rv-hero-dashboard img {
-  width: 100%;
-  height: auto;
-}
 
 .rv-trusted-wrap {
   padding: 32px 0 0;
@@ -879,20 +875,25 @@
   max-width: 565px;
 }
 
-.rv-feature-art {
-  display: block;
-  flex: 1 1 0;
-  width: 100%;
-  min-height: 220px;
-  font-family: inherit;
-}
 
-.rv-feature-row.is-top .rv-feature-art {
-  margin-top: 16px;
+.rv-feature-card .il {
+  flex: 1 1 252px;
+  height: auto;
+  border-radius: 8px;
+  background:
+    radial-gradient(circle, rgba(10, 10, 10, 0.08) 1px, transparent 1.4px) 0 0 / 14px 14px,
+    #ffffff;
 }
-
-.rv-feature-row.is-bottom .rv-feature-art {
+.is-top .rv-feature-card .il {
+  margin-top: 18px;
+}
+.is-bottom .rv-feature-card .il {
   margin-bottom: 24px;
+  padding-top: 40px;
+}
+.is-bottom .rv-feature-card .il-panel {
+  max-width: 460px;
+  padding: 24px;
 }
 
 /* ---------- Smarter workflows ---------- */
@@ -911,18 +912,8 @@
     linear-gradient(180deg, #ffffff 0%, rgba(255, 255, 255, 0) 30%);
 }
 
-.rv-workflow-bg::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 0;
-  height: min(670px, 70%);
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, #ffffff 85%);
-  pointer-events: none;
-}
-
 .rv-workflow-head {
   position: relative;
-  z-index: 2; /* keep copy and CTA above the bottom white fade */
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
@@ -952,25 +943,9 @@
 
 .rv-workflow-shot {
   position: relative;
-  height: 620px;
-  overflow: hidden;
-  border: 1px solid var(--rv-line);
-  border-radius: 20px 20px 0 0;
-  background: #ffffff;
 }
 
-.rv-workflow-shot > img {
-  width: 100%;
-  height: auto;
-}
 
-.rv-workflow-arrow {
-  position: absolute;
-  top: 67px;
-  left: 62.5%;
-  width: 165px !important;
-  height: 100px;
-}
 
 .rv-play {
   position: absolute;
@@ -1125,16 +1100,11 @@
 }
 
 .rv-dark-media {
-  overflow: hidden;
+  padding: 32px;
   border-bottom: 1px solid #19191a;
   background: #101011;
 }
 
-.rv-dark-media img {
-  display: block;
-  width: 100%;
-  height: auto;
-}
 
 .rv-dark-block:last-child .rv-dark-media {
   border-bottom: 0;
@@ -1655,10 +1625,11 @@
 .rv-footer-group ul {
   display: flex;
   flex-direction: column;
-  gap: 3px;
 }
 
 .rv-footer-group a {
+  display: inline-block;
+  padding: 2px 0;
   color: var(--rv-footer-muted);
   font-size: 16px;
   font-weight: 300;
@@ -1833,7 +1804,7 @@
 @media (max-width: 900px) {
   .rv-feature-row.is-top,
   .rv-feature-row.is-bottom {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .rv-feature-row.is-top .rv-feature-card {
@@ -1849,15 +1820,7 @@
     align-items: flex-start;
   }
 
-  .rv-workflow-shot {
-    height: auto;
-    max-height: 520px;
-  }
-
-  .rv-workflow-arrow {
-    display: none;
-  }
-
+  
   .rv-play {
     top: 50%;
     width: 84px;
@@ -1882,12 +1845,7 @@
     display: none;
   }
 
-  .rv-dark-media img,
-  .rv-dark-media.is-padded img {
-    width: 100%;
-  }
-
-  .rv-dark-media.is-padded {
+  .rv-dark-media {
     padding: 12px;
   }
 
@@ -2032,6 +1990,30 @@
   height: auto;
 }
 
+/* Six signals travel from the integration icons into the hub, three times, then rest. */
+.rv-integrations-art {
+  container-type: inline-size;
+}
+.rv-signal {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border-radius: 50%;
+  background: var(--rv-brand);
+  box-shadow: 0 0 0 5px rgba(4, 62, 191, 0.14);
+  opacity: 0;
+}
+.rv-integrations-art.is-in .rv-signal {
+  animation: rv-signal 2.4s var(--rv-ease) calc(var(--i) * 0.4s) 3;
+}
+/* The art is 850 by 446, so one percent of its height is 0.5247 of one percent of its width. */
+@keyframes rv-signal {
+  0% { opacity: 0; transform: none; }
+  15%, 75% { opacity: 1; }
+  90%, 100% { opacity: 0; transform: translate(calc(var(--dx) * 1cqw), calc(var(--dy) * 0.5247cqw)); }
+}
+
 /* Optional pill above the CTA heading (Features, Integrations). */
 .rv-cta-tag {
   padding: 5px 15px;
@@ -2147,10 +2129,10 @@ html:has(.rv-home) {
 }
 .rv-reveal {
   opacity: 0;
-  transform: translateY(28px);
+  transform: translateY(24px);
   transition:
-    opacity 0.7s ease var(--rv-delay, 0ms),
-    transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) var(--rv-delay, 0ms);
+    opacity var(--rv-t-deliberate) var(--rv-ease-in) calc(var(--rv-i, 0) * var(--rv-stagger) * 2),
+    transform var(--rv-t-deliberate) var(--rv-ease-in) calc(var(--rv-i, 0) * var(--rv-stagger) * 2);
 }
 .rv-reveal.is-in {
   opacity: 1;
@@ -2315,25 +2297,21 @@ html:has(.rv-home) {
   position: absolute;
   border: 1px solid var(--rv-line);
   border-radius: 12px;
-  background: #ffffff;
-  object-fit: cover;
+  background: #f1f5fd;
+  overflow: hidden;
   box-shadow: 0 24px 50px rgba(10, 10, 10, 0.12);
 }
 
 .rv-cta-split-shot--top {
   top: 15%;
   right: 10%;
-  width: 34%;
-  aspect-ratio: 1;
-  object-position: left top;
+  width: 58%;
 }
 
 .rv-cta-split-shot--bottom {
   bottom: 10%;
   left: 0;
-  width: 46%;
-  aspect-ratio: 1.6;
-  object-position: left top;
+  width: 64%;
 }
 
 @media (max-width: 900px) {
@@ -2376,5 +2354,15 @@ html:has(.rv-home) {
 
   .rv-footer-brand {
     align-items: flex-start;
+  }
+}
+
+@media (max-width: 600px) {
+  .rv-cta-split-shot--top {
+    display: none;
+  }
+  .rv-cta-split-shot--bottom {
+    right: 0;
+    width: auto;
   }
 }

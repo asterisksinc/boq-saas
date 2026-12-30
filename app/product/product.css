@@ -42,22 +42,7 @@
 }
 .po-hero-shot {
   position: relative;
-  max-width: 1000px;
   margin-top: 64px;
-}
-.po-hero-shot img {
-  display: block;
-  width: 100%;
-  height: auto;
-  border-radius: 8px 8px 0 0;
-}
-.po-hero-shot::after {
-  content: "";
-  position: absolute;
-  inset: auto -1px 0;
-  height: 40%;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, #ffffff 92%);
-  pointer-events: none;
 }
 
 /* ---------- Shared section bits ---------- */
@@ -109,21 +94,6 @@
   margin-bottom: 48px;
 }
 
-/* Icon tile used in the card illustrations */
-.po-art-tile {
-  display: grid;
-  place-items: center;
-  width: 64px;
-  height: 64px;
-  border-radius: 16px;
-  color: #ffffff;
-  background: linear-gradient(145deg, #3b6ff5, #043ebf);
-  box-shadow: 0 12px 28px rgba(4, 62, 191, 0.25);
-}
-.po-art-tile svg {
-  width: 28px;
-  height: 28px;
-}
 
 /* ---------- Problem cards ---------- */
 .po-cards {
@@ -142,21 +112,12 @@
 .po-card-art {
   display: grid;
   place-items: center;
-  height: 190px;
+  overflow: hidden;
   margin-bottom: 22px;
   border-radius: 12px;
   background:
     radial-gradient(circle, rgba(10, 10, 10, 0.08) 1px, transparent 1.4px) 0 0 / 14px 14px,
     #ffffff;
-}
-/* Why One Platform: square art panels. */
-.po-card-art--warn {
-  height: auto;
-  aspect-ratio: 1;
-}
-.po-card-art--warn .po-art-tile {
-  background: linear-gradient(145deg, #3b6ff5, #043ebf);
-  box-shadow: 0 12px 28px rgba(4, 62, 191, 0.25);
 }
 .po-card h3,
 .po-card p {
@@ -193,8 +154,8 @@
 .po-flowmap-card small {
   display: block;
   margin-bottom: 8px;
-  color: #9a9a9a;
-  font-size: 10px;
+  color: var(--rv-muted);
+  font-size: 11px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
@@ -521,23 +482,8 @@
 
 /* ---------- Dashboard showcase ---------- */
 .po-shot {
-  overflow: hidden;
-  border: 1px solid var(--rv-line);
   border-radius: 16px;
-  background: #ffffff;
   box-shadow: 0 24px 60px rgba(10, 10, 10, 0.08);
-}
-.po-shot img {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 16 / 9;
-  object-fit: cover;
-  object-position: top left;
-}
-/* "More control" image: Figma frame is 16:10. */
-.po-shot--tall img {
-  aspect-ratio: 16 / 10;
 }
 .po-page .po-points {
   display: grid;
@@ -698,5 +644,15 @@
 @media (max-width: 560px) {
   .po-map {
     padding: 12px;
+  }
+}
+@media (max-width: 720px) {
+  .po-page .po-points {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    margin-top: 40px;
+  }
+  .po-bento-art {
+    padding-inline: 0;
   }
 }

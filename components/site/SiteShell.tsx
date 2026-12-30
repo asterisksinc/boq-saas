@@ -5,6 +5,8 @@ import { siteFont } from "@/lib/site/font";
 import { siteJsonLd } from "@/lib/site/seo";
 import "@/app/site-base.css";
 import "@/app/home.css";
+import "@/app/motion.css";
+import "@/app/illustrations.css";
 
 /** Frame of every public page: skip link, header, main content, footer, the site font and site-wide structured data. */
 export default function SiteShell({ className = "", onHome = false, children }: { className?: string; onHome?: boolean; children: React.ReactNode }) {

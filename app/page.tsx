@@ -1,5 +1,9 @@
 import type { Metadata } from "next";
-import { FEATURE_ART } from "@/components/home/FeatureArt";
+import BoardView from "@/components/illustrations/BoardView";
+import DashboardView from "@/components/illustrations/DashboardView";
+import Scene from "@/components/illustrations/Scene";
+import TableView from "@/components/illustrations/TableView";
+import { CARD_SCENE } from "@/lib/illustrations/scenes";
 import { pageMeta } from "@/lib/site/seo";
 import DarkWorkflowIndex from "@/components/home/DarkWorkflowIndex";
 import HomePricing from "@/components/home/HomePricing";
@@ -34,24 +38,21 @@ const darkBlocks = [
     label: "Leads",
     title: ["Capture and convert", "every enquiry"],
     copy: "Create, manage, and track leads from first contact to won project.",
-    image: "/assets/home/workflow-leads.jpg",
-    alt: "Lead detail screen with linked projects, BOQs, invoices and contact actions",
+    view: <TableView view="leads" />,
   },
   {
     id: "invoices",
     label: "Invoices",
     title: ["Stay on top of", "your finances"],
     copy: "Create, track, and manage invoices and project financials in one place.",
-    image: "/assets/home/workflow-invoices.jpg",
-    alt: "Invoices list with totals collected, outstanding and overdue",
+    view: <TableView view="invoices" />,
   },
   {
     id: "mood-boards",
     label: "Mood Boards",
     title: ["Present design direction", "beautifully"],
     copy: "Create organised mood boards from images, templates, and categories in a few clicks.",
-    image: "/assets/home/workflow-mood-boards.jpg",
-    alt: "Mood board created successfully, ready to download",
+    view: <BoardView />,
   },
 ];
 
@@ -111,7 +112,7 @@ export default function Home() {
             </div>
           </div>
           <div className="rv-hero-dashboard">
-            <img src="/assets/home/hero-dashboard.png" alt="RYVO overview dashboard with project analytics" width={1222} height={654} />
+            <DashboardView />
           </div>
         </div>
       </section>
@@ -131,14 +132,14 @@ export default function Home() {
               <article className="rv-feature-card" key={title}>
                 <h3>{title}</h3>
                 <p className="rv-lead">{copy}</p>
-                {FEATURE_ART[title]}
+                <Scene scene={CARD_SCENE[title]} />
               </article>
             ))}
           </div>
           <div className="rv-feature-row is-bottom">
             {bottomFeatures.map(([title, copy]) => (
               <article className="rv-feature-card" key={title}>
-                {FEATURE_ART[title]}
+                <Scene scene={CARD_SCENE[title]} />
                 <h3>{title}</h3>
                 <p className="rv-lead">{copy}</p>
               </article>
@@ -171,7 +172,7 @@ export default function Home() {
             </div>
           </div>
           <div className="rv-workflow-shot rv-container">
-            <img src="/assets/features/costing.jpg" alt="RYVO item list with categories, units, rates and margins" loading="lazy" width={1222} height={687} />
+            <TableView view="boq" />
           </div>
         </div>
         <div className="rv-workflow-points rv-container">
@@ -209,7 +210,7 @@ export default function Home() {
                   <p>{block.copy}</p>
                 </div>
                 <div className="rv-dark-media">
-                  <img src={block.image} alt={block.alt} loading="lazy" />
+                  {block.view}
                 </div>
               </article>
             ))}

@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import { pageMeta } from "@/lib/site/seo";
 import { ArrowRight } from "lucide-react";
 import { CtaBand, Tag, TrustedLogos } from "@/components/home/MarketingBlocks";
+import DashboardView from "@/components/illustrations/DashboardView";
+import Scene from "@/components/illustrations/Scene";
+import { sceneForHref } from "@/lib/illustrations/scenes";
 import { SectionHead } from "@/components/home/SectionBlocks";
 import { CompanyMetrics, Testimonials } from "@/components/site/Proof";
 import SiteShell from "@/components/site/SiteShell";
@@ -45,13 +48,11 @@ export default function AboutPage() {
           layout="center"
         />
         <ul className="mp-features">
-          {ABOUT_FEATURES.map(({ icon: Icon, tag, text, href }) => (
+          {ABOUT_FEATURES.map(({ tag, text, href }) => (
             <li key={tag}>
               <a href={href}>
                 <div className="mp-art" aria-hidden="true">
-                  <span className="mp-tile">
-                    <Icon />
-                  </span>
+                  <Scene scene={sceneForHref(href)} />
                 </div>
                 <div className="mp-bento-body">
                   <h3>{tag}</h3>
@@ -80,7 +81,7 @@ export default function AboutPage() {
             </a>
           </div>
           <div className="mp-shot">
-            <img src="/assets/home/hero-dashboard.png" alt="RYVO dashboard" loading="lazy" />
+            <DashboardView />
           </div>
         </div>
       </section>

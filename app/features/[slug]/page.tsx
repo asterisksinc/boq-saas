@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { pageMeta } from "@/lib/site/seo";
 import { notFound } from "next/navigation";
+import Scene from "@/components/illustrations/Scene";
+import { FEATURE_STEPS } from "@/lib/illustrations/feature-steps";
+import { FEATURE_VIEWS } from "@/components/illustrations/feature-views";
 import FaqList from "@/components/home/FaqList";
 import { CtaBand, IntegrationsSection, Tag } from "@/components/home/MarketingBlocks";
 import SiteShell from "@/components/site/SiteShell";
@@ -29,6 +32,7 @@ export default async function FeatureDetailPage({ params }: Params) {
   const detail = FEATURE_DETAILS[slug as FeatureSlug];
   if (!detail) notFound();
   const { hero, summary, workflow, experience, integrations, faq, cta } = detail;
+  const views = FEATURE_VIEWS[slug as FeatureSlug];
 
   return (
     <SiteShell className="fd-page">
@@ -54,7 +58,7 @@ export default async function FeatureDetailPage({ params }: Params) {
       <section className="fd-summary" aria-labelledby="fd-summary-title">
         <div className="fd-summary-inner">
           <div className="fd-summary-shot">
-            <img src={summary.image} alt={summary.imageAlt} width={1440} height={900} />
+            {views.summary}
           </div>
           <div className="fd-summary-copy">
             <span className="fd-summary-label" id="fd-summary-title">
@@ -81,7 +85,7 @@ export default async function FeatureDetailPage({ params }: Params) {
           </a>
         </div>
         <ol className="fd-steps">
-          {workflow.steps.map(({ icon: Icon, title, text }, index) => (
+          {workflow.steps.map(({ title, text }, index) => (
             <li className="fd-step" key={title}>
               <div className="fd-step-copy">
                 <span className="fd-step-num">Step {String(index + 1).padStart(2, "0")}</span>
@@ -89,9 +93,7 @@ export default async function FeatureDetailPage({ params }: Params) {
                 <p>{text}</p>
               </div>
               <div className="fd-step-art" aria-hidden="true">
-                <span className="fd-step-icon">
-                  <Icon />
-                </span>
+                <Scene scene={FEATURE_STEPS[slug as FeatureSlug][index]} />
               </div>
             </li>
           ))}
@@ -112,7 +114,7 @@ export default async function FeatureDetailPage({ params }: Params) {
           </a>
         </div>
         <div className="fd-experience-shot">
-          <img src={experience.image} alt={experience.imageAlt} width={1222} height={655} loading="lazy" />
+          {views.experience}
         </div>
       </section>
 

@@ -1,4 +1,7 @@
 import { ArrowRight } from "lucide-react";
+import Scene from "@/components/illustrations/Scene";
+import { MODULE_VIEWS } from "@/components/illustrations/feature-views";
+import { CARD_SCENE } from "@/lib/illustrations/scenes";
 import { FaqSection } from "@/components/home/IntegrationBlocks";
 import { CtaBand, Tag, TrustedLogos } from "@/components/home/MarketingBlocks";
 import SiteShell from "@/components/site/SiteShell";
@@ -20,7 +23,12 @@ function Steps({ section, glow = false }: { section: StepsSection; glow?: boolea
           text={section.text}
           cta={section.cta ? { label: section.cta, href: "#overview" } : undefined}
         />
-        <ol className={`mp-steps ${withPoints ? "mp-steps--slider" : ""}`.trim()} style={{ ["--mp-steps" as string]: section.steps.length }}>
+        <ol
+          className={`mp-steps ${withPoints ? "mp-steps--slider" : ""}`.trim()}
+          tabIndex={withPoints ? 0 : undefined}
+          aria-label={withPoints ? section.title : undefined}
+          style={{ ["--mp-steps" as string]: section.steps.length }}
+        >
           {section.steps.map(({ tag, text, points, icon: Icon }, i) => (
             <li className="mp-step" key={tag}>
               <div className="mp-step-top">
@@ -71,7 +79,7 @@ export default function ModulePageView({ page }: { page: ModulePage }) {
           </div>
         </div>
         <div className="mp-hero-shot rv-container">
-          <img src={hero.image} alt={hero.imageAlt} />
+          {MODULE_VIEWS[page.slug].hero}
         </div>
       </section>
 
@@ -81,12 +89,10 @@ export default function ModulePageView({ page }: { page: ModulePage }) {
       <section className="mp-section rv-container" id="problem">
         <SectionHead tag={problem.tag} title={problem.title} text={problem.text} layout="split" />
         <ul className="mp-cards">
-          {problem.cards.map(({ icon: Icon, tag, text }) => (
+          {problem.cards.map(({ tag, text }) => (
             <li className="mp-card" key={tag}>
-              <div className="mp-art mp-art--warn" aria-hidden="true">
-                <span className="mp-tile">
-                  <Icon />
-                </span>
+              <div className="mp-art" aria-hidden="true">
+                <Scene scene={CARD_SCENE[tag]} />
               </div>
               <h3>{tag}</h3>
               <p>{text}</p>
@@ -99,12 +105,10 @@ export default function ModulePageView({ page }: { page: ModulePage }) {
       <section className="mp-section rv-container" id={bento.id}>
         <SectionHead tag={bento.tag} title={bento.title} text={bento.text} layout="center" />
         <ul className={`mp-bento mp-bento--${bento.cards.length}`}>
-          {bento.cards.map(({ icon: Icon, tag, text }, i) => (
+          {bento.cards.map(({ tag, text }, i) => (
             <li className="mp-bento-card" key={tag}>
               <div className="mp-art" aria-hidden="true">
-                <span className="mp-tile">
-                  <Icon />
-                </span>
+                <Scene scene={CARD_SCENE[tag]} />
               </div>
               <div className="mp-bento-body">
                 {bento.id === "workflow" ? <small>Step {String(i + 1).padStart(2, "0")}</small> : null}
@@ -123,7 +127,7 @@ export default function ModulePageView({ page }: { page: ModulePage }) {
         <div className="rv-container">
           <SectionHead tag={showcase.tag} title={showcase.title} text={showcase.text} cta={{ label: showcase.cta, href: showcase.ctaHref }} layout="split" />
           <div className="mp-shot">
-            <img src={showcase.image} alt={showcase.imageAlt} loading="lazy" />
+            {MODULE_VIEWS[page.slug].showcase}
           </div>
           <ul className="mp-points">
             {showcase.points.map(({ icon: Icon, tag, text }) => (

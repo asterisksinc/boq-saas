@@ -24,7 +24,7 @@ import {
   X,
 } from "lucide-react";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import ScrollReveal from "@/components/home/ScrollReveal";
+import MotionController from "@/components/site/MotionController";
 import { FEATURE_CARDS, FEATURE_GROUPS, featureHref } from "@/lib/marketing/features";
 import { DEMO_HREF } from "@/lib/marketing/lead-form";
 import { SOLUTION_DETAILS, SOLUTION_SLUGS, type SolutionSlug } from "@/lib/marketing/solutions";
@@ -222,7 +222,7 @@ export default function HomeNav() {
 
   return (
     <header className="rv-nav">
-      <ScrollReveal />
+      <MotionController />
       {/* Announcement strip: scrolls away; the bar below stays pinned (see .rv-nav top offset). */}
       <div className="rv-nav-strip">
         <p>
