@@ -1,0 +1,48 @@
+/* Page defaults for the public website. The signed-in product has its own in app/globals.css (see app/workspace-styles.ts). */
+html:has(.rv-home) {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body:has(.rv-home) {
+  margin: 0;
+  background: #fefdfd;
+}
+
+.rv-home button,
+.rv-home input,
+.rv-home select,
+.rv-home textarea {
+  font: inherit;
+}
+
+.rv-home a,
+.rv-home button {
+  cursor: pointer;
+}
+
+.rv-home main:focus {
+  outline: none;
+}
+
+.rv-home :is(a, button, summary, input, select, textarea, [tabindex="0"]):focus-visible {
+  outline: 2px solid var(--rv-brand);
+  outline-offset: 3px;
+}
+
+.rv-home .rv-skip {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 100;
+  padding: 12px 18px;
+  border-radius: 6px;
+  background: var(--rv-ink);
+  color: #ffffff;
+  font-size: 14px;
+  transform: translateY(-160%);
+}
+
+.rv-home .rv-skip:focus {
+  transform: none;
+}

@@ -1,15 +1,16 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/site/seo";
 import { ResourcePage } from "@/components/home/ResourceBlocks";
 import { formatDate } from "@/lib/marketing/articles";
 import { PRODUCT_UPDATES } from "@/lib/marketing/resources";
-import "../home.css";
 import "../module-page.css";
 import "../resources.css";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
+  path: "/product-updates",
   title: "Product Updates | RVYO",
   description: "What's new in RVYO: new features and improvements, release by release.",
-};
+});
 
 export default function ProductUpdatesPage() {
   const months = [...new Set(PRODUCT_UPDATES.map((u) => u.date.slice(0, 7)))];

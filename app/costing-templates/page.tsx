@@ -1,15 +1,16 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/site/seo";
 import { ArrowRight } from "lucide-react";
 import { ResourcePage } from "@/components/home/ResourceBlocks";
 import { COSTING_TEMPLATES } from "@/lib/marketing/resources";
-import "../home.css";
 import "../module-page.css";
 import "../resources.css";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
+  path: "/costing-templates",
   title: "Costing Templates | RVYO",
   description: "Costing library categories for interior work, from carpentry and false ceilings to electrical, plumbing and finishes, with the units you need.",
-};
+});
 
 export default function CostingTemplatesPage() {
   return (

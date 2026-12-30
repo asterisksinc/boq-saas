@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/site/seo";
 import { notFound } from "next/navigation";
 import {
   ArrowRight,
@@ -32,13 +33,12 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import FaqList from "@/components/home/FaqList";
-import HomeNav from "@/components/home/HomeNav";
-import { CtaBand, SiteFooter, Tag } from "@/components/home/MarketingBlocks";
+import { CtaBand, Tag, TrustedLogos } from "@/components/home/MarketingBlocks";
+import SiteShell from "@/components/site/SiteShell";
 import { IntegrationCards, RelatedCards, SectionHead } from "@/components/home/SectionBlocks";
 import { FEATURE_CARDS, FEATURE_LINKS, featureHref, type FeatureSlug } from "@/lib/marketing/features";
 import { CONTACT_HREF, DEMO_HREF } from "@/lib/marketing/lead-form";
 import { SOLUTION_DETAILS, SOLUTION_SLUGS, type SolutionSlug } from "@/lib/marketing/solutions";
-import "../../home.css";
 import "../../module-page.css";
 import "../solutions.css";
 
@@ -100,17 +100,16 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   if (!isSolutionSlug(slug)) return {};
   const page = SOLUTION_DETAILS[slug];
-  return { title: `RVYO for ${page.name}`, description: page.hero.text };
+  return pageMeta({ path: `/solutions/${slug}`, title: `RVYO for ${page.name}`, description: page.hero.text });
 }
 
 export default async function SolutionPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   if (!isSolutionSlug(slug)) notFound();
-  const { hero, problem, overview, workflow, showcase, tasks, integrations, migration, related, faq, cta } = SOLUTION_DETAILS[slug];
+  const { strip, hero, problem, overview, workflow, showcase, tasks, integrations, migration, related, faq, cta } = SOLUTION_DETAILS[slug];
 
   return (
-    <main className="rv-home mp-page sp-page">
-      <HomeNav />
+    <SiteShell className="mp-page sp-page">
 
       {/* Hero */}
       <section className="mp-hero mp-hero--left">
@@ -133,6 +132,7 @@ export default async function SolutionPage({ params }: { params: Promise<{ slug:
         </div>
       </section>
 
+      <TrustedLogos>{strip}</TrustedLogos>
 
       {/* Problem */}
       <section className="mp-section rv-container" id="problem">
@@ -295,8 +295,6 @@ export default async function SolutionPage({ params }: { params: Promise<{ slug:
       <FaqList tag="FAQs" title={faq.title} text={faq.text} items={faq.items.map(([q, a]) => ({ q, a }))} />
 
       <CtaBand tag="Get Started" title={cta.title} text={cta.text} variant="glow" />
-
-      <SiteFooter />
-    </main>
+    </SiteShell>
   );
 }

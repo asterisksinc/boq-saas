@@ -1,18 +1,19 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/site/seo";
 import { ArrowRight } from "lucide-react";
 import { ArticleCard, ResourcePage } from "@/components/home/ResourceBlocks";
 import { Tag } from "@/components/home/MarketingBlocks";
 import { BLOG_POSTS, GUIDES, blogHref, guideHref } from "@/lib/marketing/articles";
 import { PRODUCT_UPDATES, RESOURCE_SECTIONS } from "@/lib/marketing/resources";
 import { formatDate } from "@/lib/marketing/articles";
-import "../home.css";
 import "../module-page.css";
 import "../resources.css";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
+  path: "/resources",
   title: "Resource Center | RVYO",
   description: "Guides, templates, articles and answers to help interior design and build teams estimate better and run projects with clarity.",
-};
+});
 
 export default function ResourceCenterPage() {
   const [featured, ...guides] = GUIDES;

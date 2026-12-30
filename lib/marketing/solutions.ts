@@ -21,6 +21,8 @@ type IconCard = [icon: string, title: string, text: string];
 export type SolutionDetail = {
   slug: SolutionSlug;
   name: string;
+  /** Line under the hero, used in place of a customer logo strip. */
+  strip: string;
   hero: { tag: string; title: string; text: string };
   problem: { tag: string; title: string; text: string; cards: Pair[] };
   overview: { title: string; text: string; cards: IconCard[] };
@@ -39,6 +41,7 @@ const RELATED_TEXT = "Each module is powerful alone and stronger when connected 
 export const SOLUTION_DETAILS: Record<SolutionSlug, SolutionDetail> = {
   "interior-designers": {
     slug: "interior-designers",
+    strip: "Built for the way interior designers actually work.",
     name: "Interior Designers",
     hero: {
       tag: "For Interior Designers",
@@ -198,6 +201,7 @@ export const SOLUTION_DETAILS: Record<SolutionSlug, SolutionDetail> = {
 
   "interior-design-studios": {
     slug: "interior-design-studios",
+    strip: "Built for studios where many people touch every project.",
     name: "Interior Design Studios",
     hero: {
       tag: "For Interior Design Studios",
@@ -357,6 +361,7 @@ export const SOLUTION_DETAILS: Record<SolutionSlug, SolutionDetail> = {
 
   "architecture-firms": {
     slug: "architecture-firms",
+    strip: "Built for firms that deliver projects in stages.",
     name: "Architecture Firms",
     hero: {
       tag: "For Architecture Firms",
@@ -516,6 +521,7 @@ export const SOLUTION_DETAILS: Record<SolutionSlug, SolutionDetail> = {
 
   "turnkey-contractors": {
     slug: "turnkey-contractors",
+    strip: "Built for contractors who deliver projects end to end.",
     name: "Turnkey Contractors",
     hero: {
       tag: "For Turnkey Contractors",
@@ -675,6 +681,7 @@ export const SOLUTION_DETAILS: Record<SolutionSlug, SolutionDetail> = {
 
   "design-build-firms": {
     slug: "design-build-firms",
+    strip: "Built for firms that design and deliver under one roof.",
     name: "Design-Build Firms",
     hero: {
       tag: "For Design-Build Firms",
@@ -834,6 +841,7 @@ export const SOLUTION_DETAILS: Record<SolutionSlug, SolutionDetail> = {
 
   "modular-furniture-companies": {
     slug: "modular-furniture-companies",
+    strip: "Built for businesses that sell repeatable products at scale.",
     name: "Modular Furniture Companies",
     hero: {
       tag: "For Modular Furniture Companies",
@@ -993,6 +1001,7 @@ export const SOLUTION_DETAILS: Record<SolutionSlug, SolutionDetail> = {
 
   "interior-contractors": {
     slug: "interior-contractors",
+    strip: "Built for contractors who live on the site and the quote.",
     name: "Interior Contractors",
     hero: {
       tag: "For Interior Contractors",
@@ -1152,6 +1161,7 @@ export const SOLUTION_DETAILS: Record<SolutionSlug, SolutionDetail> = {
 
   "growing-project-teams": {
     slug: "growing-project-teams",
+    strip: "Built for teams that are taking on more projects every month.",
     name: "Growing Project Teams",
     hero: {
       tag: "For Growing Project Teams",

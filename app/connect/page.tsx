@@ -1,23 +1,23 @@
 import type { Metadata } from "next";
-import HomeNav from "@/components/home/HomeNav";
+import { pageMeta } from "@/lib/site/seo";
 import { FaqSection, IntegrationCard } from "@/components/home/IntegrationBlocks";
-import { CtaBand, IntegrationsArt, SiteFooter, Tag, TrustedLogos } from "@/components/home/MarketingBlocks";
+import { CtaBand, IntegrationsArt, Tag, TrustedLogos } from "@/components/home/MarketingBlocks";
+import SiteShell from "@/components/site/SiteShell";
 import { INTEGRATIONS, INTEGRATIONS_FAQS } from "@/lib/marketing/integrations";
-import "../home.css";
 import "./connect.css";
 
 // Public Integrations page — Figma PUBLIC PAGES › Integrations (391:8180), copy from "RVYO — Integrations Page Copy".
 // Lives at /connect because /integrations is the in-app Integrations module.
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
+  path: "/connect",
   title: "Integrations | RVYO",
   description: "Bring leads, payments, communication, and client enquiries into one connected workflow with RVYO.",
-};
+});
 
 export default function IntegrationsMarketingPage() {
   return (
-    <main className="rv-home ix-page">
-      <HomeNav />
+    <SiteShell className="ix-page">
 
       {/* Hero: copy over the integration tile grid */}
       <section className="ix-hero">
@@ -65,6 +65,11 @@ export default function IntegrationsMarketingPage() {
         title="Everything you need to know about RVYO integrations"
         text="Understand how RVYO connects with the tools your interior design business already uses."
         faqs={INTEGRATIONS_FAQS}
+        help={{
+          title: "Still have a question?",
+          text: "Our team will walk you through RVYO and show you how it fits your business.",
+          cta: "Talk to Us",
+        }}
       />
 
       <CtaBand
@@ -73,8 +78,6 @@ export default function IntegrationsMarketingPage() {
         title="Bring your business tools into one connected workflow."
         text="Connect RVYO with the platforms you already use to capture leads, communicate with clients, and collect payments."
       />
-
-      <SiteFooter />
-    </main>
+    </SiteShell>
   );
 }

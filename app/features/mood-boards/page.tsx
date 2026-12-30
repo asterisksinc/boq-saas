@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/site/seo";
 import ModulePageView from "@/components/home/ModulePageView";
 import { MODULE_PAGES } from "@/lib/marketing/modules";
-import "../../home.css";
 import "../../connect/connect.css";
 import "../../module-page.css";
 
 const page = MODULE_PAGES["mood-boards"];
 
-export const metadata: Metadata = { title: page.meta.title, description: page.meta.description };
+export const metadata: Metadata = pageMeta({ path: page.path, ...page.meta });
 
 export default function Page() {
   return <ModulePageView page={page} />;

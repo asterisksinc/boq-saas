@@ -1,46 +1,9 @@
 "use client";
 
 import { useState } from "react";
-
-type Billing = "monthly" | "yearly";
-
-// Copy from the "Landing Page Copy" doc. Premium price is not decided yet (copy says ₹[Price]),
-// so `monthly: null` shows "Coming soon" instead of a number.
-// TODO: set the Premium price, its yearly price and confirm its feature list.
-const plans: Record<"free" | "premium", { title: string; copy: string; monthly: number | null; cta: string; items: string[] }> = {
-  free: {
-    title: "Start Free",
-    copy: "Get organised and manage your first projects with confidence.",
-    monthly: 0,
-    cta: "Start Free",
-    items: [
-      "Manage leads and enquiries",
-      "Create projects and BOQs",
-      "Track basic project costs",
-      "Create and manage invoices",
-      "Access core project workflows",
-    ],
-  },
-  premium: {
-    title: "RVYO Premium",
-    copy: "Run a more organised, profitable, and scalable design business.",
-    monthly: null,
-    cta: "Start Premium",
-    items: [
-      "Everything in Start Free",
-      "Mood boards",
-      "Cost and margin tracking",
-      "Client-ready BOQ sharing",
-      "Integrations: WhatsApp, Email, Razorpay, ad forms",
-    ],
-  },
-};
-
-type Plan = (typeof plans)[keyof typeof plans];
+import { PLANS, planPrice, type Billing, type Plan } from "@/lib/marketing/pricing";
 
 function PlanContent({ plan, billing }: { plan: Plan; billing: Billing }) {
-  const amount = plan.monthly === null ? null : billing === "monthly" ? plan.monthly : plan.monthly * 12;
-
   return (
     <div className="rv-plan-content">
       <div>
@@ -51,14 +14,8 @@ function PlanContent({ plan, billing }: { plan: Plan; billing: Billing }) {
         <div>
           <p className="rv-lead">Starting at</p>
           <div className="rv-plan-amount">
-            {amount === null ? (
-              <strong>Coming soon</strong>
-            ) : (
-              <>
-                <strong>₹{amount.toLocaleString("en-IN")}</strong>
-                <span>/{billing === "monthly" ? "month" : "year"}</span>
-              </>
-            )}
+            <strong>{planPrice(plan, billing)}</strong>
+            {plan[billing] === null ? null : <span>/{billing === "monthly" ? "month" : "year"}</span>}
           </div>
         </div>
         <a className="rv-btn rv-btn-dark" href="/register">
@@ -96,10 +53,10 @@ export default function HomePricing() {
 
       <div className="rv-plans">
         <article className="rv-plan is-standard">
-          <PlanContent plan={plans.free} billing={billing} />
+          <PlanContent plan={PLANS.free} billing={billing} />
         </article>
         <article className="rv-plan is-premium">
-          <PlanContent plan={plans.premium} billing={billing} />
+          <PlanContent plan={PLANS.premium} billing={billing} />
           <div className="rv-plan-photo">
             <img src="/assets/home/pricing-photo.jpg" alt="Designer working on a laptop" loading="lazy" />
           </div>

@@ -1,0 +1,109 @@
+/* Pricing page. Figma "BOQ DESIGN ARENA" › Pricing. Plan cards come from app/home.css (.rv-plan). */
+.pr-hero {
+  padding-bottom: 24px;
+}
+.pr-plans {
+  margin-top: 56px;
+}
+.pr-page .rv-faq {
+  padding-top: 120px;
+}
+
+.pr-compare {
+  margin-top: 56px;
+  overflow-x: auto;
+}
+.pr-compare table {
+  width: 100%;
+  min-width: 600px;
+  border-spacing: 0;
+  table-layout: fixed;
+}
+.pr-compare :is(th, td) {
+  padding: 18px 24px;
+  border-bottom: 1px solid var(--rv-line);
+  color: var(--rv-ink);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
+  letter-spacing: -0.02em;
+  text-align: left;
+}
+.pr-compare thead th {
+  padding-block: 28px 20px;
+  font-size: 20px;
+  line-height: 28px;
+}
+.pr-compare :is(th, td):first-child {
+  width: 38%;
+  padding-left: 0;
+}
+/* The two plan columns read as cards, as in the design. */
+.pr-compare :is(th, td):nth-child(n + 2) {
+  border-inline: 1px solid var(--rv-line);
+  background: var(--rv-soft);
+}
+.pr-compare :is(th, td):nth-child(3) {
+  border-left: 0;
+}
+.pr-compare thead th:nth-child(n + 2) {
+  border-top: 1px solid var(--rv-line);
+}
+.pr-compare thead th:nth-child(2) {
+  border-top-left-radius: 12px;
+}
+.pr-compare thead th:nth-child(3) {
+  border-top-right-radius: 12px;
+}
+.pr-compare tbody tr:last-child td:nth-child(2) {
+  border-bottom-left-radius: 12px;
+}
+.pr-compare tbody tr:last-child td:nth-child(3) {
+  border-bottom-right-radius: 12px;
+}
+.pr-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--rv-muted);
+}
+.pr-mark svg {
+  width: 20px;
+  height: 20px;
+  padding: 4px;
+  border-radius: 50%;
+  background: var(--rv-line);
+  color: var(--rv-muted);
+}
+.pr-mark.is-on {
+  color: var(--rv-ink);
+}
+.pr-mark.is-on svg {
+  background: var(--rv-good);
+  color: #ffffff;
+}
+
+@media (max-width: 700px) {
+  .pr-compare {
+    margin-top: 40px;
+  }
+  .pr-compare table {
+    min-width: 0;
+  }
+  .pr-compare :is(th, td) {
+    padding: 14px 10px;
+    font-size: 14px;
+    line-height: 20px;
+  }
+  .pr-compare thead th {
+    font-size: 15px;
+    line-height: 20px;
+  }
+  /* The icon carries the answer on phones; the words stay for screen readers. */
+  .pr-mark {
+    font-size: 0;
+  }
+  .pr-page .rv-faq {
+    padding-top: 80px;
+  }
+}

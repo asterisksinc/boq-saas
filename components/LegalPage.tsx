@@ -1,7 +1,11 @@
-﻿import { ArrowRight } from "lucide-react";
-import { MarketingFooter, MarketingNav } from "@/components/MarketingChrome";
+import type { Metadata } from "next";
+import { CtaBand, Tag } from "@/components/home/MarketingBlocks";
+import SiteShell from "@/components/site/SiteShell";
 import { fillLegalDetails } from "@/lib/legal/details";
 import { LEGAL_POLICIES, type LegalBlock, type LegalSlug } from "@/lib/legal/policies";
+import { pageMeta } from "@/lib/site/seo";
+import "@/app/module-page.css";
+import "@/app/legal.css";
 
 /** Inline copy only carries <b>, <i> and <br>; everything else was escaped when the content was generated. */
 const Inline = ({ html, as: Tag = "span" }: { html: string; as?: "span" | "p" | "li" | "td" }) => (
@@ -62,21 +66,26 @@ function Block({ block }: { block: LegalBlock }) {
   }
 }
 
+/** Search and sharing tags for a policy page. */
+export function legalMeta(slug: LegalSlug): Metadata {
+  const { eyebrow, intro } = LEGAL_POLICIES[slug];
+  return pageMeta({ path: `/${slug}`, title: `${eyebrow} | RVYO`, description: intro });
+}
+
+/** Policy page. Figma "BOQ DESIGN ARENA" › Legal: centred hero, one reading column, glow band. */
 export function LegalPage({ slug }: { slug: LegalSlug }) {
   const policy = LEGAL_POLICIES[slug];
 
   return (
-    <main className="site rvyo-page legal-page">
-      <MarketingNav />
-      <section className="legal-hero rail">
-        <span className="legal-eyebrow">
-          {policy.eyebrow}
-          <ArrowRight aria-hidden="true" />
-        </span>
-        <h1>{policy.title}</h1>
-        <p>{policy.intro}</p>
+    <SiteShell className="mp-page lg-page">
+      <section className="mp-hero lg-hero">
+        <div className="mp-hero-copy rv-container">
+          <Tag arrow>{policy.eyebrow}</Tag>
+          <h1>{policy.title}</h1>
+          <p className="rv-lead">{policy.intro}</p>
+        </div>
       </section>
-      <article className="legal-body rail">
+      <article className="lg-body rv-container">
         <p className="legal-dates">
           <span>Effective Date: {fillLegalDetails(policy.effectiveDate)}</span>
           <span>Last Updated: {fillLegalDetails(policy.lastUpdated)}</span>
@@ -85,29 +94,11 @@ export function LegalPage({ slug }: { slug: LegalSlug }) {
           <Block key={i} block={block} />
         ))}
       </article>
-      <section className="final-cta legal-cta rail">
-        <div className="blue-grain" />
-        <span className="legal-eyebrow">
-          Lead generation to customer
-          <ArrowRight aria-hidden="true" />
-        </span>
-        <h2>
-          Optimize your workflow.
-          <br />
-          Grow without limits.
-        </h2>
-        <p>Streamline your sales process with powerful automation insights—helping you close deals faster, boost efficiency, and scale your business with confidence.</p>
-        <div>
-          <a className="button legal-cta-primary" href="/contact">
-            <span className="legal-cta-dot" aria-hidden="true" />
-            Talk to Sales
-          </a>
-          <a className="button dark" href="/register">
-            Start Free Trial
-          </a>
-        </div>
-      </section>
-      <MarketingFooter />
-    </main>
+      <CtaBand
+        variant="glow"
+        title="Bring clarity to your interior design business."
+        text="Manage leads, BOQs, costs, projects, invoices, and client communication in one connected platform."
+      />
+    </SiteShell>
   );
 }

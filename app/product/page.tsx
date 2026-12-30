@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/site/seo";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -11,31 +12,35 @@ import {
   FolderKanban,
   Gauge,
   Hash,
+  History,
   ListChecks,
   Receipt,
+  Repeat,
+  TrendingUp,
   Unplug,
   UserPlus,
   Wallet,
 } from "lucide-react";
-import HomeNav from "@/components/home/HomeNav";
 import { FaqSection } from "@/components/home/IntegrationBlocks";
-import { CtaBand, SiteFooter, Tag } from "@/components/home/MarketingBlocks";
+import { CtaBand, Tag, TrustedLogos } from "@/components/home/MarketingBlocks";
+import { Testimonials } from "@/components/site/Proof";
+import SiteShell from "@/components/site/SiteShell";
 import { featureHref } from "@/lib/marketing/features";
-import { CONTACT_HREF } from "@/lib/marketing/lead-form";
+import { DEMO_HREF } from "@/lib/marketing/lead-form";
 import { integrationBySlug } from "@/lib/marketing/integrations";
 import { DEEP_DIVES, PLATFORM_MAP, PRODUCT_FAQS, PRODUCT_INTEGRATIONS } from "@/lib/marketing/product-overview";
-import "../home.css";
 import "../connect/connect.css";
 import "./product.css";
 
 // Figma "BOQ DESIGN ARENA" › Product Overview. Copy: "RVYO Product Overview: Page Copy".
-// Testimonials are left out until there are real customer quotes (per the copy doc).
+// Testimonials stay hidden until lib/marketing/proof.ts has real customer quotes (per the copy doc).
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
+  path: "/product",
   title: "Product Overview | RVYO",
   description:
     "RVYO is the operating platform for interior design and build businesses. Run leads, BOQs, proposals, projects, invoices, and margins in one connected workspace.",
-};
+});
 
 const CONNECTED_FLOWS = [
   { icon: UserPlus, label: "Lead", tone: "blue" },
@@ -58,18 +63,10 @@ const problems = [
   { icon: EyeOff, tag: "Hidden Margins", text: "Costs, payments, and expenses live apart, so you only learn what a project earned after it's over." },
 ];
 
-const CORE_FEATURES = [
-  { title: "Build Structured BOQs", text: "Create room-wise BOQs with categories, rates, and margins, ready to turn into a proposal." },
-  { title: "Integrate effortlessly", text: "Easily connect your favorite tools and platforms with seamless integrations." },
-  { title: "Track performance in real time", text: "Track your progress and gain actionable insights in real time." },
-  {
-    title: "Smart & easy project handling",
-    text: "Easily manage, track, and deliver every project from one intuitive dashboard that keeps your business running smoothly.",
-  },
-  {
-    title: "Export data instantly. Report with ease.",
-    text: "Export your data effortlessly and generate detailed reports in just a few clicks, giving you the clarity to make smarter business decisions.",
-  },
+const FLOW_POINTS = [
+  { icon: Repeat, tag: "Build Once, Reuse Everywhere", text: "Your approved BOQ feeds the proposal and invoice, so nothing is retyped between stages." },
+  { icon: History, tag: "Every Decision on Record", text: "Client approvals, tasks, and activity stay linked to the project, so you can always trace what happened." },
+  { icon: TrendingUp, tag: "Know Your Real Profit", text: "Payments, expenses, and margins roll into reports, so profitability is visible while projects are still running." },
 ];
 
 const deepDiveIcons = [FolderKanban, FileSpreadsheet, FileCheck2, Wallet, Gauge];
@@ -82,25 +79,23 @@ const dashboardPoints = [
 
 export default function ProductOverviewPage() {
   return (
-    <main className="rv-home po-page">
-      <HomeNav />
+    <SiteShell className="po-page">
 
       {/* Hero */}
       <section className="po-hero">
         <div className="po-hero-copy rv-container">
-          <Tag arrow>RVYO is now live</Tag>
-          <h1>The Commercial Operating System for Interior Design teams.</h1>
+          <Tag arrow>Product Overview</Tag>
+          <h1>RVYO is the operating platform for interior design and build businesses.</h1>
           <p className="rv-lead">
-            Streamline your sales process with powerful automation insights—helping you close deals faster, boost efficiency, and scale your business with
-            confidence.
+            Run leads, BOQs, proposals, projects, invoices, and margins in one connected workspace, from the first enquiry to the final payment.
           </p>
           <div className="po-actions">
-            <a className="rv-btn rv-btn-brand" href={CONTACT_HREF}>
+            <a className="rv-btn rv-btn-brand" href="/register">
               <span className="rv-btn-dot" aria-hidden="true" />
-              Talk to Sales
+              Start Free
             </a>
-            <a className="rv-btn rv-btn-dark" href="/register">
-              Start Free Trial
+            <a className="rv-btn rv-btn-dark" href={DEMO_HREF}>
+              Book a Demo
             </a>
           </div>
         </div>
@@ -109,6 +104,7 @@ export default function ProductOverviewPage() {
         </div>
       </section>
 
+      <TrustedLogos>Built for businesses that design and deliver spaces.</TrustedLogos>
 
       {/* Problem to promise */}
       <section className="po-section rv-container" id="why">
@@ -132,24 +128,34 @@ export default function ProductOverviewPage() {
             </li>
           ))}
         </ul>
+        <p className="po-bridge">
+          <strong>One platform instead.</strong> RVYO connects the whole journey, so every number, file, and decision flows forward without being rebuilt.
+        </p>
       </section>
 
-      {/* Smart integrations: heading and one large product image (Figma "More control at every stage") */}
-      <section className="po-section rv-container" id="control">
+      {/* End-to-end flow: heading, one large visual, three points (the Figma "More control at every stage" block) */}
+      <section className="po-section rv-container" id="flow">
         <div className="po-head">
           <div>
-            <Tag>Smart Integrations</Tag>
-            <h2 className="rv-h2">More control at every stage of the project.</h2>
-            <p className="rv-lead">Run finance operations, gather insights, and track performance on one customisable interface.</p>
+            <Tag>End-to-End Flow</Tag>
+            <h2 className="rv-h2">From first enquiry to final profit, in one continuous flow.</h2>
+            <p className="rv-lead">Follow a project through RVYO: Lead, BOQ, Proposal and Approval, Project, Invoice and Payment, Margin and Report.</p>
           </div>
-          <a className="rv-btn rv-btn-brand" href="/connect">
-            <span className="rv-btn-dot" aria-hidden="true" />
-            Explore Our Integrations
-          </a>
         </div>
         <div className="po-shot po-shot--tall">
           <img src="/assets/features/costing.jpg" alt="RVYO costing library with rates, margins and suppliers" loading="lazy" />
         </div>
+        <ul className="po-points">
+          {FLOW_POINTS.map(({ icon: Icon, tag, text }) => (
+            <li key={tag}>
+              <Icon aria-hidden="true" />
+              <div>
+                <h3>{tag}</h3>
+                <p>{text}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
       </section>
 
       {/* Platform map: connected flows illustration (Figma "More control at every stage", second block) */}
@@ -160,6 +166,10 @@ export default function ProductOverviewPage() {
               <Tag>Platform Map</Tag>
               <h2 className="po-light-h2">Every module you need, connected from the start.</h2>
               <p className="po-light-lead">Fifteen modules in five groups work as one system, so what you create once is used everywhere.</p>
+              <a className="rv-btn rv-btn-dark" href="/features">
+                <span className="rv-btn-dot" aria-hidden="true" />
+                Explore All Modules
+              </a>
             </div>
             <div className="po-connects">
               <small>Connects to</small>
@@ -202,7 +212,7 @@ export default function ProductOverviewPage() {
               <span className="po-flowmap-line" aria-hidden="true" />
               <div className="po-flowmap-card">
                 <small>Project PRJ-19203</small>
-                <strong>Rvyo Residency</strong>
+                <strong>Sample Residence</strong>
                 <svg viewBox="0 0 170 110" aria-hidden="true">
                   <defs>
                     <linearGradient id="po-chart-fill" x1="0" y1="0" x2="0" y2="1">
@@ -228,25 +238,6 @@ export default function ProductOverviewPage() {
             ))}
           </ul>
         </div>
-      </section>
-
-      {/* Core features bento (Figma "Simplify management. Amplify growth.") */}
-      <section className="po-section rv-container" id="core-features">
-        <div className="rv-section-head">
-          <Tag>Core Features</Tag>
-          <h2 className="rv-h2">Simplify management. Amplify growth.</h2>
-          <p className="rv-lead">See everything that matters at a glance. Track your sales, revenue, profits, and customer behavior in real time — always up to date.</p>
-        </div>
-        <ul className="po-core">
-          {CORE_FEATURES.map(({ title, text }) => (
-            <li key={title}>
-              <div className="po-core-copy">
-                <h3>{title}</h3>
-                <p>{text}</p>
-              </div>
-            </li>
-          ))}
-        </ul>
       </section>
 
       {/* Module deep dives */}
@@ -363,12 +354,16 @@ export default function ProductOverviewPage() {
         }}
       />
 
+      <Testimonials
+        tag="Testimonials"
+        title="Teams that replaced ten tools with one."
+        text="Hear how design and build businesses use RVYO to stay organised, quote faster, and see their margins."
+      />
+
       <CtaBand
         title="Run your entire business on one platform."
         text="Start free, or book a demo and see how RVYO fits your business, your team, and your data."
       />
-
-      <SiteFooter />
-    </main>
+    </SiteShell>
   );
 }

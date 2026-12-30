@@ -36,7 +36,7 @@ type TopLink = { label: string; href: string; menu?: MenuId };
 const links: TopLink[] = [
   { label: "Product", href: "/product", menu: "product" },
   { label: "Features", href: "/features", menu: "features" },
-  { label: "Pricing", href: "/#pricing" },
+  { label: "Pricing", href: "/pricing" },
   { label: "Solutions", href: "/#solutions", menu: "solutions" },
   { label: "Company", href: "/about", menu: "company" },
 ];

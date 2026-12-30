@@ -1,24 +1,26 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/site/seo";
 import { ArrowRight } from "lucide-react";
-import HomeNav from "@/components/home/HomeNav";
-import { CtaBand, SiteFooter, Tag } from "@/components/home/MarketingBlocks";
+import { CtaBand, Tag, TrustedLogos } from "@/components/home/MarketingBlocks";
+import { SectionHead } from "@/components/home/SectionBlocks";
+import { CompanyMetrics, Testimonials } from "@/components/site/Proof";
+import SiteShell from "@/components/site/SiteShell";
 import { ABOUT_FEATURES } from "@/lib/marketing/modules";
-import "../home.css";
 import "../module-page.css";
 
-// About RVYO. Copy: "RVYO: About Page Copy". No Figma frame yet, so it uses the module-page sections.
-// "Our Journey in Data" metrics and the testimonials are left out until there are real numbers and quotes.
+// About RVYO. Layout: Figma "BOQ DESIGN ARENA" › Company. Copy: "RVYO: About Page Copy".
+// "Our Journey in Data" and the testimonials stay hidden until lib/marketing/proof.ts has real entries.
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
+  path: "/about",
   title: "About RVYO",
   description:
     "RVYO is the operating platform for interior design and build businesses. It connects leads, BOQs, projects, invoicing, and payments in one workspace.",
-};
+});
 
 export default function AboutPage() {
   return (
-    <main className="rv-home mp-page">
-      <HomeNav />
+    <SiteShell className="mp-page">
 
       <section className="mp-hero mp-hero--about">
         <div className="mp-hero-copy rv-container">
@@ -31,15 +33,17 @@ export default function AboutPage() {
         </div>
       </section>
 
+      <TrustedLogos>Built for the way design businesses work.</TrustedLogos>
+
+      <CompanyMetrics />
 
       <section className="mp-section rv-container" id="core-features">
-        <div className="mp-head">
-          <div>
-            <Tag>Core Features</Tag>
-            <h2 className="rv-h2">Everything you need to run your design business.</h2>
-            <p className="rv-lead">Five connected capabilities that take you from the first enquiry to the final payment.</p>
-          </div>
-        </div>
+        <SectionHead
+          tag="Core Features"
+          title="Everything you need to run your design business."
+          text="Five connected capabilities that take you from the first enquiry to the final payment."
+          layout="center"
+        />
         <ul className="mp-features">
           {ABOUT_FEATURES.map(({ icon: Icon, tag, text, href }) => (
             <li key={tag}>
@@ -81,13 +85,17 @@ export default function AboutPage() {
         </div>
       </section>
 
+      <Testimonials
+        tag="Testimonials"
+        title="Loved by the teams who build with RVYO."
+        text="Hear from designers, contractors, and project teams about how RVYO changed the way they work."
+      />
+
       <CtaBand
         tag="Get Started"
         title="Run your design business with clarity."
         text="Join the design and build teams using RVYO to quote faster, stay organised, and understand their margins."
       />
-
-      <SiteFooter />
-    </main>
+    </SiteShell>
   );
 }

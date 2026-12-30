@@ -30,7 +30,6 @@ export const PUBLIC_PREFIXES = [
     "/guides",
     "/boq-templates",
     "/costing-templates",
-    "/case-studies",
     "/product-updates",
     "/help-center",
     "/faqs",

@@ -1,0 +1,100 @@
+/* Policy pages. Figma "BOQ DESIGN ARENA" › Legal. The column is 720px (the design draws about 600px) so the
+   policy tables, which the design does not show, stay readable. */
+.lg-hero {
+  padding-block: 88px 24px;
+}
+.lg-body {
+  max-width: 720px;
+  padding: 40px 0 120px;
+}
+.lg-body :is(p, li, td, th) {
+  color: var(--rv-muted);
+  font-size: 16px;
+  line-height: 26px;
+  overflow-wrap: anywhere;
+}
+.lg-body p {
+  margin: 0 0 16px;
+}
+.lg-body b {
+  color: var(--rv-ink);
+  font-weight: 600;
+}
+.lg-page .lg-body h2 {
+  margin: 48px 0 14px;
+  color: var(--rv-ink);
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 30px;
+  letter-spacing: -0.02em;
+}
+.lg-page .lg-body h3 {
+  margin: 28px 0 10px;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 26px;
+}
+.lg-body h4 {
+  margin: 20px 0 8px;
+  color: var(--rv-ink);
+  font-size: 16px;
+  font-weight: 600;
+}
+.rv-home .lg-body :is(ul, ol) {
+  margin: 0 0 18px;
+  padding-left: 22px;
+}
+.rv-home .lg-body ul {
+  list-style: disc;
+}
+.lg-body li {
+  margin-bottom: 6px;
+}
+.lg-body li::marker {
+  color: var(--rv-brand);
+}
+.lg-body .legal-dates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 28px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--rv-line);
+  color: var(--rv-ink);
+  font-size: 14px;
+  font-weight: 500;
+}
+.legal-table-wrap {
+  margin: 0 0 24px;
+  overflow-x: auto;
+  border: 1px solid var(--rv-line);
+  border-radius: 12px;
+}
+.legal-table {
+  width: 100%;
+  min-width: 520px;
+  border-collapse: collapse;
+}
+.legal-table :is(th, td) {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--rv-line);
+  font-size: 14px;
+  line-height: 21px;
+  text-align: left;
+  vertical-align: top;
+}
+.legal-table th {
+  background: var(--rv-soft);
+  color: var(--rv-ink);
+  font-weight: 600;
+}
+.legal-table tr:last-child td {
+  border-bottom: 0;
+}
+@media (max-width: 640px) {
+  .lg-hero {
+    padding-top: 64px;
+  }
+  .lg-body {
+    padding: 24px 0 72px;
+  }
+}

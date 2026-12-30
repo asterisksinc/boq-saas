@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/site/seo";
 import { notFound } from "next/navigation";
 import { ArticleView } from "@/components/home/ResourceBlocks";
 import { BLOG_POSTS, blogHref } from "@/lib/marketing/articles";
-import "../../home.css";
 import "../../module-page.css";
 import "../../resources.css";
 
@@ -13,7 +13,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const post = BLOG_POSTS.find((item) => item.slug === slug);
-  return post ? { title: `${post.title} | RVYO Blog`, description: post.excerpt } : {};
+  return post ? pageMeta({ path: `/blog/${slug}`, title: `${post.title} | RVYO Blog`, description: post.excerpt, type: "article" }) : {};
 }
 
 export default async function BlogPostPage({ params }: { params: Promise<{ slug: string }> }) {

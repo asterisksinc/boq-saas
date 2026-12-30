@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/site/seo";
 import { notFound } from "next/navigation";
 import { ChevronRight } from "lucide-react";
-import HomeNav from "@/components/home/HomeNav";
 import { FaqSection, IntegrationCard } from "@/components/home/IntegrationBlocks";
 import IntegrationSetup from "@/components/home/IntegrationSetup";
-import { CtaBand, SiteFooter, Tag } from "@/components/home/MarketingBlocks";
+import { CtaBand, Tag } from "@/components/home/MarketingBlocks";
+import SiteShell from "@/components/site/SiteShell";
 import { INTEGRATION_DETAILS, integrationBySlug, type IntegrationSlug } from "@/lib/marketing/integrations";
-import "../../home.css";
 import "../connect.css";
 
 // Integration detail page — Figma PUBLIC PAGES › Integration - Detail page (398:14506),
@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { slug } = await params;
   const detail = INTEGRATION_DETAILS[slug as IntegrationSlug];
   if (!detail) return {};
-  return { title: `${detail.name} Integration | RVYO`, description: detail.subtitle };
+  return pageMeta({ path: `/connect/${slug}`, title: `${detail.name} Integration | RVYO`, description: detail.subtitle });
 }
 
 export default async function IntegrationDetailPage({ params }: Params) {
@@ -34,8 +34,7 @@ export default async function IntegrationDetailPage({ params }: Params) {
   if (!detail || !entry) notFound();
 
   return (
-    <main className="rv-home ix-page">
-      <HomeNav />
+    <SiteShell className="ix-page">
 
       <section className="ix-hero ix-hero--detail">
         <div className="ix-link-art" aria-hidden="true">
@@ -98,8 +97,6 @@ export default async function IntegrationDetailPage({ params }: Params) {
         title="Your projects are growing. Your workflow should too."
         text="Bring BOQs, costing, approvals, documents, integrations, and commercial visibility into one connected workspace."
       />
-
-      <SiteFooter />
-    </main>
+    </SiteShell>
   );
 }

@@ -229,7 +229,7 @@ function footerHref(group: string, item: string, home: string) {
   if (item === "Mood Board Generator") return modulePath["mood-boards"];
   if (item === "About RVYO") return "/about";
   if (group === "Product" && ["Relationship & Projects", "Design & Estimations", "Sales & Finance"].includes(item)) return "/features#core-features";
-  if (item === "Pricing") return `${home}#pricing`;
+  if (item === "Pricing") return "/pricing";
   if (group === "Integrations") return item in integrationLinks ? `/connect/${integrationLinks[item]}` : "/connect";
   if (item === "Integrations") return "/connect";
   if (item === "Book a Demo") return DEMO_HREF;
@@ -307,10 +307,10 @@ export function SiteFooter({ onHome = false }: { onHome?: boolean }) {
         </div>
         <div className="rv-footer-bottom">
           <div>
-            <a className="rv-footer-locale" href="#">
+            <span className="rv-footer-locale">
               <img src="/assets/home/globe.svg" alt="" aria-hidden="true" />
               India (English)
-            </a>
+            </span>
             <small>© 2026 Rvyo, Pvt. Ltd.</small>
           </div>
           <div className="rv-footer-brand">

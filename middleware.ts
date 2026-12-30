@@ -30,7 +30,6 @@ const publicPaths = new Set([
     "/guides",
     "/boq-templates",
     "/costing-templates",
-    "/case-studies",
     "/product-updates",
     "/help-center",
     "/faqs",
@@ -145,6 +144,6 @@ export async function middleware(request: NextRequest) {
 
 export const config = {
     matcher: [
-        "/((?!api|_next/static|_next/image|favicon.ico|assets|figma).*)",
+        "/((?!api|_next/static|_next/image|favicon.ico|robots.txt|sitemap.xml|assets|figma).*)",
     ],
 };

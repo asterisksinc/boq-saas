@@ -1,9 +1,11 @@
+import type { Metadata } from "next";
 import { FEATURE_ART } from "@/components/home/FeatureArt";
+import { pageMeta } from "@/lib/site/seo";
 import DarkWorkflowIndex from "@/components/home/DarkWorkflowIndex";
-import HomeNav from "@/components/home/HomeNav";
 import HomePricing from "@/components/home/HomePricing";
-import { CtaBand, IntegrationsSection, SiteFooter, Tag } from "@/components/home/MarketingBlocks";
-import "./home.css";
+import { CtaBand, IntegrationsSection, Tag } from "@/components/home/MarketingBlocks";
+import { Testimonials } from "@/components/site/Proof";
+import SiteShell from "@/components/site/SiteShell";
 
 // Rebuilt from Figma "BOQ DESIGN ARENA" › PUBLIC PAGES › Home (node 327:10705).
 // Images live in /public/assets/home (exported from Figma); the hero background (/public/assets/home/hero-bg.jpg) is a web-sized copy of /public/assets/herosection-ryvo-image.png.
@@ -63,10 +65,15 @@ const heroBands = heroBandCuts.slice(0, -1).map((top, index) => {
 });
 
 
+export const metadata: Metadata = pageMeta({
+  path: "/",
+  title: "RVYO | Run your interior design business with clarity",
+  description: "Manage leads, BOQs, costs, vendors, projects, invoices, and client communication in one connected platform.",
+});
+
 export default function Home() {
   return (
-    <main className="rv-home">
-      <HomeNav />
+    <SiteShell onHome>
 
       {/* Hero */}
       <section className="rv-hero" id="product">
@@ -108,7 +115,6 @@ export default function Home() {
           </div>
         </div>
       </section>
-
 
       {/* Core features */}
       <section className="rv-features rv-container" id="features">
@@ -158,7 +164,14 @@ export default function Home() {
                 Create a project, build a structured BOQ, and share it with your client—without rebuilding spreadsheets, chasing details, or spending
                 hours formatting documents.
               </p>
+              <a className="rv-btn rv-btn-dark" href="/product#flow">
+                <span className="rv-btn-dot" aria-hidden="true" />
+                See How It Works
+              </a>
             </div>
+          </div>
+          <div className="rv-workflow-shot rv-container">
+            <img src="/assets/features/costing.jpg" alt="RVYO item list with categories, units, rates and margins" loading="lazy" width={1222} height={687} />
           </div>
         </div>
         <div className="rv-workflow-points rv-container">
@@ -175,7 +188,11 @@ export default function Home() {
       </section>
 
       {/* Dark workflow */}
-      <section className="rv-dark" aria-label="Built for your workflow">
+      <section className="rv-dark" id="workflow">
+        <div className="rv-dark-head rv-container">
+          <Tag>Built for Your Workflow</Tag>
+          <h2 className="rv-h2">Manage the work that keeps your design business moving.</h2>
+        </div>
         <div className="rv-dark-frame rv-container">
           <aside className="rv-dark-index">
             <DarkWorkflowIndex items={darkBlocks.map(({ id, label }) => ({ id, label }))} />
@@ -221,6 +238,12 @@ export default function Home() {
         <HomePricing />
       </section>
 
+      <Testimonials
+        tag="Loved by Design Businesses"
+        title="Built for the way interior design businesses work"
+        text="See how design studios and business owners use RVYO to bring clarity to their projects, clients, and operations."
+      />
+
       {/* CTA */}
       <CtaBand
         variant="split"
@@ -228,8 +251,6 @@ export default function Home() {
         title="Bring clarity to your interior design business."
         text="Manage leads, BOQs, costs, projects, invoices, and client communication in one connected platform."
       />
-
-      <SiteFooter onHome />
-    </main>
+    </SiteShell>
   );
 }

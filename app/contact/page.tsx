@@ -1,26 +1,26 @@
 import type { Metadata } from "next";
-import HomeNav from "@/components/home/HomeNav";
+import { pageMeta } from "@/lib/site/seo";
 import { FaqSection } from "@/components/home/IntegrationBlocks";
 import LeadForm from "@/components/home/LeadForm";
-import { IntegrationsSection, SiteFooter, Tag } from "@/components/home/MarketingBlocks";
+import { IntegrationsSection, Tag } from "@/components/home/MarketingBlocks";
+import SiteShell from "@/components/site/SiteShell";
 import { DEMO_HREF } from "@/lib/marketing/lead-form";
 import { PRODUCT_FAQS } from "@/lib/marketing/product-overview";
-import "../home.css";
 import "../connect/connect.css";
 import "../lead-page.css";
 
 // Figma "BOQ DESIGN ARENA" › Contact: hero with the form card, FAQ with the help card, integrations.
 // Hero copy is a draft (the doc has no Contact tab yet); the FAQ reuses the approved Product Overview FAQ.
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
+  path: "/contact",
   title: "Contact | RVYO",
   description: "Questions about RVYO, pricing, or moving your data? Send us a message and our team will get back to you.",
-};
+});
 
 export default function ContactPage() {
   return (
-    <main className="rv-home lp-page">
-      <HomeNav />
+    <SiteShell className="lp-page">
       <section className="lp-hero">
         <div className="lp-hero-copy rv-container">
           <Tag arrow>Contact</Tag>
@@ -49,8 +49,6 @@ export default function ContactPage() {
         title="Connect the tools your business already uses."
         text="RVYO connects with the platforms you rely on to capture leads, communicate with clients, collect payments, and run your design business."
       />
-
-      <SiteFooter />
-    </main>
+    </SiteShell>
   );
 }

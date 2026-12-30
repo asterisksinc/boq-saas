@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/site/seo";
 import { notFound } from "next/navigation";
 import FaqList from "@/components/home/FaqList";
-import HomeNav from "@/components/home/HomeNav";
-import { CtaBand, IntegrationsSection, SiteFooter, Tag } from "@/components/home/MarketingBlocks";
+import { CtaBand, IntegrationsSection, Tag } from "@/components/home/MarketingBlocks";
+import SiteShell from "@/components/site/SiteShell";
 import { FEATURE_DETAILS, type FeatureSlug } from "@/lib/marketing/features";
-import "../../home.css";
 import "./feature-detail.css";
 
 // Feature detail page — Figma "BOQ DESIGN ARENA" › Feature Detail. Copy lives in lib/marketing/features.ts.
@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { slug } = await params;
   const detail = FEATURE_DETAILS[slug as FeatureSlug];
   if (!detail) return {};
-  return { title: `${detail.name} | RVYO Features`, description: detail.hero.text };
+  return pageMeta({ path: `/features/${slug}`, title: `${detail.name} | RVYO Features`, description: detail.hero.text });
 }
 
 export default async function FeatureDetailPage({ params }: Params) {
@@ -31,8 +31,7 @@ export default async function FeatureDetailPage({ params }: Params) {
   const { hero, summary, workflow, experience, integrations, faq, cta } = detail;
 
   return (
-    <main className="rv-home fd-page">
-      <HomeNav />
+    <SiteShell className="fd-page">
 
       {/* Hero: copy and buttons on the left, the supporting line on the right. */}
       <section className="fd-hero rv-container">
@@ -127,8 +126,6 @@ export default async function FeatureDetailPage({ params }: Params) {
         primary={{ label: cta.primary, href: "/register" }}
         secondary={{ label: cta.secondary, href: cta.secondary === "Book a Demo" ? "/book-a-demo" : "/register" }}
       />
-
-      <SiteFooter />
-    </main>
+    </SiteShell>
   );
 }

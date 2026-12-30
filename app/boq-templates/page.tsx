@@ -1,15 +1,16 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/site/seo";
 import { ResourcePage } from "@/components/home/ResourceBlocks";
 import { BoqTemplateGrid } from "@/components/home/ResourceFilters";
 import { BOQ_TEMPLATES, BOQ_TEMPLATE_TYPES } from "@/lib/marketing/resources";
-import "../home.css";
 import "../module-page.css";
 import "../resources.css";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
+  path: "/boq-templates",
   title: "BOQ Templates | RVYO",
   description: "Room-wise BOQ templates for apartments, villas, kitchens, wardrobes, offices and retail stores. Start every estimate from a proven structure.",
-};
+});
 
 export default function BoqTemplatesPage() {
   return (

@@ -1,24 +1,24 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/site/seo";
 import FaqList from "@/components/home/FaqList";
 import FeatureGrid from "@/components/home/FeatureGrid";
-import HomeNav from "@/components/home/HomeNav";
-import { CtaBand, IntegrationsSection, SiteFooter, Tag } from "@/components/home/MarketingBlocks";
+import { CtaBand, IntegrationsSection, Tag } from "@/components/home/MarketingBlocks";
+import SiteShell from "@/components/site/SiteShell";
 import { FEATURES_FAQ } from "@/lib/marketing/features";
-import "../home.css";
 import "./features.css";
 
 // Figma "BOQ DESIGN ARENA" › Features (Dec redesign). Hero and section copy from "RVYO — Features Page Copy"
 // (website copy, Nov); the capability cards and FAQ live in lib/marketing/features.ts.
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
+  path: "/features",
   title: "Features | RVYO",
   description: "Manage leads, projects, BOQs, proposals, invoices, expenses, and client communication in one connected workspace.",
-};
+});
 
 export default function FeaturesPage() {
   return (
-    <main className="rv-home fx-page">
-      <HomeNav />
+    <SiteShell className="fx-page">
 
       {/* Hero */}
       <section className="fx-hero">
@@ -56,8 +56,6 @@ export default function FeaturesPage() {
         title="Run your interior design business with confidence."
         text="Manage leads, projects, BOQs, proposals, invoices, expenses, and client communication in one connected platform."
       />
-
-      <SiteFooter />
-    </main>
+    </SiteShell>
   );
 }

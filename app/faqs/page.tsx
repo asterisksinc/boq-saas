@@ -1,15 +1,16 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/site/seo";
 import { ArrowRight, Plus } from "lucide-react";
 import { ResourcePage } from "@/components/home/ResourceBlocks";
 import { FAQ_GROUPS } from "@/lib/marketing/resources";
-import "../home.css";
 import "../module-page.css";
 import "../resources.css";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
+  path: "/faqs",
   title: "FAQs | RVYO",
   description: "Frequently asked questions about RVYO: what it does, who it's for, features, integrations and getting started.",
-};
+});
 
 export default function FaqsPage() {
   return (

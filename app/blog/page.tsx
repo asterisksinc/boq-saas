@@ -1,15 +1,16 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/site/seo";
 import { ArticleCard, ResourcePage } from "@/components/home/ResourceBlocks";
 import { FilterableGrid } from "@/components/home/ResourceFilters";
 import { BLOG_CATEGORIES, BLOG_POSTS, blogHref } from "@/lib/marketing/articles";
-import "../home.css";
 import "../module-page.css";
 import "../resources.css";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
+  path: "/blog",
   title: "Blog | RVYO",
   description: "Practical ideas on estimating, BOQs, margins and running an interior design and build business.",
-};
+});
 
 export default function BlogPage() {
   return (

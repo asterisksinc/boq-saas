@@ -1,7 +1,7 @@
 import { ArrowRight } from "lucide-react";
-import HomeNav from "@/components/home/HomeNav";
 import { FaqSection } from "@/components/home/IntegrationBlocks";
-import { CtaBand, SiteFooter, Tag } from "@/components/home/MarketingBlocks";
+import { CtaBand, Tag, TrustedLogos } from "@/components/home/MarketingBlocks";
+import SiteShell from "@/components/site/SiteShell";
 import { IntegrationCards, RelatedCards, SectionHead } from "@/components/home/SectionBlocks";
 import { solutionHref, type ModulePage, type StepsSection } from "@/lib/marketing/modules";
 
@@ -52,8 +52,7 @@ export default function ModulePageView({ page }: { page: ModulePage }) {
   const { hero, problem, bento, showcase, integrations, audience, related, faq, cta } = page;
 
   return (
-    <main className="rv-home mp-page">
-      <HomeNav />
+    <SiteShell className="mp-page">
 
       {/* Hero */}
       <section className="mp-hero">
@@ -76,6 +75,7 @@ export default function ModulePageView({ page }: { page: ModulePage }) {
         </div>
       </section>
 
+      <TrustedLogos>{page.strip}</TrustedLogos>
 
       {/* Problem */}
       <section className="mp-section rv-container" id="problem">
@@ -98,7 +98,7 @@ export default function ModulePageView({ page }: { page: ModulePage }) {
       {/* Bento: core workflow (Moodboards) or solution overview */}
       <section className="mp-section rv-container" id={bento.id}>
         <SectionHead tag={bento.tag} title={bento.title} text={bento.text} layout="center" />
-        <ul className="mp-bento">
+        <ul className={`mp-bento mp-bento--${bento.cards.length}`}>
           {bento.cards.map(({ icon: Icon, tag, text }, i) => (
             <li className="mp-bento-card" key={tag}>
               <div className="mp-art" aria-hidden="true">
@@ -179,8 +179,6 @@ export default function ModulePageView({ page }: { page: ModulePage }) {
       />
 
       <CtaBand tag={cta.tag} title={cta.title} text={cta.text} />
-
-      <SiteFooter />
-    </main>
+    </SiteShell>
   );
 }

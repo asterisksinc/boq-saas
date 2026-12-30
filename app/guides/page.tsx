@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/site/seo";
 import { ArticleCard, ResourcePage } from "@/components/home/ResourceBlocks";
 import { GUIDES, guideHref } from "@/lib/marketing/articles";
-import "../home.css";
 import "../module-page.css";
 import "../resources.css";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
+  path: "/guides",
   title: "Guides | RVYO",
   description: "Step-by-step guides for building accurate BOQs, pricing for healthy margins and running projects from enquiry to handover.",
-};
+});
 
 export default function GuidesPage() {
   return (

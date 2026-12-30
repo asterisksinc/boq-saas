@@ -57,6 +57,8 @@ export type ModulePage = {
   path: string;
   name: string;
   meta: { title: string; description: string };
+  /** Line under the hero, used in place of a customer logo strip. */
+  strip: string;
   hero: { tag: string; title: string; text: string; secondary: { label: string; href: string }; image: string; imageAlt: string };
   problem: { tag: string; title: string; text: string; cards: IconCard[] };
   bento: { id: string; tag: string; title: string; text?: string; cards: IconCard[] };
@@ -97,6 +99,7 @@ export const MODULE_PAGES: Record<ModuleSlug, ModulePage> = {
   "mood-boards": {
     slug: "mood-boards",
     path: modulePath["mood-boards"],
+    strip: "Built for designers who present ideas every day.",
     name: "Moodboards",
     meta: {
       title: "Moodboards | RVYO Features",
@@ -202,6 +205,7 @@ export const MODULE_PAGES: Record<ModuleSlug, ModulePage> = {
   "vendor-marketplace": {
     slug: "vendor-marketplace",
     path: modulePath["vendor-marketplace"],
+    strip: "Built for businesses that source vendors every day.",
     name: "Vendor Marketplace",
     meta: {
       title: "Vendor Marketplace | RVYO",
@@ -229,7 +233,7 @@ export const MODULE_PAGES: Record<ModuleSlug, ModulePage> = {
     bento: {
       id: "overview",
       tag: "Solution Overview",
-      title: "Vendors, one place.",
+      title: "Vendors across cities, one place.",
       cards: [
         { icon: Search, tag: "Search by City & Category", text: "Search vendors across multiple cities, categories, and services, so you find exactly what your project needs." },
         { icon: UserCheck, tag: "View Vendor Profiles", text: "Open a vendor's detail page to see what they offer before you decide." },
@@ -319,6 +323,7 @@ export const MODULE_PAGES: Record<ModuleSlug, ModulePage> = {
   "client-portal": {
     slug: "client-portal",
     path: modulePath["client-portal"],
+    strip: "Built for businesses that work with clients every day.",
     name: "Client Portal",
     meta: {
       title: "Client Portal | RVYO",
@@ -437,7 +442,7 @@ export const MODULE_PAGES: Record<ModuleSlug, ModulePage> = {
   },
 };
 
-/** About page (/about). Copy: "RVYO: About Page Copy". Metrics and testimonials left out until real ones exist. */
+/** About page (/about). Copy: "RVYO: About Page Copy". */
 export const ABOUT_FEATURES: { icon: LucideIcon; tag: string; text: string; href: string }[] = [
   {
     icon: FileSignature,

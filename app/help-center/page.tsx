@@ -1,16 +1,17 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/site/seo";
 import { ArrowRight, Plus, Mail, MessageCircle } from "lucide-react";
 import { ResourcePage } from "@/components/home/ResourceBlocks";
 import { HelpCenterSearch } from "@/components/home/ResourceFilters";
 import { HELP_TOPICS } from "@/lib/marketing/resources";
-import "../home.css";
 import "../module-page.css";
 import "../resources.css";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
+  path: "/help-center",
   title: "Help Center | RVYO",
   description: "Answers on getting started, leads and projects, BOQs, invoicing, payments, integrations and your RVYO account.",
-};
+});
 
 const topicId = (title: string) => title.toLowerCase().replace(/[^a-z]+/g, "-");
 

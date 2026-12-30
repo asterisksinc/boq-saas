@@ -1,12 +1,5 @@
 /* Public Integrations pages (/connect, /connect/[slug]). Builds on app/home.css (.rv-home tokens and shared blocks). */
 
-/* Page sections only: the shared header and footer keep the site-wide type. */
-.ix-page section h1,
-.ix-page section h2,
-.ix-page section h3 {
-  font-family: "Geist", "Urbanist", ui-sans-serif, system-ui, sans-serif;
-}
-
 /* ---------- Hero ---------- */
 .ix-hero {
   display: flex;
@@ -220,7 +213,6 @@
   border-radius: 8px;
   background: #f4f4f5;
   color: var(--rv-ink);
-  font-family: "Geist", "Urbanist", sans-serif;
   font-size: 22px;
   font-weight: 600;
   letter-spacing: -0.02em;

@@ -1,6 +1,6 @@
 import { ArrowLeft, ArrowRight, CalendarDays, Clock } from "lucide-react";
-import HomeNav from "@/components/home/HomeNav";
-import { CtaBand, SiteFooter, Tag } from "@/components/home/MarketingBlocks";
+import { CtaBand, Tag } from "@/components/home/MarketingBlocks";
+import SiteShell from "@/components/site/SiteShell";
 import { type Article, type Block, formatDate, readMinutes } from "@/lib/marketing/articles";
 
 // Shared pieces for the public Resources pages (/resources, /blog, /guides, templates, updates, help, FAQs).
@@ -23,8 +23,7 @@ export function ResourcePage({
   cta?: { title: string; text: string };
 }) {
   return (
-    <main className="rv-home mp-page rs-page">
-      <HomeNav />
+    <SiteShell className="mp-page rs-page">
       <section className="mp-hero rs-hero">
         <div className="mp-hero-copy rv-container">
           <Tag arrow>{tag}</Tag>
@@ -35,8 +34,7 @@ export function ResourcePage({
       </section>
       {children}
       <CtaBand tag="Get Started" title={cta.title} text={cta.text} variant="glow" />
-      <SiteFooter />
-    </main>
+    </SiteShell>
   );
 }
 
@@ -125,8 +123,7 @@ export function ArticleView({
 }) {
   const headings = article.body.flatMap((block) => ("h2" in block ? [block.h2] : []));
   return (
-    <main className="rv-home mp-page rs-page">
-      <HomeNav />
+    <SiteShell className="mp-page rs-page">
       <article>
         <header className="rs-article-hero">
           <div className={`rv-container rs-article-head ${toc ? "has-toc" : ""}`}>
@@ -193,7 +190,6 @@ export function ArticleView({
       ) : null}
 
       <CtaBand tag="Get Started" title="Run your design business with clarity." text="Quote faster, stay organised, and understand your margins, all in one connected platform." variant="glow" />
-      <SiteFooter />
-    </main>
+    </SiteShell>
   );
 }

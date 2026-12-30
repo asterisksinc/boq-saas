@@ -1,12 +1,3 @@
-/* Book a Demo and Contact — Figma "BOQ DESIGN ARENA" › Book a Demo / Contact.
-   Hero over the blue dotted background, then a white card holding the form. */
-
-.lp-page section h1,
-.lp-page section h2,
-.lp-page section h3 {
-  font-family: "Geist", "Urbanist", ui-sans-serif, system-ui, sans-serif;
-}
-
 .lp-hero {
   position: relative;
   padding: 96px 0 120px;
